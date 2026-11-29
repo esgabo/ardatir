@@ -18,6 +18,7 @@ npm run build      # typecheck + static build into dist/
 npm run preview    # serve dist/ at http://localhost:4173
 npm run content    # validate content/ and write public/data/ (dev and build also do this)
 npm run graph      # the stories content/ knows but doesn't tell yet → out/graph.md
+npm run map        # every place drawn on its map → out/map/<map>.svg, and each journey leg checked for a speed nobody keeps up
 npm test           # vitest: calendar, best guesses, event clock, armies, content validation (tests/)
 npm run narration:export   # narration scripts for the Voice Studio → out/narration/ (--only <event or arc>, --lang es, --changed)
 npm run narration:render   # render passages on the Voice Studio, check them, write out/narration/report.html (--only, --age, --lang, --changed)
@@ -83,6 +84,7 @@ scripts/content/
   factions.ts        factions, a battle's `sides` and its staging `armies` (read and checked for build.ts); byFaction
   kin.ts             parentage: `parents`, `spouse`, `betrothed`, `twin`, the closed `kin` list, `born`/`died`/`fate`/`house` (read and checked for build.ts); derives children, siblings, half-siblings, generation depth and the houses into `index.family` (#89)
   models.ts          `model:` paths: exists, loadable .glb, MODEL_BUDGETS per asset type; copies into public/data/models/
+  map.ts             `npm run map`: each map drawn from the coordinates as an SVG review aid (never shipped), and every journey leg's least possible speed from its honest ranges, to catch a coordinate typed wrong; invents no canon (#88)
   graph.ts           `npm run graph`: the content as a graph — untold journey legs, a life's scenes left unjoined, two parties in one place, lives in pieces, threads let go; an authoring report to out/graph.md, no site weight (#88)
 scripts/models/
   pack.ts            `npm run model:pack`: gltfpack (meshopt) a Blender export into assets/, with the budget
