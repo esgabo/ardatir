@@ -3,6 +3,7 @@
 //   #/event/<id>?t=0.42&follow=bilbo&lang=es   a staged event's stage; any other event's page
 //   #/event/<id>?audio=en&lang=es              hear English, read Spanish (audio=off: no voice)
 //   #/lives?with=tuor,turin&lang=es             character lanes, side by side
+//   #/kin/elrond?up=3&down=all&also=aragorn     a family tree, grown and grafted (§3.6)
 //   #/time/third-age/3019-03-15?zoom=year       the time cursor at a moment (moment.ts), at a scale
 //   #/time/first-age/495   #/time/before-time   a whole year; a timeless age
 //   #/time/7050.2                               an axis position (years of the Sun): the day it falls on
@@ -16,17 +17,40 @@ import type { Lang } from './data/types';
 export type Route =
   | { kind: 'event'; eventId?: string; t?: number; follow?: string; lang?: string; audio?: string }
   | { kind: 'lives'; with: string[]; lang?: string }
+  /**
+   * A family tree (docs/DESIGN.md §3.6): one life at the centre, so many generations each
+   * way (a whole number or 'all'; 2 and 2 by default and left out of the URL), and the lines
+   * grafted in beside it.
+   */
+  | { kind: 'kin'; id?: string; up?: Depth; down?: Depth; also: string[]; lang?: string }
   /** `where` is the moment's path as written (parsed by moment.ts); absent: the default moment. */
   | { kind: 'time'; where?: string; zoom?: string; from?: string; lang?: string }
   /** The opening (docs/DESIGN.md §3.5): the Ainulindalë with a few words, then three ways in. */
   | { kind: 'start'; lang?: string };
+
+/** Generations drawn above or below the centre: a whole number, or the whole line. */
+export type Depth = number | 'all';
+
+export const DEFAULT_DEPTH = 2;
+
+/** `up=4`, `up=all`; anything else (or nothing) means the default two generations. */
+export function parseDepth(v: string | null): Depth | undefined {
+  if (v === 'all') return 'all';
+  if (v === null || !/^\d{1,2}$/.test(v)) return undefined;
+  const n = Number(v);
+  return n === DEFAULT_DEPTH ? undefined : n;
+}
+
+const idList = (v: string | null) => (v ?? '').split(',').filter((x) => /^[\w-]+$/.test(x));
 
 export function parseRoute(hash = location.hash): Route {
   const [path, query = ''] = hash.replace(/^#/, '').split('?');
   const q = new URLSearchParams(query);
   const lang = q.get('lang') ?? undefined;
   if (/^\/start\/?$/.test(path)) return { kind: 'start', lang };
-  if (/^\/lives\/?$/.test(path)) return { kind: 'lives', with: (q.get('with') ?? '').split(',').filter((x) => /^[\w-]+$/.test(x)), lang };
+  if (/^\/lives\/?$/.test(path)) return { kind: 'lives', with: idList(q.get('with')), lang };
+  const km = path.match(/^\/kin(?:\/([\w-]+))?/);
+  if (km) return { kind: 'kin', id: km[1], up: parseDepth(q.get('up')), down: parseDepth(q.get('down')), also: idList(q.get('also')), lang };
   const tm = path.match(/^\/time(?:\/(.*))?$/);
   if (tm) {
     const from = q.get('from') ?? undefined;
@@ -60,6 +84,15 @@ export function eventHref(id: string, lang: Lang, params: { t?: string; follow?:
 /** Character lanes for these characters, in this order. */
 export function livesHref(ids: string[], lang: Lang): string {
   return `#/lives${query({ with: ids.join(',') || undefined }, lang)}`;
+}
+
+/**
+ * A family tree at this person, grown this far and with these lines grafted in. The default
+ * depth (two generations each way) is left out, so the plain tree has a plain URL.
+ */
+export function kinHref(id: string, lang: Lang, params: { up?: Depth; down?: Depth; also?: string[] } = {}): string {
+  const depth = (d: Depth | undefined) => (d === undefined || d === DEFAULT_DEPTH ? undefined : String(d));
+  return `#/kin/${id}${query({ up: depth(params.up), down: depth(params.down), also: params.also?.join(',') || undefined }, lang)}`;
 }
 
 /** The time cursor at a moment (its readable path, `momentPath` in moment.ts); `zoom` only when not the moment's default scale. */

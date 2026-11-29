@@ -56,3 +56,15 @@ export function loadScript(id: string): Promise<EventScript> {
 }
 
 export const eventById = (id: string): EventSummary | undefined => index.events.find((e) => e.id === id);
+
+/**
+ * Has this character a family a tree could draw (docs/DESIGN.md §3.6)? Asked by every way in
+ * — the sidebar, an event page, the stage's selection card — so it lives here, beside the
+ * index, and not in the tree's own chunk: a *See their family →* that opened on nothing would
+ * be worse than no link.
+ */
+export function hasFamily(id: string): boolean {
+  const f = index.family?.[id];
+  if (!f) return false;
+  return !!(f.parents.length || f.children.length || f.spouses.length || f.betrothed.length || f.siblings.length || f.kin.length);
+}

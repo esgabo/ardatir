@@ -227,3 +227,226 @@ export function derivedRelation(g: KinGraph, subject: string, other: string): De
   if (common && common.upA >= 2 && common.upB >= 2) return 'cousin';
   return undefined;
 }
+
+// ---------------------------------------------------------------------------
+// The tree as data (docs/DESIGN.md §3.6). The view (src/kin.ts) draws what these
+// return and nothing more: which people stand in which band, which of them stand as a
+// couple, which bands are too wide to read, how far a single-child line runs, and the warm
+// words for how two people are related. Rows are generations, never dates: descent is not
+// time.
+// ---------------------------------------------------------------------------
+
+/** How many cards a band holds before it collapses to the people joined to the centre plus a chip. */
+export const BAND_CAP = 10;
+
+export interface TreeRequest {
+  /** The person at the centre first, then the lines grafted in with `also=`. */
+  centres: string[];
+  /** Generations of ancestors and of descendants, or the whole line. */
+  up: number | 'all';
+  down: number | 'all';
+  /**
+   * Who stands beside whom: spouses (and betrothals), in the order they were married.
+   * Marriage is not descent, so it is passed in rather than derived here.
+   */
+  spouses?: Map<string, readonly string[]>;
+  /**
+   * The authored `kin` ties (§4.11): a relation the parentage cannot reach. It is never a
+   * generation, so these people stand in the same band as the person they are tied to, and the
+   * view draws the tie dotted — which is how a kinsman with no parentage at all is in the
+   * picture rather than silently absent.
+   */
+  kin?: Map<string, readonly string[]>;
+  /** Cards per band before the band collapses (BAND_CAP by default). */
+  cap?: number;
+  /** Bands the visitor has opened in place, by level: drawn whole however wide they are. */
+  opened?: Iterable<number>;
+}
+
+/** One or more people drawn side by side: a single person, a couple, or Finwë between two wives. */
+export interface TreeUnit {
+  people: string[];
+}
+
+export interface TreeBand {
+  /** Generations from the centre: -1 the parents, 0 the centre's own band, +1 the children. */
+  level: number;
+  units: TreeUnit[];
+  /** Left out by the collapse, in drawing order: the chip says how many and who they are. */
+  hidden: string[];
+}
+
+export interface Tree {
+  bands: TreeBand[];
+  /** Everyone drawn, and the band they stand in. */
+  level: Map<string, number>;
+  /** Why each person is here, nearest reason first: it ranks them when a band must collapse. */
+  rank: Map<string, number>;
+}
+
+/** Ranks, lowest kept first when a band is too wide (§3.6: "the people joined to the centre"). */
+const R_CENTRE = 0, R_CENTRE_SPOUSE = 1, R_LINE = 2, R_LINE_SPOUSE = 3, R_SIBLING = 4, R_OTHER = 5;
+
+const depthIn = (m: Map<string, number>, limit: number | 'all') =>
+  [...m].filter(([, d]) => limit === 'all' || d <= limit);
+
+/**
+ * Who stands in the tree, and where. From the centre outwards, by the rules §3.6 states:
+ * the centre's ancestors up to `up` and descendants down to `down`; their siblings (the
+ * children of each ancestor, so a grandparent brings the aunts and uncles); the children of
+ * those siblings; and the spouse of anybody already drawn, beside them. Nobody is invented:
+ * a parent the sources never name is simply not there.
+ */
+export function familyTree(g: KinGraph, req: TreeRequest): Tree {
+  const { centres, up, down } = req;
+  const spouses = req.spouses ?? new Map<string, readonly string[]>();
+  const cap = req.cap ?? BAND_CAP;
+  const opened = new Set(req.opened ?? []);
+  const level = new Map<string, number>();
+  const rank = new Map<string, number>();
+
+  const put = (id: string, lv: number, r: number) => {
+    const had = level.get(id);
+    if (had === undefined) { level.set(id, lv); rank.set(id, r); return true; }
+    if (r < (rank.get(id) ?? R_OTHER)) rank.set(id, r);
+    return false;
+  };
+
+  for (const c of centres) put(c, 0, R_CENTRE);
+  // The lines up and down from every centre.
+  for (const c of centres) {
+    for (const [id, d] of depthIn(ancestorDepths(g, c), up)) put(id, -d, R_LINE);
+    for (const [id, d] of depthIn(descendantDepths(g, c), down)) put(id, d, R_LINE);
+  }
+  // Siblings, aunts and uncles: the other children of each ancestor we drew.
+  const lineal = [...level];
+  for (const [id, lv] of lineal) {
+    if (lv >= 0) continue;
+    for (const kid of childrenOf(g, id)) put(kid, lv + 1, lv === -1 ? R_SIBLING : R_OTHER);
+  }
+  // The siblings' own children, which is what a reader means by "their family".
+  if (down === 'all' || down >= 1) {
+    for (const [id, r] of [...rank]) {
+      if (r !== R_SIBLING || level.get(id) !== 0) continue;
+      for (const kid of childrenOf(g, id)) put(kid, 1, R_OTHER);
+    }
+  }
+  // A spouse stands beside the person they married, in the same band.
+  for (const [id, lv] of [...level]) {
+    const r = rank.get(id) ?? R_OTHER;
+    for (const s of spouses.get(id) ?? []) put(s, lv, r === R_CENTRE ? R_CENTRE_SPOUSE : r === R_LINE ? R_LINE_SPOUSE : R_OTHER);
+  }
+
+  // The authored ties: beside the person they are tied to, never a generation of their own.
+  for (const [id, lv] of [...level]) {
+    for (const k of req.kin?.get(id) ?? []) put(k, lv, R_OTHER);
+  }
+
+  // ---- Bands, each collapsed to what can be read, then ordered so children sit under parents.
+  const levels = [...new Set(level.values())].sort((a, b) => a - b);
+  const bands: TreeBand[] = [];
+  const order = new Map<string, number>(); // a person's place in their band, for the band below
+  for (const lv of levels) {
+    const all = [...level].filter(([, l]) => l === lv).map(([id]) => id);
+    let shown = all, hidden: string[] = [];
+    if (all.length > cap && !opened.has(lv)) {
+      const keep = new Set(
+        [...all].sort((a, b) => (rank.get(a) ?? R_OTHER) - (rank.get(b) ?? R_OTHER)).slice(0, cap),
+      );
+      // Nobody is taken out of a couple: whoever stays keeps the ones they married beside them.
+      for (const id of [...keep]) for (const s of spouses.get(id) ?? []) if (level.get(s) === lv) keep.add(s);
+      shown = all.filter((id) => keep.has(id));
+      hidden = all.filter((id) => !keep.has(id));
+    }
+    const units = buildUnits(shown, spouses);
+    // Children under their parents: a unit sits where its earliest parent stands above.
+    const place = (u: TreeUnit) => {
+      const ps = u.people.flatMap((p) => (g.parents.get(p) ?? []).map((x) => order.get(x)).filter((n) => n !== undefined));
+      return ps.length ? Math.min(...ps as number[]) : Number.POSITIVE_INFINITY;
+    };
+    const keyed = units.map((u, i) => ({ u, i, k: place(u) }));
+    keyed.sort((a, b) => a.k - b.k || a.i - b.i);
+    const ordered = keyed.map((x) => x.u);
+    ordered.forEach((u, i) => u.people.forEach((p, j) => order.set(p, i + j / 100)));
+    bands.push({ level: lv, units: ordered, hidden });
+  }
+  return { bands, level, rank };
+}
+
+/**
+ * Group a band's people into units: everyone they married who stands in the same band comes
+ * with them, the one with the most marriages in the middle (Míriel, Finwë, Indis). No `=`
+ * between them anywhere: the tie is drawn, not written (§3.6).
+ */
+export function buildUnits(people: readonly string[], spouses: Map<string, readonly string[]>): TreeUnit[] {
+  const here = new Set(people);
+  const used = new Set<string>();
+  const units: TreeUnit[] = [];
+  const mates = (id: string) => (spouses.get(id) ?? []).filter((s) => here.has(s));
+  for (const id of people) {
+    if (used.has(id)) continue;
+    // The people this marriage connects, inside the band.
+    const group: string[] = [];
+    const queue = [id];
+    const seen = new Set([id]);
+    while (queue.length) {
+      const x = queue.shift()!;
+      group.push(x);
+      for (const s of mates(x)) if (!seen.has(s)) { seen.add(s); queue.push(s); }
+    }
+    if (group.length === 1) { used.add(id); units.push({ people: [id] }); continue; }
+    const pivot = group.reduce((best, x) => (mates(x).length > mates(best).length ? x : best), group[0]);
+    const theirs = mates(pivot);
+    // One marriage stands beside them; two or more stand either side, in the order married.
+    const line = theirs.length > 1
+      ? [theirs[0], pivot, ...theirs.slice(1), ...group.filter((x) => x !== pivot && !theirs.includes(x))]
+      : [pivot, ...theirs, ...group.filter((x) => x !== pivot && !theirs.includes(x))];
+    for (const x of line) used.add(x);
+    units.push({ people: line });
+  }
+  return units;
+}
+
+/**
+ * How far a single-child line runs from somebody, up or down: the generations where each step
+ * has exactly one child, so Durin's line can be offered as one control instead of twenty taps
+ * (§3.6). It stops where the line forks, or where more than one parent is named.
+ */
+export function lineLength(g: KinGraph, id: string, dir: 'up' | 'down'): number {
+  let at = id, n = 0;
+  const seen = new Set([id]);
+  for (;;) {
+    // Up, the line is single where each step has one named parent; down, where each has one
+    // child. A fork is where it ends, and that is what the control offers to follow.
+    const next = dir === 'up' ? (g.parents.get(at) ?? []) : childrenOf(g, at);
+    if (next.length !== 1 || seen.has(next[0])) return n;
+    at = next[0];
+    seen.add(at);
+    n++;
+  }
+}
+
+/**
+ * How two people are related, in the warmest true form: a term where one exists
+ * (*Galadriel is Fingon's aunt*), otherwise the ancestor they share and how far above each of
+ * them it stands. Cousin degrees are never printed (§3.6): beyond first cousins the sentence
+ * is both truer and friendlier, so the term gives way to it.
+ */
+export type Relation =
+  | { kind: 'term'; term: DerivedRelation }
+  | { kind: 'common'; ancestor: string; upA: number; upB: number };
+
+export function relationTo(g: KinGraph, subject: string, other: string): Relation | undefined {
+  if (subject === other) return undefined;
+  const term = derivedRelation(g, subject, other);
+  const common = nearestCommonAncestor(g, subject, other);
+  if (term === 'cousin') {
+    // First cousins are cousins; anything further off is said as the ancestor they share.
+    if (common && common.upA <= 2 && common.upB <= 2) return { kind: 'term', term };
+    return common ? { kind: 'common', ancestor: common.id, upA: common.upA, upB: common.upB } : undefined;
+  }
+  if (term) return { kind: 'term', term };
+  return common && common.upA > 0 && common.upB > 0
+    ? { kind: 'common', ancestor: common.id, upA: common.upA, upB: common.upB }
+    : undefined;
+}

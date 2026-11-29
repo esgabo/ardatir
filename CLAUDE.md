@@ -138,6 +138,7 @@ src/
   reader.ts          an event's page, for events that can't be watched yet (DESIGN §3.4)
   lanes.ts           character lanes: lives side by side, crossings, kin suggestions (DESIGN §3.2)
   laneRows.ts        the lanes as rows (story order, legs, gaps), search ranking, initials: pure, tested
+  kin.ts             the family tree (DESIGN §3.6): generation bands, couples tied, half-siblings from the shared parent, twins said not drawn, `kin` as a dotted tie; `#/kin/<id>?up=&down=&also=` (its own chunk)
   kinGraph.ts        the parentage graph: siblings, half-siblings, ancestors, descendants, cousins, uncles, generation depth, the nearest common ancestor, the houses: pure, tested
   timeCursor.ts      the time cursor page: the ages, the finer scale, likely / possibly, where everyone is (DESIGN §3.1)
   moment.ts          a moment: readable URL path ⇄ date and precision, its span, an event's moment: pure, tested
@@ -221,4 +222,4 @@ See [`content/README.md`](content/README.md) for the file formats and a template
 
 - Which legs of a long journey earn a diorama of their own? Answered in part by §4.10: inside an arc's telling a journey is a painted road with the legs we have told marked on it, and each of those is a diorama — so what is left is an authoring choice per journey (Moria probably, a week of walking probably not), not a design question.
 - The world view (middle zoom level) isn't built yet. Places now carry coordinates (`docs/MAP.md`), so what remains is the map geometry itself, drawn by us.
-- Family trees (#89): the format and the content are done — `parents` is authored, everything else is derived into `index.family`, and 402 characters stand in ten houses. What is left is the **view** (§3.6): generation rows at `#/kin/<id>`, drawn in our own visual language and never in Appendix C's.
+- Family trees (#89) are built: format, content and the view (§3.6). What the data cannot yet do is derive Aragorn as Elros's descendant — the Lords of Andúnië between Valandil and Númendil are not named, so the two halves of the half-elven line are separate components joined by a `kin: ancestor` tie, and the tree says *spouse* where §3.6 hoped for the common-ancestor sentence.
