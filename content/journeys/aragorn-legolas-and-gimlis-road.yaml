@@ -15,6 +15,7 @@ waypoints:
   - { place: paths-of-the-dead, date: { age: third-age, year: 3019, month: 3, day: 8 }, precision: day }
   - { place: erech, date: { age: third-age, year: 3019, month: 3, day: 8 }, precision: day }
   - { place: pelargir, date: { age: third-age, year: 3019, month: 3, day: 13 }, precision: day }
+  - { place: anduin, date: { age: third-age, year: 3019, month: 3, day: 13 }, end: { age: third-age, year: 3019, month: 3, day: 14 }, precision: day }   # up the river in the captured fleet
   - { place: pelennor-fields, date: { age: third-age, year: 3019, month: 3, day: 15 }, precision: day }
   - { place: minas-tirith, date: { age: third-age, year: 3019, month: 3, day: 15 }, end: { age: third-age, year: 3019, month: 3, day: 18 }, precision: day }
   - { place: morannon, date: { age: third-age, year: 3019, month: 3, day: 25 }, precision: day }

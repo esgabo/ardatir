@@ -475,7 +475,8 @@ map: { on: middle-earth, x: 12, z: -2 }   # about 120 miles east of Bree, north 
 `beleriand`, `aman`, `numenor`; `middle-earth` is the default). The ground plane is x/z, **+x
 east, +z south, one unit ten miles**, each map measured from its own landmark — Middle-earth
 from Bree. A land rather than a spot adds `radius`, how far it reaches from that centre; a
-place on two maps gives a list of entries; a place on no map we draw says `map: nowhere` with
+long place — a river, a mountain wall, a long forest — runs along a `line` of `[x, z]` points
+instead, with a `width` if it has one, and its anchor on the band; a place on two maps gives a list of entries; a place on no map we draw says `map: nowhere` with
 a comment saying why. Always leave a `#` comment saying where the position came from. The
 whole scheme, and how to work out a new place's numbers by hand, is in
 [`docs/MAP.md`](../docs/MAP.md).

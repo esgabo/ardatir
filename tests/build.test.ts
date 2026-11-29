@@ -284,6 +284,10 @@ describe('the valid fixture', () => {
   it('carries a place\'s map coordinates through to the index', () => {
     expect(r.index.places.find((p) => p.id === 'bag-end')!.map).toEqual([{ on: 'middle-earth', x: -12.2, z: -1.3 }]);
     expect(r.index.places.find((p) => p.id === 'rivendell')!.map).toEqual([{ on: 'middle-earth', x: 34, z: -7, radius: 1 }]);
+    // A long place keeps its course and its breadth, and its anchor may sit anywhere on the band.
+    const long = buildWith([{ file: 'places/rivendell.yaml', replace: ['map: { on: middle-earth, x: 34, z: -7, radius: 1 }', 'map: { on: middle-earth, x: 36, z: -1, line: [[34, -7], [34, 5]], width: 6 }'] }]);
+    expect(long.errors).toEqual([]);
+    expect(long.index.places.find((p) => p.id === 'rivendell')!.map).toEqual([{ on: 'middle-earth', x: 36, z: -1, line: [[34, -7], [34, 5]], width: 6 }]);
   });
 
   it('keeps a character\'s home', () => {
@@ -598,6 +602,13 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'a position off every map', changes: [{ file: 'places/rivendell.yaml', replace: ['map: { on: middle-earth, x: 34, z: -7, radius: 1 }', 'map: { on: middle-earth, x: 3400, z: -7 }'] }], error: 'map.x: 3400 is off every map' },
   { name: 'a region with no size', changes: [{ file: 'places/rivendell.yaml', replace: ['radius: 1', 'radius: 0'] }], error: 'map.radius: a positive number' },
   { name: 'a place on one map twice', changes: [{ file: 'places/rivendell.yaml', replace: ['map: { on: middle-earth, x: 34, z: -7, radius: 1 }', 'map:\n  - { on: middle-earth, x: 34, z: -7 }\n  - { on: middle-earth, x: 1, z: 2 }'] }], error: 'map[1].on: "middle-earth" twice (one position per map)' },
+  { name: 'a line of one point', changes: [{ file: 'places/rivendell.yaml', replace: ['map: { on: middle-earth, x: 34, z: -7, radius: 1 }', 'map: { on: middle-earth, x: 34, z: -7, line: [[34, -7]] }'] }], error: 'map.line: a course of at least two [x, z] points, in order' },
+  { name: 'a line point that is not a pair', changes: [{ file: 'places/rivendell.yaml', replace: ['map: { on: middle-earth, x: 34, z: -7, radius: 1 }', 'map: { on: middle-earth, x: 34, z: -7, line: [[34, -7], [35]] }'] }], error: 'map.line: a course of at least two [x, z] points, in order' },
+  { name: 'a line running off every map', changes: [{ file: 'places/rivendell.yaml', replace: ['map: { on: middle-earth, x: 34, z: -7, radius: 1 }', 'map: { on: middle-earth, x: 34, z: -7, line: [[34, -7], [900, -7]] }'] }], error: 'map.line: [900, -7] is off every map' },
+  { name: 'a width with no line', changes: [{ file: 'places/rivendell.yaml', replace: ['map: { on: middle-earth, x: 34, z: -7, radius: 1 }', 'map: { on: middle-earth, x: 34, z: -7, width: 3 }'] }], error: 'map.width: only with a `line`' },
+  { name: 'a band of no width', changes: [{ file: 'places/rivendell.yaml', replace: ['map: { on: middle-earth, x: 34, z: -7, radius: 1 }', 'map: { on: middle-earth, x: 34, z: -7, line: [[34, -7], [34, 5]], width: 0 }'] }], error: 'map.width: a positive number of units' },
+  { name: 'a place both round and long', changes: [{ file: 'places/rivendell.yaml', replace: ['map: { on: middle-earth, x: 34, z: -7, radius: 1 }', 'map: { on: middle-earth, x: 34, z: -7, radius: 1, line: [[34, -7], [34, 5]] }'] }], error: 'map: `radius` or `line`, not both' },
+  { name: 'an anchor nowhere near its own line', changes: [{ file: 'places/rivendell.yaml', replace: ['map: { on: middle-earth, x: 34, z: -7, radius: 1 }', 'map: { on: middle-earth, x: 34, z: -7, line: [[60, -7], [60, 5]] }'] }], error: 'map: the anchor (34, -7) is 260 miles from its own line' },
   { name: 'a position that is not a mapping', changes: [{ file: 'places/rivendell.yaml', replace: ['map: { on: middle-earth, x: 34, z: -7, radius: 1 }', 'map: somewhere'] }], error: 'map: expected { on, x, z }, a list of those, or the word `nowhere`' },
 
     { name: 'age with neither axis nor timeless', changes: [{ file: 'ages/third-age.yaml', replace: ['axis: { start: 4032 }', ''] }], error: 'needs either `timeless: true` or `axis: { start }`' },

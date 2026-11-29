@@ -4,7 +4,7 @@ when:
   start: { age: third-age, year: 3019, month: 3, day: 13 }
   precision: day
 place: pelargir
-characters: [ aragorn, legolas, gimli ]
+characters: [ aragorn, legolas, gimli, halbarad ]
 arcs: [ the-war-of-the-ring ]
 journeys: [ aragorn-legolas-and-gimlis-road ]
 tags: [ lord-of-the-rings, battle ]

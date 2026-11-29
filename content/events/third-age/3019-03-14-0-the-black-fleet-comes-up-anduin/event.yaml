@@ -6,7 +6,7 @@ when:
   start: { age: third-age, year: 3019, month: 3, day: 13 }
   end: { age: third-age, year: 3019, month: 3, day: 14 }
   precision: day
-place: pelargir
+place: anduin
 characters: [ aragorn, legolas, gimli, halbarad ]
 arcs: [ the-war-of-the-ring ]
 journeys: [ aragorn-legolas-and-gimlis-road ]
@@ -15,8 +15,8 @@ status: scripted
 source: { book: the-return-of-the-king, chapter: "The Last Debate" }
 title: { en: "The Black Fleet Comes up Anduin", es: "La flota negra remonta el Anduin" }
 note:
-  en: "Nobody in the story watches this voyage: it is told afterwards, in Legolas and Gimli's account of where they had been. The scene is pinned at Pelargir, the port the fleet sails from, because we draw no place for the open river."
-  es: "Nadie en la historia ve este viaje: se cuenta después, en el relato que hacen Legolas y Gimli de dónde habían estado. La escena se sitúa en Pelargir, el puerto del que parte la flota, porque no dibujamos ningún lugar para el río abierto."
+  en: "Nobody in the story watches this voyage: it is told afterwards, in Legolas and Gimli's account of where they had been. It happens on the river itself, the hundred-odd miles of the lower Anduin between Pelargir and the Harlond."
+  es: "Nadie en la historia ve este viaje: se cuenta después, en el relato que hacen Legolas y Gimli de dónde habían estado. Sucede en el río mismo, las más de cien millas del bajo Anduin entre Pelargir y el Harlond."
 summary:
   en: "The captured ships of Umbar are manned by the freed slaves who rowed them and by the men of the southern fiefs, and turned north against the current. For two days and a night a black fleet carries the heir of Isildur toward a city that believes it is watching its death sail in."
   es: "Las naves capturadas de Umbar son tripuladas por los esclavos liberados que las remaban y por los hombres de los feudos del sur, y vuelven la proa al norte contra la corriente. Durante dos días y una noche una flota negra lleva al heredero de Isildur hacia una ciudad que cree ver llegar su propia muerte."

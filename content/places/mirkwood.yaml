@@ -3,4 +3,9 @@ name: { en: Mirkwood, es: El Bosque Negro }
 summary:
   en: "A vast, dark forest east of the Anduin, haunted by giant spiders."
   es: "Un bosque inmenso y oscuro al este del Anduin, frecuentado por arañas gigantes."
-map: { on: middle-earth, x: 58, z: 15, radius: 20 }   # Greenwood the Great, east of the Anduin
+# A long forest, so a band down its spine rather than a circle. A circle wide enough to reach
+# the Elvenking's halls in the north-east also covered the Anduin vale; this one does neither
+# wrong. The breadth is set by what the forest's own places say of it: the Forest Gate on its
+# western eaves and the Elvenking's halls inside it, near the east, which gives about 150 miles.
+# Beorn's house and the Gladden Fields stay outside, in the vale, as their entries say.
+map: { on: middle-earth, x: 58, z: 15, line: [[60, -12], [57, 36]], width: 15 }   # Greenwood the Great, east of the Anduin

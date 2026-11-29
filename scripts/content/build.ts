@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import YAML from 'yaml';
 import { dateSpan, EPS, hasOverlithe, ONE_DAY, overlaps, whenSpan } from '../../src/data/calendar.ts';
+import { distanceToLine } from '../../src/data/geometry.ts';
 import {
   EXTRA_DAYS, LANGS, LIGHT_PRESETS, LINK_TYPES, PRECISIONS, SEASONS, STATUSES,
   type Age, type Arc, type ArcDetail, type AtReason, type Beat, type Character, type ContentIndex, type EventDetail, type EventLink,
@@ -58,6 +59,8 @@ const AUDIO_EXT = ['.mp3', '.ogg', '.m4a', '.wav'];
 const STAGES: StageKind[] = ['cosmos', 'diorama'];
 /** No map we draw reaches further than this from its origin (units of ten miles): a typo guard. */
 const MAP_LIMIT = 500;
+/** How far, in units, a long place's anchor may sit off a line with little or no width: twenty miles. */
+const ANCHOR_SLACK = 2;
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -438,7 +441,7 @@ export function buildContent(contentDir: string): BuildResult {
       raw.forEach((e, i) => {
         const what = `map${Array.isArray(v) ? `[${i}]` : ''}`;
         if (!isObj(e)) { R.error(f, `${what}: expected { on, x, z }`); return; }
-        keys(f, e, ['on', 'x', 'z', 'radius'], what);
+        keys(f, e, ['on', 'x', 'z', 'radius', 'line', 'width'], what);
         const on = e.on === undefined ? 'middle-earth' : String(e.on);
         if (!(MAP_IDS as readonly string[]).includes(on)) { R.error(f, `${what}.on: one of ${MAP_IDS.join(', ')} (got "${on}")`); return; }
         const num = (k: 'x' | 'z' | 'radius', required: boolean): number | undefined => {
@@ -454,7 +457,33 @@ export function buildContent(contentDir: string): BuildResult {
         const x = num('x', true), z = num('z', true), radius = num('radius', false);
         if (x === undefined || z === undefined) return;
         if (out.some((p) => p.on === on)) { R.error(f, `${what}.on: "${on}" twice (one position per map)`); return; }
-        out.push({ on: on as MapId, x, z, ...radius !== undefined ? { radius } : {} });
+        // A long place: a band along a line (docs/MAP.md). The anchor stays where a pin goes,
+        // and must sit on the band, or a typo in either would draw a river nowhere near its name.
+        let line: [number, number][] | undefined;
+        if (e.line !== undefined) {
+          const raw = e.line;
+          const ok = Array.isArray(raw) && raw.length >= 2 && raw.every((q) => Array.isArray(q) && q.length === 2
+            && q.every((n) => typeof n === 'number' && Number.isFinite(n)));
+          if (!ok) { R.error(f, `${what}.line: a course of at least two [x, z] points, in order`); return; }
+          line = (raw as number[][]).map(([lx, lz]) => [lx, lz] as [number, number]);
+          const far = line.find(([lx, lz]) => Math.abs(lx) > MAP_LIMIT || Math.abs(lz) > MAP_LIMIT);
+          if (far) { R.error(f, `${what}.line: [${far.join(', ')}] is off every map (keep it within ±${MAP_LIMIT} units)`); return; }
+        }
+        let width: number | undefined;
+        if (e.width !== undefined) {
+          if (!line) { R.error(f, `${what}.width: only with a \`line\` (a round region takes \`radius\`)`); return; }
+          if (typeof e.width !== 'number' || !(e.width > 0)) { R.error(f, `${what}.width: a positive number of units, edge to edge`); return; }
+          width = e.width;
+        }
+        if (line && radius !== undefined) { R.error(f, `${what}: \`radius\` or \`line\`, not both — a region is round or it runs along a line`); return; }
+        if (line) {
+          const off = distanceToLine(x, z, line), within = Math.max((width ?? 0) / 2, ANCHOR_SLACK);
+          if (off > within) {
+            R.error(f, `${what}: the anchor (${x}, ${z}) is ${(off * 10).toFixed(0)} miles from its own line; put it on the band, within ${(within * 10).toFixed(0)} miles`);
+            return;
+          }
+        }
+        out.push({ on: on as MapId, x, z, ...radius !== undefined ? { radius } : {}, ...line ? { line } : {}, ...width !== undefined ? { width } : {} });
       });
       return out.length ? out : undefined;
     }

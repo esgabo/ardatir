@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ONE_DAY } from '../../src/data/calendar.ts';
+import { distanceToLine } from '../../src/data/geometry.ts';
 import { MAP_IDS, type Journey, type MapId, type Place } from '../../src/data/types.ts';
 import { buildContent } from './build.ts';
 
@@ -34,14 +35,17 @@ export const MILES_PER_UNIT = 10;
  */
 export const CEILING = 150;
 
-export interface Point { id: string; name: string; x: number; z: number; radius?: number }
+export interface Point { id: string; name: string; x: number; z: number; radius?: number; line?: [number, number][]; width?: number }
 
 /** Every placed place, grouped by the map it is on. A place on two maps appears on both. */
 export function pointsByMap(places: Place[]): Partial<Record<MapId, Point[]>> {
   const out: Partial<Record<MapId, Point[]>> = {};
   for (const p of places) {
     for (const m of p.map ?? []) {
-      (out[m.on] ??= []).push({ id: p.id, name: p.name.en, x: m.x, z: m.z, ...m.radius ? { radius: m.radius } : {} });
+      (out[m.on] ??= []).push({
+        id: p.id, name: p.name.en, x: m.x, z: m.z,
+        ...m.radius ? { radius: m.radius } : {}, ...m.line ? { line: m.line } : {}, ...m.width ? { width: m.width } : {},
+      });
     }
   }
   return out;
@@ -81,7 +85,12 @@ export function legs(places: Place[], journeys: Journey[]): Leg[] {
       const map = MAP_IDS.find((m) => placeOn(pa, m) && placeOn(pb, m));
       if (!map) continue;
       const ma = placeOn(pa, map)!, mb = placeOn(pb, map)!;
-      const miles = Math.hypot(mb.x - ma.x, mb.z - ma.z) * MILES_PER_UNIT;
+      // To a long place the distance is to the nearest point of its course, not to its anchor:
+      // a company reaches the Anduin wherever it meets the river, and Pelargir stands on it.
+      const units = mb.line ? distanceToLine(ma.x, ma.z, mb.line)
+        : ma.line ? distanceToLine(mb.x, mb.z, ma.line)
+        : Math.hypot(mb.x - ma.x, mb.z - ma.z);
+      const miles = units * MILES_PER_UNIT;
       // The longest the leg can have taken: left at the very start of the first stop's range,
       // arrived at the very end of the next one's.
       const days = (b.span.to - a.span.from) / ONE_DAY;
@@ -101,8 +110,10 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
  */
 export function svg(map: MapId, points: Point[], width = 1600): string {
   const pad = 9;
-  const xs = points.flatMap((p) => [p.x - (p.radius ?? 0), p.x + (p.radius ?? 0)]);
-  const zs = points.flatMap((p) => [p.z - (p.radius ?? 0), p.z + (p.radius ?? 0)]);
+  const reach = (p: Point) => p.radius ?? (p.width ?? 0) / 2;
+  const corners = points.flatMap((p) => [[p.x, p.z] as [number, number], ...p.line ?? []].map(([x, z]) => ({ x, z, r: reach(p) })));
+  const xs = corners.flatMap((c) => [c.x - c.r, c.x + c.r]);
+  const zs = corners.flatMap((c) => [c.z - c.r, c.z + c.r]);
   const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad;
   const z0 = Math.min(...zs) - pad, z1 = Math.max(...zs) + pad;
   const k = width / (x1 - x0), height = Math.round((z1 - z0) * k);
@@ -114,6 +125,13 @@ export function svg(map: MapId, points: Point[], width = 1600): string {
   ];
   for (let g = Math.ceil(x0 / 10) * 10; g <= x1; g += 10) o.push(`<line x1="${X(g)}" y1="0" x2="${X(g)}" y2="${height}" stroke="${gold}" stroke-opacity="0.06"/>`);
   for (let g = Math.ceil(z0 / 10) * 10; g <= z1; g += 10) o.push(`<line x1="0" y1="${Y(g)}" x2="${width}" y2="${Y(g)}" stroke="${gold}" stroke-opacity="0.06"/>`);
+  // A long place: a broad soft band for a wall or a forest, a thin bright line for a river.
+  for (const p of points) if (p.line) {
+    const pts = p.line.map(([x, z]) => `${X(x)},${Y(z)}`).join(' ');
+    o.push(p.width
+      ? `<polyline points="${pts}" fill="none" stroke="${gold}" stroke-opacity="0.12" stroke-width="${(p.width * k).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`
+      : `<polyline points="${pts}" fill="none" stroke="#7fa8c9" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`);
+  }
   for (const p of points) if (p.radius) {
     o.push(`<circle cx="${X(p.x)}" cy="${Y(p.z)}" r="${(p.radius * k).toFixed(1)}" fill="${gold}" fill-opacity="0.045" stroke="${gold}" stroke-opacity="0.18" stroke-dasharray="3 4"/>`);
   }

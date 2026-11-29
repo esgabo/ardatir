@@ -3,7 +3,7 @@ import { ONE_DAY } from '../src/data/calendar.ts';
 import type { Journey, MapId, Place } from '../src/data/types.ts';
 import { CEILING, MILES_PER_UNIT, legs, pointsByMap, svg, unplaced } from '../scripts/content/map.ts';
 
-const place = (id: string, map?: { on: MapId; x: number; z: number; radius?: number }[]) =>
+const place = (id: string, map?: { on: MapId; x: number; z: number; radius?: number; line?: [number, number][]; width?: number }[]) =>
   ({ id, name: { en: id }, summary: { en: '' }, ...map ? { map } : {} }) as unknown as Place;
 
 /** A waypoint whose honest range runs from `from` to `to`, in days on one year's axis. */
@@ -69,6 +69,29 @@ describe('legs', () => {
       journey('fast', stop('bree', 0), stop('weathertop', 0)),
     ]);
     expect(out.map((l) => l.journey)).toEqual(['fast', 'slow']);
+  });
+});
+
+describe('long places', () => {
+  const places = [
+    place('pelargir', [{ on: 'middle-earth', x: 54, z: 80 }]),
+    place('pelennor', [{ on: 'middle-earth', x: 52, z: 66 }]),
+    place('anduin', [{ on: 'middle-earth', x: 55, z: 72, line: [[56, 65], [54, 80]] }]),
+  ];
+
+  it('measures a leg to a river to the nearest point of its course, not to its anchor', () => {
+    // Pelargir stands on the Anduin, so a company setting out from it is already there.
+    const [l] = legs(places, [journey('fleet', stop('pelargir', 0), stop('anduin', 1))]);
+    expect(l.miles).toBeCloseTo(0);
+  });
+
+  it('draws a river as a thin line and a broad place as a band', () => {
+    const s = svg('middle-earth', [
+      { id: 'anduin', name: 'The Anduin', x: 55, z: 72, line: [[56, 65], [54, 80]] },
+      { id: 'mirkwood', name: 'Mirkwood', x: 58, z: 15, line: [[60, -12], [57, 36]], width: 15 },
+    ]);
+    expect(s.match(/<polyline /g)).toHaveLength(2);
+    expect(s).toMatch(/<polyline [^>]*stroke-width="2"/);
   });
 });
 

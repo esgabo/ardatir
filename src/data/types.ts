@@ -244,6 +244,15 @@ export interface PlacePoint {
   x: number;
   z: number;
   radius?: number;
+  /**
+   * For a place that runs along a line rather than sitting round a point — a river, a mountain
+   * wall, a long forest — its course as `[x, z]` points in order, at least two. `x`/`z` stay the
+   * place's anchor (where a pin or a name goes) and must lie on the band. Never with `radius`: a
+   * region is round or it is long, and a circle cannot hold the Anduin. docs/MAP.md.
+   */
+  line?: [number, number][];
+  /** How wide the band along `line` is, edge to edge, in units: the Pelóri's thickness, Mirkwood's breadth. A river may have none. */
+  width?: number;
 }
 
 export interface Place {

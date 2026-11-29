@@ -77,6 +77,35 @@ centred here*, which is all a label, a glow or a hit area needs. A region is del
 drawn as a polygon, because we do not know its outline to that precision and inventing one
 would be inventing geography.
 
+A **long place** — a river, a mountain wall, a forest far longer than it is wide — runs along a
+`line` instead, a course of `[x, z]` points in order, with an optional `width`, edge to edge:
+
+```yaml
+map: { on: middle-earth, x: 58, z: 15, line: [[60, -12], [57, 36]], width: 15 }   # Mirkwood
+map: { on: aman, x: 2, z: 0, line: [[3, -30], [2, 0], [3, 30]], width: 5 }        # the Pelóri
+```
+
+A river takes no width and is drawn as a line; a wall or a forest is a band along it. This is
+one shape and not a second kind of polygon, and it does not break the rule above: **a line is
+not an outline**. We do not know where Mirkwood's eaves wander, but we do know which way it runs
+and that the Forest Gate is on its western edge, and the books walk the Anduin past a dozen
+places they name. So a course is threaded through places the content already holds — the
+Anduin through Sarn Gebir, the Argonath, Osgiliath and Pelargir — and a breadth is set by what
+the place's own neighbours say of it: Mirkwood is as wide as the Forest Gate and the
+Elvenking's halls need it to be, and no wider, so Beorn's house stays out in the vale.
+
+It exists because a circle failed three times: the Pelóri are a wall, not a disc; a circle wide
+enough to reach the Elvenking's halls also covered the Anduin vale; and the black fleet's voyage
+had nowhere to be but the port it left from. `radius` and `line` never go together — a region is
+round or it is long.
+
+The anchor, `x`/`z`, stays: it is where a pin or a name goes. It must lie on the band, within
+half the `width` of the line (or twenty miles of a line with none), or the build refuses it, so
+a typo in either cannot put a river's name a hundred miles from its water. A journey leg to a
+long place is measured to the **nearest point of its course**, not to the anchor: a company
+meets the Anduin wherever it reaches the river, and Pelargir stands on it. All of this distance
+lives in `src/data/geometry.ts`, as date math lives in `calendar.ts`.
+
 A place on **more than one map** gives a list:
 
 ```yaml
@@ -109,7 +138,9 @@ nudging them apart.
 2. **Say in miles which way and how far** the new place lies from it, from the texts: *Lake-town
    is about 30 miles down the Long Lake from the Forest River's mouth.*
 3. **Divide by ten, add to the neighbour.** East adds to `x`, south adds to `z`.
-4. If it is a land rather than a spot, give it a `radius`: half its width, in units.
+4. If it is a land rather than a spot, give it a `radius`: half its width, in units. If it is
+   long — a river, a range, a long forest — give it a `line` through the places the sources put
+   on it, and a `width` if it has one; then put the anchor somewhere on it.
 5. Put the reasoning in a `#` comment on the line. Every place has one; they are what makes
    the next correction cheap.
 6. `npm run content`. Nothing checks whether geography is *right* — only an author can — so the
@@ -121,7 +152,7 @@ around here* far more honestly than a point does.
 ## What the build does with it
 
 `scripts/content/build.ts` parses `map:` into `Place.map`, an array of
-`{ on, x, z, radius? }` (`PlacePoint` in `src/data/types.ts`), one entry per map, carried into
+`{ on, x, z, radius?, line?, width? }` (`PlacePoint` in `src/data/types.ts`), one entry per map, carried into
 `public/data/index.json`. A stage drawing one map picks its entry:
 
 ```ts
@@ -129,7 +160,8 @@ const here = place.map?.find((p) => p.on === 'middle-earth');
 ```
 
 Errors: an unknown `on`, a missing or non-numeric `x`/`z`, a non-positive `radius`, a value
-past ±500, the same map twice, or a `map:` that is neither a mapping, a list of mappings, nor
+past ±500, a `line` of fewer than two `[x, z]` points or running off the map, a `width` without
+a `line` or not positive, `radius` and `line` together, an anchor off its own band, the same map twice, or a `map:` that is neither a mapping, a list of mappings, nor
 the word `nowhere`. An unknown field inside an entry is a warning, like everywhere else.
 
 Warning: a place with no `map:` at all where a `scripted` or later event happens — the world
