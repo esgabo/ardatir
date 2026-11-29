@@ -320,6 +320,65 @@ const UI = {
   kin_ancestor: { en: '{a}, ancestor of {b}', es: '{a}, de los antepasados de {b}' },
   kin_descendant: { en: '{a}, descendant of {b}', es: '{a}, descendiente de {b}' },
   kin_kin: { en: '{a}, kin of {b}', es: '{a}, pariente de {b}' },
+  // Fostering is not descent and not marriage, so it is said as what it is: who raised whom.
+  // Spanish takes no gender from the person, as everywhere here, so the phrasing avoids it.
+  'kin_foster-parent': { en: '{a}, who raised {b}', es: '{a}, quien crió a {b}' },
+  kin_fosterling: { en: '{a}, raised by {b}', es: '{a}, criado por {b}' },
+  // Derived relations the parentage graph can say (src/kinGraph.ts). Gender is never stored, so
+  // the neutral words are used, as kin_sibling and kin_cousin already are (§3.2, §4.11).
+  'kin_half-sibling': { en: '{a}, half-sibling of {b}', es: '{a} y {b}, medio hermanos' },
+  kin_grandparent: { en: '{a}, grandparent of {b}', es: '{a}, de los abuelos de {b}' },
+  kin_grandchild: { en: '{a}, grandchild of {b}', es: '{a}, de los nietos de {b}' },
+  kin_twin: { en: '{a}, twin of {b}', es: '{a} y {b}, gemelos' },
+  // Family trees (#89, docs/DESIGN.md §3.6): rows are generations, never years.
+  title_kin: { en: 'Family', es: 'Familia' },
+  kinTitle: { en: 'Family tree', es: 'Árbol genealógico' },
+  kinIntro: {
+    en: 'Rows here are generations counted from {name}, not years: a tree owns descent, and descent is not time. Every card opens the tree on that life.',
+    es: 'Las filas son generaciones contadas desde {name}, no años: un árbol trata del linaje, y el linaje no es el tiempo. Cada ficha abre el árbol en esa vida.',
+  },
+  seeFamily: { en: 'See their family', es: 'Ver su familia' },
+  kinNobody: {
+    en: 'The sources name no family for {name}: no parent, child or spouse of theirs is written down here.',
+    es: 'Las fuentes no nombran familia de {name}: aquí no consta ningún padre, hijo ni cónyuge.',
+  },
+  kinCentre: { en: 'At the centre', es: 'En el centro' },
+  kinAlso: { en: 'Also here', es: 'También aquí' },
+  kinRemoveLine: { en: 'Take this line out', es: 'Quitar esta línea' },
+  kinUpMore: { en: 'More ancestors', es: 'Más antepasados' },
+  kinUpLess: { en: 'Fewer ancestors', es: 'Menos antepasados' },
+  kinDownMore: { en: 'More descendants', es: 'Más descendientes' },
+  kinDownLess: { en: 'Fewer descendants', es: 'Menos descendientes' },
+  kinWholeLine: { en: 'The whole line: {n} generations', es: 'Toda la línea: {n} generaciones' },
+  kinWholeLineNamed: { en: '{house}: {n} generations', es: '{house}: {n} generaciones' },
+  kinMore: { en: 'and {n} more', es: 'y {n} más' },
+  kinMoreFamily: { en: 'and {n} more of the {name} family', es: 'y {n} más de la familia {name}' },
+  kinShowBand: { en: 'Show this whole generation', es: 'Mostrar toda esta generación' },
+  // One band per generation; the deep ones are counted instead of named.
+  band_0: { en: 'Their generation', es: 'Su generación' },
+  'band_-1': { en: 'Parents', es: 'Padres' },
+  'band_-2': { en: 'Grandparents', es: 'Abuelos' },
+  band_1: { en: 'Children', es: 'Hijos' },
+  band_2: { en: 'Grandchildren', es: 'Nietos' },
+  bandAbove: { en: '{n} generations above', es: '{n} generaciones antes' },
+  bandBelow: { en: '{n} generations below', es: '{n} generaciones después' },
+  // How two people are related: a term where one exists, else the ancestor they share. Cousin
+  // degrees are never printed (§3.6).
+  kinShare: {
+    en: 'They share an ancestor: {name}, {ga} above {a} and {gb} above {b}.',
+    es: 'Comparten un antepasado: {name}, {ga} por encima de {a} y {gb} por encima de {b}.',
+  },
+  generationOne: { en: 'one generation', es: 'una generación' },
+  generationMany: { en: '{n} generations', es: '{n} generaciones' },
+  kinUnrelated: {
+    en: 'Nothing in our content joins {a} and {b} by descent.',
+    es: 'Nada de nuestro contenido une a {a} y {b} por linaje.',
+  },
+  kinBorn: { en: 'born {date}', es: 'nacido en {date}' },
+  kinDied: { en: 'died {date}', es: 'murió en {date}' },
+  kinOtherKind: { en: 'of another kind than {name}', es: 'de otra clase que {name}' },
+  kinHalfNote: { en: 'half-siblings: they share one parent', es: 'medio hermanos: comparten un progenitor' },
+  kinDotted: { en: 'Said by the sources, not drawn from descent', es: 'Lo dicen las fuentes, no se deduce del linaje' },
   // Battles: their sides (factions)
   against: { en: 'against', es: 'contra' },
   sidesTitle: { en: 'The sides', es: 'Los bandos' },

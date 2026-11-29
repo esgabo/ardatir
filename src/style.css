@@ -506,7 +506,7 @@ a.r-nav-card:hover { border-color: var(--line); background: rgba(232, 199, 122, 
 .r-more { display: inline-block; margin-top: 14px; font-size: 13px; color: var(--gold); text-decoration: none; }
 .r-more:hover { text-decoration: underline; text-underline-offset: 3px; }
 a.r-person { color: inherit; text-decoration: none; }
-.sel-link { display: inline-block; margin-top: 12px; font-size: 12px; color: var(--gold); text-decoration: none; }
+.sel-link { display: inline-block; margin-top: 12px; margin-right: 14px; font-size: 12px; color: var(--gold); text-decoration: none; }
 .sel-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Character lanes (docs/DESIGN.md §3.2) ---------- */
@@ -624,6 +624,115 @@ a.r-person { color: inherit; text-decoration: none; }
   .ln-row.crossing .ln-body { padding: 8px 10px; }
   .lp-add { max-width: none; }
   .lane-toggle { width: 40px; height: 40px; }
+}
+
+/* ---------- Family trees (docs/DESIGN.md §3.6) ----------
+   The look is ours and that matters here more than anywhere: the published genealogies are
+   Tolkien's own diagrams, so nothing of their layout or typography is borrowed. No ruled boxes
+   (a card is a quiet panel with one lit edge), no columns of small capitals (names are the
+   site's serif), and no "=" between spouses: a couple's tie is a stroked line with the site's
+   diamond on it, drawn in the SVG under the cards. */
+.kin-page { max-width: none; padding-left: 0; padding-right: 0; }
+.kin-page > *:not(.kn-tree) { box-sizing: border-box; max-width: 884px; margin-left: auto; margin-right: auto; padding-left: 32px; padding-right: 32px; }
+.kn-relation {
+  margin: 14px auto 0; max-width: 62ch; padding: 10px 14px; border-left: 2px solid var(--gold);
+  background: color-mix(in srgb, var(--gold) 6%, transparent);
+  font-family: var(--serif); font-size: 18px; line-height: 1.5; color: var(--ink); text-wrap: pretty;
+}
+.kn-nobody { margin-top: 24px; }
+.kn-also { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 22px; }
+.kn-also .r-label { margin: 0 4px 0 0; }
+.kn-also-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 6px 0 14px;
+  border: 1px solid var(--line); border-radius: 999px; background: rgba(232, 199, 122, 0.06); font-size: 14px;
+}
+.kn-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.kn-btn {
+  height: 32px; padding: 0 13px; border: 1px solid var(--line-soft); border-radius: 999px;
+  background: transparent; color: var(--muted); font: inherit; font-size: 13px;
+}
+.kn-btn:not(:disabled):hover { color: var(--ink); border-color: var(--gold-soft); }
+.kn-btn:disabled { opacity: 0.35; }
+.kn-btn.whole { color: var(--gold); border-color: var(--line); border-style: dashed; }
+.kn-btn.whole:hover { border-style: solid; }
+
+/* One scroll container for the whole tree, so the ties keep step with the cards; the generation
+   labels stay put at its left edge while the bands move sideways under them. */
+.kn-tree {
+  position: relative; margin: 32px 0 0; padding: 0 32px 8px;
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scrollbar-width: thin; scrollbar-color: rgba(232, 199, 122, 0.25) transparent;
+}
+.kn-bands { position: relative; display: flex; flex-direction: column; gap: 46px; width: max-content; min-width: 100%; }
+.kn-ties { position: absolute; top: 0; left: 0; pointer-events: none; overflow: visible; }
+.kn-ties line { stroke: var(--line); stroke-width: 1.25; }
+.kn-ties .kn-tie { stroke: var(--gold-soft); stroke-width: 1.25; }
+.kn-ties .kn-stem { stroke: rgba(232, 199, 122, 0.3); }
+.kn-ties .kn-dotted { stroke: var(--muted); stroke-width: 1.25; stroke-dasharray: 2 4; opacity: 0.75; }
+.kn-ties .kn-knot { fill: var(--ground); stroke: var(--gold-soft); stroke-width: 1; }
+
+.kn-band { display: flex; align-items: stretch; gap: 18px; }
+.kn-band-label {
+  position: relative; position: sticky; left: 0; z-index: 2; flex: none; width: 124px; display: flex; align-items: flex-start; gap: 8px;
+  padding-top: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--faint); background: linear-gradient(90deg, var(--ground) 88%, rgba(7, 8, 13, 0));
+}
+.kn-band-label .diamond { margin-top: 4px; }
+/* The scroller's own padding is to the left of the sticky label: paint it, so a card sliding
+   past does not show through beside the generation's name. */
+.kn-band-label::before { content: ''; position: absolute; right: 100%; top: -4px; bottom: -4px; width: 40px; background: var(--ground); }
+.kn-band.lit .kn-band-label { color: var(--gold-soft); }
+.kn-units { display: flex; align-items: flex-start; gap: 26px; }
+.kn-unit { display: flex; align-items: flex-start; gap: 34px; }
+
+.kn-card {
+  position: relative; box-sizing: border-box; width: 212px; display: flex; flex-direction: column; gap: 3px;
+  padding: 13px 15px; border-radius: 12px;
+  border: 1px solid transparent; box-shadow: inset 1px 0 0 var(--line-soft);
+  background: rgba(255, 255, 255, 0.015);
+}
+.kn-card:hover { background: rgba(232, 199, 122, 0.05); box-shadow: inset 1px 0 0 var(--gold-soft); }
+.kn-band.lit .kn-card { box-shadow: inset 2px 0 0 var(--line); background: rgba(232, 199, 122, 0.035); }
+.kn-card.centre { box-shadow: inset 2px 0 0 var(--gold), 0 0 24px rgba(232, 199, 122, 0.08); border-color: rgba(232, 199, 122, 0.4); background: rgba(232, 199, 122, 0.08); }
+.kn-card.also { box-shadow: inset 2px 0 0 var(--gold-soft); }
+.kn-name { margin: 0; font-family: var(--serif); font-size: 21px; font-weight: 600; line-height: 1.15; color: var(--ink); text-decoration: none; }
+a.kn-name:hover { color: var(--gold); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.kn-card.centre .kn-name { color: var(--gold); }
+.kn-kind { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); }
+.kn-card.other-kind .kn-kind { color: var(--gold); }
+.kn-card.other-kind .kn-kind::before { content: '◆ '; font-size: 8px; }
+.kn-dates { font-size: 12px; color: var(--muted); }
+.kn-sum { margin-top: 3px; font-size: 12px; line-height: 1.45; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.kn-rel, .kn-twin { margin-top: 4px; font-family: var(--serif); font-style: italic; font-size: 14px; line-height: 1.35; color: var(--gold-soft); }
+.kn-fate { margin-top: 4px; font-size: 12px; line-height: 1.45; font-style: italic; color: var(--muted); }
+.kn-life { margin-top: 7px; font-size: 11.5px; color: var(--gold); text-decoration: none; }
+.kn-life:hover { text-decoration: underline; text-underline-offset: 3px; }
+.kn-more {
+  align-self: center; height: 34px; padding: 0 14px 0 11px; display: inline-flex; align-items: center; gap: 7px;
+  border: 1px dashed var(--line); border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 13px;
+}
+.kn-more:hover { color: var(--ink); border-color: var(--gold-soft); border-style: solid; }
+.lp-kin-pair { display: inline-flex; align-items: center; gap: 6px; }
+.lp-kin-tree { font-size: 11.5px; color: var(--gold); text-decoration: none; white-space: nowrap; }
+.lp-kin-tree:hover { text-decoration: underline; text-underline-offset: 3px; }
+.r-who li { display: flex; flex-direction: column; }
+.r-who li > .r-person { flex: 1; }
+/* The link belongs to the card above it, so the rows keep their distance from the next one. */
+.r-who { row-gap: 24px; }
+.r-person-family { display: inline-block; margin-top: 5px; font-size: 11.5px; color: var(--gold); text-decoration: none; }
+.r-person-family:hover { text-decoration: underline; text-underline-offset: 3px; }
+.who-family { display: inline-block; margin: 2px 0 8px; }
+
+@media (max-width: 720px) {
+  .kn-tree { padding: 0 16px 8px; margin-top: 26px; }
+  .kin-page > *:not(.kn-tree) { padding-left: 16px; padding-right: 16px; }
+  .kn-bands { gap: 38px; }
+  .kn-band { gap: 12px; }
+  .kn-band-label { width: 92px; font-size: 10px; letter-spacing: 0.1em; }
+  .kn-units { gap: 18px; }
+  .kn-unit { gap: 24px; }
+  .kn-card { width: 178px; padding: 11px 13px; }
+  .kn-name { font-size: 19px; }
 }
 
 /* ---------- The time cursor (docs/DESIGN.md §3.1) ---------- */

@@ -3,3 +3,8 @@ name: { en: "Umbar", es: "Umbar" }
 summary:
   en: "The great haven of the south, taken by Ar-Pharazôn."
   es: "El gran puerto del sur, tomado por Ar-Pharazôn."
+# Guessed: the books give no distance to Umbar. This reads the general map's proportions as
+# about 630 miles south and 100 west of Minas Tirith (52, 66), so (52 - 10, 66 + 63). It was
+# stored as z: 105 -- 390 miles south -- while this reasoning said 630: the west agreed to the
+# mile and the south did not, which is a slip in typing the number, not a second judgment.
+map: { on: middle-earth, x: 42, z: 129 }   # the southern haven, far down the coast

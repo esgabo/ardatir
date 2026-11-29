@@ -1,7 +1,7 @@
 // The collapsible sidebar: an icon rail of views plus a panel showing the chosen
 // view (docs/DESIGN.md §3.3). Built from the content index; no framework.
 
-import { index } from './chronicle';
+import { hasFamily, index } from './chronicle';
 import type { Character, EventSummary, Lang } from './data/types';
 import { ICONS, type IconName } from './icons';
 import { t as ui, tr, type UiKey } from './i18n';
@@ -9,7 +9,7 @@ import { fold, h } from './dom';
 import { shortDate } from './format';
 import { foretoldBadge } from './foretold';
 import { hasLane, laneColor, MAX_LANES } from './lanes';
-import { eventHref, livesHref, startHref, timeHref } from './routes';
+import { eventHref, kinHref, livesHref, startHref, timeHref } from './routes';
 import { sayHint } from './learn';
 import { momentLabel } from './format';
 import { momentOfEvent, parseMoment } from './moment';
@@ -342,6 +342,10 @@ export class Sidebar {
           kin.append(b);
         });
         box.append(kin);
+      }
+      // Descent is the other half of a life (§3.6): the lanes own time, the tree owns descent.
+      if (hasFamily(c.id)) {
+        box.append(h('a', { class: 'sb-lanes-go who-family', href: kinHref(c.id, L) }, `${this.L('seeFamily')} →`));
       }
       box.append(this.eventList(index.byCharacter[c.id] ?? []));
       return box;

@@ -3,7 +3,7 @@
 // written, its links in both directions, its stories and journeys, and what else happened
 // around then (docs/DESIGN.md §3.4). Staged events open their stage instead.
 
-import { index, loadScript } from './chronicle';
+import { hasFamily, index, loadScript } from './chronicle';
 import { overlaps } from './data/calendar';
 import type { EventSummary, Lang } from './data/types';
 import { h } from './dom';
@@ -13,7 +13,7 @@ import { t as ui, tr, type UiKey } from './i18n';
 import { linkedEvents, sameTime } from './related';
 import { likelyParts, placementParts, renderParts, whyToggle } from './placement';
 import { hasLane, MAX_LANES } from './lanes';
-import { eventHref, livesHref, timeHref } from './routes';
+import { eventHref, kinHref, livesHref, timeHref } from './routes';
 import { momentOfEvent, momentPath } from './moment';
 import { foretoldBadge, foretoldLine, isForetold, sourceLabel } from './foretold';
 import { factionById, factionChip, listNodes, sidesLine } from './sides';
@@ -107,7 +107,9 @@ export function renderReader(root: HTMLElement, ev: EventSummary, host: ReaderHo
       const kind = ui(`kind_${c.kind}` as UiKey, L) || c.kind;
       ul.append(h('li', {}, h('a', { class: 'r-person', href: livesHref([c.id], L), title: S('followLife') },
         h('span', { class: 'r-person-name' }, tr(c.name, L), sayHint(c.pronounce, L)), h('span', { class: 'r-person-kind' }, kind),
-        h('span', { class: 'r-person-sum' }, tr(c.summary, L)))));
+        h('span', { class: 'r-person-sum' }, tr(c.summary, L))),
+        // The other question the books keep asking: how is this one related to the rest (§3.6).
+        hasFamily(c.id) && h('a', { class: 'r-person-family', href: kinHref(c.id, L) }, `${S('seeFamily')} →`)));
     }
     const lanes = people.filter((c) => hasLane(c.id)).slice(0, MAX_LANES).map((c) => c.id);
     art.append(h('section', { class: 'r-section' }, heading(S('whoWasThere')), ul,

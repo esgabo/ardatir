@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { collidingShown, currentBeat, layoutBeatLabels, type BeatLabelLayout } from './beatLabels';
-import { characterMap, eventById, index, loadEvent, loadIndex, playable } from './chronicle';
+import { characterMap, eventById, hasFamily, index, loadEvent, loadIndex, playable } from './chronicle';
 import { LANGS, type EventDetail, type EventSummary, type Lang } from './data/types';
 import { h } from './dom';
 import { honestDate } from './format';
@@ -15,7 +15,8 @@ import { sidesLine } from './sides';
 import { linkedEvents, sameTime } from './related';
 import { likelyParts, whyToggle } from './placement';
 import { MAX_LANES, PHONE_QUERY, renderLanes } from './lanes';
-import { eventHref, livesHref, parseRoute, startHref, timeHref, type Route } from './routes';
+import { eventHref, kinHref, livesHref, parseRoute, startHref, timeHref, type Route } from './routes';
+import type { KinState } from './kin';
 import { DEFAULT_MOMENT, momentOfEvent, momentPath, parseMoment } from './moment';
 import { fitZoom, ZOOMS, type Zoom } from './timeAxis';
 import { momentHref, renderTime, resolveMoment, type TimeState } from './timeCursor';
@@ -40,13 +41,16 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
  * lives side by side (character lanes). While a page is open the stage stays loaded
  * underneath but neither renders nor plays.
  */
-type Page = { kind: 'event'; id: string } | { kind: 'lives'; ids: string[] } | ({ kind: 'time' } & TimeState);
+type Page = { kind: 'event'; id: string } | { kind: 'lives'; ids: string[] } | ({ kind: 'time' } & TimeState)
+  | ({ kind: 'kin' } & KinState);
 let page: Page | null = null;
 /** The lives last shown side by side, so the sidebar can offer them again. */
 let laneIds: string[] = [];
 
 const pageHref = (p: Page) => (p.kind === 'event' ? eventHref(p.id, state.lang)
-  : p.kind === 'lives' ? livesHref(p.ids, state.lang) : momentHref(p, state.lang));
+  : p.kind === 'lives' ? livesHref(p.ids, state.lang)
+  : p.kind === 'kin' ? kinHref(p.id, state.lang, { up: p.up, down: p.down, also: p.also })
+  : momentHref(p, state.lang));
 
 /** The time cursor at an event's moment, with the way back to it. */
 const timeHrefFor = (e: EventSummary) => timeHref(momentPath(momentOfEvent(e, index.ages)), state.lang, { from: e.id });
@@ -75,9 +79,9 @@ function navigate(hash: string): void {
 let focusHeading = false;
 function focusView(): void {
   if (!focusHeading) return;
-  focusHeading = false;
   const h1 = page ? pageEl.querySelector<HTMLElement>('h1') : $('event-title');
-  if (!h1) return;
+  if (!h1) return; // a page still on its way in (its code is a chunk): it focuses itself when drawn
+  focusHeading = false;
   h1.tabIndex = -1;
   h1.focus({ preventScroll: true });
 }
@@ -348,6 +352,13 @@ function applyRoute(r: Route): void {
     showPage({ kind: 'lives', ids: laneIds });
     return;
   }
+  if (r.kind === 'kin') {
+    // A family tree (§3.6): the person it is centred on, how far it is grown, the lines grafted in.
+    const id = r.id && index.characters.some((c) => c.id === r.id) ? r.id : undefined;
+    if (!id) { navigate(livesHref(laneIds, state.lang)); return; } // nobody to centre on: the lives
+    showPage({ kind: 'kin', id, up: r.up, down: r.down, also: r.also.filter((x) => index.characters.some((c) => c.id === x)) });
+    return;
+  }
   if (r.kind === 'time') {
     // An unreadable moment opens the default one (the URL is then rewritten to it).
     const moment = resolveMoment(r.where) ?? parseMoment(DEFAULT_MOMENT, index.ages)!;
@@ -425,6 +436,21 @@ function renderPage(): void {
     renderCrumbs(undefined, [], ui('title_lives', L));
     renderZoom(null);
     sidebar.setView('lives'); // the rail shows where we are, without opening the drawer
+  } else if (page.kind === 'kin') {
+    const kp = page;
+    renderCrumbs(undefined, [], ui('title_kin', L));
+    renderZoom(null);
+    sidebar.setView('lives'); // descent and time are two views of one question: the rail says Lives
+    // Its own chunk: the tree's code is downloaded only by a visitor who opens one.
+    void import('./kin').then(({ renderKin }) => {
+      if (page !== kp) return;
+      renderKin(pageEl, kp, {
+        lang: () => state.lang,
+        // Growing, collapsing and recentring behave as scrubbing does: the URL follows in place.
+        changed: (s) => { Object.assign(kp, s); renderPage(); writeRoute(); },
+      });
+      focusView();
+    }).catch(() => { pageEl.textContent = ui('loadFailed', L); });
   } else if (page.kind === 'time') {
     const tp = page;
     renderTime(pageEl, tp, {
@@ -719,6 +745,11 @@ function updateDynamic(): void {
     const href = state.selected && index.lanes[state.selected]?.length ? livesHref([state.selected], L) : '';
     life.hidden = !href;
     if (href && life.getAttribute('href') !== href) { life.href = href; life.textContent = `${ui('followLife', L)} →`; }
+    // And how they are related to everyone else: the family tree (§3.6).
+    const fam = $<HTMLAnchorElement>('sel-family');
+    const famHref = state.selected && hasFamily(state.selected) ? kinHref(state.selected, L) : '';
+    fam.hidden = !famHref;
+    if (famHref && fam.getAttribute('href') !== famHref) { fam.href = famHref; fam.textContent = `${ui('seeFamily', L)} →`; }
   }
 }
 

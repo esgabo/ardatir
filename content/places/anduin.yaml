@@ -1,0 +1,16 @@
+id: anduin
+name: { en: The Anduin, es: El Anduin }
+summary:
+  en: "The Great River, running south out of the far north between the Misty Mountains and Mirkwood, past Lórien and through the Emyn Muil, by Osgiliath and Pelargir to the Bay of Belfalas."
+  es: "El Río Grande, que corre hacia el sur desde el lejano norte entre las Montañas Nubladas y el Bosque Negro, deja atrás Lórien, atraviesa las Emyn Muil y pasa por Osgiliath y Pelargir hasta la bahía de Belfalas."
+pronounce: { en: AN-doo-in, es: AN-du-in }
+# Its course is threaded through the places the content already puts on the river, not drawn
+# freehand: west of Beorn's house, the Gladden confluence, the eastern shore of Lórien, Sarn
+# Gebir, the Argonath and Nen Hithoel, Rauros, Osgiliath astride it, Pelargir, and the Delta.
+# The source in the north is a guess; the books say only that it rises far up in the north.
+# The anchor sits on the lower river between Pelargir and the Harlond, where the black fleet sailed.
+map:
+  on: middle-earth
+  x: 55
+  z: 72
+  line: [[44, -22], [45, -5], [45.5, 22], [49, 30], [48, 45], [49.5, 48.5], [50, 52], [56, 65], [54, 80], [56, 90]]

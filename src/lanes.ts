@@ -4,7 +4,7 @@
 // guess (`at`) only places journey legs between events. The rows themselves are built in
 // laneRows.ts.
 
-import { index } from './chronicle';
+import { hasFamily, index } from './chronicle';
 import { valianYears } from './data/calendar';
 import type { Character, Lang } from './data/types';
 import { h } from './dom';
@@ -13,7 +13,7 @@ import { foretoldBadge, isForetold } from './foretold';
 import { ICONS } from './icons';
 import { kinPhrase, t as ui, tr, type UiKey } from './i18n';
 import { buildRows, laneInitials, matchRank } from './laneRows';
-import { eventHref, livesHref } from './routes';
+import { eventHref, kinHref, livesHref } from './routes';
 
 export interface LanesHost {
   lang(): Lang;
@@ -96,7 +96,10 @@ export function renderLanes(root: HTMLElement, idsIn: string[], host: LanesHost)
   if (kin.length && ids.length < MAX_LANES) {
     const row = h('div', { class: 'lp-kin' }, h('span', { class: 'r-label' }, S('kinOf')));
     for (const k of kin.slice(0, 10)) {
-      row.append(h('a', { class: 'lp-kin-btn', href: livesHref([...ids, k.id], L) }, h('span', { class: 'lp-plus', 'aria-hidden': 'true' }, '+'), k.text));
+      row.append(h('span', { class: 'lp-kin-pair' },
+        h('a', { class: 'lp-kin-btn', href: livesHref([...ids, k.id], L) }, h('span', { class: 'lp-plus', 'aria-hidden': 'true' }, '+'), k.text),
+        // Lanes own time, the tree owns descent: the suggestion offers both (§3.2, §3.6).
+        hasFamily(k.id) && h('a', { class: 'lp-kin-tree', href: kinHref(k.id, L), title: S('seeFamily') }, `${S('seeFamily')} →`)));
     }
     art.append(row);
   }
