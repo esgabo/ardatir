@@ -54,7 +54,7 @@ and **one decimal** (one mile) only inside a region, where it means something �
 little up the Hill from Bywater, so they are `-12.2` and `-11.8`, not the same point.
 
 Spans, for a sense of the numbers: Middle-earth runs about x −40 (the Grey Havens) to +75
-(Erebor) and z −13 (Erebor) to +105 (Umbar). Beleriand runs about x −24 to +38 and z −1 to +48.
+(Erebor) and z −13 (Erebor) to +129 (Umbar). Beleriand runs about x −24 to +38 and z −1 to +48.
 Nothing we draw reaches ±500, and the build rejects an `x` or `z` past that as a typo.
 
 ## Writing a place's coordinates
