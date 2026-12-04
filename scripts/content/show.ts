@@ -56,11 +56,13 @@ function distance(a: string, b: string): number {
 /**
  * Up to `limit` known ids nearest to a mistyped one. An id the typed one begins with, as whole
  * words (`bilbo` in `bilbo-baginz`), comes first: edit distance alone ranks it behind strangers
- * of a similar length. The rest go by edit distance, ties alphabetical.
+ * of a similar length. The rest go by edit distance, ties alphabetical. Letter case is ignored
+ * (ids are all lower case); only the suggestions are lenient, never the lookup.
  */
 export function closestIds(index: ContentIndex, id: string, limit = 3): string[] {
+  const typed = id.toLowerCase();
   return [...new Set(allThings(index).map((t) => t.id))]
-    .map((known) => ({ known, begins: id.startsWith(`${known}-`), d: distance(id, known) }))
+    .map((known) => ({ known, begins: typed.startsWith(`${known}-`), d: distance(typed, known) }))
     .sort((a, b) => Number(b.begins) - Number(a.begins) || a.d - b.d || a.known.localeCompare(b.known))
     .slice(0, limit)
     .map((x) => x.known);
