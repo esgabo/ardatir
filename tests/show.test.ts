@@ -1,35 +1,40 @@
 // `npm run content -- show <id>` (#96): run as the real CLI, so exit codes and writes are real,
 // and the lookup itself against the fixture, so each kind can be said exactly.
+// Every CLI run gets its own copy of the repo with no public/, so no test writes the working
+// tree and none depends on another having run first.
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { buildContent, describe as summarise } from '../scripts/content/build.ts';
 import { closestIds, findThings, formatThing } from '../scripts/content/show.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
-const publicDir = path.join(root, 'public');
 const fixture = buildContent(path.join(import.meta.dirname, 'fixtures/valid/content')).index;
 const real = buildContent(path.join(root, 'content'));
 const TIMEOUT = 30_000;
 
-const cli = (...args: string[]) =>
-  spawnSync(process.execPath, [path.join(root, 'scripts/content/cli.ts'), ...args], { encoding: 'utf8' });
+const sandboxes: string[] = [];
+afterAll(() => sandboxes.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
 
-/** Every file under public/ with when it was last written: any write, or rebuild, changes it. */
-function publicState(): string[] {
-  if (!fs.existsSync(publicDir)) return [];
-  return fs.readdirSync(publicDir, { recursive: true, encoding: 'utf8' }).sort()
-    .map((f) => {
-      const s = fs.statSync(path.join(publicDir, f), { bigint: true });
-      return `${f} ${s.ino} ${s.mtimeNs}`;
-    });
+/**
+ * Runs the CLI in a fresh copy of the repo, which it takes as its root. The code is copied, since
+ * a link would resolve back to the working tree; what it only reads is linked.
+ */
+function cli(...args: string[]) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ardatir-show-'));
+  sandboxes.push(dir);
+  for (const f of ['package.json', 'scripts', 'src']) fs.cpSync(path.join(root, f), path.join(dir, f), { recursive: true });
+  for (const f of ['content', 'assets', 'node_modules']) fs.symlinkSync(path.join(root, f), path.join(dir, f));
+  const r = spawnSync(process.execPath, [path.join(dir, 'scripts/content/cli.ts'), ...args], { encoding: 'utf8' });
+  const publicDir = path.join(dir, 'public');
+  return { ...r, publicDir, wrote: fs.existsSync(publicDir) };
 }
 
 describe('show: the command', () => {
   it('show bilbo prints kind, both names and event ids, exits 0 and writes nothing', () => {
-    const before = publicState();
     const r = cli('show', 'bilbo');
     expect(r.status).toBe(0);
     expect(real.index.byCharacter.bilbo.length).toBeGreaterThan(0);
@@ -41,44 +46,41 @@ describe('show: the command', () => {
       `  events:  ${real.index.byCharacter.bilbo.join(', ')}`,
       '',
     ].join('\n'));
-    expect(publicState()).toEqual(before);
+    expect(r.wrote).toBe(false);
   }, TIMEOUT);
 
   it('show with no id prints a one-line usage message, exits 1 and writes nothing', () => {
-    const before = publicState();
     const r = cli('show');
     expect(r.status).toBe(1);
     expect(r.stdout).toBe('');
     expect(r.stderr).toBe('usage: npm run content [-- show <id>]\n');
-    expect(publicState()).toEqual(before);
+    expect(r.wrote).toBe(false);
   }, TIMEOUT);
 
   it('an unknown id prints the three closest known ids, exits 1 and writes nothing', () => {
-    const before = publicState();
     const r = cli('show', 'bilbo-baginz');
     expect(r.status).toBe(1);
     expect(r.stdout).toBe('');
     const suggested = r.stderr.match(/^unknown id "bilbo-baginz"; closest: (.+)\n$/)![1].split(', ');
     expect(suggested).toHaveLength(3);
     expect(suggested).toContain('bilbo');
-    expect(publicState()).toEqual(before);
+    expect(r.wrote).toBe(false);
   }, TIMEOUT);
 
   it('any other argument, or one too many, prints the usage line, exits 1 and writes nothing', () => {
-    const before = publicState();
     for (const args of [['shwo', 'bilbo'], ['--help'], ['show', 'bilbo', 'gandalf']]) {
       const r = cli(...args);
       expect(r.status).toBe(1);
       expect(r.stderr).toBe('usage: npm run content [-- show <id>]\n');
+      expect(r.wrote).toBe(false);
     }
-    expect(publicState()).toEqual(before);
   }, TIMEOUT);
 
   it('with no arguments prints the build summary and writes public/data as before', () => {
     const r = cli();
     expect(r.status).toBe(0);
     expect(r.stdout).toBe(`${summarise(real)}\n`);
-    expect(fs.readFileSync(path.join(publicDir, 'data/index.json'), 'utf8')).toBe(JSON.stringify(real.index));
+    expect(fs.readFileSync(path.join(r.publicDir, 'data/index.json'), 'utf8')).toBe(JSON.stringify(real.index));
   }, TIMEOUT);
 });
 
@@ -120,6 +122,12 @@ describe('show: the lookup', () => {
   it('says "no Spanish yet" and "none" when there is nothing', () => {
     expect(formatThing({ id: 'x', kind: 'place', name: { en: 'X' }, events: [] }))
       .toBe('x\n  kind:    place\n  English: X\n  Spanish: no Spanish yet\n  events:  none');
+  });
+
+  it('suggestions ignore letter case, while the lookup stays strict', () => {
+    expect(findThings(real.index, 'BILBO')).toEqual([]);
+    expect(closestIds(real.index, 'BILBO')[0]).toBe('bilbo');
+    expect(closestIds(real.index, 'Bilbo-Baginz')).toEqual(closestIds(real.index, 'bilbo-baginz'));
   });
 
   it('suggests at most three ids, nearest first, without repeats', () => {
