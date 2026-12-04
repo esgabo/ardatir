@@ -25,9 +25,13 @@ function allThings(index: ContentIndex): Thing[] {
   ];
 }
 
-/** Everything this id names: more than one when, say, a place and an event share it. */
+/**
+ * Everything this id names, whatever its letter case (ids are all lower case): more than one when,
+ * say, a place and an event share it.
+ */
 export function findThings(index: ContentIndex, id: string): Thing[] {
-  return allThings(index).filter((t) => t.id === id);
+  const typed = id.toLowerCase();
+  return allThings(index).filter((t) => t.id === typed);
 }
 
 export function formatThing(t: Thing): string {
@@ -56,8 +60,8 @@ function distance(a: string, b: string): number {
 /**
  * Up to `limit` known ids nearest to a mistyped one. An id the typed one begins with, as whole
  * words (`bilbo` in `bilbo-baginz`), comes first: edit distance alone ranks it behind strangers
- * of a similar length. The rest go by edit distance, ties alphabetical. Letter case is ignored
- * (ids are all lower case); only the suggestions are lenient, never the lookup.
+ * of a similar length. The rest go by edit distance, ties alphabetical. Letter case is ignored,
+ * as in the lookup.
  */
 export function closestIds(index: ContentIndex, id: string, limit = 3): string[] {
   const typed = id.toLowerCase();
