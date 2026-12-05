@@ -1,5 +1,6 @@
 stage: diorama
-duration: 36
+# Seconds when there is no recording playing; long enough to read the five passages muted.
+duration: 52
 # Bag End (assets/kits/shire/bag-end.glb, scripts/models/blender/shire.py): the morning at the
 # round door, then the next evening inside, seen through the cut-away Hill.
 #
@@ -70,6 +71,8 @@ narration:
   mark: 0.26
   dwarves: 0.44
   quest: 0.72
+  # Provisional: the staging of the song (#108) sets the final t.
+  song: 0.84
 tracks:
   - characterId: bilbo
     keyframes:
