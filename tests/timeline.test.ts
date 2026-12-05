@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { footsteps } from '../src/sound/cues.ts';
 import { actionMix, crowding, headingAt, onTile, samplePose, strideSeconds } from '../src/timeline';
 
 const at = (x: number, z: number, action: 'hide' | 'walk' | 'run' | 'idle', t: number) => ({ t, x, z, action });
@@ -95,6 +96,23 @@ describe('standing on something (Keyframe.y)', () => {
     expect(samplePose(track, 0.5).y).toBeCloseTo(0.5, 6);
     expect(samplePose(track, 0.75).y).toBeCloseTo(0.25, 6);
     expect(samplePose(track, 1).y).toBe(0);
+  });
+});
+
+describe('sitting', () => {
+  const seated = { characterId: 'a', keyframes: [
+    { t: 0, x: 1, z: 1, action: 'sit' as const },
+    { t: 1, x: 1, z: 1, action: 'sit' as const },
+  ] };
+
+  it('keeps a figure where it is, sitting', () => {
+    expect(samplePose(seated, 0.5)).toMatchObject({ x: 1, z: 1, action: 'sit', moving: false });
+  });
+
+  it('makes no footsteps', () => {
+    for (let i = 0; i < 100; i++) {
+      expect(footsteps([{ track: seated, height: 1 }], i / 100, (i + 1) / 100, 10, () => 0.8)).toEqual([]);
+    }
   });
 });
 

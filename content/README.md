@@ -115,6 +115,8 @@ tracks:
       - { t: 0, x: -4, z: 3, action: walk, thought: { en: ..., es: ... } }
 ```
 
+A keyframe's `action` is one of `idle` (the default), `walk`, `run`, `fight`, `talk`, `hide`, `sit`, `play` (an instrument, seated); the build rejects any other. A figure moving between keyframes walks or runs. A model without a clip for the action falls back (`docs/MODELS.md`, "Clips").
+
 An event may be staged in a place built for it, and say how its light changes:
 
 ```yaml
@@ -141,7 +143,7 @@ Standing on something, `y`:
 
 A figure is placed on the kit's walkable `terrain`, which runs underneath the things the kit builds on top of it — a log, a bench, a doorstep, a bridge. Without `y` a figure placed at a seat's own spot stands *inside* it, buried to the waist. `y` is how high that surface is, in tile units; it is interpolated like `x` and `z`, so a figure can step up onto something and down again. Leave it out for anyone on the ground.
 
-There is no sitting pose yet, so a seat is still a place to stand beside rather than on; the build warns when two figures end up in the same spot (`stand inside each other`), since nothing pushes them apart at render time — where everyone stands is the staging's composition, and has to stay a pure function of `t`.
+A figure that `sit`s or `play`s (an instrument, seated) is put on its seat with `y` = **the seat's height above the ground − the pose's hip height** (how high the hips are in that figure's seated clip, in tile units), so `y` is often negative for a low seat. A figure moving between two keyframes still walks or runs, so give it a `sit` keyframe where it arrives and another where it gets up. The build warns when two figures end up in the same spot (`stand inside each other`), since nothing pushes them apart at render time — where everyone stands is the staging's composition, and has to stay a pure function of `t`.
 
 ### `camera`: how the scene is framed
 

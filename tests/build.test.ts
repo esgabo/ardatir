@@ -464,6 +464,17 @@ describe('the valid fixture', () => {
     expect(ok.errors).toEqual([]);
   });
 
+  it('sit and play are accepted', () => {
+    const ok = buildWith([
+      { file: `${PARTY}/staging.yaml`, replace: ['x: 0, z: 0, action: idle }', 'x: 0, z: 0, action: sit }'] },
+      { file: `${PARTY}/staging.yaml`, replace: ['x: 1.5, z: -1.5, action: talk }', 'x: 1.5, z: -1.5, action: play }'] },
+    ]);
+    expect(ok.errors).toEqual([]);
+    const tracks = ok.details.find((d) => d.id === 'the-party')!.tracks;
+    expect(tracks[0].keyframes[0].action).toBe('sit');
+    expect(tracks[1].keyframes[0].action).toBe('play');
+  });
+
   it('reads factions, a battle\'s sides and its armies, and finds a faction\'s battles', () => {
     expect(r.index.factions.map((f) => f.id)).toEqual(['bagginses', 'sackville-bagginses']);
     expect(r.index.factions[0]).toEqual({ id: 'bagginses', name: { en: 'The Bagginses', es: 'Los Bolsón' }, color: '#6a8a3a', kind: 'hobbit', summary: { en: 'Respectable hobbits.', es: 'Hobbits respetables.' }, leaders: ['bilbo'] });
@@ -719,6 +730,7 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'army with an unknown action', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['action: walk }\n', 'action: talk }\n'] }], error: 'armies[0].keyframes[1].action: one of idle, walk, run, fight' },
 
   // Staging and recordings
+  { name: 'unknown action is an error', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['x: 0, z: 0, action: idle }', 'x: 0, z: 0, action: dance }'] }], error: 'tracks[0].keyframes[0].action: unknown action "dance"; one of idle, walk, run, fight, talk, hide, sit, play' },
   { name: 'unknown stage', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['stage: diorama', 'stage: film'] }], error: 'stage: one of cosmos, diorama' },
   { name: 'narration not rising', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['{ door: 0, tea: 0.5 }', '{ door: 0.6, tea: 0.5 }'] }], error: 'narration.tea: starts before the passage before it' },
   { name: 'narration passage without a time', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['{ door: 0, tea: 0.5 }', '{ door: 0 }'] }], error: 'narration.tea: needs a time 0–1' },

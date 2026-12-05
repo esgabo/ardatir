@@ -79,8 +79,8 @@ tracks:
       - { t: 0.86, x: 4.30, z: 2.74, action: idle }
       - { t: 0.93, x: 4.30, z: 2.75, action: walk }
       - { t: 1, x: 8.02, z: 2.75, action: walk }
-  # Dori and Gloin stand beside the inn's trestle tables rather than at them: with no sitting
-  # pose, a figure placed on a bench stands inside it (#81).
+  # Dori and Gloin stand beside the inn's trestle tables rather than at them: until their models
+  # have a sitting clip (#107), a figure placed on a bench stands inside it (#81).
   - characterId: dori
     keyframes:
       - { t: 0, x: 1.20, z: 1.45, action: idle }
