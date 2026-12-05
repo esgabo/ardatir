@@ -12,7 +12,7 @@ import {
   EXTRA_DAYS, LANGS, LIGHT_PRESETS, LINK_TYPES, PRECISIONS, SEASONS, STATUSES,
   type Age, type Arc, type ArcDetail, type AtReason, type Beat, type Character, type ContentIndex, type EventDetail, type EventLink,
   type Family, type House,
-  AUTHORED_CUES, type CameraKey, type CoverKey, type EventScript, type EventSummary, type Journey, type Keyframe, type Lang, type LaneEntry, type LightKey, type LightPreset, type LinkType, type LocalizedText, type SoundKey,
+  AUTHORED_CUES, TRACK_ACTIONS, type CameraKey, type CoverKey, type EventScript, type EventSummary, type Journey, type Keyframe, type Lang, type LaneEntry, type LightKey, type LightPreset, type LinkType, type LocalizedText, type SoundKey,
   MAP_IDS, type MapId, type PlacePoint,
   type NarrationAudio, type NarrationSegment, type Narrator, type NarratorVoice, type Place, type Precision, type Span, type StageKind,
   type Status, type StoryDate, type Track, type When,
@@ -781,6 +781,9 @@ export function buildContent(contentDir: string): BuildResult {
         if (k.y !== undefined) {
           if (typeof k.y !== 'number' || !(k.y >= -1 && k.y <= 4)) R.error(sf, `${what}.y: expected a height in tile units, -1 to 4`);
           else if (k.y !== 0) y = k.y;
+        }
+        if (k.action !== undefined && !(TRACK_ACTIONS as readonly unknown[]).includes(k.action)) {
+          R.error(sf, `${what}.action: unknown action ${JSON.stringify(k.action)}; one of ${TRACK_ACTIONS.join(', ')}`);
         }
         kfs.push({ t: k.t, x: k.x, z: k.z, ...y !== undefined ? { y } : {}, ...k.action ? { action: k.action as Keyframe['action'] } : {}, ...k.thought ? { thought: text(sf, k.thought, `${what}.thought`) } : {} });
       });

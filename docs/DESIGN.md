@@ -1083,13 +1083,13 @@ Everything on screen today is a **placeholder** (stand-in figures, generic terra
 - **Characters are modelled in Blender** and exported as **glTF**: low-poly, but with **enough detail to look good**: spend polygons where they carry character (hair in chunky faceted curls, beards, hats, coat tails, hands, feet) and keep the rest simple. Faceted flat-shaded surfaces; slightly more detail on characters and trees than on terrain.
 - **Proportions are film-like**: realistic heights and builds, no enlarged heads; hobbits look like small adults, not toys.
 - **Faces are simplified**: clear shapes for nose, brow and beard, small modest eyes, no detailed likeness. Expression comes from posture and animation more than from faces.
-- **Shared rigs and animation sets** per body type (hobbit, dwarf, man/elf, wizard, troll), so one set of clips (idle, walk, run, talk, gesture, fight, hide…) serves many characters. Animation playback stays a pure function of the event time `t`.
+- **Shared rigs and animation sets** per body type (hobbit, dwarf, man/elf, wizard, troll), so one set of clips (idle, walk, run, talk, gesture, fight, hide, sit, play…) serves many characters. Animation playback stays a pure function of the event time `t`.
 - **Kits for places**: the Shire (hobbit-holes with round doors, hills, gardens, hedges), Rivendell, Mirkwood, Lake-town, the Mountain, built from reusable pieces.
 - **Designs come from Tolkien's descriptions**, not from the films or series: proportions and mood may echo film-like realism, but no recognisable film designs or likenesses.
 - **Light and mood carry the story**: time of day (the dawn that turns the trolls to stone), weather, warm interiors, colour grading per place. See §9.1.
 - **Budgets**: models stay small enough for a static site on ordinary laptops and phones (compressed glTF, shared textures or flat colours, no Git LFS, since GitHub Pages doesn't serve it): a character ≤ 300 kB, a kit file ≤ 800 kB, a prop ≤ 100 kB after meshopt compression, checked by the build (`MODEL_BUDGETS` in `scripts/content/models.ts`).
 - **Pipeline** ([`MODELS.md`](MODELS.md), #20): sources and exports live in `assets/` (`characters/<id>/<id>.glb`, optional `<id>.blend` beside it, never deployed; `kits/<kit>/`, `props/<id>/`). Export from Blender as glTF binary, Y-up, transforms applied, one scene per asset, no Draco; `npm run model:pack` compresses with meshopt (gltfpack) into `assets/`. A character's `model:` (and a track's per-event `model:` in `staging.yaml`) links it; the build checks it exists, is a loadable `.glb` and fits its budget, and copies it into the site.
-- **In the diorama**: the placeholder figure stands while a model loads and whenever there is none or it fails; models are scaled to the placeholder's height times `Character.scale`, so relative heights stay in content. Clips named `idle`, `walk`, `run`, `talk`, `hide`, `fight` play for the pose sampled at `t`, with an `AnimationMixer` whose time is **set** from `t` each frame (never advanced by the wall clock), so scrubbing and deep links stay exact (#22); without clips the placeholder's motion stays.
+- **In the diorama**: the placeholder figure stands while a model loads and whenever there is none or it fails; models are scaled to the placeholder's height times `Character.scale`, so relative heights stay in content. Clips named `idle`, `walk`, `run`, `talk`, `hide`, `fight`, `sit`, `play` play for the pose sampled at `t`, with an `AnimationMixer` whose time is **set** from `t` each frame (never advanced by the wall clock), so scrubbing and deep links stay exact (#22); without clips the placeholder's motion stays.
 - **Asset plan**: every model *The Hobbit* needs, with rig, priority and status, is listed in [`ASSETS.md`](ASSETS.md).
 
 ### 9.1 The render look (#76)
@@ -1148,10 +1148,12 @@ standing **on** something the kit built above it.
   crowding is a **build warning** (`crowding` in `src/timeline.ts`): two figures within a
   figure-width of each other at the same `t`, standing still or walking through each other,
   with figures offstage and figures on different levels left alone.
-- **There is no sitting pose yet.** Until one exists, a seat is a place to stand beside rather
-  than on, which is how the trolls and the Green Dragon's dwarves are staged. When one arrives
-  it belongs with `y`: the pose puts the hips at a known height above the feet, and `y` is the
-  seat's height less that, so the figure's weight lands on the seat.
+- **Sitting is `y` again.** `sit` and `play` (an instrument, seated) are keyframe actions
+  (#103). A seated pose puts the hips at a known height above the figure's origin, so the
+  author writes `y` = **seat height − the pose's hip height** and the figure's weight lands on
+  the seat. A model without such a clip, and the placeholder figure, is lowered instead (as for
+  `hide`). The `sit` and `play` clips themselves are #107; until a model has them, a seat is
+  still better as a place to stand beside.
 
 ### 9.3 How a scene is framed (#28)
 
