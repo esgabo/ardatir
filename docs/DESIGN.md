@@ -1078,7 +1078,7 @@ After every navigation, focus moves to the new view's heading (its `h1`), so key
 
 ## 9. Art direction
 
-Everything on screen today is a **placeholder** (stand-in figures, generic terrain, sliding movement). The real look is built in phase 3, judged against an art-direction document and a reference board (`docs/ART.md`, to be written).
+Everything on screen today is a **placeholder** (stand-in figures, generic terrain, sliding movement). The real look is built in phase 3, judged against the art direction and scene review checklist in [`ART.md`](ART.md), which describes the references in words.
 
 - **Characters are modelled in Blender** and exported as **glTF**: low-poly, but with **enough detail to look good**: spend polygons where they carry character (hair in chunky faceted curls, beards, hats, coat tails, hands, feet) and keep the rest simple. Faceted flat-shaded surfaces; slightly more detail on characters and trees than on terrain.
 - **Proportions are film-like**: realistic heights and builds, no enlarged heads; hobbits look like small adults, not toys.

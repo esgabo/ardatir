@@ -32,7 +32,7 @@ Style and budgets are in `docs/DESIGN.md` §9; designs come from Tolkien's descr
 | export to glTF, link from `content/characters/*.yaml` or staging, size check ([#20](https://github.com/esgabo/ardatir/issues/20)) | cloud |
 | playback driven by the event clock ([#22](https://github.com/esgabo/ardatir/issues/22)) | cloud |
 | light, mood, weather ([#26](https://github.com/esgabo/ardatir/issues/26)) and sound ([#27](https://github.com/esgabo/ardatir/issues/27)) | local |
-| `done`: appears in its events and is reviewed against the art direction (`docs/DESIGN.md` §9; `docs/ART.md` once [#19](https://github.com/esgabo/ardatir/issues/19) lands) | cloud |
+| `done`: appears in its events and is reviewed against the art direction (`docs/DESIGN.md` §9; [`docs/ART.md`](ART.md), with its scene review checklist) | cloud |
 
 **Priority** follows the suggested order: P0 what the Unexpected Party needs, P1 Roast Mutton, P2 to P5 the journey in story order, P6 backstory. An asset takes the priority of the first event that needs it. `(?)` after an event means likely but not stated in the event text. `company` is Thorin and the twelve dwarves' shared set of events: `unexpected-party`, `bilbo-runs-to-the-green-dragon`, `roast-mutton`, `captured-in-goblin-town`, `rescued-by-the-eagles`, `guests-of-beorn`, `gandalf-leaves-the-company`, `spiders-of-mirkwood`, `prisoners-of-the-elvenking`, `barrels-out-of-bond`, `welcome-at-lake-town`, `the-secret-door`, `not-at-home`, `the-gathering-of-the-clouds`, `battle-of-five-armies`.
 
