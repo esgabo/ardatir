@@ -368,9 +368,13 @@ body.sb-open .disclaimer { display: none; }
   /* The page under it says it is foretold; on a phone the bar keeps to one line. */
   .crumbs .foretold-badge { display: none; }
   .crumbs .here { font-family: var(--serif); font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .timeline { bottom: 40px; }
-  .caption { bottom: 100px; }
-  .meanwhile { bottom: 102px; }
+  /* The transport takes two rows: seven controls and a scrubber don't fit across a phone (#113).
+     The scrubber has the first to itself; the buttons below still fit at 320px. */
+  .timeline { bottom: 40px; flex-wrap: wrap; gap: 0 2px; padding: 8px; }
+  .track { order: -1; flex-basis: 100%; min-width: 0; margin: 0; padding-left: 4px; padding-right: 4px; }
+  #learn { margin-left: auto; }
+  .caption { bottom: 140px; }
+  .meanwhile { bottom: 142px; }
   .disclaimer, body.sb-open .disclaimer { display: block; font-size: 10px; padding: 0 12px; }
 }
 
@@ -1043,9 +1047,6 @@ body.opening .stage-labels { opacity: 0; transition: opacity 0.4s ease; }
   .op-way { flex-direction: row; align-items: flex-start; gap: 12px; padding: 12px 14px; }
   .op-way-title { font-size: 19px; }
   .learn { width: auto; }
-  /* "About this scene" joins Meanwhile in the bar: the scrubber gives up a little room. */
-  .timeline { gap: 6px; }
-  .timeline .track { min-width: 64px; margin: 0 2px; }
   #event-panel #event-say { display: none; }
   .book-ptr-line { font-size: 18px; }
 }
