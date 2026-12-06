@@ -94,8 +94,12 @@ describe('publish', () => {
     expect(changedJobs(content)).toEqual([]);
     const nf = path.join(content, RIDE, 'narration.yaml');
     fs.writeFileSync(nf, fs.readFileSync(nf, 'utf8').replace('The road runs east.', 'The road runs on east.'));
-    // The build names the stale passage; publishing is held until the take exists.
-    expect(buildContent(content).warnings.join('\n')).toMatch(/stale passage "east"/);
+    // The build names the stale passage in a note, not a warning, and leaves the recording out
+    // of the site (#105); publishing is held until the take exists.
+    const stale = buildContent(content);
+    expect(stale.warnings).toEqual([]);
+    expect(stale.notes.join('\n')).toMatch(/the-ride\/audio\/en\.yaml: .*\(~east\)/);
+    expect(stale.arcDetails.find((a) => a.id === 'the-ride')!.audioFiles.en).toBeUndefined();
     expect(changedJobs(content)).toEqual(['the-ride']);
     const held = (await pub(content, cacheDir)).find((x) => x.kind === 'arc')!;
     expect(held).toMatchObject({ written: false, blockedBy: ['the-ride/east'] });

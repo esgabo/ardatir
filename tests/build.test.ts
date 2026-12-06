@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { buildContent, type BuildResult } from '../scripts/content/build.ts';
+import { buildContent, describe as summarize, type BuildResult } from '../scripts/content/build.ts';
 import { narrationHash, passageHash } from '../scripts/narration/text.ts';
 import { nearness } from '../src/data/calendar.ts';
 import { KIN_WORDS } from '../src/data/types.ts';
@@ -159,6 +159,25 @@ describe('the real content', () => {
     // stops the bar catching a new one. Both lists are empty now (#58, #59, #83), so the bar is
     // the whole of what the build says. Anything added here needs the same justification.
     expect(r.warnings).toEqual([]);
+  });
+
+  it('plays a recording only while it reads the words on screen, and says which are waiting', () => {
+    // A recording whose textHash isn't the text's isn't published (#105): so what the site is
+    // told it can hear is exactly the languages whose yaml matches, in every event and arc.
+    const dirs = { ...r.eventDirs, ...Object.fromEntries(Object.entries(r.arcDirs).map(([k, d]) => [`arc:${k}`, d])) };
+    let waiting = 0;
+    for (const e of r.details) {
+      const dir = r.eventDirs[e.id];
+      for (const lang of ['en', 'es'] as const) {
+        const meta = path.join(dir, 'audio', `${lang}.yaml`);
+        if (!fs.existsSync(meta)) { expect(e.audioFiles[lang], `${e.id}/${lang}`).toBeUndefined(); continue; }
+        const current = fs.readFileSync(meta, 'utf8').includes(narrationHash(e.narration, lang));
+        expect(!!e.audioFiles[lang], `${e.id}/${lang}`).toBe(current);
+        if (!current) waiting++;
+      }
+    }
+    expect(Object.keys(dirs).length).toBeGreaterThan(0);
+    expect(r.notes.length).toBe(waiting);
   });
 
   it('has migrated every `kin` word, and derives what those words used to state (#89)', () => {
@@ -1072,16 +1091,30 @@ describe('broken content', () => {
       expect(r.warnings.some((w) => w.includes("the age's narrator is the-voice")), r.warnings.join('\n')).toBe(true);
     });
 
-    it('a passage added after recording warns and drops the starts, instead of failing the build', () => {
-      const r = buildWith([
-        { file: `${PARTY}/audio/en.yaml`, write: `duration: 20\ntextHash: ${hash}\nstarts: { door: 0.8, tea: 9 }\n` },
-        { file: `${PARTY}/audio/en.mp3`, write: '' },
-        { file: `${PARTY}/narration.yaml`, replace: ['- id: tea', '- id: cake\n  en: Cake runs out.\n  es: Se acaba el pastel.\n- id: tea'] },
-        { file: `${PARTY}/staging.yaml`, replace: ['narration: { door: 0, tea: 0.5 }', 'narration: { door: 0, cake: 0.3, tea: 0.5 }'] },
-      ]);
+    // A recording that no longer reads the words on screen isn't played (a note, never a warning):
+    // text lands before its recordings (#105, #122), and a voice that disagrees with the text on
+    // screen is worse than none.
+    const ADD_CAKE: Change[] = [
+      { file: `${PARTY}/narration.yaml`, replace: ['- id: tea', '- id: cake\n  en: Cake runs out.\n  es: Se acaba el pastel.\n- id: tea'] },
+      { file: `${PARTY}/staging.yaml`, replace: ['narration: { door: 0, tea: 0.5 }', 'narration: { door: 0, cake: 0.3, tea: 0.5 }'] },
+    ];
+    const party = (r: BuildResult) => ({ detail: r.details.find((d) => d.id === 'the-party')!, summary: r.index.events.find((e) => e.id === 'the-party')! });
+
+    it('a passage added after recording: the recording is left out, with a note and no warning', () => {
+      const r = buildWith([...recorded(`passages: { door: ${door}, tea: ${tea} }\nstarts: { door: 0.8, tea: 9 }\n`), ...ADD_CAKE]);
       expect(r.errors).toEqual([]);
-      expect(r.warnings.some((w) => w.includes('en.yaml: stale recording') && w.includes('passages were added or removed')), r.warnings.join('\n')).toBe(true);
-      expect(r.details.find((d) => d.id === 'the-party')!.audioFiles.en?.starts).toBeUndefined();
+      expect(r.warnings).toEqual([]);
+      expect(party(r).detail.audioFiles.en).toBeUndefined();
+      expect(party(r).summary.audio).toEqual([]);
+      expect(r.copies.some((c) => c.to.endsWith('en.mp3'))).toBe(false);
+      expect(r.notes).toEqual([expect.stringMatching(/en\.yaml: .*not played until it is re-recorded.*\+cake/)]);
+    });
+
+    it('a passage added after recording, with no `passages` to say which: the note still says it is stale', () => {
+      const r = buildWith([...recording(hash), ...ADD_CAKE]);
+      expect(r.warnings).toEqual([]);
+      expect(r.notes).toEqual([expect.stringMatching(/en\.yaml: .*not played until it is re-recorded/)]);
+      expect(party(r).detail.audioFiles.en).toBeUndefined();
     });
 
     it('a passage removed after recording warns too', () => {
@@ -1093,10 +1126,67 @@ describe('broken content', () => {
       expect(r.warnings.some((w) => w.includes('passages were added or removed')), r.warnings.join('\n')).toBe(true);
     });
 
-    it('warns "stale recording" when a recorded passage changes', () => {
-      const r = buildWith([...recording(hash), { file: `${PARTY}/narration.yaml`, replace: ['far too many guests', 'a great many guests'] }]);
+    it('a recorded passage reworded: the recording is left out, with a note and no warning', () => {
+      const tea2 = 'a great many guests';
+      const r = buildWith([...recorded(`passages: { door: ${door}, tea: ${tea} }\n`), { file: `${PARTY}/narration.yaml`, replace: ['far too many guests', tea2] }]);
       expect(r.errors).toEqual([]);
-      expect(r.warnings.some((w) => w.includes('en.yaml: stale recording'))).toBe(true);
+      expect(r.warnings).toEqual([]);
+      expect(party(r).detail.audioFiles.en).toBeUndefined();
+      expect(r.notes).toEqual([expect.stringMatching(/en\.yaml: .*not played until it is re-recorded.*~tea/)]);
+    });
+
+    it('a recording that matches the words is played, with no note', () => {
+      const r = buildWith(recorded(`passages: { door: ${door}, tea: ${tea} }\nstarts: { door: 0.8, tea: 9 }\n`));
+      expect(r.notes).toEqual([]);
+      expect(party(r).detail.audioFiles.en?.starts).toEqual([0.8, 9]);
+      expect(party(r).summary.audio).toEqual(['en']);
+      expect(r.copies.some((c) => c.to.endsWith('en.mp3'))).toBe(true);
+    });
+
+    it('only the stale language is left out: a current English recording still plays', () => {
+      const r = buildWith([
+        ...recorded(''),
+        { file: `${PARTY}/audio/es.yaml`, write: 'duration: 20\ntextHash: sha256:0000000000000000\n' },
+        { file: `${PARTY}/audio/es.mp3`, write: '' },
+      ]);
+      expect(r.errors).toEqual([]);
+      expect(r.warnings).toEqual([]);
+      expect(party(r).summary.audio).toEqual(['en']);
+      expect(r.notes).toEqual([expect.stringContaining('es.yaml')]);
+    });
+
+    it('a recording left out is still checked: a bad duration is still an error', () => {
+      const r = buildWith([
+        { file: `${PARTY}/audio/en.yaml`, write: 'duration: 0\ntextHash: sha256:0000000000000000\n' },
+        { file: `${PARTY}/audio/en.mp3`, write: '' },
+      ]);
+      expect(r.errors.some((e) => e.includes('en.yaml: duration')), r.errors.join('\n')).toBe(true);
+    });
+
+    it('a changed narrator still warns when the words match, and the recording plays', () => {
+      const r = buildWith(recorded('narrator: { id: the-voice, version: 0 }\n'));
+      expect(r.warnings.some((w) => w.includes('recorded with the-voice v0, now v1'))).toBe(true);
+      expect(party(r).detail.audioFiles.en).toBeDefined();
+      expect(r.notes).toEqual([]);
+    });
+
+    it('a telling arc behaves as an event does: a stale recording is left out with a note', () => {
+      const r = buildWith([
+        { file: 'arcs/the-ride/audio/en.yaml', write: 'duration: 20\ntextHash: sha256:0000000000000000\n' },
+        { file: 'arcs/the-ride/audio/en.mp3', write: '' },
+      ]);
+      expect(r.errors).toEqual([]);
+      expect(r.warnings).toEqual([]);
+      expect(r.arcDetails.find((a) => a.id === 'the-ride')!.audioFiles.en).toBeUndefined();
+      expect(r.notes).toEqual([expect.stringContaining('the-ride/audio/en.yaml')]);
+    });
+
+    it('the console summary counts the recordings waiting, apart from the warnings', () => {
+      const out = summarize(buildWith([...recording(hash), { file: `${PARTY}/narration.yaml`, replace: ['far too many guests', 'a great many guests'] }]));
+      expect(out).toMatch(/note +.*en\.yaml/);
+      expect(out).toMatch(/recordings: 1 waiting to be re-recorded/);
+      expect(out).not.toMatch(/warning /);
+      expect(out).toContain('✓ content is valid');
     });
   });
 
