@@ -328,9 +328,16 @@ content/
 | `outline` | `event.yaml` | Facts are in: when, where, who, summary, links. Appears in cross-views. |
 | `scripted` | + `narration.yaml` | The story is written. |
 | `staged` | + `staging.yaml` | Playable with placeholder visuals. |
-| `animated` | final assets | Finished terrain, animation and sound. |
+| `animated` | + final assets | Finished terrain, animation and sound: nothing in the scene is a placeholder. |
 
-The build checks each event has what its status claims. An arc that tells its own story runs through the same four words, with its own files (§4.10), and its status is independent of its events'.
+The build checks each event has what its status claims. For `animated`, on top of everything `staged` needs, it is an error unless:
+
+- `staging.yaml` has a `set`, a `light` and a `camera`;
+- every track has a model, its own (`model`) or the character's;
+- every action a figure does has its own clip in that model, with none of the playback's fallbacks (§9.2): each keyframe's `action`, the walk or run it plays between keyframes, and after `becomes` the second model's clips;
+- there is a recording in English and one in Spanish, both current: with a `textHash`, and nothing the build would call stale.
+
+The sound is the place's and the staging's own (§9.5), so there is no separate check for it. These are the rules for a diorama; a cosmos event has no set or models, so it cannot claim `animated` until somebody says what finished means there. An arc that tells its own story runs through the same four words, with its own files (§4.10), and its status is independent of its events'.
 
 ### 4.4 Time
 
