@@ -1251,9 +1251,10 @@ play — about 3 kB over the wire). The reasons line up with every other decisio
 is exactly the bargain §9.1 makes with the grade: a place is decided once, and every event in it
 agrees. A `Scape` is eight layers — wind, leaves, birds, crickets, water, fire, room, drips — each
 0 → 1, and `PLACE_SCAPES` says which named scape a place takes (`hall`, `wood`, `camp`, `mirkwood`,
-`elvish`, `lake`, `mountain`, `cave`, `mordor`, `shire`, `open`). The hour folds in through the
-same `Light.lamps` that lights the windows: birds by day, crickets after dark, the wind dropping
-at night, and a hearth that burns a little by day and comes up with `Light.hearth` (§9.1). So
+`elvish`, `lake`, `mountain`, `cave`, `mordor`, `shire`, `open`). The hour folds in as the
+higher of `Light.lamps` (which lights the windows) and `Light.hearth` (§9.1), so `firelight` sounds
+like night: birds by day, crickets after dark, the wind dropping at night, and a fire that burns a
+little by day and comes up with `hearth`. So
 every staged event in a listed place is heard without anyone writing a line of staging, and a new
 event in Bag End sounds like Bag End on the day it is staged.
 
