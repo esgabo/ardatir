@@ -23,7 +23,7 @@ export interface Light {
    */
   fill: string;
   fillIntensity: number;
-  /** How lit the lamps and windows are: 0 by day, 1 at night. The hour, as far as sound goes. */
+  /** How lit the lamps and windows are: 0 by day, 1 at night. With `hearth`, the hour for sound. */
   lamps: number;
   /**
    * How high the fire burns (`fx-fire`, `glow-fire*`, the crackle): 0 banked low for the day, 1
