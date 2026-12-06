@@ -726,7 +726,8 @@ function updateDynamic(): void {
   panel.hidden = !info;
   // The panels on the right never cover the selection card: they shrink to the space below it.
   const below = info ? panel.getBoundingClientRect().bottom + 8 : 68;
-  for (const el of [learnPanel, meanwhilePanel]) el.style.maxHeight = info ? `${Math.max(120, innerHeight - 96 - below)}px` : '';
+  // Their distance from the bottom is the stylesheet's: the transport is taller on a phone.
+  for (const el of [learnPanel, meanwhilePanel]) el.style.maxHeight = info ? `${Math.max(120, innerHeight - parseFloat(getComputedStyle(el).bottom) - below)}px` : '';
   if (info) {
     $('sel-title').textContent = info.title;
     // How to say their name: rebuilt only when the selection or the language changes.
