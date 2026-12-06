@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SoundKey, Track } from '../src/data/types';
-import { LIGHTS } from '../src/scene/lighting';
+import { LIGHTS, mixLights } from '../src/scene/lighting';
 import { DUCK, heard, scapeFor, SCAPES, SILENCE } from '../src/sound/scape';
 import { authored, cuesBetween, footsteps, MAX_SPAN, RUN_CYCLE, stepGain, WALK_CYCLE, type Walker } from '../src/sound/cues';
 
@@ -26,6 +26,26 @@ describe('scapeFor', () => {
 });
 
 describe('heard', () => {
+  it('sounds like night by firelight: no birds, the crickets out, though the lamps are nearly dark', () => {
+    for (const place of ['bag-end', 'trollshaws']) {
+      const s = scapeFor(place), by = heard(s, LIGHTS.firelight), night = heard(s, LIGHTS.night);
+      expect(by.birds, place).toBe(0);
+      expect(by.night, place).toBeCloseTo(night.night, 6);
+      expect(by.wind, place).toBeCloseTo(night.wind, 6);
+      expect(by.leaves, place).toBeCloseTo(night.leaves, 6);
+    }
+    // and it comes in gradually from the day
+    const half = heard(scapeFor('bag-end'), mixLights(LIGHTS.day, LIGHTS.firelight, 0.5));
+    expect(half.night).toBeCloseTo(scapeFor('bag-end').night * 0.5, 6);
+  });
+
+  it('the fire layer follows hearth, not the lamps', () => {
+    const hall = scapeFor('bag-end');
+    expect(heard(hall, LIGHTS.firelight).fire).toBeCloseTo(hall.fire, 6);
+    expect(heard(hall, { ...LIGHTS.night, hearth: 0 }).fire).toBeCloseTo(hall.fire * 0.45, 6);
+    expect(heard(hall, { ...LIGHTS.day, hearth: 0.5 }).fire).toBeCloseTo(hall.fire * 0.725, 6);
+  });
+
   const shire = scapeFor('bywater');
 
   it('puts the birds to bed and brings the crickets up, off the same light the windows use', () => {

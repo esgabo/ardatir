@@ -23,8 +23,13 @@ export interface Light {
    */
   fill: string;
   fillIntensity: number;
-  /** How lit the lamps, windows and fires are: 0 by day, 1 at night. */
+  /** How lit the lamps and windows are: 0 by day, 1 at night. With `hearth`, the hour for sound. */
   lamps: number;
+  /**
+   * How high the fire burns (`fx-fire`, `glow-fire*`, the crackle): 0 banked low for the day, 1
+   * the light of the room. Apart from `lamps`, so a scene can sit in the dark by a fire.
+   */
+  hearth: number;
   /** Fireflies, from 0 (none) to 1. */
   fireflies: number;
   /**
@@ -40,13 +45,16 @@ export interface Light {
 }
 
 export const LIGHTS: Record<LightPreset, Light> = {
-  dawn: { sun: '#ffb37a', sunIntensity: 1.3, sunFrom: [12, 5, 7], sky: '#ffd9c0', ground: '#4a3a50', hemiIntensity: 0.75, background: '#2a2433', fill: '#c9b0c6', fillIntensity: 0.5, lamps: 0.45, fireflies: 0, fog: '#3d3242', fogDepth: 0.62 },
-  morning: { sun: '#fff0d0', sunIntensity: 2.3, sunFrom: [10, 12, 8], sky: '#fff4e0', ground: '#3a3040', hemiIntensity: 1.1, background: '#1d2029', fill: '#dfe8ff', fillIntensity: 0, lamps: 0, fireflies: 0, fog: '#2c313b', fogDepth: 0.3 },
+  dawn: { sun: '#ffb37a', sunIntensity: 1.3, sunFrom: [12, 5, 7], sky: '#ffd9c0', ground: '#4a3a50', hemiIntensity: 0.75, background: '#2a2433', fill: '#c9b0c6', fillIntensity: 0.5, lamps: 0.45, hearth: 0.45, fireflies: 0, fog: '#3d3242', fogDepth: 0.62 },
+  morning: { sun: '#fff0d0', sunIntensity: 2.3, sunFrom: [10, 12, 8], sky: '#fff4e0', ground: '#3a3040', hemiIntensity: 1.1, background: '#1d2029', fill: '#dfe8ff', fillIntensity: 0, lamps: 0, hearth: 0, fireflies: 0, fog: '#2c313b', fogDepth: 0.3 },
   // The look every diorama had before it had a light: the default.
-  day: { sun: '#fff0d0', sunIntensity: 2.2, sunFrom: [8, 14, 5], sky: '#fff4e0', ground: '#3a3040', hemiIntensity: 1.1, background: '#1b1e26', fill: '#dfe8ff', fillIntensity: 0, lamps: 0, fireflies: 0, fog: '#282d36', fogDepth: 0.22 },
-  evening: { sun: '#ffc283', sunIntensity: 1.9, sunFrom: [-5, 7, 10], sky: '#ffd6a8', ground: '#3a2c3a', hemiIntensity: 0.8, background: '#231d26', fill: '#cfae92', fillIntensity: 0.34, lamps: 0.55, fireflies: 0.2, fog: '#33262f', fogDepth: 0.34 },
-  dusk: { sun: '#ff9468', sunIntensity: 1.0, sunFrom: [-9, 3.5, 7], sky: '#9a90c8', ground: '#2e2638', hemiIntensity: 0.75, background: '#17151f', fill: '#a9aee0', fillIntensity: 0.68, lamps: 1, fireflies: 1, fog: '#232030', fogDepth: 0.46 },
-  night: { sun: '#a8bcff', sunIntensity: 0.4, sunFrom: [-4, 12, -6], sky: '#5a6aa0', ground: '#141420', hemiIntensity: 0.38, background: '#0c0e16', fill: '#9db3e6', fillIntensity: 1.0, lamps: 1, fireflies: 0.7, fog: '#151827', fogDepth: 0.5 },
+  day: { sun: '#fff0d0', sunIntensity: 2.2, sunFrom: [8, 14, 5], sky: '#fff4e0', ground: '#3a3040', hemiIntensity: 1.1, background: '#1b1e26', fill: '#dfe8ff', fillIntensity: 0, lamps: 0, hearth: 0, fireflies: 0, fog: '#282d36', fogDepth: 0.22 },
+  evening: { sun: '#ffc283', sunIntensity: 1.9, sunFrom: [-5, 7, 10], sky: '#ffd6a8', ground: '#3a2c3a', hemiIntensity: 0.8, background: '#231d26', fill: '#cfae92', fillIntensity: 0.34, lamps: 0.55, hearth: 0.55, fireflies: 0.2, fog: '#33262f', fogDepth: 0.34 },
+  dusk: { sun: '#ff9468', sunIntensity: 1.0, sunFrom: [-9, 3.5, 7], sky: '#9a90c8', ground: '#2e2638', hemiIntensity: 0.75, background: '#17151f', fill: '#a9aee0', fillIntensity: 0.68, lamps: 1, hearth: 1, fireflies: 1, fog: '#232030', fogDepth: 0.46 },
+  night: { sun: '#a8bcff', sunIntensity: 0.4, sunFrom: [-4, 12, -6], sky: '#5a6aa0', ground: '#141420', hemiIntensity: 0.38, background: '#0c0e16', fill: '#9db3e6', fillIntensity: 1.0, lamps: 1, hearth: 1, fireflies: 0.7, fog: '#151827', fogDepth: 0.5 },
+  // Dark but for the fire: no sun or moon, the lamps nearly out, and a low warm second light
+  // where night has its blue one, so faces away from the hearth can still be read.
+  firelight: { sun: '#ff9a52', sunIntensity: 0, sunFrom: [-4, 12, -6], sky: '#8a5236', ground: '#1c1210', hemiIntensity: 0.3, background: '#0f0b0d', fill: '#e09a6a', fillIntensity: 0.5, lamps: 0.15, hearth: 1, fireflies: 0, fog: '#1d1416', fogDepth: 0.42 },
 };
 
 function hex(c: string): [number, number, number] {
@@ -92,6 +100,23 @@ export function fogRange(depth: number): [number, number] {
   return [26 - 2 * d, 104 - 44 * d];
 }
 
+/**
+ * The fire in a set at this light: its point light's strength and reach, and how bright its
+ * flames glow (before flicker, and times the material's own strength).
+ *
+ * Where the fire only keeps pace with the lamps it is a hearth in a lit room. Where it outshines
+ * them it is the light of the room, so it is stronger and reaches across it. Every preset but
+ * `firelight` has `hearth == lamps`, so a scene without it looks exactly as it did.
+ */
+export function fireAt(light: Light): { intensity: number; emissive: number; reach: number } {
+  const alone = Math.max(0, light.hearth - light.lamps);
+  return {
+    intensity: 1.5 + 4 * light.hearth + 4 * alone,
+    emissive: 0.6 + 1.4 * light.hearth,
+    reach: 3.2 + 3.8 * alone,
+  };
+}
+
 /** Two lights mixed: `f` = 0 is `a`, 1 is `b`. */
 export function mixLights(a: Light, b: Light, f: number): Light {
   return {
@@ -105,6 +130,7 @@ export function mixLights(a: Light, b: Light, f: number): Light {
     fill: lerpColour(a.fill, b.fill, f),
     fillIntensity: lerp(a.fillIntensity, b.fillIntensity, f),
     lamps: lerp(a.lamps, b.lamps, f),
+    hearth: lerp(a.hearth, b.hearth, f),
     fireflies: lerp(a.fireflies, b.fireflies, f),
     fog: lerpColour(a.fog, b.fog, f),
     fogDepth: lerp(a.fogDepth, b.fogDepth, f),

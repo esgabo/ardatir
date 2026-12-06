@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LIGHTS, desaturate, fogRange, lightAt, mixLights } from '../src/scene/lighting';
+import { LIGHTS, desaturate, fireAt, fogRange, lightAt, mixLights } from '../src/scene/lighting';
 
 describe('lightAt', () => {
   const keys = [{ t: 0.2, preset: 'morning' as const }, { t: 0.6, preset: 'dusk' as const }];
@@ -112,5 +112,55 @@ describe('the soft second light', () => {
     const mid = lightAt(keys, 0.5);
     expect(mid.fillIntensity).toBeCloseTo(LIGHTS.night.fillIntensity / 2);
     expect(mid.fill).toMatch(/^#[0-9a-f]{6}$/);
+  });
+});
+
+describe('the hearth', () => {
+  const before = ['dawn', 'morning', 'day', 'evening', 'dusk', 'night'] as const;
+  /** What the fire did when it followed the lamps: the look every scene already staged was made with. */
+  const was = (lamps: number) => ({ intensity: 1.5 + 4 * lamps, emissive: 0.6 + 1.4 * lamps, reach: 3.2 });
+
+  it('old presets keep their fire intensity, held or blended', () => {
+    const expected = { dawn: 0.45, morning: 0, day: 0, evening: 0.55, dusk: 1, night: 1 };
+    for (const name of before) {
+      expect(LIGHTS[name].hearth, name).toBe(expected[name]);
+      expect(fireAt(LIGHTS[name]), name).toEqual(was(expected[name]));
+    }
+    for (const a of before) for (const b of before) {
+      for (const f of [0.1, 1 / 3, 0.5, 0.9]) {
+        const mid = mixLights(LIGHTS[a], LIGHTS[b], f);
+        expect(fireAt(mid), `${a} to ${b} at ${f}`).toEqual(was(mid.lamps));
+      }
+    }
+  });
+
+  it('firelight is a dark room lit by its fire: no sun, a warm low fill, the lamps nearly out', () => {
+    const l = LIGHTS.firelight;
+    expect(l.sunIntensity).toBeLessThan(0.1);
+    expect(l.lamps).toBeCloseTo(0.15);
+    expect(l.hearth).toBe(1);
+    expect(l.fireflies).toBe(0);
+    const [r, , b] = [1, 3, 5].map((i) => parseInt(l.fill.slice(i, i + 2), 16));
+    expect(r).toBeGreaterThan(b);
+    expect(l.fillIntensity).toBeLessThan(LIGHTS.night.fillIntensity);
+  });
+
+  it('fills a room: by firelight the fire is brighter and reaches further than any lamp-lit hour', () => {
+    const fire = fireAt(LIGHTS.firelight), night = fireAt(LIGHTS.night);
+    expect(fire.intensity).toBeGreaterThan(night.intensity);
+    expect(fire.reach).toBeGreaterThan(1.8 * night.reach);
+    expect(fire.emissive).toBe(night.emissive);
+  });
+
+  it('firelight blends: the hearth comes up between dusk and firelight as the lamps go down', () => {
+    const keys = [{ t: 0, preset: 'dusk' as const }, { t: 1, preset: 'firelight' as const }];
+    const mid = lightAt(keys, 0.5);
+    expect(mid).toEqual(mixLights(LIGHTS.dusk, LIGHTS.firelight, 0.5));
+    expect(mid.hearth).toBe(1);
+    expect(mid.lamps).toBeCloseTo((1 + 0.15) / 2);
+    expect(fireAt(mid).reach).toBeGreaterThan(fireAt(LIGHTS.dusk).reach);
+    expect(fireAt(mid).reach).toBeLessThan(fireAt(LIGHTS.firelight).reach);
+    const fromDay = mixLights(LIGHTS.day, LIGHTS.firelight, 0.5);
+    expect(fromDay.hearth).toBeCloseTo(0.5);
   });
 });

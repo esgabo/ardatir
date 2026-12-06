@@ -122,7 +122,8 @@ An event may be staged in a place built for it, and say how its light changes:
 ```yaml
 set: kits/shire/bag-end.glb   # a kit under assets/kits/ (docs/MODELS.md), instead of the generic tile
 light:                        # the look at each t, blended between; without it, a plain day
-  - { t: 0, preset: morning }   # dawn | morning | day | evening | dusk | night
+  - { t: 0, preset: morning }   # dawn | morning | day | evening | dusk | night | firelight
+                              # firelight: dark but for the hearth (a set's `fx-fire`)
   - { t: 0.75, preset: dusk }   # lamps, windows and fires light up, fireflies come out
 ```
 
@@ -209,6 +210,17 @@ Keys rise in `t`, like everything else. Nothing is sampled — it is all synthes
 — so there is no audio file to add and nothing to licence. See `docs/DESIGN.md` §9.5.
 
 The tile runs about -7 to 7 on both axes. A figure whose position is off the tile (say `x: 11, z: 11`) is not drawn: off the tile = offstage. Use it to wait out the scenes before an entrance. A figure moving between two `hide` keyframes stays hidden (it is not shown walking).
+
+## Status `animated`: the finished scene
+
+`status: animated` says nothing in the scene is a placeholder, and the build holds the event to it (`docs/DESIGN.md` §4.3). On top of what `staged` needs, each of these is an error:
+
+- no `set`, `light` or `camera` in `staging.yaml`;
+- a track with no model, neither its own `model` nor the character's;
+- an action with no clip of its own in the model (no fallback to `idle` or `walk`): every keyframe `action`, the `walk` or `run` a figure plays while it moves between keyframes, and, after `becomes`, whatever it does as the second model;
+- no recording in `en` or in `es`, or one that is not current: no `textHash`, or any of the stale warnings below.
+
+A cosmos event has no set or models, so it cannot be `animated` yet. Arcs are not held to these rules.
 
 ## Recordings: `audio/<lang>.mp3` + `audio/<lang>.yaml`
 

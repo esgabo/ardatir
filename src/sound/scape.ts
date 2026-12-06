@@ -2,8 +2,9 @@
 // the light (DESIGN §9.5). The parallel to grade.ts is exact and on purpose — a place has an air
 // and it has a sound, and both are decided once for the place rather than per event, so two
 // events in the same place agree with each other and a new event is heard without authoring
-// anything. The hour comes from the light the staging already asks for: `Light.lamps` is 0 by
-// day and 1 at night, which is also when the birds stop and the crickets start.
+// anything. The hour comes from the light the staging already asks for: the higher of
+// `Light.lamps` and `Light.hearth` is 0 by day and 1 at night, when the birds stop and the
+// crickets start.
 //
 // Nothing here is a recording. Every layer is built out of noise and a filter in sound/engine.ts,
 // the way the terrain is built out of a few flat faces: original, weightless, and honest about
@@ -124,13 +125,15 @@ export function scapeFor(placeId: string | undefined): Layers {
 /**
  * What is heard now: the place's layers with the hour folded in.
  *
- * `Light.lamps` is the hour — 0 in broad day, 1 after dark — so the same keys that light the
- * windows put the birds to bed. The wind drops at night, the birds stop before the light quite
- * does (hence the square), and a fire burns a little even by day, brighter once it is the only
- * light in the place, which is exactly what sets.ts does with its glow.
+ * The hour — 0 in broad day, 1 after dark — is the higher of `Light.lamps` and `Light.hearth`, so
+ * the same keys that light the windows put the birds to bed, and a room lit by its fire alone
+ * (`firelight`, lamps nearly out) is still night. The wind drops at night, the birds stop before
+ * the light quite does (hence the square). The fire is `Light.hearth`: it burns a little even by
+ * day and comes up when the staging says so, which is exactly what sets.ts does with its glow.
  */
 export function heard(scape: Layers, light: Light): Layers {
-  const dark = Math.min(1, Math.max(0, light.lamps));
+  const hearth = Math.min(1, Math.max(0, light.hearth));
+  const dark = Math.max(hearth, Math.min(1, Math.max(0, light.lamps)));
   const day = 1 - dark;
   return {
     wind: scape.wind * (0.72 + 0.28 * day),
@@ -138,7 +141,7 @@ export function heard(scape: Layers, light: Light): Layers {
     birds: scape.birds * day * day,
     night: scape.night * dark,
     water: scape.water,
-    fire: scape.fire * (0.45 + 0.55 * dark),
+    fire: scape.fire * (0.45 + 0.55 * hearth),
     room: scape.room,
     drip: scape.drip,
   };

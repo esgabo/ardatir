@@ -328,9 +328,16 @@ content/
 | `outline` | `event.yaml` | Facts are in: when, where, who, summary, links. Appears in cross-views. |
 | `scripted` | + `narration.yaml` | The story is written. |
 | `staged` | + `staging.yaml` | Playable with placeholder visuals. |
-| `animated` | final assets | Finished terrain, animation and sound. |
+| `animated` | + final assets | Finished terrain, animation and sound: nothing in the scene is a placeholder. |
 
-The build checks each event has what its status claims. An arc that tells its own story runs through the same four words, with its own files (§4.10), and its status is independent of its events'.
+The build checks each event has what its status claims. For `animated`, on top of everything `staged` needs, it is an error unless:
+
+- `staging.yaml` has a `set`, a `light` and a `camera`;
+- every track has a model, its own (`model`) or the character's;
+- every action a figure does has its own clip in that model, with none of the playback's fallbacks (§9.2): each keyframe's `action`, the walk or run it plays between keyframes, and after `becomes` the second model's clips;
+- there is a recording in English and one in Spanish, both current: with a `textHash`, and nothing the build would call stale.
+
+The sound is the place's and the staging's own (§9.5), so there is no separate check for it. These are the rules for a diorama; a cosmos event has no set or models, so it cannot claim `animated` until somebody says what finished means there. An arc that tells its own story runs through the same four words, with its own files (§4.10), and its status is independent of its events'.
 
 ### 4.4 Time
 
@@ -1078,7 +1085,7 @@ After every navigation, focus moves to the new view's heading (its `h1`), so key
 
 ## 9. Art direction
 
-Everything on screen today is a **placeholder** (stand-in figures, generic terrain, sliding movement). The real look is built in phase 3, judged against an art-direction document and a reference board (`docs/ART.md`, to be written).
+Everything on screen today is a **placeholder** (stand-in figures, generic terrain, sliding movement). The real look is built in phase 3, judged against the art direction and scene review checklist in [`ART.md`](ART.md), which describes the references in words.
 
 - **Characters are modelled in Blender** and exported as **glTF**: low-poly, but with **enough detail to look good**: spend polygons where they carry character (hair in chunky faceted curls, beards, hats, coat tails, hands, feet) and keep the rest simple. Faceted flat-shaded surfaces; slightly more detail on characters and trees than on terrain.
 - **Proportions are film-like**: realistic heights and builds, no enlarged heads; hobbits look like small adults, not toys.
@@ -1099,8 +1106,14 @@ function of the event time `t` and the event's place, so scrubbing and deep link
 the same frame.
 
 - **The light of the hour** (`src/scene/lighting.ts`): staging's `light:` keys name a preset from
-  `dawn` to `night`, blended between keys. A preset now carries its air and its fill as well as
+  `dawn` to `night`, plus `firelight`, blended between keys. A preset now carries its air and its fill as well as
   its sun and sky.
+- **Firelight** (`hearth`, #104): how high the fire burns is its own channel, apart from `lamps`.
+  It drives a set's `fx-fire` and `glow-fire*` and the fire in the ambience (§9.5). In `dawn` to
+  `night` it equals `lamps`. The `firelight` preset is a room lit by its fire: no sun, lamps nearly
+  out, a low warm fill in place of night's blue, and the fire at full. Where the fire outshines the
+  lamps it grows stronger and reaches further, enough to fill a room (`fireAt`), so no other hour
+  changes. Decided 2026-12-05.
 - **A soft second light** (`fill`), from the viewer's side and above, that comes up as the sun
   goes down: nothing at midday, strongest at night. A night scene lit only by a weak moon and a
   hearth is atmospheric and unreadable — faces, gestures and half the set disappear. This is the
@@ -1238,9 +1251,10 @@ play — about 3 kB over the wire). The reasons line up with every other decisio
 is exactly the bargain §9.1 makes with the grade: a place is decided once, and every event in it
 agrees. A `Scape` is eight layers — wind, leaves, birds, crickets, water, fire, room, drips — each
 0 → 1, and `PLACE_SCAPES` says which named scape a place takes (`hall`, `wood`, `camp`, `mirkwood`,
-`elvish`, `lake`, `mountain`, `cave`, `mordor`, `shire`, `open`). The hour folds in through the
-same `Light.lamps` that lights the windows: birds by day, crickets after dark, the wind dropping
-at night, a hearth that burns a little by day and comes up once it is the light in the room. So
+`elvish`, `lake`, `mountain`, `cave`, `mordor`, `shire`, `open`). The hour folds in as the
+higher of `Light.lamps` (which lights the windows) and `Light.hearth` (§9.1), so `firelight` sounds
+like night: birds by day, crickets after dark, the wind dropping at night, and a fire that burns a
+little by day and comes up with `hearth`. So
 every staged event in a listed place is heard without anyone writing a line of staging, and a new
 event in Bag End sounds like Bag End on the day it is staged.
 
