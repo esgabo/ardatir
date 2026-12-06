@@ -26,6 +26,13 @@ describe('scapeFor', () => {
 });
 
 describe('heard', () => {
+  it('the fire layer follows hearth, not the lamps', () => {
+    const hall = scapeFor('bag-end');
+    expect(heard(hall, LIGHTS.firelight).fire).toBeCloseTo(hall.fire, 6);
+    expect(heard(hall, { ...LIGHTS.night, hearth: 0 }).fire).toBeCloseTo(hall.fire * 0.45, 6);
+    expect(heard(hall, { ...LIGHTS.day, hearth: 0.5 }).fire).toBeCloseTo(hall.fire * 0.725, 6);
+  });
+
   const shire = scapeFor('bywater');
 
   it('puts the birds to bed and brings the crickets up, off the same light the windows use', () => {

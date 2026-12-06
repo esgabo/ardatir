@@ -126,19 +126,20 @@ export function scapeFor(placeId: string | undefined): Layers {
  *
  * `Light.lamps` is the hour — 0 in broad day, 1 after dark — so the same keys that light the
  * windows put the birds to bed. The wind drops at night, the birds stop before the light quite
- * does (hence the square), and a fire burns a little even by day, brighter once it is the only
- * light in the place, which is exactly what sets.ts does with its glow.
+ * does (hence the square). The fire is `Light.hearth`: it burns a little even by day and comes up
+ * when the staging says so, which is exactly what sets.ts does with its glow.
  */
 export function heard(scape: Layers, light: Light): Layers {
   const dark = Math.min(1, Math.max(0, light.lamps));
   const day = 1 - dark;
+  const hearth = Math.min(1, Math.max(0, light.hearth));
   return {
     wind: scape.wind * (0.72 + 0.28 * day),
     leaves: scape.leaves * (0.72 + 0.28 * day),
     birds: scape.birds * day * day,
     night: scape.night * dark,
     water: scape.water,
-    fire: scape.fire * (0.45 + 0.55 * dark),
+    fire: scape.fire * (0.45 + 0.55 * hearth),
     room: scape.room,
     drip: scape.drip,
   };

@@ -44,6 +44,7 @@ describe('graded', () => {
     for (const g of Object.values(GRADES)) {
       const out = graded(LIGHTS.dusk, g);
       expect(out.lamps).toBe(LIGHTS.dusk.lamps);
+      expect(out.hearth).toBe(LIGHTS.dusk.hearth);
       expect(out.fireflies).toBe(LIGHTS.dusk.fireflies);
       expect(out.sunFrom).toEqual(LIGHTS.dusk.sunFrom);
     }
