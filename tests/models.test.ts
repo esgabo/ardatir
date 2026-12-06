@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { clipFor, clipLayers, clipTime, wrapClip } from '../src/scene/modelClips.ts';
+import { clipFor, clipLayers, clipTime, lowered, wrapClip } from '../src/scene/modelClips.ts';
 import { instantiate, parseModel, type Model } from '../src/scene/models.ts';
 
 const file = path.join(import.meta.dirname, 'fixtures/valid/assets/characters/test-figure/test-figure.glb');
@@ -22,6 +22,26 @@ describe('clips', () => {
     expect(clipFor('hide', new Set(['idle', 'walk']))).toBe('idle');
     expect(clipFor('talk', new Set(['walk']))).toBeUndefined();
     expect(clipFor('idle', new Set())).toBeUndefined();
+  });
+
+  it('plays sit for play, and idle for sit, when a model has no clip of its own', () => {
+    expect(clipFor('play', new Set(['sit', 'idle']))).toBe('sit');
+    expect(clipFor('play', new Set(['play', 'sit', 'idle']))).toBe('play');
+    expect(clipFor('play', new Set(['idle']))).toBe('idle');
+    expect(clipFor('sit', new Set(['idle']))).toBe('idle');
+  });
+
+  it('lowers a figure that hides, sits or plays and has no clip that gets it down', () => {
+    for (const a of ['hide', 'sit', 'play'] as const) {
+      expect(lowered(a, undefined)).toBe(true); // the placeholder
+      expect(lowered(a, new Set(['idle']))).toBe(true);
+    }
+    expect(lowered('hide', new Set(['idle', 'hide']))).toBe(false);
+    expect(lowered('sit', new Set(['idle', 'sit']))).toBe(false);
+    expect(lowered('play', new Set(['idle', 'sit']))).toBe(false);
+    expect(lowered('play', new Set(['idle', 'play']))).toBe(false);
+    expect(lowered('idle', undefined)).toBe(false);
+    expect(lowered('walk', new Set(['idle']))).toBe(false);
   });
 
   it('places a clip by the event\'s seconds at t, wrapped to the clip', () => {

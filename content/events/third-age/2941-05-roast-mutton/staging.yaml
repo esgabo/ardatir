@@ -43,8 +43,8 @@ beats:
   dawn: 0.88
 tracks:
   # The trolls stand just outside the stumps and boulder the kit puts round the fire
-  # (trollshaws.py SEATS), not on their spots: there is no sitting pose yet, and a standing
-  # figure placed at a seat is buried in it to the waist (#81). When one arrives, they move
+  # (trollshaws.py SEATS), not on their spots: the trolls have no sitting clip, and a standing
+  # figure placed at a seat is buried in it to the waist (#81). When they do, they move
   # back onto the seats with `action: sit` and a `y` for the seat's height.
   - characterId: william
     becomes: { t: 0.88, model: characters/william/william-stone.glb }

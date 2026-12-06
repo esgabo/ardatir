@@ -3,7 +3,7 @@ import type { Character, EventDetail, Faction, Lang } from '../data/types';
 import { createArmies } from './armies';
 import { t as ui, tr, type UiKey } from '../i18n';
 import { actionMix, headingAt, onTile, samplePose, strideSeconds } from '../timeline';
-import { clipLayers, GAIT_PACE } from './modelClips';
+import { clipLayers, GAIT_PACE, lowered } from './modelClips';
 import { createDiorama, groundHeight } from './diorama';
 import { framingAt } from './framing';
 import { createContactShadows, type Spot } from './contact';
@@ -188,7 +188,7 @@ export function createDioramaStage(
         const ground = groundHeight(diorama, pose.x, pose.z) + pose.y;
         fig.position.set(pose.x, ground + bob, pose.z);
         fig.rotation.y = headingAt(track, t, eventSeconds);
-        fig.scale.y = pose.action === 'hide' && clip !== 'hide' ? 0.75 : 1;
+        fig.scale.y = lowered(pose.action, model?.clips) ? 0.75 : 1;
         if (fig.visible) {
           const height = FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1);
           spots.push({ x: pose.x, y: ground, z: pose.z, radius: height * 0.38 });
