@@ -136,7 +136,7 @@ Every event in a list is a link. Events that can be watched (staged) are marked 
 - The narration caption above the timeline bar.
 - The **timeline bar**: previous / play / next event, the scrubber with beat markers, time, **About this scene** (§3.5), **Meanwhile…** and mute. Meanwhile lists the event's links and the events whose honest range overlaps it, as *likely* (our best guess, explained) and *possibly* (§4.4.1), each a link like those in the sidebar, and ends with *See this moment on the timeline →*, the time cursor (§3.1) at the event's moment. Later, in the cosmos and world levels, the bar spans the ages instead.
 
-**Phones.** The rail and panel become one **drawer** opened from a menu button: the views as a tab strip under the search, the language switch in the footer.
+**Phones.** The rail and panel become one **drawer** opened from a menu button: the views as a tab strip under the search, the language switch in the footer. On an event stage the transport bar takes two rows: the scrubber across the first, the buttons on the second, since in one row they don't fit (#113).
 
 **Look: fantasy, kept light.** Night-blue ground, parchment ink, one gold accent; Cormorant Garamond for names and titles, Inter for everything else. The fantasy comes from a few small touches only: the four-point star, diamond markers on section rules and beats, the glowing node on the ages thread, a faint starfield. No parchment textures, ornate frames or decorative fonts in body text: the dioramas are the show.
 
