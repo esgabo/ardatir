@@ -1164,9 +1164,9 @@ standing **on** something the kit built above it.
   figure-width of each other at the same `t`, standing still or walking through each other,
   with figures offstage and figures on different levels left alone.
 - **Sitting is `y` again.** `sit` and `play` (an instrument, seated) are keyframe actions
-  (#103). A seated pose puts the hips at a known height above the figure's origin, so the
-  author writes `y` = **seat height − the pose's hip height** and the figure's weight lands on
-  the seat. A model without such a clip, and the placeholder figure, is lowered instead (as for
+  (#103). A seated pose puts the underside of the figure (the hips and thighs, what touches
+  the seat) at a known height above the figure's origin, `SIT_HIP`, so the author writes
+  `y` = **seat height − that seated height** and the figure's weight lands on the seat. A model without such a clip, and the placeholder figure, is lowered instead (as for
   `hide`). The `sit` and `play` clips themselves are #107; until a model has them, a seat is
   still better as a place to stand beside.
 
