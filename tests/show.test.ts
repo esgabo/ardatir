@@ -49,6 +49,15 @@ describe('show: the command', () => {
     expect(r.wrote).toBe(false);
   }, TIMEOUT);
 
+  it('show BILBO finds bilbo whatever the letter case, prints its id as stored, exits 0 and writes nothing', () => {
+    const upper = cli('show', 'BILBO');
+    const lower = cli('show', 'bilbo');
+    expect(upper.status).toBe(0);
+    expect(upper.stdout).toBe(lower.stdout);
+    expect(upper.stdout.startsWith('bilbo\n')).toBe(true);
+    expect(upper.wrote).toBe(false);
+  }, TIMEOUT);
+
   it('show with no id prints a one-line usage message, exits 1 and writes nothing', () => {
     const r = cli('show');
     expect(r.status).toBe(1);
@@ -64,6 +73,14 @@ describe('show: the command', () => {
     const suggested = r.stderr.match(/^unknown id "bilbo-baginz"; closest: (.+)\n$/)![1].split(', ');
     expect(suggested).toHaveLength(3);
     expect(suggested).toContain('bilbo');
+    expect(r.wrote).toBe(false);
+  }, TIMEOUT);
+
+  it('show Bilbo-Baginz suggests bilbo first, exits 1 and writes nothing', () => {
+    const r = cli('show', 'Bilbo-Baginz');
+    expect(r.status).toBe(1);
+    expect(r.stdout).toBe('');
+    expect(r.stderr).toMatch(/^unknown id "Bilbo-Baginz"; closest: bilbo, /);
     expect(r.wrote).toBe(false);
   }, TIMEOUT);
 
@@ -124,8 +141,9 @@ describe('show: the lookup', () => {
       .toBe('x\n  kind:    place\n  English: X\n  Spanish: no Spanish yet\n  events:  none');
   });
 
-  it('suggestions ignore letter case, while the lookup stays strict', () => {
-    expect(findThings(real.index, 'BILBO')).toEqual([]);
+  it('the lookup and the suggestions ignore letter case', () => {
+    expect(findThings(real.index, 'BILBO')).toEqual(findThings(real.index, 'bilbo'));
+    expect(findThings(real.index, 'Shelobs-Lair').map((t) => t.kind)).toEqual(['place', 'event']);
     expect(closestIds(real.index, 'BILBO')[0]).toBe('bilbo');
     expect(closestIds(real.index, 'Bilbo-Baginz')).toEqual(closestIds(real.index, 'bilbo-baginz'));
   });

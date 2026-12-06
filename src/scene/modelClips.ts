@@ -13,11 +13,27 @@ const FALLBACK: Record<Action, Action[]> = {
   talk: ['idle'],
   hide: ['idle'],
   fight: ['idle'],
+  sit: ['idle'],
+  play: ['sit', 'idle'],
 };
 
 /** The clip a model plays for `action`: its own, a fallback, or none (the placeholder's motion stays). */
 export function clipFor(action: Action, clips: ReadonlySet<string>): Action | undefined {
   return [action, ...FALLBACK[action]].find((c) => clips.has(c));
+}
+
+/** Actions that get a figure down, and the clips that show it. */
+const LOW: Partial<Record<Action, Action[]>> = { hide: ['hide'], sit: ['sit'], play: ['play', 'sit'] };
+
+/**
+ * Whether the diorama has to lower the figure itself: it hides, sits or plays, and no clip of
+ * its own gets it down. `clips` is undefined for the placeholder.
+ */
+export function lowered(action: Action, clips?: ReadonlySet<string>): boolean {
+  const low: readonly string[] | undefined = LOW[action];
+  if (!low) return false;
+  const clip = clips && clipFor(action, clips);
+  return !clip || !low.includes(clip);
 }
 
 /**

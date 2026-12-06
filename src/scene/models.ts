@@ -48,6 +48,8 @@ export function loadModel(url: string): Promise<Model> {
 export interface ModelInstance {
   /** Feet on the origin, facing +Z, `height` tall. */
   object: THREE.Object3D;
+  /** The names of the clips it has. */
+  clips: ReadonlySet<string>;
   /**
    * Pose the model for `action` at event time t: the clip it plays (see `clipFor`) at the frame
    * `clipTime` gives. Returns the clip used, or undefined when the model has no clip for it.
@@ -86,6 +88,7 @@ export function instantiate(model: Model, height: number): ModelInstance {
 
   return {
     object,
+    clips: names,
     pose(action, t, eventSeconds) {
       return this.play([{ action, seconds: t * eventSeconds, w: 1 }]);
     },
