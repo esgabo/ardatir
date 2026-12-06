@@ -4,13 +4,13 @@
 // a dynamic import() from dioramaStage.ts, so it shares the models chunk.
 //
 // What the kit names (scripts/models/blender/shire.py): `terrain` (walkable ground), materials
-// `glow-*` (lit by `Light.lamps`), objects `cover-*` (lifted away by `reveal`, scene/reveal.ts)
+// `glow-*` (lit by `Light.lamps`; `glow-fire*` by `Light.hearth`), objects `cover-*` (lifted away by `reveal`, scene/reveal.ts)
 // and empty markers `fx-smoke`, `fx-spray`, `fx-fireflies-*`, `fx-lamp-*`, `fx-fire`. Story state
 // comes from the light and the reveal (both functions of t); `ambient` seconds only move the
 // smoke, spray, flames and fireflies.
 
 import * as THREE from 'three';
-import type { Light } from './lighting';
+import { fireAt, type Light } from './lighting';
 import { loadModel } from './models';
 import { QUALITY, type QualitySettings } from './quality';
 import { SHUT, type Reveal, liftOf } from './reveal';
@@ -179,14 +179,16 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
         const open = 1 - Math.min(1, Math.max(0, (near - 0.55) / 0.6));
         d.rotation.y = rest + 1.7 * open * open * (3 - 2 * open);
       }
+      const hearth = fireAt(light);
       for (const g of glows) {
         const flicker = g.fire ? 0.85 + 0.15 * Math.sin(ambient * 9.1) * Math.sin(ambient * 5.3 + 1) : 1;
         // fires always glow a little; windows and lamps only as the light goes
-        g.mat.emissiveIntensity = g.base * (g.fire ? 0.6 + 1.4 * light.lamps : light.lamps * 1.6) * flicker;
+        g.mat.emissiveIntensity = g.base * (g.fire ? hearth.emissive : light.lamps * 1.6) * flicker;
       }
       for (const l of lamps) {
         const flicker = l.fire ? 0.8 + 0.2 * Math.sin(ambient * 11.3) * Math.sin(ambient * 6.7 + 2) : 1;
-        l.light.intensity = (l.fire ? 1.5 + 4 * light.lamps : 5 * light.lamps) * flicker;
+        l.light.intensity = (l.fire ? hearth.intensity : 5 * light.lamps) * flicker;
+        if (l.fire) l.light.distance = hearth.reach;
       }
       for (const puffs of smoke) {
         puffs.forEach((p, i) => {
