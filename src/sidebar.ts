@@ -6,9 +6,10 @@ import type { Character, EventSummary, Lang } from './data/types';
 import { ICONS, type IconName } from './icons';
 import { t as ui, tr, type UiKey } from './i18n';
 import { fold, h } from './dom';
+import { syncDrawer } from './drawer';
 import { shortDate } from './format';
 import { foretoldBadge } from './foretold';
-import { hasLane, laneColor, MAX_LANES } from './lanes';
+import { hasLane, laneColor, MAX_LANES, PHONE_QUERY } from './lanes';
 import { eventHref, kinHref, livesHref, startHref, timeHref } from './routes';
 import { sayHint } from './learn';
 import { momentLabel } from './format';
@@ -30,6 +31,8 @@ export interface SidebarHost {
   openEvent(id: string): void;
   openHome(): void;
   toggleLang(): void;
+  /** Put focus on the button that opens the phone drawer. */
+  focusOpener(): void;
   /** Called whenever the sidebar's width changes. */
   layoutChanged(): void;
   /** The lives shown side by side (character lanes), and whether that page is open. */
@@ -51,6 +54,7 @@ export class Sidebar {
   private expanded = new Set<string>();
   private revealedFor = '';
   private panelBody!: HTMLElement;
+  private phone = matchMedia(PHONE_QUERY);
 
   constructor(private root: HTMLElement, private host: SidebarHost) {
     try {
@@ -58,6 +62,18 @@ export class Sidebar {
       if (saved && (VIEWS as readonly string[]).includes(saved.view)) this.view = saved.view;
       if (saved && typeof saved.open === 'boolean') this.open = saved.open;
     } catch { /* storage unavailable: defaults */ }
+    this.phone.addEventListener('change', () => this.syncKeyboard(this.holdsFocus()));
+  }
+
+  private holdsFocus(): boolean { return this.root.contains(document.activeElement); }
+
+  /** A closed drawer is out of the keyboard's reach; opening it takes focus in (drawer.ts). */
+  private syncKeyboard(held: boolean): void {
+    syncDrawer({
+      root: this.root,
+      focusInside: () => this.root.querySelector<HTMLElement>('.sb-close')?.focus({ preventScroll: true }),
+      focusOpener: () => this.host.focusOpener(),
+    }, { phone: this.phone.matches, open: this.drawer, held });
   }
 
   private L(key: UiKey): string { return ui(key, this.host.lang()); }
@@ -66,9 +82,11 @@ export class Sidebar {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ view: this.view, open: this.open })); } catch { /* ignore */ }
   }
 
-  private applyLayout(): void {
+  /** `held`: focus was in the sidebar before it was redrawn. */
+  private applyLayout(held: boolean): void {
     document.body.classList.toggle('sb-open', this.open);
     document.body.classList.toggle('drawer-open', this.drawer);
+    this.syncKeyboard(held);
     this.host.layoutChanged();
   }
 
@@ -113,13 +131,13 @@ export class Sidebar {
     const L = this.host.lang();
     this.revealCurrent();
     // Redrawing replaces every control: keep focus on the one that had it (marked data-fk).
-    const had = document.activeElement instanceof HTMLElement && this.root.contains(document.activeElement)
-      ? document.activeElement.dataset.fk : undefined;
-    this.build(L);
+    const held = this.holdsFocus();
+    const had = held ? (document.activeElement as HTMLElement).dataset.fk : undefined;
+    this.build(L, held);
     if (had) this.root.querySelector<HTMLElement>(`[data-fk="${CSS.escape(had)}"]`)?.focus({ preventScroll: true });
   }
 
-  private build(L: Lang): void {
+  private build(L: Lang, held: boolean): void {
     this.root.innerHTML = '';
     this.root.setAttribute('aria-label', this.L('navigation'));
 
@@ -175,7 +193,7 @@ export class Sidebar {
 
     this.root.append(rail, panel);
     this.renderBody();
-    this.applyLayout();
+    this.applyLayout(held);
     const cur = this.panelBody.querySelector('[aria-current="page"]');
     cur?.scrollIntoView({ block: 'nearest' });
   }
