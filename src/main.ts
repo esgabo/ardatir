@@ -500,6 +500,7 @@ const sidebar = new Sidebar($('sidebar'), {
   openEvent,
   openHome: () => { const c = homeId(); if (c) openEvent(c); },
   toggleLang: () => setLang(LANGS[(LANGS.indexOf(state.lang) + 1) % LANGS.length]),
+  focusOpener: () => menuBtn.focus(),
   layoutChanged: () => { if (stage) resize(); },
 });
 
