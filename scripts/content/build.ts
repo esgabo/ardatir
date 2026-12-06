@@ -33,6 +33,12 @@ export interface BuildResult {
   scripts: EventScript[];
   errors: string[];
   warnings: string[];
+  /**
+   * What the build left out and why, for the author to read and never a failure: today, each
+   * recording whose words are no longer the ones on screen (`textHash`), which isn't published
+   * until `narration:render -- --changed` re-records it (#105).
+   */
+  notes: string[];
   /** Missing translations, counted per language. */
   missing: Record<string, number>;
   copies: { from: string; to: string }[];
@@ -69,6 +75,7 @@ const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !
 class Report {
   errors: string[] = [];
   warnings: string[] = [];
+  notes: string[] = [];
   missing: Record<string, number> = {};
   missingByFile = new Map<string, number>();
   private root: string;
@@ -76,6 +83,7 @@ class Report {
   rel(file: string) { return path.relative(this.root, file) || file; }
   error(file: string, msg: string) { this.errors.push(`${this.rel(file)}: ${msg}`); }
   warn(file: string, msg: string) { this.warnings.push(`${this.rel(file)}: ${msg}`); }
+  note(file: string, msg: string) { this.notes.push(`${this.rel(file)}: ${msg}`); }
 }
 
 export function buildContent(contentDir: string): BuildResult {
@@ -322,6 +330,18 @@ export function buildContent(contentDir: string): BuildResult {
     return p;
   };
 
+  /** Which passages a recording's words differ in, as ` (+added -removed ~reworded)`, when its files say. */
+  const wordsChanged = (m: Obj, narration: NarrationSegment[], lang: Lang): string => {
+    const ids = isObj(m.passages) ? m.passages : isObj(m.starts) ? m.starts : undefined;
+    if (!ids) return '';
+    const diff = [
+      ...narration.filter((p) => !(p.id in ids)).map((p) => `+${p.id}`),
+      ...Object.keys(ids).filter((id) => !narration.some((p) => p.id === id)).map((id) => `-${id}`),
+      ...isObj(m.passages) ? narration.filter((p) => p.id in ids && ids[p.id] !== passageHash(p, lang)).map((p) => `~${p.id}`) : [],
+    ];
+    return diff.length ? ` (${diff.join(' ')})` : '';
+  };
+
   /**
    * The recordings beside a script: `audio/<lang>.yaml` (duration, per-passage starts, the
    * hashes that tie a take to the words it read) and the recording itself. Shared by events and
@@ -344,7 +364,14 @@ export function buildContent(contentDir: string): BuildResult {
         const hash = narrationHash(narration, lang);
         if (m.textHash === undefined) R.warn(meta, `textHash: missing, so the build can't tell if the recording still matches narration.yaml (text now ${hash})`);
         else if (typeof m.textHash !== 'string' || !TEXT_HASH.test(m.textHash)) R.error(meta, 'textHash: expected sha256: and 16 hex digits');
-        else if (m.textHash !== hash) R.warn(meta, `stale recording: narration.yaml changed since it was recorded (textHash ${m.textHash}, text now ${hash}); re-record with npm run narration:export -- --changed`);
+        // A recording that no longer reads the words on screen isn't played: text lands before its
+        // recordings (the voice box can be down), and a voice that disagrees with the text is worse
+        // than none. A note, not a warning, so the text can merge; the telling plays on the
+        // staging's own duration until `narration:render -- --changed` catches up (#105, #122).
+        if (typeof m.textHash === 'string' && TEXT_HASH.test(m.textHash) && m.textHash !== hash) {
+          R.note(meta, `its words changed since it was recorded, so it is not played until it is re-recorded${wordsChanged(m, narration, lang)}; npm run narration:render -- --changed`);
+          continue;
+        }
         // Per passage: which ones changed since recording (the pipeline re-records only those).
         if (m.passages !== undefined) {
           if (!isObj(m.passages)) R.error(meta, 'passages: expected { <passage id>: <hash> }');
@@ -994,7 +1021,7 @@ export function buildContent(contentDir: string): BuildResult {
     index: { ages, characters, places, arcs, journeys, events, byCharacter, byPlace, lanes, factions, byFaction, family, houses },
     details, scripts, narrators, pronunciation, eventDirs: Object.fromEntries(raws.map((r) => [r.summary.id, r.dir])),
     arcDetails, arcDirs: Object.fromEntries(arcRaws.filter((a) => a.dir).map((a) => [a.arc.id, a.dir!])),
-    copies, errors: R.errors, warnings: R.warnings, missing: R.missing,
+    copies, errors: R.errors, warnings: R.warnings, notes: R.notes, missing: R.missing,
   };
 }
 
@@ -1203,6 +1230,8 @@ export function describe(result: BuildResult): string {
   ];
   for (const [l, n] of Object.entries(result.missing)) lines.push(`translations: ${n} texts missing "${l}"`);
   for (const w of result.warnings) lines.push(`  warning  ${w}`);
+  for (const n of result.notes) lines.push(`  note     ${n}`);
+  if (result.notes.length) lines.push(`recordings: ${result.notes.length} waiting to be re-recorded`);
   for (const e of result.errors) lines.push(`  ERROR    ${e}`);
   lines.push(result.errors.length ? `✗ ${result.errors.length} error(s)` : '✓ content is valid');
   return lines.join('\n');
