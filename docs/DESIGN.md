@@ -1099,8 +1099,14 @@ function of the event time `t` and the event's place, so scrubbing and deep link
 the same frame.
 
 - **The light of the hour** (`src/scene/lighting.ts`): staging's `light:` keys name a preset from
-  `dawn` to `night`, blended between keys. A preset now carries its air and its fill as well as
+  `dawn` to `night`, plus `firelight`, blended between keys. A preset now carries its air and its fill as well as
   its sun and sky.
+- **Firelight** (`hearth`, #104): how high the fire burns is its own channel, apart from `lamps`.
+  It drives a set's `fx-fire` and `glow-fire*` and the fire in the ambience (§9.5). In `dawn` to
+  `night` it equals `lamps`. The `firelight` preset is a room lit by its fire: no sun, lamps nearly
+  out, a low warm fill in place of night's blue, and the fire at full. Where the fire outshines the
+  lamps it grows stronger and reaches further, enough to fill a room (`fireAt`), so no other hour
+  changes. Decided 2026-12-05.
 - **A soft second light** (`fill`), from the viewer's side and above, that comes up as the sun
   goes down: nothing at midday, strongest at night. A night scene lit only by a weak moon and a
   hearth is atmospheric and unreadable — faces, gestures and half the set disappear. This is the
@@ -1238,7 +1244,7 @@ agrees. A `Scape` is eight layers — wind, leaves, birds, crickets, water, fire
 0 → 1, and `PLACE_SCAPES` says which named scape a place takes (`hall`, `wood`, `camp`, `mirkwood`,
 `elvish`, `lake`, `mountain`, `cave`, `mordor`, `shire`, `open`). The hour folds in through the
 same `Light.lamps` that lights the windows: birds by day, crickets after dark, the wind dropping
-at night, a hearth that burns a little by day and comes up once it is the light in the room. So
+at night, and a hearth that burns a little by day and comes up with `Light.hearth` (§9.1). So
 every staged event in a listed place is heard without anyone writing a line of staging, and a new
 event in Bag End sounds like Bag End on the day it is staged.
 

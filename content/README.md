@@ -120,7 +120,8 @@ An event may be staged in a place built for it, and say how its light changes:
 ```yaml
 set: kits/shire/bag-end.glb   # a kit under assets/kits/ (docs/MODELS.md), instead of the generic tile
 light:                        # the look at each t, blended between; without it, a plain day
-  - { t: 0, preset: morning }   # dawn | morning | day | evening | dusk | night
+  - { t: 0, preset: morning }   # dawn | morning | day | evening | dusk | night | firelight
+                              # firelight: dark but for the hearth (a set's `fx-fire`)
   - { t: 0.75, preset: dusk }   # lamps, windows and fires light up, fireflies come out
 ```
 

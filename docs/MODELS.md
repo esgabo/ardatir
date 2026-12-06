@@ -135,9 +135,9 @@ An event's place, in its `staging.yaml`: `set: kits/shire/bag-end.glb` puts the 
 | Name | What the site does with it |
 |---|---|
 | `terrain` (a mesh) | the ground characters stand on; nothing else is raycast |
-| `glow-*` (materials) | emissive, lit with the light's `lamps` (windows, lamps); `glow-fire*` always glows a little and flickers |
+| `glow-*` (materials) | emissive, lit with the light's `lamps` (windows, lamps); `glow-fire*` follows `hearth`, always glows a little and flickers |
 | `door*` (objects) | hinged at their origin, the leaf along +x; swing inward while a character is near |
-| `fx-lamp-*`, `fx-fire` (empties) | warm point lights at dusk; the hearth's flickers |
+| `fx-lamp-*`, `fx-fire` (empties) | warm point lights at dusk (`lamps`); the hearth's flickers and follows `hearth` |
 | `fx-smoke*`, `fx-spray*`, `fx-fireflies-*` (empties) | chimney smoke, spray where water falls, fireflies at dusk |
 
 Every name but `fx-fire` is matched by its prefix, so a tile may have as many chimneys, falls and

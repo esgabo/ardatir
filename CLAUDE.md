@@ -167,7 +167,7 @@ src/
 
 ### Rules the code depends on
 
-- **The light, the haze and the grade are pure too.** `lightAt(keys, t)` gives the hour, `graded(light, gradeFor(place))` gives the place; the stage only copies the result onto the lights, the fog and the background. Nothing in either may read the wall clock, and neither may touch `lamps` or `fireflies`, which are story state.
+- **The light, the haze and the grade are pure too.** `lightAt(keys, t)` gives the hour, `graded(light, gradeFor(place))` gives the place; the stage only copies the result onto the lights, the fog and the background. Nothing in either may read the wall clock, and neither may touch `lamps`, `hearth` or `fireflies`, which are story state.
 - **Everything visible is a pure function of the event time `t` (0 → 1).** That is what makes scrubbing and deep links work. `ambient` seconds may only drive idle motion (shimmer, drift, bobbing), never story state.
 - **The playhead runs in seconds of narration; `t` is derived** via `EventClock.tAt`. Seeking converts back with `secondsAt`. Never advance `t` directly.
 - **Narration timing:** `staging.yaml` gives each passage's `t` (where it belongs in the animation); `audio/<lang>.yaml` gives the second it starts in that recording, keyed by passage id. The build turns both into ordered arrays, and the clock stretches the animation between those points.
