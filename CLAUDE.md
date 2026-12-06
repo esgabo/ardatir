@@ -142,6 +142,7 @@ src/
   scene/armies.ts    a battle's armies: instanced blocks of small figures in their faction's colour, banners (pure in t)
   sidebar.ts         the collapsible sidebar: rail + panel views built from the index
   reader.ts          an event's page, for events that can't be watched yet (DESIGN §3.4)
+  drawer.ts          the phone drawer and the keyboard: inert while closed, where focus goes (DESIGN §3.3): tested
   lanes.ts           character lanes: lives side by side, crossings, kin suggestions (DESIGN §3.2)
   laneRows.ts        the lanes as rows (story order, legs, gaps), search ranking, initials: pure, tested
   kin.ts             the family tree (DESIGN §3.6): generation bands, couples tied, half-siblings from the shared parent, twins said not drawn, `kin` as a dotted tie; `#/kin/<id>?up=&down=&also=` (its own chunk)

@@ -140,6 +140,8 @@ Every event in a list is a link. Events that can be watched (staged) are marked 
 
 **Look: fantasy, kept light.** Night-blue ground, parchment ink, one gold accent; Cormorant Garamond for names and titles, Inter for everything else. The fantasy comes from a few small touches only: the four-point star, diamond markers on section rules and beats, the glowing node on the ages thread, a faint starfield. No parchment textures, ornate frames or decorative fonts in body text: the dioramas are the show.
 
+**The closed phone drawer and the keyboard.** Closed, the drawer is out of the keyboard's reach (`inert`) and clips what is wider than it; opened, focus moves to its close button, and closing it while focus is inside hands focus back to the menu button.
+
 **The URL still holds the state** (§7); which view is open and whether the panel is collapsed are remembered per visitor, not put in the route.
 
 ### 3.4 Event pages: events that can't be watched yet

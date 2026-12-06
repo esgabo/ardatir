@@ -327,6 +327,8 @@ body.sb-open .disclaimer { display: none; }
   .sidebar {
     width: min(340px, 88vw); flex-direction: column; border-right-color: rgba(232, 199, 122, 0.3);
     transform: translateX(-102%); transition: transform 0.2s ease;
+    /* Nothing wider than the drawer shows past it. `clip`, not `hidden`: focus can't scroll it. */
+    overflow: clip;
   }
   body.drawer-open .sidebar { transform: none; }
   body.drawer-open .scrim { display: block; position: fixed; inset: 0; z-index: 9; background: rgba(3, 4, 8, 0.62); }
