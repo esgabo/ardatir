@@ -74,6 +74,10 @@ def render(path):
 
 arm.animation_data_create()
 arm.animation_data.action = None
+# an instrument (#107) is only there in `play`: the rest views are of the dwarf without it
+for pb in arm.pose.bones:
+    if pb.name.startswith('instrument'):
+        pb.scale = (0, 0, 0)
 for name, az, el in [('front', 0, 5), ('three-quarter', 35, 12), ('side', 90, 5), ('back', 180, 8), ('diorama', 40, 35)]:
     look(az, el)
     render(out / f'view-{name}.png')
