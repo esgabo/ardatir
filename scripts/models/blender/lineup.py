@@ -1,6 +1,8 @@
 """Render characters side by side for review, run inside Blender.
 
-    blender --background --python scripts/models/blender/lineup.py -- <out.png> [--spacing=0.62] [--pose] <a.glb> <b.glb> ...
+    blender --background --python scripts/models/blender/lineup.py -- <out.png> [--spacing=0.62] [--pose] [--clip=play:0] <a.glb> <b.glb> ...
+
+`--clip=<name>:<frame>` lines them all up at that frame of that clip.
 
 Imports each export in a row, at its own size (so set heights with content `scale` in mind),
 and renders the row from the front, a little above, in the diorama's light.
@@ -18,15 +20,29 @@ out, files = Path(args[0]), args[1:]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 spacing = float(next((a.split('=')[1] for a in args if a.startswith('--spacing=')), 0.62))
+clip = next((a.split('=')[1] for a in args if a.startswith('--clip=')), None)
 files = [f for f in files if not f.startswith('--')]
 for i, f in enumerate(files):
     before = set(scene.objects)
+    actions_before = set(bpy.data.actions)
     bpy.ops.import_scene.gltf(filepath=f)
+    if clip:
+        # each import brings its own actions, renamed play.001 and so on after the first
+        name = clip.split(':')[0]
+        action = next(a for a in set(bpy.data.actions) - actions_before if a.name.split('.')[0] == name)
+        for o in set(scene.objects) - before:
+            if o.type == 'ARMATURE':
+                o.animation_data_create()
+                for track in o.animation_data.nla_tracks:
+                    track.mute = True
+                o.animation_data.action = action
+                if hasattr(o.animation_data, 'action_slot') and action.slots:
+                    o.animation_data.action_slot = action.slots[0]
     for o in set(scene.objects) - before:
         if o.parent is None:
             o.location.x += (i - (len(files) - 1) / 2) * spacing
 # the rest pose, not whichever clip the importer left playing (unless --pose: a model's own first frame)
-for o in ([] if '--pose' in args else scene.objects):
+for o in ([] if '--pose' in args or clip else scene.objects):
     if o.type == 'ARMATURE':
         if o.animation_data:
             o.animation_data.action = None
@@ -34,7 +50,9 @@ for o in ([] if '--pose' in args else scene.objects):
             pb.rotation_mode = 'QUATERNION'
             pb.rotation_quaternion = (1, 0, 0, 0)
             pb.location = (0, 0, 0)
-scene.frame_set(0)
+            # a dwarf's instrument is only there in `play`
+            pb.scale = (0, 0, 0) if pb.name.startswith('instrument') else (1, 1, 1)
+scene.frame_set(int(clip.split(':')[1]) if clip else 0)
 
 try:
     scene.render.engine = 'BLENDER_EEVEE'

@@ -2,7 +2,7 @@
 
 One skeleton for every hobbit (Bilbo, Déagol, young Sméagol): sixteen bones, placed from a
 character's joints, and the base clip set the diorama plays (docs/MODELS.md, "Clips"):
-idle, walk, run, talk, hide, fight. Every clip is made from a pose function of the cycle's
+idle, walk, run, talk, hide, fight, sit. Every clip is made from a pose function of the cycle's
 phase (0 -> 1), keyed on every frame, so it loops exactly and stays in place (no root motion).
 
 Angles are degrees about the armature's own axes (Z up, the figure facing -Y):
@@ -15,7 +15,7 @@ Angles are degrees about the armature's own axes (Z up, the figure facing -Y):
 import math
 
 import bpy
-from mathutils import Euler, Vector
+from mathutils import Euler, Matrix, Quaternion, Vector
 
 FPS = 30
 
@@ -23,6 +23,12 @@ FPS = 30
 # 0.8 and 2.0 figure heights per second. A hobbit's short legs take quick steps to get there.
 WALK_PACE = 0.8
 RUN_PACE = 2.0
+
+# Sitting (docs/MODELS.md, "Seats"): the height of the underside of his seated hips and thighs
+# above his soles, in metres at 1.05 m: what touches the seat. The site's copy, as a fraction of
+# the figure's height, is SIT_HIP in src/scene/seats.ts (tests/seats.test.ts holds them together).
+SIT_HIP = 0.207
+THIGH_RADIUS = 0.058  # from the hip joint down to that underside (bilbo.py's breeches)
 
 
 def joints_for(height=1.05):
@@ -91,12 +97,20 @@ def bind(mesh_obj, arm):
 
 # --- poses -------------------------------------------------------------------------------
 
+def _turn(v):
+    """A pose value as a rotation about the armature's axes: (rx, ry, rz) degrees, a Quaternion, or none."""
+    if v is None:
+        return Matrix.Identity(3)
+    if isinstance(v, Quaternion):
+        return v.to_matrix()
+    return Euler([math.radians(a) for a in v], 'XYZ').to_matrix()
+
+
 def _apply(arm, pose):
-    """Set every pose bone from a pose dict: bone -> (rx, ry, rz) degrees; 'hips_loc' -> (x, y, z) m."""
+    """Set every pose bone from a pose dict: bone -> a turn (see `_turn`); 'hips_loc' -> (x, y, z) m."""
     for pb in arm.pose.bones:
         rest = pb.bone.matrix_local.to_3x3()
-        rx, ry, rz = pose.get(pb.name, (0, 0, 0))
-        r = Euler((math.radians(rx), math.radians(ry), math.radians(rz)), 'XYZ').to_matrix()
+        r = _turn(pose.get(pb.name))
         local = rest.inverted() @ r @ rest
         pb.rotation_mode = 'QUATERNION'
         pb.rotation_quaternion = local.to_quaternion()
@@ -239,6 +253,68 @@ def pose_fight(p, j):
     return pose
 
 
+# --- reaching: where a pose puts a bone, and the turns that put a hand or foot somewhere -----
+
+def placed(pose, joints, bone, bones=BONES):
+    """(head position, turn from rest) of `bone` as `pose` leaves it, in the armature's space."""
+    head, _, parent = bones[bone]
+    if parent is None:
+        return joints[head] + Vector(pose.get('hips_loc', (0, 0, 0))), _turn(pose.get(bone))
+    at, turn = placed(pose, joints, parent, bones)
+    return at + turn @ (joints[head] - joints[bones[parent][0]]), turn @ _turn(pose.get(bone))
+
+
+def reach(pose, joints, upper, lower, target, pole, bones=BONES):
+    """Bend the two bones `upper` and `lower` so `lower` ends at `target`, the joint between them
+    bulging towards `pole`. Out of reach, they point straight at it."""
+    root, _ = placed(pose, joints, upper, bones)
+    _, above = placed(pose, joints, bones[upper][2], bones)
+    a = joints[bones[upper][1]] - joints[bones[upper][0]]
+    b = joints[bones[lower][1]] - joints[bones[lower][0]]
+    to = Vector(target) - root
+    d = max(abs(a.length - b.length) + 1e-4, min(to.length, a.length + b.length - 1e-4))
+    u = to.normalized()
+    along = (a.length ** 2 - b.length ** 2 + d ** 2) / (2 * d)
+    out = Vector(pole) - u * Vector(pole).dot(u)
+    joint = root + u * along + out.normalized() * math.sqrt(max(0.0, a.length ** 2 - along ** 2))
+    pose[upper] = a.rotation_difference(above.inverted() @ (joint - root))
+    _, turn = placed(pose, joints, upper, bones)
+    pose[lower] = b.rotation_difference(turn.inverted() @ (root + u * d - joint))
+
+
+def hold(pose, joints, bone, turn=None, bones=BONES):
+    """Turn `bone` so that it stands `turn` from its rest in the armature's space (none: as at rest)."""
+    _, above = placed(pose, joints, bones[bone][2], bones)
+    pose[bone] = (above.inverted() @ (_turn(turn))).to_quaternion()
+
+
+def seat(pose, joints, height, radius, spread=1.0, forward=0.0, bones=BONES):
+    """Sit: the underside of the hips `height` above the soles and over the origin, feet flat on
+    the floor a thigh's length in front. `spread` widens the knees, `forward` moves the feet on."""
+    pose['hips_loc'] = (0, 0, height + radius - joints['hips'].z)
+    thigh = (joints['hip.L'] - joints['knee.L']).length
+    for side, sgn in (('L', 1), ('R', -1)):
+        ankle = joints[f'ankle.{side}']
+        reach(pose, joints, f'thigh.{side}', f'shin.{side}', (ankle.x * spread, -thigh - forward, ankle.z),
+              (sgn * (spread - 1), -1, 1), bones)
+        hold(pose, joints, f'foot.{side}', bones=bones)
+
+
+def pose_sit(p, j):
+    """Sitting, hands folded in his lap, breathing, looking about him."""
+    s = math.sin(_tau(p))
+    k = j['hips'].z / 0.47
+    pose = {
+        'spine': (-2, 0, 0), 'chest': (1.2 * s, 0, 0),
+        'neck': (0, 0, 0), 'head': (-1 + 1.5 * math.sin(_tau(p) + 1), 0, 6 * s),
+    }
+    seat(pose, j, SIT_HIP * k, THIGH_RADIUS * k)
+    for side, sgn in (('L', 1), ('R', -1)):
+        reach(pose, j, f'upper_arm.{side}', f'forearm.{side}',
+              (0.045 * sgn * k, -0.13 * k, (SIT_HIP + 0.14) * k), (sgn, 0.4, -0.2))
+    return pose
+
+
 def gait_seconds(height, pace, amp_deg, joints):  # used by every body type
     """How long one cycle (two steps) takes for the feet to keep up at `pace` heights per second."""
     stride = 2 * leg_length(joints) * math.sin(math.radians(amp_deg))  # one step, front foot to back
@@ -254,6 +330,7 @@ def clips(height, joints):
         'talk': (2.0, pose_talk),
         'hide': (2.0, pose_hide),
         'fight': (1.2, pose_fight),
+        'sit': (3.2, pose_sit),
     }
 
 
@@ -280,7 +357,7 @@ CLOAK_BONES.update({
 # (none in a crouch: there it lies over his back like a blanket)
 _CLOAK_MOTION = {
     'idle': (0, 0.8, 1, 0.6), 'walk': (8, 3, 2, 0.6), 'run': (26, 6, 2, 0.3), 'talk': (0, 1.2, 1, 0.6),
-    'hide': (0, 0.5, 1, 0.0), 'fight': (6, 2, 1, 0.6),
+    'hide': (0, 0.5, 1, 0.0), 'fight': (6, 2, 1, 0.6), 'sit': (0, 0.3, 1, 0.0),
 }
 
 
@@ -317,6 +394,11 @@ def make_clips(arm, table, joints):
                 pb.keyframe_insert('rotation_quaternion', frame=f)
                 if pb.name == 'hips':
                     pb.keyframe_insert('location', frame=f)
+                if pb.name.startswith('instrument'):
+                    # an instrument is there only while it is played: keyed in every clip,
+                    # since a clip without the key would blend back to the rest pose's full size
+                    pb.scale = (1, 1, 1) if name == 'play' else (0, 0, 0)
+                    pb.keyframe_insert('scale', frame=f)
         track = arm.animation_data.nla_tracks.new()
         track.name = name
         strip = track.strips.new(name, 0, action)
@@ -325,6 +407,8 @@ def make_clips(arm, table, joints):
         made.append((name, frames))
     arm.animation_data.action = None
     _apply(arm, {})
+    for pb in arm.pose.bones:
+        pb.scale = (1, 1, 1)
     return made
 
 

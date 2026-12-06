@@ -12,6 +12,9 @@ Fíli and Kíli blue; then Dori, Nori, Ori, Óin and Glóin two purple, a grey, 
 with a long silver tassel. The book names few beards: Balin's white, Dwalin's blue and tucked
 into a golden belt, Fíli and Kíli's yellow. Every other beard, tunic and build is our call:
 Bombur very stout, Dori broad and strong, Fíli and Kíli young with shorter beards.
+
+Each carries the instrument the chapter gives them (dwarf_rig.py, instruments.py), built into
+their own model and seen only in the `play` clip.
 """
 
 import math
@@ -25,6 +28,7 @@ from mathutils import Euler, Vector
 sys.path.insert(0, str(Path(__file__).parent))
 import dwarf_rig as rig  # noqa: E402
 import hobbit_rig as base  # noqa: E402
+import instruments  # noqa: E402
 import lowpoly as lp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -78,7 +82,9 @@ class Dwarf:
     def __init__(self, did, spec):
         self.id = did
         self.s = spec
-        self.j = rig.joints_for(HEIGHT, spec['width'])
+        self.instrument = rig.INSTRUMENTS.get(did)
+        self.j = rig.instrument_joints(rig.joints_for(HEIGHT, spec['width']), self.instrument)
+        self.bones = rig.bones_for(self.instrument)
         m = lambda n, c, **k: lp.material(n, c, **k)  # noqa: E731
         self.skin = m('skin', '#d9a988')
         self.hood = m('hood', spec['hood'])
@@ -109,7 +115,8 @@ class Dwarf:
             return lp.blend_weights([(0.66, 'hips'), (0.78, 'spine'), (0.84, 'spine'), (0.96, 'chest')])(co)
         a = min(1.0, (0.62 - z) / 0.27) * 0.8
         left = min(1.0, max(0.0, 0.5 + co.x / 0.18))
-        return {'hips': 1 - a, 'thigh.L': a * left, 'thigh.R': a * (1 - left)}
+        leg = 'skirt' if co.y > self.torso_at(z)[0] else 'thigh'
+        return {'hips': 1 - a, f'{leg}.L': a * left, f'{leg}.R': a * (1 - left)}
 
     def tunic_part(self):
         rings = []
@@ -287,16 +294,18 @@ class Dwarf:
         parts.append(lp.Part('neck', lp.limb((0, 0.015, 1.05), (0, 0.01, 1.16), [0.06, 0.058], sides=8), self.skin,
                              lp.blend_weights([(1.08, 'neck'), (1.13, 'head')])))
         parts += self.face(hc) + self.hood_parts(hc) + self.beard_parts(hc) + self.legs() + self.arms()
+        if self.instrument:
+            parts += instruments.parts_for(self.instrument, self.j, self.bones)
         return lp.finish(self.id, parts)
 
 
 def make(did, spec):
     lp.reset_scene()
     d = Dwarf(did, spec)
-    arm = base.build_armature(did, d.j, rig.BONES)
+    arm = base.build_armature(did, d.j, d.bones)
     mesh = d.build()
     base.bind(mesh, arm)
-    made = base.make_clips(arm, rig.clips(HEIGHT, d.j), d.j)
+    made = base.make_clips(arm, rig.clips(HEIGHT, d.j, d.instrument), d.j)
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
     blend = ROOT / 'assets' / 'characters' / did / f'{did}.blend'
     out = ROOT / 'out' / 'models' / f'{did}.glb'
