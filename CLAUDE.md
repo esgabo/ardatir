@@ -54,6 +54,7 @@ Requires Node 22. Recording narration also needs `ffmpeg` and the homelab Voice 
 | **Small, single-scene events grouped into arcs** | The cross-views only work if events are small. "Battle of the Pelennor Fields" is an event; "The War of the Ring" is an arc. |
 | **Content separate from staging** | `event.yaml` + `narration.yaml` say what happened; `staging.yaml` says how it's animated. Writing and animating are separate jobs. |
 | **Status pipeline**: outline → scripted → staged → animated | Lets the phases overlap; the build checks each event has the files its status claims. |
+| **`animated` is a build rule**, for events: a `set`, `light` and `camera`; a model for every track with its own clip for everything the figure does (walks between keyframes and a `becomes` model included, no fallback); current EN and ES recordings (`scripts/content/animated.ts`) | A finished scene should have no placeholder in it, and the build already enforces what each status claims. A cosmos event can't claim it yet. See `docs/DESIGN.md` §4.3. Decided in the plan for #28; written down by the worker agent (claude-sonnet-5-5), #106. |
 | **One shared time axis** with date precision; typed links; journeys for whereabouts | Powers the time cursor ("what's happening now") and character lanes ("where their lives cross"). |
 | **Time cursor is the first platform feature**, then character lanes | Decided 2026-11-08. |
 | **A covered place lifts its cover away** (`reveal` in `staging.yaml`, `cover-<name>` objects in the kit), rising and fading together like the lid off a doll's house | Measuring the sight lines into Bag End showed the blocker was the Hill itself — three metres of turf over the rooms — not the architecture under it. Building indoor places open would cost them their silhouette, and a hobbit-hole without its hill is not a hobbit-hole, so the diorama opens instead: the turf and the vaults lift, the front bank with its round door and the cut earth face stay. The author says when, never the camera, for the same reason the framing is authored. See `docs/DESIGN.md` §9.4. Decided 2026-11-17 (#28). |
@@ -85,6 +86,7 @@ content/             THE SOURCE OF TRUTH (YAML); see content/README.md
 assets/              models: characters/<id>/<id>.glb (+ .blend source), kits/<kit>/, props/<id>/; see docs/MODELS.md
 scripts/content/
   build.ts           load + validate content/, place on the time axis, reverse links, lookups, character lanes
+  animated.ts        what `status: animated` asks of an event (read and checked for build.ts)
   arcs.ts            arcs: a flat grouping or a folder that tells over the map — `map`, `camera`, `scenes`, `hosts`, `roads`, the status against the files, every place on the arc's map (read and checked for build.ts)
   factions.ts        factions, a battle's `sides` and its staging `armies` (read and checked for build.ts); byFaction
   kin.ts             parentage: `parents`, `spouse`, `betrothed`, `twin`, the closed `kin` list, `born`/`died`/`fate`/`house` (read and checked for build.ts); derives children, siblings, half-siblings, generation depth and the houses into `index.family` (#89)
