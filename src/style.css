@@ -335,7 +335,8 @@ body.sb-open .disclaimer { display: none; }
     border-right: 0; border-bottom: 1px solid var(--line-soft);
   }
   .rail-home, .rail-toggle, .rail-spacer { display: none; }
-  .rail-item { width: auto; flex: 1; height: 52px; border-radius: 0; border: 0; }
+  /* The six labels must fit the drawer in every language: what overflows it shows even when it is closed. */
+  .rail-item { width: auto; flex: 1; height: 52px; padding: 0; border-radius: 0; border: 0; }
   .rail-item[aria-pressed='true'] { background: transparent; box-shadow: inset 0 -2px 0 var(--gold); }
   .rail-item:hover::after { display: none; }
   .rail-lang { order: -1; display: none; }
@@ -376,6 +377,12 @@ body.sb-open .disclaimer { display: none; }
   .caption { bottom: 140px; }
   .meanwhile { bottom: 142px; }
   .disclaimer, body.sb-open .disclaimer { display: block; font-size: 10px; padding: 0 12px; }
+}
+
+/* The narrowest phones: a little less around and in the rail's labels keeps the words apart. */
+@media (max-width: 360px) {
+  .rail { padding: 0 4px; }
+  .rail-label { font-size: 10px; }
 }
 
 /* ---------- Pages: an event read as text (docs/DESIGN.md §3.4) ---------- */
