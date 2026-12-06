@@ -110,6 +110,15 @@ export function coverNames(assetsDir: string, v: string): string[] | undefined {
   return nodes.map((n) => n.name ?? '').filter((n) => n.startsWith('cover-')).map((n) => n.slice('cover-'.length));
 }
 
+/**
+ * The animation clips a model has, by name. Empty when the file can't be read — the caller has
+ * already reported that.
+ */
+export function clipNames(file: string): Set<string> {
+  const clips = fs.existsSync(file) ? (readGlb(file).json?.animations as { name?: string }[] | undefined) : undefined;
+  return new Set((clips ?? []).map((a) => a.name ?? ''));
+}
+
 /** Blender sources too big for git (no LFS): warn before they get committed. */
 export function checkSources(R: ModelReport, assetsDir: string): void {
   if (!fs.existsSync(assetsDir)) return;

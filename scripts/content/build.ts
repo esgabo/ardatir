@@ -24,6 +24,7 @@ import { crowding } from '../../src/timeline.ts';
 import { factionsInArcs, readArcs, resolveArcTellings, type ArcContext } from './arcs.ts';
 import { battlesByFaction, readArmies, readFactions, readSides } from './factions.ts';
 import { deriveFamily, FAMILY_KEYS, type LifeDeclaration, readFamily, readLifeEvents, standsInParentage } from './kin.ts';
+import { checkAnimated } from './animated.ts';
 import { checkSources, coverNames, readModel } from './models.ts';
 
 export interface BuildResult {
@@ -331,6 +332,8 @@ export function buildContent(contentDir: string): BuildResult {
   const readRecordings = (ad: string, narration: NarrationSegment[], narratorAge: string | undefined, outDir: string) => {
     const audioFiles: Partial<Record<Lang, NarrationAudio>> = {};
     const langs: Lang[] = [];
+    // Recordings that no longer match their script, or can't be shown to (`animated` refuses them).
+    const stale = new Set<Lang>();
     if (fs.existsSync(ad)) {
       for (const lang of LANGS) {
         const meta = path.join(ad, `${lang}.yaml`);
@@ -340,19 +343,20 @@ export function buildContent(contentDir: string): BuildResult {
         if (!fs.existsSync(meta)) { R.error(file, `recording without ${lang}.yaml (duration and starts)`); continue; }
         const m = readYaml(meta);
         if (!isObj(m) || !(typeof m.duration === 'number' && m.duration > 0)) { R.error(meta, 'duration: seconds, a positive number'); continue; }
+        const warnStale = (msg: string) => { stale.add(lang); R.warn(meta, msg); };
         // textHash ties the recording to the words it reads (content/README.md, "Recordings").
         const hash = narrationHash(narration, lang);
-        if (m.textHash === undefined) R.warn(meta, `textHash: missing, so the build can't tell if the recording still matches narration.yaml (text now ${hash})`);
+        if (m.textHash === undefined) warnStale(`textHash: missing, so the build can't tell if the recording still matches narration.yaml (text now ${hash})`);
         else if (typeof m.textHash !== 'string' || !TEXT_HASH.test(m.textHash)) R.error(meta, 'textHash: expected sha256: and 16 hex digits');
-        else if (m.textHash !== hash) R.warn(meta, `stale recording: narration.yaml changed since it was recorded (textHash ${m.textHash}, text now ${hash}); re-record with npm run narration:export -- --changed`);
+        else if (m.textHash !== hash) warnStale(`stale recording: narration.yaml changed since it was recorded (textHash ${m.textHash}, text now ${hash}); re-record with npm run narration:export -- --changed`);
         // Per passage: which ones changed since recording (the pipeline re-records only those).
         if (m.passages !== undefined) {
           if (!isObj(m.passages)) R.error(meta, 'passages: expected { <passage id>: <hash> }');
           else for (const p of narration) {
             const h = m.passages[p.id];
             const now = passageHash(p, lang);
-            if (h === undefined) R.warn(meta, `stale passage "${p.id}": not in this recording`);
-            else if (h !== now) R.warn(meta, `stale passage "${p.id}": its words changed since recording (now ${now})`);
+            if (h === undefined) warnStale(`stale passage "${p.id}": not in this recording`);
+            else if (h !== now) warnStale(`stale passage "${p.id}": its words changed since recording (now ${now})`);
           }
         }
         // Who read it: a changed voice (a new version) or another narrator makes it stale too.
@@ -361,8 +365,8 @@ export function buildContent(contentDir: string): BuildResult {
           const ageNarrator = narratorAge ? ageMap.get(narratorAge)?.narrator : undefined;
           const current = narrators.find((n) => n.id === nr.id)?.voices[lang]?.version;
           if (typeof nr.id !== 'string' || !Number.isInteger(nr.version)) R.error(meta, 'narrator: expected { id, version }');
-          else if (ageNarrator && nr.id !== ageNarrator) R.warn(meta, `recorded by ${nr.id}, but the age's narrator is ${ageNarrator}; re-record`);
-          else if (current !== undefined && current !== nr.version) R.warn(meta, `stale recording: recorded with ${nr.id} v${nr.version}, now v${current}; re-record`);
+          else if (ageNarrator && nr.id !== ageNarrator) warnStale(`recorded by ${nr.id}, but the age's narrator is ${ageNarrator}; re-record`);
+          else if (current !== undefined && current !== nr.version) warnStale(`stale recording: recorded with ${nr.id} v${nr.version}, now v${current}; re-record`);
         }
         let starts: number[] | undefined;
         if (m.starts !== undefined) {
@@ -373,7 +377,7 @@ export function buildContent(contentDir: string): BuildResult {
           const extra = Object.keys(st).filter((k) => !narration.some((p) => p.id === k));
           const missing = narration.filter((p) => st[p.id] === undefined).map((p) => p.id);
           if (extra.length || missing.length) {
-            R.warn(meta, `stale recording: passages were added or removed since it was recorded (${[...missing.map((x) => `+${x}`), ...extra.map((x) => `-${x}`)].join(', ')}); its timing is ignored until re-recorded with npm run narration:render -- --changed`);
+            warnStale(`stale recording: passages were added or removed since it was recorded (${[...missing.map((x) => `+${x}`), ...extra.map((x) => `-${x}`)].join(', ')}); its timing is ignored until re-recorded with npm run narration:render -- --changed`);
             starts = undefined;
           }
           let prev = -1;
@@ -396,7 +400,7 @@ export function buildContent(contentDir: string): BuildResult {
         if (!(LANGS as readonly string[]).includes(base)) R.warn(path.join(ad, f), 'unexpected file; name recordings <lang>.mp3 with <lang>.yaml');
       }
     }
-    return { audioFiles, langs };
+    return { audioFiles, langs, stale };
   };
 
   // ---------- characters, places, arcs ----------
@@ -896,7 +900,11 @@ export function buildContent(contentDir: string): BuildResult {
     r.summary.audio.push(...rec.langs);
 
     r.summary.stage = stage;
-    details.push({ ...r.summary, stage, durationSeconds: Number(s.duration), narration, beats, tracks, ...armies ? { armies } : {}, ...set ? { set } : {}, ...light?.length ? { light } : {}, ...camera?.length ? { camera } : {}, ...reveal?.length ? { reveal } : {}, ...sound?.length ? { sound } : {}, audioFiles });
+    const detail: EventDetail = { ...r.summary, stage, durationSeconds: Number(s.duration), narration, beats, tracks, ...armies ? { armies } : {}, ...set ? { set } : {}, ...light?.length ? { light } : {}, ...camera?.length ? { camera } : {}, ...reveal?.length ? { reveal } : {}, ...sound?.length ? { sound } : {}, audioFiles };
+    if (r.summary.status === 'animated') {
+      checkAnimated((m) => R.error(r.file, m), detail, (c) => characters.find((x) => x.id === c)?.model, rec.stale, assetsDir);
+    }
+    details.push(detail);
   }
 
   // A place a told event happens in needs somewhere on a map, so the world view can put the

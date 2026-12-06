@@ -89,6 +89,40 @@ function glb(json: object): Uint8Array {
   return b;
 }
 
+/**
+ * The fixture's party made fit to claim `animated` (content/README.md, "Status `animated`"):
+ * a set, light and camera, a model with its own clip for everything each figure does, and a
+ * current recording in English and Spanish. Each broken case below undoes one of those.
+ */
+const SCRIPT = [
+  { id: 'door', text: { en: 'Someone knocks at the green door.', es: 'Alguien llama a la puerta verde.' } },
+  { id: 'tea', text: { en: 'Tea is poured for far too many guests.', es: 'Se sirve té para demasiados invitados.' } },
+];
+const take = (lang: 'en' | 'es'): Change[] => [
+  { file: `${PARTY}/audio/${lang}.yaml`, write: `duration: 20\ntextHash: ${narrationHash(SCRIPT, lang)}\n` },
+  { file: `${PARTY}/audio/${lang}.mp3`, write: '' }, // created for the test only; never committed
+];
+const STAGING = `${PARTY}/staging.yaml`;
+const SET_LINE = `set: ${TEST_KIT}\n`;
+const LIGHT_LINES = 'light:\n  - { t: 0, preset: morning }\n';
+const CAMERA_LINES = 'camera:\n  - { t: 0, x: 0, z: 0, width: 12 }\n';
+const ANIMATED: Change[] = [
+  { file: `${PARTY}/event.yaml`, replace: ['status: staged', 'status: animated'] },
+  { file: `../assets/${TEST_KIT}`, write: glb(KIT_GLB) },
+  withSet(SET_LINE + LIGHT_LINES + CAMERA_LINES),
+  { file: BILBO, replace: ['home: bag-end', `model: ${TEST_MODEL}\nhome: bag-end`] },
+  { file: STAGING, replace: ['action: run', 'action: walk'] }, // the test model has idle, walk and talk
+  ...take('en'), ...take('es'),
+];
+const animatedBut = (...changes: Change[]) => [...ANIMATED, ...changes];
+const without = (text: string): Change => ({ file: STAGING, replace: [text, ''] });
+/** A second model for Bilbo from half way, with only the clips named. */
+const STONE = 'characters/stone/stone.glb';
+const turnsToStone = (...clips: string[]): Change[] => [
+  { file: `../assets/${STONE}`, write: glb({ scenes: [{}], animations: clips.map((name) => ({ name })), extensionsUsed: ['EXT_meshopt_compression'] }) },
+  { file: STAGING, replace: ['  - characterId: bilbo\n', `  - characterId: bilbo\n    becomes: { t: 0.5, model: ${STONE} }\n`] },
+];
+
 /** Build a copy of the valid fixture with some changes applied. */
 let n = 0;
 function buildWith(changes: Change[]): BuildResult {
@@ -791,7 +825,40 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'a `kin` word nothing can draw', changes: [{ file: BILBO, replace: ['home: bag-end', 'kin:\n  - { id: gandalf, as: friend }\nhome: bag-end'] }], error: 'kin[0].as: "friend" is not one of ancestor, descendant, cousin, sibling, kin, foster-parent, fosterling' },
   { name: 'born after died', changes: [{ file: BUNGO, replace: ['year: 2846', 'year: 2990'] }], error: 'born: after `died`' },
   { name: 'recording start past its end', changes: [{ file: `${PARTY}/audio/en.yaml`, write: 'duration: 20\nstarts: { door: 0, tea: 25 }\n' }, { file: `${PARTY}/audio/en.mp3`, write: '' }], error: 'starts.tea: needs a second within the recording' },
+
+  // Status `animated`: finished, so nothing may be a placeholder (content/README.md)
+  { name: 'animated without a set', changes: animatedBut(without(SET_LINE)), error: 'status "animated" needs a `set`' },
+  { name: 'animated without light', changes: animatedBut(without(LIGHT_LINES)), error: 'status "animated" needs `light`' },
+  { name: 'animated without a camera', changes: animatedBut(without(CAMERA_LINES)), error: 'status "animated" needs a `camera`' },
+  { name: 'animated with a figure that has no model', changes: animatedBut({ file: BILBO, replace: [`model: ${TEST_MODEL}\n`, ''] }), error: 'status "animated" needs a model for "bilbo"' },
+  { name: 'animated with a keyframe action the model has no clip for', changes: animatedBut({ file: STAGING, replace: ['action: talk }', 'action: fight }'] }), error: `status "animated": "gandalf" does fight, and assets/${TEST_MODEL} has no "fight" clip` },
+  { name: 'animated with a move the model has no clip for', changes: animatedBut({ file: STAGING, replace: ['x: -0.5, z: 0.5, action: walk', 'x: -0.5, z: 0.5, action: run'] }), error: '"gandalf" does run' },
+  { name: 'animated with a second model missing a clip', changes: animatedBut(...turnsToStone('idle')), error: `"bilbo" does walk, and assets/${STONE} has no "walk" clip` },
+  { name: 'animated without an English recording', changes: animatedBut({ file: `${PARTY}/audio/en.yaml`, remove: true }, { file: `${PARTY}/audio/en.mp3`, remove: true }), error: 'status "animated" needs a recording in en' },
+  { name: 'animated without a Spanish recording', changes: animatedBut({ file: `${PARTY}/audio/es.yaml`, remove: true }, { file: `${PARTY}/audio/es.mp3`, remove: true }), error: 'status "animated" needs a recording in es' },
+  { name: 'animated with a stale recording', changes: animatedBut({ file: `${PARTY}/narration.yaml`, replace: ['Alguien llama', 'Alguien golpea'] }), error: 'status "animated" needs a current recording in es' },
+  { name: 'animated with a recording timed for other passages', changes: animatedBut({ file: `${PARTY}/audio/en.yaml`, write: `duration: 20\ntextHash: ${narrationHash(SCRIPT, 'en')}\nstarts: { door: 0, gone: 9 }\n` }), error: 'status "animated" needs a current recording in en' },
+  { name: 'animated with a recording that cannot be checked', changes: animatedBut({ file: `${PARTY}/audio/en.yaml`, write: 'duration: 20\n' }), error: 'status "animated" needs a current recording in en' },
 ];
+
+describe('status animated', () => {
+  it('is accepted when nothing in the scene is a placeholder', () => {
+    const r = buildWith(ANIMATED);
+    expect(r.errors).toEqual([]);
+    expect(r.details.find((d) => d.id === 'the-party')!.status).toBe('animated');
+  });
+
+  it('asks a second model only for what the figure does after the change', () => {
+    // Gandalf talks until 0.4; from 0.8 he only walks and idles, which is all the stone has.
+    const changes = turnsToStone('idle', 'walk');
+    changes[1] = { file: STAGING, replace: ['  - characterId: gandalf\n', `  - characterId: gandalf\n    becomes: { t: 0.8, model: ${STONE} }\n`] };
+    expect(buildWith(animatedBut(...changes)).errors).toEqual([]);
+  });
+
+  it('asks none of this of a staged event', () => {
+    expect(buildWith([]).errors).toEqual([]);
+  });
+});
 
 describe('broken content', () => {
   for (const c of BROKEN) {
