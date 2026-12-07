@@ -5,7 +5,8 @@ import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { boundsOf } from '../src/scene/mapTerrain.ts';
-import { PLACE_NAMES_BELOW, fitNames, focusFraming, isRegion, mapPoint, namesShown, pinScale, wholeMapFraming } from '../src/scene/mapView.ts';
+import { PLACE_NAMES_BELOW, courseOutline, fitNames, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, wholeMapFraming } from '../src/scene/mapView.ts';
+import { MAP_ELEVATION, MAP_HEADROOM } from '../src/scene/framing.ts';
 import { defaultWorld, worldLinkFor } from '../src/worldLink.ts';
 import type { ContentIndex, EventSummary, MapId, Place } from '../src/data/types.ts';
 import { FIXTURE_GEOGRAPHY as geo } from './fixtures/mapGeography.ts';
@@ -18,16 +19,33 @@ const DRAWN: MapId[] = ['middle-earth'];
 describe('mapView: framing', () => {
   it('frames the whole map on its centre, wide enough for the longer side', () => {
     const b = boundsOf(geo, 0);
-    const f = wholeMapFraming(geo);
+    const f = wholeMapFraming(geo, 0.46);
     expect(f.x).toBeCloseTo((b.x0 + b.x1) / 2, 6);
     expect(f.z).toBeCloseTo((b.z0 + b.z1) / 2, 6);
     expect(f.width).toBeGreaterThanOrEqual(Math.max(b.x1 - b.x0, b.z1 - b.z0));
   });
 
+  it('on a wide screen leaves the top of the view clear for the card, and still holds the whole map', () => {
+    const b = boundsOf(geo, 0);
+    const sin = Math.sin((MAP_ELEVATION * Math.PI) / 180);
+    const f = wholeMapFraming(geo, 1.6);
+    // The ground the view holds, north to south, when its width is the limit (framing.ts): what fits is
+    // `width · sin + headroom` of screen, and a ground span draws `span · sin` of it.
+    const span = f.width + MAP_HEADROOM / sin;
+    const top = (b.z0 - (f.z - span / 2)) / span, bottom = ((f.z + span / 2) - b.z1) / span;
+    expect(top).toBeGreaterThanOrEqual(0.18); // the card is about a fifth of a laptop's height
+    expect(bottom).toBeGreaterThanOrEqual(0);
+    expect(f.z).toBeLessThan((b.z0 + b.z1) / 2); // looking north of the middle: the map sits lower
+    // On a phone the card is a bar and the map is limited by width, so it is not shrunk for room it has.
+    expect(wholeMapFraming(geo, 0.46).width).toBeLessThan(f.width);
+  });
+
   it('frames a place on its point, close enough to read it', () => {
     const f = focusFraming({ on: 'middle-earth', x: 75, z: -13 });
     expect(f).toMatchObject({ x: 75, z: -13 });
-    expect(f.width).toBeLessThanOrEqual(30);
+    // Wide enough to say where it is (its road, its neighbours), not so close that a pin fills the screen.
+    expect(f.width).toBeGreaterThanOrEqual(30);
+    expect(f.width).toBeLessThanOrEqual(45);
   });
 
   it('frames a region on the whole of it', () => {
@@ -42,6 +60,43 @@ describe('mapView: framing', () => {
     expect(f.x).toBeCloseTo(10, 6);
     expect(f.z).toBeCloseTo(20, 6);
     expect(f.width).toBeGreaterThanOrEqual(40);
+  });
+});
+
+describe('mapView: the outline of a long place', () => {
+  it('runs round the course at the half-width, so the name on the course sits inside it', () => {
+    const loop = courseOutline([[0, 0], [20, 0]], 5);
+    // A closed loop: every point is the half-width from the course, or beyond its ends.
+    for (const [x, z] of loop) {
+      const d = x < 0 ? Math.hypot(x, z) : x > 20 ? Math.hypot(x - 20, z) : Math.abs(z);
+      expect(d).toBeCloseTo(5, 6);
+    }
+    const zs = loop.map((p) => p[1]);
+    expect(Math.min(...zs)).toBeCloseTo(-5, 6);
+    expect(Math.max(...zs)).toBeCloseTo(5, 6);
+    const xs = loop.map((p) => p[0]);
+    expect(Math.min(...xs)).toBeLessThan(0);
+    expect(Math.max(...xs)).toBeGreaterThan(20);
+    // The anchor, mid-course, is nowhere near the outline.
+    expect(loop.every(([x, z]) => Math.hypot(x - 10, z) > 4.9)).toBe(true);
+  });
+
+  it('follows a bend', () => {
+    const loop = courseOutline([[0, 0], [10, 0], [10, 10]], 2);
+    expect(loop.length).toBeGreaterThan(6);
+    // The outer corner is further from the course than the inner one.
+    expect(Math.max(...loop.map(([x]) => x))).toBeGreaterThanOrEqual(12 - 1e-6);
+  });
+});
+
+describe('mapView: names that stay on screen', () => {
+  it('keeps a name only when the whole of it is in view', () => {
+    const view = { w: 1000, h: 600 };
+    expect(onScreen({ id: 'a', x: 500, y: 300, w: 120, h: 20, priority: 0 }, view)).toBe(true);
+    expect(onScreen({ id: 'a', x: 40, y: 300, w: 120, h: 20, priority: 0 }, view)).toBe(false);   // cut at the left
+    expect(onScreen({ id: 'a', x: 960, y: 300, w: 120, h: 20, priority: 0 }, view)).toBe(false);  // cut at the right
+    expect(onScreen({ id: 'a', x: 500, y: 5, w: 120, h: 20, priority: 0 }, view)).toBe(false);    // cut at the top
+    expect(onScreen({ id: 'a', x: 60, y: 300, w: 120, h: 20, priority: 0 }, view)).toBe(true);    // touching is whole
   });
 });
 

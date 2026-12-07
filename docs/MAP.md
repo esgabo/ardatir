@@ -295,8 +295,8 @@ The sea's open edges (`open` on a sea or lake: the picture's frame, a gulf's mou
 
 `src/scene/worldStage.ts` puts the terrain on screen (docs/DESIGN.md §2, "World"; #137). It reads three things and nothing else: the geography (`data/maps/<id>.json`, `loadMap`), the places' `map:` entries for that map (`mapPoint` in `src/scene/mapView.ts` picks the entry whose `on` is the map), and the language.
 
-- A place with a point is a **pin** at its coordinates, standing on the terrain's height there. A place with a `radius` or a `line` is a **region**: named, not pinned, at its anchor, and when the view is framed on it, ringed (a round region by its radius; a long one is framed on its course).
-- **Framing** a place (`focusFraming`): a point 16 units of ground across (a hundred and sixty miles); a region its diameter with a quarter more; a long place its course. The whole map (`wholeMapFraming`) is its extent, so the longer side always fits.
+- A place with a point is a **pin** at its coordinates, standing on the terrain's height there. A place with a `radius` or a `line` is a **region**: named, not pinned, at its anchor, and when the view is framed on it, marked in gold (a round region by a ring at its radius; a long one by an outline round its course at its half-width, `courseOutline`, so the line never runs through its own name).
+- **Framing** a place (`focusFraming`): a point 36 units of ground across (three hundred and sixty miles: its road and its neighbours, not a pin filling the screen); a region its diameter with a quarter more; a long place its course. The whole map (`wholeMapFraming`) is its extent, so the longer side always fits; on a wide screen the view holds a little more and looks north of the middle, so the card at the top left lies over empty sea.
 - **Quality**: `mapCell` in `QUALITY` (1, 1.5 and 2 units for high, medium and low) is the terrain's grid; `buildTerrain` still builds finer than asked only when the budget demands it (see "Terrain").
 - A place on a map with no `content/maps/<map>.yaml` is not drawn, and its events do not offer the World button; `index.maps` is the list of maps that have a geography.
 
