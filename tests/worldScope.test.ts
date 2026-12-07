@@ -54,6 +54,36 @@ describe('scopeAt: a year of the atlas', () => {
   });
 });
 
+describe('scopeAt: only the scenes a year can honestly hold', () => {
+  const W = { from: 100, to: 101 };
+  const at = (id: string, from: number, to: number): EventSummary => ({ id, place: 'a', span: { from, to }, title: { en: id } }) as unknown as EventSummary;
+  const scope = (...events: EventSummary[]) => scopeAt({ journeys: [], places: [pl('a', 1, 2)], events }, 'middle-earth', W).diamonds.flatMap((d) => d.events);
+
+  it('2941 has no diamond for the Bombadil poems, which are only dated within centuries', () => {
+    const s = scopeAt(ix, 'middle-earth', span('third-age/2941'));
+    const ids = s.diamonds.flatMap((d) => d.events);
+    expect(ids).not.toContain('the-adventures-of-tom-bombadil');
+    expect(ids).not.toContain('bombadil-goes-boating');
+    expect(ids).toContain('roast-mutton'); // and the scenes that are dated to the year are all still there
+  });
+
+  it('a scene dated to exactly the year is on that year, and a scene of many years is on none', () => {
+    expect(scope(at('year', 100, 101))).toEqual(['year']);
+    expect(scope(at('centuries', 50, 150))).toEqual([]);
+  });
+
+  it('a range across the turn of the year is on both years it touches, never on a wider one', () => {
+    // A winter scene (December to February) is honestly in both: its range is shorter than a year.
+    expect(scope(at('yule', 100.9, 101.1))).toEqual(['yule']);
+    expect(scopeAt({ journeys: [], places: [pl('a', 1, 2)], events: [at('yule', 100.9, 101.1)] }, 'middle-earth', { from: 101, to: 102 }).diamonds).toHaveLength(1);
+    expect(scope(at('years', 99.5, 101.5))).toEqual([]);
+  });
+
+  it('a best guess is never read: a scene is placed by its range, not by where `at` falls', () => {
+    expect(scope({ ...at('guess', 50, 150), at: 100.5 } as EventSummary)).toEqual([]);
+  });
+});
+
 describe('roadOf: a journey as legs', () => {
   const places = () => ix.places;
 
@@ -107,6 +137,20 @@ describe('roadOf: a journey as legs', () => {
     // Nowhere does it wander south of the course's end or north of the Gate by more than the way the road goes.
     const farthestSouth = Math.max(...[...into.path, ...out.path].map((p) => p[1]));
     expect(farthestSouth).toBeLessThan(gate.z + 10);
+  });
+
+  it('the way home goes round the north end of Mirkwood, not back through the forest (The Hobbit, ch. 18)', () => {
+    for (const id of ['there-and-back-again', 'gandalfs-road-2941']) {
+      const legs = roadOf(journey(id), places(), 'middle-earth');
+      const i = legs.findIndex((l) => l.from === 'dale');
+      const home = legs.slice(i, i + 2);
+      const north = ix.places.find((p) => p.id === 'mirkwood')!.map!.find((m) => m.on === 'middle-earth')!.line![0];
+      const gate = ix.places.find((p) => p.id === 'forest-gate')!.map!.find((m) => m.on === 'middle-earth')!;
+      expect(home.map((l) => `${l.from}>${l.to}`), id).toEqual(['dale>mirkwood', 'mirkwood>beorns-house']);
+      expect(home[0].path[1], id).toEqual(north); // the forest's north end
+      // North of the Forest Gate, where the elf-path goes in: the bend is a good deal further north than the way there.
+      expect(home[0].path[1][1], id).toBeLessThan(gate.z - 5);
+    }
   });
 
   it('a leg starts and ends on its stops', () => {
@@ -173,9 +217,38 @@ describe('diamondsAt: scenes on the map', () => {
     expect(diamondsAt([ev('lost', undefined), ev('nowhere', 'c'), ev('unknown', 'zzz')], PLACES, 'middle-earth')).toEqual([]);
   });
 
-  it('puts the diamond of a long or round place on its anchor', () => {
+  it('puts the diamond of a round or single place on its anchor', () => {
+    const hill: Place = { ...pl('hill', 0, 0), map: [{ on: 'middle-earth', x: 58, z: 15, radius: 4 }] };
+    expect(diamondsAt([ev('e', 'hill')], [hill], 'middle-earth')[0]).toMatchObject({ x: 58, z: 15 });
+  });
+
+  it('puts the diamond of a long place where the roads pass through it, not at its anchor', () => {
+    // Review of #138: the anchor of a forest is its middle, two hundred miles from the road the company walked.
     const wood: Place = { ...pl('wood', 0, 0), map: [{ on: 'middle-earth', x: 58, z: 15, line: [[60, -12], [57, 36]], width: 15 }] };
-    expect(diamondsAt([ev('e', 'wood')], [wood], 'middle-earth')[0]).toMatchObject({ x: 58, z: 15 });
+    const gate = pl('gate', 53, -6), halls = pl('halls', 66, -8);
+    const j: Journey = { id: 'j', title: { en: 'J' }, characters: [], events: [], waypoints: [wp('gate'), wp('wood'), wp('halls')] };
+    const road: Road = { id: 'j', title: j.title, legs: roadOf(j, [gate, wood, halls], 'middle-earth') };
+    const d = diamondsAt([{ ...ev('spiders', 'wood'), journeys: ['j'] }], [gate, wood, halls], 'middle-earth', [road])[0];
+    expect(d.z).toBeLessThan(0); // by the road, north of the anchor's 15
+    expect(Math.abs(d.x - 59.6)).toBeLessThan(0.1);
+  });
+
+  it('keeps a long place on its anchor when no road of the scene passes it', () => {
+    const wood: Place = { ...pl('wood', 0, 0), map: [{ on: 'middle-earth', x: 58, z: 15, line: [[60, -12], [57, 36]], width: 15 }] };
+    const other: Road = { id: 'other', title: { en: 'O' }, legs: [leg('other', 'wood', 'gate')] };
+    const d = diamondsAt([{ ...ev('e', 'wood'), journeys: ['j'] }], [wood], 'middle-earth', [other])[0];
+    expect(d).toMatchObject({ x: 58, z: 15 });
+  });
+
+  it('the Spiders of Mirkwood stand by the elf-path, near the road the company walked', () => {
+    const s = scopeAt(ix, 'middle-earth', span('third-age/2941'));
+    const spiders = s.diamonds.find((d) => d.events.includes('spiders-of-mirkwood'))!;
+    const road = s.roads.find((r) => r.id === 'the-road-to-erebor')!;
+    const into = road.legs.find((l) => l.to === 'mirkwood')!;
+    const [rx, rz] = into.path[into.path.length - 1];
+    expect(Math.hypot(spiders.x - rx, spiders.z - rz)).toBeLessThan(1);
+    const gate = ix.places.find((p) => p.id === 'forest-gate')!.map![0];
+    expect(Math.hypot(spiders.x - gate.x, spiders.z - gate.z)).toBeLessThan(10); // a hundred miles at most from where they left the path
   });
 });
 

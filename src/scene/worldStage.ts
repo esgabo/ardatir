@@ -14,7 +14,7 @@ import type { EventSummary, Lang, MapGeography, Place } from '../data/types';
 import { scopeBounds, strandOf, strands, strandSlot, type Scope } from '../worldScope';
 import { MAP_HALF_HEIGHT, MAP_VIEW, mapZoomFor, type Framing } from './framing';
 import { buildTerrain, heightAt, type Terrain } from './mapTerrain';
-import { courseOutline, fitNames, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, roadColour, scopeFraming, wholeMapFraming, type NameBox } from './mapView';
+import { courseOutline, fitNames, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, roadColour, scopeFraming, spreadMarks, wholeMapFraming, type NameBox } from './mapView';
 import { QUALITY, type QualitySettings } from './quality';
 import { roadStrip } from './roads';
 import type { Stage } from './stage';
@@ -45,6 +45,8 @@ export interface WorldOptions {
   events?: readonly Pick<EventSummary, 'id' | 'title' | 'stage'>[];
   /** Where a scene opens: a plain in-site link, so Back returns to the map. */
   href?: (eventId: string) => string;
+  /** How far down the screen the card's foot reaches now (px), so the year's markers are framed below it; absent, a card's usual size. */
+  cardBottom?: () => number;
 }
 
 /** What a diamond of several scenes says it holds (the number goes before it). */
@@ -54,6 +56,8 @@ const SCENES = { en: 'scenes', es: 'escenas' };
 const ROAD_PX = { told: 4.5, untold: 2.5, strand: 6 };
 /** How far the foot of a name stands above its place's diamond centre, in pixels: the diamond's half, the gap names keep, and a little over. */
 const DIAMOND_LIFT = 17;
+/** Diamonds nearer than this (px) are parted: about the width of one, so a mouse can aim at either. */
+const DIAMOND_APART = 24;
 
 export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   const { places, lang, quality = QUALITY.high } = opts;
@@ -69,7 +73,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   // of the card; with none to tell, the whole map, which leaves the card room on a wide screen.
   const bounds = opts.scope && scopeBounds(opts.scope);
   const shotAt = (aspect: number, view: { w: number; h: number }): Framing =>
-    focusAt ? focusFraming(focusAt) : bounds ? scopeFraming(bounds, view) : wholeMapFraming(geo, aspect);
+    focusAt ? focusFraming(focusAt) : bounds ? scopeFraming(bounds, view, opts.cardBottom?.()) : wholeMapFraming(geo, aspect);
   const shot = shotAt(1.6, { w: 1280, h: 800 });
   const target = new THREE.Vector3(shot.x, 0, shot.z);
   camera.position.set(target.x, MAP_VIEW.y * DISTANCE, target.z + MAP_VIEW.z * DISTANCE);
@@ -216,9 +220,16 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   // screen reader can reach it); several at one place are a button that opens their list.
   const titleOf = new Map((opts.events ?? []).map((e) => [e.id, e]));
   const diamonds: CSS2DObject[] = [];
-  let openList: HTMLElement | undefined;
-  const closeList = () => { if (openList) { openList.hidden = true; openList = undefined; } };
-  const onPointerDown = (e: Event) => { if (openList && !openList.parentElement?.contains(e.target as Node)) closeList(); };
+  const diamondPlaces: string[] = [];
+  let openList: { list: HTMLElement; button: HTMLElement; wrap: HTMLElement } | undefined;
+  const closeList = () => {
+    if (!openList) return;
+    openList.list.hidden = true;
+    openList.button.setAttribute('aria-expanded', 'false');
+    openList.wrap.className = openList.wrap.className.replace(' open', '');
+    openList = undefined;
+  };
+  const onPointerDown = (e: Event) => { if (openList && !openList.wrap.contains(e.target as Node)) closeList(); };
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeList(); };
   if (diamondAt.size) {
     document.addEventListener('pointerdown', onPointerDown);
@@ -265,11 +276,14 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
         list.append(li);
       }
       btn.addEventListener('click', () => {
-        const wasOpen = openList === list;
+        const wasOpen = openList?.list === list;
         closeList();
-        list.hidden = wasOpen;
-        btn.setAttribute('aria-expanded', String(!wasOpen));
-        if (!wasOpen) openList = list;
+        if (wasOpen) return;
+        list.hidden = false;
+        btn.setAttribute('aria-expanded', 'true');
+        // Above its neighbours while it is open: the renderer orders the diamonds by depth, and a list under the next diamond is unreadable.
+        wrap.className += ' open';
+        openList = { list, button: btn, wrap };
       });
       wrap.append(btn, list);
     }
@@ -277,6 +291,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     o.position.set(d.x, Math.max(0, heightAt(geo, d.x, d.z)) + 0.5, d.z);
     scene.add(o);
     diamonds.push(o);
+    diamondPlaces.push(d.place);
   }
 
   let aspect = 1.6;
@@ -314,25 +329,39 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       fitted = view;
       const across = (2 * MAP_HALF_HEIGHT * aspect) / zoom;
       const single = namesShown(across);
+      // Diamonds that would lie on one another are parted a little in screen space, so each can be aimed at
+      // (Erebor under Dale); the name of a place goes with its diamond.
+      const marks = diamonds.map((d) => {
+        here.copy(d.position).project(camera);
+        return { x: (here.x * 0.5 + 0.5) * px.w, y: (-here.y * 0.5 + 0.5) * px.h };
+      });
+      const shift = spreadMarks(marks, DIAMOND_APART);
+      const shifted = new Map<string, { dx: number; dy: number }>();
+      diamonds.forEach((d, i) => {
+        const el = d.element as HTMLElement;
+        el.style.marginLeft = `${Math.round(shift[i].dx)}px`;
+        el.style.marginTop = `${Math.round(shift[i].dy)}px`;
+        shifted.set(diamondPlaces[i], shift[i]);
+      });
       const boxes: NameBox[] = [];
       for (const n of names) {
+        const by = shifted.get(n.id) ?? { dx: 0, dy: 0 };
+        (n.label.element as HTMLElement).style.marginLeft = `${Math.round(by.dx)}px`;
+        if (n.lift) (n.label.element as HTMLElement).style.marginTop = `${Math.round(by.dy - n.lift)}px`;
         if (!(n.region || single || n.marked || n.id === opts.focus)) continue;
         // A hidden label has no width to measure: take the last one seen, else a guess from its letters.
         const el = n.label.element as HTMLElement;
         if (el.offsetWidth) n.width = el.offsetWidth;
         const w = n.width ?? (el.textContent?.length ?? 8) * (n.region ? 15 : 8);
         here.copy(n.label.position).project(camera);
-        const x = (here.x * 0.5 + 0.5) * px.w, y = (-here.y * 0.5 + 0.5) * px.h - n.lift;
+        const x = (here.x * 0.5 + 0.5) * px.w + by.dx, y = (-here.y * 0.5 + 0.5) * px.h - n.lift + by.dy;
         const box: NameBox = { id: n.id, x, y, w, h: n.region ? 24 : 18, priority: n.rank };
         // Whole or not at all: a name cut by the edge reads as a mistake.
         if (!onScreen(box, px)) { n.label.visible = false; continue; }
         boxes.push(box);
       }
       // A diamond is in nobody's way but its own name's: no name is let to lie across it.
-      for (const d of diamonds) {
-        here.copy(d.position).project(camera);
-        boxes.push({ id: `diamond:${diamonds.indexOf(d)}`, x: (here.x * 0.5 + 0.5) * px.w, y: (-here.y * 0.5 + 0.5) * px.h, w: 22, h: 22, priority: 1e9 });
-      }
+      marks.forEach((m, i) => boxes.push({ id: `diamond:${i}`, x: m.x + shift[i].dx, y: m.y + shift[i].dy, w: 22, h: 22, priority: 1e9 }));
       const fit = fitNames(boxes);
       for (const n of names) n.label.visible = fit.has(n.id);
     },

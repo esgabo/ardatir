@@ -9,27 +9,30 @@ import { FIXTURE_GEOGRAPHY as geo } from './fixtures/mapGeography.ts';
 
 interface FakeEl {
   className: string; textContent: string; style: Record<string, string>; parentNode: object | null; offsetWidth: number;
-  href?: string; hidden?: boolean; tagName: string; kids: FakeEl[]; attrs: Record<string, string>;
-  setAttribute(k: string, v: string): void; append(...k: FakeEl[]): void; addEventListener(): void; remove(): void;
+  href?: string; hidden?: boolean; tagName: string; kids: FakeEl[]; attrs: Record<string, string>; handlers: Record<string, (e?: unknown) => void>;
+  setAttribute(k: string, v: string): void; append(...k: FakeEl[]): void; addEventListener(type: string, fn: (e?: unknown) => void): void; contains(n: unknown): boolean; remove(): void;
 }
 
 let made: FakeEl[] = [];
 let listeners: string[] = [];
+let docHandlers: Record<string, (e: unknown) => void> = {};
 beforeEach(() => {
   made = [];
   listeners = [];
+  docHandlers = {};
   vi.stubGlobal('document', {
     createElement: (tag: string): FakeEl => {
       // Attached the way the CSS2DRenderer attaches a label: when it first draws it.
       const el: FakeEl = {
         className: '', textContent: '', style: {}, parentNode: {}, offsetWidth: 0, tagName: tag.toUpperCase(), kids: [], attrs: {},
-        setAttribute(k, v) { el.attrs[k] = v; }, append(...k) { el.kids.push(...k); }, addEventListener() {},
+        handlers: {}, setAttribute(k, v) { el.attrs[k] = v; }, append(...k) { el.kids.push(...k); }, addEventListener(type, fn) { el.handlers[type] = fn; },
+        contains(n) { return n === el || el.kids.some((k) => k.contains(n)); },
         remove() { el.parentNode = null; },
       };
       made.push(el);
       return el;
     },
-    addEventListener: (type: string) => { listeners.push(`+${type}`); },
+    addEventListener: (type: string, fn: (e: unknown) => void) => { listeners.push(`+${type}`); docHandlers[type] = fn; },
     removeEventListener: (type: string) => { listeners.push(`-${type}`); },
   });
 });
@@ -106,6 +109,24 @@ describe('createWorldStage: the year it tells (#138)', () => {
     // A heading and a link to each scene.
     expect(list.kids.slice(1).map((li) => li.kids[0].href)).toEqual(['#/event/storm', '#/event/snow']);
     expect(list.kids.slice(1).map((li) => li.kids[0].textContent)).toEqual(['The storm', 'The snow']);
+  });
+
+  it('a list that is open says so, rises above its neighbours, and says otherwise when it closes by any way', () => {
+    createWorldStage(geo, { places: PLACES, lang: 'en', scope, events, href });
+    const many = diamonds()[1], button = many.kids[0], list = many.kids[1];
+    button.handlers.click();
+    expect(list.hidden).toBe(false);
+    expect(button.attrs['aria-expanded']).toBe('true');
+    expect(many.className).toContain('open');
+    // Escape, a press elsewhere, and opening another each put it away and say so.
+    docHandlers.keydown({ key: 'Escape' });
+    expect([list.hidden, button.attrs['aria-expanded'], many.className.includes('open')]).toEqual([true, 'false', false]);
+    button.handlers.click();
+    docHandlers.pointerdown({ target: {} });
+    expect([list.hidden, button.attrs['aria-expanded'], many.className.includes('open')]).toEqual([true, 'false', false]);
+    button.handlers.click();
+    button.handlers.click(); // pressing it again closes it
+    expect([list.hidden, button.attrs['aria-expanded']]).toEqual([true, 'false']);
   });
 
   it('puts a diamond where a pin would have been, not on top of it', () => {

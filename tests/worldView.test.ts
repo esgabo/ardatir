@@ -5,7 +5,7 @@ import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { boundsOf } from '../src/scene/mapTerrain.ts';
-import { PLACE_NAMES_BELOW, courseOutline, fitNames, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, wholeMapFraming } from '../src/scene/mapView.ts';
+import { PLACE_NAMES_BELOW, courseOutline, fitNames, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, spreadMarks, wholeMapFraming } from '../src/scene/mapView.ts';
 import { MAP_ELEVATION, MAP_HALF_HEIGHT, MAP_HEADROOM, mapZoomFor } from '../src/scene/framing.ts';
 import { defaultWorld, mapFor, mapForAge, momentOnTheMap, onTheMapFor, worldLinkFor } from '../src/worldLink.ts';
 import type { ContentIndex, EventSummary, MapId, Place } from '../src/data/types.ts';
@@ -23,6 +23,43 @@ function screenY(f: { z: number; width: number }, z: number, view: { w: number; 
   const scale = (zoom * view.h) / (2 * MAP_HALF_HEIGHT); // px per unit across; a unit of ground north to south is `sin` of it
   return view.h / 2 + (z - f.z) * sin * scale;
 }
+
+describe('spreadMarks: diamonds that would lie on one another', () => {
+  const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
+  const placed = (pts: { x: number; y: number }[], off: { dx: number; dy: number }[]) => pts.map((p, i) => ({ x: p.x + off[i].dx, y: p.y + off[i].dy }));
+
+  it('leaves marks that are far enough apart where they are', () => {
+    expect(spreadMarks([{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 0, y: 80 }], 24)).toEqual([{ dx: 0, dy: 0 }, { dx: 0, dy: 0 }, { dx: 0, dy: 0 }]);
+  });
+
+  it('parts two that are close, along the line between them, until they are the least distance apart', () => {
+    // Erebor and Dale at the default 2941 view: eleven pixels.
+    const pts = [{ x: 500, y: 300 }, { x: 510, y: 305 }];
+    const off = spreadMarks(pts, 24);
+    expect(dist(...(placed(pts, off) as [typeof pts[0], typeof pts[0]]))).toBeGreaterThanOrEqual(24 - 1e-6);
+    // Both give way a little, rather than one jumping off its place.
+    expect(Math.hypot(off[0].dx, off[0].dy)).toBeLessThan(20);
+    expect(Math.hypot(off[1].dx, off[1].dy)).toBeLessThan(20);
+  });
+
+  it('parts two that lie exactly on one another, one each way', () => {
+    const off = spreadMarks([{ x: 5, y: 5 }, { x: 5, y: 5 }], 24);
+    const [a, b] = placed([{ x: 5, y: 5 }, { x: 5, y: 5 }], off);
+    expect(dist(a, b)).toBeGreaterThanOrEqual(24 - 1e-6);
+  });
+
+  it('parts a crowd (the Shire, Bag End and the Green Dragon) so that no two lie within the least distance', () => {
+    const pts = [{ x: 100, y: 100 }, { x: 104, y: 103 }, { x: 98, y: 108 }, { x: 107, y: 96 }, { x: 101, y: 101 }];
+    const out = placed(pts, spreadMarks(pts, 24));
+    for (let i = 0; i < out.length; i++) for (let j = i + 1; j < i + 1 + out.length - i - 1; j++) expect(dist(out[i], out[j]), `${i}-${j}`).toBeGreaterThanOrEqual(24 - 1);
+  });
+
+  it('is the same every time, and no mark is moved further than a few marks across', () => {
+    const pts = [{ x: 0, y: 0 }, { x: 3, y: 1 }, { x: 1, y: 4 }];
+    expect(spreadMarks(pts, 24)).toEqual(spreadMarks(pts, 24));
+    for (const o of spreadMarks(pts, 24)) expect(Math.hypot(o.dx, o.dy)).toBeLessThan(24 * 3);
+  });
+});
 
 describe('mapView: framing the year', () => {
   // The Hobbit's whole road: Bag End to the Mountain, a hundred miles-tens across and not forty deep.
@@ -47,6 +84,16 @@ describe('mapView: framing the year', () => {
       expect(f.x).toBeCloseTo((b.x0 + b.x1) / 2, 6);
     });
   }
+
+  it('clears a card that has grown, by its measured foot and not by a guess', () => {
+    const view = { w: 1280, h: 800 };
+    const short = scopeFraming(b, view, 200), tall = scopeFraming(b, view, 480);
+    for (const [f, foot] of [[short, 200], [tall, 480]] as const) {
+      for (const z of [b.z0, b.z1]) expect(screenY(f, z, view), `foot ${foot} z=${z}`).toBeGreaterThanOrEqual(foot);
+    }
+    expect(tall.z).toBeLessThan(short.z); // the taller the card, the further north the view looks, so the markers sit lower
+    expect(tall.width).toBeGreaterThan(short.width); // and the more ground it holds, to keep them all below it
+  });
 
   it('is not closer than a single place is framed, however few the markers', () => {
     expect(scopeFraming({ x0: 75, x1: 75, z0: -13, z1: -13 }, { w: 1280, h: 800 }).width).toBeGreaterThanOrEqual(30);

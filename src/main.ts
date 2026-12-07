@@ -59,7 +59,9 @@ let worldScope: Scope | undefined;
 /** The journeys and scenes of a map's year (docs/DESIGN.md §2, World): nothing without a year. */
 function scopeOf(w: WorldView): Scope | undefined {
   const moment = w.where ? resolveMoment(w.where) : undefined;
-  const window = moment && momentSpan(moment, index.ages);
+  // The atlas tells the year of a moment and nothing finer, however the link was typed (`…/2941-08` is 2941).
+  const year = moment?.date ? parseMoment(yearOf(moment) ?? '', index.ages) : undefined;
+  const window = year && momentSpan(year, index.ages);
   return window ? scopeAt(index, w.map, window) : undefined;
 }
 /** The lives last shown side by side, so the sidebar can offer them again. */
@@ -339,6 +341,7 @@ async function loadWorld(w: WorldView): Promise<void> {
     next = createWorldStage(geo, {
       places: index.places, lang: state.lang, focus: w.focus, quality: render,
       scope, events: index.events, href: (id) => eventHref(id, state.lang),
+      cardBottom: () => $('event-panel').getBoundingClientRect().bottom,
     });
   } catch (e) {
     if (gen === stageGeneration) showLoadError(e);

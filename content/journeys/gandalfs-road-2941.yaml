@@ -17,6 +17,9 @@ waypoints:
   # autumn (ch. 17). No day is claimed in between.
   - { place: dol-guldur, date: { age: third-age, year: 2941, season: summer }, end: { age: third-age, year: 2941, season: autumn }, precision: season }
   - { place: dale, date: { age: third-age, year: 2941, season: autumn }, precision: season }   # back for the Arkenstone and the battle
+  # The way home with Beorn goes round the northern end of Mirkwood, not back through it (The Hobbit, ch. 18).
+  # The forest is a long place, so the road passes through the point of its course nearest Dale: its north end.
+  - { place: mirkwood, date: { age: third-age, year: 2941, season: autumn }, end: { age: third-age, year: 2941, season: winter }, precision: season }
   - { place: beorns-house, date: { age: third-age, year: 2941, season: winter }, precision: season }
   - { place: rivendell, date: { age: third-age, year: 2942, month: 5, day: 1 }, precision: day }
   - { place: trollshaws, date: { age: third-age, year: 2942, month: 5 }, precision: month }   # the troll gold

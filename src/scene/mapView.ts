@@ -48,11 +48,12 @@ const PHONE = 720;
  * (the whole map, framed on its middle, put the Shire there with the sidebar open). The markers sit
  * in the lower part of the view; what is held beyond them is the land and sea round the road.
  */
-export function scopeFraming(b: { x0: number; x1: number; z0: number; z1: number }, view: { w: number; h: number }): Framing {
+export function scopeFraming(b: { x0: number; x1: number; z0: number; z1: number }, view: { w: number; h: number }, cardFoot?: number): Framing {
   const margin = 6;
   const W = b.x1 - b.x0 + 2 * margin, D = b.z1 - b.z0 + 2 * margin;
   // The share of the screen the card takes, top down: the markers need the rest to themselves.
-  const taken = Math.min(0.45, (view.w > PHONE ? CARD_FOOT.desktop : CARD_FOOT.phone) / view.h);
+  // `cardFoot` is the card as measured (its key has a row to a road); without one, the size of a card with a few.
+  const taken = Math.min(0.6, (cardFoot && cardFoot > 0 ? cardFoot : view.w > PHONE ? CARD_FOOT.desktop : CARD_FOOT.phone) / view.h);
   const width = Math.max(W, D / (1 - taken), POINT_WIDTH);
   // The ground the view holds north to south at that zoom (framing.ts): the zoom is the smaller of two, so it is worked back.
   const span = ((2 * MAP_HALF_HEIGHT) / mapZoomFor(width, view.w / view.h) - MAP_HEADROOM) / Math.sin((MAP_ELEVATION * Math.PI) / 180);
@@ -164,3 +165,33 @@ export function courseOutline(line: readonly (readonly [number, number])[], half
  */
 export const ROAD_COLOURS = ['#e0604a', '#4fb0c6', '#a982d6', '#7cc46a', '#e68ab8', '#6f8be0'] as const;
 export const roadColour = (i: number): string => ROAD_COLOURS[i % ROAD_COLOURS.length];
+
+/**
+ * Where marks that lie too close to read as two should be drawn instead, as an offset in pixels from where each is.
+ * Marks nearer than `least` are parted along the line between them, each giving way half of what is missing, until
+ * none are (or two dozen rounds have passed); marks lying on one another part one each way along a fixed direction.
+ * Pure and in the order given, so the same view always lays them the same: Erebor and Dale, a hundred and forty
+ * miles apart on a map eight pixels to the unit, are eleven pixels apart and one covers the other.
+ */
+export function spreadMarks(points: readonly { x: number; y: number }[], least: number): { dx: number; dy: number }[] {
+  const off = points.map(() => ({ dx: 0, dy: 0 }));
+  for (let round = 0; round < 24; round++) {
+    let moved = false;
+    for (let i = 0; i < points.length; i++) {
+      for (let j = i + 1; j < points.length; j++) {
+        const ax = points[i].x + off[i].dx, ay = points[i].y + off[i].dy, bx = points[j].x + off[j].dx, by = points[j].y + off[j].dy;
+        let dx = bx - ax, dy = by - ay;
+        const d = Math.hypot(dx, dy);
+        if (d >= least - 1e-6) continue;
+        // On one another: a fixed way apart, turned a little for each pair so a crowd fans out instead of lining up.
+        if (d < 1e-6) { const a = (i * 7 + j * 3) * 0.9; dx = Math.cos(a); dy = Math.sin(a); } else { dx /= d; dy /= d; }
+        const push = (least - d) / 2;
+        off[i].dx -= dx * push; off[i].dy -= dy * push;
+        off[j].dx += dx * push; off[j].dy += dy * push;
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+  return off;
+}
