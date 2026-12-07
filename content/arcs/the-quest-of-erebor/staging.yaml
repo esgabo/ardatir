@@ -1,0 +1,176 @@
+# The Quest of Erebor over the map of Middle-earth (docs/DESIGN.md §4.10).
+#
+# This arc's status is `staged` and independent of its events': the telling plays over the map
+# while most of its twenty-eight scenes are still outlines or scripts.
+#
+# Coordinates are the map frame in content/places/ (docs/MAP.md): one unit ten miles, +x east,
+# +z south, the Prancing Pony at the origin. Bag End is (-12.2, -1.3), Rivendell (34, -7), the
+# Forest Gate (53, -6), Lake-town (72, -9) and the Lonely Mountain (75, -13).
+
+map: middle-earth
+duration: 180
+
+narration:
+  bree: 0
+  hobbit: 0.09
+  road: 0.19
+  mountains: 0.31
+  forest: 0.44
+  elvenking: 0.54
+  dragon: 0.67
+  gathering: 0.78
+  armies: 0.87
+  home: 0.95
+
+beats:
+  plan: 0
+  mountains: 0.31
+  parting: 0.49
+  barrels: 0.61
+  dragon: 0.73
+  battle: 0.89
+
+# Bree to the Shire and back; along the Road to the Ford; under the Misty Mountains; out to Beorn
+# and the edge of Mirkwood; the north of the forest down to the Long Lake; in on the Mountain; out
+# wide to take in the hosts coming to it from three sides; close on the battle; then the whole
+# road home, wide enough to hold Bag End and Erebor at once.
+camera:
+  - { t: 0, x: -2, z: -2, width: 26 }
+  - { t: 0.09, x: -11, z: -2, width: 14 }
+  - { t: 0.19, x: 18, z: -5, width: 56 }
+  - { t: 0.31, x: 40, z: -6, width: 22 }
+  - { t: 0.44, x: 50, z: -3, width: 26 }
+  - { t: 0.54, x: 62, z: -4, width: 34 }
+  - { t: 0.67, x: 73, z: -11, width: 16 }
+  - { t: 0.78, x: 66, z: -18, width: 62 }
+  - { t: 0.89, x: 74, z: -12, width: 12 }
+  - { t: 0.95, x: 32, z: -5, width: 100 }
+  - { t: 1, x: 32, z: -5, width: 100 }
+
+# Which of the arc's twenty-eight scenes the telling reaches, and when. The four it does not stop
+# at (not-at-home, after-the-fire, yule-at-beorns, the-troll-gold) stay on the map as hollow
+# diamonds.
+scenes:
+  meeting-in-bree: 0.02
+  unexpected-party: 0.1
+  bilbo-runs-to-the-green-dragon: 0.15
+  roast-mutton: 0.21
+  elrond-reads-the-moon-letters: 0.27
+  captured-in-goblin-town: 0.32
+  riddles-in-the-dark: 0.36
+  rescued-by-the-eagles: 0.4
+  guests-of-beorn: 0.45
+  gandalf-leaves-the-company: 0.49
+  spiders-of-mirkwood: 0.55
+  prisoners-of-the-elvenking: 0.58
+  barrels-out-of-bond: 0.61
+  welcome-at-lake-town: 0.66
+  the-secret-door: 0.7
+  bilbo-meets-smaug: 0.73
+  death-of-smaug: 0.76
+  the-gathering-of-the-clouds: 0.8
+  the-arkenstone: 0.84
+  battle-of-five-armies: 0.9
+  thorins-farewell: 0.93
+  thorin-is-laid-to-rest: 0.95
+  return-to-rivendell: 0.97
+  the-auction-at-bag-end: 0.995
+
+hosts:
+  # The goblins of the north, from Gundabad down the eastern foot of the mountains to the
+  # Lonely Mountain. Gundabad is not a place in content/places/, so its first keyframe is a point: the
+  # northern end of the Misty Mountains, a little north-west of the Anduin's springs (44, -22), since the books put it at the range's northern end and say
+  # no more. The middle of the march is open country between the Grey Mountains' foot and the
+  # Mountain's north spur: no place, no distance in the sources, a straight line judged.
+  - faction: goblins-of-the-misty-mountains
+    mark: column
+    weight: 4
+    keyframes:
+      - { t: 0.8, x: 42, z: -28, action: hold }
+      - { t: 0.85, x: 60, z: -24, action: march }
+      - { t: 0.88, x: 73, z: -16, action: march, mark: mass }
+      - { t: 0.9, at: dale, action: fight }
+      - { t: 0.93, at: dale, action: fade }
+
+  # The wolves of the wild ride with them: a swarm ahead of the column, not a body in its own order.
+  - faction: wargs
+    mark: swarm
+    weight: 3
+    keyframes:
+      - { t: 0.81, x: 44, z: -27, action: hold }
+      - { t: 0.86, x: 63, z: -23, action: march }
+      - { t: 0.89, x: 74, z: -15, action: march }
+      - { t: 0.9, at: dale, action: fight }
+      - { t: 0.93, at: dale, action: fade }
+
+  # Dáin's dwarves: no place for the Iron Hills either. They lie east of the Mountain, further than
+  # a day's march; the sources give a forced march of some days and no distance, so the first
+  # keyframe is a point about a hundred and fifty miles east, judged, the loosest number in this
+  # telling. They come in over the Mountain's east shoulder to the gate.
+  - faction: dwarves-of-the-iron-hills
+    mark: column
+    weight: 2
+    keyframes:
+      - { t: 0.79, x: 90, z: -16, action: hold }
+      - { t: 0.84, x: 80, z: -15, action: march }
+      - { t: 0.87, at: erebor, action: march }
+      - { t: 0.9, at: dale, action: fight }
+
+  # The Elvenking's host: out of the halls, down to Lake-town to help the homeless, and north
+  # with the men to the ruins of Dale.
+  - faction: elves-of-mirkwood
+    mark: column
+    weight: 3
+    keyframes:
+      - { t: 0.7, at: elvenking-halls, action: hold }
+      - { t: 0.76, at: lake-town, action: march }
+      - { t: 0.82, at: dale, action: march }
+      - { t: 0.9, at: dale, action: fight }
+
+  - faction: men-of-lake-town
+    mark: column
+    weight: 3
+    keyframes:
+      - { t: 0.74, at: lake-town, action: hold }
+      - { t: 0.82, at: dale, action: march }
+      - { t: 0.9, at: dale, action: fight }
+
+  # Thorin's company walled in behind the gate, then out of it at the charge.
+  - faction: thorins-company
+    mark: trickle
+    weight: 1
+    keyframes:
+      - { t: 0.7, at: erebor, action: hold }
+      - { t: 0.9, at: dale, action: fight }
+
+  # The eagles of the Misty Mountains, who had long hated goblins, saw them gather and come.
+  - faction: eagles-of-the-misty-mountains
+    mark: flight
+    weight: 2
+    keyframes:
+      - { t: 0.84, at: eagles-eyrie, action: hold }
+      - { t: 0.89, at: dale, action: fly }
+      - { t: 0.92, at: dale, action: fight }
+      - { t: 0.94, at: dale, action: fade }
+
+  # Beorn came alone, as a bear, and a lone being is a character, not a faction (CLAUDE.md,
+  # Decisions): so he is a plain `label` here, a body of one, and not a side.
+  - label: { en: Beorn, es: Beorn }
+    color: "#6b4a2b"
+    mark: trickle
+    weight: 1
+    keyframes:
+      - { t: 0.86, at: beorns-house, action: hold }
+      - { t: 0.9, at: dale, action: march }
+      - { t: 0.92, at: dale, action: fight }
+      - { t: 0.94, at: dale, action: fade }
+
+# The three roads of 2941, each painted as the telling reaches its stops. Where the company's
+# road and Bilbo's and Gandalf's are the same road they are the same stretch, and a leg with no
+# scene on it stays plain: the long walk through Mirkwood, for one. Bilbo's runs on to the Shire
+# at the end; Gandalf's turns off at the Forest Gate to Dol Guldur and is back at Dale for the
+# battle; the dwarves' ends at the door of the Mountain.
+roads:
+  - { journey: gandalfs-road-2941, from: 0, to: 0.97 }
+  - { journey: the-road-to-erebor, from: 0.09, to: 0.7 }
+  - { journey: there-and-back-again, from: 0.09, to: 0.97 }
