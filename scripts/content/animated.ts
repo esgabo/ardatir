@@ -58,7 +58,7 @@ export function checkAnimated(
   }
 
   for (const lang of RECORDED) {
-    if (!event.audioFiles[lang]) needs(`a recording in ${lang}`);
-    else if (stale.has(lang)) needs(`a current recording in ${lang} (see the warnings on audio/${lang}.yaml)`);
+    if (stale.has(lang)) needs(`a current recording in ${lang} (see the warnings or notes on audio/${lang}.yaml)`);
+    else if (!event.audioFiles[lang]) needs(`a recording in ${lang}`);
   }
 }
