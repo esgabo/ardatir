@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { EventClock } from '../src/eventClock.ts';
+import { buildContent } from '../scripts/content/build.ts';
 import type { EventDetail, NarrationAudio } from '../src/data/types.ts';
+import type { Telling } from '../src/eventClock.ts';
 
 /** A playable event with passages at the given `t`s and, optionally, an English recording. */
 function event(ts: number[], audio?: NarrationAudio, durationSeconds = 24): EventDetail {
@@ -102,5 +104,18 @@ describe('EventClock', () => {
     const c = new EventClock(uneven, 'es');
     expect(c.duration).toBe(24);
     expect(c.tAt(24)).toBe(1);
+  });
+});
+
+describe('an arc\'s telling', () => {
+  it('runs on the same clock', () => {
+    const r = buildContent(new URL('./fixtures/valid/content', import.meta.url).pathname);
+    const arc = r.arcDetails.find((a) => a.id === 'the-ride')!;
+    const telling: Telling = arc; // an arc's detail is a Telling, as an event's is
+    const c = new EventClock(telling, null);
+    expect(c.duration).toBe(30);
+    expect(c.secondsAt(0.5)).toBe(15);
+    expect(c.tAt(15)).toBeCloseTo(0.5);
+    expect(c.segmentAt(20)?.segment.id).toBe('east');
   });
 });
