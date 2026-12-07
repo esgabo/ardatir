@@ -133,6 +133,7 @@ const UI = {
   momentOnMap: { en: 'See this moment on the map →', es: 'Ver este momento en el mapa →' },
   worldNoMap: { en: 'This place is on no map we have drawn yet', es: 'Este lugar aún no está en ningún mapa dibujado' },
   mapHint: { en: 'Drag to move; scroll or pinch to zoom', es: 'Arrastra para moverte; rueda o pellizco para acercar' },
+  mapNothingYet: { en: 'Nothing of this year is told on the map yet', es: 'Nada de este año está contado aún en el mapa' },
   map_middle_earth: { en: 'Middle-earth', es: 'Tierra Media' },
   map_beleriand: { en: 'Beleriand', es: 'Beleriand' },
   map_aman: { en: 'Aman', es: 'Aman' },

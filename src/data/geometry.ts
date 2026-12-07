@@ -17,6 +17,27 @@ export function distanceToSegment(px: number, pz: number, a: LinePoint, b: LineP
   return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
 }
 
+/** The point of the segment a–b nearest to (px, pz). */
+export function nearestOnSegment(px: number, pz: number, a: LinePoint, b: LinePoint): LinePoint {
+  const [ax, az] = a, [bx, bz] = b;
+  const dx = bx - ax, dz = bz - az;
+  const len2 = dx * dx + dz * dz;
+  const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / len2));
+  return [ax + t * dx, az + t * dz];
+}
+
+/** The point of a polyline nearest to (px, pz): where a road meets a long place's course. */
+export function nearestOnLine(px: number, pz: number, line: readonly LinePoint[]): LinePoint {
+  if (line.length === 1) return [line[0][0], line[0][1]];
+  let best: LinePoint = line[0], bestD = Infinity;
+  for (let i = 1; i < line.length; i++) {
+    const q = nearestOnSegment(px, pz, line[i - 1], line[i]);
+    const d = Math.hypot(px - q[0], pz - q[1]);
+    if (d < bestD) { bestD = d; best = q; }
+  }
+  return best;
+}
+
 /** Distance from (px, pz) to the nearest point of a polyline. */
 export function distanceToLine(px: number, pz: number, line: readonly LinePoint[]): number {
   if (line.length === 1) return Math.hypot(px - line[0][0], pz - line[0][1]);
