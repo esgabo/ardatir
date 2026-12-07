@@ -37,6 +37,12 @@ export interface Stage {
    */
   framing?(t: number): Framing | undefined;
   /**
+   * The camera zoom that holds a square of ground `width` across on a viewport of this aspect,
+   * for a stage whose camera is not the dioramas' isometric one (the world view's is north-up and
+   * steeper: framing.ts `mapZoomFor`). Without it the app uses the diorama's.
+   */
+  zoomFor?(width: number, aspect: number): number;
+  /**
    * What is heard between two moments of the animation (DESIGN §9.5): the ambience bed, which is a
    * function of the place and the hour, and the one-shots that fall in between — footsteps off the
    * gait, and whatever the staging placed at a `t`. A level with no sound of its own has no

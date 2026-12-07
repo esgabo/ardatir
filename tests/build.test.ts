@@ -919,6 +919,8 @@ describe('geography', () => {
     expect(r.errors).toEqual([]);
     expect(r.warnings).toEqual([]);
     expect(r.geographies).toHaveLength(1);
+    // The site learns which maps are drawn from the index: a map with no geography is not offered.
+    expect(r.index.maps).toEqual(['middle-earth']);
     const g = r.geographies[0];
     expect(g.id).toBe('middle-earth');
     expect(g.seas.map((f) => f.id)).toEqual(['great-sea']);
