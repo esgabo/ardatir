@@ -272,6 +272,15 @@ places in `out/map/<map>.svg`, a review aid that never ships.
 
 The sea's open edges (`open` on a sea or lake: the picture's frame, a gulf's mouth on the sea) are not coast. Shore distance skips them, so open water stays deep up to the slab's rim, with no seam across it and no step where a coast meets the frame.
 
+## The world stage: how the map is drawn
+
+`src/scene/worldStage.ts` puts the terrain on screen (docs/DESIGN.md §2, "World"; #137). It reads three things and nothing else: the geography (`data/maps/<id>.json`, `loadMap`), the places' `map:` entries for that map (`mapPoint` in `src/scene/mapView.ts` picks the entry whose `on` is the map), and the language.
+
+- A place with a point is a **pin** at its coordinates, standing on the terrain's height there. A place with a `radius` or a `line` is a **region**: named, not pinned, at its anchor, and when the view is framed on it, ringed (a round region by its radius; a long one is framed on its course).
+- **Framing** a place (`focusFraming`): a point 16 units of ground across (a hundred and sixty miles); a region its diameter with a quarter more; a long place its course. The whole map (`wholeMapFraming`) is its extent, so the longer side always fits.
+- **Quality**: `mapCell` in `QUALITY` (1, 1.5 and 2 units for high, medium and low) is the terrain's grid; `buildTerrain` still builds finer than asked only when the budget demands it (see "Terrain").
+- A place on a map with no `content/maps/<map>.yaml` is not drawn, and its events do not offer the World button; `index.maps` is the list of maps that have a geography.
+
 ## Confidence
 
 The coordinates were authored in one pass and are **relative geography, not surveying**. The

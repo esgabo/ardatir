@@ -1033,7 +1033,7 @@ export function buildContent(contentDir: string): BuildResult {
   const lanes = characterLanes(characters.map((c) => c.id), events, journeys, new Set(ages.filter((a) => a.foretold).map((a) => a.id)));
 
   return {
-    index: { ages, characters, places, arcs, journeys, events, byCharacter, byPlace, lanes, factions, byFaction, family, houses },
+    index: { ages, characters, places, arcs, journeys, events, byCharacter, byPlace, lanes, factions, byFaction, family, houses, maps: geographies.map((g) => g.id) },
     details, scripts, narrators, pronunciation, eventDirs: Object.fromEntries(raws.map((r) => [r.summary.id, r.dir])),
     arcDetails, arcDirs: Object.fromEntries(arcRaws.filter((a) => a.dir).map((a) => [a.arc.id, a.dir!])), geographies,
     copies, errors: R.errors, warnings: R.warnings, notes: R.notes, missing: R.missing,

@@ -14,6 +14,13 @@ describe('QUALITY', () => {
     }
   });
 
+  it('asks for a coarser map terrain as the device gets weaker, never a finer one', () => {
+    expect(QUALITY.low.mapCell).toBeGreaterThan(QUALITY.medium.mapCell);
+    expect(QUALITY.medium.mapCell).toBeGreaterThanOrEqual(QUALITY.high.mapCell);
+    // A cell under one unit (ten miles) is more land than the geography describes.
+    expect(QUALITY.high.mapCell).toBeGreaterThanOrEqual(1);
+  });
+
   it('keeps contact shadows at every quality, since they are what hold figures on the ground', () => {
     for (const q of QUALITIES) expect(QUALITY[q].contactShadows).toBe(true);
   });

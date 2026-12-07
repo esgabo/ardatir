@@ -2,10 +2,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { collidingShown, currentBeat, layoutBeatLabels, type BeatLabelLayout } from './beatLabels';
-import { characterMap, eventById, hasFamily, index, loadEvent, loadIndex, playable } from './chronicle';
-import { LANGS, type EventDetail, type EventSummary, type Lang } from './data/types';
+import { characterMap, eventById, hasFamily, index, loadEvent, loadIndex, loadMap, playable } from './chronicle';
+import { LANGS, type EventDetail, type EventSummary, type Lang, type MapId } from './data/types';
 import { h } from './dom';
-import { honestDate } from './format';
+import { honestDate, momentLabel } from './format';
 import { foretoldBadge, foretoldParts, isForetold } from './foretold';
 import { ICONS } from './icons';
 import { chooseQuality, isQuality, QUALITY, type Quality } from './scene/quality';
@@ -15,7 +15,7 @@ import { sidesLine } from './sides';
 import { linkedEvents, sameTime } from './related';
 import { likelyParts, whyToggle } from './placement';
 import { MAX_LANES, PHONE_QUERY, renderLanes } from './lanes';
-import { eventHref, kinHref, livesHref, parseRoute, startHref, timeHref, type Route } from './routes';
+import { eventHref, kinHref, livesHref, parseRoute, startHref, timeHref, worldHref, type Route } from './routes';
 import type { KinState } from './kin';
 import { DEFAULT_MOMENT, momentOfEvent, momentPath, parseMoment } from './moment';
 import { fitZoom, ZOOMS, type Zoom } from './timeAxis';
@@ -28,6 +28,7 @@ import type { Soundstage } from './sound/engine';
 import { DUCK, SILENCE } from './sound/scape';
 import type { Stage } from './scene/stage';
 import { zoomFor } from './scene/framing';
+import { defaultWorld, worldLinkFor, yearOf, type WorldTarget } from './worldLink';
 import { restOf, sweepLimits, tapSlop, turnedOffset, turnStep } from './scene/sweep';
 import { Opening, openingSeen } from './opening';
 import { renderLearn, sayHint } from './learn';
@@ -45,6 +46,12 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 type Page = { kind: 'event'; id: string } | { kind: 'lives'; ids: string[] } | ({ kind: 'time' } & TimeState)
   | ({ kind: 'kin' } & KinState);
 let page: Page | null = null;
+/**
+ * The map on screen, when the stage is the world's (docs/DESIGN.md §2, World). It has no event and
+ * no clock: `state.event` stays whatever was open before, so the zoom switch can go back to it.
+ */
+interface WorldView { map: MapId; where?: string; focus?: string }
+let world: WorldView | null = null;
 /** The lives last shown side by side, so the sidebar can offer them again. */
 let laneIds: string[] = [];
 
@@ -60,6 +67,7 @@ const timeHrefFor = (e: EventSummary) => timeHref(momentPath(momentOfEvent(e, in
 function writeRoute(): void {
   if (opening.open) { history.replaceState(null, '', startHref(state.lang)); return; } // the opening is #/start
   if (page) { history.replaceState(null, '', pageHref(page)); return; }
+  if (world) { history.replaceState(null, '', worldHref(world.map, world.where, state.lang, { focus: world.focus })); return; }
   if (!state.event) return;
   history.replaceState(null, '', eventHref(state.event.id, state.lang, {
     t: state.t > 0 ? state.t.toFixed(3) : undefined, follow: state.selected ?? undefined, audio: state.audio,
@@ -244,6 +252,7 @@ async function loadStage(load?: StageLoad): Promise<void> {
   }
   loadError = false;
   stageStale = false;
+  leaveWorld();
 
   // The previous stage keeps rendering until the new one is ready, then is swapped out.
   stage?.dispose();
@@ -294,6 +303,96 @@ async function loadStage(load?: StageLoad): Promise<void> {
   writeRoute();
   focusView();
   if (!looping) { looping = true; frame(); }
+}
+
+/** The map is no longer the stage: the transport comes back. */
+function leaveWorld(): void {
+  world = null;
+  document.body.classList.remove('world-open');
+}
+
+/**
+ * Show a map (docs/DESIGN.md §2, World): fetch its geography, build the world stage (its own
+ * chunk), and only then swap it in, so the old view never shows the new map's state. A map has no
+ * event and no clock, so none of the narration, the sound or the transport comes with it.
+ */
+async function loadWorld(w: WorldView): Promise<void> {
+  const gen = ++stageGeneration;
+  pending = undefined;
+  let next: Stage;
+  try {
+    const geo = await loadMap(w.map);
+    if (gen !== stageGeneration) return;
+    const { createWorldStage } = await import('./scene/worldStage');
+    if (gen !== stageGeneration) return;
+    next = createWorldStage(geo, { places: index.places, lang: state.lang, focus: w.focus, quality: render });
+  } catch (e) {
+    if (gen === stageGeneration) showLoadError(e);
+    return;
+  }
+  if (gen !== stageGeneration) { next.dispose(); return; }
+  if (page) hidePage();
+  loadError = false;
+  stageStale = false;
+  state.playing = false;
+  state.selected = null;
+  closeMeanwhile();
+  closeLearn();
+
+  stage?.dispose();
+  controls?.dispose();
+  narration?.dispose();
+  stage = next;
+  world = w;
+  document.body.classList.add('world-open');
+  document.body.classList.remove('foretold-stage');
+
+  // A map is read, not walked round: north stays at the top, so there is no turning, only panning
+  // over the ground and zooming (docs/DESIGN.md §2). One finger drags it on touch.
+  controls = new OrbitControls(stage.camera, renderer.domElement);
+  controls.target.copy(stage.target);
+  controls.enableDamping = true;
+  controls.enableRotate = false;
+  controls.screenSpacePanning = false;
+  controls.mouseButtons.LEFT = THREE.MOUSE.PAN;
+  controls.touches.ONE = THREE.TOUCH.PAN;
+  controls.minZoom = 0.08; // the whole map on a phone held upright
+  controls.maxZoom = 14;
+  renderer.domElement.style.cursor = 'grab';
+  controls.addEventListener('start', () => { renderer.domElement.style.cursor = 'grabbing'; });
+  controls.addEventListener('end', () => { renderer.domElement.style.cursor = 'grab'; });
+  restAzimuth = null;
+  dragging = false;
+  staged = null; // a new stage: the first frame lands on its framing exactly (keepStaged)
+  soundFrom = state.t;
+  resize();
+  renderWorld();
+  writeRoute();
+  focusView();
+  if (!looping) { looping = true; frame(); }
+}
+
+/** The map's own card, crumbs and switch, in place of an event's. */
+function renderWorld(): void {
+  if (!world) return;
+  const L = state.lang;
+  renderChrome();
+  const place = world.focus ? index.places.find((p) => p.id === world!.focus) : undefined;
+  const moment = world.where ? resolveMoment(world.where) : undefined;
+  const mapName = ui(`map_${world.map.replace('-', '_')}` as UiKey, L);
+  renderCrumbs(moment?.age, [], mapName);
+  renderZoom('world');
+  sidebar.render();
+  paintFold();
+  $('event-title').textContent = mapName;
+  $('event-say').replaceChildren();
+  $('event-say').hidden = true;
+  // The card says what the map is for when it has nothing else to say: how to move over it.
+  const hint = ui('mapHint', L);
+  $('event-date').textContent = moment ? momentLabel(moment, L) : hint;
+  $('event-summary').textContent = place ? `${tr(place.name, L)}. ${tr(place.summary, L)}` : moment ? hint : '';
+  $('event-sides').replaceChildren();
+  $('event-sides').hidden = true;
 }
 
 /** Set when the last stage failed to load; the caption shows the error until one loads. */
@@ -358,7 +457,7 @@ function applyRoute(r: Route): void {
   if (langChanged) {
     state.lang = r.lang as Lang;
     rememberLang(state.lang);
-    if (state.event) stageStale = true; // labels and names are baked into the stage
+    if (state.event || world) stageStale = true; // labels and names are baked into the stage
   }
   // The opening over the cosmos (a first visit, or "Start here"); any other route takes it down.
   if (r.kind === 'start') { startOpening(); return; }
@@ -383,6 +482,21 @@ function applyRoute(r: Route): void {
     showPage({ kind: 'time', moment, zoom, from });
     return;
   }
+  if (r.kind === 'world') {
+    // A map nobody has drawn yet (or a place that is not on it) is not an error: it opens the map unframed.
+    const drawn = index.maps ?? [];
+    if (!drawn.includes(r.map)) {
+      const home = homeId();
+      if (home) { history.replaceState(null, '', eventHref(home, state.lang)); applyRoute(parseRoute()); }
+      return;
+    }
+    const focus = r.focus && index.places.some((p) => p.id === r.focus && p.map?.some((m) => m.on === r.map)) ? r.focus : undefined;
+    const moment = resolveMoment(r.where);
+    const where = moment && (yearOf(moment) ?? momentPath(moment));
+    if (world && !page && !stageStale && world.map === r.map && world.where === where && world.focus === focus) { writeRoute(); return; }
+    void loadWorld({ map: r.map, where, focus });
+    return;
+  }
   if (r.kind === 'arc') {
     // The route and the loader exist; the stage that plays a telling over the map arrives with
     // #140. Until then an arc's link opens the front door, so no link is dead.
@@ -397,7 +511,7 @@ function applyRoute(r: Route): void {
   if (!id) return;
   const audioChanged = r.kind === 'event' && r.audio !== undefined && asAudio(r.audio) !== state.audio;
   if (audioChanged) state.audio = asAudio(r.audio);
-  if (state.event && !pending && id === state.event.id) {
+  if (state.event && !pending && !world && id === state.event.id) {
     // Already on screen (or under a page): come back to it, at the moment and with the
     // character the URL names, when it names them.
     if (page) hidePage();
@@ -515,7 +629,7 @@ matchMedia(PHONE_QUERY).addEventListener('change', () => { if (page?.kind === 'l
 
 const sidebar = new Sidebar($('sidebar'), {
   lang: () => state.lang,
-  currentId: () => (page ? (page.kind === 'event' ? page.id : '') : state.event?.id ?? ''),
+  currentId: () => (page ? (page.kind === 'event' ? page.id : '') : world ? '' : state.event?.id ?? ''),
   timeOpen: () => (page?.kind === 'time' ? page : undefined),
   timeHrefFor,
   lanes: () => laneIds,
@@ -559,9 +673,10 @@ function setLang(lang: Lang): void {
     // The page redraws now; the stage underneath (labels and names baked in) when it is next shown.
     renderPage();
     writeRoute();
-    if (state.event) stageStale = true;
+    if (state.event || world) stageStale = true;
     return;
   }
+  if (world) { writeRoute(); void loadWorld(world); return; } // names are baked into the labels: redo it in the new language
   if (!pending) writeRoute();
   void loadStage(pending); // labels and names are baked into the stage; redo a load in flight in the new language
 }
@@ -586,15 +701,35 @@ function renderCrumbs(ageId: string | undefined, arcIds: string[], here: string)
   if (age?.foretold) crumbs.append(h('span', { class: 'foretold-badge', title: ui('foretoldHint', L) }, ui('foretold', L)));
 }
 
-/** Zoom switch: the cosmos, the world (not built yet) and events. */
-function renderZoom(level: 'cosmos' | 'event' | null): void {
+/**
+ * Where the World button goes (docs/DESIGN.md §2): from a diorama or an event's page, that event's
+ * map and year framed on its place, or nothing when its place is on no map we have drawn; from
+ * anywhere else (the cosmos, the lists), the last diorama's, else the default moment's.
+ */
+function worldTarget(): WorldTarget | undefined {
+  const ctx = { places: index.places, maps: index.maps ?? [], ages: index.ages };
+  const here = page ? (page.kind === 'event' ? eventById(page.id) : undefined)
+    : !world && state.event && state.event.stage !== 'cosmos' ? eventById(state.event.id) : undefined;
+  if (here) return worldLinkFor(here, ctx);
+  const last = lastDiorama ? eventById(lastDiorama) : undefined;
+  return (last && worldLinkFor(last, ctx)) ?? defaultWorld(ctx);
+}
+
+/** Zoom switch: the cosmos, the world and events. */
+function renderZoom(level: 'cosmos' | 'world' | 'event' | null): void {
   const zoom = $('zoom');
   zoom.setAttribute('aria-label', ui('zoom', state.lang));
+  const target = worldTarget();
   for (const b of zoom.querySelectorAll<HTMLButtonElement>('button')) {
     const z = b.dataset.zoom as 'cosmos' | 'world' | 'event';
     b.textContent = ui(`zoom_${z}`, state.lang);
     b.setAttribute('aria-pressed', String(z === level));
-    if (z === 'world') b.title = ui('worldSoon', state.lang);
+    if (z === 'world') {
+      // Disabled with a reason, not hidden: a place on no map is a fact about the content, not a missing button.
+      const off = !target && level !== 'world';
+      b.setAttribute('aria-disabled', String(off));
+      b.title = off ? ui('worldNoMap', state.lang) : '';
+    }
   }
 }
 
@@ -607,7 +742,7 @@ function renderChrome(): void {
 }
 
 function renderStatic(): void {
-  if (page) return; // the stage is hidden under a page; it is redrawn when shown again
+  if (page || world) return; // the stage is hidden under a page, or is a map with no event; it is redrawn when shown again
   const L = state.lang;
   renderChrome();
   scrubber.setAttribute('aria-label', ui('progress', L));
@@ -735,6 +870,7 @@ function setIconButton(btn: HTMLElement, icon: string, label: string): void {
 
 let selSayKey = '';
 function updateDynamic(): void {
+  if (world) return; // a map has no transport, no selection and no clock
   const L = state.lang;
   if (beatEls.length && currentBeat((state.event.beats ?? []).map((b) => b.t), state.t) !== beatCurrent) layoutBeats();
   scrubber.value = String(Math.round(state.t * 1000));
@@ -838,10 +974,14 @@ menuBtn.addEventListener('click', () => sidebar.setDrawer(true));
 $('scrim').addEventListener('click', () => sidebar.setDrawer(false));
 $('zoom').addEventListener('click', (e) => {
   const z = (e.target as HTMLElement).closest<HTMLButtonElement>('button')?.dataset.zoom;
-  if (z === 'cosmos') { const c = homeId(); if (c && (page || state.event?.id !== c)) openEvent(c); }
-  if (z === 'event' && !page && state.event?.stage === 'cosmos') {
+  if (z === 'cosmos') { const c = homeId(); if (c && (page || world || state.event?.id !== c)) openEvent(c); }
+  if (z === 'event' && (world || (!page && state.event?.stage === 'cosmos'))) {
     const d = lastDiorama ?? playable().find((x) => x.stage !== 'cosmos')?.id;
     if (d) openEvent(d);
+  }
+  if (z === 'world' && !world) {
+    const w = worldTarget();
+    if (w) navigate(worldHref(w.map, w.where, state.lang, { focus: w.focus }));
   }
 });
 
@@ -948,7 +1088,7 @@ function startOpening(): void {
   closeLearn();
   sidebar.setDrawer(false);
   opening.show();
-  if (state.event?.id === id && !pending) {
+  if (state.event?.id === id && !pending && !world) {
     if (page) hidePage();
     state.selected = null;
     state.t = 0;
@@ -973,7 +1113,7 @@ addEventListener('keydown', (e) => {
     closeMeanwhile(); closeLearn(); sidebar.setDrawer(false);
     if (inLearn) learnBtn.focus(); else if (inMeanwhile) meanwhileBtn.focus();
   }
-  if (e.code === 'Space' && !page && stage && !opening.open && !tgt.closest('input, textarea, select, button, a, #opening')) { e.preventDefault(); setPlaying(!state.playing); }
+  if (e.code === 'Space' && !page && !world && stage && !opening.open && !tgt.closest('input, textarea, select, button, a, #opening')) { e.preventDefault(); setPlaying(!state.playing); }
 });
 addEventListener('hashchange', () => { focusHeading = true; applyRoute(parseRoute()); });
 
@@ -1049,7 +1189,7 @@ function keepStaged(): void {
   const shot = stage.framing?.(state.t);
   if (!shot) { staged = null; return; }
   const h = viewport.clientHeight || innerHeight;
-  const zoom = zoomFor(shot.width, (viewport.clientWidth || innerWidth) / (h || 1));
+  const zoom = (stage.zoomFor ?? zoomFor)(shot.width, (viewport.clientWidth || innerWidth) / (h || 1));
   if (!staged) {
     stagedStep.set(shot.x - controls.target.x, 0, shot.z - controls.target.z);
     stage.camera.zoom = zoom;
@@ -1087,8 +1227,18 @@ let lastUi = 0;
 function frame(): void {
   const dt = Math.min(frameClock.getDelta(), 0.1);
   requestAnimationFrame(frame);
-  if (page) { narration.sync(playhead, false); syncSound(); return; } // hidden under a page: nothing to draw
+  if (page) { narration?.sync(playhead, false); syncSound(); return; } // hidden under a page: nothing to draw
   ambient += dt;
+  if (world) {
+    // A map has no clock: nothing plays, nothing is heard, and only the view moves.
+    syncSound();
+    stage.update(0, ambient);
+    keepStaged();
+    controls.update();
+    renderer.render(stage.scene, stage.camera);
+    labelRenderer.render(stage.scene, stage.camera);
+    return;
+  }
   if (state.playing) {
     playhead = Math.min(playhead + dt, clock.duration);
     state.t = clock.tAt(playhead);
