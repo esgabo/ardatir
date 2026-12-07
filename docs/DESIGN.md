@@ -1303,6 +1303,47 @@ listening choice, like the narrators' audition (§5), and a synthesized bed is a
 Until somebody makes that decision there is none — which also means the cosmos, where the first
 music of all is sung, is still silent.
 
+### 9.6 Turning a diorama (#77)
+
+A visitor's first move on a little world in a box is to turn it round, and for a long time
+dragging did nothing. It was switched off on purpose: every tile is built for one view. Bag End is
+cut away towards the camera, Rivendell is dressed along its west edge and open on the near side,
+the Trollshaws thin their trees on the camera side so the fire shows, the plinth's cut earth reads
+only while it faces you, and characters are staged in two dimensions against that view, so who
+stands in front of whom is composition and not simulation. Turn any of them a quarter and you are
+looking at the back of a mound.
+
+- **A drag turns the diorama a little either side of its staged angle: 20°** (`SWEEP`,
+  `scene/sweep.ts`). Every kit is dressed for the south-east quarter, and a face goes edge-on at 45°
+  from the staged angle. At 20° the worst face is still 25° from edge-on and shows about 60% of its
+  width, which is enough to see into Bag End's rooms and its round door; at 25° that falls under
+  half, and the tile would start to show a side nobody built. The turn is a look *round* a made
+  object, never a way to its back.
+- **It springs back.** Let go and the view eases home in about a second (`turnStep`: a share of
+  what is left each frame, the same at any frame rate, snapping the last hair so a resting view is
+  exactly the staged one). The angle at rest is always the author's, which is what keeps the staged
+  composition the one that is seen, and what makes the next point true.
+- **The angle is not in the URL.** A view that springs back has no angle that lasts long enough to
+  link, so a `?view=` would be a parameter that is always empty by the time it is copied. Every
+  deep link already opens on the staged angle.
+- **The vertical angle is locked.** It turns and does not tilt; the isometric look is the
+  whole composition.
+- **Pan, zoom, the authored `camera` and `follow` never change the angle.** All of them move the
+  camera and its target by the same step, so the turn is untouched (§9.3).
+- **Touch.** One finger turns; it did nothing before, so nothing is taken away. Two fingers keep
+  pinch-zoom and pan. A tap that selects a character may wander 10 px on a fingertip and 5 px for
+  a mouse before it counts as a drag (`tapSlop`).
+- **No keyboard turn, and no hint but the cursor.** Nothing is visible only when turned, so
+  nobody who cannot drag misses anything; the diorama shows a grab cursor and no text.
+- **One constant for every scene.** No tile needs another value yet. When one is dressed on a second
+  side, the answer is the four corners below, with each tile declaring which it may be seen from.
+
+**Not done yet, deliberately:** snapping between the isometric corners, which needs a tile
+dressed for more than one of them (today each has exactly one, so the snap would allow only the
+view we already have), a URL parameter that means something, and per-tile data. A full orbit
+needs every tile rebuilt on all sides and a different answer for cut-away interiors (walls that
+fade as they come between the camera and the room). Decided 2026-12-06 (#77).
+
 ## 10. IP guidelines (fan project)
 
 - Non-commercial; no ads, merchandise or paywall.
@@ -1345,6 +1386,7 @@ music of all is sung, is still silent.
 | 2026-11-09 | Model pipeline (#20): `assets/<type>/<id>/<id>.glb` (`.blend` sources beside, never deployed; no Git LFS); Blender exports glTF binary, Y-up, applied transforms, one scene, compressed with meshopt via `npm run model:pack` (gltfpack; meshopt over Draco for its smaller decoder); `model:` on characters and per-event on tracks, checked by the build (exists, loadable, within budget: characters 300 kB, kits 800 kB, props 100 kB); the loader is its own chunk; placeholder while loading or without a model; clips driven from `t` (§9, `MODELS.md`). |
 | 2026-11-09 | Wonder and learning (#29): a first visit to the front door opens with a short guided opening over the Ainulindalë (one line per beat, Next, skippable at once, then three ways in: a story, a moment, a life), remembered per visitor, at `#/start` and reopened from the sidebar's *Start here*; `pronounce: { en, es }` respellings in the *AR-da* style on characters, places, ages and events, validated, shown as a small hint; *About this scene* on the stage; gentle pointers to the books from `source`, with chapter titles in both languages (§3.5). |
 | 2026-11-25 | **Sound** (#27): synthesized in the browser, never sampled — original by construction, nothing to licence or credit, and weightless in a repository that cannot use Git LFS. The ambience of an event is a pure function of its **place and the hour** (`PLACE_SCAPES`, folded through the same `Light.lamps` that lights the windows), so every staged event in a listed place is heard without authoring; a place nobody has listened for is silent, as an ungraded place is `plain`. Footsteps come free from the gait (`strideSeconds`), and everything else the story does is authored at a `t` in `sound`, from a closed vocabulary the build checks. The bed ducks under a recording and the mute button silences all of it. No music yet: that is a composer's decision (§9.5). |
+| 2026-12-06 | **Turning a diorama** (#77): a drag turns it **20° either side of its staged angle** and it springs back; vertical angle locked; one finger turns on touch; no `?view=`, because a view that springs back has no angle to link. Every tile is dressed for one corner, so a wider turn would show a side nobody built; snapping between corners waits for a tile dressed on a second side (§9.6). |
 | 2026-11-17 | Seeing inside a covered place (#28): a kit names its covers (`cover-<name>`) and the staging lifts them away in `t` (`reveal`), like the lid off a doll's house — rising and fading together. The author says when, never the camera, for the same reason the framing is authored (§9.4). |
 | 2026-11-15 | Where a figure stands (#81): a keyframe's `y` says how high above the walkable ground a character is, so one placed on a log, a bench or a doorstep is not buried in it; crowding is a **build warning**, not a push-apart at render time, because a figure's place must stay a pure function of `t` and who stands in front of whom is the author's composition (§9.2). |
 | 2026-11-15 | The render look (#76): a soft second light that comes up as the sun goes down, so a night scene can be seen; haze tinted toward the background, never toward a bright sky, so the far edge of a tile recedes instead of dissolving; a grade per place applied to **the light, not the pixels** (no post-processing pass: a second render of the frame is the first thing to fail on a phone), where a place that takes light away gets the soft light back, and the background takes only a third of the tint so the void stays dark; contact shadows under figures, because at this scale where a figure touches says more than the shadow behind it; one quality setting turning the shadow map, pixel ratio and effect counts down together, guessed from the device and overridable with `?quality=` (§9.1). |
