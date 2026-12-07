@@ -19,6 +19,7 @@ from the file, by name:
   fx-smoke         chimney top: rising smoke          fx-spray    the foot of the waterfall
   fx-fireflies-*   where fireflies hover at dusk     fx-lamp-*   warm point lights at dusk
   fx-fire          the hearth: a flickering light
+  fx-fire-reach    the far corner of the fire's room: the hearth light goes no further (#108)
 """
 
 import math
@@ -97,7 +98,7 @@ def base_height(x, z):
 # The rooms behind the cut: (name, x of the back wall, z from, z to, wall height, vault apex at the cut)
 ROOMS = [
     ('hall', -2.0, -2.23, ZF - 0.12, 0.95, 1.35),
-    ('parlour', -2.8, -4.93, -2.37, 1.05, 1.65),
+    ('parlour', -3.7, -4.93, -2.37, 1.05, 1.65),
     ('pantry', -2.0, -6.55, -5.07, 0.9, 1.3),
 ]
 PARTITIONS = [-2.3, -5.0]     # z of the walls between rooms (0.14 thick)
@@ -258,6 +259,43 @@ def hill():
 # --- Bag End itself ----------------------------------------------------------------------------
 
 
+SEAT_DWARF = 0.21    # the top of a dwarf's seat above the floor: SIT_HIP * 0.82 * scale for scales 1.24-1.32
+SEAT_HOBBIT = 0.164  # Bilbo's: SIT_HIP * 0.82 (src/scene/seats.ts, docs/MODELS.md "Seats")
+
+
+def stool(x, z, top=SEAT_DWARF, r=0.17, mat=None):
+    """A round stool with its top `top` above the floor."""
+    mat = mat or WOOD
+    cyl((x, FLOOR + top - 0.035, z), r, 0.035, mat, sides=10)
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        bx((x + math.cos(a) * r * 0.62, FLOOR + (top - 0.035) / 2, z + math.sin(a) * r * 0.62), (0.035, top - 0.035, 0.035), WOOD_DARK)
+
+
+def great_chair(x, z, face):
+    """A carved chair for Thorin: a seat at dwarf height, arms and a tall back behind it."""
+    fxn, fzn = face
+    a = math.atan2(-fzn, -fxn)            # the way the back stands, away from where he faces
+    ca, sa = math.cos(a), math.sin(a)
+    bx((x, FLOOR + SEAT_DWARF - 0.03, z), (0.34, 0.06, 0.34), CHAIR, rot=-a)
+    for ox, oz in ((-0.14, -0.14), (0.14, -0.14), (-0.14, 0.14), (0.14, 0.14)):
+        bx((x + ox * ca - oz * sa, FLOOR + (SEAT_DWARF - 0.06) / 2, z + ox * sa + oz * ca), (0.04, SEAT_DWARF - 0.06, 0.04), WOOD_DARK)
+    bx((x + ca * 0.16, FLOOR + SEAT_DWARF + 0.2, z + sa * 0.16), (0.05, 0.46, 0.36), WOOD, rot=-a)
+    for side in (-1, 1):
+        bx((x - sa * 0.16 * side, FLOOR + SEAT_DWARF + 0.1, z + ca * 0.16 * side), (0.3, 0.04, 0.04), WOOD_DARK, rot=-a)
+
+
+def armchair(x, z, face):
+    """Bilbo's armchair: low, deep and cushioned, its seat at hobbit height, its back behind him."""
+    fxn, fzn = face
+    a = math.atan2(-fzn, -fxn)
+    ca, sa = math.cos(a), math.sin(a)
+    bx((x, FLOOR + SEAT_HOBBIT / 2, z), (0.42, SEAT_HOBBIT, 0.42), CHAIR, rot=-a)
+    bx((x + ca * 0.19, FLOOR + SEAT_HOBBIT + 0.2, z + sa * 0.19), (0.1, 0.44, 0.44), CHAIR, rot=-a)
+    for side in (-1, 1):
+        bx((x - sa * 0.2 * side, FLOOR + SEAT_HOBBIT + 0.06, z + ca * 0.2 * side), (0.42, 0.12, 0.08), CHAIR, rot=-a)
+
+
 def interior():
     """Bag End's rooms, open to the cut: floors, walls, vaults, furniture, food."""
     for name, x0, z0, z1, wall, apex in ROOMS:
@@ -335,14 +373,21 @@ def interior():
     bx((-1.0, FLOOR + 0.012, -1.45), (0.55, 0.012, 1.4), RUG)
     bx((-1.0, FLOOR + 0.014, -1.45), (0.4, 0.012, 1.25), RUG_GOLD)
     bx((-1.0, FLOOR + 0.016, -1.45), (0.32, 0.012, 1.17), RUG)
-    cyl((-1.75, FLOOR, -0.95), 0.07, 0.3, BRASS, sides=8)   # an umbrella stand
-    add(lp.cone(P(-1.75, FLOOR + 0.2, -0.95), P(-1.72, FLOOR + 0.55, -0.97), 0.015, sides=4), WOOD_DARK)
+    cyl((-0.3, FLOOR, -0.92), 0.07, 0.3, BRASS, sides=8)   # an umbrella stand, by the east door post
+    add(lp.cone(P(-0.3, FLOOR + 0.2, -0.92), P(-0.27, FLOOR + 0.55, -0.94), 0.015, sides=4), WOOD_DARK)
+    stool(-1.7, -1.25)                      # seats in the hall, where the last to come in sit (#108)
+    stool(-0.4, -1.85)
     hall_lamp = (-0.9, FLOOR + 1.12, -1.5)
     bl(hall_lamp, (0.07, 0.09, 0.07), GLOW_LAMP)
     add(lp.cone(P(*hall_lamp), P(hall_lamp[0], hall_lamp[1] + 0.2, hall_lamp[2]), 0.012, sides=3), WOOD_DARK)
 
-    # --- the parlour: the fire, the table laid for far too many, chairs, a dresser
-    fx, fz = -2.8, -3.65
+    # --- the parlour: the fire, a laid sideboard, the company's seats, a dresser (#108)
+    # The parlour is the room the song is sung in, so it is built for the company: the hearth on
+    # the west wall with a rug before it, and the seats of the song standing round it at the
+    # height a dwarf sits (SEAT_DWARF, tests/seats.test.ts), with an aisle left clear down the
+    # middle (x = -1.1) from the hall's doorway to the pantry's. The supper sits on a sideboard
+    # against the north wall, where it is out of the aisle and out of everyone's way.
+    fx, fz = -3.7, -3.65
     bx((fx + 0.12, FLOOR + 0.42, fz), (0.26, 0.84, 1.0), STONE)
     bx((fx + 0.27, FLOOR + 0.86, fz), (0.2, 0.06, 1.15), WOOD)          # mantelpiece
     bx((fx + 0.2, FLOOR + 0.29, fz), (0.14, 0.5, 0.6), SOOT)              # the hearth's mouth
@@ -354,58 +399,50 @@ def interior():
     for dz in (0.25, 0.45):
         cyl((fx + 0.3, FLOOR + 0.89, fz + dz), 0.02, 0.12, BRASS, sides=5)
         bl((fx + 0.3, FLOOR + 1.04, fz + dz), (0.02, 0.035, 0.02), GLOW_LAMP, subdiv=0)
-    # the round table, cloth, food
-    tx, tz = -1.15, -3.65
-    cyl((tx, FLOOR, tz), 0.07, 0.34, WOOD_DARK, sides=8)
-    cyl((tx, FLOOR + 0.34, tz), 0.6, 0.04, WOOD, sides=16)
-    cyl((tx, FLOOR + 0.375, tz), 0.62, 0.008, CLOTH, sides=16)
-    top = FLOOR + 0.385
-    cyl((tx + 0.05, top, tz - 0.05), 0.15, 0.06, CAKE, sides=12)        # a seed-cake, iced
-    cyl((tx + 0.05, top + 0.06, tz - 0.05), 0.13, 0.05, CAKE, sides=12)
-    cyl((tx + 0.05, top + 0.11, tz - 0.05), 0.135, 0.015, ICING, sides=12)
-    bl((tx + 0.05, top + 0.14, tz - 0.05), (0.025, 0.02, 0.025), JAM, subdiv=0)
-    rnd = lp.seeded(41)
-    for k in range(9):
-        a = 2 * math.pi * k / 9
-        px_, pz = tx + math.cos(a) * 0.45, tz + math.sin(a) * 0.45
-        cyl((px_, top, pz), 0.07, 0.008, CLOTH, sides=8)          # plates
+    # the sideboard along the north wall: cloth, food, plates and mugs, laid for far too many
+    sx0, sx1, sz = -3.0, -1.55, -4.76
+    cx_, clen = (sx0 + sx1) / 2, sx1 - sx0
+    for lx in (sx0 + 0.1, sx1 - 0.1):
+        for dz in (-0.1, 0.1):
+            bx((lx, FLOOR + 0.17, sz + dz), (0.05, 0.34, 0.05), WOOD_DARK)
+    bx((cx_, FLOOR + 0.36, sz), (clen, 0.04, 0.32), WOOD)
+    bx((cx_, FLOOR + 0.385, sz), (clen + 0.02, 0.008, 0.34), CLOTH)
+    top = FLOOR + 0.39
+    cyl((cx_ - 0.3, top, sz), 0.12, 0.06, CAKE, sides=12)        # a seed-cake, iced
+    cyl((cx_ - 0.3, top + 0.06, sz), 0.1, 0.05, CAKE, sides=12)
+    cyl((cx_ - 0.3, top + 0.11, sz), 0.105, 0.015, ICING, sides=12)
+    bl((cx_ - 0.3, top + 0.14, sz), (0.025, 0.02, 0.025), JAM, subdiv=0)
+    for k in range(6):
+        px_ = sx0 + 0.15 + k * (clen - 0.3) / 5
+        if abs(px_ - (cx_ - 0.3)) < 0.18:
+            continue
+        cyl((px_, top, sz + 0.02), 0.06, 0.008, CLOTH, sides=8)          # plates
         if k % 2:
-            cyl((px_ + 0.06, top, pz + 0.02), 0.03, 0.07, POT if k % 4 == 1 else BRASS, sides=6)   # mugs
+            cyl((px_ + 0.05, top, sz - 0.05), 0.028, 0.07, POT if k % 4 == 1 else BRASS, sides=6)   # mugs
         else:
-            bl((px_, top + 0.02, pz), (0.04, 0.025, 0.04), [BREAD, CHEESE, APPLE, HAM][k % 4], subdiv=0)
-    cyl((tx - 0.22, top, tz + 0.18), 0.075, 0.1, POT, sides=8)          # the teapot
-    add(lp.cone(P(tx - 0.15, top + 0.06, tz + 0.18), P(tx - 0.06, top + 0.1, tz + 0.18), 0.015, sides=4), POT)
-    for dz in (-0.25, 0.25):
-        cyl((tx - 0.25, top, tz + dz), 0.02, 0.1, BRASS, sides=5)
-        bl((tx - 0.25, top + 0.12, tz + dz), (0.018, 0.03, 0.018), GLOW_LAMP, subdiv=0)
-    # chairs round the table and an armchair by the fire
-    for k, a in enumerate((0.4, 2.0, 3.6, 5.2)):
-        cx_, cz_ = tx + math.cos(a) * 0.82, tz + math.sin(a) * 0.82
-        bx((cx_, FLOOR + 0.2, cz_), (0.26, 0.04, 0.26), WOOD, rot=-a)
-        for ox, oz in ((-0.1, -0.1), (0.1, -0.1), (-0.1, 0.1), (0.1, 0.1)):
-            ca, sa = math.cos(-a), math.sin(-a)
-            bx((cx_ + ox * ca - oz * sa, FLOOR + 0.1, cz_ + ox * sa + oz * ca), (0.035, 0.2, 0.035), WOOD_DARK)
-        bx((cx_ + math.cos(a) * 0.12, FLOOR + 0.38, cz_ + math.sin(a) * 0.12), (0.04, 0.34, 0.26), WOOD, rot=-a)
-    ax_, az_ = -2.2, -4.45
-    bx((ax_, FLOOR + 0.14, az_), (0.42, 0.28, 0.42), CHAIR)
-    bx((ax_ - 0.18, FLOOR + 0.38, az_), (0.1, 0.5, 0.44), CHAIR)
-    for dz in (-0.2, 0.2):
-        bx((ax_, FLOOR + 0.32, az_ + dz), (0.42, 0.12, 0.08), CHAIR)
-    add(lp.blob(P(-1.3, FLOOR + 0.01, -3.65), (1.15, 0.85, 0.01), subdiv=2), RUG)   # an oval rug
-    add(lp.blob(P(-1.3, FLOOR + 0.013, -3.65), (1.0, 0.72, 0.01), subdiv=2), RUG_GOLD)
-    # a dresser of plates against the back wall, a shelf of books
-    bx((-2.68, FLOOR + 0.3, -2.75), (0.2, 0.6, 0.6), WOOD)
-    bx((-2.72, FLOOR + 0.85, -2.75), (0.1, 0.5, 0.6), WOOD_DARK)
+            bl((px_, top + 0.02, sz + 0.02), (0.04, 0.025, 0.04), [BREAD, CHEESE, APPLE, HAM][k % 4], subdiv=0)
+    cyl((cx_ + 0.35, top, sz), 0.07, 0.1, POT, sides=8)          # the teapot
+    add(lp.cone(P(cx_ + 0.42, top + 0.06, sz), P(cx_ + 0.51, top + 0.1, sz), 0.015, sides=4), POT)
+    # the seats of the song, each at the height a dwarf sits (and the armchair low enough for Bilbo)
+    for sx_, sz_ in ((-1.6, -4.1), (-1.6, -3.2), (-0.4, -4.35), (-0.4, -3.65), (-0.4, -2.95)):
+        stool(sx_, sz_)
+    great_chair(-2.15, -3.65, (-1.0, 0.0))                               # Thorin's, facing the fire
+    armchair(-3.4, -4.4, (0.85, 0.53))                                   # Bilbo's, by the hearth, facing the room
+    # a hearth rug, and the room's own rug in the aisle
+    add(lp.blob(P(-2.55, FLOOR + 0.01, -3.65), (1.3, 1.0, 0.01), subdiv=2), RUG)
+    add(lp.blob(P(-2.55, FLOOR + 0.013, -3.65), (1.15, 0.85, 0.01), subdiv=2), RUG_GOLD)
+    # a shelf of books over the sideboard, and plates on the wall above the hearth's south end
+    bx((cx_, FLOOR + 0.82, -4.86), (clen, 0.04, 0.14), WOOD)
+    for k in range(9):
+        m = [RUG, CHAIR, RUG_GOLD, WOOD_LIGHT, DOOR, POT, CLOTH][k % 7]
+        bx((sx0 + 0.12 + k * 0.15, FLOOR + 0.93, -4.86), (0.07, 0.17 + 0.02 * (k % 3), 0.1), m)
     for k in range(3):
-        disc_z(-2.66 + 0.0, FLOOR + 0.78 + 0.0, -2.92 + k * 0.17 + 0.0, 0.06, CLOTH, sides=8)
-    bx((-2.7, FLOOR + 0.75, -4.6), (0.14, 0.04, 0.5), WOOD)
-    for k in range(7):
-        m = [RUG, CHAIR, RUG_GOLD, WOOD_LIGHT, DOOR, POT, CLOTH][k]
-        bx((-2.7, FLOOR + 0.84, -4.8 + k * 0.065), (0.12, 0.15 + 0.02 * (k % 3), 0.05), m)
-    for lz in (-3.15, -4.2):
-        lamp = (-1.2, FLOOR + 1.35, lz)
+        disc_z(fx + 0.06, FLOOR + 0.98, -2.95 + k * 0.17, 0.06, CLOTH, sides=8)
+    for lx, lz in ((-2.0, -3.15), (-2.0, -4.2)):
+        lamp = (lx, FLOOR + 1.35, lz)
         bl(lamp, (0.08, 0.1, 0.08), GLOW_LAMP)
         add(lp.cone(P(*lamp), P(lamp[0], lamp[1] + 0.35, lamp[2]), 0.012, sides=3), WOOD_DARK)
+    fire_edge = (-0.25, FLOOR + 0.3, -2.9)      # the far corner of the room the fire lights (fx-fire-reach)
 
     # --- the pantry: shelves of jars, cheeses, loaves; hams hanging; barrels and sacks
     for sy in (0.3, 0.55, 0.8):
@@ -426,18 +463,15 @@ def interior():
             else:
                 cyl((-1.82, FLOOR + sy + 0.02, z), 0.05, 0.09, POT, sides=6)
             z += 0.15
-    for hz in (-5.4, -5.8, -6.2):
-        bl((-0.9, FLOOR + 0.95, hz), (0.07, 0.14, 0.07), HAM)
-        add(lp.cone(P(-0.9, FLOOR + 1.05, hz), P(-0.9, FLOOR + 1.28, hz), 0.01, sides=3), WOOD_DARK)
-    for bz in (-5.35, -5.75):
-        cyl((-0.55, FLOOR, bz), 0.15, 0.36, WOOD, sides=10)
-        for by in (0.06, 0.3):
-            cyl((-0.55, FLOOR + by, bz), 0.155, 0.025, WOOD_DARK, sides=10)
-    bl((-0.6, FLOOR + 0.16, -6.3), (0.17, 0.17, 0.15), CAKE)          # a sack of flour
-    bl((-1.0, FLOOR + 0.12, -6.35), (0.13, 0.13, 0.12), BREAD)
+    for hz in (-5.5, -5.9, -6.3):      # hams hung over the shelves, clear of the heads of those who sit here
+        bl((-1.72, FLOOR + 1.0, hz), (0.07, 0.14, 0.07), HAM)
+        add(lp.cone(P(-1.72, FLOOR + 1.1, hz), P(-1.72, FLOOR + 1.3, hz), 0.01, sides=3), WOOD_DARK)
+    for sx_, sz_ in ((-0.65, -5.5), (-1.35, -5.5), (-0.65, -6.2), (-1.35, -6.2)):
+        stool(sx_, sz_)                 # the first to arrive are the farthest in
+    bl((-0.3, FLOOR + 0.13, -6.35), (0.12, 0.13, 0.1), CAKE)          # a sack of flour in the corner
     pantry_lamp = (-0.9, FLOOR + 1.0, -5.75)
-    bl((-1.3, FLOOR + 1.05, -5.6), (0.05, 0.07, 0.05), GLOW_LAMP)
-    return {'hall': hall_lamp, 'parlour': (-1.2, FLOOR + 1.3, -3.65), 'pantry': pantry_lamp, 'fire': (fx + 0.4, FLOOR + 0.3, fz)}
+    bl((-1.0, FLOOR + 1.25, -5.85), (0.05, 0.07, 0.05), GLOW_LAMP)
+    return {'hall': hall_lamp, 'parlour': (-1.2, FLOOR + 1.3, -3.65), 'pantry': pantry_lamp, 'fire': (fx + 0.4, FLOOR + 0.3, fz), 'reach': fire_edge}
 
 
 def outside():
@@ -500,7 +534,7 @@ def outside():
         bx((-2.0 + sx, FLOOR + 0.1, ZF + 0.35), (0.05, 0.2, 0.2), WOOD_DARK)
 
     # the chimney, out of the turf above the parlour fire
-    chx, chz = -2.7, -3.65
+    chx, chz = -3.6, -3.65
     top = top_height(chx, chz)
     bx((chx, top + 0.15, chz), (0.3, 0.6, 0.3), STONE, taper=0.9)
     bx((chx, top + 0.47, chz), (0.36, 0.08, 0.36), STONE_DARK)
@@ -719,7 +753,7 @@ def main():
     door = hinge_object('door', door_parts, (DOOR_C[0] - DOOR_R, FLOOR, ZF - 0.05))
     objs += [decor, vaults, door]
     tris = triangles(objs)
-    empties = [empty('fx-smoke', fx['smoke']), empty('fx-spray', fx['spray']), empty('fx-fire', lamps['fire'])]
+    empties = [empty('fx-smoke', fx['smoke']), empty('fx-spray', fx['spray']), empty('fx-fire', lamps['fire']), empty('fx-fire-reach', lamps['reach'])]
     empties += [empty(f'fx-lamp-{k}', lamps[k]) for k in ('hall', 'parlour', 'pantry')]
     empties += [empty('fx-lamp-door', (0.25, base_height(0.25, ZF + 0.35) + 0.92, ZF + 0.35))]
     empties += [empty(f'fx-fireflies-{k}', at) for k, at in enumerate(((-4.0, 0.6, 5.4), (-1.8, 0.6, 1.6), (3.5, 0.7, 2.2), (-3.5, 3.4, -3.0)))]
