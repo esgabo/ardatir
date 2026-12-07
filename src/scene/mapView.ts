@@ -221,6 +221,22 @@ export function offRoads(size: { w: number; h: number }, spots: readonly Spot[],
   return [...spots.filter((s) => !crossed(s)), ...spots.filter(crossed)];
 }
 
+/**
+ * Further places for a long place's name: every `step` pixels along its course as it falls on the screen, those
+ * within `reach` of the name's own point, nearest first. A name there still lies on what it names, which one
+ * moved aside would not.
+ */
+export function alongCourse(course: readonly Spot[], from: Spot, step = 12, reach = 240): Spot[] {
+  const spots: Spot[] = [];
+  course.forEach((b, i) => {
+    if (i === 0) return;
+    const a = course[i - 1], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / step));
+    for (let k = 0; k <= n; k++) spots.push({ x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n });
+  });
+  const away = (s: Spot) => Math.hypot(s.x - from.x, s.y - from.y);
+  return spots.filter((s) => away(s) <= reach).sort((p, q) => away(p) - away(q));
+}
+
 /** Does a name, drawn centred at its box, touch any of these rects? A name behind a caption reads through it, so it waits. */
 export function behindAny(b: NameBox, rects: readonly ScreenRect[]): boolean {
   return rects.some((r) => b.x + b.w / 2 > r.x && b.x - b.w / 2 < r.x + r.w && b.y + b.h / 2 > r.y && b.y - b.h / 2 < r.y + r.h);
