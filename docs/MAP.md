@@ -233,9 +233,14 @@ forests:
   - id: eryn-vorn
     width: 4
     course: [ … ]
+grounds:                         # country that is neither wood, water nor mountain, and is not grass (#143)
+  - id: mordor
+    name: { en: Mordor, es: Mordor }
+    kind: ashen                  # ashen, marsh or barren; anything else is an error
+    points: [ … ]                # a polygon, like a lake's
 ```
 
-`seas` and `lakes` are `points`; `ranges`, `rivers` and `forests` are a `course`. A `place:` takes
+`seas`, `lakes` and `grounds` are `points`; `ranges`, `rivers` and `forests` are a `course`. A `place:` takes
 the course (and width, or radius) from that place's entry on this map, so the two can never
 disagree. Naming a place that does not exist, or is not on this map, is an error.
 
@@ -259,9 +264,13 @@ one of them moves.
 
 Errors: an unknown `map` id, a feature id that is not kebab-case or is repeated, a sea or lake of
 fewer than three points, a course of fewer than two, a `range` whose `height` is not 1–5, whose `snow` is not true or false, or whose
-width is missing, a forest along a course with no width, a point past ±500, and a place that is
-unknown or not on the map. `npm run map` draws the water, woods, ranges and rivers under the
+width is missing, a forest along a course with no width, a `ground` whose `kind` is not `ashen`, `marsh` or `barren`, a point past ±500, and a place that is
+unknown or not on the map. `npm run map` draws the water, named ground, woods, ranges and rivers under the
 places in `out/map/<map>.svg`, a review aid that never ships.
+
+**A mountain that stands alone is a short, broad range** (the Lonely Mountain, Mount Doom): the terrain
+has one way to raise ground. Its mass is drawn where the story needs it to be, so the Lonely Mountain's
+lies north of the Gate and the plain the Five Armies fight on stays a plain.
 
 ### Beleriand
 
@@ -291,11 +300,12 @@ confidence list on #88), so a river or a ring may move when a place does.
   range rising with its `height` (1–5), at full height across its band and falling away within a unit past it (steep foothills, so a plain beside a range stays a plain), a river a
   shallow channel, a gentle deterministic undulation so flat faces differ.
 - `surfaceAt(geo, x, z)`: `sea`, `lake`, `snow` (only on a range whose geography says `snow: true`, inside its band, where the crest passes the snow line: a height-5 range throughout, a height-4 range such as the White Mountains on its highest peaks, because crests vary along their length; never guessed from the height, so Mordor's walls are bare), `mountain` (a range's band and a quarter-unit flank),
-  `forest`, else `land`. Water wins over everything; a river is a dip, never a surface, so a place
+  the named ground it lies in (`ashen`, `marsh`, `barren`), `forest`, else `land`. Water wins over everything; a river is a dip, never a surface, so a place
   on a river still stands on land.
-- `buildTerrain(geo, { cell })`: flat-shaded, vertex-coloured triangles on a slab with cut earth
-  sides. `cell` 1 stays under 60 000 triangles, cell 2 (low quality) under 20 000 (a test). A geography whose extent would give more than `MAX_TRIANGLES` (60 000) at the asked cell is built at the finest cell that fits (`cellFor`): the real Middle-earth frame is a little wider than a cell of exactly 1 allows. The
-  colours are placeholders until a palette is picked (#143).
+- `buildTerrain(geo, { cell, palette })`: flat-shaded, vertex-coloured triangles on a slab with cut earth
+  sides. `cell` 1 stays under 60 000 triangles, cell 2 (low quality) under 20 000 (a test). A geography whose extent would give more than `MAX_TRIANGLES` (60 000) at the asked cell is built at the finest cell that fits (`cellFor`): the real Middle-earth frame is a little wider than a cell of exactly 1 allows.
+- **The facets** (#143): the grid's corners stray a little from square, the same way every time, and a corner near a coast is moved onto it, so a shore follows its outline instead of stepping. A wood's corners stand a little above its floor (the canopy; `heightAt`, where places and roads stand, does not change). Each face takes the colour of its surface: sea shallow to deep away from a coast, low ground easing to upland and, gently, to a north and a south tint, steep rock darker, pools in a marsh, and a tone of its own with no pattern.
+- **The colours** are the palette's (`src/scene/mapPalette.ts`): a hex there is what a flat face shows under the stage's lights (`albedoFor`).
 - The sea runs to the slab's edge: past the outermost point the geography draws, the ground continues as it is at the nearest point inside, so an ocean is never given a shore nobody drew. A place stands on land or within 1 unit of water (Lake-town stands on its lake); the terrain never sees places.
 - `insidePolygon` and `distanceToPolygon` in `src/data/geometry.ts` say whether a point is in a sea
   or lake ring (exactly on an edge it may go either way; the terrain clamps its own extent a hair
@@ -309,6 +319,7 @@ The sea's open edges (`open` on a sea or lake: the picture's frame, a gulf's mou
 
 - A place with a point is a **pin** at its coordinates, standing on the terrain's height there. A place with a `radius` or a `line` is a **region**: named, not pinned, at its anchor, and when the view is framed on it, marked in gold (a round region by a ring at its radius; a long one by an outline round its course at its half-width, `courseOutline`, so the line never runs through its own name).
 - **Framing** a place (`focusFraming`): a point 36 units of ground across (three hundred and sixty miles: its road and its neighbours, not a pin filling the screen); a region its diameter with a quarter more; a long place its course. The whole map (`wholeMapFraming`) is its extent, so the longer side always fits; on a wide screen the view holds a little more and looks north of the middle, so the card at the top left lies over empty sea.
+- **Rivers** are drawn from the geography as ribbons a few pixels wide on any zoom, the longer the wider (`riverPx`), smoothed through every point of their course (`smoothPath`), over the land and under the roads.
 - **Quality**: `mapCell` in `QUALITY` (1, 1.5 and 2 units for high, medium and low) is the terrain's grid; `buildTerrain` still builds finer than asked only when the budget demands it (see "Terrain").
 - A place on a map with no `content/maps/<map>.yaml` is not drawn, and its events do not offer the World button; `index.maps` is the list of maps that have a geography. A place on two maps (the Blue Mountains) opens on the one its age is told on: `mapFor(place, age)` in `src/worldLink.ts` (docs/DESIGN.md §2).
 
