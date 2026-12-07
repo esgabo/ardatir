@@ -135,6 +135,16 @@ describe('createWorldStage: the year it tells (#138)', () => {
     expect(pins.count).toBe(0); // rivendell and caradhras both have scenes; mirkwood and the-shire are regions
   });
 
+  it('stands a name at its diamond\'s own height, so its lift is the same pixels at every zoom', () => {
+    // A name a tenth of a unit below its diamond came 6 px nearer it on the close shot of the cleft,
+    // touched it, and gave way: no name was drawn there at all (review of #177).
+    const stage = createWorldStage(geo, { places: PLACES, lang: 'en', scope, events, href });
+    const objects = stage.scene.children as unknown as { element?: FakeEl; position: { x: number; y: number; z: number } }[];
+    const label = objects.find((o) => o.element?.className.startsWith('world-label') && o.element.textContent === 'rivendell')!;
+    const diamond = objects.find((o) => o.element?.className === 'world-diamond' && o.element.kids[0].href === '#/event/elrond')!;
+    expect(label.position).toEqual(diamond.position);
+  });
+
   it('leaves no diamond and no listener behind once it is disposed', () => {
     const stage = createWorldStage(geo, { places: PLACES, lang: 'en', scope, events, href });
     expect(listeners.filter((l) => l.startsWith('+')).length).toBeGreaterThan(0);

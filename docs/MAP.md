@@ -109,11 +109,12 @@ from (`roadOf` in `src/worldScope.ts`), never through the anchor. All of this di
 lives in `src/data/geometry.ts`, as date math lives in `calendar.ts`.
 
 **A road is straight between its stops** (`roadOf`), and an arc's telling paints it that way (#140).
-A journey whose way goes round a feature needs a stop on the way: the survivors of Gondolin leave by
-Cirith Thoronath, go west along the outside of the Encircling Mountains to the Pass of Sirion, then
-down the Vale of Sirion and through Nan-tathren to the Havens, each a stop of
-`the-flight-from-gondolin`, so that no leg crosses Tumladen (a test samples every leg against the
-ring). A telling does not paint a road that cuts across a ring the people went round: it tells the
+A journey whose way goes round a feature needs a stop on the way, and the stop must be one the text
+gives: the survivors of Gondolin leave by Cirith Thoronath, cross the mountains into the Vale of
+Sirion and go down it through Nan-tathren to the Havens, each a stop of `the-flight-from-gondolin`,
+so that no leg crosses Tumladen (a test samples every leg against the ring). The vale is a `line`
+whose course begins below the Pass of Sirion, so the road from the cleft meets it there, outside the
+ring, without a stop at the Pass, which the chapter never names (review of #177). A telling does not paint a road that cuts across a ring the people went round: it tells the
 wrong story on the map, so such a road waits for its stops.
 
 A place on **more than one map** gives a list:

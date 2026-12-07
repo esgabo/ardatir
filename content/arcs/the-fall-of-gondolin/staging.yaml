@@ -46,11 +46,16 @@ camera:
   - { t: 0.29, x: 7, z: 18, width: 16 }
   - { t: 0.395, x: 8, z: 24, width: 6 }
   - { t: 0.587, x: 8, z: 23, width: 8 }
-  - { t: 0.683, x: 8, z: 22, width: 10 }
+  # The cleft passage holds Cirith Thoronath (8, 19) and the city (8, 24) together, below the title bar
+  # and the card and above the caption on a monitor and a phone, with the head of the Vale of Sirion
+  # (2, 21) in frame on the west, until the road has come over the mountains into the vale (about 0.73)
+  # and a little after; only then does the view leave for the sea (a test measures it).
+  - { t: 0.683, x: 7, z: 22.3, width: 14, portrait: 13 }
+  - { t: 0.75, x: 7, z: 22.3, width: 14, portrait: 13 }
   # The last two shots hold the Havens (4, 48) above the caption, which fills the lower part of the
   # screen: the view's centre is north of them, by about the same share of a monitor's height and a
-  # phone's (a test measures it). The valley from the Pass of Sirion down to the sea is in frame from
-  # 0.797, while the road paints it.
+  # phone's (a test measures it). The Vale of Sirion down to the sea is in frame from 0.797, while the
+  # road paints it.
   - { t: 0.797, x: 4, z: 45, width: 56, portrait: 30 }
   - { t: 0.894, x: 4, z: 46, width: 40, portrait: 22 }
 
@@ -85,15 +90,16 @@ hosts:
       - { t: 0.778, at: gondolin, action: hold, mark: mass, weight: 4 }
 
   # What is left of the city: out under the plain, up to the cleft in the northern wall, held
-  # there while Glorfindel buys them the pass, then out through it and the long road down the Sirion
-  # to the sea. The cleft (Cirith Thoronath) is cut in the north side of the Encircling Mountains
-  # (content/maps/beleriand.yaml), so the way south goes round the ring's outside: west along its
-  # foot to the Sirion's bank, then down the river past the ring's west side. A straight line from
-  # the cleft to the river's lower reaches would run back across Tumladen and read as fleeing
-  # through the burning city (review of #156). The two points between are no places: the first is the
-  # foot of the wall north-west of the cleft, the second the Sirion's bank where the river passes the
-  # ring's west side ([1.5, 26] in the map's course for the river). Not a side in anybody's battle,
-  # so it carries its own name and colour rather than a faction.
+  # there while Glorfindel buys them the pass, then out through it, over the mountains and down into
+  # the Vale of Sirion, and the long road down the river to the sea ("Of Tuor and the Fall of
+  # Gondolin"). The cleft (Cirith Thoronath) is cut in the north side of the Encircling Mountains
+  # (content/maps/beleriand.yaml), so the way south goes round the ring's outside: west over its
+  # northern shoulder to the head of the vale, then down the river past the ring's west side. A
+  # straight line from the cleft to the river's lower reaches would run back across Tumladen and read
+  # as fleeing through the burning city (review of #156). The two points between are the vale's own:
+  # its head below the Pass ([2, 21], where the road from the cleft meets it), and the Sirion's bank
+  # where the river passes the ring's west side ([1.5, 26]). Not a side in anybody's battle, so it
+  # carries its own name and colour rather than a faction.
   - label: { en: The survivors of Gondolin, es: Los supervivientes de Gondolin }
     color: "#8fb6c8"
     mark: trickle
@@ -124,12 +130,12 @@ hosts:
       - { t: 0.778, x: 6, z: 16, action: fade }
 
 # Tuor's road in, and the survivors' road out. The flight paints through the `cleft` and `havens`
-# passages, from the city to the cleft, west to the Pass of Sirion, down the long valley and through
-# Nan-tathren to the Havens (journeys/the-flight-from-gondolin.yaml). Its stops are the places the
-# survivors' host passes, so the road and the host drawn on it agree; the legs between them are
-# straight lines, and none of them crosses Tumladen (a test checks). It paints at one pace along its
-# length, so the long valley takes most of the time: the pass is reached by about 0.74, the Havens at
-# 0.83, where the Havens scene lights.
+# passages, from the city to the cleft, over the mountains to the head of the Vale of Sirion, down it
+# to Nan-tathren and on to the Havens (journeys/the-flight-from-gondolin.yaml): the places the chapter
+# names, which the survivors' host passes too, so the road and the host drawn on it agree. The legs
+# between them are straight lines, and none of them crosses Tumladen (a test checks). It paints at one
+# pace along its length, so the long valley takes most of the time: the vale is reached at about 0.73,
+# Nan-tathren at 0.81 and the Havens at 0.83, where the Havens scene lights.
 roads:
   - { journey: tuors-road-to-gondolin, from: 0.081, to: 0.144 }
   - { journey: the-flight-from-gondolin, from: 0.683, to: 0.83 }
