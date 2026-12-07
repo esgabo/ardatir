@@ -3,7 +3,7 @@
 // Units are the map's (ten miles); a width is the side of the square of ground the view holds.
 
 import type { MapGeography, MapId, Place, PlacePoint } from '../data/types';
-import { MAP_ELEVATION, MAP_HEADROOM, type Framing } from './framing';
+import { MAP_ELEVATION, MAP_HALF_HEIGHT, MAP_HEADROOM, mapZoomFor, type Framing } from './framing';
 import { boundsOf } from './mapTerrain';
 
 /** A place's entry on the map being drawn: a place can be on several (the Blue Mountains), or on none. */
@@ -35,6 +35,29 @@ export function wholeMapFraming(geo: MapGeography, aspect = 1.6): Framing {
   const span = width + MAP_HEADROOM / Math.sin((MAP_ELEVATION * Math.PI) / 180);
   // Slide the view north until only a sliver is left under the map (its cut earth edge draws below its southern coast).
   return { x, z: z - ((span - (b.z1 - b.z0)) / 2 - 0.03 * span), width };
+}
+
+/** How far down the card's foot reaches on a desktop view (its top is 68 px down) and on a phone, where it is a shorter bar. */
+const CARD_FOOT = { desktop: 268, phone: 150 };
+/** A view this wide or less is a phone's: the card is a bar and the sidebar a drawer. */
+const PHONE = 720;
+
+/**
+ * The view for what a year tells: the box of its roads and scenes with a margin for their names,
+ * and above it as much clear ground as the card takes of the screen, so no marker lies under it
+ * (the whole map, framed on its middle, put the Shire there with the sidebar open). The markers sit
+ * in the lower part of the view; what is held beyond them is the land and sea round the road.
+ */
+export function scopeFraming(b: { x0: number; x1: number; z0: number; z1: number }, view: { w: number; h: number }): Framing {
+  const margin = 6;
+  const W = b.x1 - b.x0 + 2 * margin, D = b.z1 - b.z0 + 2 * margin;
+  // The share of the screen the card takes, top down: the markers need the rest to themselves.
+  const taken = Math.min(0.45, (view.w > PHONE ? CARD_FOOT.desktop : CARD_FOOT.phone) / view.h);
+  const width = Math.max(W, D / (1 - taken), POINT_WIDTH);
+  // The ground the view holds north to south at that zoom (framing.ts): the zoom is the smaller of two, so it is worked back.
+  const span = ((2 * MAP_HALF_HEIGHT) / mapZoomFor(width, view.w / view.h) - MAP_HEADROOM) / Math.sin((MAP_ELEVATION * Math.PI) / 180);
+  // Centre the box in the part below the card: the view's centre lies north of the box's by half the card's share.
+  return { x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2 - (taken * span) / 2, width };
 }
 
 /** About three hundred and sixty miles of country round a place standing on its own: enough to see which road it is on and who its neighbours are. */
@@ -133,3 +156,11 @@ export function courseOutline(line: readonly (readonly [number, number])[], half
     ...cap(line[0], first, -1),
   ];
 }
+
+/**
+ * One colour per road of the year (a journey's ribbon on the map and its chip on the card): warm
+ * and distinct on the land's greens and browns and on a dark sea, and none of them the gold of
+ * the focus ring. Further roads than colours start the list again.
+ */
+export const ROAD_COLOURS = ['#e0604a', '#4fb0c6', '#a982d6', '#7cc46a', '#e68ab8', '#6f8be0'] as const;
+export const roadColour = (i: number): string => ROAD_COLOURS[i % ROAD_COLOURS.length];

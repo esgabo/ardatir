@@ -103,7 +103,9 @@ The anchor, `x`/`z`, stays: it is where a pin or a name goes. It must lie on the
 half the `width` of the line (or twenty miles of a line with none), or the build refuses it, so
 a typo in either cannot put a river's name a hundred miles from its water. A journey leg to a
 long place is measured to the **nearest point of its course**, not to the anchor: a company
-meets the Anduin wherever it reaches the river, and Pelargir stands on it. All of this distance
+meets the Anduin wherever it reaches the river, and Pelargir stands on it. The world view draws it the
+same way: a road that stops at a long place passes through the point of its course nearest where it came
+from (`roadOf` in `src/worldScope.ts`), never through the anchor. All of this distance
 lives in `src/data/geometry.ts`, as date math lives in `calendar.ts`.
 
 A place on **more than one map** gives a list:

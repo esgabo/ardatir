@@ -5,8 +5,9 @@ import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { boundsOf } from '../src/scene/mapTerrain.ts';
-import { PLACE_NAMES_BELOW, courseOutline, fitNames, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, wholeMapFraming } from '../src/scene/mapView.ts';
-import { MAP_ELEVATION, MAP_HEADROOM } from '../src/scene/framing.ts';
+import { PLACE_NAMES_BELOW, courseOutline, fitNames, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, wholeMapFraming } from '../src/scene/mapView.ts';
+import { mapZoomFor } from '../src/scene/framing.ts';
+import { MAP_ELEVATION, MAP_HALF_HEIGHT, MAP_HEADROOM } from '../src/scene/framing.ts';
 import { defaultWorld, worldLinkFor } from '../src/worldLink.ts';
 import type { ContentIndex, EventSummary, MapId, Place } from '../src/data/types.ts';
 import { FIXTURE_GEOGRAPHY as geo } from './fixtures/mapGeography.ts';
@@ -15,6 +16,43 @@ let ix: ContentIndex;
 beforeAll(() => { ix = buildContent(path.resolve(import.meta.dirname, '..', 'content')).index; });
 const event = (id: string): EventSummary => ix.events.find((e) => e.id === id)!;
 const DRAWN: MapId[] = ['middle-earth'];
+
+/** Where a ground point falls on a viewport, in pixels from its top, for a framing (the stage's own camera maths). */
+function screenY(f: { z: number; width: number }, z: number, view: { w: number; h: number }): number {
+  const sin = Math.sin((MAP_ELEVATION * Math.PI) / 180);
+  const zoom = mapZoomFor(f.width, view.w / view.h);
+  const scale = (zoom * view.h) / (2 * MAP_HALF_HEIGHT); // px per unit across; a unit of ground north to south is `sin` of it
+  return view.h / 2 + (z - f.z) * sin * scale;
+}
+
+describe('mapView: framing the year', () => {
+  // The Hobbit's whole road: Bag End to the Mountain, a hundred miles-tens across and not forty deep.
+  const b = { x0: -12, x1: 86, z0: -14, z1: 34 };
+
+  for (const [name, view] of [['a laptop with the sidebar open', { w: 900, h: 800 }], ['a laptop with it closed', { w: 1280, h: 800 }], ['a phone', { w: 390, h: 844 }]] as const) {
+    it(`keeps every marker out from under the card on ${name}`, () => {
+      const f = scopeFraming(b, view);
+      const cardBottom = view.w > 720 ? 268 : 150;
+      for (const z of [b.z0, b.z1]) {
+        const y = screenY(f, z, view);
+        expect(y, `z=${z}`).toBeGreaterThanOrEqual(cardBottom);
+        expect(y, `z=${z}`).toBeLessThanOrEqual(view.h);
+      }
+    });
+
+    it(`holds the whole road across on ${name}`, () => {
+      const f = scopeFraming(b, view);
+      const zoom = mapZoomFor(f.width, view.w / view.h);
+      const acrossUnits = (2 * MAP_HALF_HEIGHT * (view.w / view.h)) / zoom;
+      expect(acrossUnits).toBeGreaterThanOrEqual(b.x1 - b.x0);
+      expect(f.x).toBeCloseTo((b.x0 + b.x1) / 2, 6);
+    });
+  }
+
+  it('is not closer than a single place is framed, however few the markers', () => {
+    expect(scopeFraming({ x0: 75, x1: 75, z0: -13, z1: -13 }, { w: 1280, h: 800 }).width).toBeGreaterThanOrEqual(30);
+  });
+});
 
 describe('mapView: framing', () => {
   it('frames the whole map on its centre, wide enough for the longer side', () => {

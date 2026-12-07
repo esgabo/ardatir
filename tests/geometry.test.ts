@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { distanceToLine, distanceToPolygon, distanceToSegment, insidePolygon, lineLength } from '../src/data/geometry.ts';
+import { nearestOnLine, nearestOnSegment, distanceToLine, distanceToPolygon, distanceToSegment, insidePolygon, lineLength } from '../src/data/geometry.ts';
 
 describe('map geometry', () => {
   it('measures to the nearest point of a segment, and to its ends past them', () => {
@@ -17,6 +17,15 @@ describe('map geometry', () => {
     expect(distanceToLine(5, 12, anduin)).toBeCloseTo(2);   // nearest to the second reach
     expect(distanceToLine(-2, 5, anduin)).toBeCloseTo(2);   // nearest to the first
     expect(distanceToLine(0, 10, anduin)).toBeCloseTo(0);   // on the bend
+  });
+
+  it('gives the point itself, not only the distance: the nearest of a segment and of a bending course', () => {
+    expect(nearestOnSegment(5, 3, [0, 0], [10, 0])).toEqual([5, 0]);
+    expect(nearestOnSegment(-4, 3, [0, 0], [10, 0])).toEqual([0, 0]);   // past the start: the end point
+    const anduin: [number, number][] = [[0, 0], [0, 10], [10, 10]];
+    expect(nearestOnLine(5, 12, anduin)).toEqual([5, 10]);
+    expect(nearestOnLine(-2, 5, anduin)).toEqual([0, 5]);
+    expect(nearestOnLine(3, 4, [[7, 7]])).toEqual([7, 7]);
   });
 
   it('measures a course end to end along its bends, not as the crow flies', () => {

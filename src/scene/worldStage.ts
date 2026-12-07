@@ -10,11 +10,13 @@
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { tr } from '../i18n';
-import type { Lang, MapGeography, Place } from '../data/types';
+import type { EventSummary, Lang, MapGeography, Place } from '../data/types';
+import { scopeBounds, strandOf, strands, strandSlot, type Scope } from '../worldScope';
 import { MAP_HALF_HEIGHT, MAP_VIEW, mapZoomFor, type Framing } from './framing';
 import { buildTerrain, heightAt, type Terrain } from './mapTerrain';
-import { courseOutline, fitNames, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, wholeMapFraming, type NameBox } from './mapView';
+import { courseOutline, fitNames, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, roadColour, scopeFraming, wholeMapFraming, type NameBox } from './mapView';
 import { QUALITY, type QualitySettings } from './quality';
+import { roadStrip } from './roads';
 import type { Stage } from './stage';
 import { disposeTree } from './util';
 
@@ -37,7 +39,21 @@ export interface WorldOptions {
   /** A place to frame the view on and to mark: a region or a single place. */
   focus?: string;
   quality?: QualitySettings;
+  /** What the year puts on the map: roads and the diamonds of its scenes (worldScope.ts). Nothing, when there is no year. */
+  scope?: Scope;
+  /** The scenes the diamonds stand for, to say their titles and whether they can be watched. */
+  events?: readonly Pick<EventSummary, 'id' | 'title' | 'stage'>[];
+  /** Where a scene opens: a plain in-site link, so Back returns to the map. */
+  href?: (eventId: string) => string;
 }
+
+/** What a diamond of several scenes says it holds (the number goes before it). */
+const SCENES = { en: 'scenes', es: 'escenas' };
+
+/** A road's ribbon and a strand's gap, in screen pixels: constant whatever the zoom. */
+const ROAD_PX = { told: 4.5, untold: 2.5, strand: 6 };
+/** How far the foot of a name stands above its place's diamond centre, in pixels: the diamond's half, the gap names keep, and a little over. */
+const DIAMOND_LIFT = 17;
 
 export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   const { places, lang, quality = QUALITY.high } = opts;
@@ -49,9 +65,12 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   const DISTANCE = 300;
   const focusPlace = opts.focus ? places.find((x) => x.id === opts.focus) : undefined;
   const focusAt = focusPlace && mapPoint(focusPlace, geo.id);
-  // A place is framed the same on every screen; the whole map leaves the card room on a wide one, so it follows the aspect.
-  const shotAt = (aspect: number): Framing => (focusAt ? focusFraming(focusAt) : wholeMapFraming(geo, aspect));
-  const shot = shotAt(1.6);
+  // A place is framed the same on every screen. Otherwise the year's own road and scenes, kept clear
+  // of the card; with none to tell, the whole map, which leaves the card room on a wide screen.
+  const bounds = opts.scope && scopeBounds(opts.scope);
+  const shotAt = (aspect: number, view: { w: number; h: number }): Framing =>
+    focusAt ? focusFraming(focusAt) : bounds ? scopeFraming(bounds, view) : wholeMapFraming(geo, aspect);
+  const shot = shotAt(1.6, { w: 1280, h: 800 });
   const target = new THREE.Vector3(shot.x, 0, shot.z);
   camera.position.set(target.x, MAP_VIEW.y * DISTANCE, target.z + MAP_VIEW.z * DISTANCE);
   camera.zoom = mapZoomFor(shot.width, 1.6);
@@ -75,23 +94,30 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   interface Pin { id: string; x: number; y: number; z: number }
   const pins: Pin[] = [];
   /** A name on the map: `rank` is how much it matters when two want the same room (the focus, then the biggest regions). */
-  const names: { id: string; label: CSS2DObject; region: boolean; rank: number; width?: number }[] = [];
+  const names: { id: string; label: CSS2DObject; region: boolean; rank: number; lift: number; marked: boolean; width?: number }[] = [];
   const nameOf = (p: Place) => tr(p.name, lang);
+  const diamondAt = new Map((opts.scope?.diamonds ?? []).map((d) => [d.place, d]));
+  // What the year tells is named whatever the zoom (room permitting): a road of nameless stops tells nobody where it went.
+  const named = new Set([...diamondAt.keys(), ...(opts.scope?.roads ?? []).flatMap((r) => r.legs.flatMap((l) => [l.from, l.to]))]);
   for (const p of places) {
     const pt = mapPoint(p, geo.id);
     if (!pt) continue;
     const region = isRegion(pt);
     const y = Math.max(0, heightAt(geo, pt.x, pt.z));
-    if (!region) pins.push({ id: p.id, x: pt.x, y, z: pt.z });
+    // A place with scenes is marked by its diamond instead of a pin.
+    if (!region && !diamondAt.has(p.id)) pins.push({ id: p.id, x: pt.x, y, z: pt.z });
     const el = document.createElement('div');
     el.className = `world-label${region ? ' region' : ''}${p.id === opts.focus ? ' focus' : ''}`;
     el.textContent = nameOf(p);
     const label = new CSS2DObject(el);
-    label.position.set(pt.x, y + (region ? 0.4 : 1.9), pt.z);
+    // A name with a diamond is lifted clear of it, in screen pixels (the diamond is as big at every zoom).
+    const lift = diamondAt.has(p.id) ? DIAMOND_LIFT + (region ? 12 : 9) : 0;
+    if (lift) el.style.marginTop = `${-lift}px`;
+    label.position.set(pt.x, y + (region || lift ? 0.4 : 1.9), pt.z);
     label.visible = region || p.id === opts.focus;
     scene.add(label);
     const reach = pt.radius ?? (pt.line ? Math.hypot(pt.line[pt.line.length - 1][0] - pt.line[0][0], pt.line[pt.line.length - 1][1] - pt.line[0][1]) / 2 : 0);
-    names.push({ id: p.id, label, region, rank: p.id === opts.focus ? 1e6 : region ? 100 + reach : 0 });
+    names.push({ id: p.id, label, region, rank: p.id === opts.focus ? 1e6 : region ? 100 + reach : named.has(p.id) ? 10 : 0, lift, marked: named.has(p.id) });
   }
 
   const pinGeo = new THREE.ConeGeometry(0.5, 1.5, 4);
@@ -143,6 +169,116 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   if (course) { course.renderOrder = 2; scene.add(course); }
   let courseThickness = 0.3;
 
+  // The roads of the year: one colour a journey, a told leg full and a plain one thin, strands side
+  // by side where roads share a leg. Ribbons a few pixels wide however far in the view is, so they
+  // are rebuilt when the zoom has moved a step (the same way the focus outline is).
+  const roads = opts.scope?.roads ?? [];
+  const shared = new Map(strands(roads).map((x) => [x.key, x]));
+  const roadMeshes = roads.map((road, i) => {
+    const mat = (opacity: number) => new THREE.MeshBasicMaterial({ color: roadColour(i), transparent: true, opacity, depthTest: false, side: THREE.DoubleSide });
+    const make = (told: boolean) => {
+      const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat(told ? 0.95 : 0.6));
+      mesh.renderOrder = 1;
+      mesh.frustumCulled = false;
+      scene.add(mesh);
+      return mesh;
+    };
+    return { road, told: make(true), untold: make(false) };
+  });
+  let roadsAt = NaN;
+  const layRoads = (pxPerUnit: number) => {
+    const step = Math.round(Math.log2(pxPerUnit) * 4); // a step is about a fifth: a road's width is within a tenth of what it should be
+    if (step === roadsAt) return;
+    roadsAt = step;
+    const px = 1 / Math.pow(2, step / 4);
+    const ground = (x: number, z: number) => heightAt(geo, x, z);
+    for (const { road, told, untold } of roadMeshes) {
+      const lay = { told: [] as number[], untold: [] as number[] };
+      for (const leg of road.legs) {
+        const strand = shared.get(strandOf(leg))!;
+        // A strand's slots are counted from one way of walking it, so a leg walked the other way is turned over to land on the same side.
+        const flip = leg.from < leg.to ? 1 : -1;
+        const slot = strandSlot(strand.journeys.length, strand.journeys.indexOf(road.id)) * flip;
+        const key = leg.told ? 'told' : 'untold';
+        lay[key].push(...roadStrip(leg.path, { width: ROAD_PX[key] * px, offset: slot * ROAD_PX.strand * px, step: 1.2, heightAt: ground }));
+      }
+      for (const [mesh, positions] of [[told, lay.told], [untold, lay.untold]] as const) {
+        mesh.geometry.dispose();
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        mesh.geometry = g;
+      }
+    }
+  };
+
+  // The scenes of the year: a diamond where they stand, filled when one can be watched and hollow
+  // when it is only a page. Each is a real link (so Back comes home to the map, and a keyboard or a
+  // screen reader can reach it); several at one place are a button that opens their list.
+  const titleOf = new Map((opts.events ?? []).map((e) => [e.id, e]));
+  const diamonds: CSS2DObject[] = [];
+  let openList: HTMLElement | undefined;
+  const closeList = () => { if (openList) { openList.hidden = true; openList = undefined; } };
+  const onPointerDown = (e: Event) => { if (openList && !openList.parentElement?.contains(e.target as Node)) closeList(); };
+  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeList(); };
+  if (diamondAt.size) {
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKey);
+  }
+  for (const d of diamondAt.values()) {
+    const place = places.find((x) => x.id === d.place)!;
+    const wrap = document.createElement('div');
+    wrap.className = 'world-diamond';
+    const link = (id: string, cls: string): HTMLAnchorElement => {
+      const a = document.createElement('a');
+      a.className = cls;
+      a.href = opts.href?.(id) ?? '#';
+      return a;
+    };
+    const title = (id: string) => { const e = titleOf.get(id); return e ? tr(e.title, lang) : id; };
+    const ds = d.events.map((id) => ({ id, watchable: !!titleOf.get(id)?.stage }));
+    if (ds.length === 1) {
+      const a = link(ds[0].id, `wd-mark ${d.watchable ? 'filled' : 'hollow'}`);
+      a.setAttribute('aria-label', `${nameOf(place)}: ${title(ds[0].id)}`);
+      a.title = `${nameOf(place)}: ${title(ds[0].id)}`;
+      a.append(document.createElement('span'));
+      wrap.append(a);
+    } else {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `wd-mark multi ${d.watchable ? 'filled' : 'hollow'}`;
+      btn.setAttribute('aria-label', `${nameOf(place)}: ${ds.length} ${tr(SCENES, lang)}`);
+      btn.setAttribute('aria-expanded', 'false');
+      btn.title = nameOf(place);
+      btn.append(document.createElement('span'));
+      const list = document.createElement('ul');
+      list.className = 'wd-list';
+      list.hidden = true;
+      const head = document.createElement('li');
+      head.className = 'wd-head';
+      head.textContent = nameOf(place);
+      list.append(head);
+      for (const x of ds) {
+        const li = document.createElement('li');
+        const a = link(x.id, x.watchable ? 'filled' : 'hollow');
+        a.textContent = title(x.id);
+        li.append(a);
+        list.append(li);
+      }
+      btn.addEventListener('click', () => {
+        const wasOpen = openList === list;
+        closeList();
+        list.hidden = wasOpen;
+        btn.setAttribute('aria-expanded', String(!wasOpen));
+        if (!wasOpen) openList = list;
+      });
+      wrap.append(btn, list);
+    }
+    const o = new CSS2DObject(wrap);
+    o.position.set(d.x, Math.max(0, heightAt(geo, d.x, d.z)) + 0.5, d.z);
+    scene.add(o);
+    diamonds.push(o);
+  }
+
   let aspect = 1.6;
   let px = { w: 1280, h: 800 };
   let fitted = '';
@@ -154,6 +290,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     update(_t, ambient) {
       const zoom = camera.zoom;
       placePins(Math.round(pinScale(zoom) * 20) / 20);
+      layRoads((zoom * px.h) / (2 * MAP_HALF_HEIGHT));
       // The ring is a few pins wide on a point, and a region's own extent on a region.
       const size = (focusPoint?.radius ?? 1.1) * (focusPoint?.radius === undefined ? pinScale(zoom) * 1.6 : 1);
       ring.scale.setScalar(size * (1 + 0.06 * Math.sin(ambient * 2.2)));
@@ -179,17 +316,22 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       const single = namesShown(across);
       const boxes: NameBox[] = [];
       for (const n of names) {
-        if (!(n.region || single || n.id === opts.focus)) continue;
+        if (!(n.region || single || n.marked || n.id === opts.focus)) continue;
         // A hidden label has no width to measure: take the last one seen, else a guess from its letters.
         const el = n.label.element as HTMLElement;
         if (el.offsetWidth) n.width = el.offsetWidth;
         const w = n.width ?? (el.textContent?.length ?? 8) * (n.region ? 15 : 8);
         here.copy(n.label.position).project(camera);
-        const x = (here.x * 0.5 + 0.5) * px.w, y = (-here.y * 0.5 + 0.5) * px.h;
+        const x = (here.x * 0.5 + 0.5) * px.w, y = (-here.y * 0.5 + 0.5) * px.h - n.lift;
         const box: NameBox = { id: n.id, x, y, w, h: n.region ? 24 : 18, priority: n.rank };
         // Whole or not at all: a name cut by the edge reads as a mistake.
         if (!onScreen(box, px)) { n.label.visible = false; continue; }
         boxes.push(box);
+      }
+      // A diamond is in nobody's way but its own name's: no name is let to lie across it.
+      for (const d of diamonds) {
+        here.copy(d.position).project(camera);
+        boxes.push({ id: `diamond:${diamonds.indexOf(d)}`, x: (here.x * 0.5 + 0.5) * px.w, y: (-here.y * 0.5 + 0.5) * px.h, w: 22, h: 22, priority: 1e9 });
       }
       const fit = fitNames(boxes);
       for (const n of names) n.label.visible = fit.has(n.id);
@@ -202,13 +344,18 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       camera.updateProjectionMatrix();
     },
 
-    framing: (): Framing => shotAt(aspect),
+    framing: (): Framing => shotAt(aspect, px),
     zoomFor: mapZoomFor,
 
     dispose() {
       // A name is an element of the CSS2D layer, not of the scene: it stays on the page, where the
       // renderer last put it, unless it is taken away (the cosmos stages do the same).
       for (const n of names) n.label.element.remove();
+      for (const d of diamonds) d.element.remove();
+      if (diamondAt.size) {
+        document.removeEventListener('pointerdown', onPointerDown);
+        document.removeEventListener('keydown', onKey);
+      }
       disposeTree(scene);
     },
   };

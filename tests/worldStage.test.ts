@@ -7,18 +7,30 @@ import type { Place } from '../src/data/types.ts';
 import { createWorldStage } from '../src/scene/worldStage.ts';
 import { FIXTURE_GEOGRAPHY as geo } from './fixtures/mapGeography.ts';
 
-interface FakeEl { className: string; textContent: string; style: Record<string, string>; parentNode: object | null; offsetWidth: number; setAttribute(): void; remove(): void }
+interface FakeEl {
+  className: string; textContent: string; style: Record<string, string>; parentNode: object | null; offsetWidth: number;
+  href?: string; hidden?: boolean; tagName: string; kids: FakeEl[]; attrs: Record<string, string>;
+  setAttribute(k: string, v: string): void; append(...k: FakeEl[]): void; addEventListener(): void; remove(): void;
+}
 
 let made: FakeEl[] = [];
+let listeners: string[] = [];
 beforeEach(() => {
   made = [];
+  listeners = [];
   vi.stubGlobal('document', {
-    createElement: (): FakeEl => {
+    createElement: (tag: string): FakeEl => {
       // Attached the way the CSS2DRenderer attaches a label: when it first draws it.
-      const el: FakeEl = { className: '', textContent: '', style: {}, parentNode: {}, offsetWidth: 0, setAttribute() {}, remove() { el.parentNode = null; } };
+      const el: FakeEl = {
+        className: '', textContent: '', style: {}, parentNode: {}, offsetWidth: 0, tagName: tag.toUpperCase(), kids: [], attrs: {},
+        setAttribute(k, v) { el.attrs[k] = v; }, append(...k) { el.kids.push(...k); }, addEventListener() {},
+        remove() { el.parentNode = null; },
+      };
       made.push(el);
       return el;
     },
+    addEventListener: (type: string) => { listeners.push(`+${type}`); },
+    removeEventListener: (type: string) => { listeners.push(`-${type}`); },
   });
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -53,5 +65,66 @@ describe('createWorldStage', () => {
     const attached = made.filter((e) => e.parentNode);
     expect(attached.map((e) => e.textContent).sort()).toEqual(['caradhras-es', 'mirkwood-es', 'rivendell-es', 'the-shire-es']);
     expect(first.every((e) => !e.parentNode)).toBe(true);
+  });
+});
+
+describe('createWorldStage: the year it tells (#138)', () => {
+  const scope = {
+    roads: [{ id: 'j', title: { en: 'J' }, legs: [{ journey: 'j', from: 'rivendell', to: 'caradhras', path: [[34, -7], [36, 22]] as [number, number][], told: true }] }],
+    diamonds: [
+      { place: 'rivendell', x: 34, z: -7, events: ['elrond'], watchable: true },
+      { place: 'caradhras', x: 36, z: 22, events: ['storm', 'snow'], watchable: false },
+    ],
+    empty: false,
+  };
+  const events = [
+    { id: 'elrond', title: { en: 'Elrond reads' }, stage: 'diorama' as const },
+    { id: 'storm', title: { en: 'The storm' } },
+    { id: 'snow', title: { en: 'The snow' } },
+  ];
+  const href = (id: string) => `#/event/${id}`;
+  const diamonds = () => made.filter((e) => e.className === 'world-diamond');
+
+  it('draws a road for each journey of the year', () => {
+    const stage = createWorldStage(geo, { places: PLACES, lang: 'en', scope, events, href });
+    // The land, the pins, the focus ring, and the told and the untold ribbons of the one road.
+    const plain = createWorldStage(geo, { places: PLACES, lang: 'en' });
+    expect(stage.scene.children.length - plain.scene.children.length).toBeGreaterThanOrEqual(2 + 2); // the road's two ribbons, two diamonds
+  });
+
+  it('makes one diamond a place: a link for one scene, a button with a list for several', () => {
+    createWorldStage(geo, { places: PLACES, lang: 'en', scope, events, href });
+    const [one, many] = diamonds();
+    const mark = (d: FakeEl) => d.kids[0];
+    expect(mark(one).tagName).toBe('A');
+    expect(mark(one).href).toBe('#/event/elrond');
+    expect(mark(one).className).toContain('filled');
+    expect(mark(many).tagName).toBe('BUTTON');
+    expect(mark(many).className).toContain('hollow');
+    const list = many.kids[1];
+    expect(list.hidden).toBe(true);
+    // A heading and a link to each scene.
+    expect(list.kids.slice(1).map((li) => li.kids[0].href)).toEqual(['#/event/storm', '#/event/snow']);
+    expect(list.kids.slice(1).map((li) => li.kids[0].textContent)).toEqual(['The storm', 'The snow']);
+  });
+
+  it('puts a diamond where a pin would have been, not on top of it', () => {
+    const stage = createWorldStage(geo, { places: PLACES, lang: 'en', scope, events, href });
+    const pins = stage.scene.children.find((c) => (c as { isInstancedMesh?: boolean }).isInstancedMesh) as unknown as { count: number };
+    expect(pins.count).toBe(0); // rivendell and caradhras both have scenes; mirkwood and the-shire are regions
+  });
+
+  it('leaves no diamond and no listener behind once it is disposed', () => {
+    const stage = createWorldStage(geo, { places: PLACES, lang: 'en', scope, events, href });
+    expect(listeners.filter((l) => l.startsWith('+')).length).toBeGreaterThan(0);
+    stage.dispose();
+    expect(diamonds().filter((e) => e.parentNode)).toEqual([]);
+    expect(listeners.filter((l) => l.startsWith('-')).sort()).toEqual(listeners.filter((l) => l.startsWith('+')).map((l) => `-${l.slice(1)}`).sort());
+  });
+
+  it('with no year it is the map alone: no diamonds, no listeners', () => {
+    createWorldStage(geo, { places: PLACES, lang: 'en' });
+    expect(diamonds()).toEqual([]);
+    expect(listeners).toEqual([]);
   });
 });

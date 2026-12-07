@@ -17,7 +17,9 @@ import { likelyParts, whyToggle } from './placement';
 import { MAX_LANES, PHONE_QUERY, renderLanes } from './lanes';
 import { eventHref, kinHref, livesHref, parseRoute, startHref, timeHref, worldHref, type Route } from './routes';
 import type { KinState } from './kin';
-import { DEFAULT_MOMENT, momentOfEvent, momentPath, parseMoment } from './moment';
+import { DEFAULT_MOMENT, momentOfEvent, momentPath, momentSpan, parseMoment } from './moment';
+import { scopeAt, type Scope } from './worldScope';
+import { roadColour } from './scene/mapView';
 import { fitZoom, ZOOMS, type Zoom } from './timeAxis';
 import { momentHref, renderTime, resolveMoment, type TimeState } from './timeCursor';
 import { pickAudio } from './audioChoice';
@@ -52,6 +54,14 @@ let page: Page | null = null;
  */
 interface WorldView { map: MapId; where?: string; focus?: string }
 let world: WorldView | null = null;
+/** What the map's year puts on it (journeys and scenes), when the map was opened at a year. */
+let worldScope: Scope | undefined;
+/** The journeys and scenes of a map's year (docs/DESIGN.md §2, World): nothing without a year. */
+function scopeOf(w: WorldView): Scope | undefined {
+  const moment = w.where ? resolveMoment(w.where) : undefined;
+  const window = moment && momentSpan(moment, index.ages);
+  return window ? scopeAt(index, w.map, window) : undefined;
+}
 /** The lives last shown side by side, so the sidebar can offer them again. */
 let laneIds: string[] = [];
 
@@ -320,12 +330,16 @@ async function loadWorld(w: WorldView): Promise<void> {
   const gen = ++stageGeneration;
   pending = undefined;
   let next: Stage;
+  const scope = scopeOf(w);
   try {
     const geo = await loadMap(w.map);
     if (gen !== stageGeneration) return;
     const { createWorldStage } = await import('./scene/worldStage');
     if (gen !== stageGeneration) return;
-    next = createWorldStage(geo, { places: index.places, lang: state.lang, focus: w.focus, quality: render });
+    next = createWorldStage(geo, {
+      places: index.places, lang: state.lang, focus: w.focus, quality: render,
+      scope, events: index.events, href: (id) => eventHref(id, state.lang),
+    });
   } catch (e) {
     if (gen === stageGeneration) showLoadError(e);
     return;
@@ -344,6 +358,7 @@ async function loadWorld(w: WorldView): Promise<void> {
   narration?.dispose();
   stage = next;
   world = w;
+  worldScope = scope;
   document.body.classList.add('world-open');
   document.body.classList.remove('foretold-stage');
 
@@ -390,9 +405,14 @@ function renderWorld(): void {
   // The card says what the map is for when it has nothing else to say: how to move over it.
   const hint = ui('mapHint', L);
   $('event-date').textContent = moment ? momentLabel(moment, L) : hint;
-  $('event-summary').textContent = place ? `${tr(place.name, L)}. ${tr(place.summary, L)}` : moment ? hint : '';
-  $('event-sides').replaceChildren();
-  $('event-sides').hidden = true;
+  // A year with nothing of ours in it says so in one quiet line, where the hint was.
+  const quiet = moment && worldScope?.empty ? ui('mapNothingYet', L) : hint;
+  $('event-summary').textContent = place ? `${tr(place.name, L)}. ${tr(place.summary, L)}` : moment ? quiet : '';
+  // Which colour is which road, each with its journey's name.
+  const key = worldScope?.roads.map((r, i) => h('span', { class: 'fx', title: tr(r.title, L) },
+    h('span', { class: 'fx-dot', style: `background:${roadColour(i)}`, 'aria-hidden': 'true' }), tr(r.title, L)));
+  $('event-sides').replaceChildren(...key ?? []);
+  $('event-sides').hidden = !key?.length;
 }
 
 /** Set when the last stage failed to load; the caption shows the error until one loads. */
