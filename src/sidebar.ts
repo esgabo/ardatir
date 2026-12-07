@@ -10,7 +10,8 @@ import { syncDrawer } from './drawer';
 import { shortDate } from './format';
 import { foretoldBadge } from './foretold';
 import { hasLane, laneColor, MAX_LANES, PHONE_QUERY } from './lanes';
-import { eventHref, kinHref, livesHref, startHref, timeHref } from './routes';
+import { eventHref, kinHref, livesHref, startHref, timeHref, worldHref } from './routes';
+import { onTheMapFor } from './worldLink';
 import { sayHint } from './learn';
 import { momentLabel } from './format';
 import { momentOfEvent, parseMoment } from './moment';
@@ -448,6 +449,13 @@ export class Sidebar {
     return ul;
   }
 
+  /** "On the map →": the place on the map of its first story's age, framed on it; nothing for a place on no map we have drawn. */
+  private onTheMap(placeId: string): HTMLElement | undefined {
+    const L = this.host.lang();
+    const w = onTheMapFor(placeId, index.events, { places: index.places, maps: index.maps ?? [], ages: index.ages });
+    return w && h('p', { class: 'who-map' }, h('a', { class: 'on-map', href: worldHref(w.map, w.where, L, { focus: w.focus }) }, this.L('onTheMap')));
+  }
+
   private placesView(): HTMLElement {
     const L = this.host.lang();
     const places = index.places.filter((p) => (index.byPlace[p.id]?.length ?? 0) > 0)
@@ -456,7 +464,7 @@ export class Sidebar {
     for (const p of places) {
       ul.append(this.group(`place:${p.id}`, [
         h('span', { class: 'who' }, h('span', { class: 'who-name' }, tr(p.name, L)), h('span', { class: 'who-kind' }, String(index.byPlace[p.id].length))),
-      ], () => { const say = sayHint(p.pronounce, L); return h('div', { class: 'who-body' }, say && h('p', { class: 'who-say' }, say), h('p', {}, tr(p.summary, L)), this.eventList(index.byPlace[p.id])); }));
+      ], () => { const say = sayHint(p.pronounce, L); return h('div', { class: 'who-body' }, say && h('p', { class: 'who-say' }, say), h('p', {}, tr(p.summary, L)), this.onTheMap(p.id), this.eventList(index.byPlace[p.id])); }));
     }
     return ul;
   }

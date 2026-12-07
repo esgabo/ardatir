@@ -129,6 +129,8 @@ const UI = {
   zoom_cosmos: { en: 'Cosmos', es: 'Cosmos' },
   zoom_world: { en: 'World', es: 'Mundo' },
   zoom_event: { en: 'Event', es: 'Evento' },
+  onTheMap: { en: 'On the map →', es: 'En el mapa →' },
+  momentOnMap: { en: 'See this moment on the map →', es: 'Ver este momento en el mapa →' },
   worldNoMap: { en: 'This place is on no map we have drawn yet', es: 'Este lugar aún no está en ningún mapa dibujado' },
   mapHint: { en: 'Drag to move; scroll or pinch to zoom', es: 'Arrastra para moverte; rueda o pellizco para acercar' },
   map_middle_earth: { en: 'Middle-earth', es: 'Tierra Media' },
