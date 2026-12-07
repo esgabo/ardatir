@@ -46,13 +46,17 @@ camera:
   - { t: 0.29, x: 7, z: 18, width: 16 }
   - { t: 0.395, x: 8, z: 24, width: 6 }
   - { t: 0.587, x: 8, z: 23, width: 8 }
-  - { t: 0.683, x: 7, z: 20, width: 7 }
-  - { t: 0.797, x: 4, z: 31, width: 38 }
-  - { t: 0.894, x: 6, z: 26, width: 52 }
+  - { t: 0.683, x: 8, z: 22, width: 10 }
+  # The last two shots hold the Havens (4, 48) above the caption, which fills the lower part of the
+  # screen: the view's centre is north of them, by about the same share of a monitor's height and a
+  # phone's (a test measures it). The valley from the Pass of Sirion down to the sea is in frame from
+  # 0.797, while the road paints it.
+  - { t: 0.797, x: 4, z: 45, width: 56, portrait: 30 }
+  - { t: 0.894, x: 4, z: 46, width: 40, portrait: 22 }
 
 # Which of the arc's thirteen events the telling reaches, and when. The six it does not stop at
 # (Aredhel, Maeglin's coming, Huor and Húrin at the Nirnaeth, the pools of Ivrin, Tuor's wedding,
-# Eärendil's birth) stay on the map as hollow diamonds.
+# Eärendil's birth) stay on the map as dim diamonds.
 scenes:
   turgon-founds-gondolin: 0.014
   tuor-meets-ulmo: 0.081
@@ -60,7 +64,8 @@ scenes:
   maeglin-betrays-gondolin: 0.192
   fall-of-gondolin: 0.311
   tuor-leads-the-survivors-from-gondolin: 0.587
-  tuor-and-idril-reach-the-havens: 0.9
+  # With its passage: `havens` runs 0.797–0.894, and the road reaches the Havens at 0.83.
+  tuor-and-idril-reach-the-havens: 0.83
 
 hosts:
   # Morgoth's host: out of Angband across Ard-galen, over the Encircling Mountains in the dark,
@@ -101,6 +106,7 @@ hosts:
       - { t: 0.765, x: 7.5, z: 17.5, action: flee }
       - { t: 0.8, x: 2, z: 21, action: flee }
       - { t: 0.84, x: 1.5, z: 26, action: flee }
+      - { t: 0.875, x: 4.5, z: 44, action: march }
       - { t: 0.9, at: havens-of-sirion, action: march }
       - { t: 1.0, at: havens-of-sirion, action: hold }
 
@@ -117,12 +123,13 @@ hosts:
       - { t: 0.721, x: 7, z: 19.5, action: fight }
       - { t: 0.778, x: 6, z: 16, action: fade }
 
-# Tuor's road in. The refugees' road out is not painted: the flight's own waypoints are Gondolin
-# and the Havens, so its road would be one straight line from the city to the sea, across the ring of
-# mountains and the plain inside it, while the way the survivors went was out through the cleft in
-# the north and round the ring's outside (the survivors' host above, which is where that route is
-# told). A road that disagrees with the host drawn on it would be the mistake the review of #156
-# found in the host, again. The flight is a scene of the telling and still lights at its `t`; the
-# road comes back the day the journey has a stop at the cleft and along the Sirion to give it a shape.
+# Tuor's road in, and the survivors' road out. The flight paints through the `cleft` and `havens`
+# passages, from the city to the cleft, west to the Pass of Sirion, down the long valley and through
+# Nan-tathren to the Havens (journeys/the-flight-from-gondolin.yaml). Its stops are the places the
+# survivors' host passes, so the road and the host drawn on it agree; the legs between them are
+# straight lines, and none of them crosses Tumladen (a test checks). It paints at one pace along its
+# length, so the long valley takes most of the time: the pass is reached by about 0.74, the Havens at
+# 0.83, where the Havens scene lights.
 roads:
   - { journey: tuors-road-to-gondolin, from: 0.081, to: 0.144 }
+  - { journey: the-flight-from-gondolin, from: 0.683, to: 0.83 }

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { boundsOf } from '../src/scene/mapTerrain.ts';
-import { PLACE_NAMES_BELOW, courseOutline, fitNames, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, spreadMarks, wholeMapFraming } from '../src/scene/mapView.ts';
+import { PLACE_NAMES_BELOW, behindAny, regionNamed, courseOutline, fitNames, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, spreadMarks, wholeMapFraming } from '../src/scene/mapView.ts';
 import { MAP_ELEVATION, MAP_HALF_HEIGHT, MAP_HEADROOM, mapZoomFor } from '../src/scene/framing.ts';
 import { defaultWorld, mapFor, mapForAge, momentOnTheMap, onTheMapFor, worldLinkFor } from '../src/worldLink.ts';
 import type { ContentIndex, EventSummary, MapId, Place } from '../src/data/types.ts';
@@ -316,5 +316,26 @@ describe('mapForAge and onTheMapFor: the ways onto the map', () => {
   it('opens a moment on its age\'s map at its year, never the day', () => {
     expect(momentOnTheMap({ age: 'third-age', date: { age: 'third-age', year: 3019, month: 3, day: 15 }, precision: 'day' }, ['middle-earth'])).toEqual({ map: 'middle-earth', where: 'third-age/3019' });
     expect(momentOnTheMap({ age: 'before-time' }, ['middle-earth'])).toBeUndefined();
+  });
+});
+
+describe('mapView: names that wait', () => {
+  it('names a region only while the view still takes in a good part of it', () => {
+    // Beleriand's radius is 25: from a shot of the whole land down to one of a single city
+    expect(regionNamed(25, 54)).toBe(true);
+    expect(regionNamed(25, 30)).toBe(true);
+    expect(regionNamed(25, 16)).toBe(false);   // the view inside the region, which only crowds the city beside it
+    expect(regionNamed(25, 6)).toBe(false);
+    expect(regionNamed(0, 6)).toBe(true);      // a place with no reach is never held back by this
+  });
+
+  it('holds back a name drawn behind a caption or the transport, and only that', () => {
+    const caption = [{ x: 300, y: 550, w: 760, h: 140 }];
+    const box = (x: number, y: number) => ({ id: 'n', x, y, w: 100, h: 20, priority: 0 });
+    expect(behindAny(box(600, 600), caption)).toBe(true);    // in the middle of it
+    expect(behindAny(box(600, 545), caption)).toBe(true);    // its lower edge dips into the caption
+    expect(behindAny(box(600, 500), caption)).toBe(false);   // clear above it
+    expect(behindAny(box(100, 600), caption)).toBe(false);   // clear beside it
+    expect(behindAny(box(600, 600), [])).toBe(false);
   });
 });

@@ -413,8 +413,8 @@ function readRoads(C: ArcContext, sf: string, v: unknown, W: ArcWorld, onMap: On
 }
 
 /**
- * `camera` at map scale: the same `{ t, x, z, width }` keys an event's framing uses (§9.3),
- * with `width` in map units instead of tile units.
+ * `camera` at map scale: the same `{ t, x, z, width, portrait? }` keys an event's framing uses (§9.3),
+ * with `width` and `portrait` in map units instead of tile units.
  */
 function readCamera(C: ArcContext, sf: string, v: unknown): CameraKey[] | undefined {
   if (v === undefined) return undefined;
@@ -430,9 +430,13 @@ function readCamera(C: ArcContext, sf: string, v: unknown): CameraKey[] | undefi
     if (typeof k.width !== 'number' || !(k.width >= WIDTH.min && k.width <= WIDTH.max)) {
       C.error(sf, `${at}.width: how much ground to hold in frame, ${WIDTH.min} to ${WIDTH.max} map units`); return;
     }
+    // `portrait` is the width of ground to hold on a phone held upright, as an event's camera has it (§9.3).
+    if (k.portrait !== undefined && (typeof k.portrait !== 'number' || !(k.portrait >= WIDTH.min && k.portrait <= k.width))) {
+      C.error(sf, `${at}.portrait: the width of ground to hold on a phone held upright, ${WIDTH.min} to the key's width (${k.width}) map units`); return;
+    }
     if (k.t < ct) C.error(sf, `${at}: t must rise`);
     ct = k.t;
-    camera.push({ t: k.t, x: k.x, z: k.z, width: k.width });
+    camera.push(k.portrait === undefined ? { t: k.t, x: k.x, z: k.z, width: k.width } : { t: k.t, x: k.x, z: k.z, width: k.width, portrait: k.portrait });
   });
   return camera;
 }

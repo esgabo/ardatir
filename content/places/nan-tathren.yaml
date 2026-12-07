@@ -1,0 +1,9 @@
+id: nan-tathren
+name: { en: "Nan-tathren", es: "Nan-tathren" }   # es: kept as written; the Spanish edition's form is unconfirmed (#51)
+summary:
+  en: "The Land of Willows, where the Narog joins the Sirion, green and gentle before the shore."
+  es: "La Tierra de los Sauces, donde el Narog se une al Sirion, verde y suave antes de la costa."
+pronounce: { en: nan-TATH-ren, es: nan-TAZ-ren }
+# "Of Tuor and the Fall of Gondolin" has the survivors rest in it before the Mouths; content/maps/beleriand.yaml
+# already joins the Narog to the Sirion here, a little north of the Havens at (4, 48).
+map: { on: beleriand, x: 4.5, z: 44 }   # the Narog's mouth on the Sirion

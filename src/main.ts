@@ -31,7 +31,8 @@ import type { Soundstage } from './sound/engine';
 import { DUCK, SILENCE } from './sound/scape';
 import type { Stage } from './scene/stage';
 import { defaultWorld, worldLinkFor, yearOf, type WorldTarget } from './worldLink';
-import { zoomForShot } from './scene/framing';
+import { framingWidth, zoomForShot } from './scene/framing';
+import type { ScreenRect } from './scene/mapView';
 import { restOf, sweepLimits, tapSlop, turnedOffset, turnStep } from './scene/sweep';
 import { Opening, openingSeen } from './opening';
 import { renderLearn, sayHint } from './learn';
@@ -361,6 +362,12 @@ async function loadWorld(w: WorldView, startT?: number): Promise<void> {
       scope, events: index.events, href: (id) => eventHref(id, state.lang, { from: w.arc }),
       cardBottom: () => $('event-panel').getBoundingClientRect().bottom,
       telling: arc && { roads: arc.roads, scenes: arc.scenes, camera: arc.camera },
+      // Names behind the caption and the transport would read through them, so they wait.
+      keepClear: arc && (() => {
+        const v = viewport.getBoundingClientRect();
+        const rect = (el: Element): ScreenRect => { const r = el.getBoundingClientRect(); return { x: r.left - v.left, y: r.top - v.top, w: r.width, h: r.height }; };
+        return [...(caption.textContent ? [rect(caption)] : []), rect(document.querySelector('footer.timeline')!)];
+      }),
       // A diamond pauses the telling where it stands, and the way back lands there.
       onOpen: arc && (() => { resumeAt.set(arc!.id, state.t); setPlaying(false); }),
     });
@@ -1087,9 +1094,13 @@ function setPlaying(on: boolean): void {
   if (on && playhead >= clock.duration) { playhead = 0; state.t = 0; }
   if (on && state.audio !== 'off' && !telling) startSound(); // a map has no sound of its own, so no engine is fetched
   state.playing = on;
+  // The card says what the telling is before it starts; once it plays it only covers the map, so it folds
+  // (once per telling: the visitor's own choice is theirs, and is not remembered for them).
+  if (on && telling && foldedFor !== telling.id) { foldedFor = telling.id; eventCard.classList.add('folded'); paintFold(); }
   if (!on) writeRoute();
   updateDynamic();
 }
+let foldedFor: string | undefined;
 
 playBtn.addEventListener('click', () => setPlaying(!state.playing));
 // Muting is "no voice": ?audio=off, the event keeps its own pace (no recording to follow).
@@ -1118,7 +1129,12 @@ $('scrim').addEventListener('click', () => sidebar.setDrawer(false));
 $('zoom').addEventListener('click', (e) => {
   const z = (e.target as HTMLElement).closest<HTMLButtonElement>('button')?.dataset.zoom;
   if (z === 'cosmos') { const c = homeId(); if (c && (page || world || state.event?.id !== c)) openEvent(c); }
-  if (z === 'event' && (world || (!page && state.event?.stage === 'cosmos'))) {
+  if (z === 'event' && telling) {
+    // From a telling, the scene it has told last (else the first it tells), opened as a diamond opens it.
+    const reached = telling.scenes.filter((s) => s.t <= state.t);
+    const scene = reached[reached.length - 1] ?? telling.scenes[0];
+    if (scene) { resumeAt.set(telling.id, state.t); setPlaying(false); navigate(eventHref(scene.event, state.lang, { from: telling.id })); }
+  } else if (z === 'event' && (world || (!page && state.event?.stage === 'cosmos'))) {
     const d = lastEvent ?? playable().find((x) => x.stage !== 'cosmos')?.id;
     if (d) openEvent(d);
   }
@@ -1333,7 +1349,7 @@ function keepStaged(): void {
   if (!shot) { staged = null; return; }
   const h = viewport.clientHeight || innerHeight;
   const aspect = (viewport.clientWidth || innerWidth) / (h || 1);
-  const zoom = stage.zoomFor ? stage.zoomFor(shot.width, aspect) : zoomForShot(shot, aspect);
+  const zoom = stage.zoomFor ? stage.zoomFor(framingWidth(shot, aspect), aspect) : zoomForShot(shot, aspect);
   if (!staged) {
     stagedStep.set(shot.x - controls.target.x, 0, shot.z - controls.target.z);
     stage.camera.zoom = zoom;

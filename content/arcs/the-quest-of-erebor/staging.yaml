@@ -50,7 +50,7 @@ camera:
   - { t: 1, x: 32, z: -5, width: 100 }
 
 # Which of the arc's twenty-eight scenes the telling reaches, and when. The four it does not stop
-# at (not-at-home, after-the-fire, yule-at-beorns, the-troll-gold) stay on the map as hollow
+# at (not-at-home, after-the-fire, yule-at-beorns, the-troll-gold) stay on the map as dim
 # diamonds.
 scenes:
   meeting-in-bree: 0.02

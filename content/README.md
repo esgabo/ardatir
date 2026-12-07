@@ -378,6 +378,7 @@ beats: { treason: 0.26, assault: 0.4 }                  # every beat id from arc
 camera:                        # the framing, as an event's (tile units become map units)
   - { t: 0, x: 2, z: 24, width: 70 }     # the whole of Beleriand
   - { t: 0.4, x: 8, z: 24, width: 16 }   # in on the Encircling Mountains
+  - { t: 0.9, x: 4, z: 46, width: 40, portrait: 22 }   # `portrait`: the width held on a phone held upright (optional, ≤ width)
 scenes: { maeglin-betrays-gondolin: 0.26, fall-of-gondolin: 0.42 }
 hosts: [ ... ]                 # see below
 roads: [ ... ]                 # see below
