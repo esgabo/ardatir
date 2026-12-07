@@ -3,7 +3,7 @@
 // Units are the map's (ten miles); a width is the side of the square of ground the view holds.
 
 import type { MapGeography, MapId, Place, PlacePoint } from '../data/types';
-import type { Framing } from './framing';
+import { MAP_ELEVATION, MAP_HEADROOM, type Framing } from './framing';
 import { boundsOf } from './mapTerrain';
 
 /** A place's entry on the map being drawn: a place can be on several (the Blue Mountains), or on none. */
@@ -14,14 +14,31 @@ export function mapPoint(place: Pick<Place, 'map'>, map: MapId): PlacePoint | un
 /** A region (round, or long along a course) is named whatever the zoom; a single place only once the view has come in. */
 export const isRegion = (p: PlacePoint): boolean => p.radius !== undefined || !!p.line;
 
-/** The whole map: its centre, on a square wide enough for the longer side (the camera holds both ways). */
-export function wholeMapFraming(geo: MapGeography): Framing {
+/** A viewport at least this much wider than tall has its card in a corner of the map; narrower ones carry a bar, not a card. */
+const WIDE = 1.2;
+/** How much room a wide view leaves round the map, so the top of it is clear for the card: a fifth of the screen and a little. */
+const CARD_ROOM = 1.3;
+
+/**
+ * The whole map: on a square wide enough for the longer side (the camera holds both ways). On a
+ * wide screen the view takes in a little more than the map and looks north of its middle, so the map
+ * sits low and the card the page puts at the top left lies over empty sea, not over the Blue
+ * Mountains. A phone's card is a bar the map already clears, so it is not shrunk for room it has.
+ */
+export function wholeMapFraming(geo: MapGeography, aspect = 1.6): Framing {
   const b = boundsOf(geo, 0);
-  return { x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2, width: Math.max(b.x1 - b.x0, b.z1 - b.z0) + 2 };
+  const z = (b.z0 + b.z1) / 2, base = Math.max(b.x1 - b.x0, b.z1 - b.z0) + 2;
+  const x = (b.x0 + b.x1) / 2;
+  if (aspect < WIDE) return { x, z, width: base };
+  const width = base * CARD_ROOM;
+  // North to south, the ground the view holds (framing.ts: what fits is `width·sin + headroom`, and a ground span draws `span·sin` of it).
+  const span = width + MAP_HEADROOM / Math.sin((MAP_ELEVATION * Math.PI) / 180);
+  // Slide the view north until only a sliver is left under the map (its cut earth edge draws below its southern coast).
+  return { x, z: z - ((span - (b.z1 - b.z0)) / 2 - 0.03 * span), width };
 }
 
-/** About a hundred and sixty miles of country round a place standing on its own: enough to see which road it is on. */
-const POINT_WIDTH = 16;
+/** About three hundred and sixty miles of country round a place standing on its own: enough to see which road it is on and who its neighbours are. */
+const POINT_WIDTH = 36;
 /** A region is framed with a margin round it, so its edge is not at the screen's. */
 const REGION_MARGIN = 1.25;
 
@@ -71,4 +88,48 @@ export function fitNames(boxes: readonly NameBox[], pad = 4): Set<string> {
     if (!clash) kept.push(b);
   }
   return new Set(kept.map((k) => k.id));
+}
+
+/** Where a name draws and how much room it takes: it is kept only when all of it is on the screen. */
+export function onScreen(b: NameBox, view: { w: number; h: number }): boolean {
+  return b.x - b.w / 2 >= 0 && b.x + b.w / 2 <= view.w && b.y - b.h / 2 >= 0 && b.y + b.h / 2 <= view.h;
+}
+
+/**
+ * The outline of a long place, as a closed loop of `[x, z]` a half-width from its course, rounded
+ * at both ends: what a ring is to a round place. The name stands on the course, inside the loop,
+ * so the outline never runs through it. Corners are mitred (the offset is lengthened to keep the
+ * half-width on both legs, never past twice it).
+ */
+export function courseOutline(line: readonly (readonly [number, number])[], half: number): [number, number][] {
+  if (line.length < 2) return [];
+  // The left-hand unit normal of each leg, and the unit direction.
+  const legs = line.slice(1).map((q, i) => {
+    const dx = q[0] - line[i][0], dz = q[1] - line[i][1], len = Math.hypot(dx, dz) || 1;
+    return { dx: dx / len, dz: dz / len, nx: -dz / len, nz: dx / len };
+  });
+  const side = (sign: 1 | -1): [number, number][] => line.map((p, i) => {
+    const a = legs[Math.max(i - 1, 0)], b = legs[Math.min(i, legs.length - 1)];
+    let nx = a.nx + b.nx, nz = a.nz + b.nz;
+    const len = Math.hypot(nx, nz) || 1;
+    nx /= len; nz /= len;
+    const k = Math.min(half / Math.max(nx * b.nx + nz * b.nz, 0.5), 2 * half);
+    return [p[0] + sign * nx * k, p[1] + sign * nz * k];
+  });
+  const cap = (p: readonly [number, number], d: { dx: number; dz: number; nx: number; nz: number }, sign: 1 | -1): [number, number][] => {
+    const out: [number, number][] = [];
+    // From the left normal, round through the direction, to the right normal (or the reverse at the start).
+    for (let i = 1; i < 8; i++) {
+      const phi = (Math.PI * i) / 8;
+      out.push([p[0] + half * (Math.cos(phi) * d.nx * sign + Math.sin(phi) * d.dx * sign), p[1] + half * (Math.cos(phi) * d.nz * sign + Math.sin(phi) * d.dz * sign)]);
+    }
+    return out;
+  };
+  const first = legs[0], last = legs[legs.length - 1];
+  return [
+    ...side(1),
+    ...cap(line[line.length - 1], last, 1),
+    ...side(-1).reverse(),
+    ...cap(line[0], first, -1),
+  ];
 }

@@ -129,7 +129,7 @@ src/
   data/calendar.ts   the shared time axis: dates → spans, precision, overlaps (used by build and site)
   data/geometry.ts   map distance: to a segment, to a long place's course, a course's length, inside a polygon and the distance to its outline (used by the build, `npm run map` and the world view to come)
   scene/mapTerrain.ts   the world view's land from a map's geography: height, surface and the faceted mesh on its slab; pure, tested (#133)
-  scene/worldStage.ts   the world stage: the terrain, a pin for each place, names that fit, the ring on the place the view was framed on; its own chunk (#137)
+  scene/worldStage.ts   the world stage: the terrain, a pin for each place, names that fit (taken off the page again by `dispose()`), the ring or course outline on the place the view was framed on; its own chunk (#137)
   scene/mapView.ts      how the world view frames a map or a place, which names it shows and which fit, how big a pin draws: pure, tested (#137)
   worldLink.ts          where the World button opens, from an event or from nowhere (map, year, place): pure, tested (#137)
   chronicle.ts       loads index.json at startup and each event's detail (`loadEvent`), an arc's telling (`loadArc`) or a map's geography (`loadMap`) when opened
