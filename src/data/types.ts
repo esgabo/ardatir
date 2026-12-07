@@ -255,6 +255,33 @@ export interface PlacePoint {
   width?: number;
 }
 
+/**
+ * One drawn feature of a map's geography (content/maps/<map>.yaml, compiled to data/maps/<id>.json),
+ * with every place id already resolved to `[x, z]`, in map units. A sea or lake is a closed `ring`
+ * (the last point joins the first); a range, river or forest runs along a `line` with an optional
+ * `width` (edge to edge); a forest may instead be round (`circle`). A range carries `height` 1–5.
+ * The outline is deliberately coarse and never traced from a published map (docs/MAP.md).
+ */
+export interface MapFeature {
+  id: string;
+  name?: LocalizedText;
+  ring?: [number, number][];
+  line?: [number, number][];
+  width?: number;
+  circle?: { x: number; z: number; radius: number };
+  height?: number;
+}
+
+/** The geography of one map: what the terrain, the world stage and `npm run map` draw under the places. */
+export interface MapGeography {
+  id: MapId;
+  seas: MapFeature[];
+  lakes: MapFeature[];
+  ranges: MapFeature[];
+  rivers: MapFeature[];
+  forests: MapFeature[];
+}
+
 export interface Place {
   id: string;
   name: LocalizedText;

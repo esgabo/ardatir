@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { distanceToLine, distanceToSegment, lineLength } from '../src/data/geometry.ts';
+import { distanceToLine, distanceToSegment, insidePolygon, lineLength } from '../src/data/geometry.ts';
 
 describe('map geometry', () => {
   it('measures to the nearest point of a segment, and to its ends past them', () => {
@@ -22,5 +22,17 @@ describe('map geometry', () => {
   it('measures a course end to end along its bends, not as the crow flies', () => {
     expect(lineLength([[0, 0], [3, 4], [3, 10]])).toBeCloseTo(11);
     expect(lineLength([[0, 0]])).toBe(0);
+  });
+
+  it('insidePolygon: inside, outside, on an edge', () => {
+    const square: [number, number][] = [[0, 0], [10, 0], [10, 10], [0, 10]];
+    expect(insidePolygon(5, 5, square)).toBe(true);
+    expect(insidePolygon(15, 5, square)).toBe(false);
+    expect(insidePolygon(-0.1, 5, square)).toBe(false);
+    expect(insidePolygon(10, 5, square)).toBe(true);    // on an edge counts as inside
+    expect(insidePolygon(0, 0, square)).toBe(true);     // and so does a corner
+    const notch: [number, number][] = [[0, 0], [10, 0], [10, 10], [5, 4], [0, 10]];
+    expect(insidePolygon(5, 8, notch)).toBe(false);     // in the notch of a concave ring
+    expect(insidePolygon(2, 2, notch)).toBe(true);
   });
 });

@@ -31,3 +31,25 @@ export function lineLength(line: readonly LinePoint[]): number {
   for (let i = 1; i < line.length; i++) s += Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]);
   return s;
 }
+
+/**
+ * Whether (px, pz) is inside a closed polygon (the last point joins the first). A point on an
+ * edge or a corner counts as inside, so a place drawn on a coast is not drawn in the sea by a
+ * rounding error. Used by the build's checks, `npm run map` and the terrain, so they agree.
+ */
+export function insidePolygon(px: number, pz: number, poly: readonly LinePoint[]): boolean {
+  const n = poly.length;
+  if (n < 3) return false;
+  let inside = false;
+  for (let i = 0, j = n - 1; i < n; j = i++) {
+    const [xi, zi] = poly[i], [xj, zj] = poly[j];
+    if (distanceToSegment(px, pz, poly[j], poly[i]) < 1e-9) return true;
+    if ((zi > pz) !== (zj > pz) && px < ((xj - xi) * (pz - zi)) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+/** Distance from (px, pz) to a polygon's outline, from either side. */
+export function distanceToRing(px: number, pz: number, poly: readonly LinePoint[]): number {
+  return distanceToLine(px, pz, [...poly, poly[0]]);
+}

@@ -55,6 +55,7 @@ Past the end of history the cosmos has one more story, **what is foretold** (§4
 
 - Shows one age's geography (coastlines of *that* era) with markers for events nearby in time.
 - Journeys between events are drawn as animated paths.
+- Its land is built in code from the map's geography (`src/scene/mapTerrain.ts`, docs/MAP.md "Terrain"): a faceted heightfield on a slab with cut earth sides, in the dioramas' low-poly language, never a baked model.
 - **It has content of its own**: an arc's narration, told over the map, with the arc's scenes pinned on it as diamonds to drop into (§4.10). The world level is a scale of storytelling, not only a floor to cross.
 
 ### Event
