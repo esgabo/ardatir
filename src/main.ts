@@ -367,6 +367,14 @@ function applyRoute(r: Route): void {
     showPage({ kind: 'time', moment, zoom, from });
     return;
   }
+  if (r.kind === 'arc') {
+    // The route and the loader exist; the stage that plays a telling over the map arrives with
+    // #140. Until then an arc's link opens the front door, so no link is dead.
+    const home = homeId();
+    // Rewritten in place, never pushed: a redirect that costs a history entry traps Back (§7).
+    if (home) { history.replaceState(null, '', eventHref(home, state.lang)); applyRoute(parseRoute()); }
+    return;
+  }
   const target = r.eventId ? eventById(r.eventId) : undefined;
   if (target && !target.stage) { showPage({ kind: 'event', id: target.id }); return; }
   const id = target?.id ?? homeId();

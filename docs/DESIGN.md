@@ -689,8 +689,10 @@ following a mark on a map is not following a life.
 **The worked example** is `content/arcs/the-fall-of-gondolin/` — a `narration.yaml` of ten
 passages and a `staging.yaml` with the framing, three hosts (Morgoth's by faction, the refugees
 and the eagles by label), the two roads and the seven scenes the telling stops at, out of the
-arc's thirteen. The build does not read `arcs/<id>/` yet, so the folder is ignored and the arc is
-still its flat file; the folder's own `README.md` says what the build has to learn to accept it.
+arc's thirteen. The build reads `arcs/<id>/` (`arc.yaml`, `narration.yaml`, `staging.yaml`, `audio/`) into
+`data/arcs/<id>.json`; `loadArc(id)` in `src/chronicle.ts` fetches it, and `EventClock` and
+`Narration` take a `Telling` — the four fields of an event they read — so an arc's telling runs on
+the very same clock.
 
 **The time cursor and the lanes gain nothing from this, on purpose.** An arc's `t` is narration
 time, not history: one passage may cover four hundred years of a hidden city and the next a single
