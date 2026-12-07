@@ -209,6 +209,14 @@ describe('buildMark', () => {
     }
   });
 
+  it('lays each speck of a swarm flat, so a steep side does not smear it into a bar (#143)', () => {
+    const m = buildMark('swarm', place({ ground: (x) => 4 * x }));
+    // Two triangles a speck, six vertices, all at one height.
+    for (let i = 0; i < m.positions.length; i += 18) {
+      expect(new Set([0, 1, 2, 3, 4, 5].map((k) => m.positions[i + k * 3 + 1].toFixed(6))).size).toBe(1);
+    }
+  });
+
   it('puts a flight above the ground, with its shadow on the ground where it really is', () => {
     const f = buildMark('flight', place({ lift: 4, ground: () => 1 }));
     const ys = f.positions.filter((_, i) => i % 3 === 1);

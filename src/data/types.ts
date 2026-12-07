@@ -295,6 +295,8 @@ export interface MapFeature {
   height?: number;
   /** A range whose crests carry snow. Said by the geography, never guessed from the height: Mordor's walls are as tall as the White Mountains and bare. */
   snow?: boolean;
+  /** A range seen close, so the ground by it is cut finer: a lone mountain and its spurs are narrower than the grid. */
+  fine?: boolean;
   /**
    * A sea's or lake's edges that are not a coast: the picture's frame (between two points marked
    * `frame: true`) and edges another sea or lake shares exactly (a gulf's mouth on the sea).

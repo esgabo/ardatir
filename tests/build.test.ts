@@ -967,6 +967,15 @@ describe('geography', () => {
     expect(geo({ file: GEO, replace: ['      - { at: [-40, -20], frame: true }   # the frame: open water, no coast claimed', '      - mordor'] }).errors.some((e) => e.includes('unknown place "mordor"'))).toBe(true);
   });
 
+  it('reads whether a range is to be cut finer, and refuses anything but true or false (#143)', () => {
+    const near = geo({ file: GEO, replace: ['height: 3', 'height: 3\n    fine: true'] });
+    expect(near.errors).toEqual([]);
+    expect(near.geographies[0].ranges[0].fine).toBe(true);
+    expect(geo().geographies[0].ranges[0].fine).toBeUndefined();
+    const bad = geo({ file: GEO, replace: ['height: 3', 'height: 3\n    fine: very'] });
+    expect(bad.errors.some((e) => e.includes('fine: true or false')), errs(bad)).toBe(true);
+  });
+
   it('reads whether a range carries snow, and refuses anything but true or false (#143)', () => {
     const snowy = geo({ file: GEO, replace: ['height: 3', 'height: 3\n    snow: true'] });
     expect(snowy.errors).toEqual([]);

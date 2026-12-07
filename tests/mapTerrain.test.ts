@@ -72,11 +72,11 @@ describe('mapTerrain', () => {
       expect(surfaceAt(geo, x, 0), `x ${x}`).toBe('sea');
       expect(heightAt(geo, x, 0), `x ${x}`).toBeLessThan(0);
     }
-    // And the mesh's own west edge, at the sea's latitude, is below 0 all the way down the sea's length.
+    // And the mesh's own west edge, at the sea's latitude, is below 0 all the way down the sea's length (short of its two ends, where its coast meets the edge).
     const t = buildTerrain(geo, { cell: 4 });
     let westEdge = 0, below = 0;
     for (let i = 0; i < t.positions.length; i += 3) {
-      if (Math.abs(t.positions[i] - -64) < 1e-3 && t.positions[i + 2] > -40 && t.positions[i + 2] < 60 && t.positions[i + 1] > -0.99) {
+      if (Math.abs(t.positions[i] - -64) < 1e-3 && t.positions[i + 2] > -39.9 && t.positions[i + 2] < 59.9 && t.positions[i + 1] > -0.99) {
         westEdge++; if (t.positions[i + 1] < 0) below++;
       }
     }
@@ -190,28 +190,65 @@ describe('mapTerrain', () => {
     expect(heightAt(geo, 20, 50)).toBeLessThan(0.3);
   });
 
+  it('cuts the ground finer by a range that asks for it, with no gap where the fine faces meet the others (#143)', () => {
+    const lone = (fine: boolean): typeof geo => ({ ...geo, seas: [], lakes: [], forests: [], rivers: [], ranges: [{ id: 'lone', points: [[0, 0], [0.4, -0.6]], width: 1.8, height: 5, ...(fine && { fine: true }) }, { id: 'far', points: [[-20, -12], [20, 12]], width: 3, height: 1 }] });
+    const near = (t: ReturnType<typeof buildTerrain>) => {
+      let count = 0;
+      for (let i = 0; i < t.triangles; i++) if (Math.hypot((t.positions[i * 9] + t.positions[i * 9 + 3] + t.positions[i * 9 + 6]) / 3, (t.positions[i * 9 + 2] + t.positions[i * 9 + 5] + t.positions[i * 9 + 8]) / 3) < 1.5) count++;
+      return count;
+    };
+    const coarse = buildTerrain(lone(false), { cell: 1 }), t = buildTerrain(lone(true), { cell: 1 });
+    expect(near(t)).toBeGreaterThan(8 * near(coarse));
+    // No gap: every edge of the top, seen from above, is shared by two faces at the same heights, or is the slab's rim.
+    const edges = new Map<string, number>();
+    for (let i = 0; i < t.triangles; i++) {
+      const v = [0, 1, 2].map((k) => [0, 1, 2].map((a) => t.positions[i * 9 + k * 3 + a]));
+      if (v.some(([, y]) => y < -0.9)) continue;                          // the walls
+      for (let k = 0; k < 3; k++) {
+        const key = [v[k], v[(k + 1) % 3]].map((p) => p.map((n) => n.toFixed(3)).join(',')).sort().join(' ');
+        edges.set(key, (edges.get(key) ?? 0) + 1);
+      }
+    }
+    const { x0, x1, z0, z1 } = boundsOf(lone(true));
+    const onRim = (p: string) => { const [x, , z] = p.split(',').map(Number); return [x - x0, x - x1, z - z0, z - z1].some((d) => Math.abs(d) < 0.01); };
+    // A T-junction leaves a long edge used once beside short ones used once; allowed only where it is straight (no gap to see).
+    const lonely = [...edges].filter(([key, n]) => n === 1 && !key.split(' ').every(onRim)).map(([key]) => key.split(' ').map((p) => p.split(',').map(Number)));
+    const lies = (p: number[], [a, b]: number[][]) => {
+      const d = [0, 1, 2].map((k) => b[k] - a[k]), len = d.reduce((s, v) => s + v * v, 0);
+      const u = Math.max(0, Math.min(1, d.reduce((s, v, k) => s + v * (p[k] - a[k]), 0) / len));
+      return Math.hypot(...[0, 1, 2].map((k) => p[k] - a[k] - d[k] * u)) < 0.003;
+    };
+    for (const edge of lonely) {
+      expect(lonely.some((other) => other !== edge && lies([0, 1, 2].map((k) => (edge[0][k] + edge[1][k]) / 2), other))
+        || lonely.filter((other) => other !== edge && lies([0, 1, 2].map((k) => (other[0][k] + other[1][k]) / 2), edge)).length > 1, `a gap at ${edge[0]}`).toBe(true);
+    }
+  });
+
+  it('keeps a grid cut along coasts and finer by mountains inside its triangle budget (#143)', () => {
+    const busy: typeof geo = { ...geo, ranges: geo.ranges.map((r) => ({ ...r, fine: true })) };
+    for (const budget of [60_000, 20_000]) expect(buildTerrain(busy, { cell: 1, maxTriangles: budget }).triangles).toBeLessThanOrEqual(budget);
+  });
+
   it('draws a coast along its outline, not in the steps of the grid (#143)', () => {
     // A slanting shore, so the grid cannot follow it by luck.
     const ring: [number, number][] = [[-30, -20], [-8, -20], [11, 33], [-30, 33]];
     const slant: typeof geo = { ...geo, seas: [{ id: 'slant', points: ring, open: [0, 2, 3] }] };
-    const sea = new Set([...[PALETTES.a.seaDeep, PALETTES.a.seaShallow].map((hex) => albedoFor(hex, PALETTES.a))]);
-    const [deep, shallow] = [...sea];
-    const t = buildTerrain(slant, { cell: 2 });
-    let checked = 0;
-    for (let i = 0; i < t.triangles; i++) {
-      const r = t.colors[i * 9];
-      if (r < deep[0] * 0.96 || r > shallow[0] * 1.04) continue;          // not a sea face
-      const ratio = t.colors[i * 9 + 2] / r;
-      if (ratio < (deep[2] / deep[0] < shallow[2] / shallow[0] ? deep[2] / deep[0] : shallow[2] / shallow[0]) - 0.02) continue;
-      for (let k = 0; k < 3; k++) {
-        const x = t.positions[i * 9 + k * 3], y = t.positions[i * 9 + k * 3 + 1], z = t.positions[i * 9 + k * 3 + 2];
-        if (y < -0.9 || z < -18 || z > 31 || x < -20) continue;           // the slab's walls and frame
-        checked++;
-        const edge = distanceToSegment(x, z, ring[1], ring[2]);
-        expect(insidePolygon(x, z, ring) || edge < 0.01, `a sea face reaches ashore at ${x.toFixed(2)}, ${z.toFixed(2)} (${edge.toFixed(2)})`).toBe(true);
+    for (const cell of [1, 2]) {
+      const t = buildTerrain(slant, { cell });
+      let wet = 0;
+      for (let i = 0; i < t.triangles; i++) {
+        const v = [0, 1, 2].map((k) => [0, 1, 2].map((a) => t.positions[i * 9 + k * 3 + a]));
+        const inView = v.every(([x, y, z]) => y > -0.9 && x > -20 && x < 20 && z > -17 && z < 30); // not the walls or the frame
+        if (!inView || !v.some(([, y]) => y < -0.01)) continue;
+        wet++;
+        // A face that goes under the water is water to its every corner: none of it is ashore, and it is painted so.
+        for (const [x, , z] of v) {
+          expect(insidePolygon(x, z, ring) || distanceToSegment(x, z, ring[1], ring[2]) < 0.01, `cell ${cell}: ${x.toFixed(2)}, ${z.toFixed(2)} is ashore`).toBe(true);
+        }
+        expect(t.colors[i * 9 + 2], 'painted as water').toBeGreaterThan(t.colors[i * 9]);
       }
+      expect(wet).toBeGreaterThan(100);
     }
-    expect(checked).toBeGreaterThan(100);
   });
 
   it('lays its faces unevenly, so a wood is no checkerboard and a range no rail; the slab stays square (#143)', () => {
