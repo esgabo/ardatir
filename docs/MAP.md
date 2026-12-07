@@ -259,7 +259,7 @@ places in `out/map/<map>.svg`, a review aid that never ships.
 - `heightAt(geo, x, z)`: sea and lakes below 0 (deeper away from the shore), land at or above 0, a
   range rising with its `height` (1–5), at full height across its band and falling away within a unit past it (steep foothills, so a plain beside a range stays a plain), a river a
   shallow channel, a gentle deterministic undulation so flat faces differ.
-- `surfaceAt(geo, x, z)`: `sea`, `lake`, `snow` (only inside the band of a height-5 range), `mountain` (a range's band and a quarter-unit flank; height 4 and below never snow),
+- `surfaceAt(geo, x, z)`: `sea`, `lake`, `snow` (inside a band, where the crest passes the snow line: a height-5 range throughout, a height-4 range such as the White Mountains on its highest peaks, because crests vary along their length; a per-range choice is for #143), `mountain` (a range's band and a quarter-unit flank; height 4 and below never snow),
   `forest`, else `land`. Water wins over everything; a river is a dip, never a surface, so a place
   on a river still stands on land.
 - `buildTerrain(geo, { cell })`: flat-shaded, vertex-coloured triangles on a slab with cut earth
@@ -269,6 +269,8 @@ places in `out/map/<map>.svg`, a review aid that never ships.
 - `insidePolygon` and `distanceToPolygon` in `src/data/geometry.ts` say whether a point is in a sea
   or lake ring (exactly on an edge it may go either way; the terrain clamps its own extent a hair
   inside so the sea's edge holds) and how far it is from the shore. Map distance and containment live there only.
+
+The sea's open edges (`open` on a sea or lake: the picture's frame, a gulf's mouth on the sea) are not coast. Shore distance skips them, so open water stays deep up to the slab's rim, with no seam across it and no step where a coast meets the frame.
 
 ## Confidence
 
