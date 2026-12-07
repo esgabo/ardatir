@@ -207,10 +207,10 @@ ranges:
   - id: lonely-mountain
     name: { en: The Lonely Mountain, es: La Montaña Solitaria }
     height: 5
-    width: 2.2
+    width: 1.8
     course:
-      - erebor       # a single mountain rising from the plain, with the Front Gate and Dale below it to the south (The Hobbit, ch. 11)
-      - [75.2, -13.5]   # its summit ridge, away from the Gate
+      - [75, -13.9]     # the Mountain's mass lies north of its Front Gate, which looks south over Dale (The Hobbit, ch. 11); the place's own anchor is on this southern face
+      - [75.3, -14.5]   # its summit ridge, running away from the valley where the battle was fought
 
   - id: mount-doom
     name: { en: Mount Doom, es: El Monte del Destino }

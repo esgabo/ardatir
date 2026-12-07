@@ -21,7 +21,7 @@ import { DEFAULT_MOMENT, momentOfEvent, momentPath, momentSpan, parseMoment } fr
 import { scopeAt, type Scope } from './worldScope';
 import { hostDraws, tellingScope } from './telling';
 import { MAP_PALETTE, PALETTES, paletteStyle } from './scene/mapPalette';
-import { roadColour } from './scene/mapView';
+import { coverOf, keyFolds, roadColour, type ScreenRect } from './scene/mapView';
 import { fitZoom, ZOOMS, type Zoom } from './timeAxis';
 import { momentHref, renderTime, resolveMoment, type TimeState } from './timeCursor';
 import { pickAudio } from './audioChoice';
@@ -33,7 +33,6 @@ import { DUCK, SILENCE } from './sound/scape';
 import type { Stage } from './scene/stage';
 import { defaultWorld, worldLinkFor, yearOf, type WorldTarget } from './worldLink';
 import { framingWidth, zoomForShot } from './scene/framing';
-import type { ScreenRect } from './scene/mapView';
 import { restOf, sweepLimits, tapSlop, turnedOffset, turnStep } from './scene/sweep';
 import { Opening, openingSeen } from './opening';
 import { renderLearn, sayHint } from './learn';
@@ -366,17 +365,16 @@ async function loadWorld(w: WorldView, startT?: number): Promise<void> {
       cardBottom: () => $('event-panel').getBoundingClientRect().bottom,
       telling: arc && { roads: arc.roads, scenes: arc.scenes, camera: arc.camera },
       hosts: arc && hostDraws(arc.hosts, index.factions),
-      // Names behind the caption and the transport would read through them, so they wait; so do names
-      // on the title bar (the menu, the breadcrumb, the zoom switch: its whole band, from the top of the
-      // screen) and behind the card, which on a phone lie across the top of the map (review of #177).
-      // Anything hidden has no box and keeps nothing clear.
-      keepClear: arc && (() => {
-        const v = viewport.getBoundingClientRect();
-        const rect = (el: Element): ScreenRect => { const r = el.getBoundingClientRect(); return { x: r.left - v.left, y: r.top - v.top, w: r.width, h: r.height }; };
-        const bar = rect(document.querySelector('.stage-top')!);
-        const over = [...(caption.textContent ? [caption] : []), document.querySelector('footer.timeline')!, $('event-panel')].map(rect);
-        return [...over, { ...bar, y: 0, h: bar.y + bar.h }].filter((r) => r.w > 0 && r.h > 0);
-      }),
+      // Names behind the card, the title bar, the caption, the transport or the small print would read through
+      // them or sit on them, so they wait; a diamond under the title bar is hidden too (scene/mapView.ts, coverOf).
+      keepClear: () => {
+        const rect = (el: Element): ScreenRect => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
+        return coverOf(rect(viewport), {
+          bar: rect(document.querySelector('.stage-top .zoom')!),
+          foot: [document.querySelector('footer.timeline')!, $('disclaimer')].map(rect),
+          over: [...(arc && caption.textContent ? [caption] : []), $('event-panel')].map(rect),
+        });
+      },
       // A diamond pauses the telling where it stands, and the way back lands there.
       onOpen: arc && (() => { resumeAt.set(arc!.id, state.t); setPlaying(false); }),
     });
@@ -466,7 +464,10 @@ function roadKey(): void {
   const L = state.lang;
   const key = worldScope?.roads.map((r, i) => h('span', { class: 'fx', title: tr(r.title, L) },
     h('span', { class: 'fx-dot', style: `background:${roadColour(i)}`, 'aria-hidden': 'true' }), tr(r.title, L)));
-  $('event-sides').replaceChildren(...key ?? []);
+  // A crowded year's key would cover the map: it waits behind one line, and scrolls when opened.
+  $('event-sides').replaceChildren(...key && keyFolds(key.length)
+    ? [h('details', { class: 'road-key' }, h('summary', {}, ui('mapJourneys', L).replace('{n}', String(key.length))), h('div', { class: 'road-list' }, ...key))]
+    : key ?? []);
   $('event-sides').hidden = !key?.length;
 }
 

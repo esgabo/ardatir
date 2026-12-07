@@ -15,12 +15,12 @@ import { tr } from '../i18n';
 import type { ArcScene, CameraKey, EventSummary, HostMark, Lang, MapGeography, Place, Road as ArcRoad } from '../data/types';
 import { scopeBounds, strandOf, strands, strandSlot, type Scope } from '../worldScope';
 import { diamondLit, legPaint, litScenes, roadPaint, type HostDraw } from '../telling';
-import { framingAt, MAP_HALF_HEIGHT, MAP_VIEW, mapZoomFor, type Framing } from './framing';
+import { framingAt, framingWidth, MAP_HALF_HEIGHT, MAP_VIEW, mapZoomFor, type Framing } from './framing';
 import { buildMark, hostLook, hostTrail, markRadiusPx, trailLength } from './hostMarks';
 import type { PlaceXZ } from './hosts';
 import { LIGHT, MAP_PALETTE, PALETTES, type PaletteId } from './mapPalette';
-import { buildTerrain, heightAt, type Terrain } from './mapTerrain';
-import { behindAny, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, orderSpots, placeNames, regionNamed, pinScale, riverPx, scopeFraming, spreadMarks, tagSpots, wholeMapFraming, type NameBox, type ScreenRect } from './mapView';
+import { boundsOf, buildTerrain, heightAt, type Terrain } from './mapTerrain';
+import { behindAny, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, orderSpots, placeNames, regionNamed, pinScale, riverPx, scopeFraming, slideOntoMap, spreadMarks, tagSpots, wholeMapFraming, type NameBox, type ScreenRect } from './mapView';
 import { QUALITY, type QualitySettings } from './quality';
 import { roadStrip, smoothPath } from './roads';
 import type { Stage } from './stage';
@@ -66,6 +66,8 @@ export interface WorldOptions {
   hosts?: readonly HostDraw[];
 }
 
+/** The room kept between the card's foot and the northernmost marker when a view slides: a diamond and its name, in pixels. */
+const CARD_GAP = 56;
 /** What a diamond of several scenes says it holds (the number goes before it). */
 const SCENES = { en: 'scenes', es: 'escenas' };
 
@@ -105,8 +107,20 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   // of the card; with none to tell, the whole map, which leaves the card room on a wide screen.
   const bounds = opts.scope && scopeBounds(opts.scope);
   const authored = opts.telling?.camera?.length ? opts.telling.camera : undefined;
-  const shotAt = (aspect: number, view: { w: number; h: number }, t = 0): Framing =>
-    authored ? framingAt(authored, t)! : focusAt ? focusFraming(focusAt) : bounds ? scopeFraming(bounds, view, opts.cardBottom?.()) : wholeMapFraming(geo, aspect);
+  const slab = boundsOf(geo);
+  const shotAt = (aspect: number, view: { w: number; h: number }, t = 0): Framing => {
+    // A tall screen holds more ground north of a shot than the map has: each kind of shot slides south over it,
+    // as far as what it is about stays clear of the card (slideOntoMap).
+    if (authored) {
+      const shot = framingAt(authored, t)!;
+      // A telling's card folds as it plays, so a fixed share of the screen is kept for it: the view must not jump.
+      return slideOntoMap(shot, view, slab, { z: shot.z - framingWidth(shot, view.w / view.h) / 2, top: 0.18 * view.h });
+    }
+    const top = (opts.cardBottom?.() ?? 0.18 * view.h) + CARD_GAP;
+    if (focusAt) return slideOntoMap(focusFraming(focusAt), view, slab, { z: focusAt.z - (focusAt.radius ?? 3), top });
+    if (bounds) return slideOntoMap(scopeFraming(bounds, view, opts.cardBottom?.()), view, slab, { z: bounds.z0, top });
+    return wholeMapFraming(geo, aspect);
+  };
   const shot = shotAt(1.6, { w: 1280, h: 800 });
   const target = new THREE.Vector3(shot.x, 0, shot.z);
   camera.position.set(target.x, MAP_VIEW.y * DISTANCE, target.z + MAP_VIEW.z * DISTANCE);
@@ -538,12 +552,14 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
         el.style.marginLeft = `${Math.round(shift[i].dx)}px`;
         el.style.marginTop = `${Math.round(shift[i].dy)}px`;
         shifted.set(diamondPlaces[i], shift[i]);
+        const mark = { id: '', priority: 0, x: marks[i].x + shift[i].dx, y: marks[i].y + shift[i].dy, w: 18, h: 18 };
+        d.visible = !behindAny(mark, clear.filter((r) => r.marks));
       });
       const boxes: NameBox[] = [];
+      /** Where each name's own point falls on the screen, to set it off from there once its place is chosen. */
+      const anchors = new Map<string, { x: number; y: number }>();
       for (const n of names) {
         const by = shifted.get(n.id) ?? { dx: 0, dy: 0 };
-        (n.label.element as HTMLElement).style.marginLeft = `${Math.round(by.dx)}px`;
-        if (n.lift) (n.label.element as HTMLElement).style.marginTop = `${Math.round(by.dy - n.lift)}px`;
         if (!(n.region || single || n.marked || n.id === opts.focus)) continue;
         if (n.region && !n.marked && n.id !== opts.focus && !regionNamed(n.reach, across)) continue;
         // A hidden label has no width to measure: take the last one seen, else a guess from its letters.
@@ -551,14 +567,20 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
         if (el.offsetWidth) n.width = el.offsetWidth;
         const w = n.width ?? (el.textContent?.length ?? 8) * (n.region ? 15 : 8);
         here.copy(n.label.position).project(camera);
-        const x = (here.x * 0.5 + 0.5) * px.w + by.dx, y = (-here.y * 0.5 + 0.5) * px.h - n.lift + by.dy;
-        const box: NameBox = { id: n.id, x, y, w, h: n.region ? 24 : 18, priority: n.rank };
-        // Whole or not at all: a name cut by the edge reads as a mistake.
-        if (!onScreen(box, px) || behindAny(box, clear)) { n.label.visible = false; continue; }
-        boxes.push(box);
+        const at = { x: (here.x * 0.5 + 0.5) * px.w, y: (-here.y * 0.5 + 0.5) * px.h };
+        anchors.set(n.id, at);
+        const x = at.x + by.dx, y = at.y + by.dy;
+        const box = { id: n.id, w, h: n.region ? 24 : 18, priority: n.rank };
+        // Above its diamond, else below it, else to either side: the first of them that is whole on the
+        // screen and clear of the page. A name cut by the edge reads as a mistake, so with none it waits.
+        const spots = (n.lift
+          ? [{ x, y: y - n.lift }, { x, y: y + n.lift }, { x: x + w / 2 + 14, y }, { x: x - w / 2 - 14, y }]
+          : [{ x, y }]).filter((spot) => onScreen({ ...box, ...spot }, px) && !behindAny({ ...box, ...spot }, clear));
+        if (!spots.length) continue;
+        boxes.push({ ...box, ...spots[0], elsewhere: spots.slice(1), always: n.id === opts.focus });
       }
       // A diamond is in nobody's way but its own name's: no name is let to lie across it.
-      marks.forEach((m, i) => boxes.push({ id: `diamond:${i}`, x: m.x + shift[i].dx, y: m.y + shift[i].dy, w: 22, h: 22, priority: 1e9 }));
+      marks.forEach((m, i) => { if (diamonds[i].visible) boxes.push({ id: `diamond:${i}`, x: m.x + shift[i].dx, y: m.y + shift[i].dy, w: 22, h: 22, priority: 1e9 }); });
       // A host's name says whose mark it is, which the telling needs more than the name of a place it merely passes: it ranks above every such name, the heavier host first, and below only the place the view was framed on and a region.
       const roomForHosts = across < HOST_NAMES_BELOW;
       // Where each host stands on the screen, and its mark there: a name goes by its own, and off the places' names
@@ -582,7 +604,14 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
         if (spots.length) boxes.push({ ...name, ...spots[0], elsewhere: spots.slice(1) });
       }
       const placed = placeNames(boxes);
-      for (const n of names) n.label.visible = placed.has(n.id);
+      for (const n of names) {
+        const spot = placed.get(n.id), at = anchors.get(n.id);
+        n.label.visible = !!spot;
+        if (!spot || !at) continue;
+        const el = n.label.element as HTMLElement;
+        el.style.marginLeft = `${Math.round(spot.x - at.x)}px`;
+        el.style.marginTop = `${Math.round(spot.y - at.y)}px`;
+      }
       rigs.forEach((rig, i) => {
         const spot = placed.get(`host:${i}`), at = asked.get(i);
         rig.tag.visible = !!spot;
