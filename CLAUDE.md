@@ -148,6 +148,7 @@ src/
   scene/grade.ts     the grade of a place (Shire warm, Mirkwood oppressive, Lake-town grey): applied to the light, not the pixels: pure, tested
   scene/quality.ts   how much render this device gets: shadow map, pixel ratio, effect counts; `?quality=`: pure, tested
   scene/contact.ts   the soft dark disc under each figure: what tells the eye the scale (lifted just clear of a kit's lawn and paving)
+  scene/hosts.ts     where an arc telling's host is at t (`hosts`): position, mark, weight, whether it is on the map, its fade and heading; `at:` resolved through a place lookup (§4.10): pure, tested
   scene/armies.ts    a battle's armies: instanced blocks of small figures in their faction's colour, banners (pure in t)
   sidebar.ts         the collapsible sidebar: rail + panel views built from the index
   reader.ts          an event's page, for events that can't be watched yet (DESIGN §3.4)
