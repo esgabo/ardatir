@@ -87,7 +87,7 @@ Requires Node 22. Recording narration also needs `ffmpeg` and the homelab Voice 
 content/             THE SOURCE OF TRUTH (YAML); see content/README.md
   ages/ characters/ places/ arcs/ journeys/ factions/ narrators/   pronunciation.yaml   (factions: sides in battles)
   places/<id>.yaml     `map:` coordinates on one of four maps: docs/MAP.md
-  maps/<map>.yaml      the land and water under a map's places: seas, lakes, ranges, rivers, forests (docs/MAP.md, "Geography: the drawing")
+  maps/<map>.yaml      the land and water under a map's places: seas, lakes, ranges, rivers, forests (docs/MAP.md, "Geography: the drawing"); `middle-earth.yaml` (#132) and `beleriand.yaml` (#142)
   arcs/<id>.yaml       an arc that only groups scenes; it promotes to a folder the day it tells
   arcs/<id>/           an arc that tells its own story over the map: arc.yaml + narration.yaml + staging.yaml (+ audio/) (docs/DESIGN.md §4.10)
   events/<age>/<sort-key>-<id>/  event.yaml, narration.yaml, staging.yaml, audio/<lang>.{mp3,yaml}
