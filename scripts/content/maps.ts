@@ -90,10 +90,43 @@ export function readGeographies(C: GeographyContext, contentDir: string, places:
         if (f) geo[kind].push(f);
       });
     }
+    markOpenEdges(geo);
     waterCheck(C, file, geo, places);
     out.push(geo);
   }
   return out;
+}
+
+/** Which of a sea's or lake's points the author marked `frame: true`, until the open edges are worked out. */
+const frames = new WeakMap<MapFeature, boolean[]>();
+
+/**
+ * Not every edge of a water polygon is a coast. An edge between two points marked `frame` is the
+ * picture's edge, not a shore; an edge another sea or lake shares exactly (the Gulf of Lune's
+ * mouth on the Great Sea) is water continuing into water. Both are `open`, so whatever measures
+ * the distance to a shore (the terrain, #133) can skip them instead of raising a shallow seam
+ * across open water. Indices are edges: `i` runs from `points[i]` to `points[(i + 1) % n]`.
+ */
+function markOpenEdges(geo: MapGeography): void {
+  const water = [...geo.seas, ...geo.lakes].filter((f) => f.points);
+  const key = (a: [number, number], b: [number, number]) => [a, b].map((q) => q.join(',')).sort().join('|');
+  const shared = new Map<string, number>();
+  for (const f of water) {
+    const pts = f.points!;
+    for (let i = 0; i < pts.length; i++) {
+      const k = key(pts[i], pts[(i + 1) % pts.length]);
+      shared.set(k, (shared.get(k) ?? 0) + 1);
+    }
+  }
+  for (const f of water) {
+    const pts = f.points!, fr = frames.get(f) ?? [];
+    const open: number[] = [];
+    for (let i = 0; i < pts.length; i++) {
+      const j = (i + 1) % pts.length;
+      if ((fr[i] && fr[j]) || (shared.get(key(pts[i], pts[j])) ?? 0) > 1) open.push(i);
+    }
+    if (open.length) f.open = open;
+  }
 }
 
 /** A feature's id: kebab-case and unique in its file (the shared id reader would also ask the file to be named after it). */
@@ -156,19 +189,37 @@ function readFeature(
         C.warn(file, `${where}: ${pts.length} points; more than ${MAX_OUTLINE_POINTS} is a coast traced, not described (docs/MAP.md: coarse on purpose, never digitised from a published map)`);
       }
       const resolved: [number, number][] = [];
+      const frame: boolean[] = [];
       const pointNodes = (node?.get?.(field, true) as Node)?.items ?? [];
       pts.forEach((p, i) => {
-        const r = point(C, file, where, map, p, i, places);
+        // `{ at: [x, z], frame: true }`: the picture's edge, not a coast (only an outline has one).
+        let raw = p, framed = false;
+        if (isObj(p)) {
+          C.keys(file, p, ['at', 'frame'], `${where}: point ${i + 1}`);
+          if (!polygon) { C.error(file, `${where}: point ${i + 1}: \`frame\` belongs to a sea's or lake's outline, not a course`); ok = false; return; }
+          raw = p.at; framed = p.frame === true;
+          if (p.frame !== undefined && typeof p.frame !== 'boolean') { C.error(file, `${where}: point ${i + 1}: frame: true or false`); ok = false; return; }
+        }
+        const r = point(C, file, where, map, raw, i, places);
         if (!r) { ok = false; return; }
         resolved.push(r);
+        frame.push(framed);
         // A place id is its own reason; a bare coordinate must say where it came from.
-        if (typeof p !== 'string' && !hasReason(pointNodes[i])) C.warn(file, `${where}: point ${i + 1} [${p}] has no reason comment (say which text puts it there)`);
+        if (typeof raw !== 'string' && !hasReason(pointNodes[i])) C.warn(file, `${where}: point ${i + 1} [${raw}] has no reason comment (say which text puts it there)`);
       });
-      if (ok) f.points = resolved;
+      if (ok) { f.points = resolved; if (frame.some(Boolean)) frames.set(f, frame); }
     }
   }
 
-  if (raw.width !== undefined) {
+  const widthed = kind === 'ranges' || kind === 'forests';
+  if (raw.width !== undefined && raw.place !== undefined) {
+    // The place already says how broad it is; a second figure would silently replace it.
+    C.error(file, `${where}: width: and place: together; the place's own width is the one drawn (change it in content/places/${raw.place})`);
+    ok = false;
+  } else if (raw.width !== undefined && raw.circle !== undefined) {
+    C.error(file, `${where}: width: with a circle; a round wood has a radius, not a width`);
+    ok = false;
+  } else if (raw.width !== undefined && widthed) {
     if (!(typeof raw.width === 'number' && raw.width > 0 && raw.width <= MAP_LIMIT)) { C.error(file, `${where}: width: a positive number of units`); ok = false; }
     else f.width = raw.width;
   }
