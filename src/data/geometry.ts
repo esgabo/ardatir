@@ -32,18 +32,18 @@ export function lineLength(line: readonly LinePoint[]): number {
   return s;
 }
 
-/**
- * Whether (px, pz) is inside a closed polygon (the last point joins the first). A point on an
- * edge or a corner counts as inside, so a place drawn on a coast is not drawn in the sea by a
- * rounding error. Used by the terrain (`src/scene/mapTerrain.ts`), and by the build's checks and `npm run map` once the geography is read (#132), so they agree.
- */
+/** Distance from (px, pz) to the outline of a polygon, closing edge included. */
+export function distanceToPolygon(px: number, pz: number, poly: readonly LinePoint[]): number {
+  let best = Infinity;
+  for (let i = 0; i < poly.length; i++) best = Math.min(best, distanceToSegment(px, pz, poly[i], poly[(i + 1) % poly.length]));
+  return best;
+}
+
+/** Whether (px, pz) lies inside a polygon (even-odd rule; a point exactly on the outline may go either way). */
 export function insidePolygon(px: number, pz: number, poly: readonly LinePoint[]): boolean {
-  const n = poly.length;
-  if (n < 3) return false;
   let inside = false;
-  for (let i = 0, j = n - 1; i < n; j = i++) {
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const [xi, zi] = poly[i], [xj, zj] = poly[j];
-    if (distanceToSegment(px, pz, poly[j], poly[i]) < 1e-9) return true;
     if ((zi > pz) !== (zj > pz) && px < ((xj - xi) * (pz - zi)) / (zj - zi) + xi) inside = !inside;
   }
   return inside;

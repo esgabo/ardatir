@@ -170,7 +170,7 @@ view would have nowhere to put that event.
 ## Terrain: the land under the map
 
 `src/scene/mapTerrain.ts` builds the land from a map's geography (`MapGeography`, `MapFeature` in
-`src/data/types.ts`) and nothing else, so it is pure and a test can stand a place on it.
+`src/data/types.ts`, as #132 compiles them: `points`, `width`, `height`, `circle`) and nothing else, so it is pure and a test can stand a place on it.
 
 - `heightAt(geo, x, z)`: sea and lakes below 0 (deeper away from the shore), land at or above 0, a
   range rising with its `height` (1–5) across its band and a few units of foothills, a river a
@@ -179,7 +179,7 @@ view would have nowhere to put that event.
   `forest`, else `land`. Water wins over everything; a river is a dip, never a surface, so a place
   on a river still stands on land.
 - `buildTerrain(geo, { cell })`: flat-shaded, vertex-coloured triangles on a slab with cut earth
-  sides. `cell` 1 stays under 60 000 triangles, cell 2 (low quality) under 20 000 (a test). The
+  sides. `cell` 1 stays under 60 000 triangles, cell 2 (low quality) under 20 000 (a test). A geography whose extent would give more than `MAX_TRIANGLES` (60 000) at the asked cell is built at the finest cell that fits (`cellFor`): the real Middle-earth frame is a little wider than a cell of exactly 1 allows. The
   colours are placeholders until a palette is picked (#143).
 - The sea runs to the slab's edge: past the outermost point the geography draws, the ground continues as it is at the nearest point inside, so an ocean is never given a shore nobody drew. A place stands on land or within 1 unit of water (Lake-town stands on its lake); the terrain never sees places. `insidePolygon` in `src/data/geometry.ts` says whether a point is in a sea or lake ring; an edge
   counts as inside. Map distance and containment live there only.

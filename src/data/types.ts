@@ -255,25 +255,32 @@ export interface PlacePoint {
   width?: number;
 }
 
+/** The kinds of feature a geography holds, in drawing order (docs/MAP.md, "Geography: the drawing"). */
+export const GEOGRAPHY_KINDS = ['seas', 'lakes', 'ranges', 'rivers', 'forests'] as const;
+export type GeographyKind = typeof GEOGRAPHY_KINDS[number];
+
 /**
- * One drawn feature of a map's geography (content/maps/<map>.yaml, compiled to data/maps/<id>.json),
- * with every place id already resolved to `[x, z]`, in map units. A sea or lake is a closed `ring`
- * (the last point joins the first); a range, river or forest runs along a `line` with an optional
- * `width` (edge to edge); a forest may instead be round (`circle`). A range carries `height` 1–5.
- * The outline is deliberately coarse and never traced from a published map (docs/MAP.md).
+ * One thing the map draws under its places (content/maps/<map>.yaml): the outline of a sea or a
+ * lake, the course of a range, a river or a forest, or a forest as a circle. Every point is a
+ * place's anchor or a coarse `[x, z]` the author gave a reason for; the build resolves the
+ * place ids, so the site never reads `content/`.
  */
 export interface MapFeature {
-  /** Optional: the reader gives one when the source names it (a place id, or a name slug). */
-  id?: string;
+  id: string;
   name?: LocalizedText;
-  ring?: [number, number][];
-  line?: [number, number][];
+  /** A sea's or lake's outline, in order (closed by the last point back to the first); a range's, river's or forest's course. */
+  points?: [number, number][];
+  /** Edge to edge, in map units: a range's thickness, a forest's breadth. */
   width?: number;
-  circle?: { x: number; z: number; radius: number };
+  /** A range's height, 1 (hills) to 5 (the Misty Mountains' highest). */
   height?: number;
+  /** A forest drawn as a round wood. */
+  circle?: { x: number; z: number; radius: number };
+  /** The place this feature was taken from (`place:` in the geography): its course, width or radius. */
+  place?: string;
 }
 
-/** The geography of one map: what the terrain, the world stage and `npm run map` draw under the places. */
+/** data/maps/<id>.json: the land and water under one map's places. */
 export interface MapGeography {
   id: MapId;
   seas: MapFeature[];

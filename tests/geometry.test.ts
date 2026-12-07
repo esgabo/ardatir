@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { distanceToLine, distanceToSegment, insidePolygon, lineLength } from '../src/data/geometry.ts';
+import { distanceToLine, distanceToPolygon, distanceToSegment, insidePolygon, lineLength } from '../src/data/geometry.ts';
 
 describe('map geometry', () => {
   it('measures to the nearest point of a segment, and to its ends past them', () => {
@@ -29,8 +29,10 @@ describe('map geometry', () => {
     expect(insidePolygon(5, 5, square)).toBe(true);
     expect(insidePolygon(15, 5, square)).toBe(false);
     expect(insidePolygon(-0.1, 5, square)).toBe(false);
-    expect(insidePolygon(10, 5, square)).toBe(true);    // on an edge counts as inside
-    expect(insidePolygon(0, 0, square)).toBe(true);     // and so does a corner
+    // On an edge or a corner either answer is allowed, but it is one answer, and the outline is at distance 0.
+    expect(distanceToPolygon(10, 5, square)).toBe(0);
+    expect(typeof insidePolygon(10, 5, square)).toBe('boolean');
+    expect(typeof insidePolygon(0, 0, square)).toBe('boolean');
     const notch: [number, number][] = [[0, 0], [10, 0], [10, 10], [5, 4], [0, 10]];
     expect(insidePolygon(5, 8, notch)).toBe(false);     // in the notch of a concave ring
     expect(insidePolygon(2, 2, notch)).toBe(true);

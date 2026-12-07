@@ -87,7 +87,7 @@ describe('mapTerrain', () => {
   });
 
   it('a range that meets the water is not snow at sea level', () => {
-    const coast: typeof geo = { ...geo, seas: [{ ring: [[30, 60], [50, 60], [50, 80], [30, 80]] }], ranges: [{ line: [[40, 40], [40, 62]], width: 3, height: 5 }] };
+    const coast: typeof geo = { ...geo, seas: [{ id: 'coast-sea', points: [[30, 60], [50, 60], [50, 80], [30, 80]] }], ranges: [{ id: 'coast-range', points: [[40, 40], [40, 62]], width: 3, height: 5 }] };
     expect(heightAt(coast, 40, 61)).toBeLessThan(0.3);
     expect(surfaceAt(coast, 40, 61)).not.toBe('snow');
   });
