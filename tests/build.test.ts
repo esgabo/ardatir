@@ -577,7 +577,7 @@ describe('the valid fixture', () => {
     });
     expect(d.hosts[1]).toEqual({
       label: { en: 'The guests', es: 'Los invitados' }, color: '#8fb6c8', mark: 'trickle', weight: 1,
-      keyframes: [{ t: 0, at: 'bag-end', action: 'hold' }],
+      keyframes: [{ t: 0, x: -11.5, z: -0.5, action: 'hold' }],
     });
     expect(d.roads).toEqual([{ journey: 'the-road', from: 0.2, to: 0.8 }]);
     expect(d.audioFiles).toEqual({});
@@ -1049,6 +1049,24 @@ describe('broken content', () => {
     const r = buildWith([{ file: STAGING, replace: ['      - { t: 0.4, x: 1.5, z: -1.5, action: talk }\n', '      - { t: 0.4, x: 1.5, z: -1.5, action: talk }\n      - { t: 0.49, x: 0.5025, z: -3, action: run }\n      - { t: 0.515, x: 0.5025, z: 3, action: run }\n'] }]);
     expect(r.errors).toEqual([]);
     expect(r.warnings.some((w) => /bilbo and gandalf walk through each other at t = 0\.50/.test(w)), r.warnings.join('\n')).toBe(true);
+  });
+
+  // Two hosts on one spot are drawn on one another: a body of people cannot be told from another (#141).
+  it('warns when two hosts of a telling stand on one spot, as it does for two figures on a tile', () => {
+    const r = buildWith([{ file: RIDE_STAGING, replace: ['{ t: 0, x: -11.5, z: -0.5, action: hold }', '{ t: 0, at: bag-end, action: hold }'] }]);
+    expect(r.errors).toEqual([]);
+    const w = r.warnings.find((x) => x.includes('stand on one another'));
+    expect(w, r.warnings.join('\n')).toBeTruthy();
+    expect(w).toContain('"bagginses"');
+    expect(w).toContain('The guests');
+    expect(w).toMatch(/at t = 0\.1\b/);
+  });
+
+  it('does not warn about two hosts that are apart, nor about one that is gone', () => {
+    expect(buildWith([]).warnings).toEqual([]);
+    // The guests thin out at the very place the Bagginses set out from, before they do.
+    const gone = buildWith([{ file: RIDE_STAGING, replace: ['{ t: 0, x: -11.5, z: -0.5, action: hold }', '{ t: 0, at: bag-end, action: hold }\n      - { t: 0.05, at: bag-end, action: fade }'] }]);
+    expect(gone.warnings.filter((x) => x.includes('stand on one another'))).toEqual([]);
   });
 
   it('warns when a `kin` entry says what the parentage already says', () => {

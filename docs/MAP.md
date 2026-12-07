@@ -311,6 +311,17 @@ The sea's open edges (`open` on a sea or lake: the picture's frame, a gulf's mou
 - **Quality**: `mapCell` in `QUALITY` (1, 1.5 and 2 units for high, medium and low) is the terrain's grid; `buildTerrain` still builds finer than asked only when the budget demands it (see "Terrain").
 - A place on a map with no `content/maps/<map>.yaml` is not drawn, and its events do not offer the World button; `index.maps` is the list of maps that have a geography. A place on two maps (the Blue Mountains) opens on the one its age is told on: `mapFor(place, age)` in `src/worldLink.ts` (docs/DESIGN.md §2).
 
+### Hosts on the map (#141)
+
+A telling's hosts stand at these coordinates and are drawn at the map's scale: a mark's radius is
+**0.18 of a unit (about two miles) a weight point**, kept between a floor and a ceiling in screen pixels, so
+the same host is a speck's worth wide on the whole of Middle-earth and a few miles across on a valley. That
+number is a size for the eye, not a claim about how far an army spread, which no source gives; weight is
+never a count. Where a host stands is the staging's word, and **two hosts closer than 0.25 unit
+(about two and a half miles) are a build warning**: where the books give a valley and a side and no
+distance (the Five Armies), the battle is composed, each host on ground of its own around the place, and says
+so in a comment. See `docs/DESIGN.md` §4.10, "How a host is drawn".
+
 ## Confidence
 
 The coordinates were authored in one pass and are **relative geography, not surveying**. The

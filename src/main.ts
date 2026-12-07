@@ -19,7 +19,7 @@ import { arcHref, eventHref, kinHref, livesHref, parseRoute, startHref, timeHref
 import type { KinState } from './kin';
 import { DEFAULT_MOMENT, momentOfEvent, momentPath, momentSpan, parseMoment } from './moment';
 import { scopeAt, type Scope } from './worldScope';
-import { tellingScope } from './telling';
+import { hostDraws, tellingScope } from './telling';
 import { roadColour } from './scene/mapView';
 import { fitZoom, ZOOMS, type Zoom } from './timeAxis';
 import { momentHref, renderTime, resolveMoment, type TimeState } from './timeCursor';
@@ -362,6 +362,7 @@ async function loadWorld(w: WorldView, startT?: number): Promise<void> {
       scope, events: index.events, href: (id) => eventHref(id, state.lang, { from: w.arc }),
       cardBottom: () => $('event-panel').getBoundingClientRect().bottom,
       telling: arc && { roads: arc.roads, scenes: arc.scenes, camera: arc.camera },
+      hosts: arc && hostDraws(arc.hosts, index.factions),
       // Names behind the caption and the transport would read through them, so they wait; so do names
       // on the title bar (the menu, the breadcrumb, the zoom switch: its whole band, from the top of the
       // screen) and behind the card, which on a phone lie across the top of the map (review of #177).

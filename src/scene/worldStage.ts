@@ -12,10 +12,12 @@
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { tr } from '../i18n';
-import type { ArcScene, CameraKey, EventSummary, Lang, MapGeography, Place, Road as ArcRoad } from '../data/types';
+import type { ArcScene, CameraKey, EventSummary, HostMark, Lang, MapGeography, Place, Road as ArcRoad } from '../data/types';
 import { scopeBounds, strandOf, strands, strandSlot, type Scope } from '../worldScope';
-import { diamondLit, legPaint, litScenes, roadPaint } from '../telling';
+import { diamondLit, legPaint, litScenes, roadPaint, type HostDraw } from '../telling';
 import { framingAt, MAP_HALF_HEIGHT, MAP_VIEW, mapZoomFor, type Framing } from './framing';
+import { buildMark, hostLook, hostTrail, markRadiusPx, trailLength } from './hostMarks';
+import type { PlaceXZ } from './hosts';
 import { buildTerrain, heightAt, type Terrain } from './mapTerrain';
 import { behindAny, courseOutline, fitNames, focusFraming, isRegion, mapPoint, namesShown, onScreen, regionNamed, pinScale, roadColour, scopeFraming, spreadMarks, wholeMapFraming, type NameBox, type ScreenRect } from './mapView';
 import { QUALITY, type QualitySettings } from './quality';
@@ -59,6 +61,8 @@ export interface WorldOptions {
   telling?: { roads: readonly ArcRoad[]; scenes: readonly ArcScene[]; camera?: readonly CameraKey[] };
   /** A visitor pressed a diamond (to open a scene, or its list): a telling pauses. */
   onOpen?: () => void;
+  /** The hosts of an arc's telling, each drawn as its mark where `hostAt` says it is (#141). */
+  hosts?: readonly HostDraw[];
 }
 
 /** What a diamond of several scenes says it holds (the number goes before it). */
@@ -72,6 +76,14 @@ const DIAMOND_LIFT = 17;
 const DIAMOND_UP = 0.5;
 /** Diamonds nearer than this (px) are parted: about the width of one, so a mouse can aim at either. */
 const DIAMOND_APART = 24;
+/** The most vertices one host's mark may have (a swarm of 21 specks is a hundred and thirty): a mark is cut off, never overruns its buffer. */
+const MARK_VERTICES = 1500;
+/** How high a flight floats above its shadow, in screen pixels, whatever the zoom. */
+const FLIGHT_LIFT_PX = 16;
+/** Host names are shown only while the view holds less ground than this across, in map units. */
+const HOST_NAMES_BELOW = 70;
+/** The rim under every mark, pale, so a dark host reads on dark land. */
+const HALO_COLOUR = new THREE.Color('#efe6cc');
 
 export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   const { places, lang, quality = QUALITY.high } = opts;
@@ -326,6 +338,95 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     diamondsLit.push(false);
   }
 
+  // The hosts of a telling: a mark each, rebuilt from `hostLook` every frame into buffers made once (a telling's
+  // `t` moves every frame, and a host is a few hundred triangles). Drawn over the roads and the land with the
+  // depth test off, like the roads: a map is read, so a host behind a range must still be seen.
+  const placeXZ: PlaceXZ = (id) => {
+    const p = places.find((x) => x.id === id);
+    const pt = p && mapPoint(p, geo.id);
+    return pt && { x: pt.x, z: pt.z };
+  };
+  const ground = (x: number, z: number) => Math.max(0, heightAt(geo, x, z));
+  interface MarkMeshRig { mesh: THREE.Mesh; position: THREE.BufferAttribute; shade: THREE.BufferAttribute; material: THREE.MeshBasicMaterial }
+  interface HostRig { draw: HostDraw; colour: THREE.Color; seed: number; marks: Map<HostMark, MarkMeshRig>; tag: CSS2DObject; tagWidth?: number; tagOn: boolean }
+  const rigs: HostRig[] = (opts.hosts ?? []).map((draw, i) => {
+    const used = new Set<HostMark>([draw.host.mark, ...draw.host.keyframes.flatMap((k) => (k.mark ? [k.mark] : []))]);
+    const marks = new Map<HostMark, MarkMeshRig>();
+    for (const mark of used) {
+      const geometry = new THREE.BufferGeometry();
+      const position = new THREE.BufferAttribute(new Float32Array(MARK_VERTICES * 3), 3);
+      const shade = new THREE.BufferAttribute(new Float32Array(MARK_VERTICES * 3), 3);
+      position.setUsage(THREE.DynamicDrawUsage);
+      shade.setUsage(THREE.DynamicDrawUsage);
+      geometry.setAttribute('position', position);
+      geometry.setAttribute('color', shade);
+      geometry.setDrawRange(0, 0);
+      // The colour is in the vertices (the host's, shaded, and the pale halo under it), so the material adds none of its own.
+      const material = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.name = `host:${i}:${mark}`;
+      mesh.renderOrder = 3;
+      mesh.frustumCulled = false; // the buffer is rewritten every frame, and its bounds are not kept
+      mesh.visible = false;
+      scene.add(mesh);
+      marks.set(mark, { mesh, position, shade, material });
+    }
+    // Its name, so the reader can tell the goblins from the men while the palette is still a placeholder.
+    const el = document.createElement('div');
+    el.className = 'world-host';
+    const chip = document.createElement('span');
+    chip.className = 'wh-chip';
+    chip.style.background = draw.color;
+    const text = document.createElement('span');
+    text.textContent = tr(draw.name, lang);
+    el.append(chip, text);
+    const tag = new CSS2DObject(el);
+    tag.visible = false;
+    scene.add(tag);
+    return { draw, colour: new THREE.Color(draw.color), seed: i + 1, marks, tag, tagOn: false };
+  });
+
+  /** Lays every host's mark for this `t` at this zoom; says which names want room, with a key that changes when any of that does. */
+  const layHosts = (t: number, ambient: number, pxPerUnit: number): string => {
+    let key = '';
+    for (const rig of rigs) {
+      const look = hostLook(rig.draw.host, t, placeXZ);
+      const shown = new Set<HostMark>();
+      if (look.on) {
+        const radiusPx = markRadiusPx(look.weight, pxPerUnit);
+        const radius = radiusPx / pxPerUnit;
+        for (const { mark, opacity } of look.marks) {
+          const m = rig.marks.get(mark);
+          const alpha = opacity * look.fade;
+          if (!m || alpha < 0.004) continue;
+          const built = buildMark(mark, {
+            x: look.x, z: look.z, heading: look.heading, weight: look.weight, radius, px: 1 / pxPerUnit,
+            trail: hostTrail(rig.draw.host, t, placeXZ, trailLength(mark, radius)),
+            seed: rig.seed, ambient, lift: mark === 'flight' ? FLIGHT_LIFT_PX / (MAP_VIEW.z * pxPerUnit) : 0, ground,
+          });
+          const n = Math.min(built.shades.length, MARK_VERTICES);
+          m.position.array.set(built.positions.slice(0, n * 3));
+          for (let v = 0; v < n; v++) {
+            const halo = v < built.haloVertices, k = halo ? 1 : built.shades[v], c = halo ? HALO_COLOUR : rig.colour;
+            m.shade.array[v * 3] = c.r * k; m.shade.array[v * 3 + 1] = c.g * k; m.shade.array[v * 3 + 2] = c.b * k;
+          }
+          m.position.needsUpdate = true;
+          m.shade.needsUpdate = true;
+          m.mesh.geometry.setDrawRange(0, n);
+          m.material.opacity = alpha;
+          shown.add(mark);
+        }
+        rig.tag.position.set(look.x, ground(look.x, look.z) + 0.6, look.z);
+        (rig.tag.element as HTMLElement).style.marginTop = `${Math.round(radiusPx + 12)}px`;
+        (rig.tag.element as HTMLElement).style.opacity = String(Math.round(look.fade * 20) / 20);
+      }
+      for (const [mark, m] of rig.marks) m.mesh.visible = shown.has(mark);
+      rig.tagOn = look.on && look.fade > 0.5;
+      key += `${rig.tagOn ? `${look.x.toFixed(2)},${look.z.toFixed(2)},${Math.round(look.fade * 20)}` : '-'};`;
+    }
+    return key;
+  };
+
   let aspect = 1.6;
   let px = { w: 1280, h: 800 };
   let fitted = '';
@@ -338,6 +439,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       const zoom = camera.zoom;
       placePins(Math.round(pinScale(zoom) * 20) / 20);
       layRoads((zoom * px.h) / (2 * MAP_HALF_HEIGHT), t);
+      const hostsKey = rigs.length ? layHosts(t, ambient, (zoom * px.h) / (2 * MAP_HALF_HEIGHT)) : '';
       if (opts.telling) {
         // A scene lights at its `t` and stays lit; the class is only touched when it changes.
         const lit = litScenes(opts.telling.scenes, t);
@@ -367,7 +469,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       // Which names are on show: regions always, single places once the view has come in, the
       // focus whatever happens, and none on another's toes. Only worked out when the view moved.
       const clear = opts.keepClear?.() ?? [];
-      const view = `${zoom.toFixed(3)}|${camera.position.x.toFixed(2)}|${camera.position.z.toFixed(2)}|${px.w}x${px.h}|${clear.map((r) => [r.x, r.y, r.w, r.h].map(Math.round).join(',')).join(';')}`;
+      const view = `${zoom.toFixed(3)}|${camera.position.x.toFixed(2)}|${camera.position.z.toFixed(2)}|${px.w}x${px.h}|${hostsKey}|${clear.map((r) => [r.x, r.y, r.w, r.h].map(Math.round).join(',')).join(';')}`;
       if (view === fitted) return;
       fitted = view;
       const across = (2 * MAP_HALF_HEIGHT * aspect) / zoom;
@@ -406,8 +508,20 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       }
       // A diamond is in nobody's way but its own name's: no name is let to lie across it.
       marks.forEach((m, i) => boxes.push({ id: `diamond:${i}`, x: m.x + shift[i].dx, y: m.y + shift[i].dy, w: 22, h: 22, priority: 1e9 }));
+      // A host's name says whose mark it is, which the telling needs more than the name of a place it merely passes: it ranks above every such name, the heavier host first, and below only the place the view was framed on and a region.
+      const roomForHosts = across < HOST_NAMES_BELOW;
+      rigs.forEach((rig, i) => {
+        if (!rig.tagOn || !roomForHosts) return;
+        const el = rig.tag.element as HTMLElement;
+        if (el.offsetWidth) rig.tagWidth = el.offsetWidth;
+        const w = rig.tagWidth ?? (el.textContent?.length ?? 8) * 7 + 22;
+        here.copy(rig.tag.position).project(camera);
+        const box: NameBox = { id: `host:${i}`, x: (here.x * 0.5 + 0.5) * px.w, y: (-here.y * 0.5 + 0.5) * px.h + (parseInt(el.style.marginTop) || 0), w, h: 20, priority: 20 + rig.draw.host.weight };
+        if (onScreen(box, px) && !behindAny(box, clear)) boxes.push(box);
+      });
       const fit = fitNames(boxes);
       for (const n of names) n.label.visible = fit.has(n.id);
+      rigs.forEach((rig, i) => { rig.tag.visible = fit.has(`host:${i}`); });
     },
 
     resize(w, h) {
@@ -425,6 +539,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       // renderer last put it, unless it is taken away (the cosmos stages do the same).
       for (const n of names) n.label.element.remove();
       for (const d of diamonds) d.element.remove();
+      for (const r of rigs) r.tag.element.remove();
       if (diamondAt.size) {
         document.removeEventListener('pointerdown', onPointerDown);
         document.removeEventListener('keydown', onKey);

@@ -12,12 +12,17 @@ import {
   type LocalizedText, type MapId, type NarrationAudio, type NarrationSegment, type Place,
   type Road, type Status,
 } from '../../src/data/types.ts';
+import { hostAt, type PlaceXZ } from '../../src/scene/hosts.ts';
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 const STATUS_RANK: Record<Status, number> = { outline: 0, scripted: 1, staged: 2, animated: 3 };
 /** No map we draw reaches further than this from its origin (units of ten miles): a typo guard, as in build.ts. */
 const MAP_LIMIT = 500;
+/** How finely the build samples a telling for two hosts standing on one another (as `CROWDING_STEPS` does for figures in build.ts). */
+export const HOST_CROWDING_STEPS = 4000;
+/** Two hosts nearer than this (map units, about two and a half miles) are drawn one on the other, whatever their weight. */
+export const HOSTS_APART = 0.25;
 /** What a `camera` key may hold in frame at map scale: less than a tile is pointless, more than every map is a typo. */
 const WIDTH = { min: 1, max: 2 * MAP_LIMIT };
 /** What a map-scale telling has no business carrying (docs/DESIGN.md §4.10): a country has no hour and a map no lid. */
@@ -242,6 +247,10 @@ export function resolveArcTellings(C: ArcContext, raws: ArcRaw[], W: ArcWorld): 
 
     const scenes = readScenes(C, sf, s.scenes, arc);
     const hosts = readHosts(C, sf, s.hosts, W, onMap);
+    crowdedHosts(C, sf, hosts, (id) => {
+      const m = W.places.get(id)?.map?.find((q) => q.on === map);
+      return m && { x: m.x, z: m.z };
+    });
     const roads = readRoads(C, sf, s.roads, W, onMap);
     const camera = readCamera(C, sf, s.camera);
 
@@ -371,6 +380,36 @@ function readHosts(C: ArcContext, sf: string, v: unknown, W: ArcWorld, onMap: On
     hosts.push({ ...faction ? { faction } : {}, ...label ? { label } : {}, ...color ? { color } : {}, mark, weight: weight ?? 1, keyframes });
   });
   return hosts;
+}
+
+/**
+ * Two hosts on one spot are drawn on one another, and a reader cannot tell whose is whose; the same rule the
+ * build keeps for two figures on a tile (§9.2): where each stands is the staging's word, never a push-apart
+ * at render time, so the author moves a keyframe. Allies who meet meet at a distance (a place is a point, an
+ * army is a body of people), so the staging gives each its own ground. One warning a pair, the first moment.
+ */
+function crowdedHosts(C: ArcContext, sf: string, hosts: Host[], placeXZ: PlaceXZ): void {
+  // A keyframe that names a place we cannot find, or has no ground at all, has already been refused; there is nothing to sample.
+  const sound = hosts.filter((h) => h.keyframes.length && h.keyframes.every((k) => (k.at !== undefined ? !!placeXZ(k.at) : k.x !== undefined && k.z !== undefined)));
+  const name = (h: Host) => h.label?.en ?? h.faction ?? 'a host';
+  const seen = new Set<string>();
+  let more = 0;
+  for (let n = 0; n <= HOST_CROWDING_STEPS; n++) {
+    const t = n / HOST_CROWDING_STEPS;
+    const at = sound.map((h) => hostAt(h, t, placeXZ));
+    for (let i = 0; i < sound.length; i++) {
+      if (!at[i].on) continue;
+      for (let j = i + 1; j < sound.length; j++) {
+        if (!at[j].on || Math.hypot(at[i].x - at[j].x, at[i].z - at[j].z) >= HOSTS_APART) continue;
+        const key = `${i}|${j}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (seen.size > 5) { more++; continue; }
+        C.warn(sf, `hosts: "${name(sound[i])}" and "${name(sound[j])}" stand on one another at t = ${t} (under ${HOSTS_APART} apart); give each its own ground in the staging, as a figure on a tile has (docs/DESIGN.md §4.10)`);
+      }
+    }
+  }
+  if (more) C.warn(sf, `hosts: and ${more} more pairs of hosts standing on one another`);
 }
 
 /** `weight`: how much of the country the mark fills, 1 to 5 — never a count of soldiers. */

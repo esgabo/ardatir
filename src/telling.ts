@@ -5,7 +5,7 @@
 // (worldStage.ts) only draws what is decided here.
 
 import type { LinePoint } from './data/geometry';
-import type { ArcDetail, ArcScene, ContentIndex, Road as ArcRoad } from './data/types';
+import type { ArcDetail, ArcScene, ContentIndex, Faction, Host, LocalizedText, Road as ArcRoad } from './data/types';
 import { diamondsAt, roadOf, type Diamond, type Road, type RoadLeg, type Scope } from './worldScope';
 
 /**
@@ -66,4 +66,24 @@ export function tellingScope(
   const events = index.events.filter((e) => arc.events.includes(e.id));
   const diamonds = diamondsAt(events, index.places, arc.map, roads);
   return { roads, diamonds, empty: roads.length === 0 && diamonds.length === 0 };
+}
+
+/** A host as the stage draws it: who it is, in words, and the colour of its mark. */
+export interface HostDraw {
+  host: Host;
+  name: LocalizedText;
+  color: string;
+}
+
+/**
+ * Who each host of an arc is and what colour it is drawn in (#141): a faction's own name and banner
+ * colour, so the map, the battle pages and the time cursor say the same words, or the `label` and
+ * `color` of a host that is no side. The colours are the banners' own, placeholders until the map's
+ * palette is picked (#143).
+ */
+export function hostDraws(hosts: readonly Host[], factions: readonly Pick<Faction, 'id' | 'name' | 'color'>[]): HostDraw[] {
+  return hosts.map((host) => {
+    const f = host.faction ? factions.find((x) => x.id === host.faction) : undefined;
+    return { host, name: host.label ?? f?.name ?? { en: host.faction ?? '' }, color: host.color ?? f?.color ?? '#cccccc' };
+  });
 }

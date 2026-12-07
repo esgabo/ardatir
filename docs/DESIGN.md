@@ -631,7 +631,62 @@ find throws, naming it, rather than drawing at the origin (the build already ref
 
 Everything here is a pure function of `t`, like a tile army's formation: where a mark is, how thick
 it is and whether it is on the map at all are read from the keyframes alone, and `ambient` may only
-add the crawl of a column, never move it.
+shake a swarm's specks, never move its middle.
+
+#### How a host is drawn (#141)
+
+`hostAt` says where a host is; `src/scene/hostMarks.ts` says what it looks like there, and is pure
+too (`hostLook`, `hostTrail`, `buildMark`, `markRadiusPx`). The stage (`scene/worldStage.ts`, `hosts`
+option, `hostDraws` in `src/telling.ts` for each host's name and colour) only copies the triangles
+into one mesh a mark, written into buffers made once, with the depth test off and drawn over the
+roads (a map is read, so a host behind a range is still seen).
+
+| `mark` | What is drawn |
+|---|---|
+| `column` | an arrowhead and a body that thickens towards it, along the road it has just walked |
+| `mass` | a low faceted block of eight uneven corners, sitting on the ground |
+| `swarm` | `6 + 3 × weight` small flat specks scattered over a disc, no front, the same scatter every time |
+| `trickle` | a thin thread, the same few pixels thick however heavy, with a small bead at its head |
+| `fleet` | `1 + weight` small hulls in an arrowhead on the water, with a wake along the road behind |
+| `flight` | `2 + weight` chevrons in a loose V, **floating above the ground** by the same few pixels at any zoom, with their shadow on it where they really are |
+
+- **Size is weight, never a count, and is bounded in pixels.** A mark's radius is `0.18` of a map unit
+  (about two miles) a weight point, so it grows with the land, kept between a floor of `3 + 2w` px and a
+  ceiling of `10 + 6w` px. Both bounds rise with the weight, so a heavier host is never drawn smaller than
+  a lighter one at any zoom (a test checks it), a host is never a speck on the whole of Middle-earth, and a
+  weight-5 host never swamps a valley. Chosen over constant pixels (which would make weight stop
+  meaning ground on a close shot) and over pure ground units (which vanish at width 100 and blanket the
+  battle shot).
+- **A tail is a way walked, not a length drawn.** A column, a thread and a fleet keep behind them the road
+  they have just taken, through every corner (`hostTrail`), at most `2.6`, `3.6` and `3` radii, and no
+  further back than `TAIL_WINDOW` (0.04 of the telling) ago, so a host that halts closes up on its head. It
+  never reaches back over a gap where the host was gone, and shortens with `fade`.
+- **A change of weight or mark eases.** `hostAt` stays a step; `hostLook` spreads it over `EASE`
+  (0.012 of the telling, a couple of seconds) after the keyframe that makes it: the weight slides, and a
+  new mark fades in as the old one fades out (the goblins' column becoming a mass as it arrives). A host
+  that has only just arrived comes as it is.
+- **`fade` is opacity**: a host thinning out is drawn at `fade` of its opacity, and its tail shortens with
+  it, so it is gone at the keyframe, not before.
+- **Every mark has a pale halo** a couple of pixels wide under it. The factions' banner colours are
+  placeholders until the map's palette is picked (#143), and several are dark (the goblins' olive) on land
+  that is dark in places; the halo keeps any colour readable.
+- **A host has a name tag** in its language under its mark (the faction's name, or the host's own label),
+  in its colour, while the view holds under 70 units across and the host has more than half its strength.
+  It competes for room with the place names (`fitNames`) and ranks above those of places that are only
+  diamonds and pins, the heavier host first, below the place the view was framed on and the regions; a
+  name that does not fit waits for the view to come in.
+- **Each host stands on ground of its own.** Where a host stands is the staging's word, never a push-apart
+  at render time (the rule for figures on a tile, §9.2): two hosts on the same spot are drawn one on the
+  other, and a reader cannot tell whose is whose. So the build warns when two hosts that are both on the
+  map are nearer than `HOSTS_APART` (0.25 unit, about two and a half miles) at any of 4000 samples of the
+  telling (`crowdedHosts` in `scripts/content/arcs.ts`), once for each pair, at the first moment. Allies
+  who meet meet at a distance. A battle is composed on the map, not measured: the books name the valley and
+  who came from which side and give no distances, so the Quest of Erebor stands the elves on the valley's
+  west side, the men on its south, Dáin's dwarves round the east spur, the goblins and wolves down from the
+  north, each a few miles from the others around Dale, with a comment saying so.
+- **The camera holds on a battle while it lasts.** An authored shot that is already pulling out when the
+  hosts meet shows them mid-way out; the Quest of Erebor's close shot is held from 0.824 to 0.866, the
+  battle's own span.
 
 #### `scenes`: the arc's own events on the map
 
@@ -737,8 +792,8 @@ several scenes pauses it when one is chosen from its list, and a ctrl-, shift- o
 opens another tab, leaves it playing). The telling is paused where it stands, which writes that moment into its own URL (`?t=`), so the browser's Back
 returns to it, paused. The scene's page and stage also show **← Back to <the arc>** in the
 breadcrumb, which lands where the telling was left, or — for a link opened cold — at the moment the
-telling reaches that scene. On a phone the breadcrumb keeps the arrow alone. **Hosts are not drawn
-yet** (#141): the roads, the scenes and the words play without them. A telling has no sound of its
+telling reaches that scene. On a phone the breadcrumb keeps the arrow alone. **Hosts are drawn as
+marks** (#141, "How a host is drawn", above) over the roads, each with its name. A telling has no sound of its
 own and fetches no audio engine, and until it has a recording it plays muted on the staging's
 `duration`, which is the same for both languages, so it is set for the longer one: the Quest of
 Erebor's Spanish was read at about 215 words a minute at 180 s and is now 210 s (#136's review).
@@ -1497,10 +1552,11 @@ fade as they come between the camera and the room). Decided 2026-12-06 (#77).
 | 2026-11-26 | **Family trees** (#89): a third cross-view, drawn from **one authored edge, `parents: [a, b]`** — a list and not `father:`/`mother:`, because characters have no gender field by decision and one named parent must stay writable without an empty box for the other. Siblings, half-siblings, cousins, uncles, descendants and generation depth are **derived by the build**, never authored; `spouse` (a list, in the order married) and `betrothed` are separate, since a tree draws couples but marriage is not descent; `kin` survives narrowed to a closed, build-checked list of what parentage cannot say (`ancestor`, `descendant`, `cousin`, `sibling`, `kin`, `foster-parent`, `fosterling`), drawn as a dotted tie. Dates come from the event that declares them (`born:`/`died:` on `event.yaml`, at the event's honest range) or, for the hundreds Appendix A gives that will never be a scene, from the character — and an explicit date outside its event's range is an error. Silence is silence: no `died` draws no end, so an elf is never drawn as dead, and `fate` says in a sentence what happened instead. The view is **generation rows, never a time axis** (immortals break the axis and the lanes already own time), one character centred with two generations each way and growth in the URL (`#/kin/<id>?up=&down=&also=`); one layout for all four race shapes, because the shapes are in the edges; no new rail item. **Twins get their own symmetric key** (`twin`), since twinhood has the same parents as any other siblinghood and so is unrecoverable from the edges — said in words, not drawn, and the one fact the texts give about Elrond's sons. A house is derived from the graph, not a content kind (§3.6, §4.11). |
 | 2026-11-26 | **Narration at arc scale** (#88): the world view's content is an arc's own telling over the map of its age — how a war moved across a country — because a map-scale overview is by definition not one scene and so cannot be an event. An arc with a telling becomes a folder (`arc.yaml` + `narration.yaml` + `staging.yaml` + `audio/`) and runs through the same four-word status pipeline, independent of its events'; it is read by the narrator of its first event's age (`narratedBy` when its events cross ages). The clock, the recordings and the authored `camera` are the event machinery unchanged; new are **`hosts`** (a body of people as a mark on a map: `mark` from a closed list, `weight` 1–5 rather than a count of soldiers, keyframes naming places, `faction` or a plain `label` for refugees) and **`roads`** (a journey painted along its waypoints, so an untold leg reads as a stretch of road with nothing on it). The arc's events are pinned from their places and need no authoring; `scenes` says only when the telling reaches each. No `light`, `sound` or `reveal` at map scale, and arcs stay off the time axis: an arc's `t` is narration time, not history (§4.10). |
 | 2026-12-07 | **An arc plays over its map** (#140): the arc route builds the world stage with a `telling` option on the event clock, unchanged; roads paint themselves between `from` and `to` (`roadPaint`, by length), a scene lights at its `t` and stays lit (dim until then), the camera is the arc's (with a `portrait` width per key for a phone), and a diamond pauses the telling and opens `#/event/<id>?from=<arc>` with *← Back to …* in the breadcrumb. Names behind the caption or the transport wait. Hosts wait for #141. A telling's `duration` is set for the longer language (the Quest of Erebor 210 s); the Fall of Gondolin was retimed for the first time it played (140 → 165 s, each passage given time by its words), and its flight is painted along stops that go round the ring (Cirith Thoronath, the Vale of Sirion, Nan-tathren, the Havens: the places the chapter names, with the vale's course begun below the Pass so the road meets it outside the ring), so it reaches the sea in the passage that says so; the cleft passage holds the cleft and the city in view until the road is in the vale, and a name waits behind the card and the title bar as it does behind the caption (review of #177). |
+| 2026-12-07 | **Host marks** (#141): the six marks are drawn from `hostAt` by a pure module (`src/scene/hostMarks.ts`) onto the telling's world stage. **Size is weight in ground units (0.18 unit a point) kept between a floor and a ceiling in pixels that both rise with the weight**, so a heavier host is never smaller at any zoom; a column, thread and fleet trail the road just walked (not a length), a flight floats a few pixels over its shadow, a swarm is a fixed scatter, a mass a low faceted block; a change of weight or mark **eases** in `hostLook` while `hostAt` stays a step; every mark has a pale halo, and each host a name tag that competes for room with place names. **Two hosts on one spot are a build warning** (`crowdedHosts`, `HOSTS_APART` 0.25), as two figures on a tile are, and the Quest of Erebor's and the Fall of Gondolin's battles were restaged with a station for each host; the Erebor camera is held on the battle (0.824–0.866). Advised by claude-opus-5-5: pixel-bounded ground size over constant pixels or pure ground units, authored stations and a warning over a render-time push-apart. |
 
 ## 12. Open questions
 
 - **Journeys**: answered in part (§4.10). A long travel is both at once: inside an arc's telling it is a painted road (`roads`) with the legs we have told marked on it as diamonds, and each of those legs is a diorama of its own. What is still open is only **which** legs earn one — Moria and the Dead Marshes probably, a week of walking probably not — which is an authoring choice per journey, not a design question.
 - **A standalone journey view**: *There and Back Again* end to end, outside any arc (§4.10). Worth having, not designed yet; it should draw the road exactly as an arc's `roads` does.
 - **Family trees** (#89, §3.6, §4.11): the format and the view are designed; the content is the larger half. The four worth authoring first are the house of Finwë, Durin's line, the Line of Elros through to Aragorn, and the Baggins/Took/Brandybuck knot. Open within the design: whether the generation bands ever want a **second arrangement for a single line** (Durin's twenty generations read as a column already, but twenty cards is a long scroll on a phone), and how far **`up=all` on a crowded house** can go before the collapse chips are doing all the work. Both are answerable only by drawing it.
-- **World view**: Middle-earth's map is built and reachable (§2, #132, #133, #137): its geography is data in `content/maps/`, its land is built in code, the World button opens it, and a year draws its journeys and scenes (#138). An arc plays over it (#140); its hosts are still to come (#141). Still to come: the other maps' stages (Beleriand's geography is drawn, #142), and a palette for the land, which is Gabriel's to pick (#143; the colours are placeholders). Not decided: whether the atlas should ever follow a moment within its year.
+- **World view**: Middle-earth's map is built and reachable (§2, #132, #133, #137): its geography is data in `content/maps/`, its land is built in code, the World button opens it, and a year draws its journeys and scenes (#138). An arc plays over it (#140), with its hosts drawn as marks (#141). Still to come: the other maps' stages (Beleriand's geography is drawn, #142), and a palette for the land, which is Gabriel's to pick (#143; the colours are placeholders). Not decided: whether the atlas should ever follow a moment within its year.

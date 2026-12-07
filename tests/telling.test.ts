@@ -5,7 +5,7 @@
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
-import { diamondLit, legPaint, litScenes, roadPaint, tellingScope } from '../src/telling.ts';
+import { diamondLit, hostDraws, legPaint, litScenes, roadPaint, tellingScope } from '../src/telling.ts';
 import { roadStrip } from '../src/scene/roads.ts';
 import type { ArcDetail, ContentIndex } from '../src/data/types.ts';
 
@@ -116,5 +116,28 @@ describe('tellingScope: the real tellings', () => {
     const arc = arcs.find((a) => a.id === 'the-quest-of-erebor')!;
     const stand = tellingScope(arc, ix).diamonds.flatMap((d) => d.events);
     expect(stand.sort()).toEqual(arc.events.filter((id) => stand.includes(id)).sort());
+  });
+});
+
+describe('hostDraws: who each host is, and the colour it is drawn in (#141)', () => {
+  it('names a faction\'s host by its faction file, and draws it in its banner colour', () => {
+    const goblins = ix.factions.find((f) => f.id === 'goblins-of-the-misty-mountains')!;
+    const draws = hostDraws([{ faction: goblins.id, mark: 'column', weight: 4, keyframes: [{ t: 0, x: 0, z: 0 }] }], ix.factions);
+    expect(draws).toEqual([{ host: expect.anything(), name: goblins.name, color: goblins.color }]);
+  });
+
+  it('names a host that is no side by its own label and colour', () => {
+    const own = { label: { en: 'Beorn', es: 'Beorn' }, color: '#6b4a2b', mark: 'trickle' as const, weight: 1, keyframes: [{ t: 0, x: 0, z: 0 }] };
+    expect(hostDraws([own], ix.factions)[0]).toMatchObject({ name: own.label, color: '#6b4a2b' });
+  });
+
+  it('has one for every host of the Quest of Erebor, each with a name and a colour', () => {
+    const arc = arcs.find((a) => a.id === 'the-quest-of-erebor')!;
+    const draws = hostDraws(arc.hosts, ix.factions);
+    expect(draws).toHaveLength(arc.hosts.length);
+    for (const d of draws) {
+      expect(d.name.en).toBeTruthy();
+      expect(d.color).toMatch(/^#[0-9a-f]{6}$/i);
+    }
   });
 });
