@@ -281,7 +281,7 @@ rivers:
       - fangorn      # comes out of Fangorn Forest, from springs in the mountains above it, and runs south and east
       - [39, 55]     # the river divides the Westemnet from the Eastemnet
       - [46, 58]     # towards the Wetwang, the fens at its mouths
-      - [53.5, 60]   # joins the Anduin through its mouths in the Nindalf marsh
+      - [54.39, 60.17] # joins the Anduin through its mouths in the Nindalf marsh (on the Great River's drawn course)
 
   - id: forest-river
     name: { en: The Forest River, es: El Río del Bosque }
