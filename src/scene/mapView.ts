@@ -104,24 +104,53 @@ export function pinScale(zoom: number): number {
   return Math.min(3, Math.max(0.4, 0.9 * Math.pow(Math.max(zoom, 1e-6), -0.6)));
 }
 
+/** Where a name's centre may be on the screen, in pixels. */
+export interface Spot { x: number; y: number }
 /** A name competing for room on the screen: where its centre is (pixels) and how big it draws. */
-export interface NameBox { id: string; x: number; y: number; w: number; h: number; priority: number }
+export interface NameBox {
+  id: string; x: number; y: number; w: number; h: number; priority: number;
+  /** Other places it may stand, tried in order when its own is taken (a host's name round its mark). */
+  elsewhere?: readonly Spot[];
+}
 
 /**
- * Which names fit. The most important goes first and keeps its place; a name that would overlap
- * one already kept is left out until the view comes in far enough to give it room, so the map
- * never turns into a pile of letters but every name is there for whoever zooms. Equal priorities
- * keep the order they were given, so the same view always shows the same names.
+ * Which names fit, and where. The most important goes first and keeps its place; a name that would overlap
+ * one already kept tries its other spots, and is left out when they are all taken, until the view comes in far
+ * enough to give it room, so the map never turns into a pile of letters but every name is there for whoever
+ * zooms. Equal priorities keep the order they were given, so the same view always shows the same names.
  */
-export function fitNames(boxes: readonly NameBox[], pad = 4): Set<string> {
+export function placeNames(boxes: readonly NameBox[], pad = 4): Map<string, Spot> {
   const kept: NameBox[] = [];
+  const placed = new Map<string, Spot>();
   const order = boxes.map((b, i) => ({ b, i })).sort((a, c) => c.b.priority - a.b.priority || a.i - c.i);
   for (const { b } of order) {
-    const clash = kept.some((k) => Math.abs(k.x - b.x) < (k.w + b.w) / 2 + pad && Math.abs(k.y - b.y) < (k.h + b.h) / 2 + pad);
-    if (!clash) kept.push(b);
+    const spot = [{ x: b.x, y: b.y }, ...(b.elsewhere ?? [])].find((s) =>
+      !kept.some((k) => Math.abs(k.x - s.x) < (k.w + b.w) / 2 + pad && Math.abs(k.y - s.y) < (k.h + b.h) / 2 + pad));
+    if (!spot) continue;
+    kept.push({ ...b, ...spot });
+    placed.set(b.id, spot);
   }
-  return new Set(kept.map((k) => k.id));
+  return placed;
 }
+
+/**
+ * Where a host's name may stand, in screen pixels: below its mark, else above, else to either side, else off a
+ * corner, else a line further out. `at` is the mark's ground, `radius` its size, `width` the name's, and `lift` how
+ * far above its ground a flight is drawn. Every spot clears the mark itself.
+ */
+export function tagSpots(at: Spot, radius: number, width: number, lift: number): Spot[] {
+  const below = at.y + radius + 12, above = at.y - radius - 12 - lift;
+  const right = at.x + radius + width / 2 + 3, left = at.x - radius - width / 2 - 3;
+  const middle = at.y - lift / 2;
+  return [
+    { x: at.x, y: below }, { x: at.x, y: above }, { x: right, y: middle }, { x: left, y: middle },
+    { x: at.x + width / 2, y: below }, { x: at.x - width / 2, y: below },
+    { x: at.x + width / 2, y: above }, { x: at.x - width / 2, y: above },
+    ...[0, width / 2, -width / 2].flatMap((dx) => [{ x: at.x + dx, y: below + TAG_LINE }, { x: at.x + dx, y: above - TAG_LINE }]),
+  ];
+}
+/** A line of a host's name and the room under it, in pixels. */
+const TAG_LINE = 22;
 
 /** A box on the screen, top-left and size in pixels (a caption, a card, the transport). */
 export interface ScreenRect { x: number; y: number; w: number; h: number }
@@ -130,6 +159,31 @@ export interface ScreenRect { x: number; y: number; w: number; h: number }
 export function behindAny(b: NameBox, rects: readonly ScreenRect[]): boolean {
   return rects.some((r) => b.x + b.w / 2 > r.x && b.x - b.w / 2 < r.x + r.w && b.y + b.h / 2 > r.y && b.y - b.h / 2 < r.y + r.h);
 }
+
+/** A host's mark on the screen, as a circle. */
+export interface Disc { x: number; y: number; r: number }
+
+/**
+ * A host's name spots in the order to try them. A name reads as naming the mark it is nearest to, so first come the
+ * spots nearer their own mark than any other's; among those, the ones that also keep off the `places`' names, in the
+ * order given. After them, for a crowded field, the spots that are by another mark as well: the one hiding least of
+ * the other marks first, then the closest to home. One of those that also strays from its own mark is left out: no name is better than
+ * a name on the wrong mark.
+ */
+export function orderSpots(spots: readonly Spot[], size: { w: number; h: number }, own: Disc, others: readonly Disc[], places: readonly ScreenRect[]): Spot[] {
+  const gap = (s: Spot, d: Disc) => Math.hypot(Math.max(Math.abs(s.x - d.x) - size.w / 2, 0), Math.max(Math.abs(s.y - d.y) - size.h / 2, 0)) - d.r;
+  // How much of another mark the name would lie on, the mark taken as the square round it.
+  const hidden = (s: Spot, d: Disc) =>
+    Math.max(0, Math.min(s.x + size.w / 2, d.x + d.r) - Math.max(s.x - size.w / 2, d.x - d.r))
+    * Math.max(0, Math.min(s.y + size.h / 2, d.y + d.r) - Math.max(s.y - size.h / 2, d.y - d.r));
+  return spots.flatMap((s, i) => {
+    const home = gap(s, own);
+    if (others.every((d) => gap(s, d) > home)) return [{ s, rank: behindAny({ id: '', priority: 0, ...size, ...s }, places) ? 1 : 0, area: 0, then: i }];
+    return home > STRAY_PX ? [] : [{ s, rank: 2, area: others.reduce((sum, d) => sum + hidden(s, d), 0), then: home }];
+  }).sort((a, b) => a.rank - b.rank || a.area - b.area || a.then - b.then).map((x) => x.s);
+}
+/** How far from its mark a name may stand when it is by another mark too. */
+const STRAY_PX = 14;
 
 /** Where a name draws and how much room it takes: it is kept only when all of it is on the screen. */
 export function onScreen(b: NameBox, view: { w: number; h: number }): boolean {

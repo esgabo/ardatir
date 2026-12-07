@@ -19,7 +19,7 @@ import { framingAt, MAP_HALF_HEIGHT, MAP_VIEW, mapZoomFor, type Framing } from '
 import { buildMark, hostLook, hostTrail, markRadiusPx, trailLength } from './hostMarks';
 import type { PlaceXZ } from './hosts';
 import { buildTerrain, heightAt, type Terrain } from './mapTerrain';
-import { behindAny, courseOutline, fitNames, focusFraming, isRegion, mapPoint, namesShown, onScreen, regionNamed, pinScale, roadColour, scopeFraming, spreadMarks, wholeMapFraming, type NameBox, type ScreenRect } from './mapView';
+import { behindAny, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, orderSpots, placeNames, regionNamed, pinScale, roadColour, scopeFraming, spreadMarks, tagSpots, wholeMapFraming, type NameBox, type ScreenRect } from './mapView';
 import { QUALITY, type QualitySettings } from './quality';
 import { roadStrip } from './roads';
 import type { Stage } from './stage';
@@ -82,6 +82,10 @@ const MARK_VERTICES = 1500;
 const FLIGHT_LIFT_PX = 16;
 /** Host names are shown only while the view holds less ground than this across, in map units. */
 const HOST_NAMES_BELOW = 70;
+/** How far a host moves on the screen before the names are fitted again, in pixels. */
+const TAG_STEP_PX = 8;
+/** About how wide a host's name draws before it has been measured: its chip, and the serif's average letter. */
+const tagWidthGuess = (name: string): number => 14 + name.length * 5.4;
 /** The rim under every mark, pale, so a dark host reads on dark land. */
 const HALO_COLOUR = new THREE.Color('#efe6cc');
 
@@ -348,7 +352,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   };
   const ground = (x: number, z: number) => Math.max(0, heightAt(geo, x, z));
   interface MarkMeshRig { mesh: THREE.Mesh; position: THREE.BufferAttribute; shade: THREE.BufferAttribute; material: THREE.MeshBasicMaterial }
-  interface HostRig { draw: HostDraw; colour: THREE.Color; seed: number; marks: Map<HostMark, MarkMeshRig>; tag: CSS2DObject; tagWidth?: number; tagOn: boolean }
+  interface HostRig { draw: HostDraw; colour: THREE.Color; seed: number; marks: Map<HostMark, MarkMeshRig>; tag: CSS2DObject; tagWidth?: number; measured?: boolean; look?: { x: number; z: number; radiusPx: number; lift: number } }
   const rigs: HostRig[] = (opts.hosts ?? []).map((draw, i) => {
     const used = new Set<HostMark>([draw.host.mark, ...draw.host.keyframes.flatMap((k) => (k.mark ? [k.mark] : []))]);
     const marks = new Map<HostMark, MarkMeshRig>();
@@ -383,12 +387,18 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     const tag = new CSS2DObject(el);
     tag.visible = false;
     scene.add(tag);
-    return { draw, colour: new THREE.Color(draw.color), seed: i + 1, marks, tag, tagOn: false };
+    return { draw, colour: new THREE.Color(draw.color), seed: i + 1, marks, tag };
   });
 
-  /** Lays every host's mark for this `t` at this zoom; says which names want room, with a key that changes when any of that does. */
+  /**
+   * Lays every host's mark for this `t` at this zoom; says which names want room, with a key that changes only when
+   * a name appears or goes, or its mark has moved `TAG_STEP_PX` on the screen. The places the names are fitted at are
+   * snapped to that step, so the fit does not depend on which frame first crossed it.
+   */
   const layHosts = (t: number, ambient: number, pxPerUnit: number): string => {
     let key = '';
+    const step = TAG_STEP_PX / pxPerUnit;
+    const snap = (v: number) => Math.round(v / step) * step;
     for (const rig of rigs) {
       const look = hostLook(rig.draw.host, t, placeXZ);
       const shown = new Set<HostMark>();
@@ -416,13 +426,16 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
           m.material.opacity = alpha;
           shown.add(mark);
         }
-        rig.tag.position.set(look.x, ground(look.x, look.z) + 0.6, look.z);
-        (rig.tag.element as HTMLElement).style.marginTop = `${Math.round(radiusPx + 12)}px`;
+        // On the ground itself, so the pixels its name is set off by are the pixels from its mark at any zoom.
+        rig.tag.position.set(look.x, ground(look.x, look.z), look.z);
         (rig.tag.element as HTMLElement).style.opacity = String(Math.round(look.fade * 20) / 20);
       }
       for (const [mark, m] of rig.marks) m.mesh.visible = shown.has(mark);
-      rig.tagOn = look.on && look.fade > 0.5;
-      key += `${rig.tagOn ? `${look.x.toFixed(2)},${look.z.toFixed(2)},${Math.round(look.fade * 20)}` : '-'};`;
+      // A host that has thinned past half is no longer named.
+      rig.look = look.on && look.fade > 0.5
+        ? { x: snap(look.x), z: snap(look.z), radiusPx: Math.round(markRadiusPx(look.weight, pxPerUnit)), lift: look.marks.some((m) => m.mark === 'flight') ? FLIGHT_LIFT_PX : 0 }
+        : undefined;
+      key += `${rig.look ? `${rig.look.x.toFixed(3)},${rig.look.z.toFixed(3)},${rig.look.radiusPx},${rig.look.lift}` : '-'};`;
     }
     return key;
   };
@@ -469,6 +482,14 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       // Which names are on show: regions always, single places once the view has come in, the
       // focus whatever happens, and none on another's toes. Only worked out when the view moved.
       const clear = opts.keepClear?.() ?? [];
+      // A hidden name has no width, so a host's is guessed until it has been on the page: then it is measured, once,
+      // and the names fitted again with the true width.
+      for (const rig of rigs) {
+        if (rig.measured || !rig.tag.visible) continue;
+        rig.measured = true;
+        const w = (rig.tag.element as HTMLElement).offsetWidth;
+        if (w) { rig.tagWidth = w; fitted = ''; }
+      }
       const view = `${zoom.toFixed(3)}|${camera.position.x.toFixed(2)}|${camera.position.z.toFixed(2)}|${px.w}x${px.h}|${hostsKey}|${clear.map((r) => [r.x, r.y, r.w, r.h].map(Math.round).join(',')).join(';')}`;
       if (view === fitted) return;
       fitted = view;
@@ -510,23 +531,45 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       marks.forEach((m, i) => boxes.push({ id: `diamond:${i}`, x: m.x + shift[i].dx, y: m.y + shift[i].dy, w: 22, h: 22, priority: 1e9 }));
       // A host's name says whose mark it is, which the telling needs more than the name of a place it merely passes: it ranks above every such name, the heavier host first, and below only the place the view was framed on and a region.
       const roomForHosts = across < HOST_NAMES_BELOW;
+      // Where each host stands on the screen, and its mark there: a name goes by its own, and off the places' names
+      // where it can (which it still outranks when there is nowhere else to go).
+      const asked = new Map<number, { x: number; y: number }>();
+      const discs = new Map<number, { x: number; y: number; r: number }>();
       rigs.forEach((rig, i) => {
-        if (!rig.tagOn || !roomForHosts) return;
-        const el = rig.tag.element as HTMLElement;
-        if (el.offsetWidth) rig.tagWidth = el.offsetWidth;
-        const w = rig.tagWidth ?? (el.textContent?.length ?? 8) * 7 + 22;
-        here.copy(rig.tag.position).project(camera);
-        const box: NameBox = { id: `host:${i}`, x: (here.x * 0.5 + 0.5) * px.w, y: (-here.y * 0.5 + 0.5) * px.h + (parseInt(el.style.marginTop) || 0), w, h: 20, priority: 20 + rig.draw.host.weight };
-        if (onScreen(box, px) && !behindAny(box, clear)) boxes.push(box);
+        if (!rig.look || !roomForHosts) return;
+        here.set(rig.look.x, ground(rig.look.x, rig.look.z), rig.look.z).project(camera);
+        const at = { x: (here.x * 0.5 + 0.5) * px.w, y: (-here.y * 0.5 + 0.5) * px.h };
+        asked.set(i, at);
+        discs.set(i, { x: at.x, y: at.y - rig.look.lift, r: rig.look.radiusPx });
       });
-      const fit = fitNames(boxes);
-      for (const n of names) n.label.visible = fit.has(n.id);
-      rigs.forEach((rig, i) => { rig.tag.visible = fit.has(`host:${i}`); });
+      const placeRects = boxes.filter((b) => b.priority < 1e9).map((b) => ({ x: b.x - b.w / 2, y: b.y - b.h / 2, w: b.w, h: b.h }));
+      for (const [i, at] of asked) {
+        const rig = rigs[i];
+        const w = rig.tagWidth ?? tagWidthGuess(tr(rig.draw.name, lang));
+        const name = { id: `host:${i}`, w, h: 18, priority: 20 + rig.draw.host.weight };
+        const open = tagSpots(at, rig.look!.radiusPx, w, rig.look!.lift).filter((c) => onScreen({ ...name, ...c }, px) && !behindAny({ ...name, ...c }, clear));
+        const spots = orderSpots(open, name, discs.get(i)!, [...discs].filter(([j]) => j !== i).map(([, d]) => d), placeRects);
+        if (spots.length) boxes.push({ ...name, ...spots[0], elsewhere: spots.slice(1) });
+      }
+      const placed = placeNames(boxes);
+      for (const n of names) n.label.visible = placed.has(n.id);
+      rigs.forEach((rig, i) => {
+        const spot = placed.get(`host:${i}`), at = asked.get(i);
+        rig.tag.visible = !!spot;
+        if (!spot || !at) return;
+        const el = rig.tag.element as HTMLElement;
+        el.style.marginLeft = `${Math.round(spot.x - at.x)}px`;
+        el.style.marginTop = `${Math.round(spot.y - at.y)}px`;
+        // A name standing to the left of its mark ends in its colour chip, so the chip is against the mark.
+        const side = spot.x + (rig.tagWidth ?? tagWidthGuess(tr(rig.draw.name, lang))) / 2 <= at.x + 1 ? 'world-host before' : 'world-host';
+        if (el.className !== side) el.className = side;
+      });
     },
 
     resize(w, h) {
       aspect = w / h;
       px = { w, h };
+      for (const rig of rigs) { rig.tagWidth = undefined; rig.measured = false; } // the type is smaller on a phone
       Object.assign(camera, { left: -MAP_HALF_HEIGHT * aspect, right: MAP_HALF_HEIGHT * aspect, top: MAP_HALF_HEIGHT, bottom: -MAP_HALF_HEIGHT });
       camera.updateProjectionMatrix();
     },

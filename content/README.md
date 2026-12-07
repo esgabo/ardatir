@@ -423,7 +423,7 @@ hosts:
 
 Keys rise in `t`, and everything about a host is a pure function of `t`.
 
-**Give each host its own ground.** Two hosts on the same spot are drawn one on the other, so the build warns when two that are both on the map are closer than 0.25 unit (about two and a half miles) at any moment of the telling (`docs/DESIGN.md` §4.10, "How a host is drawn"). Where the books name a valley and a side and give no distance (the Five Armies), stand each host a few miles from the others with `x`/`z` and say in a comment that the battle is composed. A host with a `fade` keyframe thins to nothing *on the way there*, so stand it where it dies; a keyframe's `mark` or `weight` change eases in over a couple of seconds, it does not pop.
+**Give each host its own ground.** Two hosts on the same spot are drawn one on the other, so the build warns when two that are both on the map are closer than 0.25 unit (about two and a half miles) at any moment of the telling (`docs/DESIGN.md` §4.10, "How a host is drawn"). Where the books name a valley and a side and give no distance (the Five Armies), stand each host a few miles from the others with `x`/`z`, on the side the text puts it and arriving in the text's order, and say in a comment that the battle is composed. Keep a host clear of the diamonds too: a diamond covers the mark under it. A host with a `fade` keyframe thins to nothing *on the way there*, so stand it where it dies; a keyframe's `mark` or `weight` change eases in over a couple of seconds, it does not pop.
 
 #### `roads`: a journey painted on the map
 

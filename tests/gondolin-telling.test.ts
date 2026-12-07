@@ -6,6 +6,7 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
+import { HOSTS_APART } from '../scripts/content/arcs.ts';
 import { insidePolygon, type LinePoint } from '../src/data/geometry.ts';
 import { hostAt } from '../src/scene/hosts.ts';
 import { framingAt, framingWidth, mapZoomFor, MAP_HALF_HEIGHT, MAP_ELEVATION } from '../src/scene/framing.ts';
@@ -34,11 +35,39 @@ describe('the Fall of Gondolin, told over the map', () => {
 
   it('takes the survivors out through the cleft and round the ring, never back across Tumladen', () => {
     const survivors = host('survivors');
-    const cleft = survivors.keyframes.findIndex((k) => k.x === 7.5 && k.z === 17.5);
-    expect(cleft, 'a keyframe on the north side of the cleft').toBeGreaterThan(0);
-    for (const t of steps(survivors.keyframes[cleft].t, 1)) {
+    const cleftXZ = placeXZ('cirith-thoronath')!;
+    const out = steps(passage('cleft').from, 1, 2000).find((t) => hostAt(survivors, t, (id) => placeXZ(id)!).z < cleftXZ.z)!;
+    expect(out, 'they come out on the north side of the cleft').toBeDefined();
+    for (const t of steps(out, 1)) {
       const h = hostAt(survivors, t, (id) => placeXZ(id)!);
       expect(insidePolygon(h.x, h.z, ring), `at t=${t.toFixed(3)} (${h.x.toFixed(1)}, ${h.z.toFixed(1)})`).toBe(false);
+    }
+  });
+
+  // "the enemy was waiting in it" (the `cleft` passage, review of #178): the ambush is in Cirith Thoronath
+  // itself, not on the plain behind the survivors.
+  it('stages the ambush in the cleft: the host waiting just beyond it, the survivors on the road just short of it, the eagles on its shoulder', () => {
+    const cleft = placeXZ('cirith-thoronath')!;
+    const where = (word: string, t: number) => hostAt(host(word), t, (id) => placeXZ(id)!);
+    const off = (word: string, t: number) => Math.hypot(where(word, t).x - cleft.x, where(word, t).z - cleft.z);
+    const waiting = where('host-of-angband', passage('cleft').from);
+    expect(Math.hypot(waiting.x - cleft.x, waiting.z - cleft.z), 'there before the survivors').toBeLessThan(0.8);
+    for (const t of [0.705, 0.721, 0.735]) {
+      expect(off('host-of-angband', t), `the host at ${t}`).toBeLessThan(0.8);
+      expect(off('survivors', t), `the survivors at ${t}`).toBeLessThan(0.8);
+      expect(off('crissaegrim', Math.max(t, 0.721)), `the eagles`).toBeLessThan(1);
+      expect(where('host-of-angband', t).z, 'beyond the cleft').toBeLessThan(cleft.z);
+      expect(where('survivors', t).z, 'short of it').toBeGreaterThan(cleft.z);
+      expect(where('survivors', t).x, 'on the road out of the city').toBeCloseTo(cleft.x, 1);
+    }
+  });
+
+  it('keeps every host on ground of its own, from the coming of the host to the sea', () => {
+    for (const t of steps(0.2, 1, 8000)) {
+      const on = arc.hosts.map((h) => hostAt(h, t, (id) => placeXZ(id)!)).filter((h) => h.on);
+      for (let i = 0; i < on.length; i++) for (let j = i + 1; j < on.length; j++) {
+        expect(Math.hypot(on[i].x - on[j].x, on[i].z - on[j].z), `t = ${t.toFixed(4)}`).toBeGreaterThanOrEqual(HOSTS_APART);
+      }
     }
   });
 

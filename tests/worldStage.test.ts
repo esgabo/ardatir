@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import type { Place } from '../src/data/types.ts';
 import { createWorldStage } from '../src/scene/worldStage.ts';
+import { heightAt } from '../src/scene/mapTerrain.ts';
 import { FIXTURE_GEOGRAPHY as geo } from './fixtures/mapGeography.ts';
 
 interface FakeEl {
@@ -214,6 +215,88 @@ describe('createWorldStage: the hosts of a telling (#141)', () => {
     expect(tag!.parentNode).toBeTruthy();
     stage.dispose();
     expect(tag!.parentNode).toBeNull(); // its two spans go with it
+  });
+
+  // A host's name is moved, not dropped, and the fit is only worked out again when something has moved far enough
+  // to change it (review of #178): reading a label's width is what a fit costs, so it is what is counted.
+  const looking = (stage: ReturnType<typeof createWorldStage>) => {
+    stage.resize(1280, 800);
+    const camera = stage.camera as THREE.OrthographicCamera;
+    camera.zoom = 6;
+    camera.position.set(35, 60, 50);
+    camera.lookAt(35, 0, 8);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+  };
+  const countReads = () => {
+    let reads = 0;
+    for (const el of made) Object.defineProperty(el, 'offsetWidth', { get: () => { reads++; return 0; }, configurable: true });
+    return () => reads;
+  };
+
+  it('works the names out again only when a host has moved far enough on the screen', () => {
+    const stage = createWorldStage(geo, { places: PLACES, lang: 'en', telling, hosts: [draw] });
+    looking(stage);
+    const reads = countReads();
+    stage.update(0.4, 0);
+    stage.update(0.4, 0);
+    const once = reads();
+    expect(once).toBeGreaterThan(0);
+    // A step of the playhead that moves the host a pixel or two.
+    stage.update(0.40015, 0);
+    stage.update(0.4003, 0);
+    expect(reads()).toBe(once);
+    stage.update(0.5, 0);
+    expect(reads()).toBeGreaterThan(once);
+  });
+
+  // A hidden name has no width, so the first fit guesses it; once it is on the page it is measured, once.
+  it('fits the names once more when a host\'s name can first be measured, and not again', () => {
+    const stage = createWorldStage(geo, { places: PLACES, lang: 'en', telling, hosts: [draw] });
+    looking(stage);
+    const tag = (stage.scene.children as unknown as { element?: FakeEl; visible: boolean }[]).find((o) => o.element?.className === 'world-host')!;
+    let reads = 0;
+    for (const el of made) Object.defineProperty(el, 'offsetWidth', { get: () => { reads++; return el === tag.element && tag.visible ? 70 : 0; }, configurable: true });
+    stage.update(0.4, 0);
+    const first = reads;
+    stage.update(0.4, 0);
+    const measured = reads;
+    expect(measured, 'fitted again with the real width').toBeGreaterThan(first + 1);
+    stage.update(0.4, 0);
+    stage.update(0.4, 0);
+    expect(reads).toBe(measured);
+  });
+
+  it('stands a host\'s name clear of its own mark, in pixels from the ground the mark stands on', () => {
+    const stage = createWorldStage(geo, { places: PLACES, lang: 'en', telling, hosts: [draw] });
+    looking(stage);
+    stage.update(0.4, 0);
+    const objects = stage.scene.children as unknown as { element?: FakeEl; visible: boolean; position: { x: number; y: number; z: number } }[];
+    const tag = objects.find((o) => o.element?.className === 'world-host')!;
+    expect(tag.visible).toBe(true);
+    // Anchored on the ground itself: an anchor in the air would put the name back on its mark as the view comes in.
+    const plain = createWorldStage(geo, { places: PLACES, lang: 'en', telling, hosts: [{ ...draw, host: { ...host, keyframes: [{ t: 0.2, at: 'rivendell', action: 'hold' as const }] } }] });
+    plain.update(0.4, 0);
+    const at = (plain.scene.children as unknown as { element?: FakeEl; position: { y: number } }[]).find((o) => o.element?.className === 'world-host')!;
+    expect(at.position.y).toBeCloseTo(Math.max(0, heightAt(geo, 34, -7)), 6);
+    expect(parseInt(tag.element!.style.marginTop)).toBeGreaterThan(0);
+    expect(tag.element!.style.marginLeft).toBe('0px');
+  });
+
+  it('puts the colour chip at the end next to the mark when the name stands to its left', () => {
+    // Everything from the host eastwards is covered, so only the spots to its west are open.
+    let from = Infinity;
+    const stage = createWorldStage(geo, { places: PLACES, lang: 'en', telling, hosts: [draw], keepClear: () => [{ x: from, y: -1000, w: 5000, h: 5000 }] });
+    looking(stage);
+    const tag = (stage.scene.children as unknown as { element?: FakeEl; visible: boolean }[]).find((o) => o.element?.className.startsWith('world-host'))!;
+    stage.update(0.4, 0);
+    expect(tag.element!.className).toBe('world-host');
+    const at = new THREE.Vector3(35, Math.max(0, heightAt(geo, 35, 7.5)), 7.5).project(stage.camera);
+    from = (at.x * 0.5 + 0.5) * 1280 - 1;
+    stage.update(0.4, 0);
+    expect(tag.visible).toBe(true);
+    expect(parseInt(tag.element!.style.marginLeft)).toBeLessThan(0);
+    expect(tag.element!.className).toBe('world-host before');
   });
 
   it('with no hosts there is nothing of them: no meshes, no tags', () => {

@@ -34,7 +34,7 @@ beats:
 
 # Bree to the Shire and back; along the Road to the Ford; under the Misty Mountains; out to Beorn
 # and the edge of Mirkwood; the north of the forest down to the Long Lake; in on the Mountain; out
-# wide to take in the hosts coming to it from three sides; close on the battle, held while it lasts; then the whole
+# wide to take in the hosts coming to it from three sides; close on the battle, held until Beorn has come; then the whole
 # road home, wide enough to hold Bag End and Erebor at once.
 camera:
   - { t: 0, x: -2, z: -2, width: 26 }
@@ -45,10 +45,11 @@ camera:
   - { t: 0.502, x: 62, z: -4, width: 34 }
   - { t: 0.595, x: 73, z: -11, width: 16 }
   - { t: 0.697, x: 66, z: -18, width: 62 }
-  - { t: 0.824, x: 74.2, z: -11.3, width: 9 }
-  # Held through the battle itself, 0.834 to 0.864, so the hosts are seen at their size and not mid-way out (#141).
-  - { t: 0.866, x: 74.2, z: -11.3, width: 9 }
-  - { t: 0.884, x: 32, z: -5, width: 100 }
+  # Held on the field from before the battle is joined until Beorn has come, so the hosts are seen at their size and
+  # not mid-way out; a phone gets a closer width of its own, so the marks and their names have room (#141, #160).
+  - { t: 0.824, x: 74.6, z: -12.1, width: 6.5, portrait: 3.9 }
+  - { t: 0.872, x: 74.6, z: -12.1, width: 6.5, portrait: 3.9 }
+  - { t: 0.892, x: 32, z: -5, width: 100 }
   - { t: 1, x: 32, z: -5, width: 100 }
 
 # Which of the arc's twenty-eight scenes the telling reaches, and when. The four it does not stop
@@ -80,13 +81,16 @@ scenes:
   return-to-rivendell: 0.93
   the-auction-at-bag-end: 0.988
 
-# The battle is composed, not measured (docs/DESIGN.md §4.10). The book names the valley between the
-# Mountain's southern spurs and who came from which side, and gives no distance, so every host
-# stands on ground of its own a few miles from the others around Dale (74, -12), and none is drawn on
-# another (the build warns when two are). The elves hold the valley's west side and the men its south,
-# by the road from the Lake; Dáin's dwarves come round the east spur; the goblins and the wolves come
-# down on the north side, where the spurs meet the Mountain's flank; Thorin's company sallies from the
-# gate (75, -13), Beorn from the north-west, and the eagles wheel over the middle of it all.
+# The battle is composed, not measured (docs/DESIGN.md §4.10), after The Hobbit ch. 17: the goblins and the wolves
+# are let into the valley between the Mountain's spurs, before the Front Gate and about Dale; the elves hold the
+# southern spur, and the Lake-men stand with Dáin's dwarves on the eastern one. The book gives no distances, and Dale
+# (74, -12) and the Gate (75, -13) stand wider apart here than a day of fighting would put them, so every station is
+# judged: a few miles from the next, none drawn on another (the build warns when two are) and none under a diamond.
+# So the valley is the ground between the Gate and Dale, the southern spur the side south of it and the eastern spur
+# the side east of it. Then, in the chapter's order: Thorin sallies from the gate when the fight is already joined,
+# the eagles come out of the west when it goes badly, and Beorn comes last.
+# Not drawn: the cloud of bats over the goblins. They are none of the five armies, the telling's words never name
+# them, and a ninth mark in the valley would crowd out the others; the battle's own scene can show the darkened sky.
 hosts:
   # The goblins of the north, from Gundabad down the eastern foot of the mountains to the
   # Lonely Mountain. Gundabad is not a place in content/places/, so its first keyframe is a point:
@@ -102,9 +106,10 @@ hosts:
     keyframes:
       - { t: 0.721, x: 42, z: -28, action: hold }
       - { t: 0.78, x: 60, z: -24, action: march }
-      - { t: 0.814, x: 73, z: -16, action: march, mark: mass }
-      - { t: 0.834, x: 74.6, z: -14, action: fight }
-      - { t: 0.864, x: 74.6, z: -14, action: fade }
+      - { t: 0.814, x: 73, z: -15, action: march, mark: mass }
+      - { t: 0.834, x: 74.45, z: -12.45, action: march }
+      - { t: 0.862, x: 74.45, z: -12.45, action: fight }
+      - { t: 0.88, x: 74.45, z: -12.45, action: fade }
 
   # The wolves of the wild ride with them: a swarm ahead of the column, not a body in its own order.
   - faction: wargs
@@ -113,25 +118,28 @@ hosts:
     keyframes:
       - { t: 0.733, x: 44, z: -27, action: hold }
       - { t: 0.792, x: 63, z: -23, action: march }
-      - { t: 0.824, x: 72.5, z: -15.5, action: march }
-      - { t: 0.834, x: 72.9, z: -13.6, action: fight }
-      - { t: 0.864, x: 72.9, z: -13.6, action: fade }
+      - { t: 0.822, x: 72.6, z: -14.2, action: march }
+      - { t: 0.834, x: 73.8, z: -12.75, action: march }
+      - { t: 0.862, x: 73.8, z: -12.75, action: fight }
+      - { t: 0.88, x: 73.8, z: -12.75, action: fade }
 
   # Dáin's dwarves: no place for the Iron Hills either. They lie east of the Mountain, further than
   # a day's march; the sources give a forced march of some days and no distance, so the first
   # keyframe is a point about a hundred and fifty miles east, judged, the loosest number in this
-  # telling. They come in round the Mountain's east spur (76, -12.6) and down into the valley.
+  # telling. They come in from the east and take the eastern spur beside the men.
   - faction: dwarves-of-the-iron-hills
     mark: column
     weight: 2
     keyframes:
       - { t: 0.709, x: 90, z: -16, action: hold }
       - { t: 0.768, x: 80, z: -15, action: march }
-      - { t: 0.804, x: 76, z: -12.6, action: march }
-      - { t: 0.834, x: 75.6, z: -11.3, action: fight }
+      - { t: 0.804, x: 76.4, z: -12.6, action: march }
+      - { t: 0.832, x: 76.15, z: -12.2, action: march }
+      - { t: 0.884, x: 76.15, z: -12.2, action: fight }
 
   # The Elvenking's host: out of the halls, down to Lake-town to help the homeless (on the shore
-  # beside the town, where the men are), and north with the men to the valley of Dale, the west side.
+  # beside the town, where the men are), north with the men to the valley of Dale, and onto the southern
+  # spur when the goblins are seen.
   - faction: elves-of-mirkwood
     mark: column
     weight: 3
@@ -139,7 +147,9 @@ hosts:
       - { t: 0.623, at: elvenking-halls, action: hold }
       - { t: 0.679, x: 71.2, z: -8.2, action: march }
       - { t: 0.744, x: 72.9, z: -11.1, action: march }
-      - { t: 0.834, x: 72.9, z: -11.1, action: fight }
+      - { t: 0.806, x: 72.9, z: -11.1, action: hold }
+      - { t: 0.832, x: 74.2, z: -11.1, action: march }
+      - { t: 0.884, x: 74.2, z: -11.1, action: fight }
 
   - faction: men-of-lake-town
     mark: column
@@ -147,7 +157,9 @@ hosts:
     keyframes:
       - { t: 0.66, at: lake-town, action: hold }
       - { t: 0.744, x: 74.2, z: -10.2, action: march }
-      - { t: 0.834, x: 74.2, z: -10.2, action: fight }
+      - { t: 0.806, x: 74.2, z: -10.2, action: hold }
+      - { t: 0.832, x: 75.45, z: -12.05, action: march }
+      - { t: 0.884, x: 75.45, z: -12.05, action: fight }
 
   # Thorin's company walled in behind the gate, then out of it at the charge.
   - faction: thorins-company
@@ -155,8 +167,9 @@ hosts:
     weight: 1
     keyframes:
       - { t: 0.623, at: erebor, action: hold }
-      - { t: 0.82, at: erebor, action: hold }
-      - { t: 0.834, x: 74.9, z: -12.5, action: fight }
+      - { t: 0.84, at: erebor, action: hold }
+      - { t: 0.846, x: 74.95, z: -12.65, action: march }
+      - { t: 0.884, x: 74.95, z: -12.65, action: fight }
 
   # The eagles of the Misty Mountains, who had long hated goblins, saw them gather and come.
   - faction: eagles-of-the-misty-mountains
@@ -164,9 +177,11 @@ hosts:
     weight: 2
     keyframes:
       - { t: 0.768, at: eagles-eyrie, action: hold }
-      - { t: 0.824, x: 74, z: -12.1, action: fly }
-      - { t: 0.854, x: 74, z: -12.1, action: fight }
-      - { t: 0.874, x: 74, z: -12.1, action: fade }
+      - { t: 0.812, at: eagles-eyrie, action: hold }
+      - { t: 0.842, x: 70.5, z: -12.6, action: fly }
+      - { t: 0.85, x: 73.2, z: -12.05, action: fly }
+      - { t: 0.876, x: 73.2, z: -12.05, action: fight }
+      - { t: 0.892, x: 73.2, z: -12.05, action: fade }
 
   # Beorn came alone, as a bear, and a lone being is a character, not a faction (CLAUDE.md,
   # Decisions): so he is a plain `label` here, a body of one, and not a side.
@@ -175,10 +190,11 @@ hosts:
     mark: trickle
     weight: 1
     keyframes:
-      - { t: 0.792, at: beorns-house, action: hold }
-      - { t: 0.834, x: 73.5, z: -12.8, action: march }
-      - { t: 0.854, x: 73.5, z: -12.8, action: fight }
-      - { t: 0.874, x: 73.5, z: -12.8, action: fade }
+      - { t: 0.81, at: beorns-house, action: hold }
+      - { t: 0.851, x: 71.5, z: -11.4, action: march }
+      - { t: 0.857, x: 74.45, z: -11.8, action: march }
+      - { t: 0.876, x: 74.45, z: -11.8, action: fight }
+      - { t: 0.892, x: 74.45, z: -11.8, action: fade }
 
 # The three roads of 2941, each painted as the telling reaches its stops. Where the company's
 # road and Bilbo's and Gandalf's are the same road they are the same stretch, and a leg with no

@@ -74,8 +74,11 @@ scenes:
 
 hosts:
   # Morgoth's host: out of Angband across Ard-galen, over the Encircling Mountains in the dark,
-  # a column until it is inside the city and a mass while it sacks it. It fights no battle of our
-  # own content, so being named here is what its faction file exists for (§4.10).
+  # a column until it is inside the city and a mass while it sacks it. Its ambush is in Cirith
+  # Thoronath itself, waiting there when the survivors come (the `cleft` passage): it goes up the east
+  # side of the plain, so as not to walk through them, stands just beyond the cleft until the eagles
+  # drive it off, and falls back to the city. It fights no battle of our own content, so being named
+  # here is what its faction file exists for (§4.10).
   - faction: host-of-angband
     mark: column
     weight: 4
@@ -85,21 +88,18 @@ hosts:
       - { t: 0.3, x: 7, z: 19, action: march }
       - { t: 0.332, at: gondolin, action: fight, mark: mass }
       - { t: 0.651, at: gondolin, action: hold }
-      - { t: 0.675, x: 7.4, z: 21, action: march, mark: column, weight: 2 }
-      - { t: 0.721, x: 7.4, z: 21, action: fight }
+      - { t: 0.665, x: 9.6, z: 21, action: march, mark: column, weight: 2 }
+      - { t: 0.68, x: 8.45, z: 18.65, action: march }
+      - { t: 0.735, x: 8.45, z: 18.65, action: fight }
+      - { t: 0.755, x: 10.2, z: 18.3, action: flee }
       - { t: 0.778, at: gondolin, action: hold, mark: mass, weight: 4 }
 
-  # What is left of the city: out under the plain, up to the cleft in the northern wall, held
-  # there while Glorfindel buys them the pass, then out through it, over the mountains and down into
-  # the Vale of Sirion, and the long road down the river to the sea ("Of Tuor and the Fall of
-  # Gondolin"). The cleft (Cirith Thoronath) is cut in the north side of the Encircling Mountains
-  # (content/maps/beleriand.yaml), so the way south goes round the ring's outside: west over its
-  # northern shoulder to the head of the vale, then down the river past the ring's west side. A
-  # straight line from the cleft to the river's lower reaches would run back across Tumladen and read
-  # as fleeing through the burning city (review of #156). The two points between are the vale's own:
-  # its head below the Pass ([2, 21], where the road from the cleft meets it), and the Sirion's bank
-  # where the river passes the ring's west side ([1.5, 26]). Not a side in anybody's battle, so it
-  # carries its own name and colour rather than a faction.
+  # What is left of the city: out under the plain, up the road to the cleft in the northern wall, held just
+  # short of it while Glorfindel buys them the pass, then through it, over the mountains and down into the Vale
+  # of Sirion, and the long road down the river to the sea ("Of Tuor and the Fall of Gondolin"). Every station
+  # is on the road painted under them: from the city to the cleft (8, 19), from the cleft to the head of the
+  # vale ([2, 21]) and down the Sirion's bank ([1.5, 26]), so none of it runs back across Tumladen (review of
+  # #156). Not a side in anybody's battle, so it carries its own name and colour rather than a faction.
   - label: { en: The survivors of Gondolin, es: Los supervivientes de Gondolin }
     color: "#8fb6c8"
     mark: trickle
@@ -107,9 +107,10 @@ hosts:
     keyframes:
       - { t: 0.587, x: 8.5, z: 23, action: hold }
       - { t: 0.635, x: 8, z: 22, action: flee }
-      - { t: 0.683, x: 7, z: 20, action: flee }
-      - { t: 0.74, x: 7, z: 20, action: hold }
-      - { t: 0.765, x: 7.5, z: 17.5, action: flee }
+      - { t: 0.683, x: 8, z: 20.4, action: flee }
+      - { t: 0.7, x: 8, z: 19.45, action: flee }
+      - { t: 0.74, x: 8, z: 19.45, action: hold }
+      - { t: 0.752, x: 8, z: 18.97, action: flee }
       - { t: 0.8, x: 2, z: 21, action: flee }
       - { t: 0.84, x: 1.5, z: 26, action: flee }
       - { t: 0.875, x: 4.5, z: 44, action: march }
@@ -119,16 +120,18 @@ hosts:
   # The eagles of the Crissaegrim come off their own peaks, which are the Encircling Mountains'
   # southern ones (content/maps/beleriand.yaml), across the plain to the cleft in the north wall,
   # clear the heights, and are gone over the mountains' north side. They start on the Crissaegrim
-  # themselves, (8, 29) on the ring's south side, so the label is where they are. They cross the plain
-  # on its east side and strike at the cleft's east shoulder (8.6, 19.2), so the host's mark, the
-  # survivors' and theirs are three marks and not one (the build warns when two stand on each other).
+  # themselves, (8, 29) on the ring's south side, so the label is where they are, and strike at the
+  # cleft's western shoulder (7.3, 18.8). The three marks at the cleft are a few miles apart, composed so
+  # that none is drawn on another (the build warns when two are): the survivors short of it, the enemy
+  # waiting on the far side of it, the eagles over its shoulder.
   - label: { en: The eagles of the Crissaegrim, es: Las águilas de Crissaegrim }
     color: "#c8b273"
     mark: flight
     weight: 1
     keyframes:
       - { t: 0.683, x: 8, z: 29, action: fly }
-      - { t: 0.721, x: 8.6, z: 19.2, action: fight }
+      - { t: 0.721, x: 7.3, z: 18.8, action: fight }
+      - { t: 0.735, x: 7.3, z: 18.8, action: fight }
       - { t: 0.778, x: 6, z: 16, action: fade }
 
 # Tuor's road in, and the survivors' road out. The flight paints through the `cleft` and `havens`
