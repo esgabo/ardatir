@@ -20,7 +20,7 @@ import { buildMark, hostLook, hostTrail, markRadiusPx, trailLength } from './hos
 import type { PlaceXZ } from './hosts';
 import { LIGHT, MAP_PALETTE, PALETTES, type PaletteId } from './mapPalette';
 import { boundsOf, buildTerrain, heightAt, type Terrain } from './mapTerrain';
-import { behindAny, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, orderSpots, placeNames, regionNamed, pinScale, riverPx, scopeFraming, slideOntoMap, spreadMarks, tagSpots, wholeMapFraming, type NameBox, type ScreenRect } from './mapView';
+import { behindAny, courseOutline, focusFraming, isRegion, mapPoint, namesShown, offRoads, onScreen, orderSpots, placeNames, regionNamed, pinScale, riverPx, scopeFraming, slideOntoMap, spreadMarks, tagSpots, wholeMapFraming, type NameBox, type ScreenRect } from './mapView';
 import { QUALITY, type QualitySettings } from './quality';
 import { roadStrip, smoothPath } from './roads';
 import type { Stage } from './stage';
@@ -68,6 +68,8 @@ export interface WorldOptions {
 
 /** The room kept between the card's foot and the northernmost marker when a view slides: a diamond and its name, in pixels. */
 const CARD_GAP = 56;
+/** How much taller than itself a name counts when kept off roads, in pixels: strands lie side by side beyond a road's own line. */
+const ROAD_ROOM = 14;
 /** What a diamond of several scenes says it holds (the number goes before it). */
 const SCENES = { en: 'scenes', es: 'escenas' };
 
@@ -558,6 +560,12 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       const boxes: NameBox[] = [];
       /** Where each name's own point falls on the screen, to set it off from there once its place is chosen. */
       const anchors = new Map<string, { x: number; y: number }>();
+      // The roads as they fall on the screen, so a name can stand off them. An atlas only: a telling's roads
+      // are painted as it goes, and its names would be keeping off roads nobody can see yet.
+      const lines = opts.telling ? [] : roads.flatMap((r) => r.legs.map((l) => l.path.map(([x, z]) => {
+        here.set(x, heightAt(geo, x, z), z).project(camera);
+        return { x: (here.x * 0.5 + 0.5) * px.w, y: (-here.y * 0.5 + 0.5) * px.h };
+      })));
       for (const n of names) {
         const by = shifted.get(n.id) ?? { dx: 0, dy: 0 };
         if (!(n.region || single || n.marked || n.id === opts.focus)) continue;
@@ -572,10 +580,11 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
         const x = at.x + by.dx, y = at.y + by.dy;
         const box = { id: n.id, w, h: n.region ? 24 : 18, priority: n.rank };
         // Above its diamond, else below it, else to either side: the first of them that is whole on the
-        // screen and clear of the page. A name cut by the edge reads as a mistake, so with none it waits.
-        const spots = (n.lift
+        // screen and clear of the page, those no road crosses before those one does. A name cut by the edge
+        // reads as a mistake, so with none it waits.
+        const spots = offRoads({ w: box.w, h: box.h + ROAD_ROOM }, (n.lift
           ? [{ x, y: y - n.lift }, { x, y: y + n.lift }, { x: x + w / 2 + 14, y }, { x: x - w / 2 - 14, y }]
-          : [{ x, y }]).filter((spot) => onScreen({ ...box, ...spot }, px) && !behindAny({ ...box, ...spot }, clear));
+          : [{ x, y }]).filter((spot) => onScreen({ ...box, ...spot }, px) && !behindAny({ ...box, ...spot }, clear)), lines);
         if (!spots.length) continue;
         boxes.push({ ...box, ...spots[0], elsewhere: spots.slice(1), always: n.id === opts.focus });
       }
