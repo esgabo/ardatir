@@ -255,15 +255,21 @@ places in `out/map/<map>.svg`, a review aid that never ships.
 
 `content/maps/beleriand.yaml` (#142) follows the same rules and is drawn from The Silmarillion
 alone, a comment on every point. What it holds: the Great Sea down the west (the Firth of Drengist
-cut in at Losgar, Nevrast and the Falas, the Bay of Balar below, the Havens of Sirion on its
-shore); Lake Mithrim; the Iron Mountains with Thangorodrim taller on them; the Ered Wethrin; the
-Echoriath as a ring of eight points five units round Gondolin (the city stands on the plain
-inside, and the cleft the Fall of Gondolin tells is on its north side); Dorthonion; the Blue
-Mountains as the eastern wall; and the Sirion, Narog, Teiglin, Esgalduin and Gelion. Doriath,
-Brethil and Nan Elmoth are woods taken from their places. The north is not claimed: Beleriand's
-coast there is the Iron Mountains' side and nothing in the book draws it, so the land simply runs
-off the slab. Distances inside it are the judgment the coordinates already were (see the
-confidence list on #88), so a river or a ring may move when a place does.
+running in from Losgar at its mouth, Vinyamar on Nevrast's shore, the Falas, a shallow Bay of
+Balar below with the Mouths of Sirion and of the Gelion on it); Lake Mithrim; the Iron Mountains
+with Thangorodrim taller on them; the Ered Wethrin, which closes Hithlum on the east and, by its
+southern arm, on the south; the Ered Lómin on Hithlum's west, with Nevrast beyond; the Echoriath
+as a ring of eight points five units round Gondolin (the city stands on the open plain inside,
+and the cleft, Cirith Thoronath, is cut in its north side; the Crissaegrim are its southern
+peaks); Dorthonion; the Blue Mountains as the eastern wall; and the Sirion, Narog, Teiglin,
+Esgalduin and Gelion, each rising and joining where the text puts it. Doriath's wood is drawn
+smaller than the realm's radius so it never reaches Tumladen; Brethil's is the strip between the
+Teiglin and the Sirion; Nan Elmoth is taken from its place. The north is not claimed: nothing
+in the book draws the coast there, so the land simply runs off the slab. Which bank of the Sirion Gondolin stands on is the one thing the coordinates may have
+wrong (the text suggests the west; the anchor is at x 8, east of the river as drawn): it is
+left as the places have it, and a move would be a place fix for #88. Distances inside it are
+the judgment the coordinates already were (see the confidence list on #88), so a river or a ring
+may move when a place does.
 
 ## Terrain: the land under the map
 
