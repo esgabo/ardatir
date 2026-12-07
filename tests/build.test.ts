@@ -1026,6 +1026,14 @@ describe('broken content', () => {
     });
   }
 
+  it('finds a figure that runs through another in a fraction of a second', () => {
+    // Bilbo is at x = 0.5025 at t = 0.5025; gandalf crosses his spot in ~0.004 of the event, between
+    // two samples of a 200-step check. Only the finer sampling the build uses sees it (#165).
+    const r = buildWith([{ file: STAGING, replace: ['      - { t: 0.4, x: 1.5, z: -1.5, action: talk }\n', '      - { t: 0.4, x: 1.5, z: -1.5, action: talk }\n      - { t: 0.49, x: 0.5025, z: -3, action: run }\n      - { t: 0.515, x: 0.5025, z: 3, action: run }\n'] }]);
+    expect(r.errors).toEqual([]);
+    expect(r.warnings.some((w) => /bilbo and gandalf walk through each other at t = 0\.50/.test(w)), r.warnings.join('\n')).toBe(true);
+  });
+
   it('warns when a `kin` entry says what the parentage already says', () => {
     const r = buildWith([{ file: BILBO, replace: ['home: bag-end', 'kin:\n  - { id: mungo, as: ancestor }\nhome: bag-end'] }]);
     expect(r.errors).toEqual([]);
