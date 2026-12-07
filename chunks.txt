@@ -1,4 +1,4 @@
 CI=true npm run build (no chunk over budget):
-worldStage  9.23 kB (gzip 4.35 kB)   its own chunk
+worldStage  10.80 kB (gzip 5.05 kB)   its own chunk
+index      170.26 kB (gzip 57.44 kB)
 three      545.35 kB (gzip 139.18 kB)
-index      170.24 kB (gzip 57.43 kB)
