@@ -686,11 +686,18 @@ route of its own — it stays a card in the sidebar's **Stories** view (§3.3), 
 this story over the map →* on the arcs that have a telling. There is no `follow=` at this scale:
 following a mark on a map is not following a life.
 
-**The worked example** is `content/arcs/the-fall-of-gondolin/` — a `narration.yaml` of ten
-passages and a `staging.yaml` with the framing, three hosts (Morgoth's by faction, the refugees
-and the eagles by label), the two roads and the seven scenes the telling stops at, out of the
-arc's thirteen. The build does not read `arcs/<id>/` yet, so the folder is ignored and the arc is
-still its flat file; the folder's own `README.md` says what the build has to learn to accept it.
+**The worked examples** are two. `content/arcs/the-fall-of-gondolin/` is the First Age's: a
+`narration.yaml` of ten passages and a `staging.yaml` with the framing, three hosts (Morgoth's by
+faction, the refugees and the eagles by label), the two roads and the seven scenes the telling
+stops at, out of the arc's thirteen. `content/arcs/the-quest-of-erebor/` is the Third Age's, and
+covers a whole year of travelling rather than one night: ten passages, three roads (the dwarves',
+Bilbo's and Gandalf's, which share most of their stops and so run as parallel strands), twenty-four
+of the arc's twenty-eight scenes, and eight hosts for the Five Armies, every faction of the battle's
+two `sides` by name. Two things in it are worth copying. A place the content does not hold
+(Gundabad, the Iron Hills) is a keyframe's `x`/`z` with a comment saying where the sources put it
+and how loosely, rather than a place file made for one telling. And Beorn, who comes alone, is a
+`label` host of weight 1, because a host takes a faction or a label and never a character: he is
+still a character in the battle's own staging (§4.9).
 
 **The time cursor and the lanes gain nothing from this, on purpose.** An arc's `t` is narration
 time, not history: one passage may cover four hundred years of a hidden city and the next a single

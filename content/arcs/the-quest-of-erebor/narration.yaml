@@ -1,0 +1,45 @@
+# The Quest of Erebor, told over the map of Middle-earth (docs/DESIGN.md §4.10).
+#
+# Our own words throughout. Sources: The Hobbit (chapters 1, 3, 4, 6, 8–10, 12, 14, 15, 17 and 19)
+# and, for why Gandalf wanted it done at all, "The Quest of Erebor" in Unfinished Tales.
+# Read by the narrator of the Third Age (the arc's first event is the meeting in Bree).
+
+- id: bree
+  en: "It began at an inn in Bree, in the March of 2941, with a wizard who feared a dragon. Gandalf cared less for the gold than for the Mountain: left to Smaug, it was a stronghold the Dark Lord in the south might one day turn to his own use. So he met Thorin, a king without a kingdom, and began to plan."
+  es: "Todo empezó en una posada de Bree, en el marzo del año 2941, con un mago que temía a un dragón. A Gandalf le importaba menos el oro que la Montaña, porque en manos de Smaug podía llegar a ser una fortaleza al servicio del Señor Oscuro del sur. Así que se reunió con Thorin, un rey sin reino, y empezó a trazar un plan."
+
+- id: hobbit
+  en: "The plan needed a burglar, and Gandalf chose a hobbit of the Shire who had never wanted anything but to stay at home. Six weeks later thirteen dwarves came to his door at teatime and asked him to join them. By morning they had gone, and Bilbo ran after them to Bywater with no hat and no handkerchief."
+  es: "El plan necesitaba un saqueador, y Gandalf eligió a un hobbit de la Comarca que nunca había querido otra cosa que quedarse en casa. Seis semanas después trece enanos llamaron a su puerta a la hora del té y le pidieron que los acompañara. A la mañana siguiente ya se habían ido, y Bilbo corrió tras ellos hasta Delagua sin sombrero y sin pañuelo."
+
+- id: road
+  en: "East they rode along the old Road. In the Trollshaws three trolls would have eaten them if Gandalf had not kept the quarrel going until sunrise and turned the trolls to stone. At Rivendell Elrond read the moon-letters on Thrór's map, and found what the dwarves had carried for years without knowing it, a hidden door and the day it could be found."
+  es: "Hacia el este cabalgaron por el viejo Camino. En el Bosque de los Trolls, tres trolls se los habrían comido si Gandalf no hubiera mantenido la disputa hasta la salida del sol y convertido a los trolls en piedra. En Rivendel, Elrond leyó las letras lunares del mapa de Thrór y descubrió lo que los enanos llevaban años sin saber que tenían, una puerta oculta y el día en que podía encontrarse."
+
+- id: mountains
+  en: "The pass over the Misty Mountains was not empty. Goblins took the company in a storm, and Gandalf killed their chief and led them out through the dark; but Bilbo, lost under the mountain, found a ring and a creature called Gollum, won a game of riddles, and walked out invisible. Beyond the pass, wargs and a burning wood trapped them in the trees, until the great eagles came and carried them away."
+  es: "El paso de las Montañas Nubladas no estaba vacío. Los trasgos capturaron a la compañía durante una tormenta, y Gandalf mató a su jefe y los sacó a través de la oscuridad; pero Bilbo, perdido bajo la montaña, encontró un anillo y a una criatura llamada Gollum, ganó un juego de acertijos y salió invisible. Más allá del paso, los wargos y un bosque en llamas los atraparon en los árboles, hasta que llegaron las grandes águilas y se los llevaron."
+
+- id: forest
+  en: "The eagles set them down east of the mountains, and Beorn the skin-changer fed them and lent them ponies. At the edge of Mirkwood the ponies turned back, and Gandalf went south, for he had business at Dol Guldur that would not wait. Thirteen dwarves and a hobbit walked into the forest alone."
+  es: "Las águilas los dejaron al este de las montañas, y Beorn, el cambiapieles, les dio de comer y les prestó ponis. En el linde del Bosque Negro los ponis dieron la vuelta, y Gandalf se fue al sur, porque tenía asuntos en Dol Guldur que no podían esperar. Trece enanos y un hobbit se adentraron solos en el bosque."
+
+- id: elvenking
+  en: "Mirkwood swallowed the path. Spiders caught the dwarves in their webs and Bilbo cut them free, and then the wood-elves took them and shut them in the Elvenking's halls. Only Bilbo was left at large, and it was he who packed his friends into barrels and sent them floating down the river to Lake-town."
+  es: "El Bosque Negro se tragó el sendero. Las arañas atraparon a los enanos en sus telas y Bilbo los liberó, y luego los elfos del bosque los apresaron y los encerraron en las estancias del Rey Elfo. Solo Bilbo quedó libre, y fue él quien metió a sus amigos en barriles y los mandó río abajo hasta la Ciudad del Lago."
+
+- id: dragon
+  en: "The people of Lake-town welcomed Thorin as the king of their old songs, and a few weeks later the company found the hidden door in the western side of the Mountain. Bilbo went in, and Smaug woke in a fury; he flew south and set Lake-town alight, until Bard, whom a thrush had told where the armour was bare, loosed one black arrow and brought him down."
+  es: "Los habitantes de la Ciudad del Lago recibieron a Thorin como al rey de sus viejas canciones, y unas semanas después la compañía encontró la puerta oculta en la ladera occidental de la Montaña. Bilbo entró, y Smaug despertó furioso; voló al sur y prendió fuego a la Ciudad del Lago, hasta que Bardo, a quien un tordo había dicho dónde la armadura estaba desnuda, soltó una flecha negra y lo derribó."
+
+- id: gathering
+  en: "With the dragon dead, everyone remembered the gold. The men of the lake and the elves of Mirkwood marched north to claim a share, and Thorin walled up his gate and sent for his kinsman Dáin in the Iron Hills. Bilbo, who thought a war a poor price for a hoard, slipped out by night and gave the Arkenstone to the besiegers."
+  es: "Con el dragón muerto, todos se acordaron del oro. Los hombres del lago y los elfos del Bosque Negro marcharon al norte a reclamar su parte, y Thorin tapió su puerta y mandó llamar a su pariente Dáin, de las Colinas de Hierro. Bilbo, que creía que una guerra era un precio demasiado alto por un tesoro, salió a escondidas de noche y entregó la Piedra del Arca a los sitiadores."
+
+- id: armies
+  en: "Then the goblins of the north, with the wolves of the wild, came down from Gundabad on all three armies at once. The dwarves of the Iron Hills, the elves and the men put their quarrel aside and stood together, and when the eagles and then Beorn came to help them the battle turned; but Thorin, Fíli and Kíli were among the fallen."
+  es: "Entonces los trasgos del norte, con los lobos salvajes, cayeron desde Gundabad sobre los tres ejércitos a la vez. Los enanos de las Colinas de Hierro, los elfos y los hombres dejaron a un lado su disputa y lucharon juntos, y cuando las águilas y luego Beorn acudieron en su ayuda la batalla cambió; pero Thorin, Fíli y Kíli estaban entre los caídos."
+
+- id: home
+  en: "Thorin took back his hard words before he died, and was buried under the Mountain with the Arkenstone on his breast. Dáin became king there, and Bard raised Dale again. Bilbo went home the long way, wintering with Beorn and spending the spring at Rivendell, and reached Bag End in June to find his belongings being sold; but the dragon was dead, and Gandalf's fear had died with it."
+  es: "Thorin retiró sus duras palabras antes de morir, y fue sepultado bajo la Montaña con la Piedra del Arca sobre el pecho. Dáin se hizo rey allí, y Bardo volvió a levantar Valle. Bilbo regresó a casa por el camino largo, pasó el invierno con Beorn y la primavera en Rivendel, y llegó a Bolsón Cerrado en junio para encontrar sus cosas en venta; pero el dragón estaba muerto, y con él había muerto el temor de Gandalf."

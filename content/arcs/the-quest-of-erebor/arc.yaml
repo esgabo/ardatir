@@ -1,0 +1,32 @@
+# The Quest of Erebor: a grouping of twenty-eight scenes that also tells its own story over the map
+# of Middle-earth (narration.yaml + staging.yaml, docs/DESIGN.md §4.10).
+#
+# No `narratedBy`: every event of this arc is in the Third Age, so the telling is read by the
+# Third Age's narrator (a voice belongs to an age, never to a story: §5).
+id: the-quest-of-erebor
+title: { en: The Quest of Erebor, es: La Búsqueda de Erebor }
+summary:
+  en: Thorin's company, with Bilbo as their burglar, sets out to win back the Lonely Mountain from the dragon Smaug.
+  es: La compañía de Thorin, con Bilbo como saqueador, parte para recuperar la Montaña Solitaria del dragón Smaug.
+status: staged
+sources:
+  - { book: the-hobbit, chapter: 1 }
+  - { book: the-hobbit, chapter: 3 }
+  - { book: the-hobbit, chapter: 4 }
+  - { book: the-hobbit, chapter: 6 }
+  - { book: the-hobbit, chapter: 8 }
+  - { book: the-hobbit, chapter: 9 }
+  - { book: the-hobbit, chapter: 10 }
+  - { book: the-hobbit, chapter: 12 }
+  - { book: the-hobbit, chapter: 14 }
+  - { book: the-hobbit, chapter: 15 }
+  - { book: the-hobbit, chapter: 17 }
+  - { book: the-hobbit, chapter: 19 }
+  - { book: unfinished-tales, chapter: The Quest of Erebor }
+beats:
+  - { id: plan,      label: { en: A wizard's fear, es: El temor de un mago } }
+  - { id: mountains, label: { en: Under the Misty Mountains, es: Bajo las Montañas Nubladas } }
+  - { id: parting,   label: { en: Gandalf turns south, es: Gandalf se va al sur } }
+  - { id: barrels,   label: { en: Out of the Elvenking's halls, es: Fuera de las estancias del Rey Elfo } }
+  - { id: dragon,    label: { en: The dragon comes out, es: El dragón sale } }
+  - { id: battle,    label: { en: The Five Armies, es: Los Cinco Ejércitos } }
