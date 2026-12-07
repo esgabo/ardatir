@@ -387,6 +387,23 @@ body.sb-open .disclaimer { display: none; }
   .rail-label { font-size: 10px; }
 }
 
+/* ---------- The world: a map, read from above (docs/DESIGN.md §2, World) ---------- */
+/* No event, no clock: the transport, the captions and the selection card have nothing to say here. */
+body.world-open .timeline, body.world-open .caption, body.world-open #selection-panel, body.world-open .meanwhile,
+body.world-open #flash { display: none; }
+body.world-open .crumbs { text-shadow: 0 0 4px #000, 0 0 10px rgba(0, 0, 0, 0.9); }
+body.world-open .crumb { color: #e4dcc8; }
+.world-label {
+  font-family: var(--serif); font-size: 14px; font-weight: 600; color: #f3ecd8; letter-spacing: 0.03em;
+  text-shadow: 0 0 3px #000, 0 0 6px #000, 0 1px 1px #000; white-space: nowrap; pointer-events: none;
+}
+.world-label.region { font-size: 19px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(243, 236, 216, 0.88); }
+.world-label.focus { color: var(--gold); }
+@media (max-width: 720px) {
+  .world-label { font-size: 13px; }
+  .world-label.region { font-size: 15px; letter-spacing: 0.1em; }
+}
+
 /* ---------- Pages: an event read as text (docs/DESIGN.md §3.4) ---------- */
 .page { display: none; }
 body.page-open .page {

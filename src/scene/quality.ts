@@ -25,12 +25,19 @@ export interface QualitySettings {
   smokePuffs: number;
   fireflies: number;
   sprayPoints: number;
+  /**
+   * The grid of the world view's terrain, in map units (ten miles): the finest the geography is
+   * drawn at is 1, and a bigger cell is a coarser, cheaper mesh and a quicker build. The terrain is
+   * computed on the device at load, so on a phone this is what keeps the map arriving in
+   * moments (scene/mapTerrain.ts builds a geography wider than the budget at the finest cell that fits).
+   */
+  mapCell: number;
 }
 
 export const QUALITY: Record<Quality, QualitySettings> = {
-  high: { shadows: true, shadowMap: 2048, contactShadows: true, maxPixelRatio: 2, smokePuffs: 9, fireflies: 9, sprayPoints: 40 },
-  medium: { shadows: true, shadowMap: 1024, contactShadows: true, maxPixelRatio: 1.5, smokePuffs: 6, fireflies: 6, sprayPoints: 22 },
-  low: { shadows: false, shadowMap: 512, contactShadows: true, maxPixelRatio: 1, smokePuffs: 4, fireflies: 4, sprayPoints: 10 },
+  high: { shadows: true, shadowMap: 2048, contactShadows: true, maxPixelRatio: 2, smokePuffs: 9, fireflies: 9, sprayPoints: 40, mapCell: 1 },
+  medium: { shadows: true, shadowMap: 1024, contactShadows: true, maxPixelRatio: 1.5, smokePuffs: 6, fireflies: 6, sprayPoints: 22, mapCell: 1.5 },
+  low: { shadows: false, shadowMap: 512, contactShadows: true, maxPixelRatio: 1, smokePuffs: 4, fireflies: 4, sprayPoints: 10, mapCell: 2 },
 };
 
 export const QUALITIES: readonly Quality[] = ['low', 'medium', 'high'];

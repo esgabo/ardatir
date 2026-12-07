@@ -6,6 +6,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { distanceToLine } from '../src/data/geometry.ts';
 import type { ContentIndex, MapGeography } from '../src/data/types.ts';
+import { QUALITY } from '../src/scene/quality.ts';
 import { buildTerrain, cellFor, heightAt, shoreDistance, surfaceAt } from '../src/scene/mapTerrain.ts';
 
 const dir = process.env.MAP_DATA_DIR ?? path.resolve(import.meta.dirname, '../public/data');
@@ -94,5 +95,13 @@ describe.skipIf(!have)(have ? 'mapTerrain on the real Middle-earth geography' : 
     // The real extent is wider than 60 000 triangles at a cell of exactly 1, so the build coarsens by a hair; say how much.
     expect(cellFor(geo, 60_000)).toBeLessThanOrEqual(1.2);
     expect(cellFor(geo, 20_000)).toBeLessThanOrEqual(2);
+  });
+
+  it('the map cell each quality asks for builds the real map inside its budget, and the weaker the device the fewer the triangles', () => {
+    const tri = (q: keyof typeof QUALITY) => buildTerrain(geo, { cell: QUALITY[q].mapCell }).triangles;
+    expect(tri('high')).toBeLessThan(60_000);
+    expect(tri('medium')).toBeLessThan(tri('high'));
+    expect(tri('low')).toBeLessThan(20_000);
+    expect(tri('low')).toBeLessThan(tri('medium'));
   });
 });
