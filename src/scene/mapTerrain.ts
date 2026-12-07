@@ -12,9 +12,10 @@ export type Surface = 'sea' | 'lake' | 'land' | 'forest' | 'mountain' | 'snow';
 
 const LAND = 0.12;          // the plain, above the water
 const RISE_PER_STEP = 0.5;  // how much a range gains for each step of its `height` (1–5)
-const SKIRT = 3;            // how far a range's foothills reach past its band
-const SNOW_LINE = 1.6;
-const MOUNTAIN_AT = 0.25;   // how far up the foothills the ground counts as mountain
+const FOOT = 0.8;           // how far a range's foothills reach past its band: steep, so ground a unit off the drawn range is plain
+const SNOW_LINE = 2.4;      // only the tallest crests (height 5) rise above it
+const UPLAND = 3;           // the high country's gentle shoulder: how far it reaches past a band, at a tenth of the crest's rise
+const FLANK = 0.25;         // mountain reaches this far past the band (a couple of leagues); snow never does
 const RIVER_DIP = 0.08;
 const RIVER_REACH = 0.5;
 const SHORE = 0.8;          // land eases down to the water over this distance
@@ -65,16 +66,20 @@ export function shoreDistance(geo: MapGeography, x: number, z: number, reach = I
 }
 
 /** How far into its foothills the nearest range puts the point (0–1), and the rise it gives. */
-const rangeAt = (geo: MapGeography, x: number, z: number): { t: number; rise: number } => {
-  let best = { t: 0, rise: 0 };
+const rangeAt = (geo: MapGeography, x: number, z: number): { over: number; rise: number } => {
+  let best = { over: Infinity, rise: 0 };
   for (const r of geo.ranges) {
     if (!r.points) continue;
     const half = (r.width ?? 2) / 2;
-    if (beyond(r, x, z, half + SKIRT)) continue;
+    if (beyond(r, x, z, half + FOOT)) continue;
     const over = Math.max(0, distanceToLine(x, z, r.points as LinePoint[]) - half);
-    const t = smooth(1 - over / SKIRT);
+    // The crest holds across the whole band and falls away quickly past it.
+    const t = (1 - Math.min(1, over / FOOT)) ** 2;
     const rise = t * (r.height ?? 1) * RISE_PER_STEP;
-    if (rise > best.rise) best = { t, rise };
+    // Beyond the steep foothills the land still lifts a little, so a valley under a range stands above a plain far from one.
+    const up = smooth(1 - over / UPLAND) * (r.height ?? 1) * RISE_PER_STEP * 0.2;
+    const total = Math.max(rise, up);
+    if (total > best.rise) best = { over, rise: total };
   }
   return best;
 };
@@ -124,7 +129,7 @@ export function surfaceAt(geo: MapGeography, x0: number, z0: number): Surface {
   const range = rangeAt(geo, x, z);
   // A range that meets the water is flattened to the shore (heightAt), so it is not mountain or snow there.
   const ground = LAND + range.rise;
-  if (range.t > MOUNTAIN_AT && shoreDistance(geo, x, z, SHORE) >= SHORE) return ground > SNOW_LINE ? 'snow' : 'mountain';
+  if (range.over <= FLANK && shoreDistance(geo, x, z, SHORE) >= SHORE) return range.over === 0 && ground > SNOW_LINE ? 'snow' : 'mountain';
   if (geo.forests.some((f) => inForest(f, x, z))) return 'forest';
   return 'land';
 }
@@ -171,7 +176,8 @@ export function cellFor(geo: MapGeography, maxTriangles: number): number {
   for (let k = 0; ; k++) {
     const cell = 1 + k * CELL_STEP;
     const nx = Math.ceil((x1 - x0) / cell), nz = Math.ceil((z1 - z0) / cell);
-    if (nx * nz * 2 + (nx + nz) * 4 <= maxTriangles) return Math.round(cell * 100) / 100;
+    // One cell is the smallest mesh there is (10 triangles): a budget below it cannot be met, so stop there.
+    if (nx * nz * 2 + (nx + nz) * 4 <= maxTriangles || (nx === 1 && nz === 1)) return Math.round(cell * 100) / 100;
   }
 }
 
