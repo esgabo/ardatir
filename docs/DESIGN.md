@@ -696,10 +696,19 @@ route of its own — it stays a card in the sidebar's **Stories** view (§3.3), 
 this story over the map →* on the arcs that have a telling. There is no `follow=` at this scale:
 following a mark on a map is not following a life.
 
-**The worked example** is `content/arcs/the-fall-of-gondolin/` — a `narration.yaml` of ten
-passages and a `staging.yaml` with the framing, three hosts (Morgoth's by faction, the refugees
-and the eagles by label), the two roads and the seven scenes the telling stops at, out of the
-arc's thirteen. The build reads `arcs/<id>/` (`arc.yaml`, `narration.yaml`, `staging.yaml`, `audio/`) into
+**The worked examples** are two. `content/arcs/the-fall-of-gondolin/` is the First Age's: a
+`narration.yaml` of ten passages and a `staging.yaml` with the framing, three hosts (Morgoth's by
+faction, the refugees and the eagles by label), the two roads and the seven scenes the telling
+stops at, out of the arc's thirteen. `content/arcs/the-quest-of-erebor/` is the Third Age's, and
+covers a whole year of travelling rather than one night: ten passages, three roads (the dwarves',
+Bilbo's and Gandalf's, which share most of their stops and so run as parallel strands), twenty-four
+of the arc's twenty-eight scenes, and eight hosts for the Five Armies, every faction of the battle's
+two `sides` by name. Two things in it are worth copying. A place the content does not hold
+(Gundabad, the Iron Hills) is a keyframe's `x`/`z` with a comment saying where the sources put it
+and how loosely, rather than a place file made for one telling. And Beorn, who comes alone, is a
+`label` host of weight 1, because a host takes a faction or a label and never a character: he is
+still a character in the battle's own staging (§4.9).
+The build reads `arcs/<id>/` (`arc.yaml`, `narration.yaml`, `staging.yaml`, `audio/`) into
 `data/arcs/<id>.json`; `loadArc(id)` in `src/chronicle.ts` fetches it, and `EventClock` and
 `Narration` take a `Telling` — the four fields of an event they read — so an arc's telling runs on
 the very same clock.
