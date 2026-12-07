@@ -213,6 +213,10 @@ a.ev:hover, button.ev:hover { background: rgba(255, 255, 255, 0.05); }
 .crumbs { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; color: var(--muted); text-shadow: 0 1px 6px #000; }
 .crumb { border: 0; background: none; padding: 4px 2px; color: var(--muted); }
 .crumb:hover { color: var(--gold); }
+/* The way back to the telling an event was opened from. */
+a.crumb { text-decoration: none; cursor: pointer; white-space: nowrap; }
+a.crumb.back { color: var(--gold); margin-right: 6px; }
+a.crumb.back:hover { text-decoration: underline; text-underline-offset: 3px; }
 .crumbs .here { color: var(--ink); }
 .zoom { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); backdrop-filter: blur(6px); }
 .zoom button { height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 12px; }
@@ -242,8 +246,8 @@ blockquote:empty { display: none; }
   text-shadow: 0 1px 8px #000, 0 0 2px #000; pointer-events: none;
 }
 .caption .unspoken { opacity: 0.35; transition: opacity 0.2s; }
-/* The foretold scenes grow bright (the Trees' light over the land): a soft dark haze behind the words. */
-body.foretold-stage .caption {
+/* The foretold scenes grow bright (the Trees' light over the land), and a map is pale ground: a soft dark haze behind the words. */
+body.foretold-stage .caption, body.telling-open .caption {
   padding: 10px 18px; border-radius: 24px;
   background: radial-gradient(ellipse at center, rgba(8, 7, 20, 0.55) 0%, rgba(8, 7, 20, 0.38) 60%, rgba(8, 7, 20, 0) 100%);
   text-shadow: 0 1px 10px #000, 0 0 3px #000, 0 0 1px #000;
@@ -368,6 +372,9 @@ body.sb-open .disclaimer { display: none; }
   .text-btn { padding: 0 10px; }
   .meanwhile { left: var(--gap); width: auto; bottom: 88px; }
   .crumbs .crumb, .crumbs .sep { display: none; }
+  /* The way back to a telling stays: the arrow alone, its words left to a screen reader. */
+  .crumbs a.crumb.back { display: inline; margin-right: 8px; font-size: 20px; }
+  .crumbs .back-text { display: none; }
   /* The page under it says it is foretold; on a phone the bar keeps to one line. */
   .crumbs .foretold-badge { display: none; }
   .crumbs .here { font-family: var(--serif); font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -389,8 +396,9 @@ body.sb-open .disclaimer { display: none; }
 
 /* ---------- The world: a map, read from above (docs/DESIGN.md §2, World) ---------- */
 /* No event, no clock: the transport, the captions and the selection card have nothing to say here. */
-body.world-open .timeline, body.world-open .caption, body.world-open #selection-panel, body.world-open .meanwhile,
-body.world-open #flash { display: none; }
+body.world-open:not(.telling-open) .timeline, body.world-open:not(.telling-open) .caption, body.world-open #selection-panel,
+body.world-open .meanwhile, body.world-open #flash { display: none; }
+/* An arc's telling is the same stage with a clock: the transport, the caption and the beats come back (docs/DESIGN.md §4.10). */
 body.world-open .crumbs { text-shadow: 0 0 4px #000, 0 0 10px rgba(0, 0, 0, 0.9); }
 body.world-open .crumb { color: #e4dcc8; }
 .world-label {
@@ -415,6 +423,13 @@ body.world-open .crumb { color: #e4dcc8; }
 .wd-mark.filled span { background: var(--gold); }
 .wd-mark.hollow span { background: rgba(10, 12, 18, 0.55); }
 .wd-mark:hover span, .wd-mark:focus-visible span { transform: rotate(45deg) scale(1.25); }
+/* A telling's scenes are hollow until the telling reaches them, then they light (filled) and stay lit. */
+.world-diamond.telling.lit .wd-mark span { animation: wd-reach 1.4s ease-out; }
+@keyframes wd-reach {
+  from { box-shadow: 0 0 0 1.5px rgba(10, 12, 18, 0.85), 0 0 0 2px rgba(232, 199, 122, 0.95), 0 0 8px rgba(0, 0, 0, 0.7); }
+  to { box-shadow: 0 0 0 1.5px rgba(10, 12, 18, 0.85), 0 0 0 20px rgba(232, 199, 122, 0), 0 0 8px rgba(0, 0, 0, 0.7); }
+}
+@media (prefers-reduced-motion: reduce) { .world-diamond.telling.lit .wd-mark span { animation: none; } }
 .wd-mark:focus-visible { outline: none; }
 .wd-mark:focus-visible span { border-color: var(--gold); }
 /* Several scenes at one place: a second diamond behind the first says there is a list. */
@@ -1122,3 +1137,4 @@ body.opening .stage-labels { opacity: 0; transition: opacity 0.4s ease; }
 .on-map:hover { text-decoration: underline; text-underline-offset: 3px; }
 .who-map, .tc-on-map { margin: 6px 0; }
 .who-map .on-map, .tc-on-map .on-map { margin-left: 0; }
+.arc-body .who-map { margin: 2px 0 8px 4px; }

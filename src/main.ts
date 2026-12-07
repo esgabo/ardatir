@@ -2,23 +2,24 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { collidingShown, currentBeat, layoutBeatLabels, type BeatLabelLayout } from './beatLabels';
-import { characterMap, eventById, hasFamily, index, loadEvent, loadIndex, loadMap, playable } from './chronicle';
-import { LANGS, type EventDetail, type EventSummary, type Lang, type MapId } from './data/types';
+import { characterMap, eventById, hasFamily, index, loadArc, loadEvent, loadIndex, loadMap, playable } from './chronicle';
+import { LANGS, type ArcDetail, type EventDetail, type EventSummary, type Lang, type MapId } from './data/types';
 import { h } from './dom';
 import { honestDate, momentLabel } from './format';
 import { foretoldBadge, foretoldParts, isForetold } from './foretold';
 import { ICONS } from './icons';
 import { chooseQuality, isQuality, QUALITY, type Quality } from './scene/quality';
-import { initialLang, isLang, rememberLang, t as ui, tr, type UiKey } from './i18n';
+import { fillText, initialLang, isLang, rememberLang, t as ui, tr, type UiKey } from './i18n';
 import { renderReader } from './reader';
 import { sidesLine } from './sides';
 import { linkedEvents, sameTime } from './related';
 import { likelyParts, whyToggle } from './placement';
 import { MAX_LANES, PHONE_QUERY, renderLanes } from './lanes';
-import { eventHref, kinHref, livesHref, parseRoute, startHref, timeHref, worldHref, type Route } from './routes';
+import { arcHref, eventHref, kinHref, livesHref, parseRoute, startHref, timeHref, worldHref, type Route } from './routes';
 import type { KinState } from './kin';
 import { DEFAULT_MOMENT, momentOfEvent, momentPath, momentSpan, parseMoment } from './moment';
 import { scopeAt, type Scope } from './worldScope';
+import { tellingScope } from './telling';
 import { roadColour } from './scene/mapView';
 import { fitZoom, ZOOMS, type Zoom } from './timeAxis';
 import { momentHref, renderTime, resolveMoment, type TimeState } from './timeCursor';
@@ -52,8 +53,18 @@ let page: Page | null = null;
  * The map on screen, when the stage is the world's (docs/DESIGN.md §2, World). It has no event and
  * no clock: `state.event` stays whatever was open before, so the zoom switch can go back to it.
  */
-interface WorldView { map: MapId; where?: string; focus?: string }
+interface WorldView { map: MapId; where?: string; focus?: string; /** The arc whose telling plays over the map (#140): it has a clock, the transport and the caption. */ arc?: string }
 let world: WorldView | null = null;
+/**
+ * The arc telling over the map on screen (docs/DESIGN.md §4.10), when there is one: the world
+ * stage with the event machinery's clock. `told()` is whatever the transport is playing.
+ */
+let telling: ArcDetail | null = null;
+const told = (): EventDetail | ArcDetail => telling ?? state.event;
+/** The arc an event was opened from (`?from=`): the way back to its telling is offered. */
+let cameFrom: string | undefined;
+/** Where each telling was left when a diamond was pressed, so the way back lands there (and the browser's Back, which the URL already carries). */
+const resumeAt = new Map<string, number>();
 /** What the map's year puts on it (journeys and scenes), when the map was opened at a year. */
 let worldScope: Scope | undefined;
 /** The journeys and scenes of a map's year (docs/DESIGN.md §2, World): nothing without a year. */
@@ -67,7 +78,7 @@ function scopeOf(w: WorldView): Scope | undefined {
 /** The lives last shown side by side, so the sidebar can offer them again. */
 let laneIds: string[] = [];
 
-const pageHref = (p: Page) => (p.kind === 'event' ? eventHref(p.id, state.lang)
+const pageHref = (p: Page) => (p.kind === 'event' ? eventHref(p.id, state.lang, { from: cameFrom })
   : p.kind === 'lives' ? livesHref(p.ids, state.lang)
   : p.kind === 'kin' ? kinHref(p.id, state.lang, { up: p.up, down: p.down, also: p.also })
   : momentHref(p, state.lang));
@@ -79,10 +90,11 @@ const timeHrefFor = (e: EventSummary) => timeHref(momentPath(momentOfEvent(e, in
 function writeRoute(): void {
   if (opening.open) { history.replaceState(null, '', startHref(state.lang)); return; } // the opening is #/start
   if (page) { history.replaceState(null, '', pageHref(page)); return; }
+  if (world?.arc) { history.replaceState(null, '', arcHref(world.arc, state.lang, { t: state.t > 0 ? state.t.toFixed(3) : undefined, audio: state.audio })); return; }
   if (world) { history.replaceState(null, '', worldHref(world.map, world.where, state.lang, { focus: world.focus })); return; }
   if (!state.event) return;
   history.replaceState(null, '', eventHref(state.event.id, state.lang, {
-    t: state.t > 0 ? state.t.toFixed(3) : undefined, follow: state.selected ?? undefined, audio: state.audio,
+    t: state.t > 0 ? state.t.toFixed(3) : undefined, follow: state.selected ?? undefined, audio: state.audio, from: cameFrom,
   }));
 }
 
@@ -115,7 +127,7 @@ const state = {
   playing: false,
   lang: initialLang(route.lang ?? null) as Lang,
   /** What ?audio= asks to hear: a language, 'off', or undefined (as the reading language). */
-  audio: asAudio(route.kind === 'event' ? route.audio : undefined),
+  audio: asAudio(route.kind === 'event' || route.kind === 'arc' ? route.audio : undefined),
   selected: null as string | null,
 };
 
@@ -124,7 +136,7 @@ function asAudio(a: string | undefined): Lang | 'off' | undefined {
 }
 
 /** The recording that plays now (null: none), from what is recorded, read and asked for. */
-const audioLang = (event: EventDetail) => pickAudio(event.audio, state.lang, state.audio);
+const audioLang = (of: Pick<EventDetail, 'audio'> | Pick<ArcDetail, 'audio'>) => pickAudio(of.audio ?? [], state.lang, state.audio);
 
 // ---------- Renderer ----------
 const viewport = $('viewport');
@@ -320,7 +332,8 @@ async function loadStage(load?: StageLoad): Promise<void> {
 /** The map is no longer the stage: the transport comes back. */
 function leaveWorld(): void {
   world = null;
-  document.body.classList.remove('world-open');
+  telling = null;
+  document.body.classList.remove('world-open', 'telling-open');
 }
 
 /**
@@ -328,20 +341,28 @@ function leaveWorld(): void {
  * chunk), and only then swap it in, so the old view never shows the new map's state. A map has no
  * event and no clock, so none of the narration, the sound or the transport comes with it.
  */
-async function loadWorld(w: WorldView): Promise<void> {
+async function loadWorld(w: WorldView, startT?: number): Promise<void> {
   const gen = ++stageGeneration;
   pending = undefined;
   let next: Stage;
-  const scope = scopeOf(w);
+  let arc: ArcDetail | undefined;
+  let scope: Scope | undefined;
   try {
+    // An arc's telling is the same stage with a clock: its own roads and scenes instead of a year's.
+    arc = w.arc ? await loadArc(w.arc) : undefined;
+    if (gen !== stageGeneration) return;
+    scope = arc ? tellingScope(arc, index) : scopeOf(w);
     const geo = await loadMap(w.map);
     if (gen !== stageGeneration) return;
     const { createWorldStage } = await import('./scene/worldStage');
     if (gen !== stageGeneration) return;
     next = createWorldStage(geo, {
       places: index.places, lang: state.lang, focus: w.focus, quality: render,
-      scope, events: index.events, href: (id) => eventHref(id, state.lang),
+      scope, events: index.events, href: (id) => eventHref(id, state.lang, { from: w.arc }),
       cardBottom: () => $('event-panel').getBoundingClientRect().bottom,
+      telling: arc && { roads: arc.roads, scenes: arc.scenes, camera: arc.camera },
+      // A diamond pauses the telling where it stands, and the way back lands there.
+      onOpen: arc && (() => { resumeAt.set(arc!.id, state.t); setPlaying(false); }),
     });
   } catch (e) {
     if (gen === stageGeneration) showLoadError(e);
@@ -362,8 +383,17 @@ async function loadWorld(w: WorldView): Promise<void> {
   stage = next;
   world = w;
   worldScope = scope;
+  telling = arc ?? null;
   document.body.classList.add('world-open');
+  document.body.classList.toggle('telling-open', !!arc);
   document.body.classList.remove('foretold-stage');
+  if (arc) {
+    // The event machinery, unchanged: one clock for the animation, the passages and a recording when there is one.
+    state.t = startT ?? 0;
+    clock = new EventClock(arc, audioLang(arc));
+    narration = new Narration(arc, audioLang(arc), clock);
+    playhead = clock.secondsAt(state.t);
+  }
 
   // A map is read, not walked round: north stays at the top, so there is no turning, only panning
   // over the ground and zooming (docs/DESIGN.md §2). One finger drags it on touch.
@@ -393,6 +423,7 @@ async function loadWorld(w: WorldView): Promise<void> {
 /** The map's own card, crumbs and switch, in place of an event's. */
 function renderWorld(): void {
   if (!world) return;
+  if (telling) { renderTelling(telling); return; }
   const L = state.lang;
   renderChrome();
   const place = world.focus ? index.places.find((p) => p.id === world!.focus) : undefined;
@@ -411,11 +442,52 @@ function renderWorld(): void {
   // A year with nothing of ours in it says so in one quiet line, where the hint was.
   const quiet = moment && worldScope?.empty ? ui('mapNothingYet', L) : hint;
   $('event-summary').textContent = place ? `${tr(place.name, L)}. ${tr(place.summary, L)}` : moment ? quiet : '';
-  // Which colour is which road, each with its journey's name.
+  roadKey();
+}
+
+/** Which colour is which road, each with its journey's name, on the card. */
+function roadKey(): void {
+  const L = state.lang;
   const key = worldScope?.roads.map((r, i) => h('span', { class: 'fx', title: tr(r.title, L) },
     h('span', { class: 'fx-dot', style: `background:${roadColour(i)}`, 'aria-hidden': 'true' }), tr(r.title, L)));
   $('event-sides').replaceChildren(...key ?? []);
   $('event-sides').hidden = !key?.length;
+}
+
+/**
+ * An arc's telling over its map (docs/DESIGN.md §4.10): what renderStatic is to an event. The card
+ * says what is told and on which map, the roads' key says which colour is which journey, and the
+ * transport, the beats and the caption are the event machinery's own. Scenes and the learn panel
+ * belong to a diorama, and a telling has neither a previous nor a next.
+ */
+function renderTelling(arc: ArcDetail): void {
+  const L = state.lang;
+  renderChrome();
+  scrubber.setAttribute('aria-label', ui('progress', L));
+  const age = index.ages.find((a) => a.id === arc.voiceOf);
+  renderCrumbs(arc.voiceOf, [], tr(arc.title, L));
+  renderZoom('world');
+  sidebar.render();
+  prevBtn.hidden = nextBtn.hidden = meanwhileBtn.hidden = learnBtn.hidden = true;
+  paintFold();
+  $('event-title').textContent = tr(arc.title, L);
+  $('event-say').replaceChildren();
+  $('event-say').hidden = true;
+  $('event-date').textContent = [ui(`map_${arc.map.replace('-', '_')}` as UiKey, L), tr(age?.name, L)].filter(Boolean).join(' · ');
+  $('event-summary').textContent = tr(arc.summary, L);
+  roadKey();
+  buildBeats();
+  // The language button is shown only when there is a recording to choose between; a silent telling has none, and a control that silences silence is a lie.
+  const recorded = arc.audio ?? [];
+  const playing = audioLang(arc);
+  muteBtn.hidden = !recorded.length;
+  audioBtn.hidden = !recorded.length || (recorded.length < 2 && (!playing || playing === L));
+  const shown = playing ?? (recorded.includes(L) ? L : recorded[0]);
+  if (shown) {
+    audioBtn.textContent = shown.toUpperCase();
+    audioBtn.title = audioBtn.ariaLabel = `${ui('audioLanguage', L)}: ${ui(`audio_${shown}` as UiKey, L)}`;
+  }
+  updateDynamic();
 }
 
 /** Set when the last stage failed to load; the caption shows the error until one loads. */
@@ -485,6 +557,8 @@ function applyRoute(r: Route): void {
     rememberLang(state.lang);
     if (state.event || world) stageStale = true; // labels and names are baked into the stage
   }
+  // An event opened from a telling remembers which, for the way back; any other route forgets it.
+  cameFrom = r.kind === 'event' ? r.from : undefined;
   // The opening over the cosmos (a first visit, or "Start here"); any other route takes it down.
   if (r.kind === 'start') { startOpening(); return; }
   if (opening.open) opening.hide();
@@ -519,16 +593,32 @@ function applyRoute(r: Route): void {
     const focus = r.focus && index.places.some((p) => p.id === r.focus && p.map?.some((m) => m.on === r.map)) ? r.focus : undefined;
     const moment = resolveMoment(r.where);
     const where = moment && (yearOf(moment) ?? momentPath(moment));
-    if (world && !page && !stageStale && world.map === r.map && world.where === where && world.focus === focus) { writeRoute(); return; }
+    if (world && !world.arc && !page && !stageStale && world.map === r.map && world.where === where && world.focus === focus) { writeRoute(); return; }
     void loadWorld({ map: r.map, where, focus });
     return;
   }
   if (r.kind === 'arc') {
-    // The route and the loader exist; the stage that plays a telling over the map arrives with
-    // #140. Until then an arc's link opens the front door, so no link is dead.
-    const home = homeId();
-    // Rewritten in place, never pushed: a redirect that costs a history entry traps Back (§7).
-    if (home) { history.replaceState(null, '', eventHref(home, state.lang)); applyRoute(parseRoute()); }
+    // An arc that tells plays over its map (docs/DESIGN.md §4.10). One that does not, or whose map
+    // nobody has drawn, opens the front door, so no link is dead.
+    const arc = index.arcs.find((a) => a.id === r.id);
+    if (!arc?.map || !(index.maps ?? []).includes(arc.map)) {
+      const home = homeId();
+      // Rewritten in place, never pushed: a redirect that costs a history entry traps Back (§7).
+      if (home) { history.replaceState(null, '', eventHref(home, state.lang)); applyRoute(parseRoute()); }
+      return;
+    }
+    const audioChanged = r.audio !== undefined && asAudio(r.audio) !== state.audio;
+    if (audioChanged) state.audio = asAudio(r.audio);
+    if (telling?.id === arc.id && world?.arc === arc.id && !page && !stageStale) {
+      // Already on screen: come back to the moment the URL names, paused.
+      if (r.t !== undefined) { state.playing = false; state.t = r.t; playhead = clock.secondsAt(r.t); }
+      if (audioChanged) { rebuildAudio(); return; }
+      updateDynamic();
+      writeRoute();
+      focusView();
+      return;
+    }
+    void loadWorld({ map: arc.map, arc: arc.id }, r.t ?? 0);
     return;
   }
   const target = r.eventId ? eventById(r.eventId) : undefined;
@@ -629,7 +719,7 @@ function renderPage(): void {
   } else {
     const ev = eventById(page.id)!;
     renderReader(pageEl, ev, { lang: () => state.lang });
-    renderCrumbs(ev.age, ev.arcs, tr(ev.title, L));
+    renderCrumbs(ev.age, ev.arcs, tr(ev.title, L), backLink(ev.id));
     renderZoom('event');
   }
   renderChrome();
@@ -676,18 +766,18 @@ const sidebar = new Sidebar($('sidebar'), {
 function rebuildAudio(): void {
   const t = state.t;
   narration?.dispose();
-  clock = new EventClock(state.event, audioLang(state.event));
-  narration = new Narration(state.event, audioLang(state.event), clock);
+  clock = new EventClock(told(), audioLang(told()));
+  narration = new Narration(told(), audioLang(told()), clock);
   playhead = clock.secondsAt(t);
   state.t = t;
-  renderStatic();
+  if (telling) renderTelling(telling); else renderStatic();
   writeRoute();
 }
 
 /** Asked for: the next recorded language after the one playing (or the first one). */
 function nextAudio(): void {
-  const recs = state.event.audio;
-  const now = audioLang(state.event);
+  const recs = told().audio ?? [];
+  const now = audioLang(told());
   state.audio = recs[(recs.indexOf(now as Lang) + 1) % recs.length];
   rebuildAudio();
 }
@@ -703,17 +793,41 @@ function setLang(lang: Lang): void {
     if (state.event || world) stageStale = true;
     return;
   }
-  if (world) { writeRoute(); void loadWorld(world); return; } // names are baked into the labels: redo it in the new language
+  if (world) { writeRoute(); void loadWorld(world, world.arc ? state.t : undefined); return; } // names are baked into the labels: redo it in the new language
   if (!pending) writeRoute();
   void loadStage(pending); // labels and names are baked into the stage; redo a load in flight in the new language
 }
 
+/**
+ * "← Back to <the arc>" for an event opened from a telling (`?from=`): the telling at the moment it
+ * was left, else at the moment it reaches this scene (known once the arc has loaded). Nothing for an
+ * event reached any other way, or from an arc that does not tell.
+ */
+function backLink(eventId: string): HTMLElement | undefined {
+  const arc = cameFrom ? index.arcs.find((a) => a.id === cameFrom && a.map) : undefined;
+  if (!arc) return undefined;
+  const L = state.lang;
+  const at = (t: number | undefined) => arcHref(arc.id, L, { t: t !== undefined && t > 0 ? t.toFixed(3) : undefined });
+  const words = fillText('backTo', L, { e: tr(arc.title, L) });
+  const a = h('a', { class: 'crumb back', href: at(resumeAt.get(arc.id)), 'aria-label': words, title: words },
+    h('span', { 'aria-hidden': 'true' }, '←'), h('span', { class: 'back-text', 'aria-hidden': 'true' }, ` ${words}`));
+  if (!resumeAt.has(arc.id)) {
+    // A link opened cold: back to the moment the telling reaches this scene.
+    void loadArc(arc.id).then((d) => {
+      const scene = d.scenes.find((s) => s.event === eventId);
+      if (scene && !resumeAt.has(arc.id)) a.href = at(scene.t);
+    }).catch(() => { /* the link still goes to the telling's start */ });
+  }
+  return a;
+}
+
 /** Breadcrumb: age › arc › here. */
-function renderCrumbs(ageId: string | undefined, arcIds: string[], here: string): void {
+function renderCrumbs(ageId: string | undefined, arcIds: string[], here: string, back?: HTMLElement): void {
   const L = state.lang;
   const crumbs = $('crumbs');
   crumbs.setAttribute('aria-label', ui('breadcrumb', L));
   crumbs.innerHTML = '';
+  if (back) crumbs.append(back);
   const age = index.ages.find((a) => a.id === ageId);
   const arc = index.arcs.find((a) => arcIds.includes(a.id));
   const crumb = (text: string, onClick: () => void) => {
@@ -780,10 +894,11 @@ function renderStatic(): void {
   const i = list.findIndex((e) => e.id === state.event.id);
   prevBtn.disabled = i <= 0;
   nextBtn.disabled = i < 0 || i >= list.length - 1;
+  prevBtn.hidden = nextBtn.hidden = meanwhileBtn.hidden = learnBtn.hidden = false; // a telling hides them
   meanwhileBtn.innerHTML = `${ICONS.clock}<span>${L_('meanwhile')}</span>`;
   learnBtn.innerHTML = `${ICONS.info}<span>${L_('aboutScene')}</span>`; learnBtn.setAttribute('aria-label', L_('aboutScene'));
   if (!learnPanel.hidden) openLearn(); // redrawn in the new language, or for the new event
-  renderCrumbs(state.event.age, state.event.arcs, tr(state.event.title, L));
+  renderCrumbs(state.event.age, state.event.arcs, tr(state.event.title, L), backLink(state.event.id));
   renderZoom(state.event.stage === 'cosmos' ? 'cosmos' : 'event');
   if (state.event.stage !== 'cosmos') lastEvent = state.event.id;
   sidebar.render();
@@ -833,7 +948,7 @@ let beatWidths: number[] = [];
 function buildBeats(): void {
   const L = state.lang;
   beatsEl.innerHTML = '';
-  beatEls = (state.event.beats ?? []).map((b, k) => {
+  beatEls = (told().beats ?? []).map((b, k) => {
     const el = document.createElement('button');
     el.type = 'button';
     el.className = 'beat';
@@ -862,8 +977,8 @@ function buildBeats(): void {
 
 /** Recomputed only on resize, language or event change, and when the current beat changes. */
 function layoutBeats(): void {
-  if (!state.event) return; // the bar is observed before the first event has loaded
-  const beats = state.event.beats ?? [];
+  if (!state.event && !telling) return; // the bar is observed before the first event has loaded
+  const beats = told().beats ?? [];
   const positions = beats.map((b) => b.t);
   beatCurrent = currentBeat(positions, state.t);
   const barWidth = beatsEl.clientWidth;
@@ -897,9 +1012,9 @@ function setIconButton(btn: HTMLElement, icon: string, label: string): void {
 
 let selSayKey = '';
 function updateDynamic(): void {
-  if (world) return; // a map has no transport, no selection and no clock
+  if (world && !telling) return; // an atlas map has no transport, no selection and no clock
   const L = state.lang;
-  if (beatEls.length && currentBeat((state.event.beats ?? []).map((b) => b.t), state.t) !== beatCurrent) layoutBeats();
+  if (beatEls.length && currentBeat((told().beats ?? []).map((b) => b.t), state.t) !== beatCurrent) layoutBeats();
   scrubber.value = String(Math.round(state.t * 1000));
   setIconButton(playBtn, state.playing ? ICONS.pause : ICONS.play, ui(state.playing ? 'pause' : 'play', L));
   const off = state.audio === 'off';
@@ -969,7 +1084,7 @@ function seekTo(t: number): void {
 
 function setPlaying(on: boolean): void {
   if (on && playhead >= clock.duration) { playhead = 0; state.t = 0; }
-  if (on && state.audio !== 'off') startSound();
+  if (on && state.audio !== 'off' && !telling) startSound(); // a map has no sound of its own, so no engine is fetched
   state.playing = on;
   if (!on) writeRoute();
   updateDynamic();
@@ -982,7 +1097,7 @@ playBtn.addEventListener('click', () => setPlaying(!state.playing));
 muteBtn.addEventListener('click', () => {
   state.audio = state.audio === 'off' ? undefined : 'off';
   soundstage?.setMuted(state.audio === 'off');
-  if (state.audio !== 'off' && state.playing) startSound();
+  if (state.audio !== 'off' && state.playing && !telling) startSound();
   rebuildAudio();
   updateDynamic();
 });
@@ -1140,7 +1255,7 @@ addEventListener('keydown', (e) => {
     closeMeanwhile(); closeLearn(); sidebar.setDrawer(false);
     if (inLearn) learnBtn.focus(); else if (inMeanwhile) meanwhileBtn.focus();
   }
-  if (e.code === 'Space' && !page && !world && stage && !opening.open && !tgt.closest('input, textarea, select, button, a, #opening')) { e.preventDefault(); setPlaying(!state.playing); }
+  if (e.code === 'Space' && !page && (!world || telling) && stage && !opening.open && !tgt.closest('input, textarea, select, button, a, #opening')) { e.preventDefault(); setPlaying(!state.playing); }
 });
 addEventListener('hashchange', () => { focusHeading = true; applyRoute(parseRoute()); });
 
@@ -1257,8 +1372,8 @@ function frame(): void {
   requestAnimationFrame(frame);
   if (page) { narration?.sync(playhead, false); syncSound(); return; } // hidden under a page: nothing to draw
   ambient += dt;
-  if (world) {
-    // A map has no clock: nothing plays, nothing is heard, and only the view moves.
+  if (world && !telling) {
+    // An atlas map has no clock: nothing plays, nothing is heard, and only the view moves.
     syncSound();
     stage.update(0, ambient);
     keepStaged();

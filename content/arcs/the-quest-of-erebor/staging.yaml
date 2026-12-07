@@ -8,7 +8,9 @@
 # Forest Gate (53, -6), Lake-town (72, -9) and the Lonely Mountain (75, -13).
 
 map: middle-earth
-duration: 180
+# Seconds with no recording. The Spanish passages run about a fifth longer than the English ones, and at 180 s they
+# were read at about 215 words a minute (hurried, #136 review): 210 s keeps Spanish near 185 and English near 160.
+duration: 210
 
 narration:
   bree: 0

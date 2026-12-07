@@ -130,6 +130,7 @@ const UI = {
   zoom_world: { en: 'World', es: 'Mundo' },
   zoom_event: { en: 'Event', es: 'Evento' },
   onTheMap: { en: 'On the map →', es: 'En el mapa →' },
+  watchOverMap: { en: 'Watch this story over the map →', es: 'Mira esta historia sobre el mapa →' },
   momentOnMap: { en: 'See this moment on the map →', es: 'Ver este momento en el mapa →' },
   worldNoMap: { en: 'This place is on no map we have drawn yet', es: 'Este lugar aún no está en ningún mapa dibujado' },
   mapHint: { en: 'Drag to move; scroll or pinch to zoom', es: 'Arrastra para moverte; rueda o pellizco para acercar' },
@@ -460,6 +461,13 @@ export type UiKey = keyof typeof UI;
 
 export function t(key: UiKey, lang: Lang): string {
   return tr(UI[key], lang);
+}
+
+/** Fill `{a}`-style slots; Spanish contracts "a el" / "de el" that a name's article makes. */
+export function fillText(key: UiKey, L: Lang, slots: Record<string, string>): string {
+  let s = t(key, L).replace(/\{(\w+)\}/g, (_, k: string) => slots[k] ?? '');
+  if (L === 'es') s = s.replace(/\ba el\b/g, 'al').replace(/\bde el\b/g, 'del');
+  return s;
 }
 
 /** Is there an interface string for this key? (For keys built from content ids: `kind_<kind>`, `kin_<as>`.) */

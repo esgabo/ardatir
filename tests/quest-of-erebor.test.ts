@@ -29,6 +29,14 @@ describe('the Quest of Erebor, told over the map', () => {
     expect(ts).toEqual([...ts].sort((a, b) => a - b));
   });
 
+  it('gives every passage time to be read: under three and a half words a second in the longer language, muted (the Spanish ran hurried at 180 s)', () => {
+    arc.narration.forEach((p, i) => {
+      const seconds = ((arc.narration[i + 1]?.t ?? 1) - p.t) * arc.durationSeconds;
+      const words = Math.max(...Object.values(p.text).map((t) => t!.split(/\s+/).length));
+      expect(words / seconds, `${p.id}: ${words} words in ${seconds.toFixed(1)} s`).toBeLessThan(3.4);
+    });
+  });
+
   it('paints the three roads of 2941', () => {
     expect(arc.roads.map((r) => r.journey).sort()).toEqual(['gandalfs-road-2941', 'the-road-to-erebor', 'there-and-back-again']);
   });

@@ -2,17 +2,20 @@
 // the south, north at the top. The land is built in code from the geography (mapTerrain.ts) and
 // the places stand on it as pins at their coordinates (docs/MAP.md); nothing here is a model.
 //
-// There is no clock at this scale yet: the stage is the same at every `t`, and the only things
-// that move are the camera the visitor pans and zooms (the app's, never ours) and the pulse of
-// the place the view was framed on. Regions are named whatever the zoom; single places only once
+// An atlas year has no clock: the stage is the same at every `t`, and the only things that move are
+// the camera the visitor pans and zooms (the app's, never ours) and the pulse of the place the view
+// was framed on. An arc's telling (`telling`, #140) is the same stage on the event machinery: its
+// roads paint themselves between their `from` and `to`, its scenes light at their `t`, and the view
+// is the arc's authored camera, all pure functions of `t`. Regions are named whatever the zoom; single places only once
 // the view has come in (mapView.ts), so a hundred names are never a wall of text.
 
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { tr } from '../i18n';
-import type { EventSummary, Lang, MapGeography, Place } from '../data/types';
+import type { ArcScene, CameraKey, EventSummary, Lang, MapGeography, Place, Road as ArcRoad } from '../data/types';
 import { scopeBounds, strandOf, strands, strandSlot, type Scope } from '../worldScope';
-import { MAP_HALF_HEIGHT, MAP_VIEW, mapZoomFor, type Framing } from './framing';
+import { diamondLit, legPaint, litScenes, roadPaint } from '../telling';
+import { framingAt, MAP_HALF_HEIGHT, MAP_VIEW, mapZoomFor, type Framing } from './framing';
 import { buildTerrain, heightAt, type Terrain } from './mapTerrain';
 import { courseOutline, fitNames, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, roadColour, scopeFraming, spreadMarks, wholeMapFraming, type NameBox } from './mapView';
 import { QUALITY, type QualitySettings } from './quality';
@@ -47,6 +50,13 @@ export interface WorldOptions {
   href?: (eventId: string) => string;
   /** How far down the screen the card's foot reaches now (px), so the year's markers are framed below it; absent, a card's usual size. */
   cardBottom?: () => number;
+  /**
+   * An arc's telling: when each road paints (`scope.roads` are drawn only as far as `roadPaint` says),
+   * when each scene lights, and the shot the author framed at each `t`. Without it the stage is an atlas year.
+   */
+  telling?: { roads: readonly ArcRoad[]; scenes: readonly ArcScene[]; camera?: readonly CameraKey[] };
+  /** A visitor pressed a diamond (to open a scene, or its list): a telling pauses. */
+  onOpen?: () => void;
 }
 
 /** What a diamond of several scenes says it holds (the number goes before it). */
@@ -72,8 +82,9 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   // A place is framed the same on every screen. Otherwise the year's own road and scenes, kept clear
   // of the card; with none to tell, the whole map, which leaves the card room on a wide screen.
   const bounds = opts.scope && scopeBounds(opts.scope);
-  const shotAt = (aspect: number, view: { w: number; h: number }): Framing =>
-    focusAt ? focusFraming(focusAt) : bounds ? scopeFraming(bounds, view, opts.cardBottom?.()) : wholeMapFraming(geo, aspect);
+  const authored = opts.telling?.camera?.length ? opts.telling.camera : undefined;
+  const shotAt = (aspect: number, view: { w: number; h: number }, t = 0): Framing =>
+    authored ? framingAt(authored, t)! : focusAt ? focusFraming(focusAt) : bounds ? scopeFraming(bounds, view, opts.cardBottom?.()) : wholeMapFraming(geo, aspect);
   const shot = shotAt(1.6, { w: 1280, h: 800 });
   const target = new THREE.Vector3(shot.x, 0, shot.z);
   camera.position.set(target.x, MAP_VIEW.y * DISTANCE, target.z + MAP_VIEW.z * DISTANCE);
@@ -189,22 +200,28 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     };
     return { road, told: make(true), untold: make(false) };
   });
-  let roadsAt = NaN;
-  const layRoads = (pxPerUnit: number) => {
+  let roadsAt = '';
+  const windows = new Map((opts.telling?.roads ?? []).map((r) => [r.journey, r]));
+  const layRoads = (pxPerUnit: number, t: number) => {
     const step = Math.round(Math.log2(pxPerUnit) * 4); // a step is about a fifth: a road's width is within a tenth of what it should be
-    if (step === roadsAt) return;
-    roadsAt = step;
+    // How far each road is painted: a telling's roads are drawn as far as they have got, the atlas's whole. A six-hundredth of a road is under a pixel.
+    const paints = roadMeshes.map(({ road }) => { const w = windows.get(road.id); return w ? Math.round(roadPaint(w, t) * 600) / 600 : 1; });
+    const key = `${step}|${paints.join(',')}`;
+    if (key === roadsAt) return;
+    roadsAt = key;
     const px = 1 / Math.pow(2, step / 4);
     const ground = (x: number, z: number) => heightAt(geo, x, z);
-    for (const { road, told, untold } of roadMeshes) {
+    roadMeshes.forEach(({ road, told, untold }, r) => {
       const lay = { told: [] as number[], untold: [] as number[] };
-      for (const leg of road.legs) {
+      const done = legPaint(road.legs, paints[r]);
+      for (const [i, leg] of road.legs.entries()) {
+        if (done[i] <= 0) continue;
         const strand = shared.get(strandOf(leg))!;
         // A strand's slots are counted from one way of walking it, so a leg walked the other way is turned over to land on the same side.
         const flip = leg.from < leg.to ? 1 : -1;
         const slot = strandSlot(strand.journeys.length, strand.journeys.indexOf(road.id)) * flip;
         const key = leg.told ? 'told' : 'untold';
-        lay[key].push(...roadStrip(leg.path, { width: ROAD_PX[key] * px, offset: slot * ROAD_PX.strand * px, step: 1.2, heightAt: ground }));
+        lay[key].push(...roadStrip(leg.path, { width: ROAD_PX[key] * px, offset: slot * ROAD_PX.strand * px, step: 1.2, heightAt: ground, until: done[i] }));
       }
       for (const [mesh, positions] of [[told, lay.told], [untold, lay.untold]] as const) {
         mesh.geometry.dispose();
@@ -212,7 +229,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
         g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
         mesh.geometry = g;
       }
-    }
+    });
   };
 
   // The scenes of the year: a diamond where they stand, filled when one can be watched and hollow
@@ -221,6 +238,8 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   const titleOf = new Map((opts.events ?? []).map((e) => [e.id, e]));
   const diamonds: CSS2DObject[] = [];
   const diamondPlaces: string[] = [];
+  /** Whether each diamond is lit now (a telling), so its class is only touched when that changes. */
+  const diamondsLit: boolean[] = [];
   let openList: { list: HTMLElement; button: HTMLElement; wrap: HTMLElement } | undefined;
   const closeList = () => {
     if (!openList) return;
@@ -238,17 +257,21 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   for (const d of diamondAt.values()) {
     const place = places.find((x) => x.id === d.place)!;
     const wrap = document.createElement('div');
-    wrap.className = 'world-diamond';
+    wrap.className = opts.telling ? 'world-diamond telling' : 'world-diamond';
     const link = (id: string, cls: string): HTMLAnchorElement => {
       const a = document.createElement('a');
       a.className = cls;
       a.href = opts.href?.(id) ?? '#';
+      a.addEventListener('click', () => opts.onOpen?.());
       return a;
     };
     const title = (id: string) => { const e = titleOf.get(id); return e ? tr(e.title, lang) : id; };
     const ds = d.events.map((id) => ({ id, watchable: !!titleOf.get(id)?.stage }));
+    // An atlas year's diamond is filled when something there can be watched. A telling's says whether the telling has
+    // reached it (hollow until its `t`, then filled), as DESIGN §4.10 has it; what can be watched is in the list and on the page.
+    const solid = opts.telling ? false : d.watchable;
     if (ds.length === 1) {
-      const a = link(ds[0].id, `wd-mark ${d.watchable ? 'filled' : 'hollow'}`);
+      const a = link(ds[0].id, `wd-mark ${solid ? 'filled' : 'hollow'}`);
       a.setAttribute('aria-label', `${nameOf(place)}: ${title(ds[0].id)}`);
       a.title = `${nameOf(place)}: ${title(ds[0].id)}`;
       a.append(document.createElement('span'));
@@ -256,7 +279,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     } else {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `wd-mark multi ${d.watchable ? 'filled' : 'hollow'}`;
+      btn.className = `wd-mark multi ${solid ? 'filled' : 'hollow'}`;
       btn.setAttribute('aria-label', `${nameOf(place)}: ${ds.length} ${tr(SCENES, lang)}`);
       btn.setAttribute('aria-expanded', 'false');
       btn.title = nameOf(place);
@@ -276,6 +299,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
         list.append(li);
       }
       btn.addEventListener('click', () => {
+        opts.onOpen?.();
         const wasOpen = openList?.list === list;
         closeList();
         if (wasOpen) return;
@@ -292,6 +316,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     scene.add(o);
     diamonds.push(o);
     diamondPlaces.push(d.place);
+    diamondsLit.push(false);
   }
 
   let aspect = 1.6;
@@ -302,10 +327,24 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   return {
     scene, camera, target,
 
-    update(_t, ambient) {
+    update(t, ambient) {
       const zoom = camera.zoom;
       placePins(Math.round(pinScale(zoom) * 20) / 20);
-      layRoads((zoom * px.h) / (2 * MAP_HALF_HEIGHT));
+      layRoads((zoom * px.h) / (2 * MAP_HALF_HEIGHT), t);
+      if (opts.telling) {
+        // A scene lights at its `t` and stays lit; the class is only touched when it changes.
+        const lit = litScenes(opts.telling.scenes, t);
+        diamondsLit.forEach((was, i) => {
+          const now = diamondLit(diamondAt.get(diamondPlaces[i])!, lit);
+          if (now === was) return;
+          diamondsLit[i] = now;
+          const wrap = diamonds[i].element as HTMLElement;
+          wrap.classList.toggle('lit', now);
+          const mark = wrap.querySelector('.wd-mark');
+          mark?.classList.toggle('filled', now);
+          mark?.classList.toggle('hollow', !now);
+        });
+      }
       // The ring is a few pins wide on a point, and a region's own extent on a region.
       const size = (focusPoint?.radius ?? 1.1) * (focusPoint?.radius === undefined ? pinScale(zoom) * 1.6 : 1);
       ring.scale.setScalar(size * (1 + 0.06 * Math.sin(ambient * 2.2)));
@@ -373,7 +412,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       camera.updateProjectionMatrix();
     },
 
-    framing: (): Framing => shotAt(aspect, px),
+    framing: (t): Framing => shotAt(aspect, px, t),
     zoomFor: mapZoomFor,
 
     dispose() {

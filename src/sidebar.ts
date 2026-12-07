@@ -10,7 +10,7 @@ import { closesDrawer, syncDrawer } from './drawer';
 import { shortDate } from './format';
 import { foretoldBadge } from './foretold';
 import { hasLane, laneColor, MAX_LANES, PHONE_QUERY } from './lanes';
-import { eventHref, kinHref, livesHref, startHref, timeHref, worldHref } from './routes';
+import { arcHref, eventHref, kinHref, livesHref, startHref, timeHref, worldHref } from './routes';
 import { onTheMapFor } from './worldLink';
 import { sayHint } from './learn';
 import { momentLabel } from './format';
@@ -332,7 +332,13 @@ export class Sidebar {
           h('span', { class: 'card-age' }, tr(age?.name, L)),
           h('span', { class: 'card-name' }, tr(arc.title, L)),
           h('span', { class: 'card-sub' }, tr(arc.summary, L))),
-      ], () => this.eventList(arc.events), 'card'));
+      ], () => {
+        // An arc that tells its own story plays over its map: the way in is the first thing in it (docs/DESIGN.md §4.10).
+        const list = this.eventList(arc.events);
+        if (!arc.map) return list;
+        const watch = closesDrawer(h('a', { class: 'on-map watch-arc', href: arcHref(arc.id, L) }, this.L('watchOverMap')), () => this.setDrawer(false));
+        return h('div', { class: 'arc-body' }, h('p', { class: 'who-map' }, watch), list);
+      }, 'card'));
     }
     return ul;
   }

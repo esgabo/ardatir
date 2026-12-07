@@ -45,11 +45,26 @@ export interface StripOptions {
   heightAt: (x: number, z: number) => number;
   /** How far above the ground it lies, so no facet of the land covers it. */
   lift?: number;
+  /** Only the first part of the path, 0 → 1 of its length (an arc's road as it is being painted); the whole of it when absent. */
+  until?: number;
+}
+
+/** The samples up to `until` of the way, the last of them put exactly there. */
+function painted(pts: Sample[], until = 1): Sample[] {
+  if (until >= 1) return pts;
+  if (until <= 0) return [];
+  const kept = pts.filter((p) => p.s < until);
+  const next = pts[kept.length];
+  const prev = kept[kept.length - 1];
+  if (!prev || !next) return kept;
+  const f = (until - prev.s) / (next.s - prev.s);
+  return [...kept, { x: prev.x + (next.x - prev.x) * f, z: prev.z + (next.z - prev.z) * f, s: until }];
 }
 
 /** The triangles of a ribbon along a path, as a flat list of positions (x, y, z per vertex, three to a face). */
 export function roadStrip(path: readonly LinePoint[], o: StripOptions): number[] {
-  const pts = samplePath(path, o.step);
+  const pts = painted(samplePath(path, o.step), o.until);
+  if (pts.length < 2) return [];
   const lift = o.lift ?? 0.15;
   const dir = (i: number): [number, number] => {
     const a = pts[Math.max(i - 1, 0)], b = pts[Math.min(i + 1, pts.length - 1)];
