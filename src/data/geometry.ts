@@ -35,7 +35,7 @@ export function lineLength(line: readonly LinePoint[]): number {
 /**
  * Whether (px, pz) is inside a closed polygon (the last point joins the first). A point on an
  * edge or a corner counts as inside, so a place drawn on a coast is not drawn in the sea by a
- * rounding error. Used by the build's checks, `npm run map` and the terrain, so they agree.
+ * rounding error. Used by the terrain (`src/scene/mapTerrain.ts`), and by the build's checks and `npm run map` once the geography is read (#132), so they agree.
  */
 export function insidePolygon(px: number, pz: number, poly: readonly LinePoint[]): boolean {
   const n = poly.length;
@@ -47,9 +47,4 @@ export function insidePolygon(px: number, pz: number, poly: readonly LinePoint[]
     if ((zi > pz) !== (zj > pz) && px < ((xj - xi) * (pz - zi)) / (zj - zi) + xi) inside = !inside;
   }
   return inside;
-}
-
-/** Distance from (px, pz) to a polygon's outline, from either side. */
-export function distanceToRing(px: number, pz: number, poly: readonly LinePoint[]): number {
-  return distanceToLine(px, pz, [...poly, poly[0]]);
 }

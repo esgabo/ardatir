@@ -181,7 +181,7 @@ view would have nowhere to put that event.
 - `buildTerrain(geo, { cell })`: flat-shaded, vertex-coloured triangles on a slab with cut earth
   sides. `cell` 1 stays under 60 000 triangles, cell 2 (low quality) under 20 000 (a test). The
   colours are placeholders until a palette is picked (#143).
-- `insidePolygon` in `src/data/geometry.ts` says whether a point is in a sea or lake ring; an edge
+- The sea runs to the slab's edge: past the outermost point the geography draws, the ground continues as it is at the nearest point inside, so an ocean is never given a shore nobody drew. A place stands on land or within 1 unit of water (Lake-town stands on its lake); the terrain never sees places. `insidePolygon` in `src/data/geometry.ts` says whether a point is in a sea or lake ring; an edge
   counts as inside. Map distance and containment live there only.
 
 ## Confidence

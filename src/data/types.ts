@@ -263,7 +263,8 @@ export interface PlacePoint {
  * The outline is deliberately coarse and never traced from a published map (docs/MAP.md).
  */
 export interface MapFeature {
-  id: string;
+  /** Optional: the reader gives one when the source names it (a place id, or a name slug). */
+  id?: string;
   name?: LocalizedText;
   ring?: [number, number][];
   line?: [number, number][];
