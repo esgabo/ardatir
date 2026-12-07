@@ -2,7 +2,7 @@
 // The index loads once at startup; each playable event's detail loads when opened, and a
 // scripted event's narration (to read as text) when its page opens.
 
-import type { Character, ContentIndex, EventDetail, EventScript, EventSummary } from './data/types';
+import type { ArcDetail, Character, ContentIndex, EventDetail, EventScript, EventSummary } from './data/types';
 
 const base = import.meta.env.BASE_URL + 'data/';
 
@@ -35,6 +35,22 @@ export function loadEvent(id: string | undefined): Promise<EventDetail> {
     });
     p.catch(() => cache.delete(target.id)); // a failed fetch can be retried
     cache.set(target.id, p);
+  }
+  return p;
+}
+
+const arcCache = new Map<string, Promise<ArcDetail>>();
+
+/** Load an arc's telling (data/arcs/<id>.json): only the arcs that tell have one. */
+export function loadArc(id: string): Promise<ArcDetail> {
+  let p = arcCache.get(id);
+  if (!p) {
+    p = fetch(`${base}arcs/${id}.json`).then((r) => {
+      if (!r.ok) throw new Error(`arc ${id} missing (${r.status})`);
+      return r.json() as Promise<ArcDetail>;
+    });
+    p.catch(() => arcCache.delete(id));
+    arcCache.set(id, p);
   }
   return p;
 }
