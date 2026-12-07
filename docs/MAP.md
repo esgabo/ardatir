@@ -298,7 +298,7 @@ The sea's open edges (`open` on a sea or lake: the picture's frame, a gulf's mou
 - A place with a point is a **pin** at its coordinates, standing on the terrain's height there. A place with a `radius` or a `line` is a **region**: named, not pinned, at its anchor, and when the view is framed on it, marked in gold (a round region by a ring at its radius; a long one by an outline round its course at its half-width, `courseOutline`, so the line never runs through its own name).
 - **Framing** a place (`focusFraming`): a point 36 units of ground across (three hundred and sixty miles: its road and its neighbours, not a pin filling the screen); a region its diameter with a quarter more; a long place its course. The whole map (`wholeMapFraming`) is its extent, so the longer side always fits; on a wide screen the view holds a little more and looks north of the middle, so the card at the top left lies over empty sea.
 - **Quality**: `mapCell` in `QUALITY` (1, 1.5 and 2 units for high, medium and low) is the terrain's grid; `buildTerrain` still builds finer than asked only when the budget demands it (see "Terrain").
-- A place on a map with no `content/maps/<map>.yaml` is not drawn, and its events do not offer the World button; `index.maps` is the list of maps that have a geography.
+- A place on a map with no `content/maps/<map>.yaml` is not drawn, and its events do not offer the World button; `index.maps` is the list of maps that have a geography. A place on two maps (the Blue Mountains) opens on the one its age is told on: `mapFor(place, age)` in `src/worldLink.ts` (docs/DESIGN.md §2).
 
 ## Confidence
 
