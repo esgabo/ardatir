@@ -5,7 +5,7 @@
 // outline it reads is coarse on purpose (seas, lakes, ranges, rivers, forests); this file adds
 // only a gentle undulation, deterministic in (x, z), so flat faces catch the light differently.
 // Units are the map's (ten miles); heights are in the same units, sea below 0.
-import { distanceToLine, distanceToPolygon, insidePolygon, type LinePoint } from '../data/geometry.ts';
+import { distanceToLine, distanceToSegment, insidePolygon, type LinePoint } from '../data/geometry.ts';
 import type { MapFeature, MapGeography } from '../data/types.ts';
 
 export type Surface = 'sea' | 'lake' | 'land' | 'forest' | 'mountain' | 'snow';
@@ -13,7 +13,8 @@ export type Surface = 'sea' | 'lake' | 'land' | 'forest' | 'mountain' | 'snow';
 const LAND = 0.12;          // the plain, above the water
 const RISE_PER_STEP = 0.5;  // how much a range gains for each step of its `height` (1–5)
 const FOOT = 0.8;           // how far a range's foothills reach past its band: steep, so ground a unit off the drawn range is plain
-const SNOW_LINE = 2.4;      // only the tallest crests (height 5) rise above it
+const SNOW_LINE = 2.2;      // height-5 crests are above it throughout; height-4 ones only on their highest peaks (RIDGE)
+const RIDGE = 0.12;         // how much a crest's height varies along it, so a range has peaks
 const UPLAND = 3;           // the high country's gentle shoulder: how far it reaches past a band, at a tenth of the crest's rise
 const FLANK = 0.25;         // mountain reaches this far past the band (a couple of leagues); snow never does
 const RIVER_DIP = 0.08;
@@ -44,11 +45,22 @@ const beyond = (f: MapFeature, x: number, z: number, reach: number): boolean => 
   const b = boxOf(f);
   return x < b.x0 - reach || x > b.x1 + reach || z < b.z0 - reach || z > b.z1 + reach;
 };
+/** Distance to a sea's or lake's coast: its outline without the open edges (the frame, a gulf's mouth), which are water meeting water. */
+const coastDistance = (f: MapFeature, x: number, z: number): number => {
+  const pts = f.points!, open = f.open;
+  let d = Infinity;
+  for (let i = 0; i < pts.length; i++) {
+    if (open?.includes(i)) continue;
+    d = Math.min(d, distanceToSegment(x, z, pts[i], pts[(i + 1) % pts.length]));
+  }
+  return d;
+};
+
 const water = (geo: MapGeography, x: number, z: number): { kind: 'sea' | 'lake'; depth: number } | undefined => {
   for (const [list, kind] of [[geo.seas, 'sea'], [geo.lakes, 'lake']] as const) {
     for (const f of list) {
       if (f.points && !beyond(f, x, z, 0) && insidePolygon(x, z, f.points)) {
-        const d = distanceToPolygon(x, z, f.points!);
+        const d = coastDistance(f, x, z);
         return { kind, depth: -(0.05 + (kind === 'sea' ? 0.1 : 0.04) * Math.min(d, 4)) };
       }
     }
@@ -60,7 +72,7 @@ const water = (geo: MapGeography, x: number, z: number): { kind: 'sea' | 'lake';
 export function shoreDistance(geo: MapGeography, x: number, z: number, reach = Infinity): number {
   let d = reach;
   for (const list of [geo.seas, geo.lakes]) {
-    for (const f of list) if (f.points && !beyond(f, x, z, d)) d = Math.min(d, distanceToPolygon(x, z, f.points!));
+    for (const f of list) if (f.points && !beyond(f, x, z, d)) d = Math.min(d, coastDistance(f, x, z));
   }
   return d;
 }
@@ -71,11 +83,11 @@ const rangeAt = (geo: MapGeography, x: number, z: number): { over: number; rise:
   for (const r of geo.ranges) {
     if (!r.points) continue;
     const half = (r.width ?? 2) / 2;
-    if (beyond(r, x, z, half + FOOT)) continue;
+    if (beyond(r, x, z, half + Math.max(FOOT, UPLAND))) continue;
     const over = Math.max(0, distanceToLine(x, z, r.points as LinePoint[]) - half);
     // The crest holds across the whole band and falls away quickly past it.
     const t = (1 - Math.min(1, over / FOOT)) ** 2;
-    const rise = t * (r.height ?? 1) * RISE_PER_STEP;
+    const rise = t * (r.height ?? 1) * RISE_PER_STEP * (1 + RIDGE * Math.sin(x * 1.3 + 1) * Math.sin(z * 1.1 + 2) * t);
     // Beyond the steep foothills the land still lifts a little, so a valley under a range stands above a plain far from one.
     const up = smooth(1 - over / UPLAND) * (r.height ?? 1) * RISE_PER_STEP * 0.2;
     const total = Math.max(rise, up);
@@ -113,10 +125,9 @@ const clampTo = (geo: MapGeography, x: number, z: number): { x: number; z: numbe
 
 /** The height of the ground at (x, z): the sea and lakes below 0, everything else at or above it. */
 export function heightAt(geo: MapGeography, x0: number, z0: number): number {
-  const { x, z, outside } = clampTo(geo, x0, z0);
+  const { x, z } = clampTo(geo, x0, z0);
   const w = water(geo, x, z);
-  // Beyond the geography the water is as deep as it gets: the edge of a sea is open ocean, not a shore.
-  if (w) return outside ? -(0.05 + 0.1 * 4) : w.depth;
+  if (w) return w.depth;
   const ground = LAND + undulation(x, z) + rangeAt(geo, x, z).rise - riverDip(geo, x, z);
   return Math.max(0, ground * smooth(shoreDistance(geo, x, z, SHORE) / SHORE));
 }
