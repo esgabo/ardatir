@@ -588,8 +588,8 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
         if (!spots.length) continue;
         boxes.push({ ...box, ...spots[0], elsewhere: spots.slice(1), always: n.id === opts.focus });
       }
-      // A diamond is in nobody's way but its own name's: no name is let to lie across it.
-      marks.forEach((m, i) => { if (diamonds[i].visible) boxes.push({ id: `diamond:${i}`, x: m.x + shift[i].dx, y: m.y + shift[i].dy, w: 22, h: 22, priority: 1e9 }); });
+      // A diamond is drawn whatever else is: every one takes its room, also beside a neighbour's, and no name is let to lie across it.
+      marks.forEach((m, i) => { if (diamonds[i].visible) boxes.push({ id: `diamond:${i}`, x: m.x + shift[i].dx, y: m.y + shift[i].dy, w: 22, h: 22, priority: 1e9, always: true }); });
       // A host's name says whose mark it is, which the telling needs more than the name of a place it merely passes: it ranks above every such name, the heavier host first, and below only the place the view was framed on and a region.
       const roomForHosts = across < HOST_NAMES_BELOW;
       // Where each host stands on the screen, and its mark there: a name goes by its own, and off the places' names
