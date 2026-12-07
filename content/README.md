@@ -168,9 +168,20 @@ camera:
 
 `x`, `z` is the point on the ground the view centres on; `width` is the side of the square of
 ground kept in frame, in tile units (the whole tile is 14, one of Bag End's rooms about 3). A
-narrow window shows more ground rather than cropping the scene. A visitor's own pan and zoom
-survive as an offset, so the framing guides without taking the view away. See `docs/DESIGN.md`
-§9.3.
+narrow window shows more ground rather than cropping the scene, so on a phone held upright a
+shot written for a monitor draws its figures about a third the size. Where that matters, add
+`portrait` to the key: the width of ground to hold on a phone (2 up to the key's `width`), blended
+in as the window narrows. The company is a column of the screen there, not a square, so measure
+how far across the screen it stands (`(dx − dz)/√2` from the look-at point) and give it half a
+figure to spare; `tests/unexpectedParty.test.ts` does that with `onScreen`. A key without one
+holds its `width` on a phone too.
+
+```yaml
+  - { t: 0.66, x: -1.49, z: -5.21, width: 5.4, portrait: 2.7 }  # the song: the ring fills a phone
+```
+
+A visitor's own pan and zoom survive as an offset, so the framing guides without taking the view
+away. See `docs/DESIGN.md` §9.3.
 
 ### `reveal`: lifting a cover off an indoor scene
 

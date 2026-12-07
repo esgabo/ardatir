@@ -630,6 +630,13 @@ export interface CameraKey {
    * visible, in tile units. The whole tile is 14 across; Bag End's parlour is about 3.
    */
   width: number;
+  /**
+   * The same, for a phone held upright (staging.yaml `portrait`; DESIGN §9.3). A tall narrow
+   * window is limited by its width, so the `width` that frames a room well on a monitor draws
+   * every figure about a third the size on a phone. Optional: a key without one means its `width`.
+   * Between a monitor and a phone the two are blended by the window's aspect (`framingWidth`).
+   */
+  portrait?: number;
 }
 
 /**

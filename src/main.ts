@@ -27,8 +27,8 @@ import { Narration } from './narration';
 import type { Soundstage } from './sound/engine';
 import { DUCK, SILENCE } from './sound/scape';
 import type { Stage } from './scene/stage';
-import { zoomFor } from './scene/framing';
 import { defaultWorld, worldLinkFor, yearOf, type WorldTarget } from './worldLink';
+import { zoomForShot } from './scene/framing';
 import { restOf, sweepLimits, tapSlop, turnedOffset, turnStep } from './scene/sweep';
 import { Opening, openingSeen } from './opening';
 import { renderLearn, sayHint } from './learn';
@@ -1189,7 +1189,8 @@ function keepStaged(): void {
   const shot = stage.framing?.(state.t);
   if (!shot) { staged = null; return; }
   const h = viewport.clientHeight || innerHeight;
-  const zoom = (stage.zoomFor ?? zoomFor)(shot.width, (viewport.clientWidth || innerWidth) / (h || 1));
+  const aspect = (viewport.clientWidth || innerWidth) / (h || 1);
+  const zoom = stage.zoomFor ? stage.zoomFor(shot.width, aspect) : zoomForShot(shot, aspect);
   if (!staged) {
     stagedStep.set(shot.x - controls.target.x, 0, shot.z - controls.target.z);
     stage.camera.zoom = zoom;
