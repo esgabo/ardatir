@@ -1,5 +1,12 @@
 import type { EventDetail, Lang, NarrationSegment } from './data/types';
 
+/**
+ * What the clock and the recording player need of anything that is told: an event, or an arc
+ * that tells its own story over the map (docs/DESIGN.md §4.10). Structural, so an `EventDetail`
+ * and an `ArcDetail` both are one, and there is one clock, not two.
+ */
+export type Telling = Pick<EventDetail, 'id' | 'narration' | 'audioFiles' | 'durationSeconds'>;
+
 interface Knot { t: number; s: number }
 
 export interface SegmentState {
@@ -30,7 +37,7 @@ export class EventClock {
   private readonly segStarts: number[];
 
   /** `lang`: the recording that plays, or null for none (the staging's own duration). */
-  constructor(event: EventDetail, lang: Lang | null) {
+  constructor(event: Telling, lang: Lang | null) {
     this.segments = event.narration ?? [];
     const audio = lang ? event.audioFiles[lang] : undefined;
     this.duration = audio?.duration ?? event.durationSeconds;

@@ -1,7 +1,7 @@
 // npm run content -- show <id>: one thing from the compiled index, said briefly (#96).
 // Pure: it reads a built index and returns text; cli.ts does the printing and never writes.
 
-import type { ContentIndex, LocalizedText } from '../../src/data/types.ts';
+import type { ContentIndex, LocalizedText, Status } from '../../src/data/types.ts';
 
 export interface Thing {
   id: string;
@@ -10,6 +10,8 @@ export interface Thing {
   name: LocalizedText;
   /** Ids of the events it appears in; an event's is its own. */
   events: string[];
+  /** An arc's or an event's status (outline, scripted, staged, animated); the other kinds have none. */
+  status?: Status;
 }
 
 function allThings(index: ContentIndex): Thing[] {
@@ -18,10 +20,10 @@ function allThings(index: ContentIndex): Thing[] {
     ...index.ages.map((a): Thing => ({ id: a.id, kind: 'age', name: a.name, events: events.filter((e) => e.age === a.id).map((e) => e.id) })),
     ...index.characters.map((c): Thing => ({ id: c.id, kind: 'character', name: c.name, events: index.byCharacter[c.id] })),
     ...index.places.map((p): Thing => ({ id: p.id, kind: 'place', name: p.name, events: index.byPlace[p.id] })),
-    ...index.arcs.map((a): Thing => ({ id: a.id, kind: 'arc', name: a.title, events: a.events })),
+    ...index.arcs.map((a): Thing => ({ id: a.id, kind: 'arc', name: a.title, events: a.events, status: a.status })),
     ...index.journeys.map((j): Thing => ({ id: j.id, kind: 'journey', name: j.title, events: j.events })),
     ...index.factions.map((f): Thing => ({ id: f.id, kind: 'faction', name: f.name, events: index.byFaction[f.id] })),
-    ...events.map((e): Thing => ({ id: e.id, kind: 'event', name: e.title, events: [e.id] })),
+    ...events.map((e): Thing => ({ id: e.id, kind: 'event', name: e.title, events: [e.id], status: e.status })),
   ];
 }
 
@@ -38,6 +40,7 @@ export function formatThing(t: Thing): string {
   return [
     t.id,
     `  kind:    ${t.kind}`,
+    ...(t.status ? [`  status:  ${t.status}`] : []),
     `  English: ${t.name.en}`,
     `  Spanish: ${t.name.es ?? 'no Spanish yet'}`,
     `  events:  ${t.events.join(', ') || 'none'}`,

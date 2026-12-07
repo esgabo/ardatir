@@ -8,6 +8,7 @@
 //   #/time/first-age/495   #/time/before-time   a whole year; a timeless age
 //   #/time/7050.2                               an axis position (years of the Sun): the day it falls on
 //   #/time?from=roast-mutton                    from an event: the timeline offers the way back
+//   #/arc/the-fall-of-gondolin?t=0.42            an arc's telling over the map of its age (docs/DESIGN.md §4.10)
 //   #/start                                     the opening over the cosmos (a first visit's welcome)
 //
 // Links inside the site are plain hrefs built here, so the back button and sharing just work.
@@ -16,6 +17,8 @@ import type { Lang } from './data/types';
 
 export type Route =
   | { kind: 'event'; eventId?: string; t?: number; follow?: string; lang?: string; audio?: string }
+  /** An arc that tells its own story over the map: `t` and the languages behave as an event's. */
+  | { kind: 'arc'; id: string; t?: number; lang?: string; audio?: string }
   | { kind: 'lives'; with: string[]; lang?: string }
   /**
    * A family tree (docs/DESIGN.md §3.6): one life at the centre, so many generations each
@@ -56,12 +59,15 @@ export function parseRoute(hash = location.hash): Route {
     const from = q.get('from') ?? undefined;
     return { kind: 'time', where: tm[1]?.replace(/\/+$/, '') || undefined, zoom: q.get('zoom') ?? undefined, from: from && /^[\w-]+$/.test(from) ? from : undefined, lang };
   }
-  const m = path.match(/^\/event\/([\w-]+)/);
   const tv = q.get('t') === null ? NaN : Number(q.get('t'));
+  const t = Number.isFinite(tv) ? Math.min(Math.max(tv, 0), 1) : undefined;
+  const am = path.match(/^\/arc\/([\w-]+)/);
+  if (am) return { kind: 'arc', id: am[1], t, lang, audio: q.get('audio') ?? undefined };
+  const m = path.match(/^\/event\/([\w-]+)/);
   return {
     kind: 'event',
     eventId: m?.[1],
-    t: Number.isFinite(tv) ? Math.min(Math.max(tv, 0), 1) : undefined,
+    t,
     follow: q.get('follow') ?? undefined,
     lang,
     audio: q.get('audio') ?? undefined,
@@ -79,6 +85,11 @@ function query(params: Record<string, string | undefined>, lang: Lang): string {
 
 export function eventHref(id: string, lang: Lang, params: { t?: string; follow?: string; audio?: string } = {}): string {
   return `#/event/${id}${query(params, lang)}`;
+}
+
+/** An arc's telling over the map, as an event's link: `t` and the recording heard (`audio`) when asked for. */
+export function arcHref(id: string, lang: Lang, params: { t?: string; audio?: string } = {}): string {
+  return `#/arc/${id}${query(params, lang)}`;
 }
 
 /** Character lanes for these characters, in this order. */

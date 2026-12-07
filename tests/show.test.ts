@@ -136,6 +136,18 @@ describe('show: the lookup', () => {
     expect(r.stdout).toContain('kind:    event');
   }, TIMEOUT);
 
+  it('says an arc\'s and an event\'s status, and no other kind\'s (the telling\'s own, as staged)', () => {
+    const arc = real.index.arcs.find((a) => a.id === 'the-quest-of-erebor')!;
+    expect(arc.status).toBe('staged');
+    expect(formatThing(findThings(real.index, 'the-quest-of-erebor')[0])).toContain('\n  status:  staged\n');
+    const event = real.index.events.find((e) => e.id === 'unexpected-party')!;
+    expect(formatThing(findThings(real.index, 'unexpected-party').find((t) => t.kind === 'event')!))
+      .toContain(`\n  status:  ${event.status}\n`);
+    expect(formatThing(findThings(real.index, 'bilbo')[0])).not.toContain('status:');
+    expect(formatThing({ id: 'x', kind: 'arc', name: { en: 'X' }, events: [], status: 'outline' }))
+      .toBe('x\n  kind:    arc\n  status:  outline\n  English: X\n  Spanish: no Spanish yet\n  events:  none');
+  });
+
   it('says "no Spanish yet" and "none" when there is nothing', () => {
     expect(formatThing({ id: 'x', kind: 'place', name: { en: 'X' }, events: [] }))
       .toBe('x\n  kind:    place\n  English: X\n  Spanish: no Spanish yet\n  events:  none');
