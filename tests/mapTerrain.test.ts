@@ -87,7 +87,7 @@ describe('mapTerrain', () => {
   });
 
   it('a range that meets the water is not snow at sea level', () => {
-    const coast: typeof geo = { ...geo, seas: [{ id: 'coast-sea', points: [[30, 60], [50, 60], [50, 80], [30, 80]] }], ranges: [{ id: 'coast-range', points: [[40, 40], [40, 62]], width: 3, height: 5 }] };
+    const coast: typeof geo = { ...geo, seas: [{ id: 'coast-sea', points: [[30, 60], [50, 60], [50, 80], [30, 80]] }], ranges: [{ id: 'coast-range', points: [[40, 40], [40, 62]], width: 3, height: 5, snow: true }] };
     expect(heightAt(coast, 40, 61)).toBeLessThan(0.3);
     expect(surfaceAt(coast, 40, 61)).not.toBe('snow');
   });
@@ -106,9 +106,18 @@ describe('mapTerrain', () => {
     expect(surfaceAt(geo, 39.0, 22)).not.toBe('snow');
   });
 
-  it('only the tallest ranges are snow: a height-4 range is mountain end to end', () => {
-    const low: typeof geo = { ...geo, ranges: [{ id: 'ash', points: [[38, -30], [37, 22]], width: 3, height: 4 }] };
-    expect(surfaceAt(low, 37.5, 0)).toBe('mountain');
+  it('a range carries snow only when its geography says so, however tall it is (#143)', () => {
+    const ash: typeof geo = { ...geo, ranges: [{ id: 'ash', points: [[38, -30], [37, 22]], width: 3, height: 5 }] };
+    for (let z = -28; z < 20; z += 0.5) expect(surfaceAt(ash, 37.5, z), `z ${z}`).toBe('mountain');
+  });
+
+  it('a snowless range crossing a snowy one does not take its snow, nor give its bareness (#143)', () => {
+    const crossed: typeof geo = { ...geo, ranges: [
+      { id: 'white', points: [[38, -30], [37, 22]], width: 3, height: 5, snow: true },
+      { id: 'ash', points: [[20, 0], [60, 0]], width: 3, height: 3 },
+    ] };
+    expect(surfaceAt(crossed, 37.5, 0)).toBe('snow');      // the taller, snowy one is on top there
+    expect(surfaceAt(crossed, 50, 0)).toBe('mountain');    // away from it, the bare one is bare
   });
 
   it('cellFor stops on a budget no mesh can meet', () => {
@@ -133,7 +142,7 @@ describe('mapTerrain', () => {
   });
 
   it('the highest peaks of a height-4 range can be snow, and a height-5 range is snow throughout its band', () => {
-    const tall: typeof geo = { ...geo, ranges: [{ id: 'white', points: [[38, -30], [37, 22]], width: 3, height: 4 }] };
+    const tall: typeof geo = { ...geo, ranges: [{ id: 'white', points: [[38, -30], [37, 22]], width: 3, height: 4, snow: true }] };
     const seen = new Set<string>();
     for (let z = -28; z < 20; z += 0.5) seen.add(surfaceAt(tall, 37.5, z));
     expect(seen.has('snow') && seen.has('mountain')).toBe(true);

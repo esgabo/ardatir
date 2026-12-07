@@ -133,6 +133,7 @@ ranges:
     name: { en: The Misty Mountains, es: Las Montañas Nubladas }
     height: 5
     width: 3.5
+    snow: true       # Caradhras and the peaks beside it are white all year (The Fellowship of the Ring, "The Ring Goes South")
     course:
       - [44, -24]    # the north end at Mount Gundabad, where the Grey Mountains meet it
       - [41, -14]    # the Eagles' country, reaching east of the crest
@@ -148,6 +149,7 @@ ranges:
     name: { en: The White Mountains, es: Las Montañas Blancas }
     height: 4
     width: 3
+    snow: true       # named for the snows on their peaks (The Return of the King, "Minas Tirith")
     course:
       - [6, 76]      # Andrast, the range's western end by the sea
       - [16, 70]     # the range runs east, the Drúwaith Iaur to its south and the Isen's lower course to its north
@@ -161,6 +163,7 @@ ranges:
     name: { en: The Thrihyrne, es: El Thrihyrne }
     height: 4
     width: 2
+    snow: true       # a shoulder of the White Mountains, drawn like them
     course:
       - [26, 66]     # the spur leaves the White Mountains above the Gap of Rohan's southern door
       - helms-deep   # the Deep is a gorge that runs north out of these heights, the Thrihyrne's three peaks at its head and the Hornburg at its mouth

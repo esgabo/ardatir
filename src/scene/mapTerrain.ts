@@ -13,7 +13,7 @@ export type Surface = 'sea' | 'lake' | 'land' | 'forest' | 'mountain' | 'snow';
 const LAND = 0.12;          // the plain, above the water
 const RISE_PER_STEP = 0.5;  // how much a range gains for each step of its `height` (1–5)
 const FOOT = 0.8;           // how far a range's foothills reach past its band: steep, so ground a unit off the drawn range is plain
-const SNOW_LINE = 2.2;      // height-5 crests are above it throughout; height-4 ones only on their highest peaks (RIDGE)
+const SNOW_LINE = 2.2;      // on a range that carries snow: height-5 crests are above it throughout, height-4 ones only on their highest peaks (RIDGE)
 const RIDGE = 0.12;         // how much a crest's height varies along it, so a range has peaks
 const UPLAND = 3;           // the high country's gentle shoulder: how far it reaches past a band, at a tenth of the crest's rise
 const FLANK = 0.25;         // mountain reaches this far past the band (a couple of leagues); snow never does
@@ -78,8 +78,8 @@ export function shoreDistance(geo: MapGeography, x: number, z: number, reach = I
 }
 
 /** How far into its foothills the nearest range puts the point (0–1), and the rise it gives. */
-const rangeAt = (geo: MapGeography, x: number, z: number): { over: number; rise: number } => {
-  let best = { over: Infinity, rise: 0 };
+const rangeAt = (geo: MapGeography, x: number, z: number): { over: number; rise: number; snow: boolean } => {
+  let best = { over: Infinity, rise: 0, snow: false };
   for (const r of geo.ranges) {
     if (!r.points) continue;
     const half = (r.width ?? 2) / 2;
@@ -91,7 +91,7 @@ const rangeAt = (geo: MapGeography, x: number, z: number): { over: number; rise:
     // Beyond the steep foothills the land still lifts a little, so a valley under a range stands above a plain far from one.
     const up = smooth(1 - over / UPLAND) * (r.height ?? 1) * RISE_PER_STEP * 0.2;
     const total = Math.max(rise, up);
-    if (total > best.rise) best = { over, rise: total };
+    if (total > best.rise) best = { over, rise: total, snow: !!r.snow };
   }
   return best;
 };
@@ -140,7 +140,7 @@ export function surfaceAt(geo: MapGeography, x0: number, z0: number): Surface {
   const range = rangeAt(geo, x, z);
   // A range that meets the water is flattened to the shore (heightAt), so it is not mountain or snow there.
   const ground = LAND + range.rise;
-  if (range.over <= FLANK && shoreDistance(geo, x, z, SHORE) >= SHORE) return range.over === 0 && ground > SNOW_LINE ? 'snow' : 'mountain';
+  if (range.over <= FLANK && shoreDistance(geo, x, z, SHORE) >= SHORE) return range.snow && range.over === 0 && ground > SNOW_LINE ? 'snow' : 'mountain';
   if (geo.forests.some((f) => inForest(f, x, z))) return 'forest';
   return 'land';
 }

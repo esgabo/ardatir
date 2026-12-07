@@ -56,6 +56,7 @@ ranges:
     name: { en: The Iron Mountains, es: Las Montañas de Hierro }
     height: 4
     width: 3
+    snow: true       # the wall of the cold north: our reading. Thangorodrim, smoking heaps of slag, carries none
     course:
       - [-30, -5]    # the west end, by the Great Sea
       - [-15, -4]    # the range runs east above Hithlum
@@ -123,6 +124,7 @@ ranges:
     name: { en: The Encircling Mountains, es: Las Montañas Circundantes }
     height: 4
     width: 1.5
+    snow: true       # high peaks, snowbound in winter when Tuor comes to them (Unfinished Tales, "Of Tuor and his Coming to Gondolin")
     course:
       - [13, 24]     # east
       - [11.5, 27.5] # south-east

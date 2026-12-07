@@ -289,6 +289,8 @@ export interface MapFeature {
   width?: number;
   /** A range's height, 1 (hills) to 5 (the Misty Mountains' highest). */
   height?: number;
+  /** A range whose crests carry snow. Said by the geography, never guessed from the height: Mordor's walls are as tall as the White Mountains and bare. */
+  snow?: boolean;
   /**
    * A sea's or lake's edges that are not a coast: the picture's frame (between two points marked
    * `frame: true`) and edges another sea or lake shares exactly (a gulf's mouth on the sea).

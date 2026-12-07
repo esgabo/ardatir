@@ -67,6 +67,33 @@ describe.skipIf(!have)(have ? 'mapTerrain on the real Middle-earth geography' : 
     expect(worst, where).toBeLessThan(0.03);   // 0.02 apart on a smooth slope; a cliff was 0.16–0.4
   });
 
+  const alongRange = (id: string, see: (x: number, z: number) => void) => {
+    const pts = geo.ranges.find((r) => r.id === id)!.points!;
+    for (let i = 0; i + 1 < pts.length; i++) {
+      for (let f = 0; f < 1; f += 0.05) {
+        for (const side of [-0.7, 0, 0.7]) see(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f + side, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f + side);
+      }
+    }
+  };
+
+  it('Mordor\'s walls are bare rock: no snow on the Mountains of Shadow or the Ash Mountains (#143)', () => {
+    for (const id of ['ephel-duath', 'ered-lithui']) {
+      let snow = 0;
+      alongRange(id, (x, z) => { if (surfaceAt(geo, x, z) === 'snow') snow++; });
+      expect(snow, id).toBe(0);
+    }
+  });
+
+  it('Minas Tirith stands below the snows of Mindolluin, on no mountain face (#143)', () => {
+    const city = placed.find((p) => p.id === 'minas-tirith')!;
+    // The faces round the city's pin, not only the point under it: a face is coloured by its middle.
+    for (const [dx, dz] of [[0, 0], [-0.3, 0], [0.3, 0], [0, -0.3], [0, 0.3]]) {
+      expect(['land', 'forest'], `${dx}, ${dz}`).toContain(surfaceAt(geo, city.x + dx, city.z + dz));
+    }
+    const mountain = placed.find((p) => p.id === 'mindolluin')!;
+    expect(surfaceAt(geo, mountain.x, mountain.z)).toBe('snow');
+  });
+
   it('the White Mountains read as snowy on their highest peaks', () => {
     const wm = geo.ranges.find((r) => r.id === 'white-mountains')!;
     let snow = 0;
