@@ -43,12 +43,17 @@ const onTheStep = (p: { x: number; z: number; moving: boolean }) => !p.moving &&
 const bells = (party.sound ?? []).filter((s) => s.cue === 'chime' || s.cue === 'knock').map((s) => s.t).sort((a, b) => a - b);
 const doors = (party.sound ?? []).filter((s) => s.cue === 'door' && s.t > bells[0]).map((s) => s.t).sort((a, b) => a - b);
 const frame = (t: number) => framingAt(party.camera, t);
-/** Who stands on the step, still, at some moment between one bell and the next. */
+/** Who is standing on the step, still, at t. */
+const onStepAt = (t: number) => party.tracks!.filter((tr) => onTheStep(samplePose(tr, t))).map((tr) => tr.characterId);
+/**
+ * When each of a knot first stands on the step, still, between the door opened to the knot before
+ * it and the door opened to this one: their arrival, which may come before or after the bell.
+ */
 const waiting = (k: number) => {
-  const from = bells[k], to = bells[k + 1] ?? 1;
+  const from = k === 0 ? bells[0] - 0.08 : doors[k - 1], to = doors[k];
   const found = new Map<string, number>();
-  for (let t = from; t < to; t += 0.001) {
-    for (const tr of party.tracks!) if (!found.has(tr.characterId) && onTheStep(samplePose(tr, t))) found.set(tr.characterId, t);
+  for (let t = from; t <= to; t += 0.001) {
+    for (const id of KNOTS[k]) if (!found.has(id) && onTheStep(samplePose(track(id), t))) found.set(id, t);
   }
   return found;
 };
@@ -62,10 +67,32 @@ describe('the arrivals', () => {
     expect(doors, 'the door is opened to each').toHaveLength(5);
   });
 
-  it('bring each knot to the step together, in the order of the book, and no one else', () => {
+  it('have each knot on the step together when the door opens to it, in the order of the book, and no one else', () => {
     KNOTS.forEach((knot, k) => {
-      expect([...waiting(k).keys()].sort(), `the summons at t = ${bells[k]}`).toEqual([...knot].sort());
+      expect(onStepAt(doors[k]).sort(), `the door at t = ${doors[k]}`).toEqual([...knot].sort());
     });
+  });
+
+  it('bring the ring of five up the path together: three are on the step at its chime, and all five at the door', () => {
+    const chime = bells[3];
+    expect(KNOTS[3].filter((id) => onTheStep(at(id, chime))).length, 'on the step at the chime').toBeGreaterThanOrEqual(3);
+    for (const id of KNOTS[3]) {
+      const p = at(id, doors[3]);
+      expect(onTheStep(p), `${id} at the door (${p.x.toFixed(2)}, ${p.z.toFixed(2)})`).toBe(true);
+    }
+    // ...so nobody is still 2 units up the path when the door opens, and the five arrive within a beat of each other
+    const arrived = [...waiting(3).values()];
+    expect(Math.max(...arrived) - Math.min(...arrived)).toBeLessThan(0.016);
+  });
+
+  it('have Gandalf, and Thorin behind him, on the step for the knock, and the knock is his', () => {
+    for (const id of ['gandalf', 'thorin']) {
+      const p = at(id, bells[4]);
+      expect(onTheStep(p), `${id} at the knock (${p.x.toFixed(2)}, ${p.z.toFixed(2)})`).toBe(true);
+    }
+    // ...and the door is opened to the whole knot: the three who were waiting go in ahead of them
+    expect(onStepAt(doors[4]).sort()).toEqual([...KNOTS[4]].sort());
+    for (const id of KNOTS[4]) expect(waiting(4).get(id), `${id} is on the step before the door opens`).toBeLessThan(doors[4]);
   });
 
   it('put Dori, Nori, Ori, Oin and Gloin in one ring, and Bifur, Bofur, Bombur and Thorin in the knock', () => {
@@ -147,6 +174,16 @@ describe('Bilbo and the door', () => {
     expect(firstSit('bilbo')).toBeGreaterThan(doors[4]);
     expect(firstSit('bilbo')).toBeLessThan(0.63);
     expect(firstSit('bilbo')).toBeLessThan(song - 0.05);
+  });
+
+  it('wonders why they are eating his cakes only once the supper is on its way: after the first clatter', () => {
+    const clatter = Math.min(...(party.sound ?? []).filter((s) => s.cue === 'clatter').map((s) => s.t));
+    const first = (re: RegExp) => { for (let t = 0; t <= 1; t += 0.001) if (re.test(at('bilbo', t).thought?.en ?? '')) return t; return NaN; };
+    const cakes = first(/cakes/);
+    expect(cakes, 'the thought is there').not.toBeNaN();
+    expect(cakes).toBeGreaterThan(clatter);
+    expect(cakes).toBeLessThan(doors[4]);
+    expect(first(/nothing unexpected/), 'it follows the one before it').toBeLessThan(clatter);
   });
 
   it('carries the supper in: the clatter and the pour are heard only while someone is on their feet', () => {

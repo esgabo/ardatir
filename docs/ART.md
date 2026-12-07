@@ -67,7 +67,7 @@ The book lists the five hoods of Dori, Nori, Ori, Óin and Glóin together (two 
 
 - A hole in the Hill, dry and comfortable. A perfectly round door like a porthole, painted green, with a shiny yellow brass knob in the exact middle.
 - A tube-shaped hall like a tunnel: panelled walls, tiled and carpeted floor, polished chairs, many pegs for hats and coats.
-- Everything on one floor, with many rooms, pantries above all. The best rooms are on the left going in, and only they have windows: deep-set round ones over the garden and the meadows down to the river.
+- Everything on one floor, with many rooms, pantries above all. Our kit has no pantry room: the parlour takes the back of the house and the pantry is a dresser's shelves along its north wall (#108). The auction (`the-auction-at-bag-end`, ch. 19) reuses this tile; if it ever needs a pantry, the kit gains one then. The best rooms are on the left going in, and only they have windows: deep-set round ones over the garden and the meadows down to the river.
 - Gandalf scratches his mark on the door; until then the paint is unmarked.
 - Our cut-away is a diorama device (DESIGN §9.4): the green Hill and its round door must still be the picture a visitor first sees.
 
@@ -165,8 +165,19 @@ How to take them:
 - `quality` is remembered in the browser: name it in every URL.
 - Wait for the models and the set to load before each shot (the placeholder figures are drawn first).
 - At a passage's own `t` only its first word is lit yet; the rest being dim there is not a fail.
-- A software renderer may play unevenly; record the video on a machine with a GPU if it does.
+- A software renderer may play unevenly; record the video on a machine with a GPU if it does. Where there is none, record at whatever speed it plays (swiftshader, 1280×800: about a quarter), re-time the clip to the event's own length (`ffmpeg -ss <start> -i in.webm -filter:v "setpts=<story seconds ÷ wall seconds>*PTS,fps=25" out.mp4`) and say in the review that it was re-timed.
 
-## Lessons
+## Lessons from the Unexpected Party
 
-Empty until a scene has been reviewed. Lessons from the Unexpected Party are written here as rules for later scenes.
+What the first finished scene ([#28](https://github.com/esgabo/ardatir/issues/28), staged in #108, reviewed in #109) taught, as rules for the next. Each says what went wrong first, because that is what a later scene will repeat.
+
+1. **Stage the book's order, then test it by name.** The book brings the company in five summonses (four rings and a knock, ch. 1), not as thirteen separate arrivals, and it is the knots that make the scene funny. Write the knots down in the staging's header, and pin them in a test: *who is on the step when the door opens to each*. Test the moment the door opens, not the gaps between bells: people wait on the step before a bell as often as after it.
+2. **Whoever makes a sound is seen making it, at the moment it is heard.** A knock is the knocker's; a clatter is somebody carrying plates. Put the `sound` cue where the figure is on the spot, and check it by sampling the staging at the cue (the test for Gandalf and the knock, the test for the supper cues). A reviewer finds an early cue by looking at the scene muted; no recording is needed.
+3. **A thought comes after what it is about.** Bilbo's *why are they eating my cakes* came before the first plate of the supper. Place a `thought` just after the beat it answers and not at the keyframe that happens to be handy; it stays on screen until the next one, so a mistimed one is wrong for a long time.
+4. **The shot is authored, and every figure the passage names is in it.** `camera` keys frame the arrivals tightly, so test with `inFrame` that each named figure is inside the promised square at its beat, with half a figure's width to spare. At the first passage a figure may still be walking in (Gandalf comes up the lane in the first two seconds); that is an entrance and not a fail, but the passage must not name somebody who stays out of frame.
+5. **A kit is dressed for the event it serves, and says what it gave up.** Bag End lost its pantry room when the parlour was made to hold fifteen (#108); the shelves stayed. Write what a kit dropped in `docs/ASSETS.md` the day it is dropped, so the next event in that tile does not find out on the stage.
+6. **Seats, looks, light.** A seated figure's `y` comes from `sitY` and not by eye; every `sit` and `play` has a `look`; a room by its fire at night is the `firelight` preset, and every figure at the song is inside the fire's reach (all tested, `tests/unexpectedParty.test.ts`). A scene with seated figures needs the same four tests.
+7. **Muted first.** The event plays without a recording until a recording matches the words (DESIGN §5): give each passage the time a calm reader needs (150 words a minute in English, 165 in Spanish, a test), and judge the scene muted. A passage reworded after it was recorded is a build *note*, never a warning; list the pending re-records on one issue.
+8. **A review is numbers where numbers exist.** Items 1 and 9 are checked by sampling the staging (`framingAt` and `inFrame`, `samplePose`, `crowding`) at every named `t` and at a fine step between them, not by eye; the rest are decided on the screenshots and the playthrough. Do the sampling first: it is how the knock sounding before Gandalf reached the door was found, which no still shows.
+9. **At 390 px the figures are small, and nothing in the staging can fix it.** `zoomFor` keeps the whole promised square in view, so a phone draws the same ground in a third of the pixels: at the song the dwarves are about 25 px tall and cannot be told apart by their hoods ([#160](https://github.com/esgabo/ardatir/issues/160)). Look at the phone screenshot of every beat, and name in the review which beats fail item 3 at 390 px; until #160 is decided that is a filed fail, not a reason to crowd the shot.
+10. **Deploy what CI checked.** The deploy workflow must run the same steps as `CI`; it skipped `npm run content`, so a test that reads `public/data/` failed on `main` and nothing deployed. A change to what the tests read changes both workflows.
