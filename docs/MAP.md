@@ -251,6 +251,23 @@ width is missing, a forest along a course with no width, a point past ±500, and
 unknown or not on the map. `npm run map` draws the water, woods, ranges and rivers under the
 places in `out/map/<map>.svg`, a review aid that never ships.
 
+## Terrain: the land under the map
+
+`src/scene/mapTerrain.ts` builds the land from a map's geography (`MapGeography`, `MapFeature` in
+`src/data/types.ts`) and nothing else, so it is pure and a test can stand a place on it.
+
+- `heightAt(geo, x, z)`: sea and lakes below 0 (deeper away from the shore), land at or above 0, a
+  range rising with its `height` (1–5) across its band and a few units of foothills, a river a
+  shallow channel, a gentle deterministic undulation so flat faces differ.
+- `surfaceAt(geo, x, z)`: `sea`, `lake`, `snow` (a tall range's crest), `mountain` (its flanks),
+  `forest`, else `land`. Water wins over everything; a river is a dip, never a surface, so a place
+  on a river still stands on land.
+- `buildTerrain(geo, { cell })`: flat-shaded, vertex-coloured triangles on a slab with cut earth
+  sides. `cell` 1 stays under 60 000 triangles, cell 2 (low quality) under 20 000 (a test). The
+  colours are placeholders until a palette is picked (#143).
+- `insidePolygon` and `distanceToPolygon` in `src/data/geometry.ts` say whether a point is in a sea
+  or lake ring and how far it is from the shore. Map distance and containment live there only.
+
 ## Confidence
 
 The coordinates were authored in one pass and are **relative geography, not surveying**. The
