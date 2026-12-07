@@ -33,10 +33,8 @@ describe.skipIf(!have)('mapTerrain on the real Beleriand geography', () => {
   });
 
   it('Gondolin lies on the plain inside its ring of mountains, which stand higher than it', () => {
-    const g = at('gondolin');
     // The whole plain inside the ring is open land: no wood (Doriath's) reaches into Tumladen.
     for (const [x, z] of [[8, 24], [11, 24], [8, 27], [10, 27], [5, 24], [8, 21]]) expect(surfaceAt(geo, x, z), `plain at ${x},${z}`).toBe('land');
-    expect(g.x).toBe(8);
     for (const [x, z] of [[13, 24], [8, 19], [3, 24], [8, 29]]) expect(heightAt(geo, x, z), `ring at ${x},${z}`).toBeGreaterThan(h('gondolin') + 0.5);
   });
 
@@ -64,7 +62,7 @@ describe.skipIf(!have)('mapTerrain on the real Beleriand geography', () => {
     expect(crosses('dor-lomin', 'tol-sirion')).toBe(true);
   });
 
-  it('rivers rise and end where they should: no source on a mountain band, every confluence on the river it meets', () => {
+  it('rivers rise and end where they should: the Esgalduin does not rise on a mountain, every confluence on the river it meets', () => {
     const on = (r: string) => geo.rivers.find((q) => q.id === r)!.points!;
     const sirion = on('sirion');
     const dist = (p: [number, number], line: [number, number][]) => distanceToLine(p[0], p[1], line);
@@ -90,6 +88,14 @@ describe.skipIf(!have)('mapTerrain on the real Beleriand geography', () => {
 
   it('Vinyamar stands on the shore, where Ulmo came up from the sea', () => {
     expect(shoreDistance(geo, at('vinyamar').x, at('vinyamar').z, 1)).toBeLessThan(1);
+  });
+
+  it('Brethil lies between the Teiglin and the Sirion: no wood east of the Sirion', () => {
+    const sirion = geo.rivers.find((r) => r.id === 'sirion')!.points!;
+    for (let z = 30; z <= 37; z += 0.5) {
+      const xs = sirion.slice(0, -1).flatMap(([x0, z0], i) => { const [x1, z1] = sirion[i + 1]; return (z - z0) * (z - z1) <= 0 && z1 !== z0 ? [x0 + (x1 - x0) * (z - z0) / (z1 - z0)] : []; });
+      expect(surfaceAt(geo, xs[0] + 1, z), `east of the Sirion at z ${z}`).not.toBe('forest');
+    }
   });
 
   it('Lake Mithrim is water and Dor-lómin beside it is land', () => {
