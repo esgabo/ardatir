@@ -116,305 +116,305 @@ tracks:
       - { t: 0.328, x: -0.6, z: 2.95, action: walk }
       - { t: 0.352, x: 4.8, z: 5.9, action: walk }
       - { t: 0.37, x: 7.6, z: 7.8, action: walk }
-      - { t: 0.508, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.512, x: 6.85, z: 6.9, action: run }
-      - { t: 0.519, x: 5.25, z: 5.9, action: run }
-      - { t: 0.525, x: 4.05, z: 4.9, action: run }
-      - { t: 0.531, x: 2.65, z: 4.1, action: run }
-      - { t: 0.537, x: 1.05, z: 3.6, action: run }
-      - { t: 0.543, x: -0.15, z: 2.95, action: run }
-      - { t: 0.545, x: -0.2, z: 2.3, action: run }
-      - { t: 0.549, x: -0.445, z: 1.4, action: run }
-      - { t: 0.552, x: -0.3, z: 0.5, action: run }
-      - { t: 0.578, x: -0.3, z: 0.5, action: idle }
-      - { t: 0.588, x: -1.1, z: -0.3, action: walk }
-      - { t: 0.595, x: -1.1, z: -1.2, action: walk }
-      - { t: 0.605, x: -1.1, z: -2.35, action: walk }
-      - { t: 0.608, x: -1.3, z: -2.62, action: walk }
-      - { t: 0.617, x: -2.3, z: -2.62, action: walk }
-      - { t: 0.625, x: -3.3, z: -2.7, action: idle, look: { x: -2.2, z: -3.65 } }
+      - { t: 0.506, x: 7.6, z: 7.8, action: idle }
+      - { t: 0.511, x: 6.85, z: 6.9, action: run }
+      - { t: 0.518, x: 5.25, z: 5.9, action: run }
+      - { t: 0.524, x: 4.05, z: 4.9, action: run }
+      - { t: 0.53, x: 2.65, z: 4.1, action: run }
+      - { t: 0.536, x: 1.05, z: 3.6, action: run }
+      - { t: 0.541, x: -0.15, z: 2.95, action: run }
+      - { t: 0.544, x: -0.2, z: 2.3, action: run }
+      - { t: 0.547, x: -0.445, z: 1.4, action: run }
+      - { t: 0.552, x: -0.3, z: 0.15, action: run }
+      - { t: 0.578, x: -0.3, z: 0.15, action: idle }
+      - { t: 0.586, x: -1.1, z: -0.3, action: walk }
+      - { t: 0.594, x: -1.1, z: -1.2, action: walk }
+      - { t: 0.603, x: -1.1, z: -2.35, action: walk }
+      - { t: 0.606, x: -1.3, z: -2.62, action: walk }
+      - { t: 0.615, x: -2.3, z: -2.62, action: walk }
+      - { t: 0.623, x: -3.3, z: -2.7, action: idle, look: { x: -2.2, z: -3.65 } }
       - { t: 0.7, x: -3.3, z: -2.7, action: idle, look: { x: -2.2, z: -3.65 } }
       - { t: 0.76, x: -3.3, z: -2.7, action: talk, look: { x: -2.2, z: -3.65 } }
       - { t: 1, x: -3.3, z: -2.7, action: talk, look: { x: -2.2, z: -3.65 }, thought: { en: "The burglar has been found.", es: "Ya tenemos saqueador." } }
   - characterId: thorin
     keyframes:
       - { t: 0, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.505, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.512, x: 5.95, z: 6.9, action: run, thought: { en: "Late, but I will not apologise to a hobbit.", es: "Llego tarde, pero no pienso disculparme ante un hobbit." } }
-      - { t: 0.519, x: 4.35, z: 5.9, action: run }
-      - { t: 0.525, x: 3.15, z: 4.9, action: run }
-      - { t: 0.531, x: 1.75, z: 4.1, action: run }
-      - { t: 0.537, x: 0.15, z: 3.6, action: run }
-      - { t: 0.542, x: -1.05, z: 2.95, action: run }
-      - { t: 0.545, x: -1.1, z: 2.3, action: run }
-      - { t: 0.548, x: -1.255, z: 1.4, action: run }
-      - { t: 0.552, x: -1.2, z: 0.4, action: run }
-      - { t: 0.564, x: -1.2, z: 0.4, action: idle }
-      - { t: 0.57, x: -1.1, z: -0.3, action: walk }
-      - { t: 0.578, x: -1.1, z: -1.2, action: walk }
-      - { t: 0.588, x: -1.1, z: -2.35, action: walk }
-      - { t: 0.599, x: -1.1, z: -3.65, action: walk }
-      - { t: 0.608, x: -2.2, z: -3.65, y: -0.003, action: sit, look: { x: -3.4, z: -3.65 } }
+      - { t: 0.503, x: 7.6, z: 7.8, action: idle }
+      - { t: 0.51, x: 5.95, z: 6.9, action: run, thought: { en: "Late, but I will not apologise to a hobbit.", es: "Llego tarde, pero no pienso disculparme ante un hobbit." } }
+      - { t: 0.518, x: 4.35, z: 5.9, action: run }
+      - { t: 0.523, x: 3.15, z: 4.9, action: run }
+      - { t: 0.53, x: 1.75, z: 4.1, action: run }
+      - { t: 0.536, x: 0.15, z: 3.6, action: run }
+      - { t: 0.541, x: -1.05, z: 2.95, action: run }
+      - { t: 0.543, x: -1.1, z: 2.3, action: run }
+      - { t: 0.547, x: -1.255, z: 1.4, action: run }
+      - { t: 0.552, x: -1.2, z: 0.05, action: run }
+      - { t: 0.564, x: -1.2, z: 0.05, action: idle }
+      - { t: 0.567, x: -1.1, z: -0.3, action: walk }
+      - { t: 0.575, x: -1.1, z: -1.2, action: walk }
+      - { t: 0.585, x: -1.1, z: -2.35, action: walk }
+      - { t: 0.596, x: -1.1, z: -3.65, action: walk }
+      - { t: 0.605, x: -2.2, z: -3.65, y: -0.003, action: sit, look: { x: -3.4, z: -3.65 } }
       - { t: 0.734, x: -2.2, z: -3.65, y: -0.003, action: sit, look: { x: -3.4, z: -3.65 } }
       - { t: 0.735, x: -2.2, z: -3.65, y: -0.003, action: play, look: { x: -3.4, z: -3.65 } }
       - { t: 1, x: -2.2, z: -3.65, y: -0.003, action: play, look: { x: -3.4, z: -3.65 }, thought: { en: "This is the burglar Gandalf promised us?", es: "¿Este es el saqueador que nos prometió Gandalf?" } }
   - characterId: dwalin
     keyframes:
       - { t: 0, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.339, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.345, x: 6.4, z: 6.9, action: run, thought: { en: "Is there anything to eat? A dwarf could empty a larder.", es: "¿Hay algo de comer? Un enano podría vaciar una despensa." } }
-      - { t: 0.352, x: 4.8, z: 5.9, action: run }
-      - { t: 0.358, x: 3.6, z: 4.9, action: run }
-      - { t: 0.364, x: 2.2, z: 4.1, action: run }
-      - { t: 0.37, x: 0.6, z: 3.6, action: run }
-      - { t: 0.375, x: -0.6, z: 2.95, action: run }
-      - { t: 0.378, x: -0.65, z: 2.3, action: run }
-      - { t: 0.381, x: -0.85, z: 1.4, action: run }
-      - { t: 0.385, x: -1.1, z: 0.4, action: run }
-      - { t: 0.397, x: -1.1, z: 0.4, action: idle }
-      - { t: 0.403, x: -1.1, z: -0.3, action: walk }
-      - { t: 0.411, x: -1.1, z: -1.2, action: walk }
-      - { t: 0.421, x: -1.1, z: -2.35, action: walk }
-      - { t: 0.443, x: -1.1, z: -5, action: walk }
-      - { t: 0.454, x: -0.65, z: -6.2, y: -0.006, action: sit, look: { x: -1.1, z: -3.4 } }
+      - { t: 0.338, x: 7.6, z: 7.8, action: idle }
+      - { t: 0.343, x: 6.4, z: 6.9, action: run, thought: { en: "Is there anything to eat? A dwarf could empty a larder.", es: "¿Hay algo de comer? Un enano podría vaciar una despensa." } }
+      - { t: 0.35, x: 4.8, z: 5.9, action: run }
+      - { t: 0.356, x: 3.6, z: 4.9, action: run }
+      - { t: 0.362, x: 2.2, z: 4.1, action: run }
+      - { t: 0.369, x: 0.6, z: 3.6, action: run }
+      - { t: 0.374, x: -0.6, z: 2.95, action: run }
+      - { t: 0.376, x: -0.65, z: 2.3, action: run }
+      - { t: 0.38, x: -0.85, z: 1.4, action: run }
+      - { t: 0.385, x: -1.1, z: 0.05, action: run }
+      - { t: 0.397, x: -1.1, z: 0.05, action: idle }
+      - { t: 0.4, x: -1.1, z: -0.3, action: walk }
+      - { t: 0.408, x: -1.1, z: -1.2, action: walk }
+      - { t: 0.418, x: -1.1, z: -2.35, action: walk }
+      - { t: 0.44, x: -1.1, z: -5, action: walk }
+      - { t: 0.451, x: -0.65, z: -6.2, y: -0.006, action: sit, look: { x: -1.1, z: -3.4 } }
       - { t: 0.739, x: -0.65, z: -6.2, y: -0.006, action: sit, look: { x: -1.1, z: -3.4 } }
       - { t: 0.74, x: -0.65, z: -6.2, y: -0.006, action: play, look: { x: -1.1, z: -3.4 } }
       - { t: 1, x: -0.65, z: -6.2, y: -0.006, action: play, look: { x: -1.1, z: -3.4 } }
   - characterId: balin
     keyframes:
       - { t: 0, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.366, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.372, x: 6.4, z: 6.9, action: run, thought: { en: "A tidy little house. They will not mind us.", es: "Una casita ordenada. No les molestará que entremos." } }
-      - { t: 0.379, x: 4.8, z: 5.9, action: run }
-      - { t: 0.385, x: 3.6, z: 4.9, action: run }
-      - { t: 0.391, x: 2.2, z: 4.1, action: run }
-      - { t: 0.397, x: 0.6, z: 3.6, action: run }
-      - { t: 0.402, x: -0.6, z: 2.95, action: run }
-      - { t: 0.405, x: -0.65, z: 2.3, action: run }
-      - { t: 0.408, x: -0.85, z: 1.4, action: run }
-      - { t: 0.412, x: -1.1, z: 0.4, action: run }
-      - { t: 0.424, x: -1.1, z: 0.4, action: idle }
-      - { t: 0.43, x: -1.1, z: -0.3, action: walk }
-      - { t: 0.438, x: -1.1, z: -1.2, action: walk }
-      - { t: 0.448, x: -1.1, z: -2.35, action: walk }
-      - { t: 0.47, x: -1.1, z: -5, action: walk }
-      - { t: 0.481, x: -1.35, z: -6.2, action: sit, look: { x: -1.1, z: -3.4 } }
+      - { t: 0.365, x: 7.6, z: 7.8, action: idle }
+      - { t: 0.37, x: 6.4, z: 6.9, action: run, thought: { en: "A tidy little house. They will not mind us.", es: "Una casita ordenada. No les molestará que entremos." } }
+      - { t: 0.377, x: 4.8, z: 5.9, action: run }
+      - { t: 0.383, x: 3.6, z: 4.9, action: run }
+      - { t: 0.389, x: 2.2, z: 4.1, action: run }
+      - { t: 0.396, x: 0.6, z: 3.6, action: run }
+      - { t: 0.401, x: -0.6, z: 2.95, action: run }
+      - { t: 0.403, x: -0.65, z: 2.3, action: run }
+      - { t: 0.407, x: -0.85, z: 1.4, action: run }
+      - { t: 0.412, x: -1.1, z: 0.05, action: run }
+      - { t: 0.424, x: -1.1, z: 0.05, action: idle }
+      - { t: 0.427, x: -1.1, z: -0.3, action: walk }
+      - { t: 0.435, x: -1.1, z: -1.2, action: walk }
+      - { t: 0.445, x: -1.1, z: -2.35, action: walk }
+      - { t: 0.467, x: -1.1, z: -5, action: walk }
+      - { t: 0.478, x: -1.35, z: -6.2, action: sit, look: { x: -1.1, z: -3.4 } }
       - { t: 0.744, x: -1.35, z: -6.2, action: sit, look: { x: -1.1, z: -3.4 } }
       - { t: 0.745, x: -1.35, z: -6.2, action: play, look: { x: -1.1, z: -3.4 } }
       - { t: 1, x: -1.35, z: -6.2, action: play, look: { x: -1.1, z: -3.4 } }
   - characterId: fili
     keyframes:
       - { t: 0, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.393, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.4, x: 5.95, z: 6.9, action: run }
-      - { t: 0.407, x: 4.35, z: 5.9, action: run }
-      - { t: 0.413, x: 3.15, z: 4.9, action: run }
-      - { t: 0.419, x: 1.75, z: 4.1, action: run }
-      - { t: 0.425, x: 0.15, z: 3.6, action: run }
-      - { t: 0.43, x: -1.05, z: 2.95, action: run }
-      - { t: 0.433, x: -1.1, z: 2.3, action: run }
-      - { t: 0.436, x: -1.255, z: 1.4, action: run }
-      - { t: 0.44, x: -1.45, z: 0.4, action: run }
-      - { t: 0.452, x: -1.45, z: 0.4, action: idle }
-      - { t: 0.459, x: -1.1, z: -0.3, action: walk }
-      - { t: 0.466, x: -1.1, z: -1.2, action: walk }
-      - { t: 0.476, x: -1.1, z: -2.35, action: walk }
-      - { t: 0.499, x: -1.1, z: -5, action: walk }
-      - { t: 0.505, x: -0.65, z: -5.5, y: 0.005, action: sit, look: { x: -1.1, z: -3.4 } }
+      - { t: 0.391, x: 7.6, z: 7.8, action: idle }
+      - { t: 0.398, x: 5.95, z: 6.9, action: run }
+      - { t: 0.406, x: 4.35, z: 5.9, action: run }
+      - { t: 0.411, x: 3.15, z: 4.9, action: run }
+      - { t: 0.417, x: 1.75, z: 4.1, action: run }
+      - { t: 0.424, x: 0.15, z: 3.6, action: run }
+      - { t: 0.429, x: -1.05, z: 2.95, action: run }
+      - { t: 0.431, x: -1.1, z: 2.3, action: run }
+      - { t: 0.435, x: -1.255, z: 1.4, action: run }
+      - { t: 0.44, x: -1.45, z: 0.05, action: run }
+      - { t: 0.452, x: -1.45, z: 0.05, action: idle }
+      - { t: 0.456, x: -1.1, z: -0.3, action: walk }
+      - { t: 0.464, x: -1.1, z: -1.2, action: walk }
+      - { t: 0.474, x: -1.1, z: -2.35, action: walk }
+      - { t: 0.496, x: -1.1, z: -5, action: walk }
+      - { t: 0.502, x: -0.65, z: -5.5, y: 0.005, action: sit, look: { x: -1.1, z: -3.4 } }
       - { t: 0.724, x: -0.65, z: -5.5, y: 0.005, action: sit, look: { x: -1.1, z: -3.4 } }
       - { t: 0.725, x: -0.65, z: -5.5, y: 0.005, action: play, look: { x: -1.1, z: -3.4 } }
       - { t: 1, x: -0.65, z: -5.5, y: 0.005, action: play, look: { x: -1.1, z: -3.4 } }
   - characterId: kili
     keyframes:
       - { t: 0, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.395, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.4, x: 6.85, z: 6.9, action: run, thought: { en: "Is this the burglar? He looks very small.", es: "¿Este es el saqueador? Parece muy pequeño." } }
-      - { t: 0.407, x: 5.25, z: 5.9, action: run }
-      - { t: 0.413, x: 4.05, z: 4.9, action: run }
-      - { t: 0.419, x: 2.65, z: 4.1, action: run }
-      - { t: 0.425, x: 1.05, z: 3.6, action: run }
-      - { t: 0.43, x: -0.15, z: 2.95, action: run }
-      - { t: 0.433, x: -0.2, z: 2.3, action: run }
-      - { t: 0.436, x: -0.445, z: 1.4, action: run }
-      - { t: 0.44, x: -0.75, z: 0.4, action: run }
-      - { t: 0.459, x: -0.75, z: 0.4, action: idle }
-      - { t: 0.466, x: -1.1, z: -0.3, action: walk }
-      - { t: 0.473, x: -1.1, z: -1.2, action: walk }
-      - { t: 0.483, x: -1.1, z: -2.35, action: walk }
-      - { t: 0.506, x: -1.1, z: -5, action: walk }
-      - { t: 0.511, x: -1.35, z: -5.5, y: 0.005, action: sit, look: { x: -1.1, z: -3.4 } }
+      - { t: 0.394, x: 7.6, z: 7.8, action: idle }
+      - { t: 0.398, x: 6.85, z: 6.9, action: run, thought: { en: "Is this the burglar? He looks very small.", es: "¿Este es el saqueador? Parece muy pequeño." } }
+      - { t: 0.405, x: 5.25, z: 5.9, action: run }
+      - { t: 0.411, x: 4.05, z: 4.9, action: run }
+      - { t: 0.417, x: 2.65, z: 4.1, action: run }
+      - { t: 0.424, x: 1.05, z: 3.6, action: run }
+      - { t: 0.429, x: -0.15, z: 2.95, action: run }
+      - { t: 0.431, x: -0.2, z: 2.3, action: run }
+      - { t: 0.435, x: -0.445, z: 1.4, action: run }
+      - { t: 0.44, x: -0.75, z: 0.05, action: run }
+      - { t: 0.458, x: -0.75, z: 0.05, action: idle }
+      - { t: 0.462, x: -1.1, z: -0.3, action: walk }
+      - { t: 0.47, x: -1.1, z: -1.2, action: walk }
+      - { t: 0.48, x: -1.1, z: -2.35, action: walk }
+      - { t: 0.502, x: -1.1, z: -5, action: walk }
+      - { t: 0.507, x: -1.35, z: -5.5, y: 0.005, action: sit, look: { x: -1.1, z: -3.4 } }
       - { t: 0.729, x: -1.35, z: -5.5, y: 0.005, action: sit, look: { x: -1.1, z: -3.4 } }
       - { t: 0.73, x: -1.35, z: -5.5, y: 0.005, action: play, look: { x: -1.1, z: -3.4 } }
       - { t: 1, x: -1.35, z: -5.5, y: 0.005, action: play, look: { x: -1.1, z: -3.4 } }
   - characterId: dori
     keyframes:
       - { t: 0, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.419, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.428, x: 5.5, z: 6.9, action: run, thought: { en: "Mind the doily, brother.", es: "Cuidado con el tapete, hermano." } }
-      - { t: 0.435, x: 3.9, z: 5.9, action: run }
-      - { t: 0.441, x: 2.7, z: 4.9, action: run }
-      - { t: 0.447, x: 1.3, z: 4.1, action: run }
-      - { t: 0.453, x: -0.3, z: 3.6, action: run }
-      - { t: 0.458, x: -1.5, z: 2.95, action: run }
-      - { t: 0.461, x: -1.55, z: 2.3, action: run }
-      - { t: 0.464, x: -1.66, z: 1.4, action: run }
-      - { t: 0.468, x: -1.85, z: 0.45, action: run }
-      - { t: 0.48, x: -1.85, z: 0.45, action: idle }
-      - { t: 0.489, x: -1.1, z: -0.3, action: walk }
-      - { t: 0.497, x: -1.1, z: -1.2, action: walk }
-      - { t: 0.507, x: -1.1, z: -2.35, action: walk }
-      - { t: 0.524, x: -1.1, z: -4.35, action: walk }
-      - { t: 0.53, x: -0.4, z: -4.35, y: -0.003, action: sit, look: { x: -3.4, z: -3.65 } }
+      - { t: 0.418, x: 7.6, z: 7.8, action: idle }
+      - { t: 0.427, x: 5.5, z: 6.9, action: run, thought: { en: "Mind the doily, brother.", es: "Cuidado con el tapete, hermano." } }
+      - { t: 0.434, x: 3.9, z: 5.9, action: run }
+      - { t: 0.44, x: 2.7, z: 4.9, action: run }
+      - { t: 0.446, x: 1.3, z: 4.1, action: run }
+      - { t: 0.452, x: -0.3, z: 3.6, action: run }
+      - { t: 0.457, x: -1.5, z: 2.95, action: run }
+      - { t: 0.46, x: -1.55, z: 2.3, action: run }
+      - { t: 0.463, x: -1.66, z: 1.4, action: run }
+      - { t: 0.468, x: -1.85, z: 0.1, action: run }
+      - { t: 0.486, x: -1.85, z: 0.1, action: idle }
+      - { t: 0.493, x: -1.1, z: -0.3, action: walk }
+      - { t: 0.501, x: -1.1, z: -1.2, action: walk }
+      - { t: 0.511, x: -1.1, z: -2.35, action: walk }
+      - { t: 0.528, x: -1.1, z: -4.35, action: walk }
+      - { t: 0.534, x: -0.4, z: -4.35, y: -0.003, action: sit, look: { x: -3.4, z: -3.65 } }
       - { t: 0.749, x: -0.4, z: -4.35, y: -0.003, action: sit, look: { x: -3.4, z: -3.65 } }
       - { t: 0.75, x: -0.4, z: -4.35, y: -0.003, action: play, look: { x: -3.4, z: -3.65 } }
       - { t: 1, x: -0.4, z: -4.35, y: -0.003, action: play, look: { x: -3.4, z: -3.65 } }
   - characterId: nori
     keyframes:
       - { t: 0, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.422, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.428, x: 6.4, z: 6.9, action: run }
-      - { t: 0.435, x: 4.8, z: 5.9, action: run }
-      - { t: 0.441, x: 3.6, z: 4.9, action: run }
-      - { t: 0.447, x: 2.2, z: 4.1, action: run }
-      - { t: 0.453, x: 0.6, z: 3.6, action: run }
-      - { t: 0.458, x: -0.6, z: 2.95, action: run }
-      - { t: 0.461, x: -0.65, z: 2.3, action: run }
-      - { t: 0.464, x: -0.85, z: 1.4, action: run }
-      - { t: 0.468, x: -1.1, z: 0.4, action: run }
-      - { t: 0.487, x: -1.1, z: 0.4, action: idle }
-      - { t: 0.493, x: -1.1, z: -0.3, action: walk }
-      - { t: 0.501, x: -1.1, z: -1.2, action: walk }
-      - { t: 0.511, x: -1.1, z: -2.35, action: walk }
-      - { t: 0.522, x: -1.1, z: -3.65, action: walk }
-      - { t: 0.528, x: -0.4, z: -3.65, action: sit, look: { x: -3.4, z: -3.65 } }
+      - { t: 0.421, x: 7.6, z: 7.8, action: idle }
+      - { t: 0.426, x: 6.4, z: 6.9, action: run }
+      - { t: 0.433, x: 4.8, z: 5.9, action: run }
+      - { t: 0.439, x: 3.6, z: 4.9, action: run }
+      - { t: 0.445, x: 2.2, z: 4.1, action: run }
+      - { t: 0.452, x: 0.6, z: 3.6, action: run }
+      - { t: 0.457, x: -0.6, z: 2.95, action: run }
+      - { t: 0.459, x: -0.65, z: 2.3, action: run }
+      - { t: 0.463, x: -0.85, z: 1.4, action: run }
+      - { t: 0.468, x: -1.1, z: 0.05, action: run }
+      - { t: 0.48, x: -1.1, z: 0.05, action: idle }
+      - { t: 0.483, x: -1.1, z: -0.3, action: walk }
+      - { t: 0.491, x: -1.1, z: -1.2, action: walk }
+      - { t: 0.501, x: -1.1, z: -2.35, action: walk }
+      - { t: 0.512, x: -1.1, z: -3.65, action: walk }
+      - { t: 0.518, x: -0.4, z: -3.65, action: sit, look: { x: -3.4, z: -3.65 } }
       - { t: 0.754, x: -0.4, z: -3.65, action: sit, look: { x: -3.4, z: -3.65 } }
       - { t: 0.755, x: -0.4, z: -3.65, action: play, look: { x: -3.4, z: -3.65 } }
       - { t: 1, x: -0.4, z: -3.65, action: play, look: { x: -3.4, z: -3.65 } }
   - characterId: ori
     keyframes:
       - { t: 0, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.424, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.428, x: 7.3, z: 6.9, action: run }
-      - { t: 0.435, x: 5.7, z: 5.9, action: run }
-      - { t: 0.441, x: 4.5, z: 4.9, action: run }
-      - { t: 0.447, x: 3.1, z: 4.1, action: run }
-      - { t: 0.453, x: 1.5, z: 3.6, action: run }
-      - { t: 0.458, x: 0.3, z: 2.95, action: run }
-      - { t: 0.461, x: 0.25, z: 2.3, action: run }
-      - { t: 0.464, x: -0.04, z: 1.4, action: run }
-      - { t: 0.468, x: -0.35, z: 0.45, action: run }
-      - { t: 0.494, x: -0.35, z: 0.45, action: idle }
-      - { t: 0.503, x: -1.1, z: -0.3, action: walk }
-      - { t: 0.511, x: -1.1, z: -1.2, action: walk }
-      - { t: 0.521, x: -1.1, z: -2.35, action: walk }
-      - { t: 0.526, x: -1.1, z: -2.95, action: walk }
-      - { t: 0.532, x: -0.4, z: -2.95, y: 0.003, action: sit, look: { x: -3.4, z: -3.65 } }
+      - { t: 0.423, x: 7.6, z: 7.8, action: idle }
+      - { t: 0.426, x: 7.3, z: 6.9, action: run }
+      - { t: 0.433, x: 5.7, z: 5.9, action: run }
+      - { t: 0.439, x: 4.5, z: 4.9, action: run }
+      - { t: 0.445, x: 3.1, z: 4.1, action: run }
+      - { t: 0.452, x: 1.5, z: 3.6, action: run }
+      - { t: 0.457, x: 0.3, z: 2.95, action: run }
+      - { t: 0.459, x: 0.25, z: 2.3, action: run }
+      - { t: 0.463, x: -0.04, z: 1.4, action: run }
+      - { t: 0.468, x: -0.35, z: 0.1, action: run }
+      - { t: 0.492, x: -0.35, z: 0.1, action: idle }
+      - { t: 0.499, x: -1.1, z: -0.3, action: walk }
+      - { t: 0.507, x: -1.1, z: -1.2, action: walk }
+      - { t: 0.517, x: -1.1, z: -2.35, action: walk }
+      - { t: 0.522, x: -1.1, z: -2.95, action: walk }
+      - { t: 0.528, x: -0.4, z: -2.95, y: 0.003, action: sit, look: { x: -3.4, z: -3.65 } }
       - { t: 0.759, x: -0.4, z: -2.95, y: 0.003, action: sit, look: { x: -3.4, z: -3.65 } }
       - { t: 0.76, x: -0.4, z: -2.95, y: 0.003, action: play, look: { x: -3.4, z: -3.65 } }
       - { t: 1, x: -0.4, z: -2.95, y: 0.003, action: play, look: { x: -3.4, z: -3.65 } }
   - characterId: oin
     keyframes:
       - { t: 0, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.449, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.456, x: 5.95, z: 6.9, action: run }
-      - { t: 0.463, x: 4.35, z: 5.9, action: run }
-      - { t: 0.469, x: 3.15, z: 4.9, action: run }
-      - { t: 0.475, x: 1.75, z: 4.1, action: run }
-      - { t: 0.481, x: 0.15, z: 3.6, action: run }
-      - { t: 0.486, x: -1.05, z: 2.95, action: run }
-      - { t: 0.489, x: -1.1, z: 2.3, action: run }
-      - { t: 0.492, x: -1.255, z: 1.4, action: run }
-      - { t: 0.496, x: -1.45, z: 0.4, action: run }
-      - { t: 0.508, x: -1.45, z: 0.4, action: idle }
-      - { t: 0.515, x: -1.1, z: -0.3, action: walk }
-      - { t: 0.522, x: -1.1, z: -1.2, action: walk }
-      - { t: 0.532, x: -1.1, z: -2.35, action: walk }
-      - { t: 0.547, x: -1.1, z: -4.1, action: walk }
-      - { t: 0.551, x: -1.6, z: -4.1, action: sit, look: { x: -3.4, z: -3.65 } }
+      - { t: 0.447, x: 7.6, z: 7.8, action: idle }
+      - { t: 0.454, x: 5.95, z: 6.9, action: run }
+      - { t: 0.462, x: 4.35, z: 5.9, action: run }
+      - { t: 0.467, x: 3.15, z: 4.9, action: run }
+      - { t: 0.473, x: 1.75, z: 4.1, action: run }
+      - { t: 0.48, x: 0.15, z: 3.6, action: run }
+      - { t: 0.485, x: -1.05, z: 2.95, action: run }
+      - { t: 0.487, x: -1.1, z: 2.3, action: run }
+      - { t: 0.491, x: -1.255, z: 1.4, action: run }
+      - { t: 0.496, x: -1.45, z: 0.05, action: run }
+      - { t: 0.508, x: -1.45, z: 0.05, action: idle }
+      - { t: 0.512, x: -1.1, z: -0.3, action: walk }
+      - { t: 0.52, x: -1.1, z: -1.2, action: walk }
+      - { t: 0.53, x: -1.1, z: -2.35, action: walk }
+      - { t: 0.545, x: -1.1, z: -4.1, action: walk }
+      - { t: 0.549, x: -1.6, z: -4.1, action: sit, look: { x: -3.4, z: -3.65 } }
       - { t: 0.744, x: -1.6, z: -4.1, action: sit, look: { x: -3.4, z: -3.65 } }
       - { t: 0.745, x: -1.6, z: -4.1, action: play, look: { x: -3.4, z: -3.65 } }
       - { t: 1, x: -1.6, z: -4.1, action: play, look: { x: -3.4, z: -3.65 } }
   - characterId: gloin
     keyframes:
       - { t: 0, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.451, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.456, x: 6.85, z: 6.9, action: run }
-      - { t: 0.463, x: 5.25, z: 5.9, action: run }
-      - { t: 0.469, x: 4.05, z: 4.9, action: run }
-      - { t: 0.475, x: 2.65, z: 4.1, action: run }
-      - { t: 0.481, x: 1.05, z: 3.6, action: run }
-      - { t: 0.486, x: -0.15, z: 2.95, action: run }
-      - { t: 0.489, x: -0.2, z: 2.3, action: run }
-      - { t: 0.492, x: -0.445, z: 1.4, action: run }
-      - { t: 0.496, x: -0.75, z: 0.4, action: run }
-      - { t: 0.515, x: -0.75, z: 0.4, action: idle }
-      - { t: 0.522, x: -1.1, z: -0.3, action: walk }
-      - { t: 0.529, x: -1.1, z: -1.2, action: walk }
-      - { t: 0.539, x: -1.1, z: -2.35, action: walk }
-      - { t: 0.546, x: -1.1, z: -3.2, action: walk }
-      - { t: 0.551, x: -1.6, z: -3.2, action: sit, look: { x: -3.4, z: -3.65 } }
+      - { t: 0.45, x: 7.6, z: 7.8, action: idle }
+      - { t: 0.454, x: 6.85, z: 6.9, action: run }
+      - { t: 0.461, x: 5.25, z: 5.9, action: run }
+      - { t: 0.467, x: 4.05, z: 4.9, action: run }
+      - { t: 0.473, x: 2.65, z: 4.1, action: run }
+      - { t: 0.48, x: 1.05, z: 3.6, action: run }
+      - { t: 0.485, x: -0.15, z: 2.95, action: run }
+      - { t: 0.487, x: -0.2, z: 2.3, action: run }
+      - { t: 0.491, x: -0.445, z: 1.4, action: run }
+      - { t: 0.496, x: -0.75, z: 0.05, action: run }
+      - { t: 0.514, x: -0.75, z: 0.05, action: idle }
+      - { t: 0.518, x: -1.1, z: -0.3, action: walk }
+      - { t: 0.526, x: -1.1, z: -1.2, action: walk }
+      - { t: 0.536, x: -1.1, z: -2.35, action: walk }
+      - { t: 0.543, x: -1.1, z: -3.2, action: walk }
+      - { t: 0.547, x: -1.6, z: -3.2, action: sit, look: { x: -3.4, z: -3.65 } }
       - { t: 0.749, x: -1.6, z: -3.2, action: sit, look: { x: -3.4, z: -3.65 } }
       - { t: 0.75, x: -1.6, z: -3.2, action: play, look: { x: -3.4, z: -3.65 } }
       - { t: 1, x: -1.6, z: -3.2, action: play, look: { x: -3.4, z: -3.65 } }
   - characterId: bifur
     keyframes:
       - { t: 0, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.475, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.484, x: 5.5, z: 6.9, action: run }
-      - { t: 0.491, x: 3.9, z: 5.9, action: run }
-      - { t: 0.497, x: 2.7, z: 4.9, action: run }
-      - { t: 0.503, x: 1.3, z: 4.1, action: run }
-      - { t: 0.509, x: -0.3, z: 3.6, action: run }
-      - { t: 0.514, x: -1.5, z: 2.95, action: run }
-      - { t: 0.517, x: -1.55, z: 2.3, action: run }
-      - { t: 0.52, x: -1.66, z: 1.4, action: run }
-      - { t: 0.524, x: -1.85, z: 0.45, action: run }
-      - { t: 0.536, x: -1.85, z: 0.45, action: idle }
-      - { t: 0.545, x: -1.1, z: -0.3, action: walk }
-      - { t: 0.553, x: -1.1, z: -1.2, action: walk }
-      - { t: 0.558, x: -1.1, z: -1.85, action: walk }
-      - { t: 0.564, x: -1.75, z: -1.85, y: 0.02, action: sit, look: { x: -1.1, z: -3.4 } }
-      - { t: 0.764, x: -1.75, z: -1.85, y: 0.02, action: sit, look: { x: -1.1, z: -3.4 } }
-      - { t: 0.765, x: -1.75, z: -1.85, y: 0.02, action: play, look: { x: -1.1, z: -3.4 } }
-      - { t: 1, x: -1.75, z: -1.85, y: 0.02, action: play, look: { x: -1.1, z: -3.4 } }
+      - { t: 0.474, x: 7.6, z: 7.8, action: idle }
+      - { t: 0.483, x: 5.5, z: 6.9, action: run }
+      - { t: 0.49, x: 3.9, z: 5.9, action: run }
+      - { t: 0.496, x: 2.7, z: 4.9, action: run }
+      - { t: 0.502, x: 1.3, z: 4.1, action: run }
+      - { t: 0.508, x: -0.3, z: 3.6, action: run }
+      - { t: 0.513, x: -1.5, z: 2.95, action: run }
+      - { t: 0.516, x: -1.55, z: 2.3, action: run }
+      - { t: 0.519, x: -1.66, z: 1.4, action: run }
+      - { t: 0.524, x: -1.85, z: 0.1, action: run }
+      - { t: 0.542, x: -1.85, z: 0.1, action: idle }
+      - { t: 0.549, x: -1.1, z: -0.3, action: walk }
+      - { t: 0.557, x: -1.1, z: -1.2, action: walk }
+      - { t: 0.563, x: -1.1, z: -1.93, action: walk }
+      - { t: 0.569, x: -1.75, z: -1.93, y: 0.02, action: sit, look: { x: -1.1, z: -3.4 } }
+      - { t: 0.764, x: -1.75, z: -1.93, y: 0.02, action: sit, look: { x: -1.1, z: -3.4 } }
+      - { t: 0.765, x: -1.75, z: -1.93, y: 0.02, action: play, look: { x: -1.1, z: -3.4 } }
+      - { t: 1, x: -1.75, z: -1.93, y: 0.02, action: play, look: { x: -1.1, z: -3.4 } }
   - characterId: bofur
     keyframes:
       - { t: 0, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.478, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.484, x: 6.4, z: 6.9, action: run }
-      - { t: 0.491, x: 4.8, z: 5.9, action: run }
-      - { t: 0.497, x: 3.6, z: 4.9, action: run }
-      - { t: 0.503, x: 2.2, z: 4.1, action: run }
-      - { t: 0.509, x: 0.6, z: 3.6, action: run }
-      - { t: 0.514, x: -0.6, z: 2.95, action: run }
-      - { t: 0.517, x: -0.65, z: 2.3, action: run }
-      - { t: 0.52, x: -0.85, z: 1.4, action: run }
-      - { t: 0.524, x: -1.1, z: 0.4, action: run }
-      - { t: 0.543, x: -1.1, z: 0.4, action: idle }
-      - { t: 0.549, x: -1.1, z: -0.3, action: walk }
-      - { t: 0.557, x: -1.1, z: -1.25, action: walk }
-      - { t: 0.562, x: -1.7, z: -1.25, action: sit, look: { x: -1.1, z: -3.4 } }
+      - { t: 0.477, x: 7.6, z: 7.8, action: idle }
+      - { t: 0.482, x: 6.4, z: 6.9, action: run }
+      - { t: 0.489, x: 4.8, z: 5.9, action: run }
+      - { t: 0.495, x: 3.6, z: 4.9, action: run }
+      - { t: 0.501, x: 2.2, z: 4.1, action: run }
+      - { t: 0.508, x: 0.6, z: 3.6, action: run }
+      - { t: 0.513, x: -0.6, z: 2.95, action: run }
+      - { t: 0.515, x: -0.65, z: 2.3, action: run }
+      - { t: 0.519, x: -0.85, z: 1.4, action: run }
+      - { t: 0.524, x: -1.1, z: 0.05, action: run }
+      - { t: 0.536, x: -1.1, z: 0.05, action: idle }
+      - { t: 0.539, x: -1.1, z: -0.3, action: walk }
+      - { t: 0.547, x: -1.1, z: -1.25, action: walk }
+      - { t: 0.552, x: -1.7, z: -1.25, action: sit, look: { x: -1.1, z: -3.4 } }
       - { t: 0.769, x: -1.7, z: -1.25, action: sit, look: { x: -1.1, z: -3.4 } }
       - { t: 0.77, x: -1.7, z: -1.25, action: play, look: { x: -1.1, z: -3.4 } }
       - { t: 1, x: -1.7, z: -1.25, action: play, look: { x: -1.1, z: -3.4 } }
   - characterId: bombur
     keyframes:
       - { t: 0, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.48, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.484, x: 7.3, z: 6.9, action: run, thought: { en: "Last in, and the door was never built for me.", es: "El último en entrar, y la puerta no se hizo para mí." } }
-      - { t: 0.491, x: 5.7, z: 5.9, action: run }
-      - { t: 0.497, x: 4.5, z: 4.9, action: run }
-      - { t: 0.503, x: 3.1, z: 4.1, action: run }
-      - { t: 0.509, x: 1.5, z: 3.6, action: run }
-      - { t: 0.514, x: 0.3, z: 2.95, action: run }
-      - { t: 0.517, x: 0.25, z: 2.3, action: run }
-      - { t: 0.52, x: -0.04, z: 1.4, action: run }
-      - { t: 0.524, x: -0.35, z: 0.45, action: run }
-      - { t: 0.55, x: -0.35, z: 0.45, action: idle }
-      - { t: 0.559, x: -1.1, z: -0.3, action: walk }
-      - { t: 0.567, x: -1.1, z: -1.2, action: walk }
-      - { t: 0.572, x: -1.1, z: -1.85, action: walk }
-      - { t: 0.578, x: -0.4, z: -1.85, y: 0.007, action: sit, look: { x: -1.1, z: -3.4 } }
+      - { t: 0.479, x: 7.6, z: 7.8, action: idle }
+      - { t: 0.482, x: 7.3, z: 6.9, action: run, thought: { en: "Last in, and the door was never built for me.", es: "El último en entrar, y la puerta no se hizo para mí." } }
+      - { t: 0.489, x: 5.7, z: 5.9, action: run }
+      - { t: 0.495, x: 4.5, z: 4.9, action: run }
+      - { t: 0.501, x: 3.1, z: 4.1, action: run }
+      - { t: 0.508, x: 1.5, z: 3.6, action: run }
+      - { t: 0.513, x: 0.3, z: 2.95, action: run }
+      - { t: 0.515, x: 0.25, z: 2.3, action: run }
+      - { t: 0.519, x: -0.04, z: 1.4, action: run }
+      - { t: 0.524, x: -0.35, z: 0.1, action: run }
+      - { t: 0.548, x: -0.35, z: 0.1, action: idle }
+      - { t: 0.555, x: -1.1, z: -0.3, action: walk }
+      - { t: 0.563, x: -1.1, z: -1.2, action: walk }
+      - { t: 0.569, x: -1.1, z: -1.85, action: walk }
+      - { t: 0.574, x: -0.4, z: -1.85, y: 0.007, action: sit, look: { x: -1.1, z: -3.4 } }
       - { t: 0.724, x: -0.4, z: -1.85, y: 0.007, action: sit, look: { x: -1.1, z: -3.4 } }
       - { t: 0.725, x: -0.4, z: -1.85, y: 0.007, action: play, look: { x: -1.1, z: -3.4 } }
       - { t: 1, x: -0.4, z: -1.85, y: 0.007, action: play, look: { x: -1.1, z: -3.4 } }

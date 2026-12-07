@@ -32,7 +32,7 @@ const DWARVES = KNOTS.flat().filter((id) => id !== 'gandalf');
 const MARGIN = 0.3;
 
 /** The step in front of the round door, where the bell is. */
-const onTheStep = (p: { x: number; z: number; moving: boolean }) => !p.moving && Math.abs(p.x + 1.1) <= 1.2 && Math.abs(p.z - 0.4) <= 0.4;
+const onTheStep = (p: { x: number; z: number; moving: boolean }) => !p.moving && Math.abs(p.x + 1.1) <= 1.2 && Math.abs(p.z - 0.05) <= 0.4;
 /** The moments the bell rings: a chime for each knot, and Thorin's knock. */
 const bells = (party.sound ?? []).filter((s) => s.cue === 'chime' || s.cue === 'knock').map((s) => s.t).sort((a, b) => a - b);
 const frame = (t: number) => framingAt(party.camera, t);
