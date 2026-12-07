@@ -170,7 +170,7 @@ view would have nowhere to put that event.
 ## Geography: the drawing
 
 Places say where things are; `content/maps/<map>.yaml` says what lies between them. One file per
-map (`middle-earth.yaml` today), read by `scripts/content/maps.ts`, compiled to
+map (`middle-earth.yaml` and `beleriand.yaml` today), read by `scripts/content/maps.ts`, compiled to
 `public/data/maps/<id>.json` (`MapGeography` and `MapFeature` in `src/data/types.ts`), and drawn
 under the places by `npm run map` and, later, by the world view's terrain. It is **apart from the
 places on purpose**: redrawing a coast never moves a place, and the build can check the two
@@ -250,6 +250,20 @@ fewer than three points, a course of fewer than two, a `range` whose `height` is
 width is missing, a forest along a course with no width, a point past ±500, and a place that is
 unknown or not on the map. `npm run map` draws the water, woods, ranges and rivers under the
 places in `out/map/<map>.svg`, a review aid that never ships.
+
+### Beleriand
+
+`content/maps/beleriand.yaml` (#142) follows the same rules and is drawn from The Silmarillion
+alone, a comment on every point. What it holds: the Great Sea down the west (the Firth of Drengist
+cut in at Losgar, Nevrast and the Falas, the Bay of Balar below, the Havens of Sirion on its
+shore); Lake Mithrim; the Iron Mountains with Thangorodrim taller on them; the Ered Wethrin; the
+Echoriath as a ring of eight points five units round Gondolin (the city stands on the plain
+inside, and the cleft the Fall of Gondolin tells is on its north side); Dorthonion; the Blue
+Mountains as the eastern wall; and the Sirion, Narog, Teiglin, Esgalduin and Gelion. Doriath,
+Brethil and Nan Elmoth are woods taken from their places. The north is not claimed: Beleriand's
+coast there is the Iron Mountains' side and nothing in the book draws it, so the land simply runs
+off the slab. Distances inside it are the judgment the coordinates already were (see the
+confidence list on #88), so a river or a ring may move when a place does.
 
 ## Terrain: the land under the map
 
