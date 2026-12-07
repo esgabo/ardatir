@@ -5,7 +5,7 @@
 // outline it reads is coarse on purpose (seas, lakes, ranges, rivers, forests); this file adds
 // only a gentle undulation, deterministic in (x, z), so flat faces catch the light differently.
 // Units are the map's (ten miles); heights are in the same units, sea below 0.
-import { distanceToLine, distanceToPolygon, insidePolygon, type LinePoint } from '../data/geometry.ts';
+import { distanceToLine, insidePolygon, type LinePoint } from '../data/geometry.ts';
 import type { MapFeature, MapGeography } from '../data/types.ts';
 
 export type Surface = 'sea' | 'lake' | 'land' | 'forest' | 'mountain' | 'snow';
@@ -23,11 +23,38 @@ const FLOOR = -1;           // the slab's underside
 const smooth = (t: number) => { const c = Math.max(0, Math.min(1, t)); return c * c * (3 - 2 * c); };
 const undulation = (x: number, z: number) => 0.03 * (Math.sin(x * 1.7 + z * 0.9) + Math.sin(x * 0.6 - z * 1.3)) / 2;
 
+// Per-feature caches: a bounding box (so a feature far from a point is rejected without measuring it)
+// and, for a ring, its closed outline. Keyed by the feature object, so nothing is recomputed per vertex.
+interface Box { x0: number; x1: number; z0: number; z1: number }
+const boxes = new WeakMap<MapFeature, Box>();
+const closed = new WeakMap<MapFeature, LinePoint[]>();
+
+const boxOf = (f: MapFeature): Box => {
+  let b = boxes.get(f);
+  if (!b) {
+    b = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity };
+    for (const [x, z] of [...(f.ring ?? []), ...(f.line ?? [])]) { b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x); b.z0 = Math.min(b.z0, z); b.z1 = Math.max(b.z1, z); }
+    if (f.circle) { b.x0 = Math.min(b.x0, f.circle.x - f.circle.radius); b.x1 = Math.max(b.x1, f.circle.x + f.circle.radius); b.z0 = Math.min(b.z0, f.circle.z - f.circle.radius); b.z1 = Math.max(b.z1, f.circle.z + f.circle.radius); }
+    boxes.set(f, b);
+  }
+  return b;
+};
+/** Whether (x, z) is further than `reach` from the feature's bounding box, so no measuring is needed. */
+const beyond = (f: MapFeature, x: number, z: number, reach: number): boolean => {
+  const b = boxOf(f);
+  return x < b.x0 - reach || x > b.x1 + reach || z < b.z0 - reach || z > b.z1 + reach;
+};
+const outline = (f: MapFeature): LinePoint[] => {
+  let c = closed.get(f);
+  if (!c) { const r = f.ring as LinePoint[]; c = [...r, r[0]]; closed.set(f, c); }
+  return c;
+};
+
 const water = (geo: MapGeography, x: number, z: number): { kind: 'sea' | 'lake'; depth: number } | undefined => {
   for (const [list, kind] of [[geo.seas, 'sea'], [geo.lakes, 'lake']] as const) {
     for (const f of list) {
-      if (f.ring && insidePolygon(x, z, f.ring as LinePoint[])) {
-        const d = distanceToPolygon(x, z, f.ring as LinePoint[]);
+      if (f.ring && !beyond(f, x, z, 0) && insidePolygon(x, z, f.ring as LinePoint[])) {
+        const d = distanceToLine(x, z, outline(f));
         return { kind, depth: -(0.05 + (kind === 'sea' ? 0.1 : 0.04) * Math.min(d, 4)) };
       }
     }
@@ -35,18 +62,23 @@ const water = (geo: MapGeography, x: number, z: number): { kind: 'sea' | 'lake';
   return undefined;
 };
 
-const nearWater = (geo: MapGeography, x: number, z: number): number => {
-  let d = Infinity;
-  for (const f of [...geo.seas, ...geo.lakes]) if (f.ring) d = Math.min(d, distanceToPolygon(x, z, f.ring as LinePoint[]));
+/** Distance to the nearest sea or lake outline, from either side; `reach` or more means "far". */
+export function shoreDistance(geo: MapGeography, x: number, z: number, reach = Infinity): number {
+  let d = reach;
+  for (const list of [geo.seas, geo.lakes]) {
+    for (const f of list) if (f.ring && !beyond(f, x, z, d)) d = Math.min(d, distanceToLine(x, z, outline(f)));
+  }
   return d;
-};
+}
 
 /** How far into its foothills the nearest range puts the point (0–1), and the rise it gives. */
 const rangeAt = (geo: MapGeography, x: number, z: number): { t: number; rise: number } => {
   let best = { t: 0, rise: 0 };
   for (const r of geo.ranges) {
     if (!r.line) continue;
-    const over = Math.max(0, distanceToLine(x, z, r.line as LinePoint[]) - (r.width ?? 2) / 2);
+    const half = (r.width ?? 2) / 2;
+    if (beyond(r, x, z, half + SKIRT)) continue;
+    const over = Math.max(0, distanceToLine(x, z, r.line as LinePoint[]) - half);
     const t = smooth(1 - over / SKIRT);
     const rise = t * (r.height ?? 1) * RISE_PER_STEP;
     if (rise > best.rise) best = { t, rise };
@@ -55,30 +87,49 @@ const rangeAt = (geo: MapGeography, x: number, z: number): { t: number; rise: nu
 };
 
 const inForest = (f: MapFeature, x: number, z: number): boolean => {
-  if (f.circle) return Math.hypot(x - f.circle.x, z - f.circle.z) <= f.circle.radius;
+  if (f.circle) return distanceToLine(x, z, [[f.circle.x, f.circle.z]]) <= f.circle.radius;
   return !!f.line && distanceToLine(x, z, f.line as LinePoint[]) <= (f.width ?? 2) / 2;
 };
 
 const riverDip = (geo: MapGeography, x: number, z: number): number => {
   let dip = 0;
-  for (const r of geo.rivers) if (r.line) dip = Math.max(dip, 1 - Math.min(1, distanceToLine(x, z, r.line as LinePoint[]) / RIVER_REACH));
+  for (const r of geo.rivers) {
+    if (!r.line || beyond(r, x, z, RIVER_REACH)) continue;
+    dip = Math.max(dip, 1 - Math.min(1, distanceToLine(x, z, r.line as LinePoint[]) / RIVER_REACH));
+  }
   return dip * RIVER_DIP;
 };
 
+// Past the outermost point the geography draws, the ground carries on as it is at the nearest
+// point inside: an ocean reaching the edge stays ocean to the slab's edge, land stays land. The
+// margin never invents a shore.
+const extents = new WeakMap<MapGeography, Box>();
+const clampTo = (geo: MapGeography, x: number, z: number): { x: number; z: number; outside: boolean } => {
+  let b = extents.get(geo);
+  if (!b) { b = boundsOf(geo, 0); extents.set(geo, b); }
+  const cx = Math.max(b.x0, Math.min(b.x1, x)), cz = Math.max(b.z0, Math.min(b.z1, z));
+  return { x: cx, z: cz, outside: cx !== x || cz !== z };
+};
+
 /** The height of the ground at (x, z): the sea and lakes below 0, everything else at or above it. */
-export function heightAt(geo: MapGeography, x: number, z: number): number {
+export function heightAt(geo: MapGeography, x0: number, z0: number): number {
+  const { x, z, outside } = clampTo(geo, x0, z0);
   const w = water(geo, x, z);
-  if (w) return w.depth;
+  // Beyond the geography the water is as deep as it gets: the edge of a sea is open ocean, not a shore.
+  if (w) return outside ? -(0.05 + 0.1 * 4) : w.depth;
   const ground = LAND + undulation(x, z) + rangeAt(geo, x, z).rise - riverDip(geo, x, z);
-  return Math.max(0, ground * smooth(nearWater(geo, x, z) / SHORE));
+  return Math.max(0, ground * smooth(shoreDistance(geo, x, z, SHORE) / SHORE));
 }
 
 /** What the ground at (x, z) is, for its colour and for what stands on it. */
-export function surfaceAt(geo: MapGeography, x: number, z: number): Surface {
+export function surfaceAt(geo: MapGeography, x0: number, z0: number): Surface {
+  const { x, z } = clampTo(geo, x0, z0);
   const w = water(geo, x, z);
   if (w) return w.kind;
   const range = rangeAt(geo, x, z);
-  if (range.t > MOUNTAIN_AT) return LAND + range.rise > SNOW_LINE ? 'snow' : 'mountain';
+  // A range that meets the water is flattened to the shore (heightAt), so it is not mountain or snow there.
+  const ground = LAND + range.rise;
+  if (range.t > MOUNTAIN_AT && shoreDistance(geo, x, z, SHORE) >= SHORE) return ground > SNOW_LINE ? 'snow' : 'mountain';
   if (geo.forests.some((f) => inForest(f, x, z))) return 'forest';
   return 'land';
 }
@@ -118,6 +169,15 @@ export function boundsOf(geo: MapGeography, margin = 4): { x0: number; x1: numbe
  * The terrain as flat faces on a slab: a top from a grid of `cell` units, and cut earth sides
  * dropping from its edge to the slab's floor, like the dioramas'. Identical for identical input.
  */
+/** The smallest whole cell (at least 1) that keeps `buildTerrain` at or under `maxTriangles`, from the geography's extent. */
+export function cellFor(geo: MapGeography, maxTriangles: number): number {
+  const { x0, x1, z0, z1 } = boundsOf(geo);
+  for (let cell = 1; ; cell++) {
+    const nx = Math.ceil((x1 - x0) / cell), nz = Math.ceil((z1 - z0) / cell);
+    if (nx * nz * 2 + (nx + nz) * 4 <= maxTriangles) return cell;
+  }
+}
+
 export function buildTerrain(geo: MapGeography, opts: { cell: number }): Terrain {
   const { x0, x1, z0, z1 } = boundsOf(geo);
   const nx = Math.max(1, Math.ceil((x1 - x0) / opts.cell)), nz = Math.max(1, Math.ceil((z1 - z0) / opts.cell));
