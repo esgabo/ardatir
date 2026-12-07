@@ -375,6 +375,17 @@ describe('createWorldStage: names and diamonds with room to be read (#143)', () 
     expect(parseFloat(label(stage, 'city').element!.style.marginTop)).toBeGreaterThan(0);
   });
 
+  it('keeps names off every diamond, also off one that is crowding its neighbour', () => {
+    // Two diamonds on one spot are drawn side by side, closer than the room each asks for. The second lands
+    // south-west of the spot, just where a place below it would name itself: its name must go elsewhere.
+    const at = (id: string, x: number, z: number) => ({ place: id, x, z, events: [id], watchable: false });
+    // The two are on no map here, so they have diamonds and no names to get in the way.
+    const crowd = [{ ...place('one', { x: 34, z: -7 }), map: [] }, { ...place('two', { x: 34, z: -7 }), map: [] }, place('west', { x: 32.65, z: -5.5 })];
+    const stage = createWorldStage(geo, { places: crowd, lang: 'en', scope: { roads: [], diamonds: [at('one', 34, -7), at('two', 34, -7), at('west', 32.65, -5.5)], empty: false } });
+    drawn(stage);
+    expect(parseFloat(label(stage, 'west').element!.style.marginTop)).toBeGreaterThanOrEqual(0);
+  });
+
   it('hides a diamond under the title bar, and not one under the card or the caption', () => {
     const everywhere = { x: 0, y: 0, w: 1280, h: 800 };
     const under = createWorldStage(geo, { places, lang: 'en', focus: 'city', scope, keepClear: () => [{ ...everywhere, marks: true }] });
