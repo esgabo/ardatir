@@ -423,7 +423,9 @@ body.world-open .crumb { color: #e4dcc8; }
 .wd-mark.filled span { background: var(--gold); }
 .wd-mark.hollow span { background: rgba(10, 12, 18, 0.55); }
 .wd-mark:hover span, .wd-mark:focus-visible span { transform: rotate(45deg) scale(1.25); }
-/* A telling's scenes are hollow until the telling reaches them, then they light (filled) and stay lit. */
+/* A telling's scenes wait dim until the telling reaches them, then light and stay lit (the fill still says what can be watched). */
+.world-diamond.telling .wd-mark { opacity: 0.42; transition: opacity 0.6s; }
+.world-diamond.telling.lit .wd-mark, .world-diamond.telling .wd-mark:hover, .world-diamond.telling .wd-mark:focus-visible { opacity: 1; }
 .world-diamond.telling.lit .wd-mark span { animation: wd-reach 1.4s ease-out; }
 @keyframes wd-reach {
   from { box-shadow: 0 0 0 1.5px rgba(10, 12, 18, 0.85), 0 0 0 2px rgba(232, 199, 122, 0.95), 0 0 8px rgba(0, 0, 0, 0.7); }

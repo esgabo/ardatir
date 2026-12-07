@@ -262,14 +262,15 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       const a = document.createElement('a');
       a.className = cls;
       a.href = opts.href?.(id) ?? '#';
-      a.addEventListener('click', () => opts.onOpen?.());
+      // Opening a scene pauses the telling; a click that opens it in another tab (ctrl, shift, the middle button) leaves this one playing.
+      a.addEventListener('click', (e) => { if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) opts.onOpen?.(); });
       return a;
     };
     const title = (id: string) => { const e = titleOf.get(id); return e ? tr(e.title, lang) : id; };
     const ds = d.events.map((id) => ({ id, watchable: !!titleOf.get(id)?.stage }));
-    // An atlas year's diamond is filled when something there can be watched. A telling's says whether the telling has
-    // reached it (hollow until its `t`, then filled), as DESIGN §4.10 has it; what can be watched is in the list and on the page.
-    const solid = opts.telling ? false : d.watchable;
+    // Filled means something there can be watched, here as in the atlas and the sidebar. A telling says whether it has
+    // reached a scene another way: dim until its `t`, then full strength with a pulse (CSS, `.telling` / `.lit`).
+    const solid = d.watchable;
     if (ds.length === 1) {
       const a = link(ds[0].id, `wd-mark ${solid ? 'filled' : 'hollow'}`);
       a.setAttribute('aria-label', `${nameOf(place)}: ${title(ds[0].id)}`);
@@ -299,7 +300,6 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
         list.append(li);
       }
       btn.addEventListener('click', () => {
-        opts.onOpen?.();
         const wasOpen = openList?.list === list;
         closeList();
         if (wasOpen) return;
@@ -338,11 +338,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
           const now = diamondLit(diamondAt.get(diamondPlaces[i])!, lit);
           if (now === was) return;
           diamondsLit[i] = now;
-          const wrap = diamonds[i].element as HTMLElement;
-          wrap.classList.toggle('lit', now);
-          const mark = wrap.querySelector('.wd-mark');
-          mark?.classList.toggle('filled', now);
-          mark?.classList.toggle('hollow', !now);
+          (diamonds[i].element as HTMLElement).classList.toggle('lit', now);
         });
       }
       // The ring is a few pins wide on a point, and a region's own extent on a region.

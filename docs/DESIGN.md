@@ -640,10 +640,10 @@ of step with the content. What the staging says is only **when the telling reach
 scenes: { maeglin-betrays-gondolin: 0.26, fall-of-gondolin: 0.42 }
 ```
 
-An event listed here lights at its `t` and stays lit — a filled diamond, the same mark the sidebar
-uses for a scene that can be watched (§3.3). Before its `t` it is hollow, and an event of the arc
-that the telling does not stop at is hollow from the first frame and for good, as an unstaged event
-is listed hollow: *there is a scene here, but these words are not about it*. The build checks every id in `scenes` is an event of that
+An event listed here lights at its `t` and stays lit. Before its `t` its diamond is dim, and an
+event of the arc that the telling does not stop at stays dim for good: *there is a scene here, but
+these words are not about it*. The fill keeps the meaning it has in the atlas and the sidebar
+(§3.3): filled when the scene can be watched, hollow when it is only a page. The build checks every id in `scenes` is an event of that
 arc, and that the `t`s rise in the arc's own story order, so a telling cannot claim the city fell
 before it was founded.
 
@@ -722,16 +722,16 @@ the roads. What a telling adds to the stage is three pure functions of `t` in `s
   atlas. The roads and diamonds are the arc's own (`tellingScope`: the roads it names, a diamond
   for each place one of its own events stands in), not a year's.
 - **`litScenes(scenes, t)`**: the scenes the telling has reached. A diamond is lit when any scene
-  at its place is, and a lit diamond is filled and gives one pulse as it lights; before that, and
-  for ever for a scene the telling never stops at, it is hollow. This is why a telling's diamond
-  says nothing of whether a scene can be watched (an atlas diamond does): that is in the list a
-  diamond opens and on the page it leads to.
+  at its place is: it goes from dim to full strength with one pulse, and stays. For a scene the
+  telling never stops at it stays dim. Lit is never said with the fill, which keeps its one meaning
+  (filled: can be watched), so the same mark does not mean two things on two views.
 - **The camera is the arc's** (`framingAt(camera, t)`), applied as a change from the last frame
   exactly as an event's is (§9.3), so the visitor's pan and zoom survive as an offset. Nothing else
   of the stage depends on `t`.
 
-**A diamond pauses the telling and opens the scene**: `#/event/<id>?from=<arc>`. The telling is
-paused where it stands, which writes that moment into its own URL (`?t=`), so the browser's Back
+**A diamond pauses the telling and opens the scene**: `#/event/<id>?from=<arc>` (a place with
+several scenes pauses it when one is chosen from its list, and a ctrl-, shift- or middle-click, which
+opens another tab, leaves it playing). The telling is paused where it stands, which writes that moment into its own URL (`?t=`), so the browser's Back
 returns to it, paused. The scene's page and stage also show **← Back to <the arc>** in the
 breadcrumb, which lands where the telling was left, or — for a link opened cold — at the moment the
 telling reaches that scene. On a phone the breadcrumb keeps the arrow alone. **Hosts are not drawn
@@ -1493,7 +1493,7 @@ fade as they come between the camera and the room). Decided 2026-12-06 (#77).
 | 2026-11-09 | Factions (#18): one file per side in `content/factions/` (name, banner colour, kind, summary, leaders), reused across battles; battles list `sides` as groups of allied factions; staging places `armies` (faction, size, keyframes) as instanced blocks of small figures in the faction's colour, named characters keeping their own tracks; one being who comes alone (Beorn) is a character, a host (the Eagles) a faction. First example: the Battle of Five Armies (§2, §4.9). |
 | 2026-11-26 | **Family trees** (#89): a third cross-view, drawn from **one authored edge, `parents: [a, b]`** — a list and not `father:`/`mother:`, because characters have no gender field by decision and one named parent must stay writable without an empty box for the other. Siblings, half-siblings, cousins, uncles, descendants and generation depth are **derived by the build**, never authored; `spouse` (a list, in the order married) and `betrothed` are separate, since a tree draws couples but marriage is not descent; `kin` survives narrowed to a closed, build-checked list of what parentage cannot say (`ancestor`, `descendant`, `cousin`, `sibling`, `kin`, `foster-parent`, `fosterling`), drawn as a dotted tie. Dates come from the event that declares them (`born:`/`died:` on `event.yaml`, at the event's honest range) or, for the hundreds Appendix A gives that will never be a scene, from the character — and an explicit date outside its event's range is an error. Silence is silence: no `died` draws no end, so an elf is never drawn as dead, and `fate` says in a sentence what happened instead. The view is **generation rows, never a time axis** (immortals break the axis and the lanes already own time), one character centred with two generations each way and growth in the URL (`#/kin/<id>?up=&down=&also=`); one layout for all four race shapes, because the shapes are in the edges; no new rail item. **Twins get their own symmetric key** (`twin`), since twinhood has the same parents as any other siblinghood and so is unrecoverable from the edges — said in words, not drawn, and the one fact the texts give about Elrond's sons. A house is derived from the graph, not a content kind (§3.6, §4.11). |
 | 2026-11-26 | **Narration at arc scale** (#88): the world view's content is an arc's own telling over the map of its age — how a war moved across a country — because a map-scale overview is by definition not one scene and so cannot be an event. An arc with a telling becomes a folder (`arc.yaml` + `narration.yaml` + `staging.yaml` + `audio/`) and runs through the same four-word status pipeline, independent of its events'; it is read by the narrator of its first event's age (`narratedBy` when its events cross ages). The clock, the recordings and the authored `camera` are the event machinery unchanged; new are **`hosts`** (a body of people as a mark on a map: `mark` from a closed list, `weight` 1–5 rather than a count of soldiers, keyframes naming places, `faction` or a plain `label` for refugees) and **`roads`** (a journey painted along its waypoints, so an untold leg reads as a stretch of road with nothing on it). The arc's events are pinned from their places and need no authoring; `scenes` says only when the telling reaches each. No `light`, `sound` or `reveal` at map scale, and arcs stay off the time axis: an arc's `t` is narration time, not history (§4.10). |
-| 2026-12-07 | **An arc plays over its map** (#140): the arc route builds the world stage with a `telling` option on the event clock, unchanged; roads paint themselves between `from` and `to` (`roadPaint`, by length), a scene lights at its `t` and stays lit (a diamond is hollow until then and filled after), the camera is the arc's, and a diamond pauses the telling and opens `#/event/<id>?from=<arc>` with *← Back to …* in the breadcrumb. Hosts wait for #141. A telling's `duration` is set for the longer language (the Quest of Erebor 210 s); the Fall of Gondolin was retimed for the first time it played (140 → 165 s, each passage given time by its words) and no longer paints the straight flight road, which crossed the ring the survivors went round. |
+| 2026-12-07 | **An arc plays over its map** (#140): the arc route builds the world stage with a `telling` option on the event clock, unchanged; roads paint themselves between `from` and `to` (`roadPaint`, by length), a scene lights at its `t` and stays lit (dim until then), the camera is the arc's, and a diamond pauses the telling and opens `#/event/<id>?from=<arc>` with *← Back to …* in the breadcrumb. Hosts wait for #141. A telling's `duration` is set for the longer language (the Quest of Erebor 210 s); the Fall of Gondolin was retimed for the first time it played (140 → 165 s, each passage given time by its words) and no longer paints the straight flight road, which crossed the ring the survivors went round. |
 
 ## 12. Open questions
 
