@@ -67,6 +67,8 @@ const STATUS_RANK: Record<Status, number> = { outline: 0, scripted: 1, staged: 2
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const AUDIO_EXT = ['.mp3', '.ogg', '.m4a', '.wav'];
 const STAGES: StageKind[] = ['cosmos', 'diorama'];
+/** How finely the build samples the staging for figures standing inside each other: 200 missed a run through one another that lasts under half a second of an 80 s event (#165). */
+export const CROWDING_STEPS = 4000;
 /** No map we draw reaches further than this from its origin (units of ten miles): a typo guard. */
 const MAP_LIMIT = 500;
 /** How far, in units, a long place's anchor may sit off a line with little or no width: twenty miles. */
@@ -842,7 +844,7 @@ export function buildContent(contentDir: string): BuildResult {
     // Two figures brushing as they pass is not worth a line; two standing in each other, or one
     // walking through the middle of another, is. Only the five worst, so one crowded scene can't
     // bury the rest of the build.
-    const crowded = crowding(tracks, (id) => charScale.get(id) ?? 1)
+    const crowded = crowding(tracks, (id) => charScale.get(id) ?? 1, CROWDING_STEPS)
       .filter((c) => c.still || c.gap < c.needs * 0.5);
     for (const c of crowded.slice(0, 5)) {
       const how = c.still ? 'stand inside each other' : 'walk through each other';

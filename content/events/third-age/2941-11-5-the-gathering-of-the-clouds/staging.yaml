@@ -17,6 +17,8 @@ tracks:
     keyframes:
       - { t: 0, x: 11, z: -11, action: walk }
       - { t: 0.1, x: 11, z: -11, action: walk }
+      - { t: 0.12, x: 7, z: 0, action: walk }
+      - { t: 0.133, x: 3, z: 0.4, action: walk }
       - { t: 0.14, x: 2.6, z: -2.2, action: talk, thought: { en: "Thorin, son of Thráin: the dragon is dead.", es: "Thorin, hijo de Thráin: el dragón ha muerto." } }
       - { t: 0.3, x: 2.6, z: -2.2, action: talk, thought: { en: Trust the Bowman. Gold is not worth a war., es: Confía en el Arquero. El oro no vale una guerra. } }
       - { t: 0.46, x: 2.6, z: -2.2, action: idle }
