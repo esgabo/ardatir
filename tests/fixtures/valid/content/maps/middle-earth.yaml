@@ -1,0 +1,34 @@
+# The fixture's geography: a sea to the west, a mere by Rivendell, a range, a river, a wood.
+map: middle-earth
+seas:
+  - id: great-sea
+    name: { en: The Great Sea, es: El Gran Mar }
+    points:
+      - [-40, -20]   # the frame: open water, no coast claimed
+      - [-30, -20]   # the coast, west of the hobbits
+      - [-30, 10]    # the coast again, further south
+      - [-40, 10]    # the frame
+lakes:
+  - id: mere
+    name: { en: The Mere, es: El Estanque }
+    points:
+      - rivendell    # the house stands on its shore
+      - [38, -7]     # the east shore
+      - [38, -3]     # the south-east corner
+ranges:
+  - id: hills
+    name: { en: The Hills, es: Las Colinas }
+    height: 3
+    width: 2
+    course:
+      - [20, -10]    # the north end
+      - [24, 0]      # the middle
+rivers:
+  - id: bruinen
+    name: { en: The Bruinen, es: El Bruinen }
+    course:
+      - [26, -6]     # the spring
+      - rivendell    # it runs past the house
+forests:
+  - id: rivendell-wood
+    place: rivendell   # a round wood: the place's own radius

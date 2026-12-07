@@ -31,3 +31,20 @@ export function lineLength(line: readonly LinePoint[]): number {
   for (let i = 1; i < line.length; i++) s += Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]);
   return s;
 }
+
+/** Distance from (px, pz) to the outline of a polygon, closing edge included. */
+export function distanceToPolygon(px: number, pz: number, poly: readonly LinePoint[]): number {
+  let best = Infinity;
+  for (let i = 0; i < poly.length; i++) best = Math.min(best, distanceToSegment(px, pz, poly[i], poly[(i + 1) % poly.length]));
+  return best;
+}
+
+/** Whether (px, pz) lies inside a polygon (even-odd rule; a point exactly on the outline may go either way). */
+export function insidePolygon(px: number, pz: number, poly: readonly LinePoint[]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, zi] = poly[i], [xj, zj] = poly[j];
+    if ((zi > pz) !== (zj > pz) && px < ((xj - xi) * (pz - zi)) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+}

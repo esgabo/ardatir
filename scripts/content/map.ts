@@ -21,7 +21,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ONE_DAY } from '../../src/data/calendar.ts';
 import { distanceToLine } from '../../src/data/geometry.ts';
-import { MAP_IDS, type Journey, type MapId, type Place } from '../../src/data/types.ts';
+import { MAP_IDS, type Journey, type MapFeature, type MapGeography, type MapId, type Place } from '../../src/data/types.ts';
 import { buildContent } from './build.ts';
 
 /** One map unit is ten miles (docs/MAP.md). */
@@ -104,14 +104,51 @@ export function legs(places: Place[], journeys: Journey[]): Leg[] {
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /**
- * One map as an SVG: a point and a name per place, a dashed circle for a region's radius, the
- * origin ringed, a grid every hundred miles and a scale bar. +x east and +z south, so the page
- * reads like a map with north at the top.
+ * The geography as SVG elements, a review aid in the same spirit as the rest: water as filled
+ * polygons, a wood as a green band or disc, a range as a brown band darker with its height, and
+ * a river as a thin line. Each carries the feature's id in a `<title>` so a wrong one is findable.
  */
-export function svg(map: MapId, points: Point[], width = 1600): string {
+function drawGeography(g: MapGeography, X: (v: number) => string, Y: (v: number) => string, k: number): string[] {
+  const o: string[] = [];
+  const poly = (f: MapFeature) => (f.points ?? []).map(([x, z]) => `${X(x)},${Y(z)}`).join(' ');
+  const line = (f: MapFeature) => (f.points ?? []).map(([x, z]) => `${X(x)},${Y(z)}`).join(' ');
+  for (const f of g.seas) o.push(`<polygon class="sea" points="${poly(f)}" fill="#1c3a5c" fill-opacity="0.55" stroke="#7fa8c9" stroke-opacity="0.45"><title>${esc(f.id)}</title></polygon>`);
+  for (const f of g.lakes) o.push(`<polygon class="lake" points="${poly(f)}" fill="#25507a" fill-opacity="0.7" stroke="#7fa8c9" stroke-opacity="0.6"><title>${esc(f.id)}</title></polygon>`);
+  for (const f of g.forests) {
+    if (f.circle) o.push(`<circle class="forest" cx="${X(f.circle.x)}" cy="${Y(f.circle.z)}" r="${(f.circle.radius * k).toFixed(1)}" fill="#2f6a3a" fill-opacity="0.4"><title>${esc(f.id)}</title></circle>`);
+    else o.push(`<polyline class="forest" points="${line(f)}" fill="none" stroke="#2f6a3a" stroke-opacity="0.4" stroke-width="${((f.width ?? 1) * k).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"><title>${esc(f.id)}</title></polyline>`);
+  }
+  for (const f of g.ranges) {
+    const a = (0.25 + 0.1 * (f.height ?? 1)).toFixed(2);
+    o.push(`<polyline class="range" points="${line(f)}" fill="none" stroke="#a88a5a" stroke-opacity="${a}" stroke-width="${((f.width ?? 1) * k).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"><title>${esc(f.id)} (height ${f.height})</title></polyline>`);
+  }
+  for (const f of g.rivers) o.push(`<polyline class="river" points="${line(f)}" fill="none" stroke="#7fa8c9" stroke-opacity="0.8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><title>${esc(f.id)}</title></polyline>`);
+  return o;
+}
+
+/** Every point a geography draws, for the extent of the picture. */
+function geographyCorners(g: MapGeography | undefined): { x: number; z: number; r: number }[] {
+  if (!g) return [];
+  const all: MapFeature[] = [...g.seas, ...g.lakes, ...g.ranges, ...g.rivers, ...g.forests];
+  return all.flatMap((f) => [
+    ...(f.points ?? []).map(([x, z]) => ({ x, z, r: (f.width ?? 0) / 2 })),
+    ...f.circle ? [{ x: f.circle.x, z: f.circle.z, r: f.circle.radius }] : [],
+  ]);
+}
+
+/**
+ * One map as an SVG: the geography under the places when there is one (water, then woods, then
+ * ranges as bands, then rivers), then a point and a name per place, a dashed circle for a
+ * region's radius, the origin ringed, a grid every hundred miles and a scale bar. +x east and +z
+ * south, so the page reads like a map with north at the top.
+ */
+export function svg(map: MapId, points: Point[], width = 1600, geography?: MapGeography): string {
   const pad = 9;
   const reach = (p: Point) => p.radius ?? (p.width ?? 0) / 2;
-  const corners = points.flatMap((p) => [[p.x, p.z] as [number, number], ...p.line ?? []].map(([x, z]) => ({ x, z, r: reach(p) })));
+  const corners = [
+    ...points.flatMap((p) => [[p.x, p.z] as [number, number], ...p.line ?? []].map(([x, z]) => ({ x, z, r: reach(p) }))),
+    ...geographyCorners(geography),
+  ];
   const xs = corners.flatMap((c) => [c.x - c.r, c.x + c.r]);
   const zs = corners.flatMap((c) => [c.z - c.r, c.z + c.r]);
   const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad;
@@ -125,6 +162,7 @@ export function svg(map: MapId, points: Point[], width = 1600): string {
   ];
   for (let g = Math.ceil(x0 / 10) * 10; g <= x1; g += 10) o.push(`<line x1="${X(g)}" y1="0" x2="${X(g)}" y2="${height}" stroke="${gold}" stroke-opacity="0.06"/>`);
   for (let g = Math.ceil(z0 / 10) * 10; g <= z1; g += 10) o.push(`<line x1="0" y1="${Y(g)}" x2="${width}" y2="${Y(g)}" stroke="${gold}" stroke-opacity="0.06"/>`);
+  if (geography) o.push(...drawGeography(geography, X, Y, k));
   // A long place: a broad soft band for a wall or a forest, a thin bright line for a river.
   for (const p of points) if (p.line) {
     const pts = p.line.map(([x, z]) => `${X(x)},${Y(z)}`).join(' ');
@@ -159,6 +197,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     process.exit(1);
   }
   const { places, journeys } = built.index;
+  const geographies = new Map(built.geographies.map((g) => [g.id, g]));
   const outDir = path.join(root, 'out', 'map');
   fs.mkdirSync(outDir, { recursive: true });
 
@@ -168,7 +207,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const pts = byMap[m];
     if (!pts?.length) continue;
     const file = path.join(outDir, `${m}.svg`);
-    fs.writeFileSync(file, svg(m, pts));
+    fs.writeFileSync(file, svg(m, pts, 1600, geographies.get(m)));
     console.log(`  ${m.padEnd(14)} ${String(pts.length).padStart(3)}  → ${path.relative(root, file)}`);
   }
   const none = unplaced(places);

@@ -13,7 +13,7 @@ import {
   type Age, type Arc, type ArcDetail, type AtReason, type Beat, type Character, type ContentIndex, type EventDetail, type EventLink,
   type Family, type House,
   AUTHORED_CUES, TRACK_ACTIONS, type CameraKey, type CoverKey, type EventScript, type EventSummary, type Journey, type Keyframe, type Lang, type LaneEntry, type LightKey, type LightPreset, type LinkType, type LocalizedText, type SoundKey,
-  MAP_IDS, type MapId, type PlacePoint,
+  MAP_IDS, type MapGeography, type MapId, type PlacePoint,
   type NarrationAudio, type NarrationSegment, type Narrator, type NarratorVoice, type Place, type Precision, type Span, type StageKind,
   type Status, type StoryDate, type Track, type When,
 } from '../../src/data/types.ts';
@@ -25,6 +25,7 @@ import { factionsInArcs, readArcs, resolveArcTellings, type ArcContext } from '.
 import { battlesByFaction, readArmies, readFactions, readSides } from './factions.ts';
 import { deriveFamily, FAMILY_KEYS, type LifeDeclaration, readFamily, readLifeEvents, standsInParentage } from './kin.ts';
 import { checkAnimated } from './animated.ts';
+import { readGeographies } from './maps.ts';
 import { checkSources, coverNames, readModel } from './models.ts';
 
 export interface BuildResult {
@@ -53,6 +54,8 @@ export interface BuildResult {
   arcDetails: ArcDetail[];
   /** Each telling arc's folder, by arc id (for the narration pipeline). */
   arcDirs: Record<string, string>;
+  /** The land and water under each map's places (content/maps/, docs/MAP.md). */
+  geographies: MapGeography[];
 }
 
 const REVERSE: Record<LinkType, LinkType> = {
@@ -542,6 +545,9 @@ export function buildContent(contentDir: string): BuildResult {
   // A character who stays in one place (Tom Bombadil): the time cursor shows them there between their events.
   for (const c of characters) if (c.home && !placeIds.has(c.home)) R.error(charFile.get(c.id)!, `home: unknown place "${c.home}"`);
 
+  // The land and water under each map's places (scripts/content/maps.ts).
+  const geographies = readGeographies({ error: R.error.bind(R), warn: R.warn.bind(R), readYaml, yamlFiles, keys, text }, contentDir, places);
+
   // Sides in battles (scripts/content/factions.ts).
   const FC = { error: R.error.bind(R), warn: R.warn.bind(R), readYaml, yamlFiles, keys, text, id };
   const factions = readFactions(FC, contentDir, charIds);
@@ -1029,7 +1035,7 @@ export function buildContent(contentDir: string): BuildResult {
   return {
     index: { ages, characters, places, arcs, journeys, events, byCharacter, byPlace, lanes, factions, byFaction, family, houses },
     details, scripts, narrators, pronunciation, eventDirs: Object.fromEntries(raws.map((r) => [r.summary.id, r.dir])),
-    arcDetails, arcDirs: Object.fromEntries(arcRaws.filter((a) => a.dir).map((a) => [a.arc.id, a.dir!])),
+    arcDetails, arcDirs: Object.fromEntries(arcRaws.filter((a) => a.dir).map((a) => [a.arc.id, a.dir!])), geographies,
     copies, errors: R.errors, warnings: R.warnings, notes: R.notes, missing: R.missing,
   };
 }
@@ -1213,9 +1219,11 @@ export function writeContent(result: BuildResult, publicDir: string): void {
   fs.mkdirSync(path.join(out, 'events'), { recursive: true });
   fs.mkdirSync(path.join(out, 'scripts'), { recursive: true });
   fs.mkdirSync(path.join(out, 'arcs'), { recursive: true });
+  fs.mkdirSync(path.join(out, 'maps'), { recursive: true });
   fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify(result.index));
   for (const d of result.details) fs.writeFileSync(path.join(out, 'events', `${d.id}.json`), JSON.stringify(d));
   for (const d of result.arcDetails) fs.writeFileSync(path.join(out, 'arcs', `${d.id}.json`), JSON.stringify(d));
+  for (const g of result.geographies) fs.writeFileSync(path.join(out, 'maps', `${g.id}.json`), JSON.stringify(g));
   // A script id may be namespaced (`arc/<id>`, §4.10), so it can name a folder of its own.
   for (const s of result.scripts) {
     const f = path.join(out, 'scripts', `${s.id}.json`);
@@ -1235,7 +1243,7 @@ export function describe(result: BuildResult): string {
   const by = (s: Status) => ev.filter((e) => e.status === s).length;
   const lines = [
     `content: ${ev.length} events (${by('outline')} outline, ${by('scripted')} scripted, ${by('staged')} staged, ${by('animated')} animated), ` +
-    `${result.index.characters.length} characters, ${result.index.places.length} places, ${result.index.arcs.length} arcs (${result.arcDetails.length} told over the map), ${result.index.journeys.length} journeys, ${result.index.factions.length} factions`,
+    `${result.index.characters.length} characters, ${result.index.places.length} places, ${result.index.arcs.length} arcs (${result.arcDetails.length} told over the map), ${result.index.journeys.length} journeys, ${result.index.factions.length} factions, ${result.geographies.length} map geograph${result.geographies.length === 1 ? 'y' : 'ies'}`,
   ];
   for (const [l, n] of Object.entries(result.missing)) lines.push(`translations: ${n} texts missing "${l}"`);
   for (const w of result.warnings) lines.push(`  warning  ${w}`);

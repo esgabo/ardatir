@@ -167,6 +167,78 @@ the word `nowhere`. An unknown field inside an entry is a warning, like everywhe
 Warning: a place with no `map:` at all where a `scripted` or later event happens — the world
 view would have nowhere to put that event.
 
+## Geography: the drawing
+
+Places say where things are; `content/maps/<map>.yaml` says what lies between them. One file per
+map (`middle-earth.yaml` today), read by `scripts/content/maps.ts`, compiled to
+`public/data/maps/<id>.json` (`MapGeography` and `MapFeature` in `src/data/types.ts`), and drawn
+under the places by `npm run map` and, later, by the world view's terrain. It is **apart from the
+places on purpose**: redrawing a coast never moves a place, and the build can check the two
+against each other.
+
+**The outline is coarse, and never digitised from a published map.** The same rule as the
+coordinates (above, and the IP rules in `CLAUDE.md`): the coastline and the mountains' outlines
+are Christopher Tolkien's and Pauline Baynes' drawing, not facts. What the texts give us is
+which way a range runs, which places stand on a shore, which river passes which city. So every
+point of every outline is one of two things, and the build warns about a third:
+
+- **a place id** (`grey-havens`): that place's own anchor on this map, which is a fact we hold; or
+- **an `[x, z]` with a comment** saying which text, or which neighbouring place, puts it there,
+  or that it is a guess at a straight stretch or the picture's frame;
+- a bare coordinate with no comment is a warning (*has no reason comment*).
+
+A sea or a lake of **more than forty points** is a warning too: forty is more coast than the
+books describe, and a longer outline is a coastline traced. Ten or fifteen points is the
+intended grain.
+
+```yaml
+map: middle-earth
+seas:
+  - id: gulf-of-lune
+    name: { en: The Gulf of Lune, es: El Golfo de Lune }
+    points:                      # a polygon, closed by the last point back to the first; at least three
+      - [-46, -9]                # where the Gulf opens on the sea
+      - grey-havens              # the Havens stand at its head
+      - [-46, 1]                 # the south shore
+lakes:    [ … ]                  # polygons too: Long Lake, Nen Hithoel, Evendim
+ranges:
+  - id: misty-mountains
+    name: { en: The Misty Mountains, es: Las Montañas Nubladas }
+    height: 5                    # 1 (low hills) to 5 (the highest peaks); anything else is an error
+    width: 3.5                   # edge to edge, in units
+    course: [ … ]                # [x, z] points or place ids, at least two
+rivers:
+  - id: anduin
+    place: anduin                # a river already held by a place with a `line`: the same course
+  - id: isen
+    name: { … }
+    course: [ … ]
+forests:
+  - id: mirkwood
+    place: mirkwood              # a place's `line` and `width`, or its `radius` as a round wood
+  - id: chetwood
+    circle: { x: 3, z: -3, radius: 2 }   # a round wood with no place of its own; comment the reason
+  - id: eryn-vorn
+    width: 4
+    course: [ … ]
+```
+
+`seas` and `lakes` are `points`; `ranges`, `rivers` and `forests` are a `course`. A `place:` takes
+the course (and width, or radius) from that place's entry on this map, so the two can never
+disagree. Naming a place that does not exist, or is not on this map, is an error.
+
+The build also checks the geography **against the places**: a place whose anchor lies inside a
+sea or a lake and **more than ten miles (one unit) from its shore** is a warning (*is drawn … miles
+inside it*). A port stands on the shore and a town on a lake stands at its edge, so within a
+unit of the water passes; a place well out in it means a coordinate or an outline is wrong, and
+one of them moves.
+
+Errors: an unknown `map` id, a feature id that is not kebab-case or is repeated, a sea or lake of
+fewer than three points, a course of fewer than two, a `range` whose `height` is not 1–5 or whose
+width is missing, a forest along a course with no width, a point past ±500, and a place that is
+unknown or not on the map. `npm run map` draws the water, woods, ranges and rivers under the
+places in `out/map/<map>.svg`, a review aid that never ships.
+
 ## Confidence
 
 The coordinates were authored in one pass and are **relative geography, not surveying**. The

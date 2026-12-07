@@ -270,6 +270,41 @@ export interface Place {
   pronounce?: LocalizedText;
 }
 
+/** The kinds of feature a geography holds, in drawing order (docs/MAP.md, "Geography: the drawing"). */
+export const GEOGRAPHY_KINDS = ['seas', 'lakes', 'ranges', 'rivers', 'forests'] as const;
+export type GeographyKind = typeof GEOGRAPHY_KINDS[number];
+
+/**
+ * One thing the map draws under its places (content/maps/<map>.yaml): the outline of a sea or a
+ * lake, the course of a range, a river or a forest, or a forest as a circle. Every point is a
+ * place's anchor or a coarse `[x, z]` the author gave a reason for; the build resolves the
+ * place ids, so the site never reads `content/`.
+ */
+export interface MapFeature {
+  id: string;
+  name?: LocalizedText;
+  /** A sea's or lake's outline, in order (closed by the last point back to the first); a range's, river's or forest's course. */
+  points?: [number, number][];
+  /** Edge to edge, in map units: a range's thickness, a forest's breadth. */
+  width?: number;
+  /** A range's height, 1 (hills) to 5 (the Misty Mountains' highest). */
+  height?: number;
+  /** A forest drawn as a round wood. */
+  circle?: { x: number; z: number; radius: number };
+  /** The place this feature was taken from (`place:` in the geography): its course, width or radius. */
+  place?: string;
+}
+
+/** data/maps/<id>.json: the land and water under one map's places. */
+export interface MapGeography {
+  id: MapId;
+  seas: MapFeature[];
+  lakes: MapFeature[];
+  ranges: MapFeature[];
+  rivers: MapFeature[];
+  forests: MapFeature[];
+}
+
 /**
  * A side in battles (content/factions/<id>.yaml): who fights together under one banner,
  * reused across battles (the Dwarves of the Iron Hills at Azanulbizar and the Five Armies).

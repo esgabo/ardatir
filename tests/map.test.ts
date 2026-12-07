@@ -118,3 +118,47 @@ describe('svg', () => {
     expect(svg('middle-earth', pts)).toContain('a picture of the data, not the map');
   });
 });
+
+describe('svg with a geography', () => {
+  const pts = [{ id: 'bree', name: 'Bree', x: 0, z: 0 }];
+  const geo = {
+    id: 'middle-earth' as const,
+    seas: [{ id: 'belegaer', points: [[-30, -10], [-20, -10], [-20, 10], [-30, 10]] as [number, number][] }],
+    lakes: [{ id: 'evendim', points: [[-5, -9], [-2, -9], [-3, -6]] as [number, number][] }],
+    ranges: [
+      { id: 'low', points: [[10, -5], [12, 5]] as [number, number][], width: 2, height: 1 },
+      { id: 'high', points: [[14, -5], [16, 5]] as [number, number][], width: 2, height: 5 },
+    ],
+    rivers: [{ id: 'brandywine', points: [[-3, -6], [-5, 4]] as [number, number][] }],
+    forests: [{ id: 'chet', circle: { x: 3, z: -3, radius: 2 } }, { id: 'long', points: [[6, -4], [6, 4]] as [number, number][], width: 3 }],
+  };
+
+  it('draws each sea and range, under the places', () => {
+    const s = svg('middle-earth', pts, 1600, geo);
+    expect(s.match(/<polygon class="sea"/g)).toHaveLength(1);
+    expect(s.match(/<polygon class="lake"/g)).toHaveLength(1);
+    expect(s.match(/<polyline class="range"/g)).toHaveLength(2);
+    expect(s.match(/<polyline class="river"/g)).toHaveLength(1);
+    expect(s.match(/class="forest"/g)).toHaveLength(2);
+    // Under the places: the sea is written before Bree's dot.
+    expect(s.indexOf('class="sea"')).toBeLessThan(s.indexOf('<title>bree'));
+  });
+
+  it('draws a high range darker than a low one, and names each feature in a title', () => {
+    const s = svg('middle-earth', pts, 1600, geo);
+    const alpha = (id: string) => +new RegExp(`stroke-opacity="([0-9.]+)"[^>]*><title>${id} `).exec(s)![1];
+    expect(alpha('high')).toBeGreaterThan(alpha('low'));
+    expect(s).toContain('<title>belegaer</title>');
+  });
+
+  it('makes room for the geography, not only for the places', () => {
+    const s = svg('middle-earth', pts, 1600, geo);
+    const w = 1600, h = +/height="(\d+)"/.exec(s)![1];
+    const sea = /<polygon class="sea" points="([^"]+)"/.exec(s)![1].split(' ').map((p) => p.split(',').map(Number));
+    for (const [x, y] of sea) { expect(x).toBeGreaterThanOrEqual(0); expect(x).toBeLessThanOrEqual(w); expect(y).toBeGreaterThanOrEqual(0); expect(y).toBeLessThanOrEqual(h); }
+  });
+
+  it('draws nothing extra for a map with no geography', () => {
+    expect(svg('middle-earth', pts)).not.toContain('class="sea"');
+  });
+});
