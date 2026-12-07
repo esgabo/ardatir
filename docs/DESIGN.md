@@ -606,12 +606,14 @@ hosts:
   it is. A host before its first keyframe is not on the map at all, which is how one arrives.
 
 `hostAt(host, t, placeXZ)` (`src/scene/hosts.ts`) is that function. Position runs straight between
-keyframes; `mark` and `weight` change *at* the keyframe that names them and hold after; `heading`
-is the way it last travelled (+Z until it moves). `on` is false before the first keyframe and from
-a `fade` keyframe on. The stretch *into* a `fade` keyframe does not travel: the mark stays where it
-stood and `fade` runs 1 → 0 linearly, reaching 0 exactly at the keyframe, so a `fade` keyframe
-should repeat the place the host is dying in. A place `placeXZ` cannot find throws, naming it,
-rather than drawing at the origin (the build already refuses such a keyframe).
+keyframes, a `fade` keyframe's included: the eagles wheel back toward their peaks *while* they thin
+out. `mark` and `weight` change *at* the keyframe that names them and hold after; `heading` is the
+way the host is travelling, or last travelled (+Z until it first has somewhere to go), and turns at
+a keyframe as the next stretch begins. `on` is false before the first keyframe. On a `fade`
+keyframe `fade` runs 1 → 0 on the way there, reaching 0 exactly at it, and the host is off from
+then; a keyframe after a `fade` brings it back, arriving there as at a first keyframe, so a
+destroyed host that is meant to stay gone has no keyframe after its fade. A place `placeXZ` cannot
+find throws, naming it, rather than drawing at the origin (the build already refuses such a keyframe).
 
 Everything here is a pure function of `t`, like a tile army's formation: where a mark is, how thick
 it is and whether it is on the map at all are read from the keyframes alone, and `ambient` may only
