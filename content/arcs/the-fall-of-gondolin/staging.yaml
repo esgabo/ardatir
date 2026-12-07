@@ -96,9 +96,10 @@ hosts:
 
   # What is left of the city: out under the plain, up the road to the cleft in the northern wall, held just
   # short of it while Glorfindel buys them the pass, then through it, over the mountains and down into the Vale
-  # of Sirion, and the long road down the river to the sea ("Of Tuor and the Fall of Gondolin"). Every station
-  # is on the road painted under them: from the city to the cleft (8, 19), from the cleft to the head of the
-  # vale ([2, 21]) and down the Sirion's bank ([1.5, 26]), so none of it runs back across Tumladen (review of
+  # of Sirion, and the long road down the river to the sea ("Of Tuor and the Fall of Gondolin"). From the plain
+  # to the head of the vale ([2, 21]) their stations are on the road painted under them, from the city to the
+  # cleft (8, 19) and on to the vale; below it they keep to the Sirion's bank ([1.5, 26]), a little west of the
+  # road's straight leg, past the ring's west side, so none of it runs back across Tumladen (review of
   # #156). Not a side in anybody's battle, so it carries its own name and colour rather than a faction.
   - label: { en: The survivors of Gondolin, es: Los supervivientes de Gondolin }
     color: "#8fb6c8"
