@@ -85,8 +85,8 @@ hosts:
       - { t: 0.3, x: 7, z: 19, action: march }
       - { t: 0.332, at: gondolin, action: fight, mark: mass }
       - { t: 0.651, at: gondolin, action: hold }
-      - { t: 0.675, x: 7, z: 20, action: march, mark: column, weight: 2 }
-      - { t: 0.721, x: 7, z: 20, action: fight }
+      - { t: 0.675, x: 7.4, z: 21, action: march, mark: column, weight: 2 }
+      - { t: 0.721, x: 7.4, z: 21, action: fight }
       - { t: 0.778, at: gondolin, action: hold, mark: mass, weight: 4 }
 
   # What is left of the city: out under the plain, up to the cleft in the northern wall, held
@@ -105,7 +105,7 @@ hosts:
     mark: trickle
     weight: 1
     keyframes:
-      - { t: 0.587, at: gondolin, action: hold }
+      - { t: 0.587, x: 8.5, z: 23, action: hold }
       - { t: 0.635, x: 8, z: 22, action: flee }
       - { t: 0.683, x: 7, z: 20, action: flee }
       - { t: 0.74, x: 7, z: 20, action: hold }
@@ -119,14 +119,16 @@ hosts:
   # The eagles of the Crissaegrim come off their own peaks, which are the Encircling Mountains'
   # southern ones (content/maps/beleriand.yaml), across the plain to the cleft in the north wall,
   # clear the heights, and are gone over the mountains' north side. They start on the Crissaegrim
-  # themselves, (8, 29) on the ring's south side, so the label is where they are.
+  # themselves, (8, 29) on the ring's south side, so the label is where they are. They cross the plain
+  # on its east side and strike at the cleft's east shoulder (8.6, 19.2), so the host's mark, the
+  # survivors' and theirs are three marks and not one (the build warns when two stand on each other).
   - label: { en: The eagles of the Crissaegrim, es: Las águilas de Crissaegrim }
     color: "#c8b273"
     mark: flight
     weight: 1
     keyframes:
       - { t: 0.683, x: 8, z: 29, action: fly }
-      - { t: 0.721, x: 7, z: 19.5, action: fight }
+      - { t: 0.721, x: 8.6, z: 19.2, action: fight }
       - { t: 0.778, x: 6, z: 16, action: fade }
 
 # Tuor's road in, and the survivors' road out. The flight paints through the `cleft` and `havens`

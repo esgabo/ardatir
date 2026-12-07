@@ -19,6 +19,6 @@ hosts:
     mark: trickle
     weight: 1
     keyframes:
-      - { t: 0, at: bag-end, action: hold }
+      - { t: 0, x: -11.5, z: -0.5, action: hold }
 roads:
   - { journey: the-road, from: 0.2, to: 0.8 }

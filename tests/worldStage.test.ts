@@ -3,6 +3,7 @@
 // makes the elements the stage asks for, and records which ones are still attached.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as THREE from 'three';
 import type { Place } from '../src/data/types.ts';
 import { createWorldStage } from '../src/scene/worldStage.ts';
 import { FIXTURE_GEOGRAPHY as geo } from './fixtures/mapGeography.ts';
@@ -157,5 +158,67 @@ describe('createWorldStage: the year it tells (#138)', () => {
     createWorldStage(geo, { places: PLACES, lang: 'en' });
     expect(diamonds()).toEqual([]);
     expect(listeners).toEqual([]);
+  });
+});
+
+describe('createWorldStage: the hosts of a telling (#141)', () => {
+  // A host that arrives at Rivendell at 0.2, marches to Caradhras by 0.6, and thins out there by 0.8.
+  const host = { faction: 'x', mark: 'column' as const, weight: 3, keyframes: [
+    { t: 0.2, at: 'rivendell', action: 'hold' as const }, { t: 0.6, at: 'caradhras', action: 'march' as const }, { t: 0.8, at: 'caradhras', action: 'fade' as const },
+  ] };
+  const draw = { host, name: { en: 'Goblins', es: 'Trasgos' }, color: '#4a4a36' };
+  const hostMeshes = (stage: ReturnType<typeof createWorldStage>) =>
+    (stage.scene.children as unknown as { name: string; visible: boolean; material: { opacity: number; color: { getHexString(): string } } }[]).filter((o) => o.name.startsWith('host:'));
+  const telling = { roads: [], scenes: [] };
+
+  it('draws nothing before a host arrives, and the mark in its colour once it has', () => {
+    const stage = createWorldStage(geo, { places: PLACES, lang: 'en', telling, hosts: [draw] });
+    stage.update(0.1, 0);
+    expect(hostMeshes(stage).filter((m) => m.visible)).toEqual([]);
+    stage.update(0.4, 0);
+    const shown = hostMeshes(stage).filter((m) => m.visible);
+    expect(shown).toHaveLength(1);
+    expect(shown[0].material.opacity).toBe(1);
+    // The host's own colour is in the vertices of the mark (a column's head is unshaded), under a pale halo.
+    const colours = (shown[0] as unknown as { geometry: { getAttribute(n: string): { array: Float32Array } } }).geometry.getAttribute('color').array;
+    const own = new THREE.Color('#4a4a36');
+    const has = [...Array(colours.length / 3).keys()].some((v) => Math.abs(colours[v * 3] - own.r) < 1e-6 && Math.abs(colours[v * 3 + 1] - own.g) < 1e-6 && Math.abs(colours[v * 3 + 2] - own.b) < 1e-6);
+    expect(has).toBe(true);
+  });
+
+  it('thins the mark as the host fades, and takes it off the map when it has gone', () => {
+    const stage = createWorldStage(geo, { places: PLACES, lang: 'en', telling, hosts: [draw] });
+    stage.update(0.7, 0);
+    const mid = hostMeshes(stage).filter((m) => m.visible);
+    expect(mid).toHaveLength(1);
+    expect(mid[0].material.opacity).toBeCloseTo(0.5, 6);
+    stage.update(0.8, 0);
+    expect(hostMeshes(stage).filter((m) => m.visible)).toEqual([]);
+  });
+
+  it('is the same picture at the same t, however it got there (a scrub back lands where a deep link does)', () => {
+    const stage = createWorldStage(geo, { places: PLACES, lang: 'en', telling, hosts: [draw] });
+    const snap = () => hostMeshes(stage).map((m) => [m.visible, m.material.opacity, JSON.stringify((m as unknown as { geometry: { drawRange: unknown } }).geometry.drawRange)]);
+    stage.update(0.5, 0);
+    const first = snap();
+    stage.update(0.9, 0);
+    stage.update(0.5, 0);
+    expect(snap()).toEqual(first);
+  });
+
+  it('names a host with a tag in its language, and takes the tag away with the stage', () => {
+    const stage = createWorldStage(geo, { places: PLACES, lang: 'es', telling, hosts: [draw] });
+    const tag = made.find((e) => e.className.startsWith('world-host'));
+    expect(tag).toBeTruthy();
+    expect(JSON.stringify(tag)).toContain('Trasgos');
+    expect(tag!.parentNode).toBeTruthy();
+    stage.dispose();
+    expect(tag!.parentNode).toBeNull(); // its two spans go with it
+  });
+
+  it('with no hosts there is nothing of them: no meshes, no tags', () => {
+    const stage = createWorldStage(geo, { places: PLACES, lang: 'en', telling });
+    expect(hostMeshes(stage)).toEqual([]);
+    expect(made.filter((e) => e.className.startsWith('world-host'))).toEqual([]);
   });
 });
