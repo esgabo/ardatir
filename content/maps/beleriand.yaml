@@ -184,7 +184,7 @@ rivers:
       - ivrin        # the pools where it rises
       - [-5.5, 25.5] # south, between the Ered Wethrin and Nargothrond's country
       - [-3.5, 29.5] # east of Tumhalad
-      - [-4, 34]     # past the caves of Nargothrond, on its west bank
+      - [-5.3, 34]   # past the caves of Nargothrond, on its west bank
       - [-2, 40]     # south-east into Nan-tathren, below Dor-Cúarthol
       - [4.5, 44]    # joins the Sirion
 
@@ -233,7 +233,7 @@ forests:
     name: { en: Brethil, es: Brethil }
     width: 3.6
     course:
-      - [3.2, 30]    # the north, between the rivers
+      - [2.3, 30.5]  # the north, between the rivers
       - [3.3, 37]    # the south, where they meet
   - id: nan-elmoth
     place: nan-elmoth    # the forest in East Beleriand
