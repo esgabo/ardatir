@@ -3,4 +3,4 @@ name: { en: "Amon Rûdh", es: "Amon Rûdh" }
 summary:
   en: "The bald hill in the wild lands south of Brethil where Mîm lived and Túrin's outlaws camped."
   es: "La colina pelada en las tierras salvajes al sur de Brethil donde vivía Mîm y acamparon los proscritos de Túrin."
-map: { on: beleriand, x: 7, z: 33 }   # the bald hill in Dor-Cúarthol
+map: { on: beleriand, x: 1, z: 39 }   # the bald hill in Dor-Cúarthol, south of Brethil and west of the Sirion, between it and the Narog

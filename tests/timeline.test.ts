@@ -27,7 +27,7 @@ describe('onTile', () => {
 
 describe('motion between poses', () => {
   // Stands at the origin, walks east (+x) from 0.2 to 0.4, stands, then walks north (-z) from 0.6 to 0.8.
-  const k = (t: number, x: number, z: number, action?: 'idle' | 'walk' | 'run' | 'talk') => ({ t, x, z, ...action ? { action } : {} });
+  const k = (t: number, x: number, z: number, action?: 'idle' | 'walk' | 'run' | 'talk' | 'sit') => ({ t, x, z, ...action ? { action } : {} });
   const track = { characterId: 'a', keyframes: [k(0, 0, 0, 'idle'), k(0.2, 0, 0, 'idle'), k(0.4, 4, 0, 'talk'), k(0.6, 4, 0, 'talk'), k(0.8, 4, -4, 'walk'), k(1, 4, -4, 'idle')] };
   const S = 10; // event seconds
 
@@ -56,6 +56,32 @@ describe('motion between poses', () => {
     const mid = headingAt(track, 0.6 + 0.15 / S, S, 0.35); // part way through the turn east → north
     expect(mid).toBeGreaterThan(Math.PI / 2);
     expect(mid).toBeLessThan(Math.PI);
+  });
+
+  it('turns to look at a point it is told to, standing still, and only from that keyframe on', () => {
+    // Walks east to (4, 0), sits there looking at a hearth to the north-west, then at one due south.
+    const seated = { characterId: 's', keyframes: [
+      k(0, 0, 0), k(0.3, 4, 0, 'walk'),
+      { ...k(0.4, 4, 0, 'sit'), look: { x: 2, z: -2 } },
+      { ...k(0.8, 4, 0, 'sit'), look: { x: 4, z: 6 } },
+    ] };
+    expect(headingAt(seated, 0.35, S)).toBeCloseTo(Math.PI / 2); // still the way it walked
+    const nw = headingAt(seated, 0.7, S); // north-west, however the angle is wound
+    expect([Math.sin(nw), Math.cos(nw)].map((v) => +v.toFixed(3))).toEqual([-0.707, -0.707]);
+    expect(Math.cos(headingAt(seated, 1, S))).toBeCloseTo(1); // due south (+z)
+    // Part way through the second turn it is between the two.
+    const mid = headingAt(seated, 0.8 + 0.15 / S, S, 0.35);
+    expect(Math.sin(mid)).toBeLessThan(-0.9); // the short way round, through due west
+  });
+
+  it('lets a move set the heading again after a look, and ignores a look at the spot it stands on', () => {
+    const t3 = { characterId: 's', keyframes: [
+      { ...k(0, 0, 0), look: { x: 0, z: 5 } },
+      { ...k(0.2, 0, 0), look: { x: 0, z: 0 } }, // nothing to look at: keeps its heading
+      k(0.5, -3, 0, 'walk'), // walks west
+    ] };
+    expect(headingAt(t3, 0.15, S)).toBeCloseTo(0);
+    expect(headingAt(t3, 0.9, S)).toBeCloseTo(-Math.PI / 2);
   });
 
   it('turns through the short side across ±π', () => {

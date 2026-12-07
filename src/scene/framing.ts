@@ -108,3 +108,15 @@ export function mapZoomFor(width: number, aspect: number): number {
   const up = (2 * MAP_HALF_HEIGHT) / (w * MAP_SIN + MAP_HEADROOM);
   return Math.min(across, up);
 }
+
+/**
+ * Is the ground at (x, z) inside the shot, with `margin` to spare? The shot's promise is the
+ * square of ground `width` across, centred on its look-at point, whatever the viewport's shape
+ * (`zoomFor`), so that square is what counts as in frame. A point that merely lands on screen
+ * beyond it, on a wide window, is not counted.
+ */
+export function inFrame(shot: Framing | undefined, x: number, z: number, margin = 0): boolean {
+  if (!shot) return false;
+  const half = shot.width / 2 - margin;
+  return Math.abs(x - shot.x) <= half + 1e-9 && Math.abs(z - shot.z) <= half + 1e-9;
+}

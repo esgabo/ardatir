@@ -528,6 +528,12 @@ describe('the valid fixture', () => {
     expect(tracks[1].keyframes[0].action).toBe('play');
   });
 
+  it('reads where a keyframe looks, and keeps it on the compiled track', () => {
+    const ok = buildWith([{ file: `${PARTY}/staging.yaml`, replace: ['x: 1.5, z: -1.5, action: talk }', 'x: 1.5, z: -1.5, action: sit, look: { x: -2, z: 0.5 } }'] }]);
+    expect(ok.errors).toEqual([]);
+    expect(ok.details.find((d) => d.id === 'the-party')!.tracks[1].keyframes[0].look).toEqual({ x: -2, z: 0.5 });
+  });
+
   it('reads factions, a battle\'s sides and its armies, and finds a faction\'s battles', () => {
     expect(r.index.factions.map((f) => f.id)).toEqual(['bagginses', 'sackville-bagginses']);
     expect(r.index.factions[0]).toEqual({ id: 'bagginses', name: { en: 'The Bagginses', es: 'Los Bolsón' }, color: '#6a8a3a', kind: 'hobbit', summary: { en: 'Respectable hobbits.', es: 'Hobbits respetables.' }, leaders: ['bilbo'] });
@@ -768,6 +774,9 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'waypoint end at the wrong endPrecision', changes: [{ file: ROAD, replace: ['season: autumn }, precision: season', 'season: autumn }, precision: season, endPrecision: day'] }], error: 'waypoints[1].end: precision "day" needs a day' },
   { name: 'waypoint end inside its coarser date', changes: [{ file: ROAD, replace: ['end: { age: third-age, year: 2941, season: autumn }, precision: season', 'end: { age: third-age, year: 2941, month: 7, day: 3 }, precision: season, endPrecision: day'] }], error: 'waypoints[1].end ends before its date does' },
   { name: 'waypoint end in an unknown age', changes: [{ file: ROAD, replace: ['end: { age: third-age,', 'end: { age: fifth-age,'] }], error: 'waypoints[1].end.age: unknown age "fifth-age"' },
+
+  { name: 'a look that is not a point', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['x: 1.5, z: -1.5, action: talk }', 'x: 1.5, z: -1.5, action: talk, look: 3 }'] }], error: 'look: expected a point on the ground, { x, z }' },
+  { name: 'a look at a point off the tile', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['x: 1.5, z: -1.5, action: talk }', 'x: 1.5, z: -1.5, action: talk, look: { x: 90, z: 0 } }'] }], error: 'look: expected a point on the ground, { x, z }' },
 
   // Factions, sides and armies
   { name: 'faction without English', changes: [{ file: 'factions/bagginses.yaml', replace: ['name: { en: The Bagginses, es: Los Bolsón }', 'name: { es: Los Bolsón }'] }], error: 'factions/bagginses.yaml: name: needs an English text (en)' },

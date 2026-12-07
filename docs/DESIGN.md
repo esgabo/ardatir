@@ -1144,6 +1144,19 @@ the same frame.
   out, a low warm fill in place of night's blue, and the fire at full. Where the fire outshines the
   lamps it grows stronger and reaches further, enough to fill a room (`fireAt`), so no other hour
   changes. Decided 2026-12-05.
+  **A fire stays in its room** (#108): a point light does not stop at a wall, so a fire that
+  fills the parlour used to light the hall, the pantry and the garden through the plaster. A kit
+  puts `fx-fire-reach` at the farthest corner of the fire's own room and `fireAt(light, room)`
+  never lets the reach pass its distance from `fx-fire`. The pure part is the cap; the room is
+  the kit's word, as the lamps' places are, and a kit without the marker is uncapped. What is
+  left in the next rooms is a little spill through the doorways and what their own lamps give.
+  The far rooms are dim by firelight, which is what a house sung in by one fire is like, and the
+  hemisphere and the soft fill still let a face there be read. **So nobody the story is about sits
+  in one** (review of #153): the Bag End parlour is the whole back of the house, the pantry's
+  shelves along its north wall, and the song is sung with all fifteen of the company in it, in
+  the room the fire lights and out of the strip of floor the hall's wall hides from the camera;
+  `inFrame` says the figure is in the shot, not that it can be seen, so a test also holds every
+  figure at the song inside the fire's own room.
 - **A soft second light** (`fill`), from the viewer's side and above, that comes up as the sun
   goes down: nothing at midday, strongest at night. A night scene lit only by a weak moon and a
   hearth is atmospheric and unreadable — faces, gestures and half the set disappear. This is the
@@ -1191,6 +1204,12 @@ standing **on** something the kit built above it.
   crowding is a **build warning** (`crowding` in `src/timeline.ts`): two figures within a
   figure-width of each other at the same `t`, standing still or walking through each other,
   with figures offstage and figures on different levels left alone.
+- **Facing is `look`** (#108): a keyframe may name a point on the ground to face from then on.
+  Without it a figure keeps the heading of its last step, and a dwarf who walked in from the
+  door sat down looking at the door. `headingAt` turns to it from that keyframe over `TURN_SECONDS`,
+  the way it turns for a move, and a move from the same keyframe takes the heading back, so it
+  is still a pure function of `t`. Chosen over reading the facing from the last step, which
+  would have meant a figure had to walk *away* from the fire to look at it.
 - **Sitting is `y` again.** `sit` and `play` (an instrument, seated) are keyframe actions
   (#103). A seated pose puts the underside of the figure (the hips and thighs, what touches
   the seat) at a known height above the figure's origin, `SIT_HIP`, so the author writes
@@ -1416,6 +1435,7 @@ fade as they come between the camera and the room). Decided 2026-12-06 (#77).
 | 2026-11-25 | **Sound** (#27): synthesized in the browser, never sampled — original by construction, nothing to licence or credit, and weightless in a repository that cannot use Git LFS. The ambience of an event is a pure function of its **place and the hour** (`PLACE_SCAPES`, folded through the same `Light.lamps` that lights the windows), so every staged event in a listed place is heard without authoring; a place nobody has listened for is silent, as an ungraded place is `plain`. Footsteps come free from the gait (`strideSeconds`), and everything else the story does is authored at a `t` in `sound`, from a closed vocabulary the build checks. The bed ducks under a recording and the mute button silences all of it. No music yet: that is a composer's decision (§9.5). |
 | 2026-12-06 | **Turning a diorama** (#77): a drag turns it **20° either side of its staged angle** and it springs back; vertical angle locked; one finger turns on touch; no `?view=`, because a view that springs back has no angle to link. Every tile is dressed for one corner, so a wider turn would show a side nobody built; snapping between corners waits for a tile dressed on a second side (§9.6). |
 | 2026-11-17 | Seeing inside a covered place (#28): a kit names its covers (`cover-<name>`) and the staging lifts them away in `t` (`reveal`), like the lid off a doll's house — rising and fading together. The author says when, never the camera, for the same reason the framing is authored (§9.4). |
+| 2026-12-06 | Staging the song (#108): a keyframe's `look` (a point to face) so a seated figure does not keep the heading of its last step (§9.2); a kit's `fx-fire-reach` caps the hearth light at its own room so it stops lighting the next one through the wall (§9.1); the Unexpected Party arrives in the five summonses of the book (four rings and a knock), Bilbo opens the door to each, and the whole company sits round the parlour's fire for the song, at 78 s muted. |
 | 2026-11-15 | Where a figure stands (#81): a keyframe's `y` says how high above the walkable ground a character is, so one placed on a log, a bench or a doorstep is not buried in it; crowding is a **build warning**, not a push-apart at render time, because a figure's place must stay a pure function of `t` and who stands in front of whom is the author's composition (§9.2). |
 | 2026-11-15 | The render look (#76): a soft second light that comes up as the sun goes down, so a night scene can be seen; haze tinted toward the background, never toward a bright sky, so the far edge of a tile recedes instead of dissolving; a grade per place applied to **the light, not the pixels** (no post-processing pass: a second render of the frame is the first thing to fail on a phone), where a place that takes light away gets the soft light back, and the background takes only a third of the tint so the void stays dark; contact shadows under figures, because at this scale where a figure touches says more than the shadow behind it; one quality setting turning the shadow map, pixel ratio and effect counts down together, guessed from the device and overridable with `?quality=` (§9.1). |
 | 2026-11-09 | Factions (#18): one file per side in `content/factions/` (name, banner colour, kind, summary, leaders), reused across battles; battles list `sides` as groups of allied factions; staging places `armies` (faction, size, keyframes) as instanced blocks of small figures in the faction's colour, named characters keeping their own tracks; one being who comes alone (Beorn) is a character, a host (the Eagles) a faction. First example: the Battle of Five Armies (§2, §4.9). |
@@ -1427,4 +1447,4 @@ fade as they come between the camera and the room). Decided 2026-12-06 (#77).
 - **Journeys**: answered in part (§4.10). A long travel is both at once: inside an arc's telling it is a painted road (`roads`) with the legs we have told marked on it as diamonds, and each of those legs is a diorama of its own. What is still open is only **which** legs earn one — Moria and the Dead Marshes probably, a week of walking probably not — which is an authoring choice per journey, not a design question.
 - **A standalone journey view**: *There and Back Again* end to end, outside any arc (§4.10). Worth having, not designed yet; it should draw the road exactly as an arc's `roads` does.
 - **Family trees** (#89, §3.6, §4.11): the format and the view are designed; the content is the larger half. The four worth authoring first are the house of Finwë, Durin's line, the Line of Elros through to Aragorn, and the Baggins/Took/Brandybuck knot. Open within the design: whether the generation bands ever want a **second arrangement for a single line** (Durin's twenty generations read as a column already, but twenty cards is a long scroll on a phone), and how far **`up=all` on a crowded house** can go before the collapse chips are doing all the work. Both are answerable only by drawing it.
-- **World view**: Middle-earth's map is built and reachable (§2, #132, #133, #137): its geography is data in `content/maps/`, its land is built in code, the World button opens it. Still to come: the Hobbit's journeys and scenes on it (#138), more ways onto the map (#139), an arc told over it (#140, #141), the other maps (Beleriand, #142), and a palette for the land, which is Gabriel's to pick (#143; the colours are placeholders). Not decided: whether the atlas should ever follow a moment within its year.
+- **World view**: Middle-earth's map is built and reachable (§2, #132, #133, #137): its geography (Middle-earth's, #132, and Beleriand's, #142) is data in `content/maps/`, its land is built in code, the World button opens it. Still to come: the Hobbit's journeys and scenes on it (#138), more ways onto the map (#139), an arc told over it (#140, #141), the maps of Aman and Númenor, and a palette for the land, which is Gabriel's to pick (#143; the colours are placeholders). Not decided: whether the atlas should ever follow a moment within its year.

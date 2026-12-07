@@ -1,0 +1,239 @@
+# The land and water under the places of the Beleriand map (docs/MAP.md, "Geography: the drawing").
+#
+# A coarse outline drawn from where the places already are and from what The Silmarillion says of
+# the country between them. It is NOT traced, scanned or digitised from any published map: every
+# `[x, z]` carries a comment saying which text, or which neighbour, puts it there, and a point that
+# is a place id is that place's own anchor. Frame: +x east, +z south, one unit ten miles, origin at
+# the gates of Angband. Where the book gives no coast, the point says so and is a guess at a
+# straight stretch. Beleriand sinks at the end of the First Age, so this map is its own drawing and
+# not a stage of Middle-earth's.
+map: beleriand
+
+seas:
+  # The Great Sea off the west, and the Bay of Balar below. The north is open: the Iron Mountains
+  # have the land behind them and the sea is only claimed where the book names a shore.
+  - id: belegaer
+    name: { en: Belegaer, es: Belegaer }
+    points:
+      - { at: [-60, -3], frame: true }    # frame only: open water north-west, no coast is claimed
+      - { at: [-34, -3], frame: true }    # frame only: the sea's north edge, short of Hithlum's coast
+      - [-26, -3]    # the north-west corner of the land, where the Iron Mountains meet the sea; no text gives the coast here, a guess at a straight stretch
+      - [-25, 6]     # the north shore of the Firth of Drengist at its mouth (The Silmarillion, "Of the Return of the Noldor": the Noldor came by the Firth into Hithlum)
+      - [-19.5, 8.2] # the Firth's head, running inland east from Losgar to the Ered Lómin; no text gives its length, about fifty miles deep and a guess
+      - losgar       # Losgar stands at the Firth's mouth, where the ships were burned (The Silmarillion, "Of the Return of the Noldor")
+      - [-25, 14]    # Nevrast's coast runs south below the Firth; no text gives its line, a guess at a straight stretch
+      - vinyamar     # Vinyamar stands on the shore of Nevrast beneath Mount Taras, where Ulmo came up out of the sea to Tuor (The Silmarillion, "Of Tuor and the Fall of Gondolin")
+      - [-27, 26]    # the Falas, the long western shore; the Havens of Brithombar and Eglarest are on it (no text gives the line, a guess)
+      - [-24, 36]    # the Falas trending south-east towards the mouth of the Nenning
+      - [-17, 44]    # the coast turns south-east below the lands of the Narog
+      - [-14, 52]    # the headland west of the Bay of Balar: the Bay lies between it and the Mouths of Sirion; no text gives its shape, a guess
+      - [-6, 48.5]   # the Bay's western shore, running in towards the Mouths of Sirion
+      - havens-of-sirion   # the Havens stand at the Mouths of Sirion, where the Great River falls into the Bay of Balar (The Silmarillion, "Of the Ruin of Beleriand")
+      - [14, 49]     # the Bay's north shore runs east under East Beleriand (no text gives it, a guess)
+      - [24, 50.5]   # the shore bends south-east
+      - [31, 49.5]   # the mouth of the Gelion, on the south coast east of the Bay; a guess at the place
+      - [38, 47]     # the south-east: the Blue Mountains' feet, short of where the coast is claimed
+      - { at: [60, 47], frame: true }     # frame only: open water east of the Gelion's mouth
+      - { at: [60, 70], frame: true }     # frame only: open water south-east
+      - { at: [-60, 70], frame: true }    # frame only: open water south-west
+
+lakes:
+  # Hithlum's lake, behind the Ered Wethrin; Mithrim is the place and the lake together.
+  - id: mithrim
+    name: { en: Lake Mithrim, es: Lago Mithrim }
+    points:
+      - mithrim      # the place is the lake itself, on its western shore
+      - [-11.5, 9]   # no text gives its size: drawn about fifty miles across, a guess; the mountains rise just east of it
+      - [-11, 12]    # the south-east shore, below the Ered Wethrin's foothills
+      - [-14, 13.5]  # the south shore, towards Dor-lómin
+      - [-16, 12]    # the south-west shore
+
+ranges:
+  # Beleriand's northern wall, running east and west above the plain of Ard-galen (The Silmarillion,
+  # "Of Beleriand and its Realms"). The reach of the range east and west is not given; drawn from
+  # the north-west coast across above Dorthonion.
+  - id: ered-engrin
+    name: { en: The Iron Mountains, es: Las Montañas de Hierro }
+    height: 4
+    width: 3
+    course:
+      - [-30, -5]    # the west end, by the Great Sea
+      - [-15, -4]    # the range runs east above Hithlum
+      - thangorodrim # the three peaks stand heaped over the gates of Angband
+      - [15, -4]     # above Dorthonion and Ard-galen
+      - [32, -5]     # the east end, over the march that Himring holds
+
+  # The three peaks Morgoth raised over Angband from the ash and slag of its delving (The
+  # Silmarillion, "Of the Coming of the Elves"); taller than the range they stand on.
+  - id: thangorodrim-peaks
+    name: { en: Thangorodrim, es: Thangorodrim }
+    height: 5
+    width: 3
+    course:
+      - [-3, -2]     # the western peak, over the gates
+      - thangorodrim
+      - [3, -2]      # the eastern peak
+
+  # The wall round Hithlum on the east and the south: it runs from the Iron Mountains south, with
+  # Mithrim and Dor-lómin behind it, and turns west along the south of Dor-lómin (The Silmarillion,
+  # "Of Beleriand and its Realms": Hithlum is "a region ... girt about by the Mountains of Shadow
+  # on the east and south"). The Pass of Sirion lies at its eastern foot, the pools of Ivrin under
+  # its southern face. The south arm is the next feature.
+  - id: ered-wethrin
+    name: { en: The Mountains of Shadow, es: Las Montañas de la Sombra }
+    height: 4
+    width: 2.5
+    course:
+      - [-10, -2]    # the north end, joined to the Iron Mountains
+      - [-9, 8]      # the wall on Hithlum's east, Mithrim and Dor-lómin behind it
+      - [-7, 14]     # the range runs south-east, and here the southern arm leaves it
+      - [-3, 19]     # the eastern foot, where the Sirion breaks out through its pass (sirion-pass is at x 2)
+
+  # The southern arm of the same range, west along the south of Dor-lómin to the Ered Lómin, so
+  # that Hithlum is closed on its south as the text has it; Ivrin lies below it.
+  - id: ered-wethrin-south
+    name: { en: The Mountains of Shadow, es: Las Montañas de la Sombra }
+    height: 4
+    width: 2.5
+    course:
+      - [-7, 14]     # leaves the main wall
+      - [-10, 19.5]  # south-west, Ivrin below it
+      - [-15, 20.5]  # along the south of Dor-lómin
+      - [-21, 19.5]  # meets the Ered Lómin
+
+  # The Echoing Mountains, the western wall of Hithlum between it and the Great Sea; Nevrast lies
+  # beyond them, and Tuor passed through them by the Gate of the Noldor (The Silmarillion, "Of
+  # Tuor and the Fall of Gondolin"). Their line is a guess at a straight wall.
+  - id: ered-lomin
+    name: { en: The Echoing Mountains, es: Las Montañas del Eco }
+    height: 3
+    width: 2
+    course:
+      - [-21, -3]    # the north end, joined to the Iron Mountains: the Firth of Drengist runs into the range from the sea (Lammoth lies north of the Firth)
+      - [-20, 5]     # the wall runs south along Hithlum's west, the Firth's head cutting into it
+      - [-19, 11]    # south of the Firth
+      - [-19.5, 16]  # Dor-lómin to the east of it, Nevrast to the west
+      - [-21, 19.5]  # the south end, where the Ered Wethrin's arm joins it
+
+  # The ring round the hidden plain of Tumladen: Gondolin stands at its centre (The Silmarillion,
+  # "Of the Ruin of Beleriand"). A closed ring of eight points, five units (fifty miles) from the
+  # city; no text gives its size, which is a guess. The north side is the one the cleft
+  # (Cirith Thoronath) cuts; the Crissaegrim are the southern peaks.
+  - id: echoriath
+    name: { en: The Encircling Mountains, es: Las Montañas Circundantes }
+    height: 4
+    width: 1.5
+    course:
+      - [13, 24]     # east
+      - [11.5, 27.5] # south-east
+      - [8, 29]      # south
+      - [4.5, 27.5]  # south-west
+      - [3, 24]      # west
+      - [4.5, 20.5]  # north-west, short of the Pass of Sirion (at x 2)
+      - [8, 19]      # north, where the cleft (Cirith Thoronath) is cut
+      - [11.5, 20.5] # north-east
+      - [13, 24]     # closes the ring
+
+  # The pine highland south of Ard-galen, the first of the northern wall of Beleriand's march;
+  # later Taur-nu-Fuin when Morgoth took it (The Silmarillion, "Of Beleriand and its Realms").
+  - id: dorthonion
+    name: { en: Dorthonion, es: Dorthonion }
+    height: 2
+    width: 8
+    course:
+      - [7, 14]      # the western end, over against the Ered Wethrin: the Vale of Sirion runs between the two (The Silmarillion, "Of Beleriand and its Realms")
+      - [20, 15]     # the east, towards Himring and the march; no text gives the length
+
+  # The eastern wall of Beleriand: the Blue Mountains, with Ossiriand under them (The
+  # Silmarillion, "Of Beleriand and its Realms").
+  - id: ered-luin
+    name: { en: The Blue Mountains, es: Las Montañas Azules }
+    height: 4
+    width: 3
+    course:
+      - [37, 9]      # the north end, east of Himring and the march
+      - [39, 18]     # the range runs south
+      - [39, 30]     # Ossiriand lies between it and the Gelion, to its west
+      - [37, 43]     # the south end, short of the coast
+
+rivers:
+  # The Great River: rises at Eithel Sirion on the Ered Wethrin's eastern face, breaks out through
+  # the Pass of Sirion, passes Tol Sirion in its midst and the west of Gondolin's mountains, and
+  # reaches the sea in the Mouths of Sirion (The Silmarillion, "Of Beleriand and its Realms").
+  - id: sirion
+    name: { en: The Sirion, es: El Sirion }
+    course:
+      - [-4, 13]     # the springs, below Eithel Sirion on the Ered Wethrin's east face
+      - sirion-pass  # the Pass of Sirion, the narrow vale between the Ered Wethrin and Dorthonion
+      - tol-sirion   # the island in the river, in the Pass
+      - [1.5, 26]    # south past the Encircling Mountains' west side
+      - [3, 29.5]    # below the ring's south-west, between Brethil and the Echoriath
+      - [5.5, 33]    # Brethil lies west of it, Doriath east
+      - [5, 36.5]    # the Teiglin joins it from the west (Of Túrin Turambar)
+      - [4.8, 41]    # the Esgalduin joins it from the east (drawn straight in: the Aros, through which it really runs, is not drawn)
+      - [4.5, 44]    # the Narog joins it in Nan-tathren
+      - havens-of-sirion   # the Mouths of Sirion
+
+  # Rises at Ivrin under the Ered Wethrin and flows south past Nargothrond, whose caves stand on
+  # its western bank; it joins the Sirion in Nan-tathren (The Silmarillion, "Of Beleriand and its
+  # Realms"). It runs east of Tumhalad, the field "between Ginglith and Narog", so the field lies
+  # on its west bank.
+  - id: narog
+    name: { en: The Narog, es: El Narog }
+    course:
+      - ivrin        # the pools where it rises
+      - [-5.5, 25.5] # south, between the Ered Wethrin and Nargothrond's country
+      - [-3.5, 29.5] # east of Tumhalad
+      - [-5.3, 34]   # past the caves of Nargothrond, on its west bank
+      - [-2, 40]     # south-east into Nan-tathren, below Dor-Cúarthol
+      - [4.5, 44]    # joins the Sirion
+
+  # The Teiglin comes down from the Ered Wethrin and runs along Brethil's western edge to the
+  # Sirion; the gorge of Cabed-en-Aras lies on it (The Silmarillion, "Of Túrin Turambar").
+  - id: teiglin
+    name: { en: The Teiglin, es: El Teiglin }
+    course:
+      - [-3, 20]     # rises in the Ered Wethrin's southern end
+      - [0, 25]      # south-east, east of Dor-Cúarthol
+      - [1.5, 29]    # along Brethil's west
+      - cabed-en-aras  # the gorge, on the Brethil bank
+      - [3.5, 36]    # to the Sirion
+      - [5, 36.5]    # joins the Sirion
+
+  # The river of Doriath, with Menegroth upon it; it rises in Dorthonion, joins the Aros and so the
+  # Sirion (The Silmarillion, "Of Beleriand and its Realms").
+  - id: esgalduin
+    name: { en: The Esgalduin, es: El Esgalduin }
+    course:
+      - [16, 19]     # rises in Dorthonion's southern flank, east of the Encircling Mountains
+      - [16.5, 25]   # south across Nan Dungortheb into Doriath
+      - menegroth    # the halls are built into its bank
+      - [10, 38]     # south-west towards the Sirion
+      - [4.8, 41]    # joins the Sirion
+
+  # The eastern boundary of East Beleriand: Ossiriand lies between it and the Blue Mountains (The
+  # Silmarillion, "Of Beleriand and its Realms").
+  - id: gelion
+    name: { en: The Gelion, es: El Gelion }
+    course:
+      - [30, 15]     # rises under the hill of Himring
+      - [32, 25]     # runs south through East Beleriand, Nan Elmoth to its west
+      - [32, 35]     # Ossiriand to its east, between it and the Blue Mountains
+      - [31, 49.5]   # the mouth on the south coast; no text I hold names the Bay for it, so this is a guess
+
+forests:
+  # The Girdle of Melian's land, east of the Sirion and clear of the Encircling Mountains: Doriath's
+  # place says a radius of ten units, which would reach the plain of Tumladen, so the wood is drawn
+  # smaller than the realm.
+  - id: doriath
+    name: { en: Doriath, es: Doriath }
+    circle: { x: 17.5, z: 33.5, radius: 5 }   # the heart of the realm round Menegroth, clear of Nan Elmoth, a separate wood to the east
+  # The wood in the angle of the Teiglin and the Sirion; the place's own radius would straddle both rivers.
+  - id: brethil
+    name: { en: Brethil, es: Brethil }
+    width: 3.6
+    course:
+      - [2.3, 30.5]  # the north, between the rivers
+      - [3.3, 37]    # the south, where they meet
+  - id: nan-elmoth
+    place: nan-elmoth    # the forest in East Beleriand
