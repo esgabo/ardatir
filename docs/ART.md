@@ -167,6 +167,20 @@ How to take them:
 - At a passage's own `t` only its first word is lit yet; the rest being dim there is not a fail.
 - A software renderer may play unevenly; record the video on a machine with a GPU if it does. Where there is none, record at whatever speed it plays (swiftshader, 1280×800: about a quarter), re-time the clip to the event's own length (`ffmpeg -ss <start> -i in.webm -filter:v "setpts=<story seconds ÷ wall seconds>*PTS,fps=25" out.mp4`) and say in the review that it was re-timed.
 
+## Map review
+
+The world view is judged on its own list: it is read, not watched. Its colours are one of two palettes in `src/scene/mapPalette.ts`, **A**, a warm atlas (dark ink on warm paper, blue-grey water), and **B**, a natural landscape (sage and moss, a deep sea, pale names), chosen by one line, `MAP_PALETTE`. Run the list when the palette, a map's geography or what a year or a telling draws on a map changes. As for a scene, each line is **pass** or **fail** with its evidence, and a fail is fixed, or filed as an issue and linked, before sign-off.
+
+1. **Places legible and on land.** The place a view is framed on is always named, and every name shown can be read against what is under it. Every place stands on land or within a unit of water (`npm run content` warns; `tests/mapTerrain.real.test.ts`).
+2. **The land says what the books say.** Seas, lakes, rivers, ranges, woods and named ground (ash, marsh, waste) can be told apart; snow only on a range the geography calls snowy; a mountain the story turns on looks like one; no stripes, checks or stair-stepped coasts.
+3. **Roads told apart.** Each road of a year can be told from the ones beside it and from the ground and water under it; where two share a leg both show; the key says whose each is without covering the map.
+4. **Labels readable at 390 px.** On a phone (390×844) every name shown is whole, clear of the title bar, the card, the caption and the footer, and not on another name or a diamond; no scene's diamond lies faint under the chrome; the map fills the screen where its shot allows.
+5. **EN and ES.** Names, card, key and captions show in both, with no English fallback in ES and no overflow.
+6. **Low quality.** With `?quality=low` (a terrain grid twice as coarse) items 1 to 3 still hold.
+7. **Nothing traced.** Every point in `content/maps/` is a place the content holds or carries a comment saying which text puts it there; no sea or lake has more than forty points; colours, symbols and lettering are ours.
+
+**Evidence.** Screenshots with the sidebar closed at 1280×800 and 390×844, in EN, ES and `quality=low`, of three framings: all of Middle-earth (`#/world/middle-earth`), the Shire to Rivendell (open `#/world/middle-earth/third-age/2941?focus=prancing-pony` and zoom out), and Erebor (`#/world/middle-earth/third-age/2941?focus=erebor`). Add a crowded year (`…/third-age/3019`) for item 3, each telling at its closest shots for item 4, and the output of `npm run content`. To compare palettes, change `MAP_PALETTE`, build and shoot again.
+
 ## Lessons from the Unexpected Party
 
 What the first finished scene ([#28](https://github.com/esgabo/ardatir/issues/28), staged in #108, reviewed in #109) taught, as rules for the next. Each says what went wrong first, because that is what a later scene will repeat.
