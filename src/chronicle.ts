@@ -2,7 +2,7 @@
 // The index loads once at startup; each playable event's detail loads when opened, and a
 // scripted event's narration (to read as text) when its page opens.
 
-import type { ArcDetail, Character, ContentIndex, EventDetail, EventScript, EventSummary } from './data/types';
+import type { ArcDetail, Character, ContentIndex, EventDetail, EventScript, EventSummary, MapGeography, MapId } from './data/types';
 
 const base = import.meta.env.BASE_URL + 'data/';
 
@@ -51,6 +51,22 @@ export function loadArc(id: string): Promise<ArcDetail> {
     });
     p.catch(() => arcCache.delete(id));
     arcCache.set(id, p);
+  }
+  return p;
+}
+
+const mapCache = new Map<string, Promise<MapGeography>>();
+
+/** Load a map's geography (data/maps/<id>.json): the land and water the world stage builds its terrain from. */
+export function loadMap(id: MapId): Promise<MapGeography> {
+  let p = mapCache.get(id);
+  if (!p) {
+    p = fetch(`${base}maps/${id}.json`).then((r) => {
+      if (!r.ok) throw new Error(`map ${id} missing (${r.status})`);
+      return r.json() as Promise<MapGeography>;
+    });
+    p.catch(() => mapCache.delete(id));
+    mapCache.set(id, p);
   }
   return p;
 }

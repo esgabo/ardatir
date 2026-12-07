@@ -9,17 +9,23 @@
 //   #/time/7050.2                               an axis position (years of the Sun): the day it falls on
 //   #/time?from=roast-mutton                    from an event: the timeline offers the way back
 //   #/arc/the-fall-of-gondolin?t=0.42            an arc's telling over the map of its age (docs/DESIGN.md §4.10)
+//   #/world/middle-earth/third-age/2941?focus=erebor   a map, at a year, framed on a place (docs/DESIGN.md §2, World)
 //   #/start                                     the opening over the cosmos (a first visit's welcome)
 //
 // Links inside the site are plain hrefs built here, so the back button and sharing just work.
 
-import type { Lang } from './data/types';
+import { MAP_IDS, type Lang, type MapId } from './data/types';
 
 export type Route =
   | { kind: 'event'; eventId?: string; t?: number; follow?: string; lang?: string; audio?: string }
   /** An arc that tells its own story over the map: `t` and the languages behave as an event's. */
   | { kind: 'arc'; id: string; t?: number; lang?: string; audio?: string }
   | { kind: 'lives'; with: string[]; lang?: string }
+  /**
+   * A map of the world (docs/DESIGN.md §2): `where` is a moment's path as written (parsed by
+   * moment.ts; only its year is shown, there is no clock), `focus` a place to frame it on.
+   */
+  | { kind: 'world'; map: MapId; where?: string; focus?: string; lang?: string }
   /**
    * A family tree (docs/DESIGN.md §3.6): one life at the centre, so many generations each
    * way (a whole number or 'all'; 2 and 2 by default and left out of the URL), and the lines
@@ -52,6 +58,15 @@ export function parseRoute(hash = location.hash): Route {
   const lang = q.get('lang') ?? undefined;
   if (/^\/start\/?$/.test(path)) return { kind: 'start', lang };
   if (/^\/lives\/?$/.test(path)) return { kind: 'lives', with: idList(q.get('with')), lang };
+  const wm = path.match(/^\/world\/([\w-]+)(?:\/(.*))?$/);
+  // An unknown map is no route at all: it falls through to the front door.
+  if (wm && (MAP_IDS as readonly string[]).includes(wm[1])) {
+    const focus = q.get('focus');
+    return {
+      kind: 'world', map: wm[1] as MapId, where: wm[2]?.replace(/\/+$/, '') || undefined,
+      focus: focus && /^[\w-]+$/.test(focus) ? focus : undefined, lang,
+    };
+  }
   const km = path.match(/^\/kin(?:\/([\w-]+))?/);
   if (km) return { kind: 'kin', id: km[1], up: parseDepth(q.get('up')), down: parseDepth(q.get('down')), also: idList(q.get('also')), lang };
   const tm = path.match(/^\/time(?:\/(.*))?$/);
@@ -109,6 +124,11 @@ export function kinHref(id: string, lang: Lang, params: { up?: Depth; down?: Dep
 /** The time cursor at a moment (its readable path, `momentPath` in moment.ts); `zoom` only when not the moment's default scale. */
 export function timeHref(where: string | undefined, lang: Lang, params: { zoom?: string; from?: string } = {}): string {
   return `#/time${where ? `/${where}` : ''}${query(params, lang)}`;
+}
+
+/** A map, at the year of a moment (its readable path), framed on a place when `focus` names one. */
+export function worldHref(map: MapId, where: string | undefined, lang: Lang, params: { focus?: string } = {}): string {
+  return `#/world/${map}${where ? `/${where}` : ''}${query(params, lang)}`;
 }
 
 /** The opening over the cosmos: the welcome a first visit sees, reopened from the sidebar. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GROUND_ACROSS, GROUND_UP, HALF_HEIGHT, HEADROOM, framingAt, inFrame, zoomFor } from '../src/scene/framing';
+import { GROUND_ACROSS, GROUND_UP, HALF_HEIGHT, HEADROOM, MAP_ELEVATION, MAP_HALF_HEIGHT, MAP_HEADROOM, framingAt, inFrame, mapZoomFor, zoomFor } from '../src/scene/framing';
 
 describe('framingAt', () => {
   const keys = [
@@ -101,5 +101,46 @@ describe('inFrame', () => {
 
   it('is never in frame without a shot', () => {
     expect(inFrame(undefined, 0, 0)).toBe(false);
+  });
+});
+
+describe('mapZoomFor', () => {
+  // The world camera looks due north from MAP_ELEVATION above the ground: a square of ground of
+  // side w spans w across and w·sin(elevation) up the screen, plus room for the peaks standing on it.
+  const up = Math.sin((MAP_ELEVATION * Math.PI) / 180);
+  const slack = (width: number, aspect: number) => {
+    const zoom = mapZoomFor(width, aspect);
+    return {
+      across: (2 * MAP_HALF_HEIGHT * aspect) / zoom - width,
+      up: (2 * MAP_HALF_HEIGHT) / zoom - (width * up + MAP_HEADROOM),
+    };
+  };
+
+  it('holds a width square at 16:10 and 390:844, both ways, and fills the tighter one', () => {
+    for (const aspect of [16 / 10, 390 / 844]) {
+      const { across, up: vertical } = slack(40, aspect);
+      expect(across).toBeGreaterThanOrEqual(-1e-9);
+      expect(vertical).toBeGreaterThanOrEqual(-1e-9);
+      // Not looser than it needs to be: one of the two axes is exactly full.
+      expect(Math.min(across, vertical)).toBeCloseTo(0, 6);
+    }
+  });
+
+  it('shows more ground on a phone held upright rather than cropping it', () => {
+    expect(mapZoomFor(40, 390 / 844)).toBeLessThan(mapZoomFor(40, 16 / 10));
+  });
+
+  it('comes in closer for a smaller square', () => {
+    expect(mapZoomFor(12, 1.6)).toBeGreaterThan(mapZoomFor(40, 1.6));
+  });
+
+  it('is north-up and steeper than the tiles: more of the map shows for the same width', () => {
+    // The map looks down at more than the isometric 35°, so a square is taller on screen.
+    expect(up).toBeGreaterThan(GROUND_UP / GROUND_ACROSS);
+  });
+
+  it('survives a nonsense width or aspect', () => {
+    expect(mapZoomFor(0, 1.6)).toBeGreaterThan(0);
+    expect(Number.isFinite(mapZoomFor(40, 0))).toBe(true);
   });
 });

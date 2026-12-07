@@ -804,4 +804,6 @@ export interface ContentIndex {
   family: Record<string, Family>;
   /** Derived: the connected parts of the parentage graph. */
   houses: House[];
+  /** The maps that have a geography to draw (`data/maps/<id>.json`): the world view offers no other. */
+  maps: MapId[];
 }

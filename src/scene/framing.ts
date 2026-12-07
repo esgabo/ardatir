@@ -91,3 +91,32 @@ export function inFrame(shot: Framing | undefined, x: number, z: number, margin 
   const half = shot.width / 2 - margin;
   return Math.abs(x - shot.x) <= half + 1e-9 && Math.abs(z - shot.z) <= half + 1e-9;
 }
+
+// ---------- The world view's camera (scene/worldStage.ts) ----------
+//
+// The map is read, not stood in: orthographic, north at the top, looking down from MAP_ELEVATION
+// above the ground with no rotation, so a place is always where the reader's memory of the map
+// puts it. A ground vector (dx, dz) lands at (dx, −dz·sin(elevation)) on screen, so a square of
+// side w spans w across and w·sin(elevation) up, and the peaks standing on it need headroom
+// (a mountain of height h draws h·cos(elevation) above its foot).
+
+/** Degrees the world camera looks down from the horizon: steeper than the tiles' isometric 35°, so the map stays a map. */
+export const MAP_ELEVATION = 55;
+const MAP_SIN = Math.sin((MAP_ELEVATION * Math.PI) / 180);
+const MAP_COS = Math.cos((MAP_ELEVATION * Math.PI) / 180);
+/** How much of the ground the world camera holds at zoom 1: half the height, in map units (ten miles). */
+export const MAP_HALF_HEIGHT = 30;
+/** Room above the ground square for the highest crests (height 5 reaches about 3 units), in the camera's own units. */
+export const MAP_HEADROOM = 3 * MAP_COS;
+
+/** Which way the world camera is from its target: due south and above, so it looks north. */
+export const MAP_VIEW = { y: MAP_SIN, z: MAP_COS };
+
+/** The camera zoom that holds a square of ground `width` (map units) across, on a viewport of this aspect: the map's `zoomFor`. */
+export function mapZoomFor(width: number, aspect: number): number {
+  const w = Math.max(width, 0.5);
+  const a = aspect > 0 ? aspect : 1;
+  const across = (2 * MAP_HALF_HEIGHT * a) / w;
+  const up = (2 * MAP_HALF_HEIGHT) / (w * MAP_SIN + MAP_HEADROOM);
+  return Math.min(across, up);
+}
