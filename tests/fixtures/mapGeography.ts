@@ -5,12 +5,12 @@ import type { MapGeography } from '../../src/data/types.ts';
 
 export const FIXTURE_GEOGRAPHY: MapGeography = {
   id: 'middle-earth',
-  seas: [{ id: 'belegaer', ring: [[-60, -40], [-40, -40], [-42, 10], [-46, 40], [-40, 60], [-60, 60]] }],
-  lakes: [{ id: 'long-lake', ring: [[60, 10], [66, 10], [66, 16], [60, 16]] }],
-  ranges: [{ id: 'misty-mountains', line: [[38, -30], [37, 22], [40, 60]], width: 3, height: 5 }],
-  rivers: [{ id: 'anduin', line: [[44, -22], [45, -5], [45.5, 22], [49, 30], [48, 45], [50, 52], [56, 65], [54, 80], [56, 90]] }],
+  seas: [{ id: 'belegaer', points: [[-60, -40], [-40, -40], [-42, 10], [-46, 40], [-40, 60], [-60, 60]] }],
+  lakes: [{ id: 'long-lake', points: [[60, 10], [66, 10], [66, 16], [60, 16]] }],
+  ranges: [{ id: 'misty-mountains', points: [[38, -30], [37, 22], [40, 60]], width: 3, height: 5 }],
+  rivers: [{ id: 'anduin', points: [[44, -22], [45, -5], [45.5, 22], [49, 30], [48, 45], [50, 52], [56, 65], [54, 80], [56, 90]] }],
   forests: [
-    { id: 'mirkwood', line: [[60, -30], [62, 0]], width: 8 },
+    { id: 'mirkwood', points: [[60, -30], [62, 0]], width: 8 },
     { id: 'fangorn', circle: { x: 20, z: 50, radius: 6 } },
   ],
 };
