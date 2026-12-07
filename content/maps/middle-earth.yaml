@@ -42,8 +42,8 @@ seas:
     points:
       - [8, 82]      # the western corner under Andrast, where the bay and the Great Sea part
       - [20, 86]     # the north shore, below the White Mountains' southern roots
-      - [40, 89]     # the north shore at Gondor's coast: Pelargir lies a hundred miles up the river from it
-      - [58, 91]     # the Anduin's delta, which the books end at the bay (the river's own course stops here)
+      - [40, 89]     # the north shore, the coast of Belfalas and Lebennin
+      - [58, 91]     # the Ethir Anduin, the Great River's delta, where it ends in the bay (the river's own course stops here)
       - [60, 100]    # east side of the delta: the coast turns south towards Harondor
       - [52, 114]    # the bay narrows towards Umbar
       - [34, 120]    # the cape that holds Umbar closes it from the south
@@ -57,7 +57,7 @@ seas:
       - [98, 14]     # the north-east
       - [100, 28]    # the far east shore
       - [94, 40]     # the south-east
-      - [86, 44]     # the south, short of the Brown Lands
+      - [86, 44]     # the south shore; no text gives it
       - [81, 34]     # the south-west shore, east of Mirkwood's southern end
       - [80, 20]     # where the Celduin enters
 
@@ -70,7 +70,7 @@ seas:
       - [89, 75]     # east, where Mordor's fields lie beyond it
       - [85, 82]     # south-east
       - [76, 83]     # south
-      - [72, 77]     # south-west shore, under the Ephel Dúath's south end
+      - [72, 77]     # the south-west shore, Núrn's fields between it and the Mountains of Shadow
 
 lakes:
   # North of the Shire, with Annúminas on its southern shore.
@@ -90,7 +90,7 @@ lakes:
     points:
       - lake-town    # the town is built out into the water at the north end
       - [76, -8]     # the east shore, below Dale
-      - [77, -2]     # the lake is long and narrow, about a hundred miles from end to end
+      - [77, -2]     # the lake is long and narrow, as its name says; no text gives its length
       - [75, 3]      # the south end, where the Celduin goes out
       - [72, 2]      # the south-west
       - [70, -3]     # the west shore, east of the Elvenking's halls
@@ -140,7 +140,7 @@ ranges:
       - [37, 6]      # the crest between the High Pass and the Dimrill Dale
       - caradhras    # the Redhorn, over the pass the Fellowship tried
       - moria        # Khazad-dûm lies under the range; Zirakzigil and Celebdil stand beside it
-      - [33, 34]     # the crest continues south, Lothlórien and Hollin on either side
+      - [33, 34]     # the crest runs on south-west from Moria towards Isengard, Dunland under its western side
       - isengard     # the range ends at Isengard in the Wizard's Vale
       - dol-baran    # the last hill, south of Isengard
 
@@ -150,10 +150,10 @@ ranges:
     width: 3
     course:
       - [6, 76]      # Andrast, the range's western end by the sea
-      - [16, 70]     # the range runs east, with Lebennin and Dunland on either side
+      - [16, 70]     # the range runs east, the Drúwaith Iaur to its south and the Isen's lower course to its north
       - [26, 66]     # above the Gap of Rohan's southern door; the Thrihyrne leaves it here to the north
       - paths-of-the-dead   # the Dwimorberg and the Paths beneath it
-      - [40, 67]     # south of Edoras and the Riddermark
+      - [40, 67]     # the range runs east, the beacon-hills on its northern side between Rohan and Gondor
       - mindolluin   # the range ends at Minas Tirith's mountain
 
   # The north-western shoulder of the range, in which the Deep and the Hornburg lie.
@@ -163,7 +163,7 @@ ranges:
     width: 2
     course:
       - [26, 66]     # the spur leaves the White Mountains above the Gap of Rohan's southern door
-      - helms-deep   # Helm's Deep is a gorge in its southern face
+      - helms-deep   # the Deep is a gorge that runs north out of these heights, the Thrihyrne's three peaks at its head and the Hornburg at its mouth
 
   - id: ephel-duath
     name: { en: The Mountains of Shadow, es: Las Montañas de la Sombra }
@@ -174,10 +174,10 @@ ranges:
       - [62, 60]     # the wall on Ithilien's east side
       - cirith-ungol # the pass above Minas Morgul
       - [63, 70]     # the range runs south, Mordor on its east
-      - [64, 80]     # still on Mordor's west, south of Osgiliath
+      - [64, 80]     # still on Mordor's west, South Ithilien under its western side
       - [68, 87]     # it turns east: the Mountains of Shadow wall Mordor on the south as well as the west
-      - [78, 88]     # south of the Sea of Núrnen, Mordor's plain inside
-      - [88, 86]     # the south-east corner, where it meets the Ash Mountains
+      - [78, 88]     # south of the Sea of Núrnen, Núrn inside
+      - [86, 87]     # the range runs out eastward; nothing walls Mordor on the east, the side open to Rhûn and Khand
 
   - id: ered-lithui
     name: { en: The Ash Mountains, es: Las Montañas de Ceniza }
@@ -186,11 +186,8 @@ ranges:
     course:
       - morannon     # the Black Gate stands in the pass between the two ranges
       - [70, 57]     # the northern wall of Mordor, the Plateau of Gorgoroth beneath it; Barad-dûr stood on a spur of it
-      - [80, 54]     # north of Barad-dûr's plain
-      - [90, 56]     # the north-east corner of Mordor
-      - [94, 68]     # the Ash Mountains turn south along Mordor's east side
-      - [92, 80]     # the east wall, Núrnen's lands inside it
-      - [88, 86]     # the south-east corner, where it meets the Mountains of Shadow
+      - [80, 54]     # the range runs east, the ash plain of Lithlad under its southern side
+      - [90, 56]     # the east end: the Ash Mountains wall Mordor on the north only, and the east is open
 
   - id: grey-mountains
     name: { en: The Grey Mountains, es: Las Montañas Grises }
@@ -199,16 +196,16 @@ ranges:
     course:
       - [44, -25]    # the west end at Gundabad, where the Misty Mountains turn north
       - [56, -26]    # the range runs east above Mirkwood and the Forest River
-      - [68, -25]    # the dragon's country: the Withered Heath lies on its southern side
+      - [68, -25]    # the dragons' country: the Withered Heath lies among its eastern heights (The Hobbit, Thrór's Map)
       - [80, -24]    # north of the Lonely Mountain, a hundred miles or so
-      - [86, -22]    # the east end, well short of the Iron Hills, which lie another hundred miles or so east
+      - [86, -22]    # the east end, well short of the Iron Hills, which lie south-east of it
 
   - id: iron-hills
     name: { en: The Iron Hills, es: Las Colinas de Hierro }
     height: 2
     width: 2
     course:
-      - [88, -14]    # the west end, about a hundred and thirty miles east of Erebor, where Dáin's halls stood
+      - [88, -14]    # the west end, east of Erebor across the plain, where Dáin's folk lived (The Hobbit, ch. 15); no text gives the distance
       - [93, -13]    # the hills run roughly east and west
       - [98, -13]    # the east end
 
@@ -224,7 +221,7 @@ rivers:
       - [-6.5, 0]    # the Shire's eastern border, Buckland across it
       - sarn-ford    # the Road crosses the river at Sarn Ford in the south
       - [-9, 14]     # south-west towards the sea
-      - [-18, 22]    # through Minhiriath, the lower Brandywine
+      - [-18, 22]    # the lower Brandywine, along Minhiriath's northern edge
       - [-27, 27]    # the mouth is near the Blue Mountains' southern end
       - [-34, 26]    # the coast, where the Brandywine ends
 
@@ -245,7 +242,7 @@ rivers:
     course:
       - [38, -9]     # rises in the Misty Mountains east of Rivendell
       - ford-of-bruinen   # the Ford lies below the Last Homely House
-      - [24, 0]      # south-west across the Trollshaws' southern edge
+      - [24, 0]      # south-west below the Road, the Trollshaws to its north
       - [18, 8]      # joins the Hoarwell
 
   - id: isen
@@ -255,15 +252,15 @@ rivers:
       - isengard     # runs through the Ring of Isengard
       - fords-of-isen    # the Fords, on the Gap of Rohan's road
       - [20, 60]     # flows west, the White Mountains to its south
-      - [10, 63]     # through Dunland's southern march
+      - [10, 63]     # west along Enedwaith's southern march
       - [3, 65]      # the mouth on the western coast, north of Andrast
 
   - id: entwash
     name: { en: The Entwash, es: El Entaguas }
     course:
-      - fangorn      # rises in Fangorn Forest, which it drains south and east
-      - [39, 55]     # across the Eastemnet
-      - [46, 58]     # past the Wetwang's edge
+      - fangorn      # comes out of Fangorn Forest, from springs in the mountains above it, and runs south and east
+      - [39, 55]     # the river divides the Westemnet from the Eastemnet
+      - [46, 58]     # towards the Wetwang, the fens at its mouths
       - [53.5, 60]   # joins the Anduin through its mouths in the Nindalf marsh
 
   - id: forest-river
@@ -286,15 +283,15 @@ rivers:
     name: { en: The River Running, es: El Río Rápido }   # the Celduin: the same river below the Long Lake
     course:
       - [73, 2.5]    # the river leaves the Long Lake at its southern end
-      - [75, 8]      # runs south-east, Mirkwood on its western bank
+      - [75, 8]      # runs south-east over the plain east of Mirkwood
       - [78, 13]     # towards the Sea of Rhûn
       - [80, 20]     # enters the Sea of Rhûn on its western shore
 
   - id: gladden
     name: { en: The Gladden, es: El Gladio }
     course:
-      - azanulbizar  # rises in the Dimrill Dale, under the Misty Mountains
-      - gladden-fields   # the Gladden Fields where the river meets the Anduin
+      - [38, 18]     # rises in the Misty Mountains' eastern side, north of Caradhras and the Dimrill Dale (the Dale is the Silverlode's source, not the Gladden's), and runs east to the Anduin (Unfinished Tales, "The Disaster of the Gladden Fields")
+      - gladden-fields   # the Gladden Fields, the reeds where the river meets the Anduin
       - [45.5, 22.2] # joins the Great River
 
 forests:
