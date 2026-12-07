@@ -77,12 +77,27 @@ describe('hostAt', () => {
       expect(hostAt(doomed, 1, placeXZ).on).toBe(false);
     });
 
-    it('does not walk to the fade keyframe on the way', () => {
-      const walker: Host = { ...doomed, keyframes: [
+    it("moves to the fade keyframe's own position while it thins, like any other action", () => {
+      const eagles: Host = { ...doomed, keyframes: [
         { t: 0, at: 'angband' },
         { t: 1, at: 'sirion', action: 'fade' },
       ] };
-      expect(hostAt(walker, 0.5, placeXZ)).toMatchObject({ x: 0, z: 0 });
+      const mid = hostAt(eagles, 0.5, placeXZ);
+      expect(mid).toMatchObject({ x: 5, z: 5, on: true });
+      expect(mid.fade).toBeCloseTo(0.5, 6);
+      expect(mid.heading).toBeCloseTo(Math.atan2(10, 10), 6);
+      expect(hostAt(eagles, 1, placeXZ)).toMatchObject({ on: false, fade: 0 });
+    });
+
+    it('is gone after a fade, and a later keyframe brings it back, arriving there', () => {
+      const back: Host = { ...doomed, keyframes: [
+        { t: 0, at: 'angband' },
+        { t: 0.4, at: 'angband', action: 'fade' },
+        { t: 0.8, at: 'sirion', action: 'march' },
+      ] };
+      expect(hostAt(back, 0.6, placeXZ)).toMatchObject({ on: false, fade: 0 });
+      expect(hostAt(back, 0.79, placeXZ).on).toBe(false);
+      expect(hostAt(back, 0.8, placeXZ)).toMatchObject({ on: true, fade: 1, x: 10, z: 10 });
     });
   });
 

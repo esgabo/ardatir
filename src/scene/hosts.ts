@@ -7,7 +7,7 @@
 
 import type { Host, HostKeyframe, HostMark } from '../data/types';
 
-/** A place's map position: the same x/z the arc's `map` names (`Place.map`). */
+/** A place's position on the arc's map: the caller picks the `Place.map` entry whose `on` is the arc's `map`. */
 export type PlaceXZ = (placeId: string) => { x: number; z: number } | undefined;
 
 export interface HostState {
@@ -19,7 +19,7 @@ export interface HostState {
   on: boolean;
   /** How much of the mark is left, 1 → 0. A host that is not `on` has 0. */
   fade: number;
-  /** Radians, the way it last travelled: atan2(dx, dz) as a figure's, +Z (0) until it moves. */
+  /** Radians, the way it is travelling, or last travelled: atan2(dx, dz) as a figure's, +Z (0) until it first has somewhere to go. It turns at a keyframe, as the stretch to the next begins. */
   heading: number;
 }
 
@@ -38,7 +38,8 @@ function resolve(k: HostKeyframe, placeXZ: PlaceXZ, what: string): { x: number; 
  *
  * Before the first keyframe the host is not on the map: that is how one arrives. A keyframe's
  * `mark` and `weight` hold from there on. A `fade` keyframe is a host destroyed or dispersed:
- * the mark thins to nothing where it stood on the way there, and is gone from then.
+ * it moves to the keyframe's position like any other and thins to nothing on the way, gone at
+ * the keyframe. A keyframe after a `fade` brings the host back: it arrives there, as at a first.
  */
 export function hostAt(host: Host, t: number, placeXZ: PlaceXZ): HostState {
   const ks = host.keyframes;
@@ -58,10 +59,10 @@ export function hostAt(host: Host, t: number, placeXZ: PlaceXZ): HostState {
     if (ks[k].weight !== undefined) weight = ks[k].weight!;
   }
 
-  // Where each keyframe puts it, and the way each stretch between two runs. A stretch into or
-  // out of a fade does not travel: the mark thins where it stands.
+  // Where each keyframe puts it, and the way each stretch between two runs. A stretch out of a
+  // fade keyframe is no travel at all: the host is gone, and arrives at the next keyframe.
   const pos = ks.slice(0, Math.min(i + 2, ks.length)).map((k, n) => resolve(k, placeXZ, `host keyframe ${n}`));
-  const travels = (k: number) => ks[k].action !== 'fade' && ks[k + 1].action !== 'fade';
+  const travels = (k: number) => ks[k].action !== 'fade';
   let heading = 0;
   for (let k = 0; k < i; k++) {
     const dx = pos[k + 1].x - pos[k].x, dz = pos[k + 1].z - pos[k].z;
@@ -75,11 +76,8 @@ export function hostAt(host: Host, t: number, placeXZ: PlaceXZ): HostState {
 
   const u = (t - ks[i].t) / (ks[j].t - ks[i].t);
   const b = pos[j];
-  if (ks[j].action === 'fade') {
-    const fade = 1 - u;
-    return { ...a, mark, weight, on: fade > 0, fade: Math.max(fade, 0), heading };
-  }
   const dx = b.x - a.x, dz = b.z - a.z;
   if (dx || dz) heading = Math.atan2(dx, dz);
-  return { x: a.x + dx * u, z: a.z + dz * u, mark, weight, on: true, fade: 1, heading };
+  const fade = ks[j].action === 'fade' ? 1 - u : 1;
+  return { x: a.x + dx * u, z: a.z + dz * u, mark, weight, on: fade > 0, fade: Math.max(fade, 0), heading };
 }
