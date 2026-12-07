@@ -13,8 +13,8 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { distanceToPolygon, insidePolygon } from '../../src/data/geometry.ts';
 import {
-  GEOGRAPHY_KINDS, MAP_IDS,
-  type GeographyKind, type LocalizedText, type MapFeature, type MapGeography, type MapId, type Place,
+  GEOGRAPHY_KINDS, GROUND_KINDS, MAP_IDS,
+  type GeographyKind, type GroundKind, type LocalizedText, type MapFeature, type MapGeography, type MapId, type Place,
 } from '../../src/data/types.ts';
 
 type Obj = Record<string, unknown>;
@@ -43,6 +43,7 @@ const KEYS: Record<GeographyKind, string[]> = {
   ranges: ['id', 'name', 'course', 'place', 'width', 'height', 'snow'],
   rivers: ['id', 'name', 'course', 'place'],
   forests: ['id', 'name', 'course', 'width', 'circle', 'place'],
+  grounds: ['id', 'name', 'kind', 'points'],
 };
 
 /** The YAML nodes of one feature's point list, to see which points carry a reason comment. */
@@ -71,7 +72,7 @@ export function readGeographies(C: GeographyContext, contentDir: string, places:
     let doc: YAML.Document | undefined;
     try { doc = YAML.parseDocument(fs.readFileSync(file, 'utf8')); } catch { /* readYaml reported it */ }
 
-    const geo: MapGeography = { id: map, seas: [], lakes: [], ranges: [], rivers: [], forests: [] };
+    const geo: MapGeography & { grounds: MapFeature[] } = { id: map, seas: [], lakes: [], ranges: [], rivers: [], forests: [], grounds: [] };
     const seen = new Set<string>();
     for (const kind of GEOGRAPHY_KINDS) {
       const list = o[kind];
@@ -147,14 +148,18 @@ function readFeature(
   if (name) f.name = name;
   let ok = true;
 
-  const polygon = kind === 'seas' || kind === 'lakes';
+  const polygon = kind === 'seas' || kind === 'lakes' || kind === 'grounds';
+  if (kind === 'grounds') {
+    if (!(GROUND_KINDS as readonly unknown[]).includes(raw.kind)) { C.error(file, `${where}: kind: ashen, marsh or barren, not ${JSON.stringify(raw.kind)}`); ok = false; }
+    else f.kind = raw.kind as GroundKind;
+  }
   const field = polygon ? 'points' : 'course';
   const minPoints = polygon ? 3 : 2;
 
   if (raw.place !== undefined) {
     // A feature that *is* a place: its course and breadth come from the place's own entry on this
     // map (`place: anduin`, `place: mirkwood`), so the two can never disagree.
-    if (polygon) { C.error(file, `${where}: a ${kind === 'seas' ? 'sea' : 'lake'} is outlined with points, not taken from a place`); ok = false; }
+    if (polygon) { C.error(file, `${where}: a ${kind === 'seas' ? 'sea' : kind === 'lakes' ? 'lake' : 'ground'} is outlined with points, not taken from a place`); ok = false; }
     else if (typeof raw.place !== 'string' || !places.has(raw.place)) { C.error(file, `${where}: place: unknown place ${JSON.stringify(raw.place)}`); ok = false; }
     else {
       const here = places.get(raw.place)!.map?.find((m) => m.on === map);
@@ -182,7 +187,7 @@ function readFeature(
     if (!Array.isArray(pts)) { C.error(file, `${where}: ${field}: a list of [x, z] points or place ids`); ok = false; }
     else {
       if (pts.length < minPoints) {
-        C.error(file, `${where}: ${kind === 'seas' ? 'a sea' : kind === 'lakes' ? 'a lake' : 'a course'} of fewer than ${minPoints === 3 ? 'three' : 'two'} points is not ${polygon ? 'an outline' : 'a line'} (${pts.length} given)`);
+        C.error(file, `${where}: ${kind === 'seas' ? 'a sea' : kind === 'lakes' ? 'a lake' : kind === 'grounds' ? 'a ground' : 'a course'} of fewer than ${minPoints === 3 ? 'three' : 'two'} points is not ${polygon ? 'an outline' : 'a line'} (${pts.length} given)`);
         ok = false;
       }
       if (polygon && pts.length > MAX_OUTLINE_POINTS) {
@@ -196,7 +201,7 @@ function readFeature(
         let raw = p, framed = false;
         if (isObj(p)) {
           C.keys(file, p, ['at', 'frame'], `${where}: point ${i + 1}`);
-          if (!polygon) { C.error(file, `${where}: point ${i + 1}: \`frame\` belongs to a sea's or lake's outline, not a course`); ok = false; return; }
+          if (!polygon || kind === 'grounds') { C.error(file, `${where}: point ${i + 1}: \`frame\` belongs to a sea's or lake's outline, not a course`); ok = false; return; }
           raw = p.at; framed = p.frame === true;
           if (p.frame !== undefined && typeof p.frame !== 'boolean') { C.error(file, `${where}: point ${i + 1}: frame: true or false`); ok = false; return; }
         }

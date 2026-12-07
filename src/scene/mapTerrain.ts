@@ -6,9 +6,10 @@
 // only a gentle undulation, deterministic in (x, z), so flat faces catch the light differently.
 // Units are the map's (ten miles); heights are in the same units, sea below 0.
 import { distanceToLine, distanceToSegment, insidePolygon, type LinePoint } from '../data/geometry.ts';
-import type { MapFeature, MapGeography } from '../data/types.ts';
+import type { GroundKind, MapFeature, MapGeography } from '../data/types.ts';
+import { albedoFor, MAP_PALETTE, PALETTES, type MapPalette } from './mapPalette.ts';
 
-export type Surface = 'sea' | 'lake' | 'land' | 'forest' | 'mountain' | 'snow';
+export type Surface = 'sea' | 'lake' | 'land' | 'forest' | 'mountain' | 'snow' | GroundKind;
 
 const LAND = 0.12;          // the plain, above the water
 const RISE_PER_STEP = 0.5;  // how much a range gains for each step of its `height` (1–5)
@@ -21,6 +22,10 @@ const RIVER_DIP = 0.08;
 const RIVER_REACH = 0.5;
 const SHORE = 0.8;          // land eases down to the water over this distance
 const FLOOR = -1;           // the slab's underside
+const CANOPY = 0.18;        // how far a wood stands above its floor, at least, and as much again at random: the facets of its crown
+const SHALLOWS = 2.5;       // the water eases from its shallow colour to its deep one over this distance from a coast
+const TONE = 0.03;          // how far a face's own tone strays from its surface's colour
+const JITTER = 0.22;        // how far a corner of the grid strays from square, in cells: irregular facets, as the dioramas' are
 
 const smooth = (t: number) => { const c = Math.max(0, Math.min(1, t)); return c * c * (3 - 2 * c); };
 const undulation = (x: number, z: number) => 0.03 * (Math.sin(x * 1.7 + z * 0.9) + Math.sin(x * 0.6 - z * 1.3)) / 2;
@@ -141,20 +146,11 @@ export function surfaceAt(geo: MapGeography, x0: number, z0: number): Surface {
   // A range that meets the water is flattened to the shore (heightAt), so it is not mountain or snow there.
   const ground = LAND + range.rise;
   if (range.over <= FLANK && shoreDistance(geo, x, z, SHORE) >= SHORE) return range.snow && range.over === 0 && ground > SNOW_LINE ? 'snow' : 'mountain';
+  const named = geo.grounds?.find((f) => f.points && !beyond(f, x, z, 0) && insidePolygon(x, z, f.points));
+  if (named) return named.kind!;
   if (geo.forests.some((f) => inForest(f, x, z))) return 'forest';
   return 'land';
 }
-
-// Muted placeholders: the palette is Gabriel's to pick (#143), so these are only legible.
-const COLOUR: Record<Surface | 'earth', [number, number, number]> = {
-  sea: [0.16, 0.3, 0.42],
-  lake: [0.22, 0.38, 0.5],
-  land: [0.45, 0.55, 0.3],
-  forest: [0.2, 0.38, 0.22],
-  mountain: [0.46, 0.4, 0.34],
-  snow: [0.9, 0.92, 0.94],
-  earth: [0.36, 0.26, 0.18],
-};
 
 export interface Terrain {
   /** Three vertices a triangle, x y z each: flat-shaded, nothing shared. */
@@ -168,7 +164,7 @@ export interface Terrain {
 export function boundsOf(geo: MapGeography, margin = 4): { x0: number; x1: number; z0: number; z1: number } {
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   const see = (x: number, z: number) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); };
-  for (const f of [...geo.seas, ...geo.lakes, ...geo.ranges, ...geo.rivers, ...geo.forests]) {
+  for (const f of [...geo.seas, ...geo.lakes, ...geo.ranges, ...geo.rivers, ...geo.forests, ...geo.grounds ?? []]) {
     for (const [x, z] of (f.points ?? [])) see(x, z);
     if (f.circle) { see(f.circle.x - f.circle.radius, f.circle.z - f.circle.radius); see(f.circle.x + f.circle.radius, f.circle.z + f.circle.radius); }
   }
@@ -192,47 +188,135 @@ export function cellFor(geo: MapGeography, maxTriangles: number): number {
   }
 }
 
+/** A number from 0 to 1 that looks random and is the same every time for the same seed. */
+const hash = (seed: number): number => {
+  let x = Math.imul(seed ^ 0x2c1b3c6d, 0x85ebca6b);
+  x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35);
+  return ((x ^ (x >>> 16)) >>> 0) / 0xffffffff;
+};
+
+/** The nearest point of any coast within `reach` of (x, z), if there is one. */
+function shorePoint(geo: MapGeography, x: number, z: number, reach: number): [number, number] | undefined {
+  let best = reach, found: [number, number] | undefined;
+  for (const list of [geo.seas, geo.lakes]) {
+    for (const f of list) {
+      if (!f.points || beyond(f, x, z, best)) continue;
+      for (let i = 0; i < f.points.length; i++) {
+        if (f.open?.includes(i)) continue;
+        const a = f.points[i], b = f.points[(i + 1) % f.points.length];
+        const dx = b[0] - a[0], dz = b[1] - a[1];
+        const u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
+        const px = a[0] + dx * u, pz = a[1] + dz * u, d = Math.hypot(x - px, z - pz);
+        if (d <= best) { best = d; found = [px, pz]; }
+      }
+    }
+  }
+  return found;
+}
+
+type Rgb = [number, number, number];
+const mix = (a: Rgb, b: Rgb, t: number): Rgb => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+
+/** What a face of the top is painted, from what the ground is at its middle, how high and how steep it lies. */
+function painter(geo: MapGeography, p: MapPalette) {
+  const known = new Map<string, Rgb>();
+  const c = (hex: string): Rgb => {
+    let v = known.get(hex);
+    if (!v) { v = albedoFor(hex, p); known.set(hex, v); }
+    return v;
+  };
+  return {
+    c,
+    face(x: number, z: number, h: number, flat: number, roll: number, ashore?: Surface): Rgb {
+      const here = surfaceAt(geo, x, z);
+      const surface = ashore && (here === 'sea' || here === 'lake') ? ashore : here;
+      switch (surface) {
+        case 'sea': {
+          const at = clampTo(geo, x, z);
+          return mix(c(p.seaShallow), c(p.seaDeep), smooth(shoreDistance(geo, at.x, at.z, SHALLOWS) / SHALLOWS));
+        }
+        case 'lake': return c(p.lake);
+        case 'snow': return c(p.snow);
+        case 'mountain': return c(flat < 0.6 ? p.rockDark : p.rock);
+        case 'forest': return c(roll < 0.12 ? p.forest : p.canopy[roll < 0.6 ? 0 : 1]);
+        case 'marsh': return roll < 0.16 ? mix(c(p.marsh), c(p.lake), 0.75) : c(p.marsh);
+        case 'ashen': case 'barren': return c(p[surface]);
+        default: {
+          const rising = mix(c(p.land), c(p.upland), smooth((h - 0.2) / 0.5));
+          const north = smooth((-z - 10) / 24), south = smooth((z - 68) / 55);   // gradual: a climate, not a stripe
+          return north > 0 ? mix(rising, c(p.north), north) : mix(rising, c(p.south), south);
+        }
+      }
+    },
+  };
+}
+
 /**
  * The terrain as flat faces on a slab: a top from a grid of `cell` units, and cut earth sides
  * dropping from its edge to the slab's floor, like the dioramas'. Identical for identical input.
  * A geography whose extent would give more than `maxTriangles` at that cell is built at the
  * finest cell that fits, so no map can blow the budget, whatever extent its coastline frames.
  */
-export function buildTerrain(geo: MapGeography, opts: { cell: number; maxTriangles?: number }): Terrain {
+export function buildTerrain(geo: MapGeography, opts: { cell: number; maxTriangles?: number; palette?: MapPalette }): Terrain {
   const { x0, x1, z0, z1 } = boundsOf(geo);
   const cell = Math.max(opts.cell, cellFor(geo, opts.maxTriangles ?? MAX_TRIANGLES));
   const nx = Math.max(1, Math.ceil((x1 - x0) / cell)), nz = Math.max(1, Math.ceil((z1 - z0) / cell));
   const dx = (x1 - x0) / nx, dz = (z1 - z0) / nz;
   const xs = (i: number) => x0 + i * dx, zs = (j: number) => z0 + j * dz;
-  const h: number[] = [];
-  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) h.push(heightAt(geo, xs(i), zs(j)));
-  const H = (i: number, j: number) => h[j * (nx + 1) + i];
+  const paint = painter(geo, opts.palette ?? PALETTES[MAP_PALETTE]);
+  // The grid's corners, each a little off square (the same way every time). One within reach of a coast is
+  // then moved onto it, so the faces meet along the outline and a shore is drawn as the geography has it, not
+  // as a flight of steps. The slab's rim stays square.
+  const reach = 0.45 * Math.min(dx, dz);
+  const corner: { p: number[]; dry: Surface | undefined }[] = [];
+  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+    const inner = i > 0 && i < nx && j > 0 && j < nz;
+    const x = xs(i) + (inner ? JITTER * dx * (2 * hash(3 * corner.length + 1) - 1) : 0);
+    const z = zs(j) + (inner ? JITTER * dz * (2 * hash(3 * corner.length + 2) - 1) : 0);
+    const shore = inner ? shorePoint(geo, x, z, reach) : undefined;
+    if (shore) { corner.push({ p: [shore[0], 0, shore[1]], dry: undefined }); continue; }
+    const surface = surfaceAt(geo, x, z);
+    // A wood's corners stand up off its floor, unevenly: the canopy. Only the drawing does; `heightAt`, where
+    // places and roads stand, is the ground itself.
+    const y = heightAt(geo, x, z) + (surface === 'forest' ? CANOPY * (1 + hash(corner.length)) : 0);
+    corner.push({ p: [x, y, z], dry: surface === 'sea' || surface === 'lake' ? undefined : surface });
+  }
+  const at = (i: number, j: number) => corner[j * (nx + 1) + i];
+  const H = (i: number, j: number) => at(i, j).p[1];
 
   const topFaces = nx * nz * 2, sideFaces = (nx + nz) * 2 * 2;
   const positions = new Float32Array((topFaces + sideFaces) * 9);
   const colors = new Float32Array((topFaces + sideFaces) * 9);
   let n = 0;
-  const face = (a: number[], b: number[], c: number[], col: [number, number, number]) => {
-    // A little tone per face keeps big flat plains from reading as one flat colour.
-    const tone = 1 + 0.06 * Math.sin((a[0] + b[0] + c[0]) * 12.9898 + (a[2] + b[2] + c[2]) * 78.233);
+  const face = (a: number[], b: number[], c: number[], col: Rgb) => {
+    // A little tone per face keeps big flat plains from reading as one flat colour, with no pattern to it.
+    const tone = 1 + TONE * (2 * hash(n) - 1);
     for (const v of [a, b, c]) {
       positions.set(v, n * 3);
       colors.set([col[0] * tone, col[1] * tone, col[2] * tone], n * 3);
       n++;
     }
   };
+  /** How level a face lies: 1 flat, 0 a wall. */
+  const level = (a: number[], b: number[], c: number[]) => {
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const nxn = u[1] * v[2] - u[2] * v[1], ny = u[2] * v[0] - u[0] * v[2], nzn = u[0] * v[1] - u[1] * v[0];
+    return Math.abs(ny) / (Math.hypot(nxn, ny, nzn) || 1);
+  };
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-    const p00 = [xs(i), H(i, j), zs(j)], p10 = [xs(i + 1), H(i + 1, j), zs(j)];
-    const p01 = [xs(i), H(i, j + 1), zs(j + 1)], p11 = [xs(i + 1), H(i + 1, j + 1), zs(j + 1)];
+    const p00 = at(i, j), p10 = at(i + 1, j), p01 = at(i, j + 1), p11 = at(i + 1, j + 1);
     for (const tri of [[p00, p01, p10], [p10, p01, p11]]) {
-      const cx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, cz = (tri[0][2] + tri[1][2] + tri[2][2]) / 3;
-      face(tri[0], tri[1], tri[2], COLOUR[surfaceAt(geo, cx, cz)]);
+      const [a, b, c] = tri.map((v) => v.p);
+      const cx = (a[0] + b[0] + c[0]) / 3, cz = (a[2] + b[2] + c[2]) / 3;
+      // A face with a corner well ashore is ground, whatever its middle says: water never climbs the beach.
+      face(a, b, c, paint.face(cx, cz, (a[1] + b[1] + c[1]) / 3, level(a, b, c), hash(n + 7919), tri.find((v) => v.dry)?.dry));
     }
   }
   // The four cut sides: each edge cell's top edge, dropped to the floor.
+  const earth = paint.c((opts.palette ?? PALETTES[MAP_PALETTE]).earth);
   const wall = (a: number[], b: number[]) => {
-    face(a, [a[0], FLOOR, a[2]], b, COLOUR.earth);
-    face(b, [a[0], FLOOR, a[2]], [b[0], FLOOR, b[2]], COLOUR.earth);
+    face(a, [a[0], FLOOR, a[2]], b, earth);
+    face(b, [a[0], FLOOR, a[2]], [b[0], FLOOR, b[2]], earth);
   };
   for (let i = 0; i < nx; i++) {
     wall([xs(i + 1), H(i + 1, 0), z0], [xs(i), H(i, 0), z0]);

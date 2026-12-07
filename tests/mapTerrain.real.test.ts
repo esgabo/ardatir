@@ -42,7 +42,7 @@ describe.skipIf(!have)(have ? 'mapTerrain on the real Middle-earth geography' : 
     expect(peaks.map((p) => p.id), 'snow on a place').not.toContain('dagorlad');
     const h = (id: string) => { const p = placed.find((q) => q.id === id)!; return heightAt(geo, p.x, p.z); };
     for (const id of ['dagorlad', 'fords-of-isen']) {
-      expect(['land', 'forest'], id).toContain(surfaceAt(geo, placed.find((q) => q.id === id)!.x, placed.find((q) => q.id === id)!.z));
+      expect(['land', 'forest', 'barren'], id).toContain(surfaceAt(geo, placed.find((q) => q.id === id)!.x, placed.find((q) => q.id === id)!.z));
       expect(h(id), id).toBeLessThan(h('caradhras') * 0.5);
     }
   });
@@ -92,6 +92,25 @@ describe.skipIf(!have)(have ? 'mapTerrain on the real Middle-earth geography' : 
     }
     const mountain = placed.find((p) => p.id === 'mindolluin')!;
     expect(surfaceAt(geo, mountain.x, mountain.z)).toBe('snow');
+  });
+
+  const surfaceOf = (id: string) => { const p = placed.find((q) => q.id === id)!; return surfaceAt(geo, p.x, p.z); };
+
+  it('Mordor is ash, the Dead Marshes are marsh and the Battle Plain is barren, not meadow (#143)', () => {
+    expect(surfaceOf('mordor')).toBe('ashen');
+    expect(surfaceOf('barad-dur')).not.toBe('land');
+    expect(surfaceOf('dead-marshes')).toBe('marsh');
+    expect(surfaceOf('dagorlad')).toBe('barren');
+    expect(surfaceOf('hobbiton')).toBe('land');
+    expect(surfaceOf('henneth-annun')).not.toBe('ashen');   // Ithilien stays green, outside the wall
+  });
+
+  it('the Lonely Mountain and Mount Doom are mountains, and Dale below is not on one (#143)', () => {
+    expect(surfaceOf('erebor')).toBe('mountain');
+    expect(surfaceOf('orodruin')).toBe('mountain');
+    expect(surfaceOf('dale')).not.toBe('mountain');
+    const h = (id: string) => { const p = placed.find((q) => q.id === id)!; return heightAt(geo, p.x, p.z); };
+    expect(h('erebor')).toBeGreaterThan(h('dale') + 1);
   });
 
   it('the White Mountains read as snowy on their highest peaks', () => {

@@ -18,23 +18,22 @@ import { diamondLit, legPaint, litScenes, roadPaint, type HostDraw } from '../te
 import { framingAt, MAP_HALF_HEIGHT, MAP_VIEW, mapZoomFor, type Framing } from './framing';
 import { buildMark, hostLook, hostTrail, markRadiusPx, trailLength } from './hostMarks';
 import type { PlaceXZ } from './hosts';
+import { LIGHT, MAP_PALETTE, PALETTES, type PaletteId } from './mapPalette';
 import { buildTerrain, heightAt, type Terrain } from './mapTerrain';
-import { behindAny, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, orderSpots, placeNames, regionNamed, pinScale, roadColour, scopeFraming, spreadMarks, tagSpots, wholeMapFraming, type NameBox, type ScreenRect } from './mapView';
+import { behindAny, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, orderSpots, placeNames, regionNamed, pinScale, riverPx, scopeFraming, spreadMarks, tagSpots, wholeMapFraming, type NameBox, type ScreenRect } from './mapView';
 import { QUALITY, type QualitySettings } from './quality';
-import { roadStrip } from './roads';
+import { roadStrip, smoothPath } from './roads';
 import type { Stage } from './stage';
 import { disposeTree } from './util';
 
-const PIN_COLOUR = '#e9dfc4';
-const FOCUS_COLOUR = '#e8c77a';
 /** The terrain does not change with the language or the focus, so a stage rebuilt for either reuses it. */
 const terrains = new Map<string, Terrain>();
 
-/** The terrain for a map at a cell (built once per visit: it is the one slow thing here). */
-function terrainFor(geo: MapGeography, cell: number): Terrain {
-  const key = `${geo.id}:${cell}`;
+/** The terrain for a map at a cell in a palette (built once per visit: it is the one slow thing here). */
+function terrainFor(geo: MapGeography, cell: number, palette: PaletteId): Terrain {
+  const key = `${geo.id}:${cell}:${palette}`;
   let t = terrains.get(key);
-  if (!t) { t = buildTerrain(geo, { cell }); terrains.set(key, t); }
+  if (!t) { t = buildTerrain(geo, { cell, palette: PALETTES[palette] }); terrains.set(key, t); }
   return t;
 }
 
@@ -44,6 +43,8 @@ export interface WorldOptions {
   /** A place to frame the view on and to mark: a region or a single place. */
   focus?: string;
   quality?: QualitySettings;
+  /** The colours it is drawn in; the site's own (mapPalette.ts) when absent. */
+  palette?: PaletteId;
   /** What the year puts on the map: roads and the diamonds of its scenes (worldScope.ts). Nothing, when there is no year. */
   scope?: Scope;
   /** The scenes the diamonds stand for, to say their titles and whether they can be watched. */
@@ -86,13 +87,14 @@ const HOST_NAMES_BELOW = 70;
 const TAG_STEP_PX = 8;
 /** About how wide a host's name draws before it has been measured: its chip, and the serif's average letter. */
 const tagWidthGuess = (name: string): number => 14 + name.length * 5.4;
-/** The rim under every mark, pale, so a dark host reads on dark land. */
-const HALO_COLOUR = new THREE.Color('#efe6cc');
 
 export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
-  const { places, lang, quality = QUALITY.high } = opts;
+  const { places, lang, quality = QUALITY.high, palette: paletteId = MAP_PALETTE } = opts;
+  const palette = PALETTES[paletteId];
+  /** The rim under every host's mark, so it reads on any ground. */
+  const haloColour = new THREE.Color(palette.hostHalo);
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#14171f');
+  scene.background = new THREE.Color(palette.background);
 
   // Orthographic, north-up, from the south and above (framing.ts): never rotated.
   const camera = new THREE.OrthographicCamera(-MAP_HALF_HEIGHT, MAP_HALF_HEIGHT, MAP_HALF_HEIGHT, -MAP_HALF_HEIGHT, 1, 900);
@@ -112,18 +114,18 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   camera.lookAt(target);
 
   // Light from the north-west, as a hillshaded map is lit: the faces that look away from it go dark.
-  scene.add(new THREE.HemisphereLight('#f4ecd8', '#3b3f4d', 1.15));
-  const sun = new THREE.DirectionalLight('#fff3dc', 1.9);
-  sun.position.set(-60, 110, -40);
+  scene.add(new THREE.HemisphereLight(palette.sky, palette.bounce, LIGHT.hemisphere));
+  const sun = new THREE.DirectionalLight(palette.sun, LIGHT.sun);
+  sun.position.set(...LIGHT.sunAt);
   scene.add(sun);
 
   // The land.
-  const terrain = terrainFor(geo, quality.mapCell);
+  const terrain = terrainFor(geo, quality.mapCell, paletteId);
   const land = new THREE.BufferGeometry();
   land.setAttribute('position', new THREE.BufferAttribute(terrain.positions, 3));
   land.setAttribute('color', new THREE.BufferAttribute(terrain.colors, 3));
   land.computeVertexNormals(); // not indexed: one normal a face, so the faces stay flat
-  scene.add(new THREE.Mesh(land, new THREE.MeshLambertMaterial({ vertexColors: true })));
+  scene.add(new THREE.Mesh(land, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }))); // both sides: a face pulled onto a coast may turn over
 
   // The places: one pin each (a region is named, not pinned), on the ground at its point.
   interface Pin { id: string; x: number; y: number; z: number }
@@ -158,9 +160,12 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     names.push({ id: p.id, label, region, reach, rank: p.id === opts.focus ? 1e6 : region ? 100 + reach : named.has(p.id) ? 10 : 0, lift, marked: named.has(p.id) });
   }
 
-  const pinGeo = new THREE.ConeGeometry(0.5, 1.5, 4);
-  pinGeo.translate(0, 0.75, 0); // the tip up, the foot on the ground
-  const pinMesh = new THREE.InstancedMesh(pinGeo, new THREE.MeshLambertMaterial({ color: PIN_COLOUR, flatShading: true }), Math.max(pins.length, 1));
+  // A small faceted stud, not a spike: a map's town is a dot.
+  const pinGeo = new THREE.CylinderGeometry(0.32, 0.46, 0.5, 6);
+  pinGeo.translate(0, 0.25, 0); // its foot on the ground
+  const pinMesh = new THREE.InstancedMesh(pinGeo, new THREE.MeshLambertMaterial({ color: palette.pin, flatShading: true }), Math.max(pins.length, 1));
+  pinMesh.name = 'pins';
+  pinMesh.renderOrder = 0.7; // over the rivers
   pinMesh.count = pins.length;
   pinMesh.frustumCulled = false; // the instances span the map; the base geometry's sphere is one pin's
   scene.add(pinMesh);
@@ -180,7 +185,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   let ringThickness = 0.1;
   const ring = new THREE.Mesh(
     ringGeometry(ringThickness),
-    new THREE.MeshBasicMaterial({ color: FOCUS_COLOUR, transparent: true, opacity: 0.9, depthTest: false }),
+    new THREE.MeshBasicMaterial({ color: palette.names.focus, transparent: true, opacity: 0.9, depthTest: false }),
   );
   ring.renderOrder = 2;
   // A long place is outlined along its course instead, so the line clears its own name.
@@ -203,9 +208,33 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     return g;
   };
-  const course = outline && new THREE.Mesh(ribbon(0.3), new THREE.MeshBasicMaterial({ color: FOCUS_COLOUR, transparent: true, opacity: 0.9, depthTest: false, side: THREE.DoubleSide }));
+  const course = outline && new THREE.Mesh(ribbon(0.3), new THREE.MeshBasicMaterial({ color: palette.names.focus, transparent: true, opacity: 0.9, depthTest: false, side: THREE.DoubleSide }));
   if (course) { course.renderOrder = 2; scene.add(course); }
   let courseThickness = 0.3;
+
+  // The rivers, from the geography: one ribbon of them all, a few pixels wide however far in the view
+  // is, over the land and under the roads. Drawn without the depth test, as a map's rivers are read.
+  const courses = geo.rivers.filter((r) => (r.points?.length ?? 0) >= 2).map((r) => {
+    const path = smoothPath(r.points!, 6);
+    return { path, length: path.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - path[i][0], p[1] - path[i][1]), 0) };
+  });
+  const rivers = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: palette.river, depthTest: false, side: THREE.DoubleSide }));
+  rivers.name = 'rivers';
+  rivers.renderOrder = 0.5;
+  rivers.frustumCulled = false;
+  scene.add(rivers);
+  let riversAt = NaN;
+  const layRivers = (pxPerUnit: number) => {
+    const step = Math.round(Math.log2(pxPerUnit) * 4);
+    if (step === riversAt) return;
+    riversAt = step;
+    const at = Math.pow(2, step / 4);
+    const positions = courses.flatMap(({ path, length }) => roadStrip(path, { width: riverPx(length, at) / at, offset: 0, step: 1.2, heightAt: (x, z) => heightAt(geo, x, z) }));
+    rivers.geometry.dispose();
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    rivers.geometry = g;
+  };
 
   // The roads of the year: one colour a journey, a told leg full and a plain one thin, strands side
   // by side where roads share a leg. Ribbons a few pixels wide however far in the view is, so they
@@ -213,7 +242,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   const roads = opts.scope?.roads ?? [];
   const shared = new Map(strands(roads).map((x) => [x.key, x]));
   const roadMeshes = roads.map((road, i) => {
-    const mat = (opacity: number) => new THREE.MeshBasicMaterial({ color: roadColour(i), transparent: true, opacity, depthTest: false, side: THREE.DoubleSide });
+    const mat = (opacity: number) => new THREE.MeshBasicMaterial({ color: palette.roads[i % palette.roads.length], transparent: true, opacity, depthTest: false, side: THREE.DoubleSide });
     const make = (told: boolean) => {
       const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat(told ? 0.95 : 0.6));
       mesh.renderOrder = 1;
@@ -375,7 +404,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       scene.add(mesh);
       marks.set(mark, { mesh, position, shade, material });
     }
-    // Its name, so the reader can tell the goblins from the men while the palette is still a placeholder.
+    // Its name, so the reader can tell the goblins from the men: the colours are their banners'.
     const el = document.createElement('div');
     el.className = 'world-host';
     const chip = document.createElement('span');
@@ -417,7 +446,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
           const n = Math.min(built.shades.length, MARK_VERTICES);
           m.position.array.set(built.positions.slice(0, n * 3));
           for (let v = 0; v < n; v++) {
-            const halo = v < built.haloVertices, k = halo ? 1 : built.shades[v], c = halo ? HALO_COLOUR : rig.colour;
+            const halo = v < built.haloVertices, k = halo ? 1 : built.shades[v], c = halo ? haloColour : rig.colour;
             m.shade.array[v * 3] = c.r * k; m.shade.array[v * 3 + 1] = c.g * k; m.shade.array[v * 3 + 2] = c.b * k;
           }
           m.position.needsUpdate = true;
@@ -451,6 +480,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     update(t, ambient) {
       const zoom = camera.zoom;
       placePins(Math.round(pinScale(zoom) * 20) / 20);
+      layRivers((zoom * px.h) / (2 * MAP_HALF_HEIGHT));
       layRoads((zoom * px.h) / (2 * MAP_HALF_HEIGHT), t);
       const hostsKey = rigs.length ? layHosts(t, ambient, (zoom * px.h) / (2 * MAP_HALF_HEIGHT)) : '';
       if (opts.telling) {

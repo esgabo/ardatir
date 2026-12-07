@@ -401,20 +401,23 @@ body.world-open .meanwhile, body.world-open #flash { display: none; }
 /* An arc's telling is the same stage with a clock: the transport, the caption and the beats come back (docs/DESIGN.md §4.10). */
 body.world-open .crumbs { text-shadow: 0 0 4px #000, 0 0 10px rgba(0, 0, 0, 0.9); }
 body.world-open .crumb { color: #e4dcc8; }
+/* The map may be pale paper: a soft shade behind the title bar and the small print keeps both readable. */
+body.world-open .stage-top { top: 0; left: var(--sb); right: 0; padding: 16px var(--gap) 22px; background: linear-gradient(rgba(10, 9, 8, 0.82) 40%, rgba(10, 9, 8, 0)); }
+body.world-open .disclaimer { bottom: 0; padding-top: 16px; padding-bottom: 5px; color: #d8cfba; text-shadow: 0 0 4px #000; background: linear-gradient(rgba(10, 9, 8, 0), rgba(10, 9, 8, 0.78)); }
 .world-label {
-  font-family: var(--serif); font-size: 14px; font-weight: 600; color: #f3ecd8; letter-spacing: 0.03em;
-  text-shadow: 0 0 3px #000, 0 0 6px #000, 0 1px 1px #000; white-space: nowrap; pointer-events: none;
+  font-family: var(--serif); font-size: 14px; font-weight: 700; color: var(--map-name); letter-spacing: 0.03em;
+  text-shadow: 0 0 2px var(--map-halo), 0 0 3px var(--map-halo), 0 0 3px var(--map-halo), 0 0 7px var(--map-halo); white-space: nowrap; pointer-events: none;
 }
-.world-label.region { font-size: 19px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(243, 236, 216, 0.88); }
-.world-label.focus { color: var(--gold); }
-/* A host's name under its mark, in the host's own colour (#141); the colours are the factions' banners until the palette is picked (#143). */
+.world-label.region { font-size: 19px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--map-region); }
+.world-label.focus { color: var(--map-focus); }
+/* A host's name under its mark, with a chip in the host's own colour, its faction's banner (#141). */
 .world-host {
-  display: flex; align-items: center; gap: 5px; font-family: var(--serif); font-size: 12.5px; font-weight: 600; color: #f3ecd8;
-  text-shadow: 0 0 3px #000, 0 0 6px #000, 0 1px 1px #000; white-space: nowrap; pointer-events: none;
+  display: flex; align-items: center; gap: 5px; font-family: var(--serif); font-size: 12.5px; font-weight: 700; color: var(--map-name);
+  text-shadow: 0 0 2px var(--map-halo), 0 0 3px var(--map-halo), 0 0 3px var(--map-halo), 0 0 7px var(--map-halo); white-space: nowrap; pointer-events: none;
 }
 /* A name to the left of its mark: the chip at the end next to it. */
 .world-host.before { flex-direction: row-reverse; }
-.wh-chip { width: 9px; height: 9px; border-radius: 2px; border: 1.5px solid #f3ecd8; box-shadow: 0 0 0 1px rgba(10, 12, 18, 0.85); }
+.wh-chip { width: 9px; height: 9px; border-radius: 2px; border: 1.5px solid var(--map-edge); box-shadow: 0 0 0 1px var(--map-ring); }
 /* The scenes of a year: a diamond where they stand (docs/DESIGN.md §2, World). A link, so Back returns to the map. */
 .world-diamond { pointer-events: none; }
 /* The renderer orders the diamonds by depth with an inline z-index; a list that is open must win over it. */
@@ -425,27 +428,27 @@ body.world-open .crumb { color: #e4dcc8; }
 }
 .wd-mark span {
   position: absolute; left: 50%; top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px;
-  transform: rotate(45deg); border: 2px solid #f3ecd8; box-shadow: 0 0 0 1.5px rgba(10, 12, 18, 0.85), 0 0 8px rgba(0, 0, 0, 0.7);
+  transform: rotate(45deg); border: 2px solid var(--map-edge); box-shadow: 0 0 0 1.5px var(--map-ring), 0 0 8px rgba(0, 0, 0, 0.45);
   transition: transform 0.12s;
 }
-.wd-mark.filled span { background: var(--gold); }
-.wd-mark.hollow span { background: rgba(10, 12, 18, 0.55); }
+.wd-mark.filled span { background: var(--map-watch); }
+.wd-mark.hollow span { background: color-mix(in srgb, var(--map-ring) 70%, transparent); }
 .wd-mark:hover span, .wd-mark:focus-visible span { transform: rotate(45deg) scale(1.25); }
 /* A telling's scenes wait dim until the telling reaches them, then light and stay lit (the fill still says what can be watched). */
 .world-diamond.telling .wd-mark { opacity: 0.42; transition: opacity 0.6s; }
 .world-diamond.telling.lit .wd-mark, .world-diamond.telling .wd-mark:hover, .world-diamond.telling .wd-mark:focus-visible { opacity: 1; }
 .world-diamond.telling.lit .wd-mark span { animation: wd-reach 1.4s ease-out; }
 @keyframes wd-reach {
-  from { box-shadow: 0 0 0 1.5px rgba(10, 12, 18, 0.85), 0 0 0 2px rgba(232, 199, 122, 0.95), 0 0 8px rgba(0, 0, 0, 0.7); }
-  to { box-shadow: 0 0 0 1.5px rgba(10, 12, 18, 0.85), 0 0 0 20px rgba(232, 199, 122, 0), 0 0 8px rgba(0, 0, 0, 0.7); }
+  from { box-shadow: 0 0 0 1.5px var(--map-ring), 0 0 0 2px var(--map-watch), 0 0 8px rgba(0, 0, 0, 0.45); }
+  to { box-shadow: 0 0 0 1.5px var(--map-ring), 0 0 0 20px transparent, 0 0 8px rgba(0, 0, 0, 0.45); }
 }
 @media (prefers-reduced-motion: reduce) { .world-diamond.telling.lit .wd-mark span { animation: none; } }
 .wd-mark:focus-visible { outline: none; }
-.wd-mark:focus-visible span { border-color: var(--gold); }
+.wd-mark:focus-visible span { border-color: var(--map-focus); }
 /* Several scenes at one place: a second diamond behind the first says there is a list. */
 .wd-mark.multi span::after {
-  content: ''; position: absolute; inset: -2px; transform: translate(4px, -4px); border: 2px solid #f3ecd8; z-index: -1;
-  box-shadow: 0 0 0 1.5px rgba(10, 12, 18, 0.85);
+  content: ''; position: absolute; inset: -2px; transform: translate(4px, -4px); border: 2px solid var(--map-edge); z-index: -1;
+  box-shadow: 0 0 0 1.5px var(--map-ring);
 }
 .wd-list {
   pointer-events: auto; position: absolute; top: 24px; left: 50%; transform: translateX(-50%); margin: 0; padding: 6px; list-style: none;
@@ -463,6 +466,7 @@ body.world-open .crumb { color: #e4dcc8; }
 .wd-list a.filled::before { background: var(--gold); }
 /* The key to the roads, on the card (the card hides the battle sides on a phone, not this). */
 .event-sides .fx { margin-right: 14px; }
+body.world-open .event-sides .fx-dot { width: 14px; height: 4px; transform: none; border-radius: 2px; vertical-align: middle; }
 body.world-open .event-sides:not([hidden]) { display: block; }
 @media (max-width: 720px) {
   .world-label { font-size: 13px; }

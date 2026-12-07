@@ -114,6 +114,8 @@ function drawGeography(g: MapGeography, X: (v: number) => string, Y: (v: number)
   const line = (f: MapFeature) => (f.points ?? []).map(([x, z]) => `${X(x)},${Y(z)}`).join(' ');
   for (const f of g.seas) o.push(`<polygon class="sea" points="${poly(f)}" fill="#1c3a5c" fill-opacity="0.55" stroke="#7fa8c9" stroke-opacity="0.45"><title>${esc(f.id)}</title></polygon>`);
   for (const f of g.lakes) o.push(`<polygon class="lake" points="${poly(f)}" fill="#25507a" fill-opacity="0.7" stroke="#7fa8c9" stroke-opacity="0.6"><title>${esc(f.id)}</title></polygon>`);
+  const GROUND = { ashen: '#6b625c', marsh: '#5c7a5a', barren: '#8a7552' };
+  for (const f of g.grounds ?? []) o.push(`<polygon class="ground" points="${poly(f)}" fill="${GROUND[f.kind!]}" fill-opacity="0.45"><title>${esc(f.id)} (${f.kind})</title></polygon>`);
   for (const f of g.forests) {
     if (f.circle) o.push(`<circle class="forest" cx="${X(f.circle.x)}" cy="${Y(f.circle.z)}" r="${(f.circle.radius * k).toFixed(1)}" fill="#2f6a3a" fill-opacity="0.4"><title>${esc(f.id)}</title></circle>`);
     else o.push(`<polyline class="forest" points="${line(f)}" fill="none" stroke="#2f6a3a" stroke-opacity="0.4" stroke-width="${((f.width ?? 1) * k).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"><title>${esc(f.id)}</title></polyline>`);
@@ -129,7 +131,7 @@ function drawGeography(g: MapGeography, X: (v: number) => string, Y: (v: number)
 /** Every point a geography draws, for the extent of the picture. */
 function geographyCorners(g: MapGeography | undefined): { x: number; z: number; r: number }[] {
   if (!g) return [];
-  const all: MapFeature[] = [...g.seas, ...g.lakes, ...g.ranges, ...g.rivers, ...g.forests];
+  const all: MapFeature[] = [...g.seas, ...g.lakes, ...g.ranges, ...g.rivers, ...g.forests, ...g.grounds ?? []];
   return all.flatMap((f) => [
     ...(f.points ?? []).map(([x, z]) => ({ x, z, r: (f.width ?? 0) / 2 })),
     ...f.circle ? [{ x: f.circle.x, z: f.circle.z, r: f.circle.radius }] : [],
