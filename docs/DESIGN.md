@@ -605,6 +605,16 @@ hosts:
   it stands; `fade` is a host that is destroyed or disperses, the mark thinning to nothing where
   it is. A host before its first keyframe is not on the map at all, which is how one arrives.
 
+`hostAt(host, t, placeXZ)` (`src/scene/hosts.ts`) is that function. Position runs straight between
+keyframes, a `fade` keyframe's included: the eagles wheel back toward their peaks *while* they thin
+out. `mark` and `weight` change *at* the keyframe that names them and hold after; `heading` is the
+way the host is travelling, or last travelled (+Z until it first has somewhere to go), and turns at
+a keyframe as the next stretch begins. `on` is false before the first keyframe. On a `fade`
+keyframe `fade` runs 1 → 0 on the way there, reaching 0 exactly at it, and the host is off from
+then; a keyframe after a `fade` brings it back, arriving there as at a first keyframe, so a
+destroyed host that is meant to stay gone has no keyframe after its fade. A place `placeXZ` cannot
+find throws, naming it, rather than drawing at the origin (the build already refuses such a keyframe).
+
 Everything here is a pure function of `t`, like a tile army's formation: where a mark is, how thick
 it is and whether it is on the map at all are read from the keyframes alone, and `ambient` may only
 add the crawl of a column, never move it.
@@ -698,6 +708,11 @@ two `sides` by name. Two things in it are worth copying. A place the content doe
 and how loosely, rather than a place file made for one telling. And Beorn, who comes alone, is a
 `label` host of weight 1, because a host takes a faction or a label and never a character: he is
 still a character in the battle's own staging (§4.9).
+
+The build reads `arcs/<id>/` (`arc.yaml`, `narration.yaml`, `staging.yaml`, `audio/`) into
+`data/arcs/<id>.json`; `loadArc(id)` in `src/chronicle.ts` fetches it, and `EventClock` and
+`Narration` take a `Telling` — the four fields of an event they read — so an arc's telling runs on
+the very same clock.
 
 **The time cursor and the lanes gain nothing from this, on purpose.** An arc's `t` is narration
 time, not history: one passage may cover four hundred years of a hidden city and the next a single

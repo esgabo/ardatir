@@ -1,5 +1,5 @@
-import type { EventDetail, Lang } from './data/types';
-import type { EventClock } from './eventClock';
+import type { Lang } from './data/types';
+import type { EventClock, Telling } from './eventClock';
 
 /**
  * Plays an event's narration recording in the audio language (audioChoice.ts), if any.
@@ -13,7 +13,7 @@ export class Narration {
 
   private readonly clock: EventClock;
 
-  constructor(event: EventDetail, lang: Lang | null, clock: EventClock) {
+  constructor(event: Telling, lang: Lang | null, clock: EventClock) {
     this.clock = clock;
     const rec = lang ? event.audioFiles[lang] : undefined;
     if (!rec) return;
