@@ -13,22 +13,22 @@ duration: 180
 narration:
   bree: 0
   hobbit: 0.09
-  road: 0.19
-  mountains: 0.31
-  forest: 0.44
-  elvenking: 0.54
-  dragon: 0.67
-  gathering: 0.78
-  armies: 0.87
-  home: 0.95
+  road: 0.185
+  mountains: 0.292
+  forest: 0.411
+  elvenking: 0.502
+  dragon: 0.595
+  gathering: 0.697
+  armies: 0.804
+  home: 0.884
 
 beats:
   plan: 0
-  mountains: 0.31
-  parting: 0.49
-  barrels: 0.61
-  dragon: 0.73
-  battle: 0.89
+  mountains: 0.292
+  parting: 0.457
+  barrels: 0.552
+  dragon: 0.651
+  battle: 0.824
 
 # Bree to the Shire and back; along the Road to the Ford; under the Misty Mountains; out to Beorn
 # and the edge of Mirkwood; the north of the forest down to the Long Lake; in on the Mountain; out
@@ -37,14 +37,14 @@ beats:
 camera:
   - { t: 0, x: -2, z: -2, width: 26 }
   - { t: 0.09, x: -11, z: -2, width: 14 }
-  - { t: 0.19, x: 18, z: -5, width: 56 }
-  - { t: 0.31, x: 40, z: -6, width: 22 }
-  - { t: 0.44, x: 50, z: -3, width: 26 }
-  - { t: 0.54, x: 62, z: -4, width: 34 }
-  - { t: 0.67, x: 73, z: -11, width: 16 }
-  - { t: 0.78, x: 66, z: -18, width: 62 }
-  - { t: 0.89, x: 74, z: -12, width: 12 }
-  - { t: 0.95, x: 32, z: -5, width: 100 }
+  - { t: 0.185, x: 18, z: -5, width: 56 }
+  - { t: 0.292, x: 40, z: -6, width: 22 }
+  - { t: 0.411, x: 50, z: -3, width: 26 }
+  - { t: 0.502, x: 62, z: -4, width: 34 }
+  - { t: 0.595, x: 73, z: -11, width: 16 }
+  - { t: 0.697, x: 66, z: -18, width: 62 }
+  - { t: 0.824, x: 74, z: -12, width: 12 }
+  - { t: 0.884, x: 32, z: -5, width: 100 }
   - { t: 1, x: 32, z: -5, width: 100 }
 
 # Which of the arc's twenty-eight scenes the telling reaches, and when. The four it does not stop
@@ -52,56 +52,59 @@ camera:
 # diamonds.
 scenes:
   meeting-in-bree: 0.02
-  unexpected-party: 0.1
-  bilbo-runs-to-the-green-dragon: 0.15
-  roast-mutton: 0.21
-  elrond-reads-the-moon-letters: 0.27
-  captured-in-goblin-town: 0.32
-  riddles-in-the-dark: 0.36
-  rescued-by-the-eagles: 0.4
-  guests-of-beorn: 0.45
-  gandalf-leaves-the-company: 0.49
-  spiders-of-mirkwood: 0.55
-  prisoners-of-the-elvenking: 0.58
-  barrels-out-of-bond: 0.61
-  welcome-at-lake-town: 0.66
-  the-secret-door: 0.7
-  bilbo-meets-smaug: 0.73
-  death-of-smaug: 0.76
-  the-gathering-of-the-clouds: 0.8
-  the-arkenstone: 0.84
-  battle-of-five-armies: 0.9
-  thorins-farewell: 0.93
-  thorin-is-laid-to-rest: 0.95
-  return-to-rivendell: 0.97
-  the-auction-at-bag-end: 0.995
+  unexpected-party: 0.099
+  bilbo-runs-to-the-green-dragon: 0.147
+  roast-mutton: 0.203
+  elrond-reads-the-moon-letters: 0.257
+  captured-in-goblin-town: 0.301
+  riddles-in-the-dark: 0.338
+  rescued-by-the-eagles: 0.375
+  guests-of-beorn: 0.42
+  gandalf-leaves-the-company: 0.457
+  spiders-of-mirkwood: 0.509
+  prisoners-of-the-elvenking: 0.531
+  barrels-out-of-bond: 0.552
+  welcome-at-lake-town: 0.588
+  the-secret-door: 0.623
+  bilbo-meets-smaug: 0.651
+  death-of-smaug: 0.679
+  the-gathering-of-the-clouds: 0.721
+  the-arkenstone: 0.768
+  battle-of-five-armies: 0.834
+  thorins-farewell: 0.864
+  thorin-is-laid-to-rest: 0.884
+  return-to-rivendell: 0.93
+  the-auction-at-bag-end: 0.988
 
 hosts:
   # The goblins of the north, from Gundabad down the eastern foot of the mountains to the
-  # Lonely Mountain. Gundabad is not a place in content/places/, so its first keyframe is a point: the
-  # northern end of the Misty Mountains, a little north-west of the Anduin's springs (44, -22), since the books put it at the range's northern end and say
-  # no more. The middle of the march is open country between the Grey Mountains' foot and the
-  # Mountain's north spur: no place, no distance in the sources, a straight line judged.
+  # Lonely Mountain. Gundabad is not a place in content/places/, so its first keyframe is a point:
+  # the northern end of the Misty Mountains, a little north-west of the Anduin's springs
+  # (44, -22). The text for it: The Hobbit ch. 17 has Bolg's goblins gathering out of Gundabad of
+  # the North, and The Lord of the Rings, Appendix A (Durin's Folk) has Gundabad in the north of
+  # the Misty Mountains. Neither gives a distance. The middle of the march is open
+  # country between the Grey Mountains' foot and the Mountain's north spur: no place, no distance
+  # in the sources, a straight line judged.
   - faction: goblins-of-the-misty-mountains
     mark: column
     weight: 4
     keyframes:
-      - { t: 0.8, x: 42, z: -28, action: hold }
-      - { t: 0.85, x: 60, z: -24, action: march }
-      - { t: 0.88, x: 73, z: -16, action: march, mark: mass }
-      - { t: 0.9, at: dale, action: fight }
-      - { t: 0.93, at: dale, action: fade }
+      - { t: 0.721, x: 42, z: -28, action: hold }
+      - { t: 0.78, x: 60, z: -24, action: march }
+      - { t: 0.814, x: 73, z: -16, action: march, mark: mass }
+      - { t: 0.834, at: dale, action: fight }
+      - { t: 0.864, at: dale, action: fade }
 
   # The wolves of the wild ride with them: a swarm ahead of the column, not a body in its own order.
   - faction: wargs
     mark: swarm
     weight: 3
     keyframes:
-      - { t: 0.81, x: 44, z: -27, action: hold }
-      - { t: 0.86, x: 63, z: -23, action: march }
-      - { t: 0.89, x: 74, z: -15, action: march }
-      - { t: 0.9, at: dale, action: fight }
-      - { t: 0.93, at: dale, action: fade }
+      - { t: 0.733, x: 44, z: -27, action: hold }
+      - { t: 0.792, x: 63, z: -23, action: march }
+      - { t: 0.824, x: 74, z: -15, action: march }
+      - { t: 0.834, at: dale, action: fight }
+      - { t: 0.864, at: dale, action: fade }
 
   # Dáin's dwarves: no place for the Iron Hills either. They lie east of the Mountain, further than
   # a day's march; the sources give a forced march of some days and no distance, so the first
@@ -111,10 +114,10 @@ hosts:
     mark: column
     weight: 2
     keyframes:
-      - { t: 0.79, x: 90, z: -16, action: hold }
-      - { t: 0.84, x: 80, z: -15, action: march }
-      - { t: 0.87, at: erebor, action: march }
-      - { t: 0.9, at: dale, action: fight }
+      - { t: 0.709, x: 90, z: -16, action: hold }
+      - { t: 0.768, x: 80, z: -15, action: march }
+      - { t: 0.804, at: erebor, action: march }
+      - { t: 0.834, at: dale, action: fight }
 
   # The Elvenking's host: out of the halls, down to Lake-town to help the homeless, and north
   # with the men to the ruins of Dale.
@@ -122,36 +125,36 @@ hosts:
     mark: column
     weight: 3
     keyframes:
-      - { t: 0.7, at: elvenking-halls, action: hold }
-      - { t: 0.76, at: lake-town, action: march }
-      - { t: 0.82, at: dale, action: march }
-      - { t: 0.9, at: dale, action: fight }
+      - { t: 0.623, at: elvenking-halls, action: hold }
+      - { t: 0.679, at: lake-town, action: march }
+      - { t: 0.744, at: dale, action: march }
+      - { t: 0.834, at: dale, action: fight }
 
   - faction: men-of-lake-town
     mark: column
     weight: 3
     keyframes:
-      - { t: 0.74, at: lake-town, action: hold }
-      - { t: 0.82, at: dale, action: march }
-      - { t: 0.9, at: dale, action: fight }
+      - { t: 0.66, at: lake-town, action: hold }
+      - { t: 0.744, at: dale, action: march }
+      - { t: 0.834, at: dale, action: fight }
 
   # Thorin's company walled in behind the gate, then out of it at the charge.
   - faction: thorins-company
     mark: trickle
     weight: 1
     keyframes:
-      - { t: 0.7, at: erebor, action: hold }
-      - { t: 0.9, at: dale, action: fight }
+      - { t: 0.623, at: erebor, action: hold }
+      - { t: 0.834, at: dale, action: fight }
 
   # The eagles of the Misty Mountains, who had long hated goblins, saw them gather and come.
   - faction: eagles-of-the-misty-mountains
     mark: flight
     weight: 2
     keyframes:
-      - { t: 0.84, at: eagles-eyrie, action: hold }
-      - { t: 0.89, at: dale, action: fly }
-      - { t: 0.92, at: dale, action: fight }
-      - { t: 0.94, at: dale, action: fade }
+      - { t: 0.768, at: eagles-eyrie, action: hold }
+      - { t: 0.824, at: dale, action: fly }
+      - { t: 0.854, at: dale, action: fight }
+      - { t: 0.874, at: dale, action: fade }
 
   # Beorn came alone, as a bear, and a lone being is a character, not a faction (CLAUDE.md,
   # Decisions): so he is a plain `label` here, a body of one, and not a side.
@@ -160,10 +163,10 @@ hosts:
     mark: trickle
     weight: 1
     keyframes:
-      - { t: 0.86, at: beorns-house, action: hold }
-      - { t: 0.9, at: dale, action: march }
-      - { t: 0.92, at: dale, action: fight }
-      - { t: 0.94, at: dale, action: fade }
+      - { t: 0.792, at: beorns-house, action: hold }
+      - { t: 0.834, at: dale, action: march }
+      - { t: 0.854, at: dale, action: fight }
+      - { t: 0.874, at: dale, action: fade }
 
 # The three roads of 2941, each painted as the telling reaches its stops. Where the company's
 # road and Bilbo's and Gandalf's are the same road they are the same stretch, and a leg with no
@@ -171,6 +174,6 @@ hosts:
 # at the end; Gandalf's turns off at the Forest Gate to Dol Guldur and is back at Dale for the
 # battle; the dwarves' ends at the door of the Mountain.
 roads:
-  - { journey: gandalfs-road-2941, from: 0, to: 0.97 }
-  - { journey: the-road-to-erebor, from: 0.09, to: 0.7 }
-  - { journey: there-and-back-again, from: 0.09, to: 0.97 }
+  - { journey: gandalfs-road-2941, from: 0, to: 0.93 }
+  - { journey: the-road-to-erebor, from: 0.09, to: 0.623 }
+  - { journey: there-and-back-again, from: 0.09, to: 0.93 }
