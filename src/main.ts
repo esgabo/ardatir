@@ -28,6 +28,7 @@ import type { Soundstage } from './sound/engine';
 import { DUCK, SILENCE } from './sound/scape';
 import type { Stage } from './scene/stage';
 import { zoomFor } from './scene/framing';
+import { restOf, sweepLimits, tapSlop, turnedOffset, turnStep } from './scene/sweep';
 import { Opening, openingSeen } from './opening';
 import { renderLearn, sayHint } from './learn';
 import './style.css';
@@ -256,10 +257,25 @@ async function loadStage(load?: StageLoad): Promise<void> {
   if (event.stage === 'cosmos') {
     controls.autoRotate = true;
     controls.autoRotateSpeed = 0.25;
+    renderer.domElement.style.cursor = '';
+    restAzimuth = null;
     controls.minDistance = 6;
     controls.maxDistance = 40;
   } else {
-    controls.enableRotate = false; // keep the isometric angle; pan + zoom only
+    // A drag turns the diorama a little either side of its staged angle and it settles back
+    // when let go (scene/sweep.ts, DESIGN §9.6): never far enough to show a tile from a side it
+    // was not built for. The vertical angle is locked, so it turns and does not tilt.
+    const rest = restOf(stage.camera.position.clone().sub(stage.target));
+    const { min, max } = sweepLimits(rest.azimuth);
+    controls.minAzimuthAngle = min;
+    controls.maxAzimuthAngle = max;
+    controls.minPolarAngle = controls.maxPolarAngle = rest.polar;
+    controls.rotateSpeed = 0.25; // the whole sweep in about a fifth of the screen's height of drag
+    restAzimuth = rest.azimuth;
+    dragging = false;
+    controls.addEventListener('start', () => { dragging = true; renderer.domElement.style.cursor = 'grabbing'; });
+    controls.addEventListener('end', () => { dragging = false; renderer.domElement.style.cursor = 'grab'; });
+    renderer.domElement.style.cursor = 'grab';
     controls.screenSpacePanning = true;
     controls.minZoom = 0.5;
     // Room for a staged framing to come right in: holding one room of Bag End in frame is
@@ -966,7 +982,7 @@ const ray = new THREE.Raycaster();
 let down: { x: number; y: number } | null = null;
 renderer.domElement.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
 renderer.domElement.addEventListener('pointerup', (e) => {
-  if (!down || page || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5 || !stage.pick) return;
+  if (!down || page || Math.hypot(e.clientX - down.x, e.clientY - down.y) > tapSlop(e.pointerType) || !stage.pick) return;
   const r = renderer.domElement.getBoundingClientRect();
   const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, stage.camera);
@@ -1013,6 +1029,21 @@ eventFold.addEventListener('click', () => {
 // stage there is nothing to be an offset from, so the first frame lands on the shot exactly,
 // which is what makes a deep link open on the view the author composed.
 let staged: { x: number; z: number; zoom: number } | null = null;
+
+// The turn (scene/sweep.ts): while the visitor's hand is off the diorama the view eases back to
+// the staged angle, by turning the camera round the target. The same step is applied to nothing
+// else: the shot and the follow move camera and target together, so they never change the angle.
+let restAzimuth: number | null = null;
+let dragging = false;
+const turnOffset = new THREE.Vector3();
+function springBack(dt: number): void {
+  if (restAzimuth === null || dragging) return;
+  turnOffset.copy(stage.camera.position).sub(controls.target);
+  const step = turnStep(Math.atan2(turnOffset.x, turnOffset.z), restAzimuth, dt);
+  if (step === 0) return;
+  const turned = turnedOffset(turnOffset, step);
+  stage.camera.position.set(controls.target.x + turned.x, controls.target.y + turned.y, controls.target.z + turned.z);
+}
 const stagedStep = new THREE.Vector3();
 function keepStaged(): void {
   const shot = stage.framing?.(state.t);
@@ -1069,6 +1100,7 @@ function frame(): void {
   stage.update(state.t, ambient, clock.duration);
   keepStaged();   // the author's shot for this moment
   keepFramed(dt); // then the followed character, if any, nudged back into it
+  springBack(dt);  // and a turned view eased home once the hand is off it
   opening.sync(state.t);
   flash.style.opacity = String(stage.flash?.(state.t) ?? 0);
   controls.update();
@@ -1088,4 +1120,4 @@ async function start(): Promise<void> {
 start().catch(showLoadError);
 
 // Handy for debugging and automated screenshots.
-Object.assign(window, { ardatir: { state, seek: seekTo, page: () => page } });
+Object.assign(window, { ardatir: { state, seek: seekTo, page: () => page, azimuth: () => Math.atan2(stage.camera.position.x - controls.target.x, stage.camera.position.z - controls.target.z) * 180 / Math.PI } });
