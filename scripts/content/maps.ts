@@ -40,7 +40,7 @@ export interface GeographyContext {
 const KEYS: Record<GeographyKind, string[]> = {
   seas: ['id', 'name', 'points'],
   lakes: ['id', 'name', 'points'],
-  ranges: ['id', 'name', 'course', 'place', 'width', 'height', 'snow'],
+  ranges: ['id', 'name', 'course', 'place', 'width', 'height', 'snow', 'fine'],
   rivers: ['id', 'name', 'course', 'place'],
   forests: ['id', 'name', 'course', 'width', 'circle', 'place'],
   grounds: ['id', 'name', 'kind', 'points'],
@@ -234,6 +234,8 @@ function readFeature(
     else f.height = h;
     if (raw.snow !== undefined && typeof raw.snow !== 'boolean') { C.error(file, `${where}: snow: true or false`); ok = false; }
     else if (raw.snow) f.snow = true;
+    if (raw.fine !== undefined && typeof raw.fine !== 'boolean') { C.error(file, `${where}: fine: true or false`); ok = false; }
+    else if (raw.fine) f.fine = true;
     if (ok && f.width === undefined) { C.error(file, `${where}: a range needs a width, edge to edge (or a place whose map entry has one)`); ok = false; }
   }
   if (kind === 'forests' && ok && f.points && f.width === undefined) { C.error(file, `${where}: a forest along a course needs a width (or use a circle)`); ok = false; }

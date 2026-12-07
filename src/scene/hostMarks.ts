@@ -179,6 +179,11 @@ class Canvas {
   poly(pts: readonly (readonly [number, number])[], shade: number) {
     for (let i = 1; i + 1 < pts.length; i++) this.tri([pts[0][0], pts[0][1]], [pts[i][0], pts[i][1]], [pts[i + 1][0], pts[i + 1][1]], shade);
   }
+  /** A small convex polygon lying level, at the height of the highest ground under its corners. */
+  level(pts: readonly (readonly [number, number])[], shade: number) {
+    const y = Math.max(...pts.map(([x, z]) => this.ground(x, z))) + this.lift + 0.02;
+    for (let i = 1; i + 1 < pts.length; i++) for (const [x, z] of [pts[0], pts[i], pts[i + 1]]) this.vertex(x, z, shade, y);
+  }
 }
 
 type V = readonly [number, number];
@@ -262,7 +267,7 @@ const swarm = (p: MarkPlacement): Shape => (c, grow) => {
     const wob = 0.07 * r;
     const x = p.x + Math.cos(a) * d + Math.sin(p.ambient * 1.3 + i * 1.7) * wob;
     const z = p.z + Math.sin(a) * d + Math.cos(p.ambient * 1.1 + i * 2.3) * wob;
-    c.poly([[x, z - speck], [x + speck, z], [x, z + speck], [x - speck, z]], 0.75 + 0.25 * hash(p.seed, i + 40));
+    c.level([[x, z - speck], [x + speck, z], [x, z + speck], [x - speck, z]], 0.75 + 0.25 * hash(p.seed, i + 40));
   }
 };
 

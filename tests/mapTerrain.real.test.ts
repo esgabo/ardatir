@@ -113,6 +113,20 @@ describe.skipIf(!have)(have ? 'mapTerrain on the real Middle-earth geography' : 
     expect(h('erebor')).toBeGreaterThan(h('dale') + 1);
   });
 
+  it('Mordor\'s ash is Gorgoroth and Lithlad; the worked fields of Nurn by their sea are not ash (#143)', () => {
+    for (const [x, z] of [[67, 66], [80, 62], [88, 62]]) expect(surfaceAt(geo, x, z), `${x}, ${z}`).toBe('ashen');
+    for (const [x, z] of [[70, 77], [80, 85], [90, 76], [86, 68.5]]) expect(surfaceAt(geo, x, z), `${x}, ${z}`).not.toBe('ashen');
+  });
+
+  it('the valley of Dale lies between two spurs of the Mountain, where the hosts of the battle stand (#143)', () => {
+    // The elves took the southern spur, the men and Dáin the eastern (The Hobbit, ch. 17); the goblins filled the valley between.
+    const valley = heightAt(geo, 74.45, -12.45);
+    expect(heightAt(geo, 72.9, -11.1), 'the southern spur').toBeGreaterThan(valley + 0.5);
+    expect(heightAt(geo, 76.15, -12.2), 'the eastern spur').toBeGreaterThan(valley + 0.5);
+    expect(surfaceAt(geo, 74, -12)).not.toBe('mountain');
+    expect(geo.ranges.filter((r) => r.fine).map((r) => r.id)).toEqual(['lonely-mountain', 'erebor-south-spur', 'erebor-east-spur']);
+  });
+
   it('the White Mountains read as snowy on their highest peaks', () => {
     const wm = geo.ranges.find((r) => r.id === 'white-mountains')!;
     let snow = 0;

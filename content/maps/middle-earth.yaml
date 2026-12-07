@@ -156,7 +156,7 @@ ranges:
       - [26, 66]     # above the Gap of Rohan's southern door; the Thrihyrne leaves it here to the north
       - paths-of-the-dead   # the Dwimorberg and the Paths beneath it
       - [40, 67]     # the range runs east, the beacon-hills on its northern side between Rohan and Gondor
-      - mindolluin   # the range ends at Minas Tirith's mountain
+      - [50.4, 66]   # the high crest ends at Mindolluin's summit, a little short of its eastern knee, on which Minas Tirith is built below the snows (The Return of the King, "Minas Tirith")
 
   # The north-western shoulder of the range, in which the Deep and the Hornburg lie.
   - id: thrihyrne
@@ -208,9 +208,32 @@ ranges:
     name: { en: The Lonely Mountain, es: La Montaña Solitaria }
     height: 5
     width: 1.8
+    fine: true       # seen close in the battle before its gate, so the ground here is cut finer than the grid
     course:
       - [75, -13.9]     # the Mountain's mass lies north of its Front Gate, which looks south over Dale (The Hobbit, ch. 11); the place's own anchor is on this southern face
       - [75.3, -14.5]   # its summit ridge, running away from the valley where the battle was fought
+
+  # The two arms of the Mountain that hold the valley of Dale between them (The Hobbit, ch. 11 and 17).
+  # No text gives their length or exact line: short, low crests, either side of Dale and the Front Gate.
+  - id: erebor-south-spur
+    name: { en: The southern spur, es: La estribación sur }
+    height: 2
+    width: 0.6
+    fine: true
+    course:
+      - [73.9, -14.2]   # it leaves the Mountain's south-western side
+      - [72.7, -12.8]   # and bends south, west of Dale
+      - [72.6, -11]     # its end, where the elves drew up (ch. 17)
+
+  - id: erebor-east-spur
+    name: { en: The eastern spur, es: La estribación este }
+    height: 2
+    width: 0.6
+    fine: true
+    course:
+      - [75.9, -14.1]   # it leaves the Mountain's eastern side
+      - [76.35, -12.8]  # running south, east of the valley
+      - [76.2, -11.7]   # its end, held by the men and Dáin's dwarves (ch. 17)
 
   - id: mount-doom
     name: { en: Mount Doom, es: El Monte del Destino }
@@ -344,16 +367,15 @@ forests:
 grounds:
   - id: mordor
     name: { en: Mordor, es: Mordor }
-    kind: ashen      # a land of ash, slag and thorn within its mountains (The Two Towers, "The Black Gate is Closed"; The Return of the King, "The Land of Shadow")
+    kind: ashen      # the ash of Gorgoroth and Lithlad in the north (The Return of the King, "The Land of Shadow"); Nurn's worked fields in the south, by their sea, are not drawn as ash
     points:
       - [63, 57]     # the north-west corner inside the Morannon, where the two ranges meet
       - [72, 58]     # along the Ash Mountains' southern foot
       - [90, 57]     # the Ash Mountains' east end
-      - [94, 70]     # the open east: no wall, so the edge is drawn straight
-      - [88, 86]     # the Mountains of Shadow's eastern run-out
-      - [70, 86]     # inside their southern wall
-      - [64, 78]     # inside their western wall
-      - [63, 68]     # under Cirith Ungol
+      - [91, 65]     # Lithlad, the plain of ash east of Barad-dûr; its southern edge is drawn straight
+      - [80, 67]     # short of the Sea of Núrnen and the fields about it
+      - [70, 71]     # Gorgoroth's southern end
+      - [63, 70]     # under Cirith Ungol
       - [63, 60]     # back to the north-west corner
 
   - id: dagorlad

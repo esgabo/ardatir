@@ -218,6 +218,7 @@ ranges:
     height: 5                    # 1 (low hills) to 5 (the highest peaks); anything else is an error
     width: 3.5                   # edge to edge, in units
     snow: true                   # its crests carry snow; left out, the range is bare rock however tall
+    fine: true                   # seen close: the ground by it is cut finer than the grid (the Lonely Mountain and its spurs)
     course: [ … ]                # [x, z] points or place ids, at least two
 rivers:
   - id: anduin
@@ -263,7 +264,7 @@ unit of the water passes; a place well out in it means a coordinate or an outlin
 one of them moves.
 
 Errors: an unknown `map` id, a feature id that is not kebab-case or is repeated, a sea or lake of
-fewer than three points, a course of fewer than two, a `range` whose `height` is not 1–5, whose `snow` is not true or false, or whose
+fewer than three points, a course of fewer than two, a `range` whose `height` is not 1–5, whose `snow` or `fine` is not true or false, or whose
 width is missing, a forest along a course with no width, a `ground` whose `kind` is not `ashen`, `marsh` or `barren`, a point past ±500, and a place that is
 unknown or not on the map. `npm run map` draws the water, named ground, woods, ranges and rivers under the
 places in `out/map/<map>.svg`, a review aid that never ships.
@@ -304,7 +305,7 @@ confidence list on #88), so a river or a ring may move when a place does.
   on a river still stands on land.
 - `buildTerrain(geo, { cell, palette })`: flat-shaded, vertex-coloured triangles on a slab with cut earth
   sides. `cell` 1 stays under 60 000 triangles, cell 2 (low quality) under 20 000 (a test). A geography whose extent would give more than `MAX_TRIANGLES` (60 000) at the asked cell is built at the finest cell that fits (`cellFor`): the real Middle-earth frame is a little wider than a cell of exactly 1 allows.
-- **The facets** (#143): the grid's corners stray a little from square, the same way every time, and a corner near a coast is moved onto it, so a shore follows its outline instead of stepping. A wood's corners stand a little above its floor (the canopy; `heightAt`, where places and roads stand, does not change). Each face takes the colour of its surface: sea shallow to deep away from a coast, low ground easing to upland and, gently, to a north and a south tint, steep rock darker, pools in a marsh, and a tone of its own with no pattern.
+- **The facets** (#143): the grid's corners stray a little from square, the same way every time, and a face a coast crosses is cut there, so a shore follows its outline instead of stepping, at any zoom. By a range that says `fine: true` each face is cut into sixteen on the ground itself (with no gap where they meet the others), because a mountain narrower than two cells would otherwise be three great slabs up close. A wood's corners stand a little above its floor (the canopy; `heightAt`, where places and roads stand, does not change). Each face takes the colour of its surface: sea shallow to deep away from a coast, low ground easing to upland and, gently, to a north and a south tint, steep rock darker, pools in a marsh, and a tone of its own with no pattern.
 - **The colours** are the palette's (`src/scene/mapPalette.ts`): a hex there is what a flat face shows under the stage's lights (`albedoFor`).
 - The sea runs to the slab's edge: past the outermost point the geography draws, the ground continues as it is at the nearest point inside, so an ocean is never given a shore nobody drew. A place stands on land or within 1 unit of water (Lake-town stands on its lake); the terrain never sees places.
 - `insidePolygon` and `distanceToPolygon` in `src/data/geometry.ts` say whether a point is in a sea

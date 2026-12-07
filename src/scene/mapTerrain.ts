@@ -26,6 +26,8 @@ const CANOPY = 0.18;        // how far a wood stands above its floor, at least, 
 const SHALLOWS = 2.5;       // the water eases from its shallow colour to its deep one over this distance from a coast
 const TONE = 0.03;          // how far a face's own tone strays from its surface's colour
 const JITTER = 0.22;        // how far a corner of the grid strays from square, in cells: irregular facets, as the dioramas' are
+const FINE = 4;             // by a range that asks for it (`fine`), each face is cut into this many a side, so a lone mountain and its spurs have a shape up close
+const COAST_STEPS = 10;     // halvings to find where an edge of a face crosses a coast
 
 const smooth = (t: number) => { const c = Math.max(0, Math.min(1, t)); return c * c * (3 - 2 * c); };
 const undulation = (x: number, z: number) => 0.03 * (Math.sin(x * 1.7 + z * 0.9) + Math.sin(x * 0.6 - z * 1.3)) / 2;
@@ -61,12 +63,12 @@ const coastDistance = (f: MapFeature, x: number, z: number): number => {
   return d;
 };
 
-const water = (geo: MapGeography, x: number, z: number): { kind: 'sea' | 'lake'; depth: number } | undefined => {
+const water = (geo: MapGeography, x: number, z: number): { kind: 'sea' | 'lake'; depth: number; off: number } | undefined => {
   for (const [list, kind] of [[geo.seas, 'sea'], [geo.lakes, 'lake']] as const) {
     for (const f of list) {
       if (f.points && !beyond(f, x, z, 0) && insidePolygon(x, z, f.points)) {
         const d = coastDistance(f, x, z);
-        return { kind, depth: -(0.05 + (kind === 'sea' ? 0.1 : 0.04) * Math.min(d, 4)) };
+        return { kind, depth: -(0.05 + (kind === 'sea' ? 0.1 : 0.04) * Math.min(d, 4)), off: d };
       }
     }
   }
@@ -128,29 +130,39 @@ const clampTo = (geo: MapGeography, x: number, z: number): { x: number; z: numbe
   return { x: cx, z: cz, outside: x < b.x0 + e || x > b.x1 - e || z < b.z0 + e || z > b.z1 - e };
 };
 
-/** The height of the ground at (x, z): the sea and lakes below 0, everything else at or above it. */
-export function heightAt(geo: MapGeography, x0: number, z0: number): number {
+/** Whether (x, z) is in the sea or a lake. */
+const isWet = (geo: MapGeography, x0: number, z0: number): boolean => {
+  const { x, z } = clampTo(geo, x0, z0);
+  const holds = (f: MapFeature) => !!f.points && !beyond(f, x, z, 0) && insidePolygon(x, z, f.points);
+  return geo.seas.some(holds) || geo.lakes.some(holds);
+};
+
+/** One look at (x, z): what the ground is, how high, and in water how far out from the coast. */
+interface Survey { surface: Surface; height: number; off: number }
+
+function survey(geo: MapGeography, x0: number, z0: number): Survey {
   const { x, z } = clampTo(geo, x0, z0);
   const w = water(geo, x, z);
-  if (w) return w.depth;
-  const ground = LAND + undulation(x, z) + rangeAt(geo, x, z).rise - riverDip(geo, x, z);
-  return Math.max(0, ground * smooth(shoreDistance(geo, x, z, SHORE) / SHORE));
+  if (w) return { surface: w.kind, height: w.depth, off: w.off };
+  const range = rangeAt(geo, x, z);
+  const shore = shoreDistance(geo, x, z, SHORE);
+  const height = Math.max(0, (LAND + undulation(x, z) + range.rise - riverDip(geo, x, z)) * smooth(shore / SHORE));
+  // A range that meets the water is flattened to the shore, so it is not mountain or snow there.
+  let surface: Surface = 'land';
+  if (range.over <= FLANK && shore >= SHORE) surface = range.snow && range.over === 0 && LAND + range.rise > SNOW_LINE ? 'snow' : 'mountain';
+  else {
+    const named = geo.grounds?.find((f) => f.points && !beyond(f, x, z, 0) && insidePolygon(x, z, f.points));
+    if (named) surface = named.kind!;
+    else if (geo.forests.some((f) => !beyond(f, x, z, f.circle ? 0 : (f.width ?? 2) / 2) && inForest(f, x, z))) surface = 'forest';
+  }
+  return { surface, height, off: 0 };
 }
 
+/** The height of the ground at (x, z): the sea and lakes below 0, everything else at or above it. */
+export const heightAt = (geo: MapGeography, x: number, z: number): number => survey(geo, x, z).height;
+
 /** What the ground at (x, z) is, for its colour and for what stands on it. */
-export function surfaceAt(geo: MapGeography, x0: number, z0: number): Surface {
-  const { x, z } = clampTo(geo, x0, z0);
-  const w = water(geo, x, z);
-  if (w) return w.kind;
-  const range = rangeAt(geo, x, z);
-  // A range that meets the water is flattened to the shore (heightAt), so it is not mountain or snow there.
-  const ground = LAND + range.rise;
-  if (range.over <= FLANK && shoreDistance(geo, x, z, SHORE) >= SHORE) return range.snow && range.over === 0 && ground > SNOW_LINE ? 'snow' : 'mountain';
-  const named = geo.grounds?.find((f) => f.points && !beyond(f, x, z, 0) && insidePolygon(x, z, f.points));
-  if (named) return named.kind!;
-  if (geo.forests.some((f) => inForest(f, x, z))) return 'forest';
-  return 'land';
-}
+export const surfaceAt = (geo: MapGeography, x: number, z: number): Surface => survey(geo, x, z).surface;
 
 export interface Terrain {
   /** Three vertices a triangle, x y z each: flat-shaded, nothing shared. */
@@ -177,14 +189,29 @@ const CELL_STEP = 0.05;
 /** The most triangles a terrain may have, whatever cell was asked for (docs/MAP.md, "Terrain"). */
 export const MAX_TRIANGLES = 60_000;
 
-/** The smallest cell (at least 1, in steps of 0.05) that keeps `buildTerrain` at or under `maxTriangles` for this geography's extent. */
+/** Roughly how many triangles cutting along the coasts and cutting finer by `fine` ranges add to a grid of this cell. */
+function extraFaces(geo: MapGeography, cell: number): number {
+  let coast = 0, fine = 0;
+  for (const f of [...geo.seas, ...geo.lakes]) {
+    f.points?.forEach((p, i) => { const q = f.points![(i + 1) % f.points!.length]; if (!f.open?.includes(i)) coast += Math.hypot(q[0] - p[0], q[1] - p[1]); });
+  }
+  for (const r of geo.ranges) {
+    if (!r.fine || !r.points) continue;
+    const reach = (r.width ?? 2) / 2 + FOOT + cell;
+    const long = r.points.slice(1).reduce((sum, q, i) => sum + Math.hypot(q[0] - r.points![i][0], q[1] - r.points![i][1]), 0);
+    fine += ((2 * reach * long + Math.PI * reach * reach) / (cell * cell)) * 2 * (FINE * FINE - 1);
+  }
+  return Math.ceil((5 * coast) / cell + fine);
+}
+
+/** The smallest cell (at least 1, in steps of 0.05) that keeps `buildTerrain` at or under `maxTriangles` for this geography. */
 export function cellFor(geo: MapGeography, maxTriangles: number): number {
   const { x0, x1, z0, z1 } = boundsOf(geo);
   for (let k = 0; ; k++) {
     const cell = 1 + k * CELL_STEP;
     const nx = Math.ceil((x1 - x0) / cell), nz = Math.ceil((z1 - z0) / cell);
     // One cell is the smallest mesh there is (10 triangles): a budget below it cannot be met, so stop there.
-    if (nx * nz * 2 + (nx + nz) * 4 <= maxTriangles || (nx === 1 && nz === 1)) return Math.round(cell * 100) / 100;
+    if (nx * nz * 2 + (nx + nz) * 4 + extraFaces(geo, cell) <= maxTriangles || (nx === 1 && nz === 1)) return Math.round(cell * 100) / 100;
   }
 }
 
@@ -195,30 +222,11 @@ const hash = (seed: number): number => {
   return ((x ^ (x >>> 16)) >>> 0) / 0xffffffff;
 };
 
-/** The nearest point of any coast within `reach` of (x, z), if there is one. */
-function shorePoint(geo: MapGeography, x: number, z: number, reach: number): [number, number] | undefined {
-  let best = reach, found: [number, number] | undefined;
-  for (const list of [geo.seas, geo.lakes]) {
-    for (const f of list) {
-      if (!f.points || beyond(f, x, z, best)) continue;
-      for (let i = 0; i < f.points.length; i++) {
-        if (f.open?.includes(i)) continue;
-        const a = f.points[i], b = f.points[(i + 1) % f.points.length];
-        const dx = b[0] - a[0], dz = b[1] - a[1];
-        const u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
-        const px = a[0] + dx * u, pz = a[1] + dz * u, d = Math.hypot(x - px, z - pz);
-        if (d <= best) { best = d; found = [px, pz]; }
-      }
-    }
-  }
-  return found;
-}
-
 type Rgb = [number, number, number];
 const mix = (a: Rgb, b: Rgb, t: number): Rgb => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
-/** What a face of the top is painted, from what the ground is at its middle, how high and how steep it lies. */
-function painter(geo: MapGeography, p: MapPalette) {
+/** What a face of the top is painted, from what the ground is, how high and how steep it lies and, in water, how far out. */
+function painter(p: MapPalette) {
   const known = new Map<string, Rgb>();
   const c = (hex: string): Rgb => {
     let v = known.get(hex);
@@ -227,14 +235,9 @@ function painter(geo: MapGeography, p: MapPalette) {
   };
   return {
     c,
-    face(x: number, z: number, h: number, flat: number, roll: number, ashore?: Surface): Rgb {
-      const here = surfaceAt(geo, x, z);
-      const surface = ashore && (here === 'sea' || here === 'lake') ? ashore : here;
+    face(surface: Surface, z: number, h: number, flat: number, roll: number, off: number): Rgb {
       switch (surface) {
-        case 'sea': {
-          const at = clampTo(geo, x, z);
-          return mix(c(p.seaShallow), c(p.seaDeep), smooth(shoreDistance(geo, at.x, at.z, SHALLOWS) / SHALLOWS));
-        }
+        case 'sea': return mix(c(p.seaShallow), c(p.seaDeep), smooth(off / SHALLOWS));
         case 'lake': return c(p.lake);
         case 'snow': return c(p.snow);
         case 'mountain': return c(flat < 0.6 ? p.rockDark : p.rock);
@@ -263,28 +266,57 @@ export function buildTerrain(geo: MapGeography, opts: { cell: number; maxTriangl
   const nx = Math.max(1, Math.ceil((x1 - x0) / cell)), nz = Math.max(1, Math.ceil((z1 - z0) / cell));
   const dx = (x1 - x0) / nx, dz = (z1 - z0) / nz;
   const xs = (i: number) => x0 + i * dx, zs = (j: number) => z0 + j * dz;
-  const paint = painter(geo, opts.palette ?? PALETTES[MAP_PALETTE]);
-  // The grid's corners, each a little off square (the same way every time). One within reach of a coast is
-  // then moved onto it, so the faces meet along the outline and a shore is drawn as the geography has it, not
-  // as a flight of steps. The slab's rim stays square.
-  const reach = 0.45 * Math.min(dx, dz);
-  const corner: { p: number[]; dry: Surface | undefined }[] = [];
+  const paint = painter(opts.palette ?? PALETTES[MAP_PALETTE]);
+  // The grid's corners, each a little off square (the same way every time). The slab's rim stays square.
+  interface Corner { p: number[]; surface: Surface; wet: boolean; off: number }
+  const corner: Corner[] = [];
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
     const inner = i > 0 && i < nx && j > 0 && j < nz;
     const x = xs(i) + (inner ? JITTER * dx * (2 * hash(3 * corner.length + 1) - 1) : 0);
     const z = zs(j) + (inner ? JITTER * dz * (2 * hash(3 * corner.length + 2) - 1) : 0);
-    const shore = inner ? shorePoint(geo, x, z, reach) : undefined;
-    if (shore) { corner.push({ p: [shore[0], 0, shore[1]], dry: undefined }); continue; }
-    const surface = surfaceAt(geo, x, z);
+    const here = survey(geo, x, z);
     // A wood's corners stand up off its floor, unevenly: the canopy. Only the drawing does; `heightAt`, where
     // places and roads stand, is the ground itself.
-    const y = heightAt(geo, x, z) + (surface === 'forest' ? CANOPY * (1 + hash(corner.length)) : 0);
-    corner.push({ p: [x, y, z], dry: surface === 'sea' || surface === 'lake' ? undefined : surface });
+    const y = here.height + (here.surface === 'forest' ? CANOPY * (1 + hash(corner.length)) : 0);
+    corner.push({ p: [x, y, z], surface: here.surface, wet: here.surface === 'sea' || here.surface === 'lake', off: here.off });
   }
   const at = (i: number, j: number) => corner[j * (nx + 1) + i];
-  const H = (i: number, j: number) => at(i, j).p[1];
+  const cornersOf = (i: number, j: number): [Corner[], Corner[]] => [[at(i, j), at(i, j + 1), at(i + 1, j)], [at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)]];
 
-  const topFaces = nx * nz * 2, sideFaces = (nx + nz) * 2 * 2;
+  /** Where the edge between a corner ashore and one in the water meets the coast: the same point from either face that shares it. */
+  const coast = (a: Corner, b: Corner): number[] => {
+    const [dry, wet] = a.wet ? [b, a] : [a, b];
+    const along = (t: number) => [dry.p[0] + (wet.p[0] - dry.p[0]) * t, 0, dry.p[2] + (wet.p[2] - dry.p[2]) * t];
+    let lo = 0, hi = 1;
+    for (let k = 0; k < COAST_STEPS; k++) {
+      const mid = (lo + hi) / 2, [x, , z] = along(mid);
+      if (isWet(geo, x, z)) hi = mid; else lo = mid;
+    }
+    return along((lo + hi) / 2);
+  };
+
+  // The cells cut finer: those by a range that asks for it, with no water in them (a coast is cut its own way).
+  const fine = new Set<number>();
+  for (const r of geo.ranges) {
+    if (!r.fine || !r.points) continue;
+    const reach = (r.width ?? 2) / 2 + FOOT + 0.7 * cell, b = boxOf(r);
+    const from = (v: number, o: number, d: number) => Math.max(0, Math.floor((v - o) / d));
+    for (let j = from(b.z0 - reach, z0, dz); j <= Math.min(nz - 1, from(b.z1 + reach, z0, dz)); j++) {
+      for (let i = from(b.x0 - reach, x0, dx); i <= Math.min(nx - 1, from(b.x1 + reach, x0, dx)); i++) {
+        if (distanceToLine(xs(i) + dx / 2, zs(j) + dz / 2, r.points as LinePoint[]) <= reach && !cornersOf(i, j).flat().some((c) => c.wet)) fine.add(j * nx + i);
+      }
+    }
+  }
+
+  // How many faces there will be: a face a coast crosses is cut into three, one cut fine into FINE².
+  const straddles = (t: Corner[]) => t.some((c) => c.wet) && t.some((c) => !c.wet);
+  let topFaces = nx * nz * 2 + fine.size * 2 * (FINE * FINE - 1);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) topFaces += cornersOf(i, j).filter(straddles).length * 2;
+  const rim: [Corner, Corner][] = [];
+  for (let i = 0; i < nx; i++) rim.push([at(i + 1, 0), at(i, 0)], [at(i, nz), at(i + 1, nz)]);
+  for (let j = 0; j < nz; j++) rim.push([at(0, j), at(0, j + 1)], [at(nx, j + 1), at(nx, j)]);
+  const sideFaces = rim.reduce((sum, [a, b]) => sum + (a.wet === b.wet ? 2 : 4), 0);
+
   const positions = new Float32Array((topFaces + sideFaces) * 9);
   const colors = new Float32Array((topFaces + sideFaces) * 9);
   let n = 0;
@@ -303,13 +335,59 @@ export function buildTerrain(geo: MapGeography, opts: { cell: number; maxTriangl
     const nxn = u[1] * v[2] - u[2] * v[1], ny = u[2] * v[0] - u[0] * v[2], nzn = u[0] * v[1] - u[1] * v[0];
     return Math.abs(ny) / (Math.hypot(nxn, ny, nzn) || 1);
   };
+  const painted = (a: number[], b: number[], c: number[], surface: Surface, off: number) =>
+    face(a, b, c, paint.face(surface, (a[2] + b[2] + c[2]) / 3, (a[1] + b[1] + c[1]) / 3, level(a, b, c), hash(n + 7919), off));
+  /** A face, or the piece of one on one side of a coast: `own` are the grid's corners on that side. */
+  const piece = (a: number[], b: number[], c: number[], own: Corner[]) => {
+    let surface = own[0].surface;
+    // Where the corners disagree about the ground, the middle of the face says.
+    if (!own[0].wet && own.some((v) => v.surface !== surface)) {
+      const middle = survey(geo, (a[0] + b[0] + c[0]) / 3, (a[2] + b[2] + c[2]) / 3).surface;
+      if (middle !== 'sea' && middle !== 'lake') surface = middle;
+    }
+    painted(a, b, c, surface, own.reduce((sum, v) => sum + v.off, 0) / 3);   // a point on the coast is no way out at all
+  };
+  /** A face cut into FINE² on the ground itself. `lies[k]` says an edge (ab, ac, bc) is shared with a face that is not, so it stays straight. */
+  const cutFine = ([a, b, c]: Corner[], straight: [boolean, boolean, boolean]) => {
+    const points = new Map<number, number[]>();
+    const point = (u: number, v: number): number[] => {
+      let p = points.get(u * (FINE + 1) + v);
+      if (p) return p;
+      const flat = [0, 1, 2].map((k) => a.p[k] + ((b.p[k] - a.p[k]) * u + (c.p[k] - a.p[k]) * v) / FINE);
+      const edge = v === 0 ? straight[0] : u === 0 ? straight[1] : u + v === FINE ? straight[2] : false;
+      const isCorner = (u === 0 && v === 0) || u === FINE || v === FINE;
+      p = isCorner || edge ? flat : [flat[0], survey(geo, flat[0], flat[2]).height, flat[2]];
+      points.set(u * (FINE + 1) + v, p);
+      return p;
+    };
+    const small = (p: number[], q: number[], r: number[]) => {
+      const here = survey(geo, (p[0] + q[0] + r[0]) / 3, (p[2] + q[2] + r[2]) / 3);
+      painted(p, q, r, here.surface, here.off);
+    };
+    for (let u = 0; u < FINE; u++) for (let v = 0; v < FINE - u; v++) {
+      small(point(u, v), point(u + 1, v), point(u, v + 1));
+      if (u + v < FINE - 1) small(point(u + 1, v), point(u + 1, v + 1), point(u, v + 1));
+    }
+  };
+
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-    const p00 = at(i, j), p10 = at(i + 1, j), p01 = at(i, j + 1), p11 = at(i + 1, j + 1);
-    for (const tri of [[p00, p01, p10], [p10, p01, p11]]) {
-      const [a, b, c] = tri.map((v) => v.p);
-      const cx = (a[0] + b[0] + c[0]) / 3, cz = (a[2] + b[2] + c[2]) / 3;
-      // A face with a corner well ashore is ground, whatever its middle says: water never climbs the beach.
-      face(a, b, c, paint.face(cx, cz, (a[1] + b[1] + c[1]) / 3, level(a, b, c), hash(n + 7919), tri.find((v) => v.dry)?.dry));
+    const [first, second] = cornersOf(i, j);
+    if (fine.has(j * nx + i)) {
+      const plain = (di: number, dj: number) => i + di < 0 || i + di >= nx || j + dj < 0 || j + dj >= nz || !fine.has((j + dj) * nx + i + di);
+      cutFine(first, [plain(-1, 0), plain(0, -1), false]);    // west and north sides; the diagonal is this cell's own
+      cutFine(second, [false, plain(1, 0), plain(0, 1)]);     // east and south
+      continue;
+    }
+    for (const tri of [first, second]) {
+      if (!straddles(tri)) { piece(tri[0].p, tri[1].p, tri[2].p, tri); continue; }
+      // A coast crosses this face: cut it there, the odd corner's triangle on one side and the rest on the other.
+      const wets = tri.filter((v) => v.wet).length;
+      const k = tri.findIndex((v) => v.wet === (wets === 1));
+      const a = tri[k], b = tri[(k + 1) % 3], c = tri[(k + 2) % 3];
+      const ab = coast(a, b), ac = coast(a, c);
+      piece(a.p, ab, ac, [a]);
+      piece(ab, b.p, c.p, [b, c]);
+      piece(ab, c.p, ac, [b, c]);
     }
   }
   // The four cut sides: each edge cell's top edge, dropped to the floor.
@@ -318,13 +396,11 @@ export function buildTerrain(geo: MapGeography, opts: { cell: number; maxTriangl
     face(a, [a[0], FLOOR, a[2]], b, earth);
     face(b, [a[0], FLOOR, a[2]], [b[0], FLOOR, b[2]], earth);
   };
-  for (let i = 0; i < nx; i++) {
-    wall([xs(i + 1), H(i + 1, 0), z0], [xs(i), H(i, 0), z0]);
-    wall([xs(i), H(i, nz), z1], [xs(i + 1), H(i + 1, nz), z1]);
-  }
-  for (let j = 0; j < nz; j++) {
-    wall([x0, H(0, j), zs(j)], [x0, H(0, j + 1), zs(j + 1)]);
-    wall([x1, H(nx, j + 1), zs(j + 1)], [x1, H(nx, j), zs(j)]);
+  for (const [a, b] of rim) {
+    if (a.wet === b.wet) { wall(a.p, b.p); continue; }
+    const shore = coast(a, b);
+    wall(a.p, shore);
+    wall(shore, b.p);
   }
   return { positions, colors, triangles: n / 3 };
 }
