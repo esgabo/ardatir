@@ -387,7 +387,7 @@ Every place an arc's scenes, hosts and roads name must have an entry for the map
 
 #### `scenes`: when the telling reaches each event
 
-The diamonds need no authoring — every event of the arc is derived, and its place has coordinates. `scenes` says only **when the words arrive**: an event listed here lights at its `t` and stays lit (hollow before it, a filled diamond after), and an event of the arc that the telling never stops at is drawn hollow from the start, which reads as *there is a scene here, but these words are not about it*. The build checks each id is an event of this arc and that the `t`s rise in the arc's own story order.
+The diamonds need no authoring — every event of the arc is derived, and its place has coordinates. `scenes` says only **when the words arrive**: an event listed here lights at its `t` and stays lit (dim before it), and an event of the arc that the telling never stops at stays dim for good, which reads as *there is a scene here, but these words are not about it*. The build checks each id is an event of this arc and that the `t`s rise in the arc's own story order.
 
 Clicking a diamond opens that event (its stage, or its page) and pauses the telling; the back link returns to the arc at the same `t`, because the arc's route carries it (`#/arc/<id>?t=0.42`).
 

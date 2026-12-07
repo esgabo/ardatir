@@ -609,6 +609,7 @@ function applyRoute(r: Route): void {
     }
     const audioChanged = r.audio !== undefined && asAudio(r.audio) !== state.audio;
     if (audioChanged) state.audio = asAudio(r.audio);
+    resumeAt.delete(arc.id); // the telling is on screen again: the next way back is from wherever it is left next
     if (telling?.id === arc.id && world?.arc === arc.id && !page && !stageStale) {
       // Already on screen: come back to the moment the URL names, paused.
       if (r.t !== undefined) { state.playing = false; state.t = r.t; playhead = clock.secondsAt(r.t); }
