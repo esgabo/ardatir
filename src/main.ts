@@ -371,7 +371,8 @@ function applyRoute(r: Route): void {
     // The route and the loader exist; the stage that plays a telling over the map arrives with
     // #140. Until then an arc's link opens the front door, so no link is dead.
     const home = homeId();
-    if (home) navigate(eventHref(home, state.lang));
+    // Rewritten in place, never pushed: a redirect that costs a history entry traps Back (§7).
+    if (home) { history.replaceState(null, '', eventHref(home, state.lang)); applyRoute(parseRoute()); }
     return;
   }
   const target = r.eventId ? eventById(r.eventId) : undefined;
