@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildTerrain, cellFor, heightAt, shoreDistance, surfaceAt } from '../src/scene/mapTerrain.ts';
+import { boundsOf, buildTerrain, cellFor, heightAt, shoreDistance, surfaceAt } from '../src/scene/mapTerrain.ts';
+import { distanceToSegment, insidePolygon } from '../src/data/geometry.ts';
+import { albedoFor, PALETTES } from '../src/scene/mapPalette.ts';
 import { FIXTURE_GEOGRAPHY as geo, FIXTURE_PLACES } from './fixtures/mapGeography.ts';
 
 const at = (id: string) => FIXTURE_PLACES.find((p) => p.id === id)!;
@@ -147,5 +149,82 @@ describe('mapTerrain', () => {
     for (let z = -28; z < 20; z += 0.5) seen.add(surfaceAt(tall, 37.5, z));
     expect(seen.has('snow') && seen.has('mountain')).toBe(true);
     for (let z = -28; z < 20; z += 0.5) expect(surfaceAt(geo, 37.5, z)).toBe('snow');
+  });
+
+  const ash: typeof geo = { ...geo, grounds: [{ id: 'ash', kind: 'ashen', points: [[-10, 20], [10, 20], [10, 40], [-10, 40]] }, { id: 'wide', kind: 'barren', points: [[30, 15], [70, 15], [70, 30], [30, 30]] }] };
+
+  it('ground the geography names is that ground: ashen, with mountains and water still on top of it (#143)', () => {
+    expect(surfaceAt(ash, 0, 30)).toBe('ashen');
+    expect(surfaceAt(ash, 0, 0)).toBe('land');
+    expect(surfaceAt(ash, 37, 22)).toBe('snow');      // the range runs through the barren polygon and wins
+    expect(surfaceAt(ash, 63, 15.5)).toBe('lake');    // so does the lake
+    expect(surfaceAt(ash, 50, 20)).toBe('barren');
+  });
+
+  /** The colours of the top faces whose middle satisfies `where`. */
+  const faces = (g: typeof geo, where: (x: number, y: number, z: number) => boolean, palette = PALETTES.a) => {
+    const t = buildTerrain(g, { cell: 2, palette });
+    const out: { colour: number[]; ys: number[] }[] = [];
+    for (let i = 0; i < t.triangles; i++) {
+      const v = (k: number, a: number) => t.positions[i * 9 + k * 3 + a];
+      const x = (v(0, 0) + v(1, 0) + v(2, 0)) / 3, y = (v(0, 1) + v(1, 1) + v(2, 1)) / 3, z = (v(0, 2) + v(1, 2) + v(2, 2)) / 3;
+      if (where(x, y, z)) out.push({ colour: [t.colors[i * 9], t.colors[i * 9 + 1], t.colors[i * 9 + 2]], ys: [v(0, 1), v(1, 1), v(2, 1)] });
+    }
+    return out;
+  };
+
+  it('colours each face from the palette, with only a slight tone of its own, so a plain has no stripes (#143)', () => {
+    for (const palette of [PALETTES.a, PALETTES.b]) {
+      const want = albedoFor(palette.ashen, palette);
+      const seen = faces(ash, (x, y, z) => y > -0.5 && x > -8 && x < 8 && z > 22 && z < 38, palette);
+      expect(seen.length).toBeGreaterThan(50);
+      for (const f of seen) f.colour.forEach((c, k) => expect(Math.abs(c / want[k] - 1)).toBeLessThan(0.035));
+      expect(new Set(seen.map((f) => f.colour[0].toFixed(5))).size).toBeGreaterThan(seen.length / 2);
+    }
+  });
+
+  it('a wood stands up from the ground as a canopy; the ground under its places is unchanged (#143)', () => {
+    const wood = faces(geo, (x, _, z) => Math.hypot(x - 20, z - 50) < 3);
+    const top = Math.max(...wood.flatMap((f) => f.ys));
+    expect(top).toBeGreaterThan(heightAt(geo, 20, 50) + 0.15);
+    expect(heightAt(geo, 20, 50)).toBeLessThan(0.3);
+  });
+
+  it('draws a coast along its outline, not in the steps of the grid (#143)', () => {
+    // A slanting shore, so the grid cannot follow it by luck.
+    const ring: [number, number][] = [[-30, -20], [-8, -20], [11, 33], [-30, 33]];
+    const slant: typeof geo = { ...geo, seas: [{ id: 'slant', points: ring, open: [0, 2, 3] }] };
+    const sea = new Set([...[PALETTES.a.seaDeep, PALETTES.a.seaShallow].map((hex) => albedoFor(hex, PALETTES.a))]);
+    const [deep, shallow] = [...sea];
+    const t = buildTerrain(slant, { cell: 2 });
+    let checked = 0;
+    for (let i = 0; i < t.triangles; i++) {
+      const r = t.colors[i * 9];
+      if (r < deep[0] * 0.96 || r > shallow[0] * 1.04) continue;          // not a sea face
+      const ratio = t.colors[i * 9 + 2] / r;
+      if (ratio < (deep[2] / deep[0] < shallow[2] / shallow[0] ? deep[2] / deep[0] : shallow[2] / shallow[0]) - 0.02) continue;
+      for (let k = 0; k < 3; k++) {
+        const x = t.positions[i * 9 + k * 3], y = t.positions[i * 9 + k * 3 + 1], z = t.positions[i * 9 + k * 3 + 2];
+        if (y < -0.9 || z < -18 || z > 31 || x < -20) continue;           // the slab's walls and frame
+        checked++;
+        const edge = distanceToSegment(x, z, ring[1], ring[2]);
+        expect(insidePolygon(x, z, ring) || edge < 0.01, `a sea face reaches ashore at ${x.toFixed(2)}, ${z.toFixed(2)} (${edge.toFixed(2)})`).toBe(true);
+      }
+    }
+    expect(checked).toBeGreaterThan(100);
+  });
+
+  it('lays its faces unevenly, so a wood is no checkerboard and a range no rail; the slab stays square (#143)', () => {
+    const t = buildTerrain(geo, { cell: 2 });
+    const b = boundsOf(geo);
+    const xs = new Set<string>();
+    let outside = 0;
+    for (let i = 0; i < t.triangles * 3; i++) {
+      const x = t.positions[i * 3], z = t.positions[i * 3 + 2];
+      xs.add(x.toFixed(2));
+      if (x < b.x0 - 1e-3 || x > b.x1 + 1e-3 || z < b.z0 - 1e-3 || z > b.z1 + 1e-3) outside++;
+    }
+    expect(xs.size).toBeGreaterThan((4 * (b.x1 - b.x0)) / 2);   // far more places than the grid's columns
+    expect(outside).toBe(0);
   });
 });

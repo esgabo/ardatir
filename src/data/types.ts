@@ -271,8 +271,10 @@ export interface Place {
 }
 
 /** The kinds of feature a geography holds, in drawing order (docs/MAP.md, "Geography: the drawing"). */
-export const GEOGRAPHY_KINDS = ['seas', 'lakes', 'ranges', 'rivers', 'forests'] as const;
+export const GEOGRAPHY_KINDS = ['seas', 'lakes', 'ranges', 'rivers', 'forests', 'grounds'] as const;
 export type GeographyKind = typeof GEOGRAPHY_KINDS[number];
+export const GROUND_KINDS = ['ashen', 'marsh', 'barren'] as const;
+export type GroundKind = typeof GROUND_KINDS[number];
 
 /**
  * One thing the map draws under its places (content/maps/<map>.yaml): the outline of a sea or a
@@ -282,6 +284,8 @@ export type GeographyKind = typeof GEOGRAPHY_KINDS[number];
  */
 export interface MapFeature {
   id: string;
+  /** What a `grounds` feature is: land that is not meadow. */
+  kind?: GroundKind;
   name?: LocalizedText;
   /** A sea's or lake's outline, in order (closed by the last point back to the first); a range's, river's or forest's course. */
   points?: [number, number][];
@@ -312,6 +316,8 @@ export interface MapGeography {
   ranges: MapFeature[];
   rivers: MapFeature[];
   forests: MapFeature[];
+  /** Ground that is not meadow: Mordor's ash, a marsh, a waste. Outlines, like a lake's. */
+  grounds?: MapFeature[];
 }
 
 /**

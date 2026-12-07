@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import type { Place } from '../src/data/types.ts';
 import { createWorldStage } from '../src/scene/worldStage.ts';
 import { heightAt } from '../src/scene/mapTerrain.ts';
+import { MAP_PALETTE, PALETTES } from '../src/scene/mapPalette.ts';
 import { FIXTURE_GEOGRAPHY as geo } from './fixtures/mapGeography.ts';
 
 interface FakeEl {
@@ -303,5 +304,26 @@ describe('createWorldStage: the hosts of a telling (#141)', () => {
     const stage = createWorldStage(geo, { places: PLACES, lang: 'en', telling });
     expect(hostMeshes(stage)).toEqual([]);
     expect(made.filter((e) => e.className.startsWith('world-host'))).toEqual([]);
+  });
+});
+
+describe('createWorldStage: the look of the map (#143)', () => {
+  const named = (stage: ReturnType<typeof createWorldStage>, name: string) => stage.scene.children.find((o) => o.name === name) as THREE.Mesh | undefined;
+  const drawn = (stage: ReturnType<typeof createWorldStage>) => { stage.resize(1280, 800); stage.camera.updateMatrixWorld(); stage.update(0, 0); };
+
+  it('draws the rivers of the geography, so a named river is there to be seen', () => {
+    const stage = createWorldStage(geo, { places: PLACES, lang: 'en' });
+    drawn(stage);
+    const rivers = named(stage, 'rivers')!;
+    expect(rivers.geometry.getAttribute('position').count).toBeGreaterThan(30);
+    expect((rivers.material as THREE.MeshBasicMaterial).color.getHexString()).toBe(PALETTES[MAP_PALETTE].river.slice(1));
+  });
+
+  it('takes its field, its pins and its roads from the palette asked for', () => {
+    for (const id of ['a', 'b'] as const) {
+      const stage = createWorldStage(geo, { places: PLACES, lang: 'en', palette: id });
+      expect((stage.scene.background as THREE.Color).getHexString()).toBe(PALETTES[id].background.slice(1));
+      expect(((named(stage, 'pins')!.material as THREE.MeshLambertMaterial).color).getHexString()).toBe(PALETTES[id].pin.slice(1));
+    }
   });
 });

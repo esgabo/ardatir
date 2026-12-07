@@ -976,6 +976,16 @@ describe('geography', () => {
     expect(bad.errors.some((e) => e.includes('snow: true or false')), errs(bad)).toBe(true);
   });
 
+  it('reads ground that is not meadow, and refuses a kind it does not know (#143)', () => {
+    const ground = (kind: string) => `grounds:\n  - id: waste\n    kind: ${kind}\n    points:\n      - [0, 0]    # a test\n      - [4, 0]    # a test\n      - [4, 4]    # a test\nranges:`;
+    const ok = geo({ file: GEO, replace: ['ranges:', ground('ashen')] });
+    expect(ok.errors).toEqual([]);
+    expect(ok.geographies[0].grounds).toEqual([{ id: 'waste', kind: 'ashen', points: [[0, 0], [4, 0], [4, 4]] }]);
+    expect(geo().geographies[0].grounds).toEqual([]);
+    const bad = geo({ file: GEO, replace: ['ranges:', ground('lava')] });
+    expect(bad.errors.some((e) => e.includes('kind: ashen, marsh or barren')), errs(bad)).toBe(true);
+  });
+
   it('refuses a range height outside 1 to 5', () => {
     for (const h of ['0', '6', 'tall']) {
       const r = geo({ file: GEO, replace: ['height: 3', `height: ${h}`] });

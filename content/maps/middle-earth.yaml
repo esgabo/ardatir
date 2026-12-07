@@ -203,6 +203,23 @@ ranges:
       - [80, -24]    # north of the Lonely Mountain, a hundred miles or so
       - [86, -22]    # the east end, well short of the Iron Hills, which lie south-east of it
 
+  # Two mountains that stand alone, each drawn as a short crest through its own place.
+  - id: lonely-mountain
+    name: { en: The Lonely Mountain, es: La Montaña Solitaria }
+    height: 5
+    width: 2.2
+    course:
+      - erebor       # a single mountain rising from the plain, with the Front Gate and Dale below it to the south (The Hobbit, ch. 11)
+      - [75.2, -13.5]   # its summit ridge, away from the Gate
+
+  - id: mount-doom
+    name: { en: Mount Doom, es: El Monte del Destino }
+    height: 4
+    width: 1.8
+    course:
+      - orodruin     # the fire-mountain standing by itself in Gorgoroth (The Return of the King, "Mount Doom")
+      - [67.5, 62]   # its broken cone
+
   - id: iron-hills
     name: { en: The Iron Hills, es: Las Colinas de Hierro }
     height: 2
@@ -321,3 +338,41 @@ forests:
     course:
       - [-27, 30]    # Minhiriath's coast, south of the Brandywine's mouth
       - [-17, 38]    # the wood fills the headland towards the Greyflood
+
+# Ground that is not meadow. Coarse outlines, as the water's are: the country each text describes,
+# placed from the mountains, the river and the places already here.
+grounds:
+  - id: mordor
+    name: { en: Mordor, es: Mordor }
+    kind: ashen      # a land of ash, slag and thorn within its mountains (The Two Towers, "The Black Gate is Closed"; The Return of the King, "The Land of Shadow")
+    points:
+      - [63, 57]     # the north-west corner inside the Morannon, where the two ranges meet
+      - [72, 58]     # along the Ash Mountains' southern foot
+      - [90, 57]     # the Ash Mountains' east end
+      - [94, 70]     # the open east: no wall, so the edge is drawn straight
+      - [88, 86]     # the Mountains of Shadow's eastern run-out
+      - [70, 86]     # inside their southern wall
+      - [64, 78]     # inside their western wall
+      - [63, 68]     # under Cirith Ungol
+      - [63, 60]     # back to the north-west corner
+
+  - id: dagorlad
+    name: { en: Dagorlad, es: Dagorlad }
+    kind: barren     # the stony battle plain before the Black Gate (The Two Towers, "The Passage of the Marshes")
+    points:
+      - [57, 53]     # north of the Gate's plain
+      - [64, 51]     # the plain's north-east
+      - [66, 55]     # up to the Ash Mountains' foot
+      - [61, 57]     # before the Morannon
+      - [57, 56]     # where the marshes begin
+
+  - id: dead-marshes
+    name: { en: The Dead Marshes, es: Las Ciénagas de los Muertos }
+    kind: marsh      # the fens south-east of the Emyn Muil, west of the Battle Plain (The Two Towers, "The Passage of the Marshes")
+    points:
+      - [53, 55]     # below the Emyn Muil
+      - [57, 56]     # the edge of the Battle Plain
+      - [59, 59]     # towards the Morannon's western approach
+      - [55, 61]     # the southern fens, towards the Nindalf and the Entwash mouths
+      - [52, 59]     # by the Anduin's east bank
+

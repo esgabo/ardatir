@@ -27,6 +27,26 @@ export function samplePath(path: readonly LinePoint[], step: number): Sample[] {
 }
 
 /**
+ * A course of a few points turned into one that bends gently, `per` steps to each leg, and still
+ * runs through every one of them (a Catmull-Rom curve): a river is drawn from a handful of places
+ * and should not turn in corners, nor leave the places that stand on it.
+ */
+export function smoothPath(path: readonly LinePoint[], per: number): [number, number][] {
+  if (path.length < 3) return path.map((p) => [p[0], p[1]]);
+  const at = (i: number) => path[Math.max(0, Math.min(path.length - 1, i))];
+  const out: [number, number][] = [[path[0][0], path[0][1]]];
+  for (let i = 0; i + 1 < path.length; i++) {
+    const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
+    for (let k = 1; k <= per; k++) {
+      const t = k / per, t2 = t * t, t3 = t2 * t;
+      const q = (a: 0 | 1) => 0.5 * (2 * p1[a] + (p2[a] - p0[a]) * t + (2 * p0[a] - 5 * p1[a] + 4 * p2[a] - p3[a]) * t2 + (3 * p1[a] - p0[a] - 3 * p2[a] + p3[a]) * t3);
+      out.push(k === per ? [p2[0], p2[1]] : [q(0), q(1)]);
+    }
+  }
+  return out;
+}
+
+/**
  * How far to the side a strand lies at a point `s` of the way along its leg: all of `offset` from a
  * quarter of the way, and none at the stops, so roads that share a leg part between two pins and
  * meet again at each (and a stop's pin is never off the road).

@@ -2,7 +2,7 @@
 // path, offset sideways where a strand is shared, and brought back to the stop at either end.
 
 import { describe, expect, it } from 'vitest';
-import { offsetAt, roadStrip, samplePath } from '../src/scene/roads.ts';
+import { offsetAt, roadStrip, samplePath, smoothPath } from '../src/scene/roads.ts';
 
 const flat = () => 0;
 /** The area of a strip's triangles, seen from above. */
@@ -50,5 +50,25 @@ describe('roadStrip', () => {
     expect(Math.min(...mid)).toBeLessThan(-0.8); // the middle is a unit to the left
     expect(Math.max(...end)).toBeLessThanOrEqual(0.1 + 1e-9); // the end is on its stop
     expect(Math.min(...end)).toBeGreaterThanOrEqual(-0.1 - 1e-9);
+  });
+});
+
+describe('smoothPath: a river drawn from a few points (#143)', () => {
+  const course: [number, number][] = [[0, 0], [10, 0], [10, 10], [20, 10]];
+
+  it('still runs through every point of its course, so a place on the river stays on it', () => {
+    const out = smoothPath(course, 8);
+    for (const [x, z] of course) expect(out.some((p) => Math.hypot(p[0] - x, p[1] - z) < 1e-9), `${x}, ${z}`).toBe(true);
+    expect(out[0]).toEqual([0, 0]);
+    expect(out[out.length - 1]).toEqual([20, 10]);
+  });
+
+  it('turns its corners gently: no step of it bends as sharply as the course did', () => {
+    const out = smoothPath(course, 8);
+    for (let i = 2; i < out.length; i++) {
+      const a = Math.atan2(out[i - 1][1] - out[i - 2][1], out[i - 1][0] - out[i - 2][0]);
+      const b = Math.atan2(out[i][1] - out[i - 1][1], out[i][0] - out[i - 1][0]);
+      expect(Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a)))).toBeLessThan(Math.PI / 4);
+    }
   });
 });

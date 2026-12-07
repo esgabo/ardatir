@@ -5,7 +5,7 @@ import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { boundsOf } from '../src/scene/mapTerrain.ts';
-import { PLACE_NAMES_BELOW, behindAny, regionNamed, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, spreadMarks, wholeMapFraming, placeNames, tagSpots, orderSpots } from '../src/scene/mapView.ts';
+import { PLACE_NAMES_BELOW, behindAny, regionNamed, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, spreadMarks, wholeMapFraming, placeNames, tagSpots, orderSpots, riverPx } from '../src/scene/mapView.ts';
 import { MAP_ELEVATION, MAP_HALF_HEIGHT, MAP_HEADROOM, mapZoomFor } from '../src/scene/framing.ts';
 import { defaultWorld, mapFor, mapForAge, momentOnTheMap, onTheMapFor, worldLinkFor } from '../src/worldLink.ts';
 import type { ContentIndex, EventSummary, MapId, Place } from '../src/data/types.ts';
@@ -425,5 +425,15 @@ describe('tagSpots: where a host\'s name may stand round its mark', () => {
     const up = tagSpots({ x: 100, y: 200 }, 20, 80, 16);
     expect(up[1].y).toBe(spots[1].y - 16);
     expect(up[0]).toEqual(spots[0]);
+  });
+});
+
+describe('riverPx: how wide a river is drawn (#143)', () => {
+  it('is wider for a longer river, and bounded in pixels at every zoom', () => {
+    for (const ppu of [2, 8, 30, 120]) {
+      expect(riverPx(120, ppu)).toBeGreaterThan(riverPx(25, ppu));
+      expect(riverPx(120, ppu)).toBeLessThanOrEqual(7);
+      expect(riverPx(5, ppu)).toBeGreaterThanOrEqual(1.2);
+    }
   });
 });

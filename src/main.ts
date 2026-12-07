@@ -20,6 +20,7 @@ import type { KinState } from './kin';
 import { DEFAULT_MOMENT, momentOfEvent, momentPath, momentSpan, parseMoment } from './moment';
 import { scopeAt, type Scope } from './worldScope';
 import { hostDraws, tellingScope } from './telling';
+import { MAP_PALETTE, PALETTES, paletteStyle } from './scene/mapPalette';
 import { roadColour } from './scene/mapView';
 import { fitZoom, ZOOMS, type Zoom } from './timeAxis';
 import { momentHref, renderTime, resolveMoment, type TimeState } from './timeCursor';
@@ -157,6 +158,8 @@ const quality: Quality = (() => {
   return chosen;
 })();
 const render = QUALITY[quality];
+// The names and marks on the map take their colours from the palette in use (scene/mapPalette.ts).
+for (const [k, v] of Object.entries(paletteStyle(PALETTES[MAP_PALETTE]))) document.documentElement.style.setProperty(k, v);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, render.maxPixelRatio));

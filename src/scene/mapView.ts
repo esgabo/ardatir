@@ -4,6 +4,7 @@
 
 import type { MapGeography, MapId, Place, PlacePoint } from '../data/types';
 import { MAP_ELEVATION, MAP_HALF_HEIGHT, MAP_HEADROOM, mapZoomFor, type Framing } from './framing';
+import { MAP_PALETTE, PALETTES } from './mapPalette';
 import { boundsOf } from './mapTerrain';
 
 /** A place's entry on the map being drawn: a place can be on several (the Blue Mountains), or on none. */
@@ -230,12 +231,17 @@ export function courseOutline(line: readonly (readonly [number, number])[], half
 }
 
 /**
- * One colour per road of the year (a journey's ribbon on the map and its chip on the card): warm
- * and distinct on the land's greens and browns and on a dark sea, and none of them the gold of
- * the focus ring. Further roads than colours start the list again.
+ * One colour per road of the year (a journey's ribbon on the map and its chip on the card), from the
+ * palette in use (mapPalette.ts). Further roads than colours start the list again.
  */
-export const ROAD_COLOURS = ['#e0604a', '#4fb0c6', '#a982d6', '#7cc46a', '#e68ab8', '#6f8be0'] as const;
+export const ROAD_COLOURS = PALETTES[MAP_PALETTE].roads;
 export const roadColour = (i: number): string => ROAD_COLOURS[i % ROAD_COLOURS.length];
+
+/** How wide a river is drawn, in screen pixels, from the length of its course: the Great River widest, none ever a hair or a band. */
+export function riverPx(length: number, pxPerUnit: number): number {
+  const units = 0.18 + 0.32 * Math.min(1, length / 100);
+  return Math.min(3 + 4 * Math.min(1, length / 100), Math.max(1.2 + Math.min(1, length / 100), units * pxPerUnit));
+}
 
 /**
  * Where marks that lie too close to read as two should be drawn instead, as an offset in pixels from where each is.
