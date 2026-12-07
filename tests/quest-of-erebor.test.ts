@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { HOSTS_APART } from '../scripts/content/arcs.ts';
 import { hostLook } from '../src/scene/hostMarks.ts';
+import { framingAt } from '../src/scene/framing.ts';
 import type { PlaceXZ } from '../src/scene/hosts.ts';
 
 const real = buildContent(path.resolve(import.meta.dirname, '..', 'content'));
@@ -63,14 +64,63 @@ describe('the Quest of Erebor, told over the map', () => {
     const placeXZ: PlaceXZ = (id) => { const m = real.index.places.find((p) => p.id === id)?.map?.find((q) => q.on === 'middle-earth'); return m && { x: m.x, z: m.z }; };
     const at = (t: number) => arc.hosts.map((h) => hostLook(h, t, placeXZ));
 
-    it('has all eight hosts on the map as the battle is joined, none thinning yet', () => {
-      const looks = at(0.834);
+    const index = (word: string) => arc.hosts.findIndex((h) => h.faction === word || h.label?.en === word);
+    const one = (word: string, t: number) => hostLook(arc.hosts[index(word)], t, placeXZ);
+    const GOBLINS = 'goblins-of-the-misty-mountains', EAGLES = 'eagles-of-the-misty-mountains', THORIN = 'thorins-company';
+    const gate = placeXZ('erebor')!, dale = placeXZ('dale')!;
+
+    it('has all eight hosts on the field, none thinning, once Beorn has come', () => {
+      const looks = at(0.862);
       expect(looks.filter((l) => l.on)).toHaveLength(8);
-      for (const l of looks) expect(l.fade).toBe(1);
+      for (const l of looks) {
+        expect(l.fade).toBe(1);
+        expect(Math.hypot(l.x - dale.x, l.z - dale.z)).toBeLessThan(2.5);
+      }
+    });
+
+    // The Hobbit ch. 17: the goblins and wolves are let into the valley between the Mountain's spurs, the elves
+    // hold the southern spur, and the men stand with Dáin's dwarves on the eastern one (review of #178).
+    it('lets the goblins and the wolves into the valley between the Gate and Dale, with the elves south of them and the men and dwarves together to the east', () => {
+      for (const t of [0.836, 0.85, 0.858]) {
+        const goblins = one(GOBLINS, t), wargs = one('wargs', t);
+        for (const l of [goblins, wargs]) {
+          expect(l.z, `south of the Gate at ${t}`).toBeGreaterThan(gate.z);
+          expect(l.z, `north of Dale's southern side at ${t}`).toBeLessThanOrEqual(dale.z);
+          expect(l.x).toBeGreaterThan(dale.x - 0.5);
+          expect(l.x).toBeLessThan(gate.x);
+        }
+        const elves = one('elves-of-mirkwood', t), men = one('men-of-lake-town', t), dain = one('dwarves-of-the-iron-hills', t);
+        expect(elves.z, `elves on the southern spur at ${t}`).toBeGreaterThan(Math.max(goblins.z, wargs.z) + 0.8);
+        for (const l of [men, dain]) expect(l.x, `the eastern spur at ${t}`).toBeGreaterThan(Math.max(goblins.x, wargs.x) + 0.8);
+        expect(Math.hypot(men.x - dain.x, men.z - dain.z), 'men and dwarves together').toBeLessThan(1);
+      }
+    });
+
+    it('brings Thorin out of the gate after the battle is joined, then the eagles, and Beorn last, all before the goblins thin', () => {
+      const first = (word: string, when: (l: ReturnType<typeof hostLook>) => boolean) => {
+        for (let t = 0.8; t <= 1; t += 0.0005) if (when(one(word, t))) return t;
+        return Infinity;
+      };
+      const near = (l: ReturnType<typeof hostLook>) => l.on && Math.hypot(l.x - dale.x, l.z - dale.z) < 1.5;
+      const sally = first(THORIN, (l) => Math.hypot(l.x - gate.x, l.z - gate.z) > 0.05);
+      const eagles = first(EAGLES, near), beorn = first('Beorn', near), thinning = first(GOBLINS, (l) => l.fade < 1);
+      const joined = arc.scenes.find((x) => x.event === 'battle-of-five-armies')!.t;
+      expect(sally).toBeGreaterThan(joined);
+      expect(eagles).toBeGreaterThan(sally);
+      expect(beorn).toBeGreaterThan(eagles);
+      expect(thinning).toBeGreaterThan(beorn);
+    });
+
+    it('holds the view on the field from before the battle is joined until Beorn has been seen to arrive', () => {
+      const held = (t: number) => framingAt(arc.camera, t)!;
+      for (const t of [0.834, 0.85, 0.862, 0.87]) expect(held(t), `t = ${t}`).toEqual(held(0.824));
+      // A phone gets its own, closer width, so the marks and their names have room there too (#160).
+      const key = arc.camera!.find((k) => k.t === 0.824)!;
+      expect(key.portrait).toBeLessThan(key.width);
     });
 
     it('stands each host on ground of its own, so no mark is drawn on another (a test finer than the build\'s, over the whole of the battle)', () => {
-      for (let t = 0.7; t <= 0.9; t += 0.0005) {
+      for (let t = 0.6; t <= 0.9; t += 0.0002) {
         const on = at(t).filter((l) => l.on);
         for (let i = 0; i < on.length; i++) for (let j = i + 1; j < on.length; j++) {
           expect(Math.hypot(on[i].x - on[j].x, on[i].z - on[j].z), `t = ${t.toFixed(4)}`).toBeGreaterThanOrEqual(HOSTS_APART);
@@ -86,11 +136,9 @@ describe('the Quest of Erebor, told over the map', () => {
       expect(hostLook(by('eagles-of-the-misty-mountains'), 0.84, placeXZ).marks.map((m) => m.mark)).toEqual(['flight']);
     });
 
-    it('lets the goblins, the wolves, the eagles and Beorn thin out when the battle turns', () => {
-      for (const l of at(0.87).filter((_, i) => ['goblins-of-the-misty-mountains', 'wargs', 'eagles-of-the-misty-mountains'].includes(arc.hosts[i].faction ?? '') || arc.hosts[i].label?.en === 'Beorn')) {
-        expect(l.on).toBe(l.fade > 0);
-        expect(l.fade).toBeLessThan(1);
-      }
+    it('lets the goblins and the wolves thin out when the battle turns, and the eagles and Beorn after them', () => {
+      for (const word of [GOBLINS, 'wargs']) expect(one(word, 0.872).fade).toBeLessThan(1);
+      for (const word of [GOBLINS, 'wargs', EAGLES, 'Beorn']) expect(one(word, 0.9).on, word).toBe(false);
     });
   });
 });

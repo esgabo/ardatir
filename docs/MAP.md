@@ -319,8 +319,8 @@ the same host is a speck's worth wide on the whole of Middle-earth and a few mil
 number is a size for the eye, not a claim about how far an army spread, which no source gives; weight is
 never a count. Where a host stands is the staging's word, and **two hosts closer than 0.25 unit
 (about two and a half miles) are a build warning**: where the books give a valley and a side and no
-distance (the Five Armies), the battle is composed, each host on ground of its own around the place, and says
-so in a comment. See `docs/DESIGN.md` §4.10, "How a host is drawn".
+distance (the Five Armies), the battle is composed, each host on ground of its own around the place and on the
+side the text puts it, and says so in a comment. See `docs/DESIGN.md` §4.10, "How a host is drawn".
 
 ## Confidence
 

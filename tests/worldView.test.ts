@@ -5,7 +5,7 @@ import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { boundsOf } from '../src/scene/mapTerrain.ts';
-import { PLACE_NAMES_BELOW, behindAny, regionNamed, courseOutline, fitNames, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, spreadMarks, wholeMapFraming } from '../src/scene/mapView.ts';
+import { PLACE_NAMES_BELOW, behindAny, regionNamed, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, spreadMarks, wholeMapFraming, placeNames, tagSpots, orderSpots } from '../src/scene/mapView.ts';
 import { MAP_ELEVATION, MAP_HALF_HEIGHT, MAP_HEADROOM, mapZoomFor } from '../src/scene/framing.ts';
 import { defaultWorld, mapFor, mapForAge, momentOnTheMap, onTheMapFor, worldLinkFor } from '../src/worldLink.ts';
 import type { ContentIndex, EventSummary, MapId, Place } from '../src/data/types.ts';
@@ -215,21 +215,21 @@ describe('mapView: names that fit', () => {
   const box = (id: string, x: number, y: number, priority = 0, w = 100, h = 20) => ({ id, x, y, w, h, priority });
 
   it('keeps names that do not touch', () => {
-    expect([...fitNames([box('a', 0, 0), box('b', 200, 0), box('c', 0, 100)])].sort()).toEqual(['a', 'b', 'c']);
+    expect([...placeNames([box('a', 0, 0), box('b', 200, 0), box('c', 0, 100)]).keys()].sort()).toEqual(['a', 'b', 'c']);
   });
 
   it('leaves out the lesser of two that overlap, whichever came first', () => {
-    expect([...fitNames([box('small', 10, 5, 1), box('big', 0, 0, 9)])]).toEqual(['big']);
+    expect([...placeNames([box('small', 10, 5, 1), box('big', 0, 0, 9)]).keys()]).toEqual(['big']);
   });
 
   it('keeps the order given when priorities are equal, so a view always shows the same names', () => {
-    expect([...fitNames([box('first', 0, 0), box('second', 20, 0)])]).toEqual(['first']);
+    expect([...placeNames([box('first', 0, 0), box('second', 20, 0)]).keys()]).toEqual(['first']);
   });
 
   it('lets a name that was hidden by another back in once there is room', () => {
     // As the view comes in, the same two names drift apart on screen.
-    expect(fitNames([box('a', 0, 0, 2), box('b', 60, 0, 1)]).has('b')).toBe(false);
-    expect(fitNames([box('a', 0, 0, 2), box('b', 160, 0, 1)]).has('b')).toBe(true);
+    expect(placeNames([box('a', 0, 0, 2), box('b', 60, 0, 1)]).has('b')).toBe(false);
+    expect(placeNames([box('a', 0, 0, 2), box('b', 160, 0, 1)]).has('b')).toBe(true);
   });
 });
 
@@ -337,5 +337,93 @@ describe('mapView: names that wait', () => {
     expect(behindAny(box(600, 500), caption)).toBe(false);   // clear above it
     expect(behindAny(box(100, 600), caption)).toBe(false);   // clear beside it
     expect(behindAny(box(600, 600), [])).toBe(false);
+  });
+});
+
+describe('placeNames: a name with somewhere else to stand (#141, review of #178)', () => {
+  const diamond = { id: 'diamond', x: 0, y: 0, w: 22, h: 22, priority: 1e9 };
+  const tag = { id: 'tag', x: 0, y: 8, w: 80, h: 20, priority: 21, elsewhere: [{ x: 0, y: -30 }, { x: 60, y: 0 }] };
+
+  it('moves a name to the first other spot that is clear, instead of dropping it', () => {
+    const placed = placeNames([diamond, tag]);
+    expect(placed.get('tag')).toEqual({ x: 0, y: -30 });
+  });
+
+  it('keeps a name where it asked to be when that is clear', () => {
+    expect(placeNames([tag]).get('tag')).toEqual({ x: 0, y: 8 });
+  });
+
+  it('leaves a name out when every spot is taken, and lets a later one stand clear of where an earlier one went', () => {
+    const wall = [{ x: 0, y: -30 }, { x: 60, y: 0 }].map((s, i) => ({ id: `w${i}`, x: s.x, y: s.y, w: 30, h: 30, priority: 100 }));
+    expect(placeNames([diamond, ...wall, tag]).has('tag')).toBe(false);
+    const second = { ...tag, id: 'second', priority: 20 };
+    expect(placeNames([diamond, tag, second]).get('second')).toEqual({ x: 60, y: 0 });
+  });
+});
+
+describe('tagSpots: where a host\'s name may stand round its mark', () => {
+  const spots = tagSpots({ x: 100, y: 200 }, 20, 80, 0);
+
+  it('asks first for the ground below the mark, then above it, then beside it', () => {
+    expect(spots[0]).toEqual({ x: 100, y: 232 });
+    expect(spots[1].x).toBe(100);
+    expect(spots[1].y).toBeLessThan(200 - 20);
+    expect(spots.slice(2, 4).map((s) => Math.sign(s.x - 100)).sort()).toEqual([-1, 1]);
+  });
+
+  it('never stands on its own mark: every spot clears the circle of it', () => {
+    for (const s of spots) {
+      const dx = Math.max(Math.abs(s.x - 100) - 40, 0), dy = Math.max(Math.abs(s.y - 200) - 10, 0);
+      expect(Math.hypot(dx, dy), JSON.stringify(s)).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('tries a line further out, below and above, before giving up (a phone has little room beside a mark)', () => {
+    expect(spots.some((s) => s.x === 100 && s.y > spots[0].y + 18)).toBe(true);
+    expect(spots.some((s) => s.x === 100 && s.y < spots[1].y - 18)).toBe(true);
+  });
+
+  // A name reads as naming the mark it is nearest to (the phone had the goblins' by the wolves).
+  const size = { w: 80, h: 18 };
+  const own = { x: 100, y: 200, r: 20 };
+
+  it('puts first the spots that are nearer their own mark than any other', () => {
+    const below = { x: 100, y: 262, r: 20 }; // another host just under it: the spot below would read as its name
+    const sorted = orderSpots(spots, size, own, [below], []);
+    expect(sorted[0]).toEqual(spots[1]);
+    expect(sorted.indexOf(spots[0])).toBeGreaterThan(sorted.indexOf(spots[2]));
+    expect(orderSpots(spots, size, own, [], [])).toEqual(spots);
+  });
+
+  it('then keeps off a place\'s name, but never at the price of leaving its own mark', () => {
+    const name = { x: spots[0].x - 5, y: spots[0].y - 5, w: 10, h: 10 };
+    expect(orderSpots(spots, size, own, [], [name])[0]).toEqual(spots[1]);
+    // Everywhere clear of the place's name is by the other mark: the name by its own mark wins.
+    const near = spots.slice(0, 4);
+    const others = near.slice(1).map((s) => ({ x: s.x, y: s.y, r: 2 }));
+    expect(orderSpots(near, size, own, others, [name])[0]).toEqual(spots[0]);
+  });
+
+  it('when every spot is by another mark too, takes the one that hides least of them, and drops those that stray from its own', () => {
+    // Marks all round: one on the spot below, two on the spot above.
+    const others = [{ x: 100, y: 232, r: 4 }, { x: 90, y: 168, r: 4 }, { x: 110, y: 168, r: 4 }, { x: 143 + 40, y: 200, r: 4 }, { x: 57 - 40, y: 200, r: 4 }];
+    const sorted = orderSpots(spots.slice(0, 2), size, own, others, []);
+    expect(sorted).toEqual([spots[0], spots[1]]);
+    // A line further out and on another mark would read as that mark's name: left out altogether.
+    const far = spots.find((s) => s.x === 100 && s.y > spots[0].y)!;
+    expect(orderSpots([far], size, own, [{ x: far.x, y: far.y, r: 4 }], [])).toEqual([]);
+    expect(orderSpots([far], size, own, [], [])).toEqual([far]);
+  });
+
+  it('counts how much of the other marks a spot would hide, not only how many', () => {
+    // A sliver of one mark below; most of a big one above.
+    const others = [{ x: 100, y: 245, r: 6 }, { x: 100, y: 160, r: 20 }];
+    expect(orderSpots([spots[1], spots[0]], size, own, others, [])[0]).toEqual(spots[0]);
+  });
+
+  it('goes over a flight, which is drawn above its ground', () => {
+    const up = tagSpots({ x: 100, y: 200 }, 20, 80, 16);
+    expect(up[1].y).toBe(spots[1].y - 16);
+    expect(up[0]).toEqual(spots[0]);
   });
 });
