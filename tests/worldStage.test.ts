@@ -375,6 +375,21 @@ describe('createWorldStage: names and diamonds with room to be read (#143)', () 
     expect(parseFloat(label(stage, 'city').element!.style.marginTop)).toBeGreaterThan(0);
   });
 
+  it('never moves a long place\'s name aside, off its own ground, however roads cross above and below it', () => {
+    // The Anduin at 3019 stood 85 px east of its course, on Mordor (review of #180). A long place's diamond
+    // stands where the roads pass it, away from its name's own point, so nothing there kept a side spot out.
+    const river = place('the-long-river', { x: 34, z: -7, line: [[34, -14], [34, 0]], width: 1 });
+    const road = (id: string, z: number) => ({ id, title: { en: id }, legs: [{ journey: id, from: 'west', to: 'east', path: [[20, z], [48, z]] as [number, number][], told: true }] });
+    for (const focus of ['the-long-river', undefined]) {
+      const stage = createWorldStage(geo, { places: [river], lang: 'en', focus, scope: { roads: [road('north', -8.5), road('south', -5.5)], diamonds: [{ place: river.id, x: 34, z: -2, events: ['a'], watchable: false }], empty: false } });
+      drawn(stage);
+      const name = label(stage, 'the-long-river');
+      expect(name.visible).toBe(true);
+      expect(parseFloat(name.element!.style.marginLeft)).toBe(0);
+      expect(Math.abs(parseFloat(name.element!.style.marginTop))).toBeGreaterThan(0);
+    }
+  });
+
   it('keeps names off every diamond, also off one that is crowding its neighbour', () => {
     // Two diamonds on one spot are drawn side by side, closer than the room each asks for. The second lands
     // south-west of the spot, just where a place below it would name itself: its name must go elsewhere.
