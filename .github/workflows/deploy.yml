@@ -24,9 +24,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # The tests read the compiled data (public/data/), which `npm run content` writes: CI runs it
-      # first, and so must this, or the test of the map's geography fails and nothing deploys (#109).
-      - run: npm run content
       - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
