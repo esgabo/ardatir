@@ -435,8 +435,11 @@ const meanwhilePanel = $('meanwhile-panel');
 const menuBtn = $<HTMLButtonElement>('menu');
 const pageEl = $('page');
 
-/** The last diorama visited, so the zoom switch can return to it from the cosmos. */
-let lastDiorama: string | undefined;
+/**
+ * The last event visited, diorama or page, so the zoom switch can return to it from the cosmos or
+ * the map: an event that can only be read is still where the visitor came from (#139).
+ */
+let lastEvent: string | undefined;
 
 /** The front door: the cosmos. */
 const homeId = () => (playable().find((e) => e.stage === 'cosmos') ?? playable()[0])?.id;
@@ -544,6 +547,7 @@ function showPage(p: Page): void {
   pending = undefined;
   const same = !!page && page.kind === p.kind && (p.kind !== 'event' || (page.kind === 'event' && page.id === p.id));
   page = p;
+  if (p.kind === 'event') lastEvent = p.id;
   state.playing = false;
   closeMeanwhile();
   closeLearn();
@@ -711,7 +715,7 @@ function worldTarget(): WorldTarget | undefined {
   const here = page ? (page.kind === 'event' ? eventById(page.id) : undefined)
     : !world && state.event && state.event.stage !== 'cosmos' ? eventById(state.event.id) : undefined;
   if (here) return worldLinkFor(here, ctx);
-  const last = lastDiorama ? eventById(lastDiorama) : undefined;
+  const last = lastEvent ? eventById(lastEvent) : undefined;
   return (last && worldLinkFor(last, ctx)) ?? defaultWorld(ctx);
 }
 
@@ -758,7 +762,7 @@ function renderStatic(): void {
   if (!learnPanel.hidden) openLearn(); // redrawn in the new language, or for the new event
   renderCrumbs(state.event.age, state.event.arcs, tr(state.event.title, L));
   renderZoom(state.event.stage === 'cosmos' ? 'cosmos' : 'event');
-  if (state.event.stage !== 'cosmos') lastDiorama = state.event.id;
+  if (state.event.stage !== 'cosmos') lastEvent = state.event.id;
   sidebar.render();
 
   paintFold();
@@ -976,7 +980,7 @@ $('zoom').addEventListener('click', (e) => {
   const z = (e.target as HTMLElement).closest<HTMLButtonElement>('button')?.dataset.zoom;
   if (z === 'cosmos') { const c = homeId(); if (c && (page || world || state.event?.id !== c)) openEvent(c); }
   if (z === 'event' && (world || (!page && state.event?.stage === 'cosmos'))) {
-    const d = lastDiorama ?? playable().find((x) => x.stage !== 'cosmos')?.id;
+    const d = lastEvent ?? playable().find((x) => x.stage !== 'cosmos')?.id;
     if (d) openEvent(d);
   }
   if (z === 'world' && !world) {

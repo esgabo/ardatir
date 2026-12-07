@@ -13,7 +13,8 @@ import { t as ui, tr, type UiKey } from './i18n';
 import { linkedEvents, sameTime } from './related';
 import { likelyParts, placementParts, renderParts, whyToggle } from './placement';
 import { hasLane, MAX_LANES } from './lanes';
-import { eventHref, kinHref, livesHref, timeHref } from './routes';
+import { eventHref, kinHref, livesHref, timeHref, worldHref } from './routes';
+import { worldLinkFor } from './worldLink';
 import { momentOfEvent, momentPath } from './moment';
 import { foretoldBadge, foretoldLine, isForetold, sourceLabel } from './foretold';
 import { factionById, factionChip, listNodes, sidesLine } from './sides';
@@ -66,7 +67,9 @@ export function renderReader(root: HTMLElement, ev: EventSummary, host: ReaderHo
     const [btn, note] = infoToggle(`${S('aboutPlace')}: ${tr(place.name, L)}`, [
       h('span', { class: 'info-name' }, tr(place.name, L)), document.createTextNode(' '), h('span', {}, tr(place.summary, L))]);
     placeNote = note;
-    meta.append(h('li', {}, h('span', { html: ICONS.places }), h('span', {}, tr(place.name, L)), sayHint(place.pronounce, L), btn));
+    const w = worldLinkFor(ev, { places: index.places, maps: index.maps ?? [], ages: index.ages });
+    meta.append(h('li', {}, h('span', { html: ICONS.places }), h('span', {}, tr(place.name, L)), sayHint(place.pronounce, L), btn,
+      w && h('a', { class: 'on-map', href: worldHref(w.map, w.where, L, { focus: w.focus }) }, S('onTheMap'))));
   }
   const sides = sidesLine(ev, L);
   if (sides) meta.append(h('li', { class: 'r-sides' }, h('span', { html: ICONS.sides }), sides));

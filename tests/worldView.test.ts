@@ -7,7 +7,7 @@ import { buildContent } from '../scripts/content/build.ts';
 import { boundsOf } from '../src/scene/mapTerrain.ts';
 import { PLACE_NAMES_BELOW, courseOutline, fitNames, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, wholeMapFraming } from '../src/scene/mapView.ts';
 import { MAP_ELEVATION, MAP_HEADROOM } from '../src/scene/framing.ts';
-import { defaultWorld, worldLinkFor } from '../src/worldLink.ts';
+import { defaultWorld, mapFor, mapForAge, momentOnTheMap, onTheMapFor, worldLinkFor } from '../src/worldLink.ts';
 import type { ContentIndex, EventSummary, MapId, Place } from '../src/data/types.ts';
 import { FIXTURE_GEOGRAPHY as geo } from './fixtures/mapGeography.ts';
 
@@ -180,5 +180,55 @@ describe('worldLink: where the World button opens', () => {
   it('opens the default moment\'s map and year when there is no event to start from', () => {
     expect(defaultWorld(ctx())).toEqual({ map: 'middle-earth', where: 'third-age/2941' });
     expect(defaultWorld({ ...ctx(), maps: [] })).toBeUndefined();
+  });
+});
+
+describe('mapFor: which map a place is read on in an age', () => {
+  const place = (id: string) => ix.places.find((p) => p.id === id)!;
+
+  it('puts a Third Age place on Middle-earth', () => {
+    expect(mapFor(place('rivendell'), 'third-age')).toBe('middle-earth');
+  });
+
+  it('puts a First Age place on Beleriand', () => {
+    expect(mapFor(place('doriath'), 'first-age')).toBe('beleriand');
+  });
+
+  it('puts the Blue Mountains on Beleriand in the First Age and on Middle-earth in the Third', () => {
+    expect(mapFor(place('ered-luin'), 'first-age')).toBe('beleriand');
+    expect(mapFor(place('ered-luin'), 'third-age')).toBe('middle-earth');
+  });
+
+  it('is nothing for a place on no map', () => {
+    expect(mapFor({ map: undefined }, 'first-age')).toBeUndefined();
+  });
+
+  it('keeps to the maps that are drawn, and falls back to the only one a place is on', () => {
+    expect(mapFor(place('ered-luin'), 'first-age', ['middle-earth'])).toBe('middle-earth');
+    expect(mapFor(place('doriath'), 'third-age')).toBe('beleriand'); // a drowned land, still where it was
+    expect(mapFor(place('doriath'), 'third-age', ['middle-earth'])).toBeUndefined();
+  });
+});
+
+describe('mapForAge and onTheMapFor: the ways onto the map', () => {
+  it('names the map an age is told on, when it is drawn', () => {
+    expect(mapForAge('third-age', ['middle-earth', 'beleriand'])).toBe('middle-earth');
+    expect(mapForAge('first-age', ['middle-earth', 'beleriand'])).toBe('beleriand');
+    expect(mapForAge('first-age', ['middle-earth'])).toBe('middle-earth');
+    expect(mapForAge('before-time', ['middle-earth'])).toBeUndefined();
+    expect(mapForAge('foretold', ['middle-earth'])).toBeUndefined();
+  });
+
+  it('opens a place on the map of the age of its first story, framed on it', () => {
+    const ctx = { places: ix.places, maps: ['middle-earth', 'beleriand'] as MapId[], ages: ix.ages };
+    const t = onTheMapFor('rivendell', ix.events, ctx)!;
+    expect(t.map).toBe('middle-earth');
+    expect(t.focus).toBe('rivendell');
+    expect(onTheMapFor('no-such-place', ix.events, ctx)).toBeUndefined();
+  });
+
+  it('opens a moment on its age\'s map at its year, never the day', () => {
+    expect(momentOnTheMap({ age: 'third-age', date: { age: 'third-age', year: 3019, month: 3, day: 15 }, precision: 'day' }, ['middle-earth'])).toEqual({ map: 'middle-earth', where: 'third-age/3019' });
+    expect(momentOnTheMap({ age: 'before-time' }, ['middle-earth'])).toBeUndefined();
   });
 });

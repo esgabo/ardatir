@@ -1076,3 +1076,9 @@ body.opening .stage-labels { opacity: 0; transition: opacity 0.4s ease; }
   #event-panel #event-say { display: none; }
   .book-ptr-line { font-size: 18px; }
 }
+
+/* "On the map →": the same quiet gold link wherever a place or a moment can be seen on the map. */
+.on-map { font-size: 13px; color: var(--gold); text-decoration: none; margin-left: 10px; white-space: nowrap; }
+.on-map:hover { text-decoration: underline; text-underline-offset: 3px; }
+.who-map, .tc-on-map { margin: 6px 0; }
+.who-map .on-map, .tc-on-map .on-map { margin-left: 0; }

@@ -20,7 +20,8 @@ import { likelyAtParts, whyToggle } from './placement';
 import { foretoldBadge } from './foretold';
 import { atMoment } from './related';
 import { sidesLine } from './sides';
-import { eventHref, livesHref, timeHref } from './routes';
+import { eventHref, livesHref, timeHref, worldHref } from './routes';
+import { momentOnTheMap } from './worldLink';
 import {
   axisExtent, buildSegments, defaultZoom, fitZoom, fractionIn, overviewPosition, pickAt, scaleWindow, STEP_KEYS, stepMoment, stepOutside, ZOOMS, zoomsFor,
   type ScaleWindow, type Segment, type StepKey, type Tick, type Zoom,
@@ -396,6 +397,8 @@ export function renderTime(root: HTMLElement, st: TimeState, host: TimeHost): vo
       return;
     }
     const label = momentLabel(m, L);
+    const onMap = momentOnTheMap(m, index.maps ?? []);
+    if (onMap) results.append(h('p', { class: 'tc-on-map' }, h('a', { class: 'on-map', href: worldHref(onMap.map, onMap.where, L) }, S('momentOnMap'))));
     // Full honest dates: on the time cursor a day is what tells events apart.
     const when = (e: EventSummary) => h('span', { class: 'r-when' }, [honestDate(e, L), placeName(e.place, L)].filter(Boolean).join('  ·  '),
       e.sides && h('span', { class: 'r-when-sides' }, sidesLine(e, L)));
