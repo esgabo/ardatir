@@ -472,12 +472,14 @@ body.world-open .disclaimer { bottom: 0; padding-top: 16px; padding-bottom: 5px;
 .wd-list a::before {
   content: ''; position: absolute; left: 8px; top: 50%; width: 7px; height: 7px; margin-top: -4.5px; transform: rotate(45deg); border: 1.5px solid var(--gold);
 }
-.wd-list a.filled::before { background: var(--gold); }
+.wd-list a.filled::before { background: var(--map-watch); border-color: var(--map-watch); }
 /* The key to the roads, on the card (the card hides the battle sides on a phone, not this). */
 .event-sides .fx { margin-right: 14px; }
 body.world-open .event-sides .fx-dot { width: 14px; height: 4px; transform: none; border-radius: 2px; vertical-align: middle; }
 body.world-open .event-sides:not([hidden]) { display: block; }
 .road-key summary { cursor: pointer; color: var(--gold); width: fit-content; }
+/* A road's swatch wears its casing, as the road does on the map: a dark road is still a dot on the dark card. */
+.fx-dot.road { box-shadow: 0 0 0 1.5px var(--map-casing); }
 .road-list { max-height: 30vh; overflow-y: auto; margin-top: 4px; scrollbar-width: thin; }
 @media (max-width: 720px) {
   .world-label { font-size: 13px; }

@@ -49,8 +49,10 @@ export interface MapPalette {
   pin: string;
   /** The rim under a host's mark, so it reads on any ground. */
   hostHalo: string;
-  /** One a journey, in the order they are told; a year with more starts again. */
+  /** One a journey, in the order they are told; a year with more starts again. Never a blue or a teal: those are water. */
   roads: readonly string[];
+  /** The thin edge under every road, which rivers lack: it parts a road from dark ground, snow and water alike. */
+  casing: string;
   /** The names on the map, and the edge and ring of a scene's diamond. */
   names: { ink: string; region: string; focus: string; halo: string; edge: string; ring: string };
   /** The fill of a diamond whose scene can be watched. */
@@ -67,7 +69,8 @@ export const PALETTES: Record<PaletteId, MapPalette> = {
     rock: '#957c64', rockDark: '#735f4d', snow: '#efe7d6', earth: '#5a4330',
     sky: '#f6ecd6', bounce: '#4a4036', sun: '#fff0d6',
     pin: '#4a392a', hostHalo: '#f6ecd4',
-    roads: ['#b23a22', '#24639c', '#d9760a', '#3f9fd6', '#8e3f89', '#147a6c', '#332823', '#4a3a9c'],
+    roads: ['#b23a22', '#6a2c91', '#d9760a', '#c2316f', '#2f2420', '#8f6a00', '#8a1038', '#4d6b12'],
+    casing: '#f6ecd4',
     names: { ink: '#2e2219', region: '#4d3321', focus: '#8c2f18', halo: '#f4e8cb', edge: '#2e2219', ring: '#f6ecd4' },
     watch: '#d08c14',
   },
@@ -80,7 +83,8 @@ export const PALETTES: Record<PaletteId, MapPalette> = {
     rock: '#7c7166', rockDark: '#5d5754', snow: '#e8edf0', earth: '#4a3a2c',
     sky: '#e6eef4', bounce: '#3a3a36', sun: '#ffeed4',
     pin: '#efe6cc', hostHalo: '#efe6cc',
-    roads: ['#f59a3e', '#74c8f2', '#e2503c', '#cfa8f4', '#5fe0c6', '#f585b8', '#4a74e8', '#f5efe0'],
+    roads: ['#f59a3e', '#f585b8', '#f7e04b', '#e2503c', '#cfa8f4', '#c4e85a', '#d455c8', '#ffc9ae'],
+    casing: '#0b0d10',
     names: { ink: '#f3ecd8', region: '#e9e2cc', focus: '#f0cf80', halo: '#0b0d10', edge: '#f3ecd8', ring: '#0a0c12' },
     watch: '#e8c77a',
   },
@@ -110,5 +114,6 @@ export function paletteStyle(p: MapPalette): Record<string, string> {
     '--map-edge': p.names.edge,
     '--map-ring': p.names.ring,
     '--map-watch': p.watch,
+    '--map-casing': p.casing,
   };
 }

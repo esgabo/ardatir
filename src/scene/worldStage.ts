@@ -74,7 +74,7 @@ const ROAD_ROOM = 14;
 const SCENES = { en: 'scenes', es: 'escenas' };
 
 /** A road's ribbon and a strand's gap, in screen pixels: constant whatever the zoom. */
-const ROAD_PX = { told: 4.5, untold: 2.5, strand: 6 };
+const ROAD_PX = { told: 4.5, untold: 2.5, strand: 6, casing: 1.5 };
 /** How far the foot of a name stands above its place's diamond centre, in pixels: the diamond's half, the gap names keep, and a little over. */
 const DIAMOND_LIFT = 17;
 /** How high above the ground a diamond stands, in map units; a name lifted off its diamond stands there too. */
@@ -261,6 +261,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     const mat = (opacity: number) => new THREE.MeshBasicMaterial({ color: palette.roads[i % palette.roads.length], transparent: true, opacity, depthTest: false, side: THREE.DoubleSide });
     const make = (told: boolean) => {
       const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat(told ? 0.95 : 0.6));
+      mesh.name = 'road';
       mesh.renderOrder = 1;
       mesh.frustumCulled = false;
       scene.add(mesh);
@@ -268,6 +269,22 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     };
     return { road, told: make(true), untold: make(false) };
   });
+  // The casing under them, all roads' together and laid before any fill, so strands side by side are parted by it and none covers another.
+  const casing = (told: boolean) => {
+    const mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: palette.casing, transparent: true, opacity: told ? 0.9 : 0.5, depthTest: false, side: THREE.DoubleSide }));
+    mesh.name = 'road-casing';
+    mesh.renderOrder = 0.9;
+    mesh.frustumCulled = false;
+    if (roads.length) scene.add(mesh);
+    return mesh;
+  };
+  const casings = { told: casing(true), untold: casing(false) };
+  const relay = (mesh: THREE.Mesh, positions: number[]) => {
+    mesh.geometry.dispose();
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    mesh.geometry = g;
+  };
   let roadsAt = '';
   const windows = new Map((opts.telling?.roads ?? []).map((r) => [r.journey, r]));
   const layRoads = (pxPerUnit: number, t: number) => {
@@ -279,6 +296,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     roadsAt = key;
     const px = 1 / Math.pow(2, step / 4);
     const ground = (x: number, z: number) => heightAt(geo, x, z);
+    const under = { told: [] as number[], untold: [] as number[] };
     roadMeshes.forEach(({ road, told, untold }, r) => {
       const lay = { told: [] as number[], untold: [] as number[] };
       const done = legPaint(road.legs, paints[r]);
@@ -289,15 +307,15 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
         const flip = leg.from < leg.to ? 1 : -1;
         const slot = strandSlot(strand.journeys.length, strand.journeys.indexOf(road.id)) * flip;
         const key = leg.told ? 'told' : 'untold';
-        lay[key].push(...roadStrip(leg.path, { width: ROAD_PX[key] * px, offset: slot * ROAD_PX.strand * px, step: 1.2, heightAt: ground, until: done[i] }));
+        const strip = { offset: slot * ROAD_PX.strand * px, step: 1.2, heightAt: ground, until: done[i] };
+        lay[key].push(...roadStrip(leg.path, { ...strip, width: ROAD_PX[key] * px }));
+        under[key].push(...roadStrip(leg.path, { ...strip, width: (ROAD_PX[key] + 2 * ROAD_PX.casing) * px }));
       }
-      for (const [mesh, positions] of [[told, lay.told], [untold, lay.untold]] as const) {
-        mesh.geometry.dispose();
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-        mesh.geometry = g;
-      }
+      relay(told, lay.told);
+      relay(untold, lay.untold);
     });
+    relay(casings.told, under.told);
+    relay(casings.untold, under.untold);
   };
 
   // The scenes of the year: a diamond where they stand, filled when one can be watched and hollow
