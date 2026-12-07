@@ -401,8 +401,10 @@ body.world-open .crumb { color: #e4dcc8; }
 .world-label.focus { color: var(--gold); }
 /* The scenes of a year: a diamond where they stand (docs/DESIGN.md §2, World). A link, so Back returns to the map. */
 .world-diamond { pointer-events: none; }
+/* The renderer orders the diamonds by depth with an inline z-index; a list that is open must win over it. */
+.world-diamond.open { z-index: 99999 !important; }
 .wd-mark {
-  pointer-events: auto; display: block; position: relative; width: 30px; height: 30px; padding: 0; margin: 0;
+  pointer-events: auto; display: block; position: relative; width: 24px; height: 24px; padding: 0; margin: 0;
   background: none; border: 0; cursor: pointer; color: var(--gold);
 }
 .wd-mark span {
@@ -421,7 +423,7 @@ body.world-open .crumb { color: #e4dcc8; }
   box-shadow: 0 0 0 1.5px rgba(10, 12, 18, 0.85);
 }
 .wd-list {
-  pointer-events: auto; position: absolute; top: 28px; left: 50%; transform: translateX(-50%); margin: 0; padding: 6px; list-style: none;
+  pointer-events: auto; position: absolute; top: 24px; left: 50%; transform: translateX(-50%); margin: 0; padding: 6px; list-style: none;
   min-width: 190px; max-width: 280px; max-height: 40vh; overflow-y: auto;
   background: rgba(14, 17, 25, 0.94); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   font-family: var(--serif); font-size: 14px; text-align: left; white-space: normal;
