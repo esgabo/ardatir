@@ -1,0 +1,298 @@
+# The land and water under the places of the Middle-earth map (docs/MAP.md, "Geography: the drawing").
+#
+# This is a coarse outline drawn from where the places already are and from what the texts say of
+# the country between them. It is NOT traced, scanned or digitised from any published map: every
+# `[x, z]` carries a comment saying which text, or which neighbour, puts it there, and a point that
+# is a place id is that place's own anchor. Frame: +x east, +z south, one unit ten miles, origin
+# at Bree. Where the books give no coast, the point says so and is a guess at a straight stretch.
+map: middle-earth
+
+seas:
+  # The Great Sea, west of everything. Its eastern shore is the only coast we hold a view on; the
+  # rest is the frame of the picture.
+  - id: belegaer
+    name: { en: Belegaer, es: Belegaer }
+    points:
+      - [-62, -40]   # frame only: open water north-west of Lindon, no coast is claimed
+      - [-47, -40]   # the Blue Mountains stand near the sea in the far north, above Forochel
+      - [-46, -10]   # Forlindon: Lindon lies between the Blue Mountains and the sea, so the coast sits west of Lindon's centre
+      - [-46, 1]     # south shore of the Gulf of Lune: Harlindon begins here
+      - [-43, 12]    # Harlindon's coast, trending south-east below the Gulf
+      - [-34, 26]    # the Brandywine reaches the sea south of Lindon, past the Shire's long river
+      - [-20, 40]    # Minhiriath: the coast holds the dark headland of Eryn Vorn
+      - [-6, 50]     # the mouth of the Greyflood, where the Hoarwell and the Loudwater end their road
+      - [1, 58]      # Enedwaith, running south-east along the sea
+      - [5, 76]      # Andrast, the long cape under which the White Mountains run out to the sea
+      - [8, 82]      # the western corner of the Bay of Belfalas
+      - [34, 120]    # the north side of Umbar's cape, which closes the Bay from the south
+      - umbar        # Umbar is a port, so the sea touches it
+      - [46, 150]    # frame only: the coast of Harad is left undrawn
+      - [-62, 150]   # frame only: open water south-west
+
+  # An inlet of the Great Sea: Mithlond, the Grey Havens, stand at its head.
+  - id: gulf-of-lune
+    name: { en: The Gulf of Lune, es: El Golfo de Lune }
+    points:
+      - [-46, -9]    # where the Gulf opens on the sea, about 60 miles across at its mouth
+      - grey-havens  # the Havens stand at the Gulf's head, where the Lune ends
+      - [-46, 1]     # the south shore of the Gulf, level with the Blue Mountains' feet
+
+  - id: bay-of-belfalas
+    name: { en: The Bay of Belfalas, es: La Bahía de Belfalas }
+    points:
+      - [8, 82]      # the western corner under Andrast, where the bay and the Great Sea part
+      - [20, 86]     # the north shore, below the White Mountains' southern roots
+      - [40, 89]     # the north shore at Gondor's coast: Pelargir lies a hundred miles up the river from it
+      - [58, 91]     # the Anduin's delta, which the books end at the bay (the river's own course stops here)
+      - [60, 100]    # east side of the delta: the coast turns south towards Harondor
+      - [52, 114]    # the bay narrows towards Umbar
+      - [34, 120]    # the cape that holds Umbar closes it from the south
+
+  # East of Mirkwood and the Celduin's end, inland.
+  - id: sea-of-rhun
+    name: { en: The Sea of Rhûn, es: El Mar de Rhûn }
+    points:
+      - [82, 10]     # the north-west shore: the Running River comes down to it past Mirkwood's eastern edge
+      - [90, 6]      # no text gives its shape; a plain oval a little over 200 miles long, east of the Forest
+      - [98, 14]     # the north-east
+      - [100, 28]    # the far east shore
+      - [94, 40]     # the south-east
+      - [86, 44]     # the south, short of the Brown Lands
+      - [81, 34]     # the south-west shore, east of Mirkwood's southern end
+      - [80, 20]     # where the Celduin enters
+
+  # The inland sea of southern Mordor, where the slaves' fields lay.
+  - id: sea-of-nurnen
+    name: { en: The Sea of Núrnen, es: El Mar de Núrnen }
+    points:
+      - [74, 70]     # the lake's north-west shore, south of Barad-dûr's plain
+      - [84, 69]     # north-east
+      - [89, 75]     # east, where Mordor's fields lie beyond it
+      - [85, 82]     # south-east
+      - [76, 83]     # south
+      - [72, 77]     # south-west shore, under the Ephel Dúath's south end
+
+lakes:
+  # North of the Shire, with Annúminas on its southern shore.
+  - id: evendim
+    name: { en: Lake Evendim, es: Lago Evendim }
+    points:
+      - annuminas    # the old city stood on the lake's south shore
+      - [-13, -12]   # the south-east shore, where the Brandywine leaves it
+      - [-12, -19]   # the east shore, the Hills of Evendim beyond
+      - [-18, -24]   # the lake lay a day's ride or more north of the Shire, so about a hundred and fifty miles long
+      - [-23, -19]   # the north-west
+      - [-22, -12]   # the west shore, towards the Tower Hills
+
+  # South of the Lonely Mountain; Lake-town stands at its northern shore.
+  - id: long-lake
+    name: { en: The Long Lake, es: El Lago Largo }
+    points:
+      - lake-town    # the town is built out into the water at the north end
+      - [76, -8]     # the east shore, below Dale
+      - [77, -2]     # the lake is long and narrow, about a hundred miles from end to end
+      - [75, 3]      # the south end, where the Celduin goes out
+      - [72, 2]      # the south-west
+      - [70, -3]     # the west shore, east of the Elvenking's halls
+      - [70.5, -7]   # the north-west, where the Forest River enters
+
+  # Between the Argonath and the falls of Rauros, with Parth Galen on its western shore.
+  - id: nen-hithoel
+    name: { en: Nen Hithoel, es: Nen Hithoel }
+    points:
+      - argonath     # the pillars guard its north entry
+      - [51.8, 49.5] # the east shore under Amon Lhaw
+      - [52, 52]     # the east shore south
+      - [50.8, 54]   # towards the falls at the south end
+      - [49.3, 53]   # the south-west, near the falls of Rauros
+      - [49.3, 50]   # the west shore: Parth Galen and Amon Hen stand just short of it
+
+ranges:
+  - id: ered-luin
+    name: { en: The Blue Mountains, es: Las Montañas Azules }
+    height: 3
+    width: 3
+    course:
+      - [-32, -24]   # the north end, towards the Gulf of Forochel
+      - [-33, -10]   # Lindon lies west of them
+      - [-32, 0]     # level with the Grey Havens
+      - [-30, 12]    # the range runs south, Harlindon at its feet
+      - [-28, 20]    # the southern end, short of the Brandywine's mouth
+
+  - id: misty-mountains
+    name: { en: The Misty Mountains, es: Las Montañas Nubladas }
+    height: 5
+    width: 3.5
+    course:
+      - [44, -24]    # the north end at Mount Gundabad, where the Grey Mountains meet it
+      - [41, -14]    # the Eagles' country, reaching east of the crest
+      - goblin-town  # the High Pass and Goblin-town lie in the range east of Rivendell
+      - [37, 6]      # the crest between the High Pass and the Dimrill Dale
+      - caradhras    # the Redhorn, over the pass the Fellowship tried
+      - moria        # Khazad-dûm lies under the range; Zirakzigil and Celebdil stand beside it
+      - [33, 34]     # the crest continues south, Lothlórien and Hollin on either side
+      - isengard     # the range ends at Isengard in the Wizard's Vale
+      - dol-baran    # the last hill, south of Isengard
+
+  - id: white-mountains
+    name: { en: The White Mountains, es: Las Montañas Blancas }
+    height: 4
+    width: 3
+    course:
+      - [6, 76]      # Andrast, the range's western end by the sea
+      - [16, 70]     # the range runs east, with Lebennin and Dunland on either side
+      - [26, 66]     # above the Gap of Rohan's southern door; Helm's Deep opens from the north side
+      - paths-of-the-dead   # the Dwimorberg and the Paths beneath it
+      - [40, 67]     # south of Edoras and the Riddermark
+      - mindolluin   # the range ends at Minas Tirith's mountain
+
+  - id: ephel-duath
+    name: { en: The Mountains of Shadow, es: Las Montañas de la Sombra }
+    height: 4
+    width: 2.5
+    course:
+      - [62, 56]     # the north end, by the Morannon where the range meets the Ash Mountains
+      - [62, 60]     # the wall on Ithilien's east side
+      - cirith-ungol # the pass above Minas Morgul
+      - [63, 70]     # the range runs south, Mordor on its east
+      - [62, 76]     # south of Osgiliath
+      - [64, 84]     # the southern end near the coast of Harondor
+
+  - id: ered-lithui
+    name: { en: The Ash Mountains, es: Las Montañas de Ceniza }
+    height: 4
+    width: 3
+    course:
+      - morannon     # the Black Gate stands in the pass between the two ranges
+      - [70, 55]     # the northern wall of Mordor, the Plateau of Gorgoroth beneath it
+      - [80, 54]     # north of Barad-dûr's plain
+      - [90, 56]     # the east of the range, towards the lands of Khand
+
+  - id: grey-mountains
+    name: { en: The Grey Mountains, es: Las Montañas Grises }
+    height: 3
+    width: 3
+    course:
+      - [44, -25]    # the west end at Gundabad, where the Misty Mountains turn north
+      - [56, -26]    # the range runs east above Mirkwood and the Forest River
+      - [68, -25]    # the dragon's country: the Withered Heath lies on its southern side
+      - [80, -24]    # north of the Lonely Mountain, a hundred miles or so
+      - [92, -21]    # the east end, short of the Iron Hills' country
+
+  - id: iron-hills
+    name: { en: The Iron Hills, es: Las Colinas de Hierro }
+    height: 2
+    width: 2
+    course:
+      - [88, -17]    # about a hundred and fifty miles east of Erebor, where Dáin's halls stood
+      - [92, -12]    # the hills run north-east to south-west
+      - [95, -6]     # the southern end
+
+rivers:
+  - id: anduin
+    place: anduin  # the Great River: its course is threaded through the places on it (content/places/anduin.yaml)
+
+  - id: brandywine
+    name: { en: The Brandywine, es: El Brandivino }
+    course:
+      - [-12, -13]   # leaves Lake Evendim on its south-east shore
+      - [-8, -6]     # south past the Shire's north-east
+      - [-6.5, 0]    # the Shire's eastern border, Buckland across it
+      - sarn-ford    # the Road crosses the river at Sarn Ford in the south
+      - [-9, 14]     # south-west towards the sea
+      - [-18, 22]    # through Minhiriath, the lower Brandywine
+      - [-27, 27]    # the mouth is near the Blue Mountains' southern end
+      - [-34, 26]    # the coast, where the Brandywine ends
+
+  - id: hoarwell
+    name: { en: The Hoarwell, es: El Mitheithel }
+    course:
+      - [26, -14]    # rises in the Ettenmoors, north of the Trollshaws
+      - [22, -6]     # flows south-west past the Last Bridge on the Road
+      - [19, 2]      # west of Weathertop's hills, east of the Weather Hills' southern end
+      - [18, 8]      # the Loudwater joins here
+      - [16, 18]     # below the meeting it is the Greyflood
+      - [12, 30]     # the river runs south-west
+      - [5, 42]      # Tharbad stood on the Greyflood in this country
+      - [-6, 50]     # the Greyflood's mouth, on the coast
+
+  - id: loudwater
+    name: { en: The Loudwater, es: El Bruinen }
+    course:
+      - [38, -9]     # rises in the Misty Mountains east of Rivendell
+      - ford-of-bruinen   # the Ford lies below the Last Homely House
+      - [24, 0]      # south-west across the Trollshaws' southern edge
+      - [18, 8]      # joins the Hoarwell
+
+  - id: isen
+    name: { en: The Isen, es: El Isen }
+    course:
+      - [28, 44]     # rises in the Misty Mountains' southern end, above Isengard
+      - isengard     # runs through the Ring of Isengard
+      - fords-of-isen    # the Fords, on the Gap of Rohan's road
+      - [20, 60]     # flows west, the White Mountains to its south
+      - [10, 63]     # through Dunland's southern march
+      - [3, 65]      # the mouth on the western coast, north of Andrast
+
+  - id: entwash
+    name: { en: The Entwash, es: El Entaguas }
+    course:
+      - fangorn      # rises in Fangorn Forest, which it drains south and east
+      - [39, 55]     # across the Eastemnet
+      - [46, 58]     # past the Wetwang's edge
+      - [53.5, 60]   # joins the Anduin through its mouths in the Nindalf marsh
+
+  - id: forest-river
+    name: { en: The Forest River, es: El Río del Bosque }
+    course:
+      - [58, -4]     # rises in Mirkwood's north, west of the Elvenking's halls
+      - elvenking-halls   # the river flows past the halls' gates
+      - [71, -8.2]   # enters the Long Lake near Lake-town
+
+  - id: running-river
+    name: { en: The Running River, es: El Río Rápido }
+    course:
+      - erebor       # rises in the Lonely Mountain
+      - dale         # runs south past Dale
+      - [73, -10]    # into the Long Lake at Lake-town
+
+  - id: celduin
+    name: { en: The Celduin, es: El Celduin }
+    course:
+      - [73, 2.5]    # the river leaves the Long Lake at its southern end
+      - [75, 8]      # runs south-east, Mirkwood on its western bank
+      - [78, 13]     # towards the Sea of Rhûn
+      - [80, 20]     # enters the Sea of Rhûn on its western shore
+
+  - id: gladden
+    name: { en: The Gladden, es: El Gladio }
+    course:
+      - [39, 16]     # rises in the Misty Mountains, south of the Dimrill Dale
+      - [42, 20]     # runs east down towards the Anduin
+      - gladden-fields   # the Gladden Fields where the river meets the Anduin
+      - [45.5, 23.5] # joins the Great River
+
+forests:
+  - id: mirkwood
+    place: mirkwood   # its course and breadth are the place's own (content/places/mirkwood.yaml)
+  - id: fangorn
+    place: fangorn
+  - id: lothlorien
+    place: lothlorien
+  - id: old-forest
+    place: old-forest
+  - id: druadan-forest
+    place: druadan-forest
+
+  # No place of its own: the wood east of Bree, north of the Road, drawn round.
+  - id: chetwood
+    name: { en: The Chetwood, es: El Bosque de Chet }
+    circle: { x: 3, z: -3, radius: 2 }   # a small wood north-east of Bree-hill, about forty miles across
+
+  # The headland between the Brandywine's mouth and the Greyflood's, held by the dark wood of the coast.
+  - id: eryn-vorn
+    name: { en: Eryn Vorn, es: Eryn Vorn }
+    width: 4
+    course:
+      - [-27, 30]    # Minhiriath's coast, south of the Brandywine's mouth
+      - [-17, 38]    # the wood fills the headland towards the Greyflood
