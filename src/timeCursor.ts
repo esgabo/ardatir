@@ -113,7 +113,6 @@ const placeName = (id: string | undefined, L: Lang) => tr(index.places.find((p) 
 /** A waypoint's honest range: "June – 1 Lithe, T.A. 2941". */
 const wpDate = (w: Waypoint, L: Lang) => honestDate({ age: w.date.age, when: { start: w.date, end: w.end, precision: w.precision, endPrecision: w.endPrecision } }, L);
 
-
 /** What the scale shows, in words: "T.A. 1–3021", "T.A. 3000–3099", "T.A. 3019", "March, T.A. 3019". */
 function scaleCaption(w: ScaleWindow, L: Lang): string {
   const abbr = tr(w.age.abbr, L) || tr(w.age.name, L);

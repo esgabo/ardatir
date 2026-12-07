@@ -1,6 +1,14 @@
 id: the-flight-from-gondolin
 title: { en: "The Flight from Gondolin", es: "La huida de Gondolin" }
 characters: [ tuor, idril, earendil ]
+# Out of the ring by the cleft in its northern wall, west along its outside to the Pass of Sirion, down
+# the Sirion's long valley and through Nan-tathren to the Havens (The Silmarillion, "Of Tuor and the
+# Fall of Gondolin"). The text names no day of it, so every stop but the Havens claims only the year;
+# the stops between are the places it does name, and the road between two of them is a straight line.
 waypoints:
   - { place: gondolin, date: { age: first-age, year: 510 }, precision: year }
+  - { place: cirith-thoronath, date: { age: first-age, year: 510 }, precision: year }
+  - { place: sirion-pass, date: { age: first-age, year: 510 }, precision: year }
+  - { place: vale-of-sirion, date: { age: first-age, year: 510 }, precision: year }
+  - { place: nan-tathren, date: { age: first-age, year: 511 }, precision: year }
   - { place: havens-of-sirion, date: { age: first-age, year: 511 }, end: { age: first-age, year: 537 }, precision: year }

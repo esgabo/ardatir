@@ -631,6 +631,12 @@ describe('the valid fixture', () => {
     expect(ok.details.find((x) => x.id === 'the-party')!.camera).toEqual([{ t: 0, x: 0, z: 0, width: 12 }, { t: 0.5, x: -1.5, z: -1, width: 5.4, portrait: 2.8 }]);
   });
 
+  it('reads an arc camera key\'s `portrait` width for a phone, and leaves a key without one as it was', () => {
+    const ok = buildWith([{ file: RIDE_STAGING, replace: ['width: 20', 'width: 20, portrait: 12'] }]);
+    expect(ok.errors).toEqual([]);
+    expect(ok.arcDetails.find((x) => x.id === 'the-ride')!.camera).toEqual([{ t: 0, x: 0, z: 0, width: 80 }, { t: 0.6, x: 34, z: -7, width: 20, portrait: 12 }]);
+  });
+
   it('reads an event\'s set (a kit), how its light changes, how it is framed and what it lifts away', () => {
     const kit = { file: `../assets/${TEST_KIT}`, write: glb(KIT_GLB) };
     const ok = buildWith([kit, { file: `${PARTY}/staging.yaml`, replace: ['duration: 12\n', `duration: 12\n${SET_AND_LIGHT}`] }]);
@@ -743,6 +749,8 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'armies at map scale', changes: [{ file: RIDE_STAGING, replace: ['map: middle-earth', 'map: middle-earth\narmies: []'] }], error: 'armies: not at map scale' },
   // `camera` is the event's framing at a different scale, so only its limits change.
   { name: 'an arc camera pointed off every map', changes: [{ file: RIDE_STAGING, replace: ['{ t: 0, x: 0, z: 0, width: 80 }', '{ t: 0, x: 900, z: 0, width: 80 }'] }], error: 'camera[0]: x and z are a point on the map, within ±500 units' },
+  { name: 'an arc camera portrait wider than the key', changes: [{ file: RIDE_STAGING, replace: ['width: 80', 'width: 80, portrait: 90'] }], error: "camera[0].portrait: the width of ground to hold on a phone held upright, 1 to the key's width (80) map units" },
+  { name: 'an arc camera portrait that is not a number', changes: [{ file: RIDE_STAGING, replace: ['width: 80', 'width: 80, portrait: wide'] }], error: 'camera[0].portrait: the width of ground to hold on a phone held upright' },
   { name: 'an arc camera holding no ground', changes: [{ file: RIDE_STAGING, replace: ['width: 80', 'width: 0'] }], error: 'camera[0].width: how much ground to hold in frame, 1 to 1000 map units' },
   // `scenes`: the arc's own events, when the telling reaches each
   { name: 'a scene that is not an event of the arc', changes: [{ file: RIDE_STAGING, replace: ['the-party: 0.1', 'moon-letters: 0.1'] }], error: 'scenes: "moon-letters" is not an event of this arc' },

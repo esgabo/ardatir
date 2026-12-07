@@ -1,0 +1,10 @@
+id: cirith-thoronath
+name: { en: "Cirith Thoronath", es: "Cirith Thoronath" }   # es: kept as written; the Spanish edition's form is unconfirmed (#51)
+summary:
+  en: "The Eagles' Cleft, the high narrow pass in the northern wall of the Encircling Mountains, by which the survivors of Gondolin left the vale of Tumladen."
+  es: "La Grieta de las Águilas, el paso alto y estrecho en la muralla norte de las Montañas Circundantes, por el que los supervivientes de Gondolin salieron del valle de Tumladen."
+pronounce: { en: KIR-ith THOR-o-nath, es: KI-riz TO-ro-nat }
+# The cleft is cut in the north side of the ring (content/maps/beleriand.yaml draws the ring's north
+# course through here), so it stands on the Echoriath's own band, as Gondolin stands inside it.
+# "Of Tuor and the Fall of Gondolin" puts the stand of the fugitives, and Glorfindel's fall, in it.
+map: { on: beleriand, x: 8, z: 19 }   # the cleft in the ring's north wall

@@ -87,6 +87,15 @@ export const PLACE_NAMES_BELOW = 90;
 export const namesShown = (visibleAcross: number): boolean => visibleAcross < PLACE_NAMES_BELOW;
 
 /**
+ * A region is named while the view still takes in a good part of it. Close in, with the whole view
+ * inside it, its name only sits next to whatever the view is about (BELERIAND beside the diamond of
+ * Gondolin, so the city seems to be called that) and tells nobody where they are. `reach` is half
+ * its length: a round region's radius, a long one's half its course.
+ */
+export const REGION_NAME_FRACTION = 0.75;
+export const regionNamed = (reach: number, visibleAcross: number): boolean => visibleAcross >= reach * REGION_NAME_FRACTION;
+
+/**
  * How big a pin is drawn at this camera zoom, as a multiple of its size at zoom 1. A pin of fixed
  * size would be a speck over the whole map and a tower over one valley: it grows as the view
  * pulls back, though not as fast as the view does, so it still reads as standing on the ground.
@@ -112,6 +121,14 @@ export function fitNames(boxes: readonly NameBox[], pad = 4): Set<string> {
     if (!clash) kept.push(b);
   }
   return new Set(kept.map((k) => k.id));
+}
+
+/** A box on the screen, top-left and size in pixels (a caption, a card, the transport). */
+export interface ScreenRect { x: number; y: number; w: number; h: number }
+
+/** Does a name, drawn centred at its box, touch any of these rects? A name behind a caption reads through it, so it waits. */
+export function behindAny(b: NameBox, rects: readonly ScreenRect[]): boolean {
+  return rects.some((r) => b.x + b.w / 2 > r.x && b.x - b.w / 2 < r.x + r.w && b.y + b.h / 2 > r.y && b.y - b.h / 2 < r.y + r.h);
 }
 
 /** Where a name draws and how much room it takes: it is kept only when all of it is on the screen. */

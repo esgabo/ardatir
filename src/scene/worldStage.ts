@@ -17,7 +17,7 @@ import { scopeBounds, strandOf, strands, strandSlot, type Scope } from '../world
 import { diamondLit, legPaint, litScenes, roadPaint } from '../telling';
 import { framingAt, MAP_HALF_HEIGHT, MAP_VIEW, mapZoomFor, type Framing } from './framing';
 import { buildTerrain, heightAt, type Terrain } from './mapTerrain';
-import { courseOutline, fitNames, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, roadColour, scopeFraming, spreadMarks, wholeMapFraming, type NameBox } from './mapView';
+import { behindAny, courseOutline, fitNames, focusFraming, isRegion, mapPoint, namesShown, onScreen, regionNamed, pinScale, roadColour, scopeFraming, spreadMarks, wholeMapFraming, type NameBox, type ScreenRect } from './mapView';
 import { QUALITY, type QualitySettings } from './quality';
 import { roadStrip } from './roads';
 import type { Stage } from './stage';
@@ -50,6 +50,8 @@ export interface WorldOptions {
   href?: (eventId: string) => string;
   /** How far down the screen the card's foot reaches now (px), so the year's markers are framed below it; absent, a card's usual size. */
   cardBottom?: () => number;
+  /** Parts of the screen that cover the map (a telling's caption and transport), in viewport pixels: a name drawn behind one waits. */
+  keepClear?: () => readonly ScreenRect[];
   /**
    * An arc's telling: when each road paints (`scope.roads` are drawn only as far as `roadPaint` says),
    * when each scene lights, and the shot the author framed at each `t`. Without it the stage is an atlas year.
@@ -109,7 +111,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   interface Pin { id: string; x: number; y: number; z: number }
   const pins: Pin[] = [];
   /** A name on the map: `rank` is how much it matters when two want the same room (the focus, then the biggest regions). */
-  const names: { id: string; label: CSS2DObject; region: boolean; rank: number; lift: number; marked: boolean; width?: number }[] = [];
+  const names: { id: string; label: CSS2DObject; region: boolean; reach: number; rank: number; lift: number; marked: boolean; width?: number }[] = [];
   const nameOf = (p: Place) => tr(p.name, lang);
   const diamondAt = new Map((opts.scope?.diamonds ?? []).map((d) => [d.place, d]));
   // What the year tells is named whatever the zoom (room permitting): a road of nameless stops tells nobody where it went.
@@ -132,7 +134,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     label.visible = region || p.id === opts.focus;
     scene.add(label);
     const reach = pt.radius ?? (pt.line ? Math.hypot(pt.line[pt.line.length - 1][0] - pt.line[0][0], pt.line[pt.line.length - 1][1] - pt.line[0][1]) / 2 : 0);
-    names.push({ id: p.id, label, region, rank: p.id === opts.focus ? 1e6 : region ? 100 + reach : named.has(p.id) ? 10 : 0, lift, marked: named.has(p.id) });
+    names.push({ id: p.id, label, region, reach, rank: p.id === opts.focus ? 1e6 : region ? 100 + reach : named.has(p.id) ? 10 : 0, lift, marked: named.has(p.id) });
   }
 
   const pinGeo = new THREE.ConeGeometry(0.5, 1.5, 4);
@@ -359,7 +361,8 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       }
       // Which names are on show: regions always, single places once the view has come in, the
       // focus whatever happens, and none on another's toes. Only worked out when the view moved.
-      const view = `${zoom.toFixed(3)}|${camera.position.x.toFixed(2)}|${camera.position.z.toFixed(2)}|${px.w}x${px.h}`;
+      const clear = opts.keepClear?.() ?? [];
+      const view = `${zoom.toFixed(3)}|${camera.position.x.toFixed(2)}|${camera.position.z.toFixed(2)}|${px.w}x${px.h}|${clear.map((r) => [r.x, r.y, r.w, r.h].map(Math.round).join(',')).join(';')}`;
       if (view === fitted) return;
       fitted = view;
       const across = (2 * MAP_HALF_HEIGHT * aspect) / zoom;
@@ -384,6 +387,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
         (n.label.element as HTMLElement).style.marginLeft = `${Math.round(by.dx)}px`;
         if (n.lift) (n.label.element as HTMLElement).style.marginTop = `${Math.round(by.dy - n.lift)}px`;
         if (!(n.region || single || n.marked || n.id === opts.focus)) continue;
+        if (n.region && !n.marked && n.id !== opts.focus && !regionNamed(n.reach, across)) continue;
         // A hidden label has no width to measure: take the last one seen, else a guess from its letters.
         const el = n.label.element as HTMLElement;
         if (el.offsetWidth) n.width = el.offsetWidth;
@@ -392,7 +396,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
         const x = (here.x * 0.5 + 0.5) * px.w + by.dx, y = (-here.y * 0.5 + 0.5) * px.h - n.lift + by.dy;
         const box: NameBox = { id: n.id, x, y, w, h: n.region ? 24 : 18, priority: n.rank };
         // Whole or not at all: a name cut by the edge reads as a mistake.
-        if (!onScreen(box, px)) { n.label.visible = false; continue; }
+        if (!onScreen(box, px) || behindAny(box, clear)) { n.label.visible = false; continue; }
         boxes.push(box);
       }
       // A diamond is in nobody's way but its own name's: no name is let to lie across it.
