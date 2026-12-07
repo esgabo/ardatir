@@ -144,6 +144,14 @@ Standing on something, `y`:
 
 A figure is placed on the kit's walkable `terrain`, which runs underneath the things the kit builds on top of it — a log, a bench, a doorstep, a bridge. Without `y` a figure placed at a seat's own spot stands *inside* it, buried to the waist. `y` is how high that surface is, in tile units; it is interpolated like `x` and `z`, so a figure can step up onto something and down again. Leave it out for anyone on the ground.
 
+Facing, `look`:
+
+```yaml
+      - { t: 0.55, x: -1.6, z: -3.2, y: 0.01, action: sit, look: { x: -3.4, z: -3.65 } }   # on the stool, facing the hearth
+```
+
+A figure faces the way it last walked, which is wrong for one who has sat down to face the fire. `look` is a point on the ground (a point, so nobody has to know which way the compass runs): from that keyframe the figure turns to face it, standing or not, over the same third of a second a turn on the move takes. A move from the same keyframe takes the heading back. Give every `sit` and `play` a `look`.
+
 A figure that `sit`s or `play`s (an instrument, seated) is put on its seat with `y` = **the seat's height above the ground − the pose's hip height** (how high the hips are in that figure's seated clip, in tile units), so `y` is often negative for a low seat. A figure moving between two keyframes still walks or runs, so give it a `sit` keyframe where it arrives and another where it gets up. The build warns when two figures end up in the same spot (`stand inside each other`), since nothing pushes them apart at render time — where everyone stands is the staging's composition, and has to stay a pure function of `t`.
 
 ### `camera`: how the scene is framed
