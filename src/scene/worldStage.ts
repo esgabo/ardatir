@@ -20,7 +20,7 @@ import { buildMark, hostLook, hostTrail, markRadiusPx, trailLength } from './hos
 import type { PlaceXZ } from './hosts';
 import { LIGHT, MAP_PALETTE, PALETTES, type PaletteId } from './mapPalette';
 import { boundsOf, buildTerrain, heightAt, type Terrain } from './mapTerrain';
-import { behindAny, courseOutline, focusFraming, isRegion, mapPoint, namesShown, offRoads, onScreen, orderSpots, placeNames, regionNamed, pinScale, riverPx, scopeFraming, slideOntoMap, spreadMarks, tagSpots, wholeMapFraming, type NameBox, type ScreenRect } from './mapView';
+import { alongCourse, behindAny, courseOutline, focusFraming, isRegion, mapPoint, namesShown, offRoads, onScreen, orderSpots, placeNames, regionNamed, pinScale, riverPx, scopeFraming, slideOntoMap, spreadMarks, tagSpots, wholeMapFraming, type NameBox, type ScreenRect } from './mapView';
 import { QUALITY, type QualitySettings } from './quality';
 import { roadStrip, smoothPath } from './roads';
 import type { Stage } from './stage';
@@ -147,7 +147,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   interface Pin { id: string; x: number; y: number; z: number }
   const pins: Pin[] = [];
   /** A name on the map: `rank` is how much it matters when two want the same room (the focus, then the biggest regions). */
-  const names: { id: string; label: CSS2DObject; region: boolean; reach: number; rank: number; lift: number; marked: boolean; width?: number }[] = [];
+  const names: { id: string; label: CSS2DObject; region: boolean; reach: number; rank: number; lift: number; marked: boolean; course?: readonly (readonly [number, number])[]; width?: number }[] = [];
   const nameOf = (p: Place) => tr(p.name, lang);
   const diamondAt = new Map((opts.scope?.diamonds ?? []).map((d) => [d.place, d]));
   // What the year tells is named whatever the zoom (room permitting): a road of nameless stops tells nobody where it went.
@@ -173,7 +173,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     label.visible = region || p.id === opts.focus;
     scene.add(label);
     const reach = pt.radius ?? (pt.line ? Math.hypot(pt.line[pt.line.length - 1][0] - pt.line[0][0], pt.line[pt.line.length - 1][1] - pt.line[0][1]) / 2 : 0);
-    names.push({ id: p.id, label, region, reach, rank: p.id === opts.focus ? 1e6 : region ? 100 + reach : named.has(p.id) ? 10 : 0, lift, marked: named.has(p.id) });
+    names.push({ id: p.id, label, region, reach, rank: p.id === opts.focus ? 1e6 : region ? 100 + reach : named.has(p.id) ? 10 : 0, lift, marked: named.has(p.id), course: pt.line });
   }
 
   // A small faceted stud, not a spike: a map's town is a dot.
@@ -597,11 +597,16 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
         anchors.set(n.id, at);
         const x = at.x + by.dx, y = at.y + by.dy;
         const box = { id: n.id, w, h: n.region ? 24 : 18, priority: n.rank };
-        // Above its diamond, else below it: the first of them that is whole on the screen and clear of the page,
-        // one no road crosses before one that a road does. A name cut by the edge reads as a mistake, so with
-        // neither it waits. Never to a side: a long place's diamond stands somewhere else along its course, and
-        // a name moved half its own width aside lands on other ground (THE ANDUIN on Mordor, review of #180).
-        const spots = offRoads({ w: box.w, h: box.h + ROAD_ROOM }, (n.lift ? [{ x, y: y - n.lift }, { x, y: y + n.lift }] : [{ x, y }])
+        // Above its diamond, else below it, and a long place further along its own course: the first of them that
+        // is whole on the screen and clear of the page, one no road crosses before one that a road does. A name
+        // cut by the edge reads as a mistake, so with none it waits. Never to a side: a long place's diamond
+        // stands somewhere else along its course, and a name moved half its own width aside lands on other
+        // ground (THE ANDUIN on Mordor, review of #180).
+        const along = n.lift && n.course ? alongCourse(n.course.map(([cx, cz]) => {
+          here.set(cx, Math.max(0, heightAt(geo, cx, cz)) + DIAMOND_UP, cz).project(camera);
+          return { x: (here.x * 0.5 + 0.5) * px.w, y: (-here.y * 0.5 + 0.5) * px.h };
+        }), at) : [];
+        const spots = offRoads({ w: box.w, h: box.h + ROAD_ROOM }, (n.lift ? [{ x, y: y - n.lift }, { x, y: y + n.lift }, ...along] : [{ x, y }])
           .filter((spot) => onScreen({ ...box, ...spot }, px) && !behindAny({ ...box, ...spot }, clear)), lines);
         if (!spots.length) continue;
         boxes.push({ ...box, ...spots[0], elsewhere: spots.slice(1), always: n.id === opts.focus });

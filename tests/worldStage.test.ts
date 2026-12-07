@@ -410,6 +410,18 @@ describe('createWorldStage: names and diamonds with room to be read (#143)', () 
     }
   });
 
+  it('slides a long place\'s name along its own course when diamonds stand where it would', () => {
+    const river = place('the-long-river', { x: 34, z: -7, line: [[34, -20], [34, 6]], width: 1 });
+    // The diamonds of two places that have no names here, just where the river would name itself.
+    const bare = (id: string, z: number) => ({ ...place(id, { x: 34, z }), map: [] });
+    const at = (id: string, z: number) => ({ place: id, x: 34, z, events: [id], watchable: false });
+    const stage = createWorldStage(geo, { places: [river, bare('one', -8.4), bare('two', -7), bare('three', -5.6)], lang: 'en', focus: river.id, scope: { roads: [], diamonds: [at(river.id, 3), at('one', -8.4), at('two', -7), at('three', -5.6)], empty: false } });
+    drawn(stage);
+    const name = label(stage, 'the-long-river').element!.style;
+    expect(parseFloat(name.marginLeft)).toBe(0); // the course runs north and south: along it is straight up or down
+    expect(Math.abs(parseFloat(name.marginTop))).toBeGreaterThan(40); // further than either spot by its diamond
+  });
+
   it('keeps names off every diamond, also off one that is crowding its neighbour', () => {
     // Two diamonds on one spot are drawn side by side, closer than the room each asks for. The second lands
     // south-west of the spot, just where a place below it would name itself: its name must go elsewhere.
