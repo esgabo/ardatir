@@ -87,6 +87,17 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
     lamps.push({ light, fire });
   }
 
+  // How far the fire's own room goes: the kit puts `fx-fire-reach` at its farthest corner, and
+  // the fire's light is not let past it (a point light does not stop at a wall). Without the
+  // marker the fire reaches as far as it likes.
+  let room: number | undefined;
+  const fireMark = marker('fx-fire').find((o) => o.name === 'fx-fire');
+  const edge = marker('fx-fire-reach')[0];
+  if (fireMark && edge) {
+    object.updateMatrixWorld(true);
+    room = fireMark.getWorldPosition(new THREE.Vector3()).distanceTo(edge.getWorldPosition(new THREE.Vector3()));
+  }
+
   // Smoke: faceted puffs rising from the chimney, drifting, growing and fading.
   const smokeMat = new THREE.MeshStandardMaterial({ color: '#d8d4cc', flatShading: true, transparent: true, depthWrite: false, roughness: 1 });
   const puffGeo = new THREE.IcosahedronGeometry(0.12, 0);
@@ -179,7 +190,7 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
         const open = 1 - Math.min(1, Math.max(0, (near - 0.55) / 0.6));
         d.rotation.y = rest + 1.7 * open * open * (3 - 2 * open);
       }
-      const hearth = fireAt(light);
+      const hearth = fireAt(light, room);
       for (const g of glows) {
         const flicker = g.fire ? 0.85 + 0.15 * Math.sin(ambient * 9.1) * Math.sin(ambient * 5.3 + 1) : 1;
         // fires always glow a little; windows and lamps only as the light goes

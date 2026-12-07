@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GROUND_ACROSS, GROUND_UP, HALF_HEIGHT, HEADROOM, framingAt, zoomFor } from '../src/scene/framing';
+import { GROUND_ACROSS, GROUND_UP, HALF_HEIGHT, HEADROOM, framingAt, inFrame, zoomFor } from '../src/scene/framing';
 
 describe('framingAt', () => {
   const keys = [
@@ -80,5 +80,26 @@ describe('zoomFor', () => {
   it('survives a nonsense width or aspect rather than dividing by zero', () => {
     expect(zoomFor(0, 1.6)).toBeGreaterThan(0);
     expect(Number.isFinite(zoomFor(6, 0))).toBe(true);
+  });
+});
+
+describe('inFrame', () => {
+  const shot = { x: -1, z: -3, width: 6 };
+
+  it('holds the square of ground the shot promises, on any viewport', () => {
+    expect(inFrame(shot, -1, -3)).toBe(true);
+    expect(inFrame(shot, -4, -6)).toBe(true); // the corner, exactly
+    expect(inFrame(shot, 2, 0)).toBe(true);
+    expect(inFrame(shot, 2.01, 0)).toBe(false);
+    expect(inFrame(shot, -1, -6.01)).toBe(false);
+  });
+
+  it('can ask for room to spare, so a figure is whole rather than cut by the edge', () => {
+    expect(inFrame(shot, 1.9, -3, 0.3)).toBe(false);
+    expect(inFrame(shot, 1.6, -3, 0.3)).toBe(true);
+  });
+
+  it('is never in frame without a shot', () => {
+    expect(inFrame(undefined, 0, 0)).toBe(false);
   });
 });

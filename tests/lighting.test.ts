@@ -152,6 +152,19 @@ describe('the hearth', () => {
     expect(fire.emissive).toBe(night.emissive);
   });
 
+  it('keeps a fire inside its room when the kit says how far the room goes', () => {
+    const open = fireAt(LIGHTS.firelight);
+    const room = fireAt(LIGHTS.firelight, 2.7);
+    expect(open.reach).toBeGreaterThan(2.7);
+    expect(room.reach).toBe(2.7);
+    expect(room.intensity).toBe(open.intensity);
+    expect(room.emissive).toBe(open.emissive);
+    // A dimmer fire that reaches less than the room is left as it was; no cap is no change.
+    expect(fireAt(LIGHTS.night, 3.2)).toEqual(fireAt(LIGHTS.night));
+    expect(fireAt(LIGHTS.night, 9)).toEqual(fireAt(LIGHTS.night));
+    expect(fireAt(LIGHTS.firelight, undefined)).toEqual(open);
+  });
+
   it('firelight blends: the hearth comes up between dusk and firelight as the lamps go down', () => {
     const keys = [{ t: 0, preset: 'dusk' as const }, { t: 1, preset: 'firelight' as const }];
     const mid = lightAt(keys, 0.5);
