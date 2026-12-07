@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { syncDrawer, type DrawerState } from '../src/drawer';
+import { closesDrawer, syncDrawer, type DrawerState } from '../src/drawer';
 
 /** Run one layout change and say what happened: whether the sidebar is inert, and where focus went. */
 function sync(wasInert: boolean, state: DrawerState) {
@@ -30,5 +30,17 @@ describe('the phone drawer and the keyboard', () => {
     expect(sync(false, { phone: false, open: false, held: true })).toEqual({ inert: false, moved: [] });
     // A phone turned or a window widened past the breakpoint: reachable again, focus not taken.
     expect(sync(true, { phone: false, open: false, held: false })).toEqual({ inert: false, moved: [] });
+  });
+});
+
+describe('a sidebar link that leads somewhere', () => {
+  it('puts the phone drawer away when it is followed, and returns the link', () => {
+    let onClick: (() => void) | undefined;
+    const link = { addEventListener: (_: 'click', fn: () => void) => { onClick = fn; } };
+    let open = true;
+    expect(closesDrawer(link, () => { open = false; })).toBe(link);
+    expect(open).toBe(true); // not before it is followed
+    onClick!();
+    expect(open).toBe(false);
   });
 });

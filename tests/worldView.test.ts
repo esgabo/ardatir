@@ -214,7 +214,9 @@ describe('mapForAge and onTheMapFor: the ways onto the map', () => {
   it('names the map an age is told on, when it is drawn', () => {
     expect(mapForAge('third-age', ['middle-earth', 'beleriand'])).toBe('middle-earth');
     expect(mapForAge('first-age', ['middle-earth', 'beleriand'])).toBe('beleriand');
-    expect(mapForAge('first-age', ['middle-earth'])).toBe('middle-earth');
+    expect(mapForAge('first-age', ['middle-earth'])).toBeUndefined(); // never another age's map
+    expect(mapForAge('years-of-the-lamps', ['middle-earth', 'beleriand'])).toBeUndefined();
+    expect(mapForAge('years-of-the-trees', ['middle-earth', 'beleriand'])).toBe('beleriand');
     expect(mapForAge('before-time', ['middle-earth'])).toBeUndefined();
     expect(mapForAge('foretold', ['middle-earth'])).toBeUndefined();
   });
