@@ -1,0 +1,12 @@
+roast-mutton | url #/event/roast-mutton | world disabled: false | title: "" | transport visible: true
+  → World | url #/world/middle-earth/third-age/2941?focus=trollshaws | world disabled: false | title: "" | transport visible: false
+  → Event | url #/event/roast-mutton | world disabled: false | title: "" | transport visible: true
+ainulindale | url #/event/ainulindale | world disabled: false | title: "" | transport visible: true
+  → World | url #/world/middle-earth/third-age/2941 | world disabled: false | title: "" | transport visible: false
+  → Cosmos | url #/event/ainulindale | world disabled: false | title: "" | transport visible: true
+cosmos after roast-mutton | url #/event/ainulindale | world disabled: false | title: "" | transport visible: true
+  → World (last diorama) | url #/world/middle-earth/third-age/2941?focus=trollshaws | world disabled: false | title: "" | transport visible: false
+first-age diorama: undefined
+azimuth before/after a drag and wheel: 0.000 0.000
+after language toggle | url #/world/middle-earth/third-age/2941?focus=erebor&lang=es | world disabled: false | title: "" | transport visible: false
+no console errors
