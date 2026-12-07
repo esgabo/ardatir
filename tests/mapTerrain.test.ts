@@ -114,4 +114,29 @@ describe('mapTerrain', () => {
   it('cellFor stops on a budget no mesh can meet', () => {
     expect(cellFor(geo, 5)).toBeGreaterThan(1);
   });
+
+  it('has no cliffs at a range\'s bounding box: the ground is the same either side of the farthest reach', () => {
+    // The range's points span x 37–40, z −30–60; its band is 1.5 each side and its shoulder reaches 3 more.
+    for (const past of [0.8, 1.2, 2, 3]) {
+      const reach = 1.5 + past;
+      for (const z of [-20, 0, 20]) expect(Math.abs(heightAt(geo, 40 + reach + 0.01, z) - heightAt(geo, 40 + reach - 0.01, z)), `east z ${z} ${past}`).toBeLessThan(0.03);
+      for (const x of [37, 38, 40]) expect(Math.abs(heightAt(geo, x, -30 - reach - 0.01) - heightAt(geo, x, -30 - reach + 0.01)), `north x ${x} ${past}`).toBeLessThan(0.03);
+    }
+  });
+
+  it('open edges are not coast: the frame of a sea is deep water, not a shore', () => {
+    const framed: typeof geo = { ...geo, seas: [{ id: 'framed', points: [[-60, -40], [-40, -40], [-42, 10], [-60, 10]], open: [0, 3, 2] }] };
+    // Edges 0 (top), 2 (the east side, standing for a gulf's mouth) and 3 (west) are open; only edge 1 (the coast) is not.
+    expect(shoreDistance(framed, -59, 0, 50)).toBeGreaterThan(10);
+    expect(heightAt(framed, -59, 0)).toBeLessThan(-0.3);
+    expect(heightAt(framed, -64, 0)).toBeLessThan(-0.3);           // and the margin matches it: no step at the rim
+  });
+
+  it('the highest peaks of a height-4 range can be snow, and a height-5 range is snow throughout its band', () => {
+    const tall: typeof geo = { ...geo, ranges: [{ id: 'white', points: [[38, -30], [37, 22]], width: 3, height: 4 }] };
+    const seen = new Set<string>();
+    for (let z = -28; z < 20; z += 0.5) seen.add(surfaceAt(tall, 37.5, z));
+    expect(seen.has('snow') && seen.has('mountain')).toBe(true);
+    for (let z = -28; z < 20; z += 0.5) expect(surfaceAt(geo, 37.5, z)).toBe('snow');
+  });
 });

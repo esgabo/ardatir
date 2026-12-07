@@ -274,6 +274,13 @@ export interface MapFeature {
   width?: number;
   /** A range's height, 1 (hills) to 5 (the Misty Mountains' highest). */
   height?: number;
+  /**
+   * A sea's or lake's edges that are not a coast: the picture's frame (between two points marked
+   * `frame: true`) and edges another sea or lake shares exactly (a gulf's mouth on the sea).
+   * Edge `i` runs from `points[i]` to `points[(i + 1) % n]`. Whatever measures the distance to a
+   * shore skips these, or it raises a shallow seam across open water. Absent when there are none.
+   */
+  open?: number[];
   /** A forest drawn as a round wood. */
   circle?: { x: number; z: number; radius: number };
   /** The place this feature was taken from (`place:` in the geography): its course, width or radius. */

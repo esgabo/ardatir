@@ -46,6 +46,37 @@ describe.skipIf(!have)(have ? 'mapTerrain on the real Middle-earth geography' : 
     }
   });
 
+  it('has no cliffs at any range\'s bounding box: the ground is the same either side of its farthest reach', () => {
+    let worst = 0, where = '';
+    for (const r of geo.ranges) {
+      const alone = { ...geo, seas: [], lakes: [], ranges: [r] };   // another range's side, or a shore, must not be mistaken for this one's edge
+      const pts = r.points ?? [];
+      const xs = pts.map((q) => q[0]), zs = pts.map((q) => q[1]);
+      for (const past of [0.8, 1.2, 2, 3]) {   // the foothills end at 0.8, the upland shoulder at 3: no box edge may cut either
+        const reach = (r.width ?? 2) / 2 + past;
+        const x0 = Math.min(...xs) - reach, x1 = Math.max(...xs) + reach, z0 = Math.min(...zs) - reach, z1 = Math.max(...zs) + reach;
+        const step = (ax: number, az: number, bx: number, bz: number) => {
+          const d = Math.abs(heightAt(alone, ax, az) - heightAt(alone, bx, bz));
+          if (d > worst) { worst = d; where = `${r.id} at (${ax.toFixed(2)}, ${az.toFixed(2)}), ${past} past the band`; }
+        };
+        for (let x = x0; x <= x1; x += 0.25) { step(x, z0 - 0.01, x, z0 + 0.01); step(x, z1 - 0.01, x, z1 + 0.01); }
+        for (let z = z0; z <= z1; z += 0.25) { step(x0 - 0.01, z, x0 + 0.01, z); step(x1 - 0.01, z, x1 + 0.01, z); }
+      }
+    }
+    expect(worst, where).toBeLessThan(0.03);   // 0.02 apart on a smooth slope; a cliff was 0.16–0.4
+  });
+
+  it('the White Mountains read as snowy on their highest peaks', () => {
+    const wm = geo.ranges.find((r) => r.id === 'white-mountains')!;
+    let snow = 0;
+    for (let t = 0; t < 1; t += 0.01) {
+      const pts = wm.points!, i = Math.min(pts.length - 2, Math.floor(t * (pts.length - 1)));
+      const f = t * (pts.length - 1) - i;
+      if (surfaceAt(geo, pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f) === 'snow') snow++;
+    }
+    expect(snow).toBeGreaterThan(5);
+  });
+
   it('Caradhras is higher than Rivendell, Rivendell higher than the Anduin', () => {
     const h = (id: string) => { const p = placed.find((q) => q.id === id)!; return heightAt(geo, p.x, p.z); };
     expect(h('caradhras')).toBeGreaterThan(h('rivendell'));
