@@ -110,7 +110,8 @@ function turnBetween(a: number, b: number): number {
 /**
  * Which way a figure faces at t: along its latest move, turning smoothly (the short way round,
  * over `turn` seconds) each time it sets off in a new direction, and keeping that heading while
- * it stands. Facing +Z (0) until it first moves. A function of t alone, unlike remembering the
+ * it stands, unless a keyframe says where to `look` (a seated figure facing the fire). Facing +Z
+ * (0) until it first moves or looks. A function of t alone, unlike remembering the
  * last frame's heading, so a deep link or a scrub back faces the same way.
  */
 export function headingAt(track: Track, t: number, eventSeconds: number, turn = TURN_SECONDS): number {
@@ -120,14 +121,18 @@ export function headingAt(track: Track, t: number, eventSeconds: number, turn = 
     const u = turn > 0 && eventSeconds > 0 ? ((time - since) * eventSeconds) / turn : 1;
     return from + turnBetween(from, to) * smooth(u);
   };
-  for (let k = 0; k < ks.length - 1 && ks[k].t <= t; k++) {
-    if (!moves(track, k)) continue;
-    const a = ks[k], b = ks[k + 1];
-    const h = Math.atan2(b.x - a.x, b.z - a.z);
-    if (Math.abs(turnBetween(to, h)) < 1e-6) continue; // same direction: no new turn
-    from = at(a.t);
+  const turnTo = (h: number, time: number) => {
+    if (Math.abs(turnBetween(to, h)) < 1e-6) return; // same direction: no new turn
+    from = at(time);
     to = h;
-    since = a.t;
+    since = time;
+  };
+  for (let k = 0; k < ks.length && ks[k].t <= t; k++) {
+    // A keyframe that says where to look turns the figure there from that moment, standing or
+    // not; a move from the same keyframe then takes the heading back.
+    const look = ks[k].look;
+    if (look && Math.hypot(look.x - ks[k].x, look.z - ks[k].z) > 1e-3) turnTo(Math.atan2(look.x - ks[k].x, look.z - ks[k].z), ks[k].t);
+    if (k < ks.length - 1 && moves(track, k)) turnTo(Math.atan2(ks[k + 1].x - ks[k].x, ks[k + 1].z - ks[k].z), ks[k].t);
   }
   return at(t);
 }

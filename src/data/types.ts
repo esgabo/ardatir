@@ -496,6 +496,12 @@ export interface Keyframe {
   /** What the figure does from here (a figure moving between keyframes walks or runs). */
   action?: (typeof TRACK_ACTIONS)[number];
   thought?: LocalizedText;
+  /**
+   * A point on the ground the figure turns to face from this keyframe on, standing still or
+   * not (a move from the same keyframe takes the heading back). Without it a figure faces the
+   * way it last walked, which is wrong for one who has sat down to face the fire.
+   */
+  look?: { x: number; z: number };
 }
 
 /** Every action a character's keyframe may name; the build rejects any other. */
