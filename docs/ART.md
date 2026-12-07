@@ -128,7 +128,7 @@ Run on a scene before it is called finished. Each line is **pass** or **fail**, 
 
 1. **Characters at their beat.** Every character the event names is on screen and in frame at the moment the narration or the staging gives them something to do.
 2. **No figure inside geometry.** No figure is buried in or passes through terrain, walls, furniture, doors or ceilings, standing or walking, through the whole playthrough.
-3. **Silhouettes read.** At the default framing (no pan or zoom by the reviewer), each named character can be told from the others, and each action from standing still.
+3. **Silhouettes read.** At the default framing (no pan or zoom by the reviewer), each named character can be told from the others, and each action from standing still. On a phone (390×844) that is the shot's `portrait` width (DESIGN §9.3): a scene whose company stands in a ring or a doorway needs one, or its figures draw a third the size they do on a monitor.
 4. **Light and grade.** The hour reads as the story says, the place's grade suits it, and faces and actions stay visible in the darkest moment.
 5. **Narration readable at 390 px.** On the phone layout every passage can be read in full, is not covered by other controls, and does not hide the action it describes.
 6. **Works muted.** With `?audio=off` the whole story can be followed: passages appear in order, beside the action they describe, with time to read them.
