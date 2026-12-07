@@ -5,7 +5,7 @@
 // outline it reads is coarse on purpose (seas, lakes, ranges, rivers, forests); this file adds
 // only a gentle undulation, deterministic in (x, z), so flat faces catch the light differently.
 // Units are the map's (ten miles); heights are in the same units, sea below 0.
-import { distanceToLine, insidePolygon, type LinePoint } from '../data/geometry.ts';
+import { distanceToLine, distanceToPolygon, insidePolygon, type LinePoint } from '../data/geometry.ts';
 import type { MapFeature, MapGeography } from '../data/types.ts';
 
 export type Surface = 'sea' | 'lake' | 'land' | 'forest' | 'mountain' | 'snow';
@@ -27,13 +27,12 @@ const undulation = (x: number, z: number) => 0.03 * (Math.sin(x * 1.7 + z * 0.9)
 // and, for a ring, its closed outline. Keyed by the feature object, so nothing is recomputed per vertex.
 interface Box { x0: number; x1: number; z0: number; z1: number }
 const boxes = new WeakMap<MapFeature, Box>();
-const closed = new WeakMap<MapFeature, LinePoint[]>();
 
 const boxOf = (f: MapFeature): Box => {
   let b = boxes.get(f);
   if (!b) {
     b = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity };
-    for (const [x, z] of [...(f.ring ?? []), ...(f.line ?? [])]) { b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x); b.z0 = Math.min(b.z0, z); b.z1 = Math.max(b.z1, z); }
+    for (const [x, z] of (f.points ?? [])) { b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x); b.z0 = Math.min(b.z0, z); b.z1 = Math.max(b.z1, z); }
     if (f.circle) { b.x0 = Math.min(b.x0, f.circle.x - f.circle.radius); b.x1 = Math.max(b.x1, f.circle.x + f.circle.radius); b.z0 = Math.min(b.z0, f.circle.z - f.circle.radius); b.z1 = Math.max(b.z1, f.circle.z + f.circle.radius); }
     boxes.set(f, b);
   }
@@ -44,17 +43,11 @@ const beyond = (f: MapFeature, x: number, z: number, reach: number): boolean => 
   const b = boxOf(f);
   return x < b.x0 - reach || x > b.x1 + reach || z < b.z0 - reach || z > b.z1 + reach;
 };
-const outline = (f: MapFeature): LinePoint[] => {
-  let c = closed.get(f);
-  if (!c) { const r = f.ring as LinePoint[]; c = [...r, r[0]]; closed.set(f, c); }
-  return c;
-};
-
 const water = (geo: MapGeography, x: number, z: number): { kind: 'sea' | 'lake'; depth: number } | undefined => {
   for (const [list, kind] of [[geo.seas, 'sea'], [geo.lakes, 'lake']] as const) {
     for (const f of list) {
-      if (f.ring && !beyond(f, x, z, 0) && insidePolygon(x, z, f.ring as LinePoint[])) {
-        const d = distanceToLine(x, z, outline(f));
+      if (f.points && !beyond(f, x, z, 0) && insidePolygon(x, z, f.points)) {
+        const d = distanceToPolygon(x, z, f.points!);
         return { kind, depth: -(0.05 + (kind === 'sea' ? 0.1 : 0.04) * Math.min(d, 4)) };
       }
     }
@@ -66,7 +59,7 @@ const water = (geo: MapGeography, x: number, z: number): { kind: 'sea' | 'lake';
 export function shoreDistance(geo: MapGeography, x: number, z: number, reach = Infinity): number {
   let d = reach;
   for (const list of [geo.seas, geo.lakes]) {
-    for (const f of list) if (f.ring && !beyond(f, x, z, d)) d = Math.min(d, distanceToLine(x, z, outline(f)));
+    for (const f of list) if (f.points && !beyond(f, x, z, d)) d = Math.min(d, distanceToPolygon(x, z, f.points!));
   }
   return d;
 }
@@ -75,10 +68,10 @@ export function shoreDistance(geo: MapGeography, x: number, z: number, reach = I
 const rangeAt = (geo: MapGeography, x: number, z: number): { t: number; rise: number } => {
   let best = { t: 0, rise: 0 };
   for (const r of geo.ranges) {
-    if (!r.line) continue;
+    if (!r.points) continue;
     const half = (r.width ?? 2) / 2;
     if (beyond(r, x, z, half + SKIRT)) continue;
-    const over = Math.max(0, distanceToLine(x, z, r.line as LinePoint[]) - half);
+    const over = Math.max(0, distanceToLine(x, z, r.points as LinePoint[]) - half);
     const t = smooth(1 - over / SKIRT);
     const rise = t * (r.height ?? 1) * RISE_PER_STEP;
     if (rise > best.rise) best = { t, rise };
@@ -88,14 +81,14 @@ const rangeAt = (geo: MapGeography, x: number, z: number): { t: number; rise: nu
 
 const inForest = (f: MapFeature, x: number, z: number): boolean => {
   if (f.circle) return distanceToLine(x, z, [[f.circle.x, f.circle.z]]) <= f.circle.radius;
-  return !!f.line && distanceToLine(x, z, f.line as LinePoint[]) <= (f.width ?? 2) / 2;
+  return !!f.points && distanceToLine(x, z, f.points as LinePoint[]) <= (f.width ?? 2) / 2;
 };
 
 const riverDip = (geo: MapGeography, x: number, z: number): number => {
   let dip = 0;
   for (const r of geo.rivers) {
-    if (!r.line || beyond(r, x, z, RIVER_REACH)) continue;
-    dip = Math.max(dip, 1 - Math.min(1, distanceToLine(x, z, r.line as LinePoint[]) / RIVER_REACH));
+    if (!r.points || beyond(r, x, z, RIVER_REACH)) continue;
+    dip = Math.max(dip, 1 - Math.min(1, distanceToLine(x, z, r.points as LinePoint[]) / RIVER_REACH));
   }
   return dip * RIVER_DIP;
 };
@@ -107,8 +100,10 @@ const extents = new WeakMap<MapGeography, Box>();
 const clampTo = (geo: MapGeography, x: number, z: number): { x: number; z: number; outside: boolean } => {
   let b = extents.get(geo);
   if (!b) { b = boundsOf(geo, 0); extents.set(geo, b); }
-  const cx = Math.max(b.x0, Math.min(b.x1, x)), cz = Math.max(b.z0, Math.min(b.z1, z));
-  return { x: cx, z: cz, outside: cx !== x || cz !== z };
+  // Clamped a hair inside, so the edge of a ring that runs along the extent (a frame-only sea) still holds the point.
+  const e = 1e-6;
+  const cx = Math.max(b.x0 + e, Math.min(b.x1 - e, x)), cz = Math.max(b.z0 + e, Math.min(b.z1 - e, z));
+  return { x: cx, z: cz, outside: x < b.x0 + e || x > b.x1 - e || z < b.z0 + e || z > b.z1 - e };
 };
 
 /** The height of the ground at (x, z): the sea and lakes below 0, everything else at or above it. */
@@ -158,29 +153,38 @@ export function boundsOf(geo: MapGeography, margin = 4): { x0: number; x1: numbe
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   const see = (x: number, z: number) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); };
   for (const f of [...geo.seas, ...geo.lakes, ...geo.ranges, ...geo.rivers, ...geo.forests]) {
-    for (const [x, z] of [...(f.ring ?? []), ...(f.line ?? [])]) see(x, z);
+    for (const [x, z] of (f.points ?? [])) see(x, z);
     if (f.circle) { see(f.circle.x - f.circle.radius, f.circle.z - f.circle.radius); see(f.circle.x + f.circle.radius, f.circle.z + f.circle.radius); }
   }
   if (x0 > x1) return { x0: -margin, x1: margin, z0: -margin, z1: margin };
   return { x0: x0 - margin, x1: x1 + margin, z0: z0 - margin, z1: z1 + margin };
 }
 
-/**
- * The terrain as flat faces on a slab: a top from a grid of `cell` units, and cut earth sides
- * dropping from its edge to the slab's floor, like the dioramas'. Identical for identical input.
- */
-/** The smallest whole cell (at least 1) that keeps `buildTerrain` at or under `maxTriangles`, from the geography's extent. */
+/** The finest step of cell sizes `cellFor` tries. */
+const CELL_STEP = 0.05;
+/** The most triangles a terrain may have, whatever cell was asked for (docs/MAP.md, "Terrain"). */
+export const MAX_TRIANGLES = 60_000;
+
+/** The smallest cell (at least 1, in steps of 0.05) that keeps `buildTerrain` at or under `maxTriangles` for this geography's extent. */
 export function cellFor(geo: MapGeography, maxTriangles: number): number {
   const { x0, x1, z0, z1 } = boundsOf(geo);
-  for (let cell = 1; ; cell++) {
+  for (let k = 0; ; k++) {
+    const cell = 1 + k * CELL_STEP;
     const nx = Math.ceil((x1 - x0) / cell), nz = Math.ceil((z1 - z0) / cell);
-    if (nx * nz * 2 + (nx + nz) * 4 <= maxTriangles) return cell;
+    if (nx * nz * 2 + (nx + nz) * 4 <= maxTriangles) return Math.round(cell * 100) / 100;
   }
 }
 
-export function buildTerrain(geo: MapGeography, opts: { cell: number }): Terrain {
+/**
+ * The terrain as flat faces on a slab: a top from a grid of `cell` units, and cut earth sides
+ * dropping from its edge to the slab's floor, like the dioramas'. Identical for identical input.
+ * A geography whose extent would give more than `maxTriangles` at that cell is built at the
+ * finest cell that fits, so no map can blow the budget, whatever extent its coastline frames.
+ */
+export function buildTerrain(geo: MapGeography, opts: { cell: number; maxTriangles?: number }): Terrain {
   const { x0, x1, z0, z1 } = boundsOf(geo);
-  const nx = Math.max(1, Math.ceil((x1 - x0) / opts.cell)), nz = Math.max(1, Math.ceil((z1 - z0) / opts.cell));
+  const cell = Math.max(opts.cell, cellFor(geo, opts.maxTriangles ?? MAX_TRIANGLES));
+  const nx = Math.max(1, Math.ceil((x1 - x0) / cell)), nz = Math.max(1, Math.ceil((z1 - z0) / cell));
   const dx = (x1 - x0) / nx, dz = (z1 - z0) / nz;
   const xs = (i: number) => x0 + i * dx, zs = (j: number) => z0 + j * dz;
   const h: number[] = [];
