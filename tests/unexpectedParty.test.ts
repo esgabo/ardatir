@@ -85,12 +85,15 @@ describe('the arrivals', () => {
     expect(Math.max(...arrived) - Math.min(...arrived)).toBeLessThan(0.016);
   });
 
-  it('have Gandalf, and Thorin behind him, on the step for the knock, and the knock is his', () => {
-    for (const id of ['gandalf', 'thorin']) {
+  it('have the whole knot on the step for the knock, Thorin and Gandalf standing behind the three who came up first, and the knock is Gandalf\'s', () => {
+    for (const id of KNOTS[4]) {
       const p = at(id, bells[4]);
       expect(onTheStep(p), `${id} at the knock (${p.x.toFixed(2)}, ${p.z.toFixed(2)})`).toBe(true);
     }
-    // ...and the door is opened to the whole knot: the three who were waiting go in ahead of them
+    // ...the three come up first and Thorin and Gandalf stand behind them (further from the door), and the door is opened to the whole knot
+    for (const back of ['thorin', 'gandalf']) for (const front of ['bifur', 'bofur', 'bombur']) {
+      expect(at(back, bells[4]).z, `${back} stands behind ${front}`).toBeGreaterThan(at(front, bells[4]).z + 0.3);
+    }
     expect(onStepAt(doors[4]).sort()).toEqual([...KNOTS[4]].sort());
     for (const id of KNOTS[4]) expect(waiting(4).get(id), `${id} is on the step before the door opens`).toBeLessThan(doors[4]);
   });
@@ -297,6 +300,24 @@ describe('the seats', () => {
   it('never stand two figures in one spot', () => {
     const crowded = crowding(party.tracks!, (id) => scale.get(id) ?? 1).filter((c) => c.still || c.gap < c.needs * 0.5);
     expect(crowded).toEqual([]);
+  });
+
+  // The build samples the staging 200 times (about 0.4 s apart), and a pair that runs through each
+  // other in less than that gets past it: the knock of #161 had three figures running through two
+  // on the step and the build said nothing. 4000 steps catch an overlap of 0.02 s.
+  it('never run one figure through another, sampled finely (the build samples 200 times)', () => {
+    const crowded = crowding(party.tracks!, (id) => scale.get(id) ?? 1, 4000).filter((c) => c.still || c.gap < c.needs * 0.5);
+    expect(crowded.map((c) => `${c.a} and ${c.b} at t = ${c.t}: ${c.gap} apart, needs ${c.needs}`)).toEqual([]);
+  });
+
+  it('keeps the knock\'s knot in file on the step: at least the 0.63 the rest of the staging keeps apart', () => {
+    // Everyone of the knock is on the step, still, at the moment of the knock, and none overlaps another
+    const step = KNOTS[4].filter((id) => onTheStep(at(id, bells[4])));
+    expect(step.sort(), 'on the step at the knock').toEqual([...KNOTS[4]].sort());
+    for (let i = 0; i < step.length; i++) for (let j = i + 1; j < step.length; j++) {
+      const p = at(step[i], bells[4]), q = at(step[j], bells[4]);
+      expect(Math.hypot(p.x - q.x, p.z - q.z), `${step[i]} and ${step[j]} at the knock`).toBeGreaterThan(0.63);
+    }
   });
 });
 
