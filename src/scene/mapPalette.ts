@@ -66,7 +66,7 @@ export const PALETTES: Record<PaletteId, MapPalette> = {
     ashen: '#80705f', marsh: '#989669', barren: '#b49a73',
     rock: '#957c64', rockDark: '#735f4d', snow: '#efe7d6', earth: '#5a4330',
     sky: '#f6ecd6', bounce: '#4a4036', sun: '#fff0d6',
-    pin: '#4a392a', hostHalo: '#2e2219',
+    pin: '#4a392a', hostHalo: '#f6ecd4',
     roads: ['#b23a22', '#24639c', '#d9760a', '#3f9fd6', '#8e3f89', '#147a6c', '#332823', '#4a3a9c'],
     names: { ink: '#2e2219', region: '#4d3321', focus: '#8c2f18', halo: '#f4e8cb', edge: '#2e2219', ring: '#f6ecd4' },
     watch: '#d08c14',

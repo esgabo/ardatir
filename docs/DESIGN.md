@@ -669,9 +669,9 @@ roads (a map is read, so a host behind a range is still seen).
   that has only just arrived comes as it is.
 - **`fade` is opacity**: a host thinning out is drawn at `fade` of its opacity, and its tail shortens with
   it, so it is gone at the keyframe, not before.
-- **Every mark has a halo** a couple of pixels wide under it, the palette's `hostHalo` (dark ink on the
-  warm atlas, pale on the natural landscape). A faction's banner colour is its own, not the map's, and
-  some are close to some ground; the halo keeps any of them readable.
+- **Every mark has a pale halo** a couple of pixels wide under it (the palette's `hostHalo`). A faction's
+  banner colour is its own, not the map's, and several are dark; the pale rim keeps a dark host reading as a
+  mark and not as a rock.
 - **A host has a name tag** in its language by its mark (the faction's name, or the host's own label),
   in its colour, while the view holds under 70 units across and the host has more than half its strength.
   It stands under its mark, or above, beside or off a corner of it when that is taken (`tagSpots`), nearer its
