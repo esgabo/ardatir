@@ -297,7 +297,7 @@ tracks:
       - { t: 0.67, x: -2.3, z: -3.3, action: hide }
       - { t: 0.78, x: -2.42, z: -2.97, action: hide }
       - { t: 0.8, x: 0.39, z: -1.95, action: walk }
-      - { t: 0.84, x: -1.51, z: 1.57, action: walk }
+      - { t: 0.84, x: -3.2, z: 2.0, action: walk }
       - { t: 0.91, x: -0.82, z: 1.7, action: idle }
       - { t: 1, x: -1.35, z: 8.2, action: walk }
   - characterId: kili

@@ -95,6 +95,7 @@ tracks:
     keyframes:
       - { t: 0, x: -8.60, z: 5.00, action: idle }
       - { t: 0.46, x: -8.60, z: 5.00, action: idle }
+      - { t: 0.49, x: -7.70, z: 3.00, action: walk }
       - { t: 0.52, x: -4.40, z: 1.60, action: walk }
       - { t: 0.6, x: -3.70, z: 0.90, action: hide, thought: { en: "Keep them quarrelling. The dawn is doing the rest.", es: "Que sigan discutiendo. El amanecer hace lo demás." } }
       - { t: 0.78, x: -3.50, z: 0.75, action: hide }
