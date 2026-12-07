@@ -354,6 +354,27 @@ describe('createWorldStage: names and diamonds with room to be read (#143)', () 
     expect(parseFloat(city.element!.style.marginTop)).toBeGreaterThan(0);
   });
 
+  it('stands a name below its diamond when a road runs where it would stand above', () => {
+    const alone = { roads: [], diamonds: [{ place: 'city', x: 34, z: -7, events: ['a'], watchable: false }], empty: false };
+    const road = { id: 'r', title: { en: 'r' }, legs: [{ journey: 'r', from: 'west', to: 'east', path: [[20, -9], [48, -9]] as [number, number][], told: true }] };
+    const top = (roads: (typeof road)[]) => {
+      const stage = createWorldStage(geo, { places: [places[0]], lang: 'en', focus: 'city', scope: { ...alone, roads } });
+      drawn(stage);
+      return parseFloat(label(stage, 'city').element!.style.marginTop);
+    };
+    expect(top([])).toBeLessThan(0);
+    expect(top([road])).toBeGreaterThan(0);
+  });
+
+  it('keeps room for the strands that lie beside a road\'s own line', () => {
+    // The line passes a few pixels under the name above: roads side by side would still be drawn across it.
+    const alone = { roads: [], diamonds: [{ place: 'city', x: 34, z: -7, events: ['a'], watchable: false }], empty: false };
+    const road = { id: 'r', title: { en: 'r' }, legs: [{ journey: 'r', from: 'west', to: 'east', path: [[20, -8], [48, -8]] as [number, number][], told: true }] };
+    const stage = createWorldStage(geo, { places: [places[0]], lang: 'en', focus: 'city', scope: { ...alone, roads: [road] } });
+    drawn(stage);
+    expect(parseFloat(label(stage, 'city').element!.style.marginTop)).toBeGreaterThan(0);
+  });
+
   it('hides a diamond under the title bar, and not one under the card or the caption', () => {
     const everywhere = { x: 0, y: 0, w: 1280, h: 800 };
     const under = createWorldStage(geo, { places, lang: 'en', focus: 'city', scope, keepClear: () => [{ ...everywhere, marks: true }] });

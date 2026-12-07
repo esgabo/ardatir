@@ -409,7 +409,11 @@ body.world-open .disclaimer { bottom: 0; padding-top: 16px; padding-bottom: 5px;
   text-shadow: 0 0 2px var(--map-halo), 0 0 3px var(--map-halo), 0 0 3px var(--map-halo), 0 0 7px var(--map-halo); white-space: nowrap; pointer-events: none;
 }
 .world-label.region { font-size: 19px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--map-region); }
-.world-label.focus { color: var(--map-focus); }
+/* The place the view was framed on is often where the roads meet: a heavier halo keeps its name off them. */
+.world-label.focus {
+  color: var(--map-focus);
+  text-shadow: 0 0 2px var(--map-halo), 0 0 2px var(--map-halo), 0 0 3px var(--map-halo), 0 0 3px var(--map-halo), 0 0 4px var(--map-halo), 0 0 5px var(--map-halo), 0 0 8px var(--map-halo);
+}
 /* A host's name under its mark, with a chip in the host's own colour, its faction's banner (#141). */
 .world-host {
   display: flex; align-items: center; gap: 5px; font-family: var(--serif); font-size: 12.5px; font-weight: 700; color: var(--map-name);
@@ -432,7 +436,8 @@ body.world-open .disclaimer { bottom: 0; padding-top: 16px; padding-bottom: 5px;
   transition: transform 0.12s;
 }
 .wd-mark.filled span { background: var(--map-watch); }
-.wd-mark.hollow span { background: color-mix(in srgb, var(--map-ring) 70%, transparent); }
+/* Mostly the map showing through: a pale fill would read as a solid diamond, and a crowded year is all of these. */
+.wd-mark.hollow span { background: color-mix(in srgb, var(--map-ring) 25%, transparent); }
 .wd-mark:hover span, .wd-mark:focus-visible span { transform: rotate(45deg) scale(1.25); }
 /* A telling's scenes wait dim until the telling reaches them, then light and stay lit (the fill still says what can be watched). */
 .world-diamond.telling .wd-mark { opacity: 0.42; transition: opacity 0.6s; }

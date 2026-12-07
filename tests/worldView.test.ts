@@ -5,7 +5,7 @@ import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { boundsOf } from '../src/scene/mapTerrain.ts';
-import { PLACE_NAMES_BELOW, behindAny, regionNamed, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, spreadMarks, wholeMapFraming, placeNames, tagSpots, orderSpots, riverPx, coverOf, slideOntoMap, keyFolds, ROAD_COLOURS } from '../src/scene/mapView.ts';
+import { PLACE_NAMES_BELOW, behindAny, regionNamed, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, spreadMarks, wholeMapFraming, placeNames, tagSpots, orderSpots, riverPx, coverOf, slideOntoMap, keyFolds, offRoads, ROAD_COLOURS } from '../src/scene/mapView.ts';
 import { MAP_ELEVATION, MAP_HALF_HEIGHT, MAP_HEADROOM, mapZoomFor } from '../src/scene/framing.ts';
 import { defaultWorld, mapFor, mapForAge, momentOnTheMap, onTheMapFor, worldLinkFor } from '../src/worldLink.ts';
 import type { ContentIndex, EventSummary, MapId, Place } from '../src/data/types.ts';
@@ -504,5 +504,28 @@ describe('keyFolds: a crowded year keeps its key to one line (#143)', () => {
     expect(keyFolds(6)).toBe(false);
     expect(keyFolds(17)).toBe(true);                          // T.A. 3019
     expect(keyFolds(ROAD_COLOURS.length + 1)).toBe(true);     // and any year whose colours start again
+  });
+});
+
+describe('offRoads: a name stands off the roads where it can (#143)', () => {
+  const size = { w: 100, h: 18 };
+  const above = { x: 200, y: 78 }, below = { x: 200, y: 122 }, right = { x: 264, y: 100 };
+  const road = [{ x: 0, y: 80 }, { x: 400, y: 80 }];
+
+  it('puts the spots no road crosses first, in the order they were offered', () => {
+    expect(offRoads(size, [above, below, right], [road])).toEqual([below, right, above]);
+  });
+
+  it('keeps the offered order when every spot, or none, is crossed', () => {
+    expect(offRoads(size, [above, below], [])).toEqual([above, below]);
+    expect(offRoads(size, [above, below], [road, [{ x: 200, y: 0 }, { x: 200, y: 300 }]])).toEqual([above, below]);
+  });
+
+  it('is not troubled by a road that stops short of the name', () => {
+    expect(offRoads(size, [above, below], [[{ x: 0, y: 80 }, { x: 140, y: 80 }]])).toEqual([above, below]);
+  });
+
+  it('sees a road that cuts a corner of the name', () => {
+    expect(offRoads(size, [above, below], [[{ x: 130, y: 90 }, { x: 170, y: 60 }]])).toEqual([below, above]);
   });
 });

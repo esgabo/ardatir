@@ -200,6 +200,27 @@ export function coverOf(view: ScreenRect, page: { bar?: ScreenRect; foot: readon
   return out;
 }
 
+/** Does the line from `a` to `b` enter the box `w` by `h` centred at `c`? (Clipping it to the box, side by side.) */
+function crosses(a: Spot, b: Spot, c: Spot, w: number, h: number): boolean {
+  let from = 0, to = 1;
+  const sides = [[a.x - b.x, a.x - c.x + w / 2], [b.x - a.x, c.x + w / 2 - a.x], [a.y - b.y, a.y - c.y + h / 2], [b.y - a.y, c.y + h / 2 - a.y]];
+  for (const [p, q] of sides) {
+    if (p === 0) { if (q < 0) return false; continue; }
+    if (p < 0) from = Math.max(from, q / p); else to = Math.min(to, q / p);
+    if (from > to) return false;
+  }
+  return true;
+}
+
+/**
+ * The places a name may stand, those no road runs through first and the order otherwise kept: a name stands off
+ * the roads where it can, and on one only where it has nowhere else. Roads are lines of points on the screen.
+ */
+export function offRoads(size: { w: number; h: number }, spots: readonly Spot[], roads: readonly (readonly Spot[])[]): Spot[] {
+  const crossed = (s: Spot) => roads.some((line) => line.some((p, i) => i > 0 && crosses(line[i - 1], p, s, size.w, size.h)));
+  return [...spots.filter((s) => !crossed(s)), ...spots.filter(crossed)];
+}
+
 /** Does a name, drawn centred at its box, touch any of these rects? A name behind a caption reads through it, so it waits. */
 export function behindAny(b: NameBox, rects: readonly ScreenRect[]): boolean {
   return rects.some((r) => b.x + b.w / 2 > r.x && b.x - b.w / 2 < r.x + r.w && b.y + b.h / 2 > r.y && b.y - b.h / 2 < r.y + r.h);
