@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arcHref, parseRoute, worldHref } from '../src/routes.ts';
+import { arcHref, eventHref, parseRoute, worldHref } from '../src/routes.ts';
 
 describe('the arc route', () => {
   it('parses #/arc/the-fall-of-gondolin?t=0.42&lang=es&audio=en', () => {
@@ -19,6 +19,25 @@ describe('the arc route', () => {
     const h = arcHref('the-fall-of-gondolin', 'es', { t: '0.42', audio: 'en' });
     expect(h).toBe('#/arc/the-fall-of-gondolin?t=0.42&audio=en&lang=es');
     expect(parseRoute(h)).toMatchObject({ kind: 'arc', id: 'the-fall-of-gondolin', t: 0.42, lang: 'es', audio: 'en' });
+  });
+});
+
+describe('an event opened from an arc\'s telling', () => {
+  it('parses #/event/roast-mutton?from=the-quest-of-erebor', () => {
+    expect(parseRoute('#/event/roast-mutton?from=the-quest-of-erebor&lang=es')).toMatchObject({
+      kind: 'event', eventId: 'roast-mutton', from: 'the-quest-of-erebor', lang: 'es',
+    });
+  });
+
+  it('ignores a `from` that is not an id', () => {
+    expect(parseRoute('#/event/roast-mutton?from=../../x')).toMatchObject({ kind: 'event', from: undefined });
+    expect(parseRoute('#/event/roast-mutton')).toMatchObject({ kind: 'event', from: undefined });
+  });
+
+  it('eventHref round-trips it, with the language last', () => {
+    const h = eventHref('roast-mutton', 'es', { from: 'the-quest-of-erebor' });
+    expect(h).toBe('#/event/roast-mutton?from=the-quest-of-erebor&lang=es');
+    expect(parseRoute(h)).toMatchObject({ kind: 'event', eventId: 'roast-mutton', from: 'the-quest-of-erebor', lang: 'es' });
   });
 });
 

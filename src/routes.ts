@@ -2,6 +2,7 @@
 //
 //   #/event/<id>?t=0.42&follow=bilbo&lang=es   a staged event's stage; any other event's page
 //   #/event/<id>?audio=en&lang=es              hear English, read Spanish (audio=off: no voice)
+//   #/event/<id>?from=<arc>                     opened from an arc's telling: the way back is offered
 //   #/lives?with=tuor,turin&lang=es             character lanes, side by side
 //   #/kin/elrond?up=3&down=all&also=aragorn     a family tree, grown and grafted (§3.6)
 //   #/time/third-age/3019-03-15?zoom=year       the time cursor at a moment (moment.ts), at a scale
@@ -17,7 +18,8 @@
 import { MAP_IDS, type Lang, type MapId } from './data/types';
 
 export type Route =
-  | { kind: 'event'; eventId?: string; t?: number; follow?: string; lang?: string; audio?: string }
+  /** `from`: the arc whose telling this was opened from, so the way back to it is offered (docs/DESIGN.md §4.10). */
+  | { kind: 'event'; eventId?: string; t?: number; follow?: string; from?: string; lang?: string; audio?: string }
   /** An arc that tells its own story over the map: `t` and the languages behave as an event's. */
   | { kind: 'arc'; id: string; t?: number; lang?: string; audio?: string }
   | { kind: 'lives'; with: string[]; lang?: string }
@@ -50,6 +52,8 @@ export function parseDepth(v: string | null): Depth | undefined {
   return n === DEFAULT_DEPTH ? undefined : n;
 }
 
+/** A single id, or nothing: a value that is not one is never carried into a link. */
+const idParam = (v: string | null): string | undefined => (v && /^[\w-]+$/.test(v) ? v : undefined);
 const idList = (v: string | null) => (v ?? '').split(',').filter((x) => /^[\w-]+$/.test(x));
 
 export function parseRoute(hash = location.hash): Route {
@@ -84,6 +88,7 @@ export function parseRoute(hash = location.hash): Route {
     eventId: m?.[1],
     t,
     follow: q.get('follow') ?? undefined,
+    from: idParam(q.get('from')),
     lang,
     audio: q.get('audio') ?? undefined,
   };
@@ -98,7 +103,7 @@ function query(params: Record<string, string | undefined>, lang: Lang): string {
   return s ? `?${s}` : '';
 }
 
-export function eventHref(id: string, lang: Lang, params: { t?: string; follow?: string; audio?: string } = {}): string {
+export function eventHref(id: string, lang: Lang, params: { t?: string; follow?: string; audio?: string; from?: string } = {}): string {
   return `#/event/${id}${query(params, lang)}`;
 }
 

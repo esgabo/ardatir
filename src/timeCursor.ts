@@ -12,7 +12,7 @@ import type { Age, EventSummary, Lang, Waypoint } from './data/types';
 import { h } from './dom';
 import { dateLabel, honestDate, momentLabel, monthShort, placeInSentence } from './format';
 import { ICONS } from './icons';
-import { t as ui, tr, type UiKey } from './i18n';
+import { fillText, t as ui, tr, type UiKey } from './i18n';
 import { hasLane, MAX_LANES } from './lanes';
 import { finePrecision, momentOf, momentPath, momentSpan, parseMoment, sameMoment, type Moment } from './moment';
 import { MOMENTS, momentKey } from './moments';
@@ -113,12 +113,6 @@ const placeName = (id: string | undefined, L: Lang) => tr(index.places.find((p) 
 /** A waypoint's honest range: "June – 1 Lithe, T.A. 2941". */
 const wpDate = (w: Waypoint, L: Lang) => honestDate({ age: w.date.age, when: { start: w.date, end: w.end, precision: w.precision, endPrecision: w.endPrecision } }, L);
 
-/** Fill `{a}`-style slots; Spanish contracts "a el" / "de el" that a place's article makes. */
-function fillText(key: UiKey, L: Lang, slots: Record<string, string>): string {
-  let s = ui(key, L).replace(/\{(\w+)\}/g, (_, k: string) => slots[k] ?? '');
-  if (L === 'es') s = s.replace(/\ba el\b/g, 'al').replace(/\bde el\b/g, 'del');
-  return s;
-}
 
 /** What the scale shows, in words: "T.A. 1–3021", "T.A. 3000–3099", "T.A. 3019", "March, T.A. 3019". */
 function scaleCaption(w: ScaleWindow, L: Lang): string {

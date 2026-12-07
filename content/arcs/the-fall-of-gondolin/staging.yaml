@@ -8,53 +8,58 @@
 # and the whole land is centred near (6, 24) with a radius of 25.
 
 map: beleriand
-duration: 140
+# Seconds with no recording. Retimed for #140, the first time the telling played: at 140 s the last
+# passage had 5.6 s for fifty words and the fall of the tower 8 s for forty-six. The passages now share
+# the time by their words (the longer language's), about 175 words a minute in Spanish, and every other
+# `t` below moved with the passage it sits in (a piecewise-linear remap, so each key keeps its place
+# in its passage).
+duration: 165
 
 narration:
-  hidden: 0
-  tuor: 0.12
-  treason: 0.26
-  assault: 0.4
-  city: 0.5
-  tower: 0.58
-  secret: 0.64
-  cleft: 0.76
-  havens: 0.88
-  after: 0.96
+  hidden: 0.0
+  tuor: 0.081
+  treason: 0.192
+  assault: 0.29
+  city: 0.395
+  tower: 0.491
+  secret: 0.587
+  cleft: 0.683
+  havens: 0.797
+  after: 0.894
 
 beats:
-  treason: 0.26
-  assault: 0.4
-  tower: 0.58
-  flight: 0.64
-  cleft: 0.76
-  havens: 0.88
+  treason: 0.192
+  assault: 0.29
+  tower: 0.491
+  flight: 0.587
+  cleft: 0.683
+  havens: 0.797
 
 # The whole land, then in on the ring of mountains; north to Angband for the treason; back over
 # the Echoriath with the host; close on the city while it burns; out along Sirion to the sea.
 camera:
-  - { t: 0, x: 6, z: 24, width: 54 }
-  - { t: 0.06, x: 8, z: 24, width: 12 }
-  - { t: 0.12, x: -6, z: 21, width: 38 }
-  - { t: 0.2, x: 8, z: 24, width: 12 }
-  - { t: 0.26, x: 4, z: 10, width: 30 }
-  - { t: 0.4, x: 7, z: 18, width: 16 }
-  - { t: 0.5, x: 8, z: 24, width: 6 }
-  - { t: 0.64, x: 8, z: 23, width: 8 }
-  - { t: 0.76, x: 7, z: 20, width: 7 }
-  - { t: 0.88, x: 6, z: 36, width: 30 }
-  - { t: 0.96, x: 6, z: 26, width: 52 }
+  - { t: 0.0, x: 6, z: 24, width: 54 }
+  - { t: 0.041, x: 8, z: 24, width: 12 }
+  - { t: 0.081, x: -6, z: 21, width: 38 }
+  - { t: 0.144, x: 8, z: 24, width: 12 }
+  - { t: 0.192, x: 4, z: 10, width: 30 }
+  - { t: 0.29, x: 7, z: 18, width: 16 }
+  - { t: 0.395, x: 8, z: 24, width: 6 }
+  - { t: 0.587, x: 8, z: 23, width: 8 }
+  - { t: 0.683, x: 7, z: 20, width: 7 }
+  - { t: 0.797, x: 4, z: 31, width: 38 }
+  - { t: 0.894, x: 6, z: 26, width: 52 }
 
 # Which of the arc's thirteen events the telling reaches, and when. The six it does not stop at
 # (Aredhel, Maeglin's coming, Huor and Húrin at the Nirnaeth, the pools of Ivrin, Tuor's wedding,
 # Eärendil's birth) stay on the map as hollow diamonds.
 scenes:
-  turgon-founds-gondolin: 0.02
-  tuor-meets-ulmo: 0.12
-  tuor-reaches-gondolin: 0.18
-  maeglin-betrays-gondolin: 0.26
-  fall-of-gondolin: 0.42
-  tuor-leads-the-survivors-from-gondolin: 0.64
+  turgon-founds-gondolin: 0.014
+  tuor-meets-ulmo: 0.081
+  tuor-reaches-gondolin: 0.129
+  maeglin-betrays-gondolin: 0.192
+  fall-of-gondolin: 0.311
+  tuor-leads-the-survivors-from-gondolin: 0.587
   tuor-and-idril-reach-the-havens: 0.9
 
 hosts:
@@ -65,44 +70,59 @@ hosts:
     mark: column
     weight: 4
     keyframes:
-      - { t: 0.3, at: angband, action: hold }
-      - { t: 0.37, x: 4, z: 12, action: march }
-      - { t: 0.41, x: 7, z: 19, action: march }
-      - { t: 0.44, at: gondolin, action: fight, mark: mass }
-      - { t: 0.72, at: gondolin, action: hold }
-      - { t: 0.75, x: 7, z: 20, action: march, mark: column, weight: 2 }
-      - { t: 0.8, x: 7, z: 20, action: fight }
-      - { t: 0.86, at: gondolin, action: hold, mark: mass, weight: 4 }
+      - { t: 0.22, at: angband, action: hold }
+      - { t: 0.269, x: 4, z: 12, action: march }
+      - { t: 0.3, x: 7, z: 19, action: march }
+      - { t: 0.332, at: gondolin, action: fight, mark: mass }
+      - { t: 0.651, at: gondolin, action: hold }
+      - { t: 0.675, x: 7, z: 20, action: march, mark: column, weight: 2 }
+      - { t: 0.721, x: 7, z: 20, action: fight }
+      - { t: 0.778, at: gondolin, action: hold, mark: mass, weight: 4 }
 
   # What is left of the city: out under the plain, up to the cleft in the northern wall, held
-  # there while Glorfindel buys them the pass, then the long road down Sirion to the sea. Not a
-  # side in anybody's battle, so it carries its own name and colour rather than a faction.
+  # there while Glorfindel buys them the pass, then out through it and the long road down the Sirion
+  # to the sea. The cleft (Cirith Thoronath) is cut in the north side of the Encircling Mountains
+  # (content/maps/beleriand.yaml), so the way south goes round the ring's outside: west along its
+  # foot to the Sirion's bank, then down the river past the ring's west side. A straight line from
+  # the cleft to the river's lower reaches would run back across Tumladen and read as fleeing
+  # through the burning city (review of #156). The two points between are no places: the first is the
+  # foot of the wall north-west of the cleft, the second the Sirion's bank where the river passes the
+  # ring's west side ([1.5, 26] in the map's course for the river). Not a side in anybody's battle,
+  # so it carries its own name and colour rather than a faction.
   - label: { en: The survivors of Gondolin, es: Los supervivientes de Gondolin }
     color: "#8fb6c8"
     mark: trickle
     weight: 1
     keyframes:
-      - { t: 0.64, at: gondolin, action: hold }
-      - { t: 0.7, x: 8, z: 22, action: flee }
-      - { t: 0.76, x: 7, z: 20, action: flee }
-      - { t: 0.82, x: 7, z: 20, action: hold }
-      - { t: 0.88, x: 6, z: 34, action: flee }
-      - { t: 0.93, at: havens-of-sirion, action: march }
-      - { t: 1, at: havens-of-sirion, action: hold }
+      - { t: 0.587, at: gondolin, action: hold }
+      - { t: 0.635, x: 8, z: 22, action: flee }
+      - { t: 0.683, x: 7, z: 20, action: flee }
+      - { t: 0.74, x: 7, z: 20, action: hold }
+      - { t: 0.765, x: 7.5, z: 17.5, action: flee }
+      - { t: 0.8, x: 2, z: 21, action: flee }
+      - { t: 0.84, x: 1.5, z: 26, action: flee }
+      - { t: 0.9, at: havens-of-sirion, action: march }
+      - { t: 1.0, at: havens-of-sirion, action: hold }
 
-  # The eagles of the Crissaegrim come off their own peaks, clear the heights, and are gone.
+  # The eagles of the Crissaegrim come off their own peaks, which are the Encircling Mountains'
+  # southern ones (content/maps/beleriand.yaml), across the plain to the cleft in the north wall,
+  # clear the heights, and are gone over the mountains' north side. They start on the Crissaegrim
+  # themselves, (8, 29) on the ring's south side, so the label is where they are.
   - label: { en: The eagles of the Crissaegrim, es: Las águilas de Crissaegrim }
     color: "#c8b273"
     mark: flight
     weight: 1
     keyframes:
-      - { t: 0.76, x: 5, z: 18, action: fly }
-      - { t: 0.8, x: 7, z: 20, action: fight }
-      - { t: 0.86, x: 5, z: 18, action: fade }
+      - { t: 0.683, x: 8, z: 29, action: fly }
+      - { t: 0.721, x: 7, z: 19.5, action: fight }
+      - { t: 0.778, x: 6, z: 16, action: fade }
 
-# Tuor's road in, then the refugees' road out. The flight's own waypoints are Gondolin and the
-# Havens, so the whole middle of it is plain road with nothing on it: the cleft is told as a scene
-# of the flight event, not as a stop of its own, and the map says as much without a word.
+# Tuor's road in. The refugees' road out is not painted: the flight's own waypoints are Gondolin
+# and the Havens, so its road would be one straight line from the city to the sea, across the ring of
+# mountains and the plain inside it, while the way the survivors went was out through the cleft in
+# the north and round the ring's outside (the survivors' host above, which is where that route is
+# told). A road that disagrees with the host drawn on it would be the mistake the review of #156
+# found in the host, again. The flight is a scene of the telling and still lights at its `t`; the
+# road comes back the day the journey has a stop at the cleft and along the Sirion to give it a shape.
 roads:
-  - { journey: tuors-road-to-gondolin, from: 0.12, to: 0.2 }
-  - { journey: the-flight-from-gondolin, from: 0.64, to: 0.93 }
+  - { journey: tuors-road-to-gondolin, from: 0.081, to: 0.144 }

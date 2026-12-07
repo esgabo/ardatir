@@ -108,6 +108,12 @@ same way: a road that stops at a long place passes through the point of its cour
 from (`roadOf` in `src/worldScope.ts`), never through the anchor. All of this distance
 lives in `src/data/geometry.ts`, as date math lives in `calendar.ts`.
 
+**A road is straight between its stops** (`roadOf`), and an arc's telling paints it that way (#140).
+A journey whose way goes round a feature (the survivors of Gondolin out through the cleft and round
+the Encircling Mountains, not across Tumladen) needs a stop on the way, or the telling does not paint
+its road and lets a host carry the route, as the Fall of Gondolin does: a road that cuts across a
+ring the people went round tells the wrong story on the map.
+
 A place on **more than one map** gives a list:
 
 ```yaml
