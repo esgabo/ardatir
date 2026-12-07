@@ -265,11 +265,10 @@ peaks); Dorthonion; the Blue Mountains as the eastern wall; and the Sirion, Naro
 Esgalduin and Gelion, each rising and joining where the text puts it. Doriath's wood is drawn
 smaller than the realm's radius so it never reaches Tumladen; Brethil's is the strip between the
 Teiglin and the Sirion; Nan Elmoth is taken from its place. The north is not claimed: nothing
-in the book draws the coast there, so the land simply runs off the slab. Which bank of the Sirion Gondolin stands on is the one thing the coordinates may have
-wrong (the text suggests the west; the anchor is at x 8, east of the river as drawn): it is
-left as the places have it, and a move would be a place fix for #88. Distances inside it are
-the judgment the coordinates already were (see the confidence list on #88), so a river or a ring
-may move when a place does.
+in the book draws the coast there, so the land simply runs off the slab. Gondolin stands east of the Sirion's
+upper course (Dimbar lies south of the Echoriath, between the Sirion and the Mindeb), as its
+anchor at x 8 has it. Distances inside it are the judgment the coordinates already were (see the
+confidence list on #88), so a river or a ring may move when a place does.
 
 ## Terrain: the land under the map
 
