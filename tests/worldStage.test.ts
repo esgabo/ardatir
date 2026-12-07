@@ -328,6 +328,26 @@ describe('createWorldStage: the look of the map (#143)', () => {
   });
 });
 
+describe('createWorldStage: a road is told from a river (#143)', () => {
+  const road = { id: 'r', title: { en: 'r' }, legs: [{ journey: 'r', from: 'west', to: 'east', path: [[20, -9], [48, -9]] as [number, number][], told: true }] };
+  type Mesh = { name: string; renderOrder: number; geometry: THREE.BufferGeometry; material: THREE.MeshBasicMaterial };
+  /** How far the strip reaches across the way it runs: this road runs east, so across is z. */
+  const across = (m: Mesh) => { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox!; return b.max.z - b.min.z; };
+
+  it('lays a casing under every road, a little wider, in the palette\'s own colour', () => {
+    for (const id of ['a', 'b'] as const) {
+      const stage = createWorldStage(geo, { places: [], lang: 'en', palette: id, scope: { roads: [road], diamonds: [], empty: false } });
+      stage.resize(1280, 800); stage.camera.updateMatrixWorld(); stage.update(0, 0);
+      const meshes = stage.scene.children as unknown as Mesh[];
+      const casing = meshes.find((m) => m.name === 'road-casing')!;
+      const fill = meshes.find((m) => m.name === 'road' && m.geometry.getAttribute('position').count > 0)!;
+      expect(casing.material.color.getHexString()).toBe(PALETTES[id].casing.slice(1));
+      expect(casing.renderOrder).toBeLessThan(fill.renderOrder);
+      expect(across(casing)).toBeGreaterThan(across(fill));
+    }
+  });
+});
+
 describe('createWorldStage: names and diamonds with room to be read (#143)', () => {
   // A place with another's diamond just where its name would stand: Minas Tirith with the Pelennor's.
   const places = [place('city', { x: 34, z: -7 }), place('north', { x: 34, z: -8.3 })];

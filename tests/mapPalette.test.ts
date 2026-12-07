@@ -20,6 +20,13 @@ const apart = (a: string, b: string) => Math.hypot(...lab(a).map((v, i) => v - l
 const luminance = (hex: string) => { const [r, g, b] = rgb(hex).map(linear); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const contrast = (a: string, b: string) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
+/** A colour's hue in degrees and how strongly it has one (0–1). */
+const hue = (hex: string): { h: number; s: number } => {
+  const [r, g, b] = rgb(hex).map((v) => v / 255), max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+  if (!d) return { h: 0, s: 0 };
+  return { h: 60 * (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4), s: d / max };
+};
+
 const BOTH = Object.entries(PALETTES) as [string, MapPalette][];
 
 describe('the map palettes', () => {
@@ -50,6 +57,20 @@ describe('the map palettes', () => {
     for (const road of p.roads.slice(0, 6)) {
       for (const under of [p.land, p.upland, p.seaDeep, p.canopy[0]]) expect(apart(road, under), `${road} on ${under}`).toBeGreaterThan(24);
     }
+  });
+
+  it.each(BOTH)('%s: no road is a blue or a teal, which on this map are water', (_, p) => {
+    // A blue road read as a river: the Road to Erebor, Gondolin's flight (review of #180).
+    for (const road of p.roads) {
+      const { h, s } = hue(road);
+      expect(s > 0.15 && h > 150 && h < 265, `${road}: hue ${Math.round(h)}`).toBe(false);
+      expect(apart(road, p.river), `${road} and the rivers`).toBeGreaterThan(30);
+    }
+  });
+
+  it.each(BOTH)('%s: every road stands out from the casing under it, whatever ground that crosses', (_, p) => {
+    // The casing is what parts a road from Mordor's ash, a dark rock or a snowfield; rivers have none.
+    for (const road of p.roads) expect(contrast(road, p.casing), road).toBeGreaterThan(2.5);
   });
 
   it.each(BOTH)('%s: names stand out from their halo', (_, p) => {

@@ -173,7 +173,7 @@ The world view is judged on its own list: it is read, not watched. Its colours a
 
 1. **Places legible and on land.** The place a view is framed on is always named, and every name shown can be read against what is under it. Every place stands on land or within a unit of water (`npm run content` warns; `tests/mapTerrain.real.test.ts`).
 2. **The land says what the books say.** Seas, lakes, rivers, ranges, woods and named ground (ash, marsh, waste) can be told apart; snow only on a range the geography calls snowy; a mountain the story turns on looks like one; no stripes, checks or stair-stepped coasts.
-3. **Roads told apart.** Each road of a year can be told from the ones beside it and from the ground and water under it; where two share a leg both show; the key says whose each is without covering the map.
+3. **Roads told apart.** Each road of a year can be told from the ones beside it, from the ground and water under it, and from a river (never a blue or a teal; its casing is what a river has not); where two share a leg both show; the key says whose each is without covering the map.
 4. **Labels readable at 390 px.** On a phone (390×844) every name shown is whole, clear of the title bar, the card, the caption and the footer, and not on another name or a diamond; no scene's diamond lies faint under the chrome; the map fills the screen where its shot allows.
 5. **EN and ES.** Names, card, key and captions show in both, with no English fallback in ES and no overflow.
 6. **Low quality.** With `?quality=low` (a terrain grid twice as coarse) items 1 to 3 still hold.

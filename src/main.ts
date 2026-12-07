@@ -463,7 +463,7 @@ function renderWorld(): void {
 function roadKey(): void {
   const L = state.lang;
   const key = worldScope?.roads.map((r, i) => h('span', { class: 'fx', title: tr(r.title, L) },
-    h('span', { class: 'fx-dot', style: `background:${roadColour(i)}`, 'aria-hidden': 'true' }), tr(r.title, L)));
+    h('span', { class: 'fx-dot road', style: `background:${roadColour(i)}`, 'aria-hidden': 'true' }), tr(r.title, L)));
   // A crowded year's key would cover the map: it waits behind one line, and scrolls when opened.
   $('event-sides').replaceChildren(...key && keyFolds(key.length)
     ? [h('details', { class: 'road-key' }, h('summary', {}, ui('mapJourneys', L).replace('{n}', String(key.length))), h('div', { class: 'road-list' }, ...key))]
