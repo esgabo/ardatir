@@ -24,3 +24,12 @@ export function syncDrawer(drawer: Drawer, { phone, open, held }: DrawerState): 
   if (shut && held) drawer.focusOpener();
   else if (was && phone && open) drawer.focusInside();
 }
+
+/**
+ * A sidebar link that leads somewhere: the route changes on its own, so the phone drawer has to be
+ * put away or it stays over the page the link opened. Every such link goes through here.
+ */
+export function closesDrawer<T extends { addEventListener(type: 'click', fn: () => void): void }>(link: T, close: () => void): T {
+  link.addEventListener('click', close);
+  return link;
+}

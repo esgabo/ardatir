@@ -6,7 +6,7 @@ import type { Character, EventSummary, Lang } from './data/types';
 import { ICONS, type IconName } from './icons';
 import { t as ui, tr, type UiKey } from './i18n';
 import { fold, h } from './dom';
-import { syncDrawer } from './drawer';
+import { closesDrawer, syncDrawer } from './drawer';
 import { shortDate } from './format';
 import { foretoldBadge } from './foretold';
 import { hasLane, laneColor, MAX_LANES, PHONE_QUERY } from './lanes';
@@ -364,7 +364,7 @@ export class Sidebar {
       }
       // Descent is the other half of a life (§3.6): the lanes own time, the tree owns descent.
       if (hasFamily(c.id)) {
-        box.append(h('a', { class: 'sb-lanes-go who-family', href: kinHref(c.id, L) }, `${this.L('seeFamily')} →`));
+        box.append(closesDrawer(h('a', { class: 'sb-lanes-go who-family', href: kinHref(c.id, L) }, `${this.L('seeFamily')} →`), () => this.setDrawer(false)));
       }
       box.append(this.eventList(index.byCharacter[c.id] ?? []));
       return box;
@@ -453,7 +453,7 @@ export class Sidebar {
   private onTheMap(placeId: string): HTMLElement | undefined {
     const L = this.host.lang();
     const w = onTheMapFor(placeId, index.events, { places: index.places, maps: index.maps ?? [], ages: index.ages });
-    return w && h('p', { class: 'who-map' }, h('a', { class: 'on-map', href: worldHref(w.map, w.where, L, { focus: w.focus }) }, this.L('onTheMap')));
+    return w && h('p', { class: 'who-map' }, closesDrawer(h('a', { class: 'on-map', href: worldHref(w.map, w.where, L, { focus: w.focus }) }, this.L('onTheMap')), () => this.setDrawer(false)));
   }
 
   private placesView(): HTMLElement {

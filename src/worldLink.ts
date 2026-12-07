@@ -38,9 +38,23 @@ export function mapFor(place: Pick<Place, 'map'>, age: string, drawn?: readonly 
   return (AGE_MAPS[age] ?? []).find((m) => on.includes(m)) ?? on[0];
 }
 
-/** The map an age as a whole is told on (for a moment with no place): nothing for the timeless ones. */
+/**
+ * The map a moment of an age is read on, when there is no place to say (docs/MAP.md): Beleriand for
+ * the First Age and the Years of the Trees, Middle-earth for the three after. Never another age's
+ * coast as a fallback, and none for the Years of the Lamps, whose land had a shape no map of ours
+ * draws, nor for the timeless ages: a missing map is a missing link, not a wrong picture.
+ */
+const MOMENT_MAP: Record<string, MapId> = {
+  'years-of-the-trees': 'beleriand',
+  'first-age': 'beleriand',
+  'second-age': 'middle-earth',
+  'third-age': 'middle-earth',
+  'fourth-age': 'middle-earth',
+};
+
 export function mapForAge(age: string, drawn: readonly MapId[]): MapId | undefined {
-  return (AGE_MAPS[age] ?? []).find((m) => drawn.includes(m));
+  const m = MOMENT_MAP[age];
+  return m && drawn.includes(m) ? m : undefined;
 }
 
 /** The path of a moment's year: the atlas has no clock, so a day or a season is only ever the year it falls in. */
