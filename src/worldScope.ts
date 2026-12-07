@@ -4,7 +4,7 @@
 // the rules without a renderer. Units are the map's (ten miles), as in docs/MAP.md.
 
 import { nearestOnLine, type LinePoint } from './data/geometry';
-import { overlaps } from './data/calendar';
+import { EPS, overlaps } from './data/calendar';
 import type { ContentIndex, EventSummary, Journey, LocalizedText, MapId, Place, PlacePoint, Span } from './data/types';
 
 /** A place's entry on the map being drawn (a place can be on several maps, or none). */
@@ -72,8 +72,14 @@ export function roadOf(journey: Pick<Journey, 'id' | 'waypoints'>, places: reado
   return legs;
 }
 
-/** One diamond for each place the events stand in, on the map; a scene with no place, or at a place the map does not hold, has none. */
-export function diamondsAt(events: readonly Pick<EventSummary, 'id' | 'place' | 'stage'>[], places: readonly Pick<Place, 'id' | 'map'>[], map: MapId): Diamond[] {
+/**
+ * One diamond for each place the events stand in, on the map; a scene with no place, or at a place the map does not hold, has none.
+ * A diamond stands on its place's anchor, except at a long place (a forest, a range, a river), whose anchor is its middle:
+ * there it stands where a road of the scene's own journeys passes through the place (`roadOf`), which is where the scene
+ * happens on that road — the Spiders of Mirkwood are by the elf-path, not two hundred miles south of it. With no road to
+ * go by, the anchor.
+ */
+export function diamondsAt(events: readonly (Pick<EventSummary, 'id' | 'place' | 'stage'> & { journeys?: string[] })[], places: readonly Pick<Place, 'id' | 'map'>[], map: MapId, roads: readonly Road[] = []): Diamond[] {
   const byPlace = new Map<string, Diamond>();
   for (const e of events) {
     if (!e.place) continue;
@@ -81,7 +87,8 @@ export function diamondsAt(events: readonly Pick<EventSummary, 'id' | 'place' | 
     if (!d) {
       const at = pointOn(places.find((p) => p.id === e.place), map);
       if (!at) continue;
-      d = { place: e.place, x: at.x, z: at.z, events: [], watchable: false };
+      const on = at.line ? roadPoint(roads, e.place, e.journeys) : undefined;
+      d = { place: e.place, x: on?.[0] ?? at.x, z: on?.[1] ?? at.z, events: [], watchable: false };
       byPlace.set(e.place, d);
     }
     d.events.push(e.id);
@@ -90,7 +97,15 @@ export function diamondsAt(events: readonly Pick<EventSummary, 'id' | 'place' | 
   return [...byPlace.values()];
 }
 
-/** The journeys and scenes of a window of the axis (the year of the moment), on a map. */
+/** Where a road of these journeys (any, when none is named) passes through a place: the end of a leg that arrives there, else the start of one that leaves. */
+function roadPoint(roads: readonly Road[], place: string, journeys?: readonly string[]): LinePoint | undefined {
+  const mine = roads.filter((r) => !journeys?.length || journeys.includes(r.id));
+  for (const r of mine) for (const l of r.legs) if (l.to === place) return l.path[l.path.length - 1];
+  for (const r of mine) for (const l of r.legs) if (l.from === place) return l.path[0];
+  return undefined;
+}
+
+/** The journeys and scenes of a window of the axis (the year of the moment), on a map: a journey runs through the year when its span does; a scene stands in it when its whole range can (see below). */
 export function scopeAt(index: Pick<ContentIndex, 'journeys' | 'events' | 'places'>, map: MapId, window: Span): Scope {
   const roads: Road[] = [];
   for (const j of index.journeys) {
@@ -98,8 +113,10 @@ export function scopeAt(index: Pick<ContentIndex, 'journeys' | 'events' | 'place
     const legs = roadOf(j, index.places, map);
     if (legs.length) roads.push({ id: j.id, title: j.title, legs });
   }
-  const events = index.events.filter((e) => e.span && overlaps(e.span, window));
-  const diamonds = diamondsAt(events, index.places, map);
+  // A scene is in a year when its honest range touches it and is no longer than it: a range of centuries
+  // (the Bombadil poems) says nothing of this year, and picking one inside it would be a guess shown as a date.
+  const events = index.events.filter((e) => e.span && overlaps(e.span, window) && e.span.to - e.span.from <= window.to - window.from + EPS);
+  const diamonds = diamondsAt(events, index.places, map, roads);
   return { roads, diamonds, empty: roads.length === 0 && diamonds.length === 0 };
 }
 
