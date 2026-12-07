@@ -9,8 +9,11 @@ duration: 78
 # (ch. 1). Dwalin; Balin; Fili and Kili; Dori, Nori, Ori, Oin and Gloin together in one ring;
 # and then Gandalf's knock, and Bifur, Bofur, Bombur and Thorin tumble in on one another with
 # Gandalf behind. Each knot is on the step when its door opens: the five of the ring come up the
-# path within a beat of one another, and Gandalf and Thorin are on the step before the knock, so
-# the knock is Gandalf's and the tumble one moment (#109). Bilbo answers every one: he goes to the door at each bell, opens it, and steps
+# path within a beat of one another; Bifur, Bofur and Bombur come up first and stand at the front
+# of the step, Thorin and then Gandalf come up behind them and stand at the back, all five there
+# before the knock, so the knock is Gandalf's and the tumble one moment (#109). Nobody runs
+# through another: the path and the step are checked at a fine step in tests/unexpectedParty.test.ts
+# (the build samples 200 times, which let the first version of this knot through). Bilbo answers every one: he goes to the door at each bell, opens it, and steps
 # back into the hall as they go by; he takes his armchair by the fire only when the last has
 # fallen in. The company walks the lane (x = -1.1 down the hall, then west along z = -4.75 to the
 # hearth) and sits where it will sing, the first in the farthest: the whole of them are in the
@@ -59,7 +62,8 @@ sound:
   - { t: 0.305, cue: door }
   # "The doorbell kept ringing": each summons at the bell-pull, with the door opened to it, in
   # the order the book brings them: Dwalin; Balin; Fili and Kili; Dori, Nori, Ori, Oin and
-  # Gloin; and then Gandalf's knock for Bifur, Bofur, Bombur and Thorin.
+  # Gloin; and then Gandalf's knock, once he and Thorin have come up behind Bifur, Bofur and
+  # Bombur, for the four who tumble in.
   - { t: 0.38, cue: chime }
   - { t: 0.392, cue: door, gain: 0.8 }
   - { t: 0.409, cue: chime }
@@ -71,8 +75,8 @@ sound:
   # The supper is carried to the fire while the company is still finding its seats: only while
   # somebody is on their feet (the cues are heard, so somebody has to be seen to do them).
   - { t: 0.49, cue: clatter }
-  - { t: 0.519, cue: knock }
-  - { t: 0.53, cue: door, gain: 0.8 }
+  - { t: 0.534, cue: knock }
+  - { t: 0.545, cue: door, gain: 0.8 }
   - { t: 0.55, cue: pour }
   - { t: 0.58, cue: clatter, gain: 0.8 }
 narration:
@@ -109,13 +113,13 @@ tracks:
       - { t: 0.513, x: -0.55, z: -1.5, action: walk }
       - { t: 0.514, x: -0.55, z: -1.5, action: idle, look: { x: -0.65, z: -0.95 } }
       - { t: 0.52, x: -0.65, z: -0.95, action: talk, look: { x: -1.1, z: 0.05 } }
-      - { t: 0.577, x: -0.65, z: -0.95, action: talk, look: { x: -1.1, z: 0.05 } }
-      - { t: 0.582, x: -1.1, z: -1.5, action: walk }
-      - { t: 0.588, x: -1.1, z: -2.4, action: walk }
-      - { t: 0.605, x: -1.1, z: -4.75, action: walk }
-      - { t: 0.614, x: -2.3, z: -4.75, action: walk }
-      - { t: 0.62, x: -2.95, z: -5.3, action: walk }
-      - { t: 0.624, x: -3.45, z: -5.7, action: sit, look: { x: -2.2, z: -4.75 } }
+      - { t: 0.587, x: -0.65, z: -0.95, action: talk, look: { x: -1.1, z: 0.05 } }
+      - { t: 0.592, x: -1.1, z: -1.5, action: walk }
+      - { t: 0.599, x: -1.1, z: -2.4, action: walk }
+      - { t: 0.616, x: -1.1, z: -4.75, action: walk }
+      - { t: 0.623, x: -2.3, z: -4.75, action: walk }
+      - { t: 0.627, x: -2.95, z: -5.3, action: walk }
+      - { t: 0.629, x: -3.45, z: -5.7, action: sit, look: { x: -2.2, z: -4.75 } }
       - { t: 0.7, x: -3.45, z: -5.7, action: sit, look: { x: -2.2, z: -4.75 } }
       - { t: 1, x: -3.45, z: -5.7, action: sit, look: { x: -2.2, z: -4.75 }, thought: { en: "Perhaps... perhaps I could go after all.", es: "Quizás... quizás sí podría ir, después de todo." } }
   - characterId: gandalf
@@ -136,48 +140,48 @@ tracks:
       - { t: 0.3, x: -0.95, z: -0.42, action: walk }
       - { t: 0.312, x: -0.85, z: 1.4, action: walk }
       - { t: 0.328, x: -0.6, z: 2.95, action: walk }
-      - { t: 0.352, x: 4.8, z: 5.9, action: walk }
+      - { t: 0.352, x: 4.3, z: 6.4, action: walk }
       - { t: 0.37, x: 7.6, z: 7.8, action: walk }
-      - { t: 0.472, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.476, x: 7.4, z: 6.9, action: run }
-      - { t: 0.483, x: 5.8, z: 5.9, action: run }
-      - { t: 0.489, x: 4.6, z: 4.9, action: run }
-      - { t: 0.495, x: 3.2, z: 4.1, action: run }
-      - { t: 0.501, x: 1.6, z: 3.6, action: run }
-      - { t: 0.506, x: 0.4, z: 2.95, action: run }
-      - { t: 0.509, x: 0.35, z: 2.3, action: run }
-      - { t: 0.512, x: 0.05, z: 1.4, action: run }
-      - { t: 0.516, x: -0.7, z: 0.75, action: run }
-      - { t: 0.555, x: -0.7, z: 0.75, action: idle }
-      - { t: 0.563, x: -1.1, z: -0.3, action: walk }
-      - { t: 0.569, x: -1.1, z: -1.2, action: walk }
-      - { t: 0.578, x: -1.1, z: -2.4, action: walk }
-      - { t: 0.595, x: -1.1, z: -4.75, action: walk }
-      - { t: 0.603, x: -2.2, z: -4.75, action: walk }
-      - { t: 0.609, x: -3.05, z: -4.75, action: idle, look: { x: -2.2, z: -4.75 } }
+      - { t: 0.487, x: 7.6, z: 7.8, action: idle }
+      - { t: 0.491, x: 7.4, z: 6.9, action: run }
+      - { t: 0.498, x: 5.8, z: 5.9, action: run }
+      - { t: 0.504, x: 4.6, z: 4.9, action: run }
+      - { t: 0.51, x: 3.2, z: 4.1, action: run }
+      - { t: 0.516, x: 1.6, z: 3.6, action: run }
+      - { t: 0.521, x: 0.4, z: 2.95, action: run }
+      - { t: 0.524, x: 0.35, z: 2.3, action: run }
+      - { t: 0.527, x: 0.05, z: 1.4, action: run }
+      - { t: 0.531, x: -0.7, z: 0.75, action: run }
+      - { t: 0.57, x: -0.7, z: 0.75, action: idle }
+      - { t: 0.578, x: -1.1, z: -0.3, action: walk }
+      - { t: 0.584, x: -1.1, z: -1.2, action: walk }
+      - { t: 0.593, x: -1.1, z: -2.4, action: walk }
+      - { t: 0.61, x: -1.1, z: -4.75, action: walk }
+      - { t: 0.618, x: -2.2, z: -4.75, action: walk }
+      - { t: 0.624, x: -3.05, z: -4.75, action: idle, look: { x: -2.2, z: -4.75 } }
       - { t: 0.7, x: -3.05, z: -4.75, action: idle, look: { x: -2.2, z: -4.75 } }
       - { t: 0.76, x: -3.05, z: -4.75, action: talk, look: { x: -2.2, z: -4.75 } }
       - { t: 1, x: -3.05, z: -4.75, action: talk, look: { x: -2.2, z: -4.75 }, thought: { en: "The burglar has been found.", es: "Ya tenemos saqueador." } }
   - characterId: thorin
     keyframes:
       - { t: 0, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.466, x: 7.6, z: 7.8, action: idle }
-      - { t: 0.471, x: 6.9, z: 6.9, action: run, thought: { en: "Late, but I will not apologise to a hobbit.", es: "Llego tarde, pero no pienso disculparme ante un hobbit." } }
-      - { t: 0.478, x: 5.3, z: 5.9, action: run }
-      - { t: 0.484, x: 4.1, z: 4.9, action: run }
-      - { t: 0.49, x: 2.7, z: 4.1, action: run }
-      - { t: 0.496, x: 1.1, z: 3.6, action: run }
-      - { t: 0.501, x: -0.1, z: 2.95, action: run }
-      - { t: 0.504, x: -0.15, z: 2.3, action: run }
-      - { t: 0.507, x: -0.4, z: 1.4, action: run }
-      - { t: 0.512, x: -1.5, z: 0.7, action: run }
-      - { t: 0.549, x: -1.5, z: 0.7, action: idle }
-      - { t: 0.557, x: -1.1, z: -0.3, action: walk }
-      - { t: 0.563, x: -1.1, z: -1.2, action: walk }
-      - { t: 0.572, x: -1.1, z: -2.4, action: walk }
-      - { t: 0.588, x: -1.1, z: -4.75, action: walk }
-      - { t: 0.595, x: -2.1, z: -4.75, action: walk }
-      - { t: 0.602, x: -2.45, z: -3.95, y: -0.003, action: sit, look: { x: -3.45, z: -5.7 } }
+      - { t: 0.481, x: 7.6, z: 7.8, action: idle }
+      - { t: 0.486, x: 6.9, z: 6.9, action: run, thought: { en: "Late, but I will not apologise to a hobbit.", es: "Llego tarde, pero no pienso disculparme ante un hobbit." } }
+      - { t: 0.493, x: 5.3, z: 5.9, action: run }
+      - { t: 0.499, x: 4.1, z: 4.9, action: run }
+      - { t: 0.505, x: 2.7, z: 4.1, action: run }
+      - { t: 0.511, x: 1.1, z: 3.6, action: run }
+      - { t: 0.516, x: -0.1, z: 2.95, action: run }
+      - { t: 0.519, x: -0.15, z: 2.3, action: run }
+      - { t: 0.522, x: -0.4, z: 1.4, action: run }
+      - { t: 0.527, x: -1.5, z: 0.7, action: run }
+      - { t: 0.564, x: -1.5, z: 0.7, action: idle }
+      - { t: 0.572, x: -1.1, z: -0.3, action: walk }
+      - { t: 0.578, x: -1.1, z: -1.2, action: walk }
+      - { t: 0.587, x: -1.1, z: -2.4, action: walk }
+      - { t: 0.603, x: -1.1, z: -4.75, action: walk }
+      - { t: 0.61, x: -2.1, z: -4.75, action: walk }
+      - { t: 0.617, x: -2.45, z: -3.95, y: -0.003, action: sit, look: { x: -3.45, z: -5.7 } }
       - { t: 0.734, x: -2.45, z: -3.95, y: -0.003, action: sit, look: { x: -3.45, z: -5.7 } }
       - { t: 0.735, x: -2.45, z: -3.95, y: -0.003, action: play, look: { x: -3.45, z: -5.7 } }
       - { t: 1, x: -2.45, z: -3.95, y: -0.003, action: play, look: { x: -3.45, z: -5.7 }, thought: { en: "This is the burglar Gandalf promised us?", es: "¿Este es el saqueador que nos prometió Gandalf?" } }
@@ -303,7 +307,7 @@ tracks:
       - { t: 0.452, x: -1.1, z: 2.95, action: run }
       - { t: 0.454, x: -1.15, z: 2.3, action: run }
       - { t: 0.458, x: -1.3, z: 1.4, action: run }
-      - { t: 0.463, x: -1.1, z: 0.05, action: run }
+      - { t: 0.466, x: -1.1, z: 0.05, action: run }
       - { t: 0.483, x: -1.1, z: 0.05, action: idle }
       - { t: 0.485, x: -1.1, z: -0.3, action: walk }
       - { t: 0.492, x: -1.1, z: -1.2, action: walk }
@@ -396,12 +400,12 @@ tracks:
       - { t: 0.511, x: -1.15, z: 2.3, action: run }
       - { t: 0.515, x: -1.3, z: 1.4, action: run }
       - { t: 0.52, x: -1.8, z: 0.05, action: run }
-      - { t: 0.537, x: -1.8, z: 0.05, action: idle }
-      - { t: 0.543, x: -1.1, z: -0.3, action: walk }
-      - { t: 0.549, x: -1.1, z: -1.2, action: walk }
-      - { t: 0.558, x: -1.1, z: -2.4, action: walk }
-      - { t: 0.569, x: -1.1, z: -3.95, action: walk }
-      - { t: 0.573, x: -0.5, z: -3.95, action: sit, look: { x: -3.5, z: -4.75 } }
+      - { t: 0.552, x: -1.8, z: 0.05, action: idle }
+      - { t: 0.558, x: -1.1, z: -0.3, action: walk }
+      - { t: 0.564, x: -1.1, z: -1.2, action: walk }
+      - { t: 0.573, x: -1.1, z: -2.4, action: walk }
+      - { t: 0.584, x: -1.1, z: -3.95, action: walk }
+      - { t: 0.588, x: -0.5, z: -3.95, action: sit, look: { x: -3.5, z: -4.75 } }
       - { t: 0.764, x: -0.5, z: -3.95, action: sit, look: { x: -3.5, z: -4.75 } }
       - { t: 0.765, x: -0.5, z: -3.95, action: play, look: { x: -3.5, z: -4.75 } }
       - { t: 1, x: -0.5, z: -3.95, action: play, look: { x: -3.5, z: -4.75 } }
@@ -418,12 +422,12 @@ tracks:
       - { t: 0.506, x: -1.65, z: 2.3, action: run }
       - { t: 0.509, x: -1.75, z: 1.4, action: run }
       - { t: 0.515, x: -1.1, z: 0.05, action: run }
-      - { t: 0.531, x: -1.1, z: 0.05, action: idle }
-      - { t: 0.533, x: -1.1, z: -0.3, action: walk }
-      - { t: 0.54, x: -1.1, z: -1.2, action: walk }
-      - { t: 0.548, x: -1.1, z: -2.4, action: walk }
-      - { t: 0.565, x: -1.1, z: -4.75, action: walk }
-      - { t: 0.569, x: -0.5, z: -4.75, action: sit, look: { x: -3.5, z: -4.75 } }
+      - { t: 0.546, x: -1.1, z: 0.05, action: idle }
+      - { t: 0.548, x: -1.1, z: -0.3, action: walk }
+      - { t: 0.555, x: -1.1, z: -1.2, action: walk }
+      - { t: 0.563, x: -1.1, z: -2.4, action: walk }
+      - { t: 0.58, x: -1.1, z: -4.75, action: walk }
+      - { t: 0.584, x: -0.5, z: -4.75, action: sit, look: { x: -3.5, z: -4.75 } }
       - { t: 0.769, x: -0.5, z: -4.75, action: sit, look: { x: -3.5, z: -4.75 } }
       - { t: 0.77, x: -0.5, z: -4.75, action: play, look: { x: -3.5, z: -4.75 } }
       - { t: 1, x: -0.5, z: -4.75, action: play, look: { x: -3.5, z: -4.75 } }
@@ -440,12 +444,12 @@ tracks:
       - { t: 0.516, x: -0.65, z: 2.3, action: run }
       - { t: 0.52, x: -0.85, z: 1.4, action: run }
       - { t: 0.525, x: -0.4, z: 0.05, action: run }
-      - { t: 0.543, x: -0.4, z: 0.05, action: idle }
-      - { t: 0.549, x: -1.1, z: -0.3, action: walk }
-      - { t: 0.555, x: -1.1, z: -1.2, action: walk }
-      - { t: 0.564, x: -1.1, z: -2.4, action: walk }
-      - { t: 0.575, x: -1.1, z: -3.95, action: walk }
-      - { t: 0.579, x: -1.7, z: -3.95, y: 0.007, action: sit, look: { x: -3.5, z: -4.75 } }
+      - { t: 0.558, x: -0.4, z: 0.05, action: idle }
+      - { t: 0.564, x: -1.1, z: -0.3, action: walk }
+      - { t: 0.57, x: -1.1, z: -1.2, action: walk }
+      - { t: 0.579, x: -1.1, z: -2.4, action: walk }
+      - { t: 0.59, x: -1.1, z: -3.95, action: walk }
+      - { t: 0.594, x: -1.7, z: -3.95, y: 0.007, action: sit, look: { x: -3.5, z: -4.75 } }
       - { t: 0.724, x: -1.7, z: -3.95, y: 0.007, action: sit, look: { x: -3.5, z: -4.75 } }
       - { t: 0.725, x: -1.7, z: -3.95, y: 0.007, action: play, look: { x: -3.5, z: -4.75 } }
       - { t: 1, x: -1.7, z: -3.95, y: 0.007, action: play, look: { x: -3.5, z: -4.75 } }
