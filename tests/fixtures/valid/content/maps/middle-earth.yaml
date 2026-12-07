@@ -4,10 +4,10 @@ seas:
   - id: great-sea
     name: { en: The Great Sea, es: El Gran Mar }
     points:
-      - [-40, -20]   # the frame: open water, no coast claimed
+      - { at: [-40, -20], frame: true }   # the frame: open water, no coast claimed
       - [-30, -20]   # the coast, west of the hobbits
       - [-30, 10]    # the coast again, further south
-      - [-40, 10]    # the frame
+      - { at: [-40, 10], frame: true }    # the frame
 lakes:
   - id: mere
     name: { en: The Mere, es: El Estanque }

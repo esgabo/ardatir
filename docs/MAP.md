@@ -197,7 +197,7 @@ seas:
   - id: gulf-of-lune
     name: { en: The Gulf of Lune, es: El Golfo de Lune }
     points:                      # a polygon, closed by the last point back to the first; at least three
-      - [-46, -9]                # where the Gulf opens on the sea
+      - [-46, -9]                # where the Gulf opens on the sea (an edge the sea shares: open)
       - grey-havens              # the Havens stand at its head
       - [-46, 1]                 # the south shore
 lakes:    [ … ]                  # polygons too: Long Lake, Nen Hithoel, Evendim
@@ -226,6 +226,18 @@ forests:
 `seas` and `lakes` are `points`; `ranges`, `rivers` and `forests` are a `course`. A `place:` takes
 the course (and width, or radius) from that place's entry on this map, so the two can never
 disagree. Naming a place that does not exist, or is not on this map, is an error.
+
+**Not every edge of the water is a coast.** A point may be written `{ at: [x, z], frame: true }`:
+the edge between two such points is the picture's frame, not a shore (Belegaer's north, west and
+south sides). An edge that two waters share exactly, point for point, is water continuing into
+water (the Gulf of Lune's and the Bay of Belfalas's mouths on the Great Sea). The build records
+both as `open` on the feature, the indices of its edges (edge `i` runs from `points[i]` to
+`points[(i + 1) % n]`), so whatever measures distance to a shore skips them and raises no
+shallow seam across open sea. `frame` belongs to an outline, never to a course.
+
+A feature taken from a place (`place:`) takes the place's width or radius and nothing else: a
+`width:` beside `place:` or a `circle:` is an error, since a second figure would silently
+replace the first. A river has no width, and one written there is warned about and not copied.
 
 The build also checks the geography **against the places**: a place whose anchor lies inside a
 sea or a lake and **more than ten miles (one unit) from its shore** is a warning (*is drawn … miles

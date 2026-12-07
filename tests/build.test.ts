@@ -904,6 +904,9 @@ describe('geography', () => {
     const g = r.geographies[0];
     expect(g.id).toBe('middle-earth');
     expect(g.seas.map((f) => f.id)).toEqual(['great-sea']);
+    // The frame edge (between the two `frame` points, closing the ring) is open; the coast is not.
+    expect(g.seas[0].open).toEqual([3]);
+    expect(g.lakes[0].open).toBeUndefined();
     expect(g.lakes[0].points![0]).toEqual([34, -7]);           // `rivendell`, its anchor
     expect(g.ranges[0]).toMatchObject({ id: 'hills', height: 3, width: 2 });
     expect(g.rivers[0].points).toEqual([[26, -6], [34, -7]]);
@@ -925,15 +928,15 @@ describe('geography', () => {
   });
 
   it('refuses a sea of fewer than three points', () => {
-    const r = geo({ file: GEO, replace: ['      - [-30, 10]    # the coast again, further south\n      - [-40, 10]    # the frame\n', ''] });
+    const r = geo({ file: GEO, replace: ['      - [-30, 10]    # the coast again, further south\n      - { at: [-40, 10], frame: true }    # the frame\n', ''] });
     expect(r.errors.some((e) => e.includes('a sea of fewer than three points')), errs(r)).toBe(true);
   });
 
   it('refuses a point naming a place that is not on that map', () => {
-    const r = geo({ file: GEO, replace: ['      - [-40, -20]   # the frame: open water, no coast claimed', '      - utumno       # off every map'] },
+    const r = geo({ file: GEO, replace: ['      - { at: [-40, -20], frame: true }   # the frame: open water, no coast claimed', '      - utumno       # off every map'] },
       { file: 'places/utumno.yaml', write: 'id: utumno\nname: { en: Utumno, es: Utumno }\nsummary: { en: A fortress., es: Una fortaleza. }\nmap: nowhere   # beyond every map\n' });
     expect(r.errors.some((e) => e.includes('place "utumno" is not on the middle-earth map')), errs(r)).toBe(true);
-    expect(geo({ file: GEO, replace: ['      - [-40, -20]   # the frame: open water, no coast claimed', '      - mordor'] }).errors.some((e) => e.includes('unknown place "mordor"'))).toBe(true);
+    expect(geo({ file: GEO, replace: ['      - { at: [-40, -20], frame: true }   # the frame: open water, no coast claimed', '      - mordor'] }).errors.some((e) => e.includes('unknown place "mordor"'))).toBe(true);
   });
 
   it('refuses a range height outside 1 to 5', () => {
@@ -971,6 +974,31 @@ describe('geography', () => {
     expect(r.warnings.some((w) => w.includes('point 2 [-30,-20] has no reason comment')), r.warnings.join('\n')).toBe(true);
     const named = geo({ file: GEO, remove: true }, { file: 'maps/elsewhere.yaml', write: fs.readFileSync(path.join(FIXTURE, GEO), 'utf8') });
     expect(named.warnings.some((w) => w.includes('should be named after its map "middle-earth"'))).toBe(true);
+  });
+
+  it('marks an edge two waters share as open, on both of them', () => {
+    const inlet = '  - id: inlet\n    name: { en: The Inlet, es: La Ensenada }\n    points:\n      - [-30, 10]    # its mouth, on the great sea\n      - [-30, -20]   # the other end of the mouth\n      - [-25, -5]    # its head\n';
+    const r = geo({ file: GEO, replace: ['lakes:\n', `${inlet}lakes:\n`] });
+    expect(r.errors).toEqual([]);
+    expect(r.warnings).toEqual([]);
+    const [sea, inl] = r.geographies[0].seas;
+    expect(sea.open).toEqual([1, 3]);   // the shared mouth (edge 1) and the frame (edge 3)
+    expect(inl.open).toEqual([0]);
+  });
+
+  it('refuses `frame` on a course, and a width beside a place or a circle', () => {
+    const r1 = geo({ file: GEO, replace: ['      - [20, -10]    # the north end', '      - { at: [20, -10], frame: true }   # the north end'] });
+    expect(r1.errors.some((e) => e.includes('`frame` belongs to a sea')), errs(r1)).toBe(true);
+    const r2 = geo({ file: GEO, replace: ['    place: rivendell   # a round wood: the place\'s own radius', '    place: rivendell\n    width: 3'] });
+    expect(r2.errors.some((e) => e.includes('width: and place: together')), errs(r2)).toBe(true);
+    const r3 = geo({ file: GEO, replace: ['    place: rivendell   # a round wood: the place\'s own radius', '    circle: { x: 0, z: 0, radius: 1 }   # a wood\n    width: 3'] });
+    expect(r3.errors.some((e) => e.includes('width: with a circle')), errs(r3)).toBe(true);
+  });
+
+  it('does not copy a width a river has no use for, and warns about it', () => {
+    const r = geo({ file: GEO, replace: ['    name: { en: The Bruinen, es: El Bruinen }', '    name: { en: The Bruinen, es: El Bruinen }\n    width: 4'] });
+    expect(r.warnings.some((w) => w.includes('unknown field "width"'))).toBe(true);
+    expect(r.geographies[0].rivers[0].width).toBeUndefined();
   });
 
   it('draws a feature from a place only when the place has the line or radius to draw from', () => {
