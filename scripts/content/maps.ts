@@ -40,7 +40,7 @@ export interface GeographyContext {
 const KEYS: Record<GeographyKind, string[]> = {
   seas: ['id', 'name', 'points'],
   lakes: ['id', 'name', 'points'],
-  ranges: ['id', 'name', 'course', 'place', 'width', 'height'],
+  ranges: ['id', 'name', 'course', 'place', 'width', 'height', 'snow'],
   rivers: ['id', 'name', 'course', 'place'],
   forests: ['id', 'name', 'course', 'width', 'circle', 'place'],
 };
@@ -227,6 +227,8 @@ function readFeature(
     const h = raw.height;
     if (typeof h !== 'number' || !Number.isFinite(h) || h < HEIGHTS.min || h > HEIGHTS.max) { C.error(file, `${where}: height: ${HEIGHTS.min} to ${HEIGHTS.max} (1 low hills, 5 the highest peaks), not ${JSON.stringify(h)}`); ok = false; }
     else f.height = h;
+    if (raw.snow !== undefined && typeof raw.snow !== 'boolean') { C.error(file, `${where}: snow: true or false`); ok = false; }
+    else if (raw.snow) f.snow = true;
     if (ok && f.width === undefined) { C.error(file, `${where}: a range needs a width, edge to edge (or a place whose map entry has one)`); ok = false; }
   }
   if (kind === 'forests' && ok && f.points && f.width === undefined) { C.error(file, `${where}: a forest along a course needs a width (or use a circle)`); ok = false; }

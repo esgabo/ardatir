@@ -7,7 +7,7 @@ export const FIXTURE_GEOGRAPHY: MapGeography = {
   id: 'middle-earth',
   seas: [{ id: 'belegaer', points: [[-60, -40], [-40, -40], [-42, 10], [-46, 40], [-40, 60], [-60, 60]] }],
   lakes: [{ id: 'long-lake', points: [[60, 10], [66, 10], [66, 16], [60, 16]] }],
-  ranges: [{ id: 'misty-mountains', points: [[38, -30], [37, 22], [40, 60]], width: 3, height: 5 }],
+  ranges: [{ id: 'misty-mountains', points: [[38, -30], [37, 22], [40, 60]], width: 3, height: 5, snow: true }],
   rivers: [{ id: 'anduin', points: [[44, -22], [45, -5], [45.5, 22], [49, 30], [48, 45], [50, 52], [56, 65], [54, 80], [56, 90]] }],
   forests: [
     { id: 'mirkwood', points: [[60, -30], [62, 0]], width: 8 },

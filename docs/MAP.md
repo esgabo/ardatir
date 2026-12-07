@@ -217,6 +217,7 @@ ranges:
     name: { en: The Misty Mountains, es: Las Montañas Nubladas }
     height: 5                    # 1 (low hills) to 5 (the highest peaks); anything else is an error
     width: 3.5                   # edge to edge, in units
+    snow: true                   # its crests carry snow; left out, the range is bare rock however tall
     course: [ … ]                # [x, z] points or place ids, at least two
 rivers:
   - id: anduin
@@ -257,7 +258,7 @@ unit of the water passes; a place well out in it means a coordinate or an outlin
 one of them moves.
 
 Errors: an unknown `map` id, a feature id that is not kebab-case or is repeated, a sea or lake of
-fewer than three points, a course of fewer than two, a `range` whose `height` is not 1–5 or whose
+fewer than three points, a course of fewer than two, a `range` whose `height` is not 1–5, whose `snow` is not true or false, or whose
 width is missing, a forest along a course with no width, a point past ±500, and a place that is
 unknown or not on the map. `npm run map` draws the water, woods, ranges and rivers under the
 places in `out/map/<map>.svg`, a review aid that never ships.
@@ -284,12 +285,12 @@ confidence list on #88), so a river or a ring may move when a place does.
 ## Terrain: the land under the map
 
 `src/scene/mapTerrain.ts` builds the land from a map's geography (`MapGeography`, `MapFeature` in
-`src/data/types.ts`, as #132 compiles them: `points`, `width`, `height`, `circle`) and nothing else, so it is pure and a test can stand a place on it.
+`src/data/types.ts`, as #132 compiles them: `points`, `width`, `height`, `snow`, `circle`) and nothing else, so it is pure and a test can stand a place on it.
 
 - `heightAt(geo, x, z)`: sea and lakes below 0 (deeper away from the shore), land at or above 0, a
   range rising with its `height` (1–5), at full height across its band and falling away within a unit past it (steep foothills, so a plain beside a range stays a plain), a river a
   shallow channel, a gentle deterministic undulation so flat faces differ.
-- `surfaceAt(geo, x, z)`: `sea`, `lake`, `snow` (inside a band, where the crest passes the snow line: a height-5 range throughout, a height-4 range such as the White Mountains on its highest peaks, because crests vary along their length; a per-range choice is for #143), `mountain` (a range's band and a quarter-unit flank; height 4 and below never snow),
+- `surfaceAt(geo, x, z)`: `sea`, `lake`, `snow` (only on a range whose geography says `snow: true`, inside its band, where the crest passes the snow line: a height-5 range throughout, a height-4 range such as the White Mountains on its highest peaks, because crests vary along their length; never guessed from the height, so Mordor's walls are bare), `mountain` (a range's band and a quarter-unit flank),
   `forest`, else `land`. Water wins over everything; a river is a dip, never a surface, so a place
   on a river still stands on land.
 - `buildTerrain(geo, { cell })`: flat-shaded, vertex-coloured triangles on a slab with cut earth

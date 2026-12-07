@@ -3,4 +3,4 @@ name: { en: "Minas Tirith", es: "Minas Tirith" }
 summary:
   en: "The white city of Gondor, built in seven levels against Mindolluin."
   es: "La ciudad blanca de Gondor, construida en siete niveles contra el Mindolluin."
-map: { on: middle-earth, x: 52.6, z: 66 }   # on a knee of Mindolluin at the White Mountains' eastern end: the shoulder above the Pelennor, below the snows, west of the Anduin
+map: { on: middle-earth, x: 53.2, z: 66 }   # at the foot of Mindolluin's eastern knee, above the Pelennor and below the snows, west of the Anduin
