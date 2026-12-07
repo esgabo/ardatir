@@ -252,6 +252,10 @@ body.foretold-stage .caption, body.telling-open .caption {
   background: radial-gradient(ellipse at center, rgba(8, 7, 20, 0.55) 0%, rgba(8, 7, 20, 0.38) 60%, rgba(8, 7, 20, 0) 100%);
   text-shadow: 0 1px 10px #000, 0 0 3px #000, 0 0 1px #000;
 }
+/* A telling's map can be warm paper: its haze is denser, so the words not yet reached can still be read (#143). */
+body.telling-open .caption {
+  background: radial-gradient(ellipse at center, rgba(8, 7, 14, 0.8) 0%, rgba(8, 7, 14, 0.68) 62%, rgba(8, 7, 14, 0) 100%);
+}
 
 .timeline {
   position: fixed; z-index: 5; left: calc(var(--sb) + var(--gap)); right: var(--gap); bottom: 26px;
