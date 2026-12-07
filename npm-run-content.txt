@@ -1,0 +1,9 @@
+
+> ardatir@0.1.0 content
+> node scripts/content/cli.ts
+
+content: 327 events (0 outline, 281 scripted, 46 staged, 0 animated), 402 characters, 117 places, 25 arcs (2 told over the map), 42 journeys, 13 factions, 1 map geography
+  note     content/events/third-age/2941-04-26-unexpected-party/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (+song); npm run narration:render -- --changed
+  note     content/events/third-age/2941-04-26-unexpected-party/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (+song); npm run narration:render -- --changed
+recordings: 2 waiting to be re-recorded
+✓ content is valid
