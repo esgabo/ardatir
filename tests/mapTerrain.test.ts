@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { buildTerrain, heightAt, surfaceAt } from '../src/scene/mapTerrain.ts';
+import { buildTerrain, cellFor, heightAt, shoreDistance, surfaceAt } from '../src/scene/mapTerrain.ts';
 import { FIXTURE_GEOGRAPHY as geo, FIXTURE_PLACES } from './fixtures/mapGeography.ts';
 
 const at = (id: string) => FIXTURE_PLACES.find((p) => p.id === id)!;
 
 describe('mapTerrain', () => {
   it('every middle-earth place stands on land', () => {
+    // As #132's build check: a place on the water itself (Lake-town on the Long Lake) passes when it is
+    // within 1 unit of a shore, because a coarse outline cannot say which side of a quay it stands.
     for (const p of FIXTURE_PLACES) {
-      expect(['sea', 'lake'], p.id).not.toContain(surfaceAt(geo, p.x, p.z));
-      expect(heightAt(geo, p.x, p.z), p.id).toBeGreaterThanOrEqual(0);
+      const surface = surfaceAt(geo, p.x, p.z);
+      if (surface === 'sea' || surface === 'lake') expect(shoreDistance(geo, p.x, p.z, 1), p.id).toBeLessThan(1);
+      else expect(heightAt(geo, p.x, p.z), p.id).toBeGreaterThanOrEqual(0);
     }
   });
 
@@ -60,5 +63,39 @@ describe('mapTerrain', () => {
   it('cell 1 stays under 60 000 triangles; the low-quality cell under 20 000', () => {
     expect(buildTerrain(geo, { cell: 1 }).triangles).toBeLessThan(60_000);
     expect(buildTerrain(geo, { cell: 2 }).triangles).toBeLessThan(20_000);
+  });
+
+  it('the sea runs to the slab edge: the margin past the geography never invents a shore', () => {
+    for (const x of [-60.5, -62, -63.9]) {
+      expect(surfaceAt(geo, x, 0), `x ${x}`).toBe('sea');
+      expect(heightAt(geo, x, 0), `x ${x}`).toBeLessThan(0);
+    }
+    // And the mesh's own west edge, at the sea's latitude, is below 0 all the way down the sea's length.
+    const t = buildTerrain(geo, { cell: 4 });
+    let westEdge = 0, below = 0;
+    for (let i = 0; i < t.positions.length; i += 3) {
+      if (Math.abs(t.positions[i] - -64) < 1e-3 && t.positions[i + 2] > -40 && t.positions[i + 2] < 60 && t.positions[i + 1] > -0.99) {
+        westEdge++; if (t.positions[i + 1] < 0) below++;
+      }
+    }
+    expect(westEdge).toBeGreaterThan(0);
+    expect(below).toBe(westEdge);
+  });
+
+  it('land beyond the geography stays land at the edge (the margin continues what is there)', () => {
+    expect(surfaceAt(geo, 0, 100)).toBe('land');
+  });
+
+  it('a range that meets the water is not snow at sea level', () => {
+    const coast: typeof geo = { ...geo, seas: [{ ring: [[30, 60], [50, 60], [50, 80], [30, 80]] }], ranges: [{ line: [[40, 40], [40, 62]], width: 3, height: 5 }] };
+    expect(heightAt(coast, 40, 61)).toBeLessThan(0.3);
+    expect(surfaceAt(coast, 40, 61)).not.toBe('snow');
+  });
+
+  it('cellFor picks a cell that keeps the mesh under a triangle budget', () => {
+    const cell = cellFor(geo, 10_000);
+    expect(cell).toBeGreaterThanOrEqual(1);
+    expect(buildTerrain(geo, { cell }).triangles).toBeLessThanOrEqual(10_000);
+    expect(cellFor(geo, 1_000_000)).toBe(1);
   });
 });

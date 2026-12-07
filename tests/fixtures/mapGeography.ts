@@ -22,4 +22,5 @@ export const FIXTURE_PLACES: { id: string; x: number; z: number }[] = [
   { id: 'caradhras', x: 36, z: 22 },
   { id: 'anduin', x: 55, z: 72 },
   { id: 'bree', x: 0, z: 0 },
+  { id: 'lake-town', x: 60.4, z: 13 },   // on the Long Lake's western shore, as Esgaroth is on the water
 ];
