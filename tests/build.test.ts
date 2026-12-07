@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { buildContent, describe as summarize, type BuildResult } from '../scripts/content/build.ts';
+import { buildContent, describe as summarize, writeContent, type BuildResult } from '../scripts/content/build.ts';
 import { narrationHash, passageHash } from '../scripts/narration/text.ts';
 import { nearness } from '../src/data/calendar.ts';
 import { KIN_WORDS } from '../src/data/types.ts';
@@ -891,6 +891,94 @@ describe('status animated', () => {
   });
 });
 
+describe('geography', () => {
+  const GEO = 'maps/middle-earth.yaml';
+  const geo = (...c: Change[]) => buildWith(c);
+  const errs = (r: BuildResult) => r.errors.join('\n') || '(no errors)';
+
+  it('reads the water, the ranges, the rivers and the woods, with place ids resolved to their anchors', () => {
+    const r = geo();
+    expect(r.errors).toEqual([]);
+    expect(r.warnings).toEqual([]);
+    expect(r.geographies).toHaveLength(1);
+    const g = r.geographies[0];
+    expect(g.id).toBe('middle-earth');
+    expect(g.seas.map((f) => f.id)).toEqual(['great-sea']);
+    expect(g.lakes[0].points![0]).toEqual([34, -7]);           // `rivendell`, its anchor
+    expect(g.ranges[0]).toMatchObject({ id: 'hills', height: 3, width: 2 });
+    expect(g.rivers[0].points).toEqual([[26, -6], [34, -7]]);
+    // A wood taken from a place has the place's own radius and its name.
+    expect(g.forests[0]).toEqual({ id: 'rivendell-wood', place: 'rivendell', name: { en: 'Rivendell', es: 'Rivendel' }, circle: { x: 34, z: -7, radius: 1 } });
+  });
+
+  it('writes public/data/maps/<id>.json', () => {
+    const out = fs.mkdtempSync(path.join(tmp, 'pub-'));
+    writeContent(geo(), out);
+    const j = JSON.parse(fs.readFileSync(path.join(out, 'data/maps/middle-earth.json'), 'utf8'));
+    expect(j.id).toBe('middle-earth');
+    expect(j.ranges).toHaveLength(1);
+  });
+
+  it('refuses an unknown map id in a geography', () => {
+    const r = geo({ file: GEO, replace: ['map: middle-earth', 'map: narnia'] });
+    expect(r.errors.some((e) => e.includes('unknown map id "narnia"')), errs(r)).toBe(true);
+  });
+
+  it('refuses a sea of fewer than three points', () => {
+    const r = geo({ file: GEO, replace: ['      - [-30, 10]    # the coast again, further south\n      - [-40, 10]    # the frame\n', ''] });
+    expect(r.errors.some((e) => e.includes('a sea of fewer than three points')), errs(r)).toBe(true);
+  });
+
+  it('refuses a point naming a place that is not on that map', () => {
+    const r = geo({ file: GEO, replace: ['      - [-40, -20]   # the frame: open water, no coast claimed', '      - utumno       # off every map'] },
+      { file: 'places/utumno.yaml', write: 'id: utumno\nname: { en: Utumno, es: Utumno }\nsummary: { en: A fortress., es: Una fortaleza. }\nmap: nowhere   # beyond every map\n' });
+    expect(r.errors.some((e) => e.includes('place "utumno" is not on the middle-earth map')), errs(r)).toBe(true);
+    expect(geo({ file: GEO, replace: ['      - [-40, -20]   # the frame: open water, no coast claimed', '      - mordor'] }).errors.some((e) => e.includes('unknown place "mordor"'))).toBe(true);
+  });
+
+  it('refuses a range height outside 1 to 5', () => {
+    for (const h of ['0', '6', 'tall']) {
+      const r = geo({ file: GEO, replace: ['height: 3', `height: ${h}`] });
+      expect(r.errors.some((e) => e.includes('height: 1 to 5')), `${h}: ${errs(r)}`).toBe(true);
+    }
+    expect(geo({ file: GEO, replace: ['height: 3', 'height: 5'] }).errors).toEqual([]);
+  });
+
+  it('warns about a sea of more than 40 points, a coast traced rather than described', () => {
+    const points = Array.from({ length: 41 }, (_, i) => `      - [${-40 + (i % 2)}, ${-20 + i}]   # a point`).join('\n');
+    const r = geo({ file: GEO, write: `map: middle-earth\nseas:\n  - id: great-sea\n    name: { en: The Great Sea, es: El Gran Mar }\n    points:\n${points}\n` });
+    expect(r.errors).toEqual([]);
+    expect(r.warnings.some((w) => w.includes('41 points; more than 40')), r.warnings.join('\n')).toBe(true);
+    // Forty is allowed.
+    const ok = geo({ file: GEO, write: `map: middle-earth\nseas:\n  - id: great-sea\n    name: { en: The Great Sea, es: El Gran Mar }\n    points:\n${points.split('\n').slice(1).join('\n')}\n` });
+    expect(ok.warnings).toEqual([]);
+  });
+
+  it('warns about a place drawn in the sea, and lets a place on the shore pass', () => {
+    // Move the coast east of Bag End (x -12.2): twelve units into the water.
+    const moved = (x: number) => geo({ file: GEO, replace: ['      - [-30, -20]   # the coast, west of the hobbits\n      - [-30, 10]    # the coast again, further south', `      - [${x}, -20]   # the coast\n      - [${x}, 10]    # the coast again`] });
+    const wet = moved(0);
+    expect(wet.errors).toEqual([]);
+    expect(wet.warnings.some((w) => w.includes('place "bag-end" is drawn') && w.includes('great-sea')), wet.warnings.join('\n')).toBe(true);
+    // Within a unit (ten miles) of the edge it is on the shore: a port, a town on a lake.
+    expect(moved(-11.5).warnings).toEqual([]);
+    // Dry land is fine, of course.
+    expect(moved(-13).warnings).toEqual([]);
+  });
+
+  it('warns about a point with no reason comment, and about a file named for another map', () => {
+    const r = geo({ file: GEO, replace: ['      - [-30, -20]   # the coast, west of the hobbits', '      - [-30, -20]'] });
+    expect(r.warnings.some((w) => w.includes('point 2 [-30,-20] has no reason comment')), r.warnings.join('\n')).toBe(true);
+    const named = geo({ file: GEO, remove: true }, { file: 'maps/elsewhere.yaml', write: fs.readFileSync(path.join(FIXTURE, GEO), 'utf8') });
+    expect(named.warnings.some((w) => w.includes('should be named after its map "middle-earth"'))).toBe(true);
+  });
+
+  it('draws a feature from a place only when the place has the line or radius to draw from', () => {
+    const r = geo({ file: GEO, replace: ['    place: rivendell   # a round wood: the place\'s own radius', '    place: bag-end'] });
+    expect(r.errors.some((e) => e.includes('place "bag-end" has no `line` or `radius`')), errs(r)).toBe(true);
+  });
+});
+
 describe('broken content', () => {
   for (const c of BROKEN) {
     it(`${c.name} → ${c.error}`, () => {
@@ -1232,7 +1320,7 @@ describe('broken content', () => {
   });
 
   it('warns about missing Spanish and unknown fields', () => {
-    const r = buildWith([...NO_TELLING, { file: 'places/rivendell.yaml', write: 'id: rivendell\nname: { en: Rivendell }\nsummary: { en: A house., es: Una casa. }\nheight: 3\n' }]);
+    const r = buildWith([...NO_TELLING, { file: 'places/rivendell.yaml', write: 'id: rivendell\nname: { en: Rivendell }\nsummary: { en: A house., es: Una casa. }\nmap: { on: middle-earth, x: 34, z: -7, radius: 1 }\nheight: 3\n' }]);
     expect(r.errors).toEqual([]);
     expect(r.missing.es).toBe(1);
     expect(r.warnings.some((w) => w.includes('unknown field "height"'))).toBe(true);

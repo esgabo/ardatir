@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { distanceToLine, distanceToSegment, lineLength } from '../src/data/geometry.ts';
+import { distanceToLine, distanceToPolygon, distanceToSegment, insidePolygon, lineLength } from '../src/data/geometry.ts';
 
 describe('map geometry', () => {
   it('measures to the nearest point of a segment, and to its ends past them', () => {
@@ -22,5 +22,22 @@ describe('map geometry', () => {
   it('measures a course end to end along its bends, not as the crow flies', () => {
     expect(lineLength([[0, 0], [3, 4], [3, 10]])).toBeCloseTo(11);
     expect(lineLength([[0, 0]])).toBe(0);
+  });
+
+  it('says whether a point is inside a polygon, and how far it is from the outline, closing edge included', () => {
+    const square: [number, number][] = [[0, 0], [10, 0], [10, 10], [0, 10]];
+    expect(insidePolygon(5, 5, square)).toBe(true);
+    expect(insidePolygon(15, 5, square)).toBe(false);
+    expect(insidePolygon(-1, 5, square)).toBe(false);
+    expect(distanceToPolygon(5, 4, square)).toBeCloseTo(4);   // to the nearest side
+    expect(distanceToPolygon(0.5, 5, square)).toBeCloseTo(0.5); // the closing edge, from the last point back to the first
+    expect(distanceToPolygon(13, 14, square)).toBeCloseTo(5);   // outside: to the corner
+  });
+
+  it('reads a concave outline right: a bay is outside the land it cuts into', () => {
+    const c: [number, number][] = [[0, 0], [10, 0], [10, 10], [6, 10], [6, 4], [4, 4], [4, 10], [0, 10]]; // a U
+    expect(insidePolygon(5, 7, c)).toBe(false);
+    expect(insidePolygon(2, 7, c)).toBe(true);
+    expect(insidePolygon(5, 2, c)).toBe(true);
   });
 });

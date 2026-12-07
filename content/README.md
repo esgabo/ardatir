@@ -495,6 +495,10 @@ a comment saying why. Always leave a `#` comment saying where the position came 
 whole scheme, and how to work out a new place's numbers by hand, is in
 [`docs/MAP.md`](../docs/MAP.md).
 
+The land and water between the places — seas, lakes, ranges, rivers, forests — is `maps/<map>.yaml`,
+one file per map, and every point of it is a place id or a commented `[x, z]`: see "Geography: the
+drawing" in `docs/MAP.md`.
+
 ## Factions: sides in battles
 
 One file per side, `factions/<id>.yaml`, reused across battles (the Dwarves of the Iron Hills fight at Azanulbizar and at the Five Armies):
