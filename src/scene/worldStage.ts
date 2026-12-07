@@ -13,7 +13,7 @@ import { tr } from '../i18n';
 import type { Lang, MapGeography, Place } from '../data/types';
 import { MAP_HALF_HEIGHT, MAP_VIEW, mapZoomFor, type Framing } from './framing';
 import { buildTerrain, heightAt, type Terrain } from './mapTerrain';
-import { fitNames, focusFraming, isRegion, mapPoint, namesShown, pinScale, wholeMapFraming, type NameBox } from './mapView';
+import { courseOutline, fitNames, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, wholeMapFraming, type NameBox } from './mapView';
 import { QUALITY, type QualitySettings } from './quality';
 import type { Stage } from './stage';
 import { disposeTree } from './util';
@@ -47,11 +47,11 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   // Orthographic, north-up, from the south and above (framing.ts): never rotated.
   const camera = new THREE.OrthographicCamera(-MAP_HALF_HEIGHT, MAP_HALF_HEIGHT, MAP_HALF_HEIGHT, -MAP_HALF_HEIGHT, 1, 900);
   const DISTANCE = 300;
-  const shot = (() => {
-    const p = opts.focus ? places.find((x) => x.id === opts.focus) : undefined;
-    const pt = p && mapPoint(p, geo.id);
-    return pt ? focusFraming(pt) : wholeMapFraming(geo);
-  })();
+  const focusPlace = opts.focus ? places.find((x) => x.id === opts.focus) : undefined;
+  const focusAt = focusPlace && mapPoint(focusPlace, geo.id);
+  // A place is framed the same on every screen; the whole map leaves the card room on a wide one, so it follows the aspect.
+  const shotAt = (aspect: number): Framing => (focusAt ? focusFraming(focusAt) : wholeMapFraming(geo, aspect));
+  const shot = shotAt(1.6);
   const target = new THREE.Vector3(shot.x, 0, shot.z);
   camera.position.set(target.x, MAP_VIEW.y * DISTANCE, target.z + MAP_VIEW.z * DISTANCE);
   camera.zoom = mapZoomFor(shot.width, 1.6);
@@ -111,10 +111,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   };
 
   // The place the view was framed on: a gold ring that breathes, on the ground at its centre.
-  const focusPoint = (() => {
-    const p = opts.focus ? places.find((x) => x.id === opts.focus) : undefined;
-    return p && mapPoint(p, geo.id);
-  })();
+  const focusPoint = focusAt;
   const ringGeometry = (thickness: number) => new THREE.RingGeometry(1 - thickness, 1, 48).rotateX(-Math.PI / 2);
   let ringThickness = 0.1;
   const ring = new THREE.Mesh(
@@ -122,9 +119,29 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     new THREE.MeshBasicMaterial({ color: FOCUS_COLOUR, transparent: true, opacity: 0.9, depthTest: false }),
   );
   ring.renderOrder = 2;
-  ring.visible = !!focusPoint;
+  // A long place is outlined along its course instead, so the line clears its own name.
+  const outline = focusPoint?.line ? courseOutline(focusPoint.line, Math.max((focusPoint.width ?? 0) / 2, 1.5)) : undefined;
+  ring.visible = !!focusPoint && !outline;
   if (focusPoint) ring.position.set(focusPoint.x, Math.max(0, heightAt(geo, focusPoint.x, focusPoint.z)) + 0.1, focusPoint.z);
   scene.add(ring);
+  // The outline as a ribbon a few pixels wide lying on the ground, rebuilt when the zoom changes its width.
+  const ribbon = (thickness: number): THREE.BufferGeometry => {
+    const pts = outline!, pos: number[] = [];
+    const at = (x: number, z: number) => Math.max(0, heightAt(geo, x, z)) + 0.1;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const nx = (-(b[1] - a[1]) / len) * thickness / 2, nz = ((b[0] - a[0]) / len) * thickness / 2;
+      const q = [[a[0] - nx, a[1] - nz], [a[0] + nx, a[1] + nz], [b[0] + nx, b[1] + nz], [b[0] - nx, b[1] - nz]];
+      for (const k of [0, 1, 2, 0, 2, 3]) pos.push(q[k][0], at(q[k][0], q[k][1]), q[k][1]);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    return g;
+  };
+  const course = outline && new THREE.Mesh(ribbon(0.3), new THREE.MeshBasicMaterial({ color: FOCUS_COLOUR, transparent: true, opacity: 0.9, depthTest: false, side: THREE.DoubleSide }));
+  if (course) { course.renderOrder = 2; scene.add(course); }
+  let courseThickness = 0.3;
 
   let aspect = 1.6;
   let px = { w: 1280, h: 800 };
@@ -148,6 +165,11 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
         ring.geometry.dispose();
         ring.geometry = ringGeometry(thickness);
       }
+      if (course) {
+        // The same few pixels, in ground units.
+        const t = Math.round((3 / pxPerUnit) * 20) / 20;
+        if (t !== courseThickness) { courseThickness = t; course.geometry.dispose(); course.geometry = ribbon(t); }
+      }
       // Which names are on show: regions always, single places once the view has come in, the
       // focus whatever happens, and none on another's toes. Only worked out when the view moved.
       const view = `${zoom.toFixed(3)}|${camera.position.x.toFixed(2)}|${camera.position.z.toFixed(2)}|${px.w}x${px.h}`;
@@ -164,8 +186,10 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
         const w = n.width ?? (el.textContent?.length ?? 8) * (n.region ? 15 : 8);
         here.copy(n.label.position).project(camera);
         const x = (here.x * 0.5 + 0.5) * px.w, y = (-here.y * 0.5 + 0.5) * px.h;
-        if (x < -w || x > px.w + w || y < -40 || y > px.h + 40) { n.label.visible = false; continue; }
-        boxes.push({ id: n.id, x, y, w, h: n.region ? 24 : 18, priority: n.rank });
+        const box: NameBox = { id: n.id, x, y, w, h: n.region ? 24 : 18, priority: n.rank };
+        // Whole or not at all: a name cut by the edge reads as a mistake.
+        if (!onScreen(box, px)) { n.label.visible = false; continue; }
+        boxes.push(box);
       }
       const fit = fitNames(boxes);
       for (const n of names) n.label.visible = fit.has(n.id);
@@ -178,9 +202,14 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       camera.updateProjectionMatrix();
     },
 
-    framing: (): Framing => shot,
+    framing: (): Framing => shotAt(aspect),
     zoomFor: mapZoomFor,
 
-    dispose() { disposeTree(scene); },
+    dispose() {
+      // A name is an element of the CSS2D layer, not of the scene: it stays on the page, where the
+      // renderer last put it, unless it is taken away (the cosmos stages do the same).
+      for (const n of names) n.label.element.remove();
+      disposeTree(scene);
+    },
   };
 }
