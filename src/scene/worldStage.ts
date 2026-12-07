@@ -579,12 +579,12 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
         anchors.set(n.id, at);
         const x = at.x + by.dx, y = at.y + by.dy;
         const box = { id: n.id, w, h: n.region ? 24 : 18, priority: n.rank };
-        // Above its diamond, else below it, else to either side: the first of them that is whole on the
-        // screen and clear of the page, those no road crosses before those one does. A name cut by the edge
-        // reads as a mistake, so with none it waits.
-        const spots = offRoads({ w: box.w, h: box.h + ROAD_ROOM }, (n.lift
-          ? [{ x, y: y - n.lift }, { x, y: y + n.lift }, { x: x + w / 2 + 14, y }, { x: x - w / 2 - 14, y }]
-          : [{ x, y }]).filter((spot) => onScreen({ ...box, ...spot }, px) && !behindAny({ ...box, ...spot }, clear)), lines);
+        // Above its diamond, else below it: the first of them that is whole on the screen and clear of the page,
+        // one no road crosses before one that a road does. A name cut by the edge reads as a mistake, so with
+        // neither it waits. Never to a side: a long place's diamond stands somewhere else along its course, and
+        // a name moved half its own width aside lands on other ground (THE ANDUIN on Mordor, review of #180).
+        const spots = offRoads({ w: box.w, h: box.h + ROAD_ROOM }, (n.lift ? [{ x, y: y - n.lift }, { x, y: y + n.lift }] : [{ x, y }])
+          .filter((spot) => onScreen({ ...box, ...spot }, px) && !behindAny({ ...box, ...spot }, clear)), lines);
         if (!spots.length) continue;
         boxes.push({ ...box, ...spots[0], elsewhere: spots.slice(1), always: n.id === opts.focus });
       }
