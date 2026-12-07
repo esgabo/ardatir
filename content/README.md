@@ -205,7 +205,7 @@ for is heard the moment it is staged. **Footsteps** come free too, off the figur
 sound:
   - { t: 0.4, cue: chime }               # the doorbell at Bag End
   - { t: 0.412, cue: door, gain: 0.8 }   # and the round door opened to it
-  - { t: 0.63, cue: clatter }            # the pantry emptied onto the table
+  - { t: 0.63, cue: clatter }            # the supper carried to the fire (only while somebody is on their feet)
 ```
 
 The vocabulary is closed, and the build checks it: `knock`, `door`, `thud`, `clang`, `splash`,

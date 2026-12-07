@@ -23,58 +23,79 @@ const scale = new Map(built.index.characters.map((c) => [c.id, c.scale ?? 1]));
 const track = (id: string) => party.tracks!.find((t) => t.characterId === id)!;
 const at = (id: string, t: number) => samplePose(track(id), t);
 
-/** The knots the book brings them in (ch. 1): who rings together, in order. Thorin comes last, Gandalf with him. */
+/**
+ * The five summonses the book brings the company in (ch. 1): four rings and a knock. Dwalin;
+ * Balin; Fili and Kili; Dori, Nori, Ori, Oin and Gloin together in one ring; and then Gandalf's
+ * knock, with Bifur, Bofur, Bombur and Thorin tumbling in on one another and Gandalf behind.
+ */
 const KNOTS = [
-  ['dwalin'], ['balin'], ['fili', 'kili'], ['dori', 'nori', 'ori'], ['oin', 'gloin'], ['bifur', 'bofur', 'bombur'], ['thorin', 'gandalf'],
+  ['dwalin'], ['balin'], ['fili', 'kili'], ['dori', 'nori', 'ori', 'oin', 'gloin'], ['bifur', 'bofur', 'bombur', 'thorin', 'gandalf'],
 ];
 const DWARVES = KNOTS.flat().filter((id) => id !== 'gandalf');
 /** Half a figure's width on the ground: a figure at the edge of the shot is whole, not cut. */
 const MARGIN = 0.3;
+/** The round door, and where the bell is. */
+const DOOR = { x: -1.1, z: -0.7 };
 
-/** The step in front of the round door, where the bell is. */
-const onTheStep = (p: { x: number; z: number; moving: boolean }) => !p.moving && Math.abs(p.x + 1.1) <= 1.2 && Math.abs(p.z - 0.05) <= 0.4;
-/** The moments the bell rings: a chime for each knot, and Thorin's knock. */
+/** The step in front of the round door, where the bell is, with the company waiting on it. */
+const onTheStep = (p: { x: number; z: number; moving: boolean }) => !p.moving && Math.abs(p.x + 1.1) <= 1.2 && p.z >= -0.2 && p.z <= 0.9;
+/** The moments the bell rings: a chime for each ring, and Gandalf's knock. */
 const bells = (party.sound ?? []).filter((s) => s.cue === 'chime' || s.cue === 'knock').map((s) => s.t).sort((a, b) => a - b);
+const doors = (party.sound ?? []).filter((s) => s.cue === 'door' && s.t > bells[0]).map((s) => s.t).sort((a, b) => a - b);
 const frame = (t: number) => framingAt(party.camera, t);
+/** Who stands on the step, still, at some moment between one bell and the next. */
+const waiting = (k: number) => {
+  const from = bells[k], to = bells[k + 1] ?? 1;
+  const found = new Map<string, number>();
+  for (let t = from; t < to; t += 0.001) {
+    for (const tr of party.tracks!) if (!found.has(tr.characterId) && onTheStep(samplePose(tr, t))) found.set(tr.characterId, t);
+  }
+  return found;
+};
+const firstSit = (id: string) => track(id).keyframes.find((k) => k.action === 'sit')!.t;
 
 describe('the arrivals', () => {
-  it('ring seven times, once for each knot of the book', () => {
-    expect(bells).toHaveLength(KNOTS.length);
-    expect((party.sound ?? []).filter((s) => s.cue === 'knock').map((s) => s.t)).toEqual([bells[6]]);
+  it('come in five summonses, as the book has them: four rings and a knock', () => {
+    expect(bells).toHaveLength(5);
+    expect((party.sound ?? []).filter((s) => s.cue === 'chime')).toHaveLength(4);
+    expect((party.sound ?? []).filter((s) => s.cue === 'knock').map((s) => s.t)).toEqual([bells[4]]);
+    expect(doors, 'the door is opened to each').toHaveLength(5);
   });
 
   it('bring each knot to the step together, in the order of the book, and no one else', () => {
-    bells.forEach((t, k) => {
-      const there = party.tracks!.map((tr) => tr.characterId).filter((id) => onTheStep(at(id, t))).sort();
-      expect(there, `the bell at t = ${t}`).toEqual([...KNOTS[k]].sort());
+    KNOTS.forEach((knot, k) => {
+      expect([...waiting(k).keys()].sort(), `the summons at t = ${bells[k]}`).toEqual([...knot].sort());
     });
   });
 
-  it('have each knot in frame at its bell, with room to spare', () => {
-    bells.forEach((t, k) => {
-      for (const id of KNOTS[k]) {
+  it('put Dori, Nori, Ori, Oin and Gloin in one ring, and Bifur, Bofur, Bombur and Thorin in the knock', () => {
+    expect(KNOTS[3]).toHaveLength(5);
+    expect(KNOTS[4].filter((id) => id !== 'gandalf').sort()).toEqual(['bifur', 'bofur', 'bombur', 'thorin']);
+    // Thorin is not alone at the last door: nobody comes through it without a summons
+    for (const id of DWARVES) expect(waiting(KNOTS.findIndex((knot) => knot.includes(id))).has(id), id).toBe(true);
+  });
+
+  it('have each knot in frame on the step, and again as it goes into the hall', () => {
+    KNOTS.forEach((knot, k) => {
+      const w = waiting(k);
+      for (const id of knot) {
+        const t = w.get(id)!;
         const p = at(id, t);
-        expect(inFrame(frame(t), p.x, p.z, MARGIN), `${id} at its bell (t = ${t}) is at ${p.x}, ${p.z}`).toBe(true);
+        expect(inFrame(frame(t), p.x, p.z, MARGIN), `${id} on the step at t = ${t.toFixed(3)} (${p.x.toFixed(2)}, ${p.z.toFixed(2)})`).toBe(true);
+        // the first moment it is past the door, inside the hall
+        let inside = t;
+        while (at(id, inside).z > -1.2 && inside < 1) inside += 0.001;
+        const q = at(id, inside);
+        expect(inFrame(frame(inside), q.x, q.z, MARGIN), `${id} inside at t = ${inside.toFixed(3)} (${q.x.toFixed(2)}, ${q.z.toFixed(2)})`).toBe(true);
       }
     });
   });
 
-  it('and in frame as the door opens to it, and again as it goes into the hall', () => {
-    const doors = (party.sound ?? []).filter((s) => s.cue === 'door' && s.t > bells[0]).map((s) => s.t);
-    expect(doors).toHaveLength(KNOTS.length);
+  it('open the door to each summons just after it rings, with some of the knot on the step', () => {
     bells.forEach((bell, k) => {
-      const door = doors[k];
-      expect(door - bell, 'the door opens just after the bell').toBeGreaterThan(0);
-      expect(door - bell).toBeLessThan(0.03);
-      for (const id of KNOTS[k]) {
-        // the first moment this figure is past the door, inside the hall
-        let inside = bell;
-        while (at(id, inside).z > -1.2 && inside < 1) inside += 0.001;
-        for (const t of [door, inside]) {
-          const p = at(id, t);
-          expect(inFrame(frame(t), p.x, p.z, MARGIN), `${id} at t = ${t.toFixed(3)} is at ${p.x.toFixed(2)}, ${p.z.toFixed(2)}`).toBe(true);
-        }
-      }
+      expect(doors[k] - bell, 'the door opens just after the bell').toBeGreaterThan(0);
+      expect(doors[k] - bell).toBeLessThan(0.03);
+      expect(KNOTS[k].some((id) => onTheStep(at(id, doors[k]))), `somebody on the step as the door opens at t = ${doors[k]}`).toBe(true);
     });
   });
 
@@ -84,18 +105,61 @@ describe('the arrivals', () => {
     expect(liftOf(open, 'vaults')).toBe(1);
   });
 
-  it('bring Bombur inside, not as far as the step', () => {
-    expect(at('bombur', 0.6).z).toBeLessThan(-1.2);
-  });
-
-  it('have everyone in by the time the quest is put, Thorin and Gandalf last', () => {
+  it('have everyone in by the time the quest is put, Thorin the last of the dwarves', () => {
     const quest = party.narration.find((n) => n.id === 'quest')!.t;
-    const last = Math.max(...DWARVES.map((id) => track(id).keyframes.find((k) => k.action === 'sit')!.t));
-    expect(last).toBeGreaterThan(bells[5]);
-    expect(last).toBeLessThan(quest + 0.06);
-    expect(track('thorin').keyframes.find((k) => k.action === 'sit')!.t).toBe(last);
+    const seats = DWARVES.map(firstSit);
+    expect(Math.max(...seats)).toBeLessThan(quest + 0.06);
+    expect(firstSit('thorin')).toBe(Math.max(...seats));
+    expect(bells[4], 'the knock comes before the quest is put').toBeLessThan(quest);
+    expect(quest - bells[4]).toBeLessThan(0.06);
   });
 });
+
+describe('Bilbo and the door', () => {
+  it('goes to the door at every summons and is there when it opens', () => {
+    doors.forEach((d, k) => {
+      const p = at('bilbo', d);
+      expect(['sit', 'play'], `bilbo at the door ${k + 1} (t = ${d})`).not.toContain(p.action);
+      expect(Math.hypot(p.x - DOOR.x, p.z - DOOR.z), `bilbo is ${p.x.toFixed(2)}, ${p.z.toFixed(2)} at the door ${k + 1}`).toBeLessThan(0.8);
+    });
+  });
+
+  it('is on his feet and in the hall, near the door, from the first bell to the last knock', () => {
+    for (let t = bells[0] - 0.01; t <= doors[4]; t += 0.002) {
+      const p = at('bilbo', t);
+      expect(['sit', 'play'], `bilbo at t = ${t.toFixed(3)}`).not.toContain(p.action);
+      expect(p.z, `bilbo at t = ${t.toFixed(3)}`).toBeGreaterThan(-2.1);
+      expect(p.z).toBeLessThan(-0.3);
+    }
+  });
+
+  it('is seen going to the door: he walks, and each time he is back in his place by the next bell', () => {
+    bells.slice(0, 4).forEach((bell, k) => {
+      const moves = [];
+      for (let t = bell; t < bells[k + 1]; t += 0.001) if (at('bilbo', t).moving) moves.push(t);
+      expect(moves.length, `bilbo walks between summons ${k + 1} and ${k + 2}`).toBeGreaterThan(5);
+    });
+  });
+
+  it('takes his armchair only after the last of the company has come in, and before the song', () => {
+    const song = party.narration.find((n) => n.id === 'song')!.t;
+    expect(firstSit('bilbo')).toBeGreaterThan(Math.max(...DWARVES.map(firstSit)) - 0.02);
+    expect(firstSit('bilbo')).toBeGreaterThan(doors[4]);
+    expect(firstSit('bilbo')).toBeLessThan(0.63);
+    expect(firstSit('bilbo')).toBeLessThan(song - 0.05);
+  });
+
+  it('carries the supper in: the clatter and the pour are heard only while someone is on their feet', () => {
+    const cues = (party.sound ?? []).filter((s) => s.cue === 'clatter' || s.cue === 'pour');
+    expect(cues.length).toBeGreaterThan(0);
+    for (const c of cues) {
+      const moving = party.tracks!.filter((tr) => samplePose(tr, c.t).moving && onTheTile(samplePose(tr, c.t))).map((tr) => tr.characterId);
+      expect(moving.length, `somebody is moving at t = ${c.t} (${c.cue})`).toBeGreaterThan(0);
+    }
+  });
+});
+
+const onTheTile = (p: { x: number; z: number }) => Math.abs(p.x) < 7 && Math.abs(p.z) < 7;
 
 describe('the song', () => {
   const song = party.narration.find((n) => n.id === 'song')!.t;
@@ -107,6 +171,20 @@ describe('the song', () => {
       for (const tr of party.tracks!) {
         const p = samplePose(tr, t);
         expect(inFrame(frame(t), p.x, p.z, MARGIN), `${tr.characterId} at t = ${t.toFixed(3)} (${p.x}, ${p.z})`).toBe(true);
+      }
+    }
+  });
+
+  it('has the company round the hearth in the parlour, all of them in the light of the fire', () => {
+    for (const t of during) {
+      for (const tr of party.tracks!) {
+        const p = samplePose(tr, t);
+        // the parlour: the west wall at -3.7, the cut at 0, the dresser at -6.5, and not the strip along
+        // the hall's wall (z > -3.5) that the camera sees behind the wall's top
+        expect(p.x, `${tr.characterId} at ${t.toFixed(3)}`).toBeGreaterThan(-3.7);
+        expect(p.x).toBeLessThan(-0.1);
+        expect(p.z, `${tr.characterId} at ${t.toFixed(3)} is at z = ${p.z}`).toBeGreaterThan(-6.5);
+        expect(p.z).toBeLessThan(-3.5);
       }
     }
   });
@@ -132,9 +210,8 @@ describe('the song', () => {
   it('comes to it by stages: morning, evening while they arrive, dusk as the last comes in', () => {
     expect(lightAt(party.light, 0.1)).toEqual(LIGHTS.morning);
     expect(lightAt(party.light, 0.37)).toEqual(LIGHTS.evening);
-    expect(lightAt(party.light, bells[6])).toEqual(expect.objectContaining({ lamps: expect.any(Number) }));
-    expect(lightAt(party.light, 0.55)).toEqual(LIGHTS.dusk);
-    expect(lightAt(party.light, 0.45).lamps).toBeGreaterThan(LIGHTS.evening.lamps - 1e-9);
+        expect(lightAt(party.light, 0.55)).toEqual(LIGHTS.dusk);
+    expect(lightAt(party.light, bells[3]).lamps).toBeGreaterThan(LIGHTS.evening.lamps - 1e-9);
     expect(lightAt(party.light, 0.6).hearth).toBeGreaterThan(0.99);
   });
 
@@ -197,10 +274,9 @@ describe('the beats', () => {
     expect(t('song')).toBeCloseTo(0.72, 1);
   });
 
-  it('put Gandalf at the door for the mark, and Thorin knocking for "Last came Thorin"', () => {
+  it('put Gandalf at the door for the mark', () => {
     const g = at('gandalf', t('mark') + 0.02);
     expect(Math.hypot(g.x + 0.78, g.z - 0.48)).toBeLessThan(0.2);
-    expect(Math.abs(bells[6] - t('quest'))).toBeLessThan(0.02);
   });
 
   it('give each passage time to be read muted: no faster than a calm reader, in either language', () => {
@@ -234,7 +310,13 @@ describe('the fire', () => {
     expect(kept).toBeCloseTo(room);
     expect(kept).toBeLessThan(0.6 * open);
     // ...and still reaches the farthest of the seats in its own room
-    const far = Math.max(...[[-0.4, -4.35], [-0.4, -2.95]].map(([x, z]) => Math.hypot(x - where(fire!).x, z - where(fire!).z)));
+    const far = Math.max(...[[-0.27, -6.2], [-0.5, -3.95], [-0.5, -4.75]].map(([x, z]) => Math.hypot(x - where(fire!).x, z - where(fire!).z)));
     expect(kept).toBeGreaterThan(far - 0.05);
+    // ...and every figure at the song is inside it
+    const song = party.narration.find((n) => n.id === 'song')!.t;
+    for (const tr of party.tracks!) {
+      const p = samplePose(tr, song + 0.1);
+      expect(Math.hypot(p.x - where(fire!).x, p.z - where(fire!).z), `${tr.characterId} is in the fire's room`).toBeLessThan(room);
+    }
   });
 });
