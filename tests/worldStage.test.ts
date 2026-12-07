@@ -327,3 +327,40 @@ describe('createWorldStage: the look of the map (#143)', () => {
     }
   });
 });
+
+describe('createWorldStage: names and diamonds with room to be read (#143)', () => {
+  // A place with another's diamond just where its name would stand: Minas Tirith with the Pelennor's.
+  const places = [place('city', { x: 34, z: -7 }), place('north', { x: 34, z: -8.3 })];
+  const scope = {
+    roads: [],
+    diamonds: [
+      { place: 'city', x: 34, z: -7, events: ['a'], watchable: false },
+      { place: 'north', x: 34, z: -8.3, events: ['b'], watchable: false },
+    ],
+    empty: false,
+  };
+  const label = (stage: ReturnType<typeof createWorldStage>, text: string) =>
+    (stage.scene.children as unknown as { element?: FakeEl; visible: boolean }[]).find((o) => o.element?.textContent === text)!;
+  const marks = (stage: ReturnType<typeof createWorldStage>) =>
+    (stage.scene.children as unknown as { element?: FakeEl; visible: boolean }[]).filter((o) => o.element?.className === 'world-diamond');
+  const drawn = (stage: ReturnType<typeof createWorldStage>) => { stage.resize(1280, 800); stage.camera.updateMatrixWorld(); stage.update(0, 0); };
+
+  it('names the place the view is framed on, even when a diamond stands where its name would', () => {
+    const stage = createWorldStage(geo, { places, lang: 'en', focus: 'city', scope });
+    drawn(stage);
+    const city = label(stage, 'city');
+    expect(city.visible).toBe(true);
+    // Moved off the diamond: below it, not across it.
+    expect(parseFloat(city.element!.style.marginTop)).toBeGreaterThan(0);
+  });
+
+  it('hides a diamond under the title bar, and not one under the card or the caption', () => {
+    const everywhere = { x: 0, y: 0, w: 1280, h: 800 };
+    const under = createWorldStage(geo, { places, lang: 'en', focus: 'city', scope, keepClear: () => [{ ...everywhere, marks: true }] });
+    drawn(under);
+    expect(marks(under).map((m) => m.visible)).toEqual([false, false]);
+    const card = createWorldStage(geo, { places, lang: 'en', focus: 'city', scope, keepClear: () => [everywhere] });
+    drawn(card);
+    expect(marks(card).map((m) => m.visible)).toEqual([true, true]);
+  });
+});

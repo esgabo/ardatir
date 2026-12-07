@@ -5,7 +5,7 @@ import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { boundsOf } from '../src/scene/mapTerrain.ts';
-import { PLACE_NAMES_BELOW, behindAny, regionNamed, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, spreadMarks, wholeMapFraming, placeNames, tagSpots, orderSpots, riverPx } from '../src/scene/mapView.ts';
+import { PLACE_NAMES_BELOW, behindAny, regionNamed, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, spreadMarks, wholeMapFraming, placeNames, tagSpots, orderSpots, riverPx, coverOf, slideOntoMap, keyFolds, ROAD_COLOURS } from '../src/scene/mapView.ts';
 import { MAP_ELEVATION, MAP_HALF_HEIGHT, MAP_HEADROOM, mapZoomFor } from '../src/scene/framing.ts';
 import { defaultWorld, mapFor, mapForAge, momentOnTheMap, onTheMapFor, worldLinkFor } from '../src/worldLink.ts';
 import type { ContentIndex, EventSummary, MapId, Place } from '../src/data/types.ts';
@@ -435,5 +435,74 @@ describe('riverPx: how wide a river is drawn (#143)', () => {
       expect(riverPx(120, ppu)).toBeLessThanOrEqual(7);
       expect(riverPx(5, ppu)).toBeGreaterThanOrEqual(1.2);
     }
+  });
+});
+
+describe('coverOf: what of the page lies over the map (#143)', () => {
+  const view = { x: 76, y: 0, w: 314, h: 800 };
+  const bar = { x: 88, y: 16, w: 290, h: 44 };
+  const transport = { x: 88, y: 640, w: 290, h: 100 };
+  const small = { x: 76, y: 780, w: 314, h: 20 };
+  const card = { x: 88, y: 68, w: 290, h: 90 };
+
+  it('takes the whole band from the top down to the foot of the title bar, and hides the diamonds there', () => {
+    const [top] = coverOf(view, { bar, foot: [], over: [] });
+    expect(top).toEqual({ x: 0, y: 0, w: 314, h: 60, marks: true });
+  });
+
+  it('takes everything from the transport down, the small print under it included', () => {
+    const rects = coverOf(view, { foot: [transport, small], over: [] });
+    expect(rects).toEqual([{ x: 0, y: 640, w: 314, h: 160 }]);
+    // With no transport (an atlas), only the small print.
+    expect(coverOf(view, { foot: [small], over: [] })).toEqual([{ x: 0, y: 780, w: 314, h: 20 }]);
+  });
+
+  it('keeps the card as it is, in the map\'s own pixels, and drops what is not shown', () => {
+    const hidden = { x: 0, y: 0, w: 0, h: 0 };
+    expect(coverOf(view, { bar: hidden, foot: [hidden], over: [card, hidden] })).toEqual([{ x: 12, y: 68, w: 290, h: 90 }]);
+  });
+});
+
+describe('slideOntoMap: no empty dark above the map when there is map below (#143)', () => {
+  const slab = { z0: -40, z1: 160 };
+  const phone = { w: 390, h: 844 };
+  const shot = { x: 18, z: -5, width: 56 };
+  const keep = { z: -20, top: 150 };
+
+  it('slides a tall view south until the map\'s edge is off the top of the screen, or the subject reaches the card', () => {
+    expect(screenY(shot, slab.z0, phone)).toBeGreaterThan(150);          // the dark, as it was
+    const slid = slideOntoMap(shot, phone, slab, keep);
+    expect(slid.z).toBeGreaterThan(shot.z);
+    expect(screenY(slid, slab.z0, phone)).toBeLessThan(screenY(shot, slab.z0, phone) - 60);
+    expect(screenY(slid, keep.z, phone)).toBeGreaterThanOrEqual(150 - 1e-6);
+    expect(slid.x).toBe(shot.x);
+    expect(slid.width).toBe(shot.width);
+  });
+
+  it('stops where the edge reaches the top: it never slides further than the dark it is closing', () => {
+    const slid = slideOntoMap(shot, phone, slab, { z: 60, top: 0 });
+    expect(screenY(slid, slab.z0, phone)).toBeCloseTo(0, 6);
+  });
+
+  it('leaves a shot with no dark above it, and one whose map would only move the dark below', () => {
+    expect(slideOntoMap({ x: 0, z: 40, width: 20 }, phone, slab, keep)).toEqual({ x: 0, z: 40, width: 20 });
+    const whole = { x: 20, z: 60, width: 210 };
+    expect(slideOntoMap(whole, phone, slab, { z: 150, top: 0 })).toEqual(whole);
+  });
+
+  it('measures a phone by the shot\'s own phone width', () => {
+    const held = { x: 18, z: -30, width: 56, portrait: 20 };
+    const slid = slideOntoMap(held, phone, slab, keep);
+    const asDrawn = { x: slid.x, z: slid.z, width: 20 };
+    expect(screenY(asDrawn, slab.z0, phone)).toBeLessThanOrEqual(1e-6);
+  });
+});
+
+describe('keyFolds: a crowded year keeps its key to one line (#143)', () => {
+  it('shows the key of a year of a few journeys, and folds one too long to read beside the map', () => {
+    expect(keyFolds(3)).toBe(false);
+    expect(keyFolds(6)).toBe(false);
+    expect(keyFolds(17)).toBe(true);                          // T.A. 3019
+    expect(keyFolds(ROAD_COLOURS.length + 1)).toBe(true);     // and any year whose colours start again
   });
 });

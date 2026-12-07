@@ -3,7 +3,7 @@
 // Units are the map's (ten miles); a width is the side of the square of ground the view holds.
 
 import type { MapGeography, MapId, Place, PlacePoint } from '../data/types';
-import { MAP_ELEVATION, MAP_HALF_HEIGHT, MAP_HEADROOM, mapZoomFor, type Framing } from './framing';
+import { framingWidth, MAP_ELEVATION, MAP_HALF_HEIGHT, MAP_HEADROOM, mapZoomFor, type Framing } from './framing';
 import { MAP_PALETTE, PALETTES } from './mapPalette';
 import { boundsOf } from './mapTerrain';
 
@@ -62,6 +62,24 @@ export function scopeFraming(b: { x0: number; x1: number; z0: number; z1: number
   return { x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2 - (taken * span) / 2, width };
 }
 
+/**
+ * A shot slid south when the view would show the dark above the map's northern edge while the map runs on
+ * below: on a tall screen the shot's width is what fits, and the ground held north of it runs off the slab. It
+ * slides until that edge is at the top of the screen, but never so far that the dark shows under the southern
+ * edge instead, nor that the ground at `keep.z` (the northernmost thing the shot is about) rises above
+ * `keep.top` pixels, where the card is.
+ */
+export function slideOntoMap(shot: Framing, view: { w: number; h: number }, slab: { z0: number; z1: number }, keep: { z: number; top: number }): Framing {
+  const zoom = mapZoomFor(framingWidth(shot, view.w / view.h), view.w / view.h);
+  const pxPerUnit = ((zoom * view.h) / (2 * MAP_HALF_HEIGHT)) * Math.sin((MAP_ELEVATION * Math.PI) / 180); // north to south
+  const half = view.h / 2 / pxPerUnit;
+  const dark = slab.z0 - (shot.z - half);
+  const below = slab.z1 - (shot.z + half);
+  const spare = keep.z - shot.z + (view.h / 2 - keep.top) / pxPerUnit;
+  const by = Math.min(dark, below, spare);
+  return by > 0 ? { ...shot, z: shot.z + by } : shot;
+}
+
 /** About three hundred and sixty miles of country round a place standing on its own: enough to see which road it is on and who its neighbours are. */
 const POINT_WIDTH = 36;
 /** A region is framed with a margin round it, so its edge is not at the screen's. */
@@ -112,6 +130,8 @@ export interface NameBox {
   id: string; x: number; y: number; w: number; h: number; priority: number;
   /** Other places it may stand, tried in order when its own is taken (a host's name round its mark). */
   elsewhere?: readonly Spot[];
+  /** Never left out: with every place taken it stands at its own (the name of the place the view was framed on). */
+  always?: boolean;
 }
 
 /**
@@ -126,7 +146,8 @@ export function placeNames(boxes: readonly NameBox[], pad = 4): Map<string, Spot
   const order = boxes.map((b, i) => ({ b, i })).sort((a, c) => c.b.priority - a.b.priority || a.i - c.i);
   for (const { b } of order) {
     const spot = [{ x: b.x, y: b.y }, ...(b.elsewhere ?? [])].find((s) =>
-      !kept.some((k) => Math.abs(k.x - s.x) < (k.w + b.w) / 2 + pad && Math.abs(k.y - s.y) < (k.h + b.h) / 2 + pad));
+      !kept.some((k) => Math.abs(k.x - s.x) < (k.w + b.w) / 2 + pad && Math.abs(k.y - s.y) < (k.h + b.h) / 2 + pad))
+      ?? (b.always ? { x: b.x, y: b.y } : undefined);
     if (!spot) continue;
     kept.push({ ...b, ...spot });
     placed.set(b.id, spot);
@@ -154,7 +175,30 @@ export function tagSpots(at: Spot, radius: number, width: number, lift: number):
 const TAG_LINE = 22;
 
 /** A box on the screen, top-left and size in pixels (a caption, a card, the transport). */
-export interface ScreenRect { x: number; y: number; w: number; h: number }
+export interface ScreenRect {
+  x: number; y: number; w: number; h: number;
+  /** The diamonds under it are hidden too, not only the names: it is see-through and they would read through it. */
+  marks?: boolean;
+}
+
+/**
+ * What of the page lies over the map, in the map's own pixels, from boxes measured on the page: the whole band
+ * from the top of the screen to the foot of the title bar (its buttons float over the map, so a diamond there
+ * is hidden as well); everything from the top of whatever stands at the foot down (the transport, the small print);
+ * and the card and the caption as they are. A box with no size is not on screen.
+ */
+export function coverOf(view: ScreenRect, page: { bar?: ScreenRect; foot: readonly ScreenRect[]; over: readonly ScreenRect[] }): ScreenRect[] {
+  const shown = (r: ScreenRect) => r.w > 0 && r.h > 0;
+  const out: ScreenRect[] = [];
+  if (page.bar && shown(page.bar)) out.push({ x: 0, y: 0, w: view.w, h: page.bar.y + page.bar.h - view.y, marks: true });
+  const foot = page.foot.filter(shown);
+  if (foot.length) {
+    const top = Math.min(...foot.map((r) => r.y)) - view.y;
+    out.push({ x: 0, y: top, w: view.w, h: view.h - top });
+  }
+  for (const r of page.over.filter(shown)) out.push({ x: r.x - view.x, y: r.y - view.y, w: r.w, h: r.h });
+  return out;
+}
 
 /** Does a name, drawn centred at its box, touch any of these rects? A name behind a caption reads through it, so it waits. */
 export function behindAny(b: NameBox, rects: readonly ScreenRect[]): boolean {
@@ -236,6 +280,10 @@ export function courseOutline(line: readonly (readonly [number, number])[], half
  */
 export const ROAD_COLOURS = PALETTES[MAP_PALETTE].roads;
 export const roadColour = (i: number): string => ROAD_COLOURS[i % ROAD_COLOURS.length];
+
+/** A key longer than this many rows pushes the map off the screen (T.A. 3019 has seventeen): it folds to one line. */
+const KEY_ROWS = 6;
+export const keyFolds = (roads: number): boolean => roads > KEY_ROWS;
 
 /** How wide a river is drawn, in screen pixels, from the length of its course: the Great River widest, none ever a hair or a band. */
 export function riverPx(length: number, pxPerUnit: number): number {
