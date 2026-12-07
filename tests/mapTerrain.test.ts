@@ -31,7 +31,7 @@ describe('mapTerrain', () => {
     expect(surfaceAt(geo, 20, 50)).toBe('forest');
     expect(surfaceAt(geo, 61, -15)).toBe('forest');
     expect(surfaceAt(geo, 36.5, 22)).toBe('snow');         // a tall range's crest
-    expect(surfaceAt(geo, 40, 22)).toBe('mountain');       // its flank
+    expect(surfaceAt(geo, 38.6, 22)).toBe('mountain');     // its flank, just off the band
     expect(surfaceAt(geo, 0, 0)).toBe('land');
   });
 
@@ -97,5 +97,21 @@ describe('mapTerrain', () => {
     expect(cell).toBeGreaterThanOrEqual(1);
     expect(buildTerrain(geo, { cell }).triangles).toBeLessThanOrEqual(10_000);
     expect(cellFor(geo, 1_000_000)).toBe(1);
+  });
+
+  it('peak height and snow stop at the band: ground half a unit past a range is well below its crest', () => {
+    const crest = heightAt(geo, 37, 22);
+    expect(heightAt(geo, 39.5, 22)).toBeLessThan(crest * 0.5);   // 1 past the band (half 1.5)
+    expect(surfaceAt(geo, 39.5, 22)).toBe('land');
+    expect(surfaceAt(geo, 39.0, 22)).not.toBe('snow');
+  });
+
+  it('only the tallest ranges are snow: a height-4 range is mountain end to end', () => {
+    const low: typeof geo = { ...geo, ranges: [{ id: 'ash', points: [[38, -30], [37, 22]], width: 3, height: 4 }] };
+    expect(surfaceAt(low, 37.5, 0)).toBe('mountain');
+  });
+
+  it('cellFor stops on a budget no mesh can meet', () => {
+    expect(cellFor(geo, 5)).toBeGreaterThan(1);
   });
 });

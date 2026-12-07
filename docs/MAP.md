@@ -173,16 +173,16 @@ view would have nowhere to put that event.
 `src/data/types.ts`, as #132 compiles them: `points`, `width`, `height`, `circle`) and nothing else, so it is pure and a test can stand a place on it.
 
 - `heightAt(geo, x, z)`: sea and lakes below 0 (deeper away from the shore), land at or above 0, a
-  range rising with its `height` (1–5) across its band and a few units of foothills, a river a
+  range rising with its `height` (1–5), at full height across its band and falling away within a unit past it (steep foothills, so a plain beside a range stays a plain), a river a
   shallow channel, a gentle deterministic undulation so flat faces differ.
-- `surfaceAt(geo, x, z)`: `sea`, `lake`, `snow` (a tall range's crest), `mountain` (its flanks),
+- `surfaceAt(geo, x, z)`: `sea`, `lake`, `snow` (only inside the band of a height-5 range), `mountain` (a range's band and a quarter-unit flank; height 4 and below never snow),
   `forest`, else `land`. Water wins over everything; a river is a dip, never a surface, so a place
   on a river still stands on land.
 - `buildTerrain(geo, { cell })`: flat-shaded, vertex-coloured triangles on a slab with cut earth
   sides. `cell` 1 stays under 60 000 triangles, cell 2 (low quality) under 20 000 (a test). A geography whose extent would give more than `MAX_TRIANGLES` (60 000) at the asked cell is built at the finest cell that fits (`cellFor`): the real Middle-earth frame is a little wider than a cell of exactly 1 allows. The
   colours are placeholders until a palette is picked (#143).
-- The sea runs to the slab's edge: past the outermost point the geography draws, the ground continues as it is at the nearest point inside, so an ocean is never given a shore nobody drew. A place stands on land or within 1 unit of water (Lake-town stands on its lake); the terrain never sees places. `insidePolygon` in `src/data/geometry.ts` says whether a point is in a sea or lake ring; an edge
-  counts as inside. Map distance and containment live there only.
+- The sea runs to the slab's edge: past the outermost point the geography draws, the ground continues as it is at the nearest point inside, so an ocean is never given a shore nobody drew. A place stands on land or within 1 unit of water (Lake-town stands on its lake); the terrain never sees places. `insidePolygon` in `src/data/geometry.ts` says whether a point is in a sea or lake ring; a point
+  exactly on an edge may go either way (the terrain clamps its own extent a hair inside so the sea's edge holds). Map distance and containment live there only.
 
 ## Confidence
 
