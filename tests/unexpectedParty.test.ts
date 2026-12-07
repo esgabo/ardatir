@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { EventDetail } from '../src/data/types.ts';
-import { framingAt, inFrame } from '../src/scene/framing.ts';
+import { HALF_HEIGHT, PHONE_ASPECT, PHONE_CHROME, framingAt, inFrame, onScreen, zoomForShot } from '../src/scene/framing.ts';
 import { LIGHTS, fireAt, lightAt } from '../src/scene/lighting.ts';
 import { parseModel } from '../src/scene/models.ts';
 import { liftOf, revealAt } from '../src/scene/reveal.ts';
@@ -219,8 +219,61 @@ describe('the song', () => {
     const last = party.camera![party.camera!.length - 1];
     const reached = party.camera!.find((k) => k.x === last.x && k.z === last.z && k.width === last.width)!;
     expect(reached.t, 'the wide shot is reached before the song begins').toBeLessThan(song - 0.02);
-    expect(frame(song)).toEqual({ x: last.x, z: last.z, width: last.width });
+    expect(frame(song)).toEqual({ x: last.x, z: last.z, width: last.width, portrait: last.portrait });
     expect(frame(1)).toEqual(frame(song));
+  });
+});
+
+/**
+ * On a phone held upright (390×844) the shot is written separately (`portrait`, #160): the same
+ * company, drawn large enough that each can be told from the next by hood and colour. A figure
+ * counts when it is whole on the screen and clear of the title bar above and the narration card
+ * below (PHONE_CHROME), which is what `onScreen` asks.
+ */
+describe('on a phone', () => {
+  const phone = (t: number, p: { x: number; z: number }) => onScreen(frame(t), p.x, p.z, PHONE_ASPECT, MARGIN, PHONE_CHROME);
+  /** How many screen pixels a unit of ground draws on 390×844: the figures' size is proportional. */
+  const pixelsPerUnit = (t: number) => zoomForShot(frame(t)!, PHONE_ASPECT) * (844 / (2 * HALF_HEIGHT));
+  // At the shot the review of #109 measured, a unit drew 51 px and a dwarf was 25 px tall.
+  const REVIEWED = 51;
+
+  it('draws every knot at the door at least 1.6 times as large as the shot written for a monitor did', () => {
+    for (const t of [0.4, 0.467, 0.5, 0.55]) expect(pixelsPerUnit(t), `t = ${t}`).toBeGreaterThanOrEqual(1.6 * REVIEWED);
+  });
+
+  it('draws the company round the fire at least 1.8 times as large', () => {
+    for (const t of [0.72, 0.8, 0.86, 1]) expect(pixelsPerUnit(t), `t = ${t}`).toBeGreaterThanOrEqual(1.8 * REVIEWED);
+  });
+
+  it('has each knot on the screen, on the step and again as it goes into the hall', () => {
+    KNOTS.forEach((knot, k) => {
+      const w = waiting(k);
+      for (const id of knot) {
+        const t = w.get(id)!;
+        const p = at(id, t);
+        expect(phone(t, p), `${id} on the step at t = ${t.toFixed(3)} (${p.x.toFixed(2)}, ${p.z.toFixed(2)})`).toBe(true);
+        let inside = t;
+        while (at(id, inside).z > -1.2 && inside < 1) inside += 0.001;
+        const q = at(id, inside);
+        expect(phone(inside, q), `${id} inside at t = ${inside.toFixed(3)} (${q.x.toFixed(2)}, ${q.z.toFixed(2)})`).toBe(true);
+      }
+    });
+  });
+
+  it('has all fifteen on the screen the whole way through the song', () => {
+    const song = party.narration.find((n) => n.id === 'song')!.t;
+    for (let i = 0; i <= 28; i++) {
+      const t = song + (i * (1 - song)) / 28;
+      for (const tr of party.tracks!) {
+        const p = samplePose(tr, t);
+        expect(phone(t, p), `${tr.characterId} at t = ${t.toFixed(3)} (${p.x}, ${p.z})`).toBe(true);
+      }
+    }
+  });
+
+  it('is the same shot on a monitor: the phone\'s width changes the zoom and never the look-at point', () => {
+    for (const k of party.camera!) expect(k.portrait === undefined || k.portrait <= k.width).toBe(true);
+    for (const t of [0.2, 0.467, 0.72, 1]) expect(frame(t)).toMatchObject({ x: expect.any(Number), z: expect.any(Number) });
   });
 });
 

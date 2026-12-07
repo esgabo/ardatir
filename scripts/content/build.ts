@@ -884,9 +884,14 @@ export function buildContent(contentDir: string): BuildResult {
           if (!isObj(k) || typeof k.t !== 'number' || k.t < 0 || k.t > 1) { R.error(sf, `${at}: needs a time t, 0–1`); return; }
           if (typeof k.x !== 'number' || typeof k.z !== 'number' || Math.abs(k.x) > 7 || Math.abs(k.z) > 7) { R.error(sf, `${at}: x and z are a point on the tile, -7 to 7`); return; }
           if (typeof k.width !== 'number' || !(k.width >= 2 && k.width <= 30)) { R.error(sf, `${at}.width: how much ground to hold in frame, 2 to 30 tile units`); return; }
+          // `portrait` is the width for a phone held upright: never wider than the monitor's, or the
+          // phone would see more than the author asked for, and as least as wide as one figure.
+          if (k.portrait !== undefined && (typeof k.portrait !== 'number' || !(k.portrait >= 2 && k.portrait <= k.width))) {
+            R.error(sf, `${at}.portrait: the width of ground to hold on a phone held upright, 2 to the key's width (${k.width}) tile units`); return;
+          }
           if (k.t < ct) R.error(sf, `${at}: t must rise`);
           ct = k.t;
-          camera!.push({ t: k.t, x: k.x, z: k.z, width: k.width });
+          camera!.push(k.portrait === undefined ? { t: k.t, x: k.x, z: k.z, width: k.width } : { t: k.t, x: k.x, z: k.z, width: k.width, portrait: k.portrait });
         });
       }
     }

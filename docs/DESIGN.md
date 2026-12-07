@@ -1224,6 +1224,17 @@ modelled, dressed, lit rooms stood empty behind them.
   ground, and the side of the square of ground to hold in frame. It is eased between keys like
   the light, and `width` eases through its ratio rather than its difference, so halving the
   frame feels the same move whether it starts at the whole tile or at one room.
+- **A phone has its own width** (#160). `zoomFor` holds the whole square on any window, so on an
+  upright phone — where the width is the tight side — a shot composed for a monitor draws every
+  figure a third the size: the song's fifteen dwarves were 25 px tall at 390×844. A key may add
+  `portrait`, the width of ground to hold on a window as narrow as that phone (`PHONE_ASPECT`);
+  `framingWidth` blends from `width` (a window as wide as it is tall) to `portrait` through their
+  ratio, so a rotated tablet or a dragged edge glides, and a key without one means its `width`.
+  What a phone shows is a column of ground as wide as the screen, not a square, so `portrait`
+  is the width of that column; the look-at point is the author's and the same on every screen.
+  `onScreen` is the phone's promise (a figure whole, clear of the title bar above and the
+  narration card below, `PHONE_CHROME`) as `inFrame` is the monitor's; the build requires
+  `2 ≤ portrait ≤ width`. Landscape phones are not covered.
 - **The framing is the author's**, not a consequence of where the figures happen to be. An
   automatic fit would make the shot a function of the blocking; this way the blocking can serve
   the shot, which is the direction a scene is actually composed in.

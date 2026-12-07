@@ -625,6 +625,12 @@ describe('the valid fixture', () => {
     expect(r.details.find((x) => x.id === 'the-party')!.tracks[0].becomes).toBeUndefined();
   });
 
+  it('reads a key\'s `portrait` width for a phone, and leaves a key without one as it was', () => {
+    const ok = buildWith([withSet('camera:\n  - { t: 0, x: 0, z: 0, width: 12 }\n  - { t: 0.5, x: -1.5, z: -1, width: 5.4, portrait: 2.8 }\n')]);
+    expect(ok.errors).toEqual([]);
+    expect(ok.details.find((x) => x.id === 'the-party')!.camera).toEqual([{ t: 0, x: 0, z: 0, width: 12 }, { t: 0.5, x: -1.5, z: -1, width: 5.4, portrait: 2.8 }]);
+  });
+
   it('reads an event\'s set (a kit), how its light changes, how it is framed and what it lifts away', () => {
     const kit = { file: `../assets/${TEST_KIT}`, write: glb(KIT_GLB) };
     const ok = buildWith([kit, { file: `${PARTY}/staging.yaml`, replace: ['duration: 12\n', `duration: 12\n${SET_AND_LIGHT}`] }]);
@@ -826,6 +832,9 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   // The framing (#28): a look-at point on the tile, and how much ground to hold around it.
   { name: 'camera looking off the tile', changes: [withSet('camera:\n  - { t: 0, x: 40, z: 0, width: 6 }\n')], error: 'camera[0]: x and z are a point on the tile, -7 to 7' },
   { name: 'camera framing less than a figure', changes: [withSet('camera:\n  - { t: 0, x: 0, z: 0, width: 0.4 }\n')], error: 'camera[0].width: how much ground to hold in frame, 2 to 30 tile units' },
+  { name: 'camera portrait wider than the key', changes: [withSet('camera:\n  - { t: 0, x: 0, z: 0, width: 6, portrait: 8 }\n')], error: 'camera[0].portrait: the width of ground to hold on a phone held upright, 2 to the key\'s width (6) tile units' },
+  { name: 'camera portrait less than a figure', changes: [withSet('camera:\n  - { t: 0, x: 0, z: 0, width: 6, portrait: 1 }\n')], error: 'camera[0].portrait: the width of ground to hold on a phone held upright' },
+  { name: 'camera portrait that is not a number', changes: [withSet('camera:\n  - { t: 0, x: 0, z: 0, width: 6, portrait: wide }\n')], error: 'camera[0].portrait: the width of ground to hold on a phone held upright' },
   { name: 'camera keys out of order', changes: [withSet('camera:\n  - { t: 0.5, x: 0, z: 0, width: 6 }\n  - { t: 0.2, x: 1, z: 1, width: 4 }\n')], error: 'camera[1]: t must rise' },
   { name: 'camera without a time', changes: [withSet('camera:\n  - { x: 0, z: 0, width: 6 }\n')], error: 'camera[0]: needs a time t, 0–1' },
   // Covers the set lifts away: the name has to be one the kit really has.
