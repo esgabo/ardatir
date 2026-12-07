@@ -1,0 +1,54 @@
+// How a leg of a road is laid on the ground (scene/roads.ts, #138): a ribbon of triangles along a
+// path, offset sideways where a strand is shared, and brought back to the stop at either end.
+
+import { describe, expect, it } from 'vitest';
+import { offsetAt, roadStrip, samplePath } from '../src/scene/roads.ts';
+
+const flat = () => 0;
+/** The area of a strip's triangles, seen from above. */
+function area(pos: number[]): number {
+  let s = 0;
+  for (let i = 0; i < pos.length; i += 9) s += Math.abs((pos[i + 3] - pos[i]) * (pos[i + 8] - pos[i + 2]) - (pos[i + 6] - pos[i]) * (pos[i + 5] - pos[i + 2])) / 2;
+  return s;
+}
+
+describe('samplePath', () => {
+  it('is no further apart than the step, ends on the ends, and keeps every bend', () => {
+    const pts = samplePath([[0, 0], [10, 0], [10, 5]], 1.5);
+    expect(pts[0]).toMatchObject({ x: 0, z: 0, s: 0 });
+    expect(pts[pts.length - 1]).toMatchObject({ x: 10, z: 5, s: 1 });
+    expect(pts.some((p) => p.x === 10 && p.z === 0)).toBe(true);
+    for (let i = 1; i < pts.length; i++) expect(Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z)).toBeLessThanOrEqual(1.5 + 1e-9);
+  });
+});
+
+describe('offsetAt', () => {
+  it('is nothing at the stops and all of it a little way along, so strands meet at every pin', () => {
+    expect(offsetAt(1, 0)).toBe(0);
+    expect(offsetAt(1, 1)).toBe(0);
+    expect(offsetAt(1, 0.5)).toBe(1);
+    expect(offsetAt(-2, 0.5)).toBe(-2);
+    expect(offsetAt(1, 0.125)).toBeCloseTo(0.5);
+  });
+});
+
+describe('roadStrip', () => {
+  it('covers the leg: its length times its width', () => {
+    expect(area(roadStrip([[0, 0], [10, 0]], { width: 0.4, offset: 0, step: 1, heightAt: flat }))).toBeCloseTo(4, 5);
+  });
+
+  it('lies on the ground it is given, a little above it', () => {
+    const pos = roadStrip([[0, 0], [4, 0]], { width: 0.4, offset: 0, step: 1, heightAt: (x) => x, lift: 0.1 });
+    for (let i = 0; i < pos.length; i += 3) expect(pos[i + 1]).toBeCloseTo(Math.max(0, pos[i]) + 0.1, 5);
+  });
+
+  it('is swung to the side by its offset in the middle and not at the ends', () => {
+    // Walking east (+x), the left of the road is north (−z on the map).
+    const pos = roadStrip([[0, 0], [10, 0]], { width: 0.2, offset: 1, step: 1, heightAt: flat });
+    const zs = (x: number) => { const out: number[] = []; for (let i = 0; i < pos.length; i += 3) if (Math.abs(pos[i] - x) < 1e-9) out.push(pos[i + 2]); return out; };
+    const mid = zs(5), end = zs(0);
+    expect(Math.min(...mid)).toBeLessThan(-0.8); // the middle is a unit to the left
+    expect(Math.max(...end)).toBeLessThanOrEqual(0.1 + 1e-9); // the end is on its stop
+    expect(Math.min(...end)).toBeGreaterThanOrEqual(-0.1 - 1e-9);
+  });
+});
