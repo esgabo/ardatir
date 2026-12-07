@@ -11,6 +11,8 @@ import { hostAt } from '../src/scene/hosts.ts';
 import { framingAt, framingWidth, mapZoomFor, MAP_HALF_HEIGHT, MAP_ELEVATION } from '../src/scene/framing.ts';
 import { roadOf } from '../src/worldScope.ts';
 import { roadPaint } from '../src/telling.ts';
+import { momentSpan, parseMoment } from '../src/moment.ts';
+import { whereabouts } from '../src/whereabouts.ts';
 
 const real = buildContent(path.resolve(import.meta.dirname, '..', 'content'));
 const arc = real.arcDetails.find((a) => a.id === 'the-fall-of-gondolin')!;
@@ -62,7 +64,7 @@ describe('the Fall of Gondolin, told over the map', () => {
   it('paints the flight out by the cleft and the Sirion, no leg of it across Tumladen', () => {
     const journey = real.index.journeys.find((j) => j.id === 'the-flight-from-gondolin')!;
     const legs = roadOf(journey, real.index.places, 'beleriand');
-    expect(legs.map((l) => l.to)).toEqual(['cirith-thoronath', 'sirion-pass', 'vale-of-sirion', 'nan-tathren', 'havens-of-sirion']);
+    expect(legs.map((l) => l.to)).toEqual(['cirith-thoronath', 'vale-of-sirion', 'nan-tathren', 'havens-of-sirion']);
     for (const leg of legs.slice(1)) {
       for (let i = 0; i + 1 < leg.path.length; i++) {
         for (const u of steps(0, 1, 100)) {
@@ -73,6 +75,18 @@ describe('the Fall of Gondolin, told over the map', () => {
     }
   });
 
+  // "Of Tuor and the Fall of Gondolin" takes the remnant over the mountains from Cirith Thoronath and
+  // down into the Vale of Sirion; it never sends them through the Pass of Sirion, the Enemy's road
+  // south by Tol Sirion (review of #177). They come to Nan-tathren "at length", in no year it gives.
+  for (const moment of ['first-age/510', 'first-age/510-summer']) {
+    it(`says at ${moment} only the stops the chapter names: no Pass of Sirion, and Nan-tathren possible`, () => {
+      const span = momentSpan(parseMoment(moment, real.index.ages)!, real.index.ages)!;
+      const group = whereabouts(real.index.journeys, span).find((g) => g.journeys.some((j) => j.id === 'the-flight-from-gondolin'))!;
+      expect(group, 'the flight is under way').toBeTruthy();
+      expect(group.where.stops.map((s) => s.place)).toEqual(['gondolin', 'cirith-thoronath', 'vale-of-sirion', 'nan-tathren']);
+    });
+  }
+
   // The caption fills the lower part of the screen (about the lower third of a monitor, and from
   // 58% down on a phone, the longest passage). The Havens must be drawn above it for as long as the
   // telling is about them: from the scene's lighting to the last word.
@@ -81,6 +95,31 @@ describe('the Fall of Gondolin, told over the map', () => {
     const zoom = mapZoomFor(framingWidth(shot, aspect), aspect);
     return 0.5 + ((z - shot.z) * Math.sin((MAP_ELEVATION * Math.PI) / 180)) / ((2 * MAP_HALF_HEIGHT) / zoom);
   };
+  // The cleft passage is about Cirith Thoronath and the city behind it: both stay in the shot, below
+  // the title bar and the card and above the caption, until the road has gone over the mountains into
+  // the vale and the camera leaves for the sea (review of #177: it left at once, and the cleft slid off
+  // the top of the screen while its own passage was read).
+  for (const [name, aspect, top, below] of [['desktop 1280×800', 1280 / 800, 0.66, 0.15], ['phone 390×844', 390 / 844, 0.56, 0.2]] as const) {
+    it(`holds Cirith Thoronath and Gondolin in view on a ${name} while the cleft passage is read`, () => {
+      const cleft = passage('cleft');
+      const flight = arc.roads.find((r) => r.journey === 'the-flight-from-gondolin')!;
+      const journey = real.index.journeys.find((j) => j.id === 'the-flight-from-gondolin')!;
+      const legs = roadOf(journey, real.index.places, 'beleriand');
+      const length = (l: (typeof legs)[number]) => l.path.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - l.path[i][0], q[1] - l.path[i][1]), 0);
+      const total = legs.reduce((s, l) => s + length(l), 0);
+      // When the road reaches the head of the vale, painting at one pace along its length.
+      const atVale = flight.from + ((flight.to - flight.from) * (length(legs[0]) + length(legs[1]))) / total;
+      expect(atVale).toBeGreaterThan(cleft.from);
+      for (const t of steps(cleft.from, atVale, 40)) {
+        for (const id of ['cirith-thoronath', 'gondolin']) {
+          const y = screenY(t, aspect, placeXZ(id)!.z);
+          expect(y, `${id} at t=${t.toFixed(3)} is ${(y * 100).toFixed(0)}% down`).toBeGreaterThan(below);
+          expect(y, `${id} at t=${t.toFixed(3)} is ${(y * 100).toFixed(0)}% down`).toBeLessThan(top);
+        }
+      }
+    });
+  }
+
   for (const [name, aspect, top] of [['desktop 1280×800', 1280 / 800, 0.66], ['phone 390×844', 390 / 844, 0.56]] as const) {
     it(`keeps the Havens of Sirion above the caption on a ${name}, from the Havens scene to the end`, () => {
       const havens = placeXZ('havens-of-sirion')!;

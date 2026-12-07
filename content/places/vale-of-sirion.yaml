@@ -1,10 +1,12 @@
 id: vale-of-sirion
 name: { en: "The Vale of Sirion", es: "El valle del Sirion" }   # es: the article and form are unconfirmed (#51)
 summary:
-  en: "The long valley of the Great River, south from the Pass of Sirion, past the western side of the Encircling Mountains to the sea."
-  es: "El largo valle del Gran Río, hacia el sur desde el Paso del Sirion, junto al lado oeste de las Montañas Circundantes, hasta el mar."
+  en: "The long valley of the Great River, south from the Pass of Sirion, past the western side of the Encircling Mountains towards the sea."
+  es: "El largo valle del Gran Río, hacia el sur desde el Paso del Sirion, junto al lado oeste de las Montañas Circundantes, camino del mar."
 # A valley is a course with a breadth, like the river it follows, so it is a `line`: the Sirion's own
-# course below the ring (content/maps/beleriand.yaml `sirion`), three units wide, so that a road
-# which stops "in the vale" is somewhere along it. "Of Tuor and the Fall of Gondolin" has the
-# survivors come down the long valley of the Sirion to the sea.
-map: { on: beleriand, x: 3, z: 29.5, line: [[1.5, 26], [3, 29.5], [5.5, 33], [5, 36.5], [4.8, 41]], width: 3 }   # the river's reach past the ring's west side
+# course below the Pass (content/maps/beleriand.yaml `sirion`), three units wide, so that a road
+# which stops "in the vale" is somewhere along it. It begins at [2, 21], Tol Sirion's own point, where
+# the map has the river leave the Pass: north of it is the Pass, not the vale.
+# "Of Tuor and the Fall of Gondolin" has the survivors come over the mountains from Cirith Thoronath,
+# down into the vale and south along it, so a road from the cleft meets it at that northern end.
+map: { on: beleriand, x: 3, z: 29.5, line: [[2, 21], [1.5, 26], [3, 29.5], [5.5, 33], [5, 36.5], [4.8, 41]], width: 3 }   # the river from the Pass past the ring's west side

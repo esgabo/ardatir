@@ -362,11 +362,16 @@ async function loadWorld(w: WorldView, startT?: number): Promise<void> {
       scope, events: index.events, href: (id) => eventHref(id, state.lang, { from: w.arc }),
       cardBottom: () => $('event-panel').getBoundingClientRect().bottom,
       telling: arc && { roads: arc.roads, scenes: arc.scenes, camera: arc.camera },
-      // Names behind the caption and the transport would read through them, so they wait.
+      // Names behind the caption and the transport would read through them, so they wait; so do names
+      // on the title bar (the menu, the breadcrumb, the zoom switch: its whole band, from the top of the
+      // screen) and behind the card, which on a phone lie across the top of the map (review of #177).
+      // Anything hidden has no box and keeps nothing clear.
       keepClear: arc && (() => {
         const v = viewport.getBoundingClientRect();
         const rect = (el: Element): ScreenRect => { const r = el.getBoundingClientRect(); return { x: r.left - v.left, y: r.top - v.top, w: r.width, h: r.height }; };
-        return [...(caption.textContent ? [rect(caption)] : []), rect(document.querySelector('footer.timeline')!)];
+        const bar = rect(document.querySelector('.stage-top')!);
+        const over = [...(caption.textContent ? [caption] : []), document.querySelector('footer.timeline')!, $('event-panel')].map(rect);
+        return [...over, { ...bar, y: 0, h: bar.y + bar.h }].filter((r) => r.w > 0 && r.h > 0);
       }),
       // A diamond pauses the telling where it stands, and the way back lands there.
       onOpen: arc && (() => { resumeAt.set(arc!.id, state.t); setPlaying(false); }),

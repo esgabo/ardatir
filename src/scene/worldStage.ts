@@ -68,6 +68,8 @@ const SCENES = { en: 'scenes', es: 'escenas' };
 const ROAD_PX = { told: 4.5, untold: 2.5, strand: 6 };
 /** How far the foot of a name stands above its place's diamond centre, in pixels: the diamond's half, the gap names keep, and a little over. */
 const DIAMOND_LIFT = 17;
+/** How high above the ground a diamond stands, in map units; a name lifted off its diamond stands there too. */
+const DIAMOND_UP = 0.5;
 /** Diamonds nearer than this (px) are parted: about the width of one, so a mouse can aim at either. */
 const DIAMOND_APART = 24;
 
@@ -130,7 +132,10 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     // A name with a diamond is lifted clear of it, in screen pixels (the diamond is as big at every zoom).
     const lift = diamondAt.has(p.id) ? DIAMOND_LIFT + (region ? 12 : 9) : 0;
     if (lift) el.style.marginTop = `${-lift}px`;
-    label.position.set(pt.x, y + (region || lift ? 0.4 : 1.9), pt.z);
+    // A name lifted off a diamond stands at the diamond's own height, so its pixels of lift are the
+    // same at every zoom: a tenth of a unit apart came to 6 px on the cleft's close shot, the name
+    // touched the diamond and gave way to it, and no name was drawn there (review of #177).
+    label.position.set(pt.x, y + (lift ? DIAMOND_UP : region ? 0.4 : 1.9), pt.z);
     label.visible = region || p.id === opts.focus;
     scene.add(label);
     const reach = pt.radius ?? (pt.line ? Math.hypot(pt.line[pt.line.length - 1][0] - pt.line[0][0], pt.line[pt.line.length - 1][1] - pt.line[0][1]) / 2 : 0);
@@ -314,7 +319,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       wrap.append(btn, list);
     }
     const o = new CSS2DObject(wrap);
-    o.position.set(d.x, Math.max(0, heightAt(geo, d.x, d.z)) + 0.5, d.z);
+    o.position.set(d.x, Math.max(0, heightAt(geo, d.x, d.z)) + DIAMOND_UP, d.z);
     scene.add(o);
     diamonds.push(o);
     diamondPlaces.push(d.place);
