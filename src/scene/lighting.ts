@@ -107,13 +107,17 @@ export function fogRange(depth: number): [number, number] {
  * Where the fire only keeps pace with the lamps it is a hearth in a lit room. Where it outshines
  * them it is the light of the room, so it is stronger and reaches across it. Every preset but
  * `firelight` has `hearth == lamps`, so a scene without it looks exactly as it did.
+ *
+ * `room` is how far the kit says the fire's own room goes, from the fire to its farthest corner.
+ * A point light does not stop at a wall, and a fire that fills a room should not light the next
+ * one through the plaster, so the reach never passes it.
  */
-export function fireAt(light: Light): { intensity: number; emissive: number; reach: number } {
+export function fireAt(light: Light, room?: number): { intensity: number; emissive: number; reach: number } {
   const alone = Math.max(0, light.hearth - light.lamps);
   return {
     intensity: 1.5 + 4 * light.hearth + 4 * alone,
     emissive: 0.6 + 1.4 * light.hearth,
-    reach: 3.2 + 3.8 * alone,
+    reach: Math.min(3.2 + 3.8 * alone, room ?? Infinity),
   };
 }
 
