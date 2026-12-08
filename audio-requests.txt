@@ -1,0 +1,46 @@
+
+## front door, returning visitor  (#/)
+  6 s after load, nothing clicked: mp3 requests=[] {"frames":337,"playing":false,"t":0,"voices":[]}
+
+## front door, first visit: the opening plays by itself  (#/)
+  6 s after load, nothing clicked: mp3 requests=[] {"frames":294,"playing":true,"t":0.053,"voices":[]}
+  after "Next": mp3 requests=["data/audio/ainulindale/en.mp3"] {"frames":452,"playing":true,"t":0.1277,"voices":[{"paused":false,"at":10.39,"heard":{"voice":7.72,"sceneT":0.08,"msAfterClick":223}}]}
+
+## first visit, then Skip  (#/)
+  6 s after load, nothing clicked: mp3 requests=[] {"frames":202,"playing":true,"t":0.0494,"voices":[]}
+  3 s after "Skip": mp3 requests=["data/audio/ainulindale/en.mp3"] {"frames":285,"playing":true,"t":0.0836,"voices":[{"paused":false,"at":8,"heard":{"voice":5.14,"sceneT":0.0502,"msAfterClick":94}}]}
+
+## event link, then play  (#/event/roast-mutton?quality=low)
+  6 s after load, nothing clicked: mp3 requests=[] {"frames":64,"playing":false,"t":0,"voices":[]}
+  12 s after play: mp3 requests=["data/audio/roast-mutton/en.mp3"] {"frames":115,"playing":true,"t":0.1009,"voices":[{"paused":false,"at":5.08,"heard":{"voice":0,"sceneT":0,"msAfterClick":109}}]}
+  paused: mp3 requests=["data/audio/roast-mutton/en.mp3"] {"frames":134,"playing":false,"t":0.1059,"voices":[{"paused":true,"at":5.54,"heard":{"voice":0,"sceneT":0,"msAfterClick":109}}]}
+  resumed: mp3 requests=["data/audio/roast-mutton/en.mp3"] {"frames":165,"playing":true,"t":0.1764,"voices":[{"paused":false,"at":7.93,"heard":{"voice":0,"sceneT":0,"msAfterClick":109}}]}
+
+## deep link mid-scene, then play  (#/event/roast-mutton?t=0.5&quality=low)
+  6 s after load, nothing clicked: mp3 requests=[] {"frames":51,"playing":false,"t":0.5,"voices":[]}
+  2 s after play: mp3 requests=["data/audio/roast-mutton/en.mp3"] {"frames":56,"playing":true,"t":0.505,"voices":[{"paused":false,"at":22.73,"heard":{"voice":22.69,"sceneT":0.5,"msAfterClick":522}}]}
+
+## muted visit  (#/event/roast-mutton?audio=off&quality=low)
+  6 s after load, nothing clicked: mp3 requests=[] {"frames":54,"playing":false,"t":0,"voices":[]}
+  3 s after play: mp3 requests=[] {"frames":62,"playing":true,"t":0.0176,"voices":[]}
+
+## slow recording (1.5 s delay): the scene waits for it  (#/event/roast-mutton?quality=low)
+  6 s after load, nothing clicked: mp3 requests=[] {"frames":54,"playing":false,"t":0,"voices":[]}
+  1 s after play: mp3 requests=["data/audio/roast-mutton/en.mp3"] {"frames":58,"playing":true,"t":0,"voices":[{"paused":false,"at":0,"heard":null}]}
+  3.5 s after play: mp3 requests=["data/audio/roast-mutton/en.mp3"] {"frames":65,"playing":true,"t":0,"voices":[{"paused":false,"at":0.81,"heard":{"voice":0,"sceneT":0,"msAfterClick":1774}}]}
+
+## very slow recording (6 s): the scene goes on after 3 s  (#/event/roast-mutton?quality=low)
+  6 s after load, nothing clicked: mp3 requests=[] {"frames":55,"playing":false,"t":0,"voices":[]}
+  5 s after play: mp3 requests=["data/audio/roast-mutton/en.mp3"] {"frames":72,"playing":true,"t":0,"voices":[{"paused":false,"at":0,"heard":null}]}
+  8 s after play: mp3 requests=["data/audio/roast-mutton/en.mp3"] {"frames":82,"playing":true,"t":0.0223,"voices":[{"paused":false,"at":1.76,"heard":{"voice":1.2,"sceneT":0.0099,"msAfterClick":6241}}]}
+
+## a telling, then play  (#/arc/the-fall-of-gondolin)
+  6 s after load, nothing clicked: mp3 requests=[] {"frames":105,"playing":false,"t":0,"voices":[]}
+  2 s after play: mp3 requests=[] {"frames":120,"playing":true,"t":0.0077,"voices":[]}
+
+## mute, unmute and another narration language while playing  (#/event/roast-mutton?quality=low)
+  6 s after load, nothing clicked: mp3 requests=[] {"frames":49,"playing":false,"t":0,"voices":[]}
+  playing: mp3 requests=["data/audio/roast-mutton/en.mp3"] {"frames":62,"playing":true,"t":0.0015,"voices":[{"paused":false,"at":1.1,"heard":{"voice":0,"sceneT":0,"msAfterClick":533}}]}
+  muted: mp3 requests=["data/audio/roast-mutton/en.mp3"] {"frames":68,"playing":true,"t":0.0169,"voices":[{"paused":true,"at":0,"heard":{"voice":0,"sceneT":0,"msAfterClick":533}}]}
+  unmuted: mp3 requests=["data/audio/roast-mutton/en.mp3"] {"frames":76,"playing":true,"t":0.0377,"voices":[{"paused":true,"at":0,"heard":{"voice":0,"sceneT":0,"msAfterClick":533}},{"paused":false,"at":2.75,"heard":{"voice":1.72,"sceneT":0.0228,"msAfterClick":82}}]}
+  other narration language: mp3 requests=["data/audio/roast-mutton/en.mp3","data/audio/roast-mutton/es.mp3"] {"frames":85,"playing":true,"t":0.0577,"voices":[{"paused":true,"at":0,"heard":{"voice":0,"sceneT":0,"msAfterClick":533}},{"paused":true,"at":0,"heard":{"voice":1.72,"sceneT":0.0228,"msAfterClick":82}},{"paused":false,"at":3.69,"heard":{"voice":2.78,"sceneT":0.0426,"msAfterClick":84}}]}
