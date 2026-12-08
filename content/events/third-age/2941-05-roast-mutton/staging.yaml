@@ -51,11 +51,11 @@ tracks:
     keyframes:
       - { t: 0, x: -2.35, z: -0.90, action: talk, thought: { en: "Mutton again. Always mutton.", es: "Carnero otra vez. Siempre carnero." } }
       - { t: 0.3, x: -2.35, z: -0.90, action: idle }
-      - { t: 0.38, x: -2.05, z: -0.30, action: walk }
-      - { t: 0.42, x: -2.05, z: -0.30, action: talk, thought: { en: "What is this little thing? Too small to be worth the trouble.", es: "¿Qué es esta cosita? Demasiado pequeña para tanto lío." } }
-      - { t: 0.78, x: -2.05, z: -0.30, action: fight }
-      - { t: 0.86, x: -2.05, z: -0.30, action: idle }
-      - { t: 1, x: -2.05, z: -0.30, action: idle }
+      - { t: 0.38, x: -2.30, z: -0.10, action: walk }
+      - { t: 0.42, x: -2.30, z: -0.10, action: talk, thought: { en: "What is this little thing? Too small to be worth the trouble.", es: "¿Qué es esta cosita? Demasiado pequeña para tanto lío." } }
+      - { t: 0.78, x: -2.30, z: -0.10, action: fight }
+      - { t: 0.86, x: -2.30, z: -0.10, action: idle }
+      - { t: 1, x: -2.30, z: -0.10, action: idle }
   - characterId: bert
     becomes: { t: 0.88, model: characters/bert/bert-stone.glb }
     keyframes:

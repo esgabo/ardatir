@@ -1341,10 +1341,13 @@ the same frame.
 
 ### 9.2 Where a figure stands (#81)
 
-A figure is placed on the kit's `terrain` mesh, which is the walkable ground. That is one
-height per (x, z), and it is the right thing to raycast: it is low-poly, it is one mesh, and it
-cannot put a character on a table top by accident. What it cannot say is that a character is
-standing **on** something the kit built above it.
+A figure is placed on the kit's `terrain`, which is the walkable ground. That is one height per
+(x, z): low-poly, one thing, and it cannot put a character on a table top by accident. The packer
+leaves `terrain` as a node with the mesh under it, so the ground is that node and all below it
+(asking the node alone found nothing and stood every figure at height 0, #208). Its triangles are
+read once into a grid (`src/scene/ground.ts`) and looked up there, because every figure asks every
+frame and a ray against a kit's whole ground costs milliseconds a frame on a phone. What the
+ground cannot say is that a character is standing **on** something the kit built above it.
 
 - **`y` on a keyframe** (`src/data/types.ts`) is the author saying how high that surface is: the
   stump by the trolls' fire, the bench outside the Green Dragon, a doorstep, a bridge deck. It
@@ -1367,7 +1370,11 @@ standing **on** something the kit built above it.
   the seat) at a known height above the figure's origin, `SIT_HIP`, so the author writes
   `y` = **seat height − that seated height** and the figure's weight lands on the seat. A model without such a clip, and the placeholder figure, is lowered instead (as for
   `hide`). The `sit` and `play` clips themselves are #107; until a model has them, a seat is
-  still better as a place to stand beside.
+  still better as a place to stand beside: at Beorn's the dwarves sit on the benches, while
+  Gandalf and Bilbo in his travelling hood, who have no such clip, stand off them.
+- **The kit events are held to their ground** (`tests/groundStaging.test.ts`, #208): nobody at
+  rest has anything the kit built through their middle (plants apart), whoever sits is on the
+  seat, Beorn's table is walked round and the bridge at Bywater is crossed on its deck.
 
 ### 9.3 How a scene is framed (#28)
 
