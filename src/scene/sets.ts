@@ -48,13 +48,18 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
   object.name = 'set';
   const owned: { dispose(): void }[] = [];
 
+  // The ground is `terrain` and everything under it: gltfpack leaves the name on a node and puts
+  // the mesh below it.
+  const ground = new Set<THREE.Object3D>();
+  object.getObjectByName('terrain')?.traverse((o) => ground.add(o));
+
   // Glowing materials: their own copies, so the cached model stays untouched.
   const glows: { mat: THREE.MeshStandardMaterial; base: number; fire: boolean }[] = [];
   const copies = new Map<THREE.Material, THREE.Material>();
   object.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
-    mesh.castShadow = mesh.name !== 'terrain';
+    mesh.castShadow = !ground.has(mesh);
     mesh.receiveShadow = true;
     const swap = (m: THREE.Material) => {
       if (!m.name.startsWith('glow-')) return m;
@@ -69,7 +74,7 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
       return c;
     };
     mesh.material = Array.isArray(mesh.material) ? mesh.material.map(swap) : swap(mesh.material);
-    if (mesh.name !== 'terrain') mesh.raycast = () => {}; // only the ground is picked or stood on
+    if (!ground.has(mesh)) mesh.raycast = () => {}; // only the ground is picked or stood on
   });
 
   const marker = (prefix: string) => {
