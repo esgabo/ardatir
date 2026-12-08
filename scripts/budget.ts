@@ -6,7 +6,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import type { EventDetail } from '../src/data/types.ts';
+import { LANGS, type ArcDetail, type ContentIndex, type EventDetail, type Lang } from '../src/data/types.ts';
+import { pickAudio } from '../src/audioChoice.ts';
+import { Narration } from '../src/narration.ts';
 
 /** In bytes (1 kB = 1000, as for models). One place to change them. */
 export const BUDGETS = {
@@ -20,6 +22,10 @@ export const BUDGETS = {
   recording: 1_000_000,
   /** A map: the world stage and the largest geography. */
   world: 100_000,
+  /** One arc's telling over its map, over the first load, muted. */
+  telling: 100_000,
+  /** The chunks one cosmos animation adds to the front door's code. */
+  cosmosAnimation: 50_000,
 };
 export type Budget = keyof typeof BUDGETS;
 
@@ -38,13 +44,31 @@ export interface Measurement {
 }
 
 /** One entry of Vite's manifest (`build.manifest`). */
-interface Chunk { file: string; name?: string; isEntry?: boolean; imports?: string[]; css?: string[] }
+interface Chunk { file: string; name?: string; isEntry?: boolean; imports?: string[]; dynamicImports?: string[]; css?: string[] }
 
 const GZIPPED = /\.(js|css|html|json)$/;
 /** Always in kB, to a tenth: rounded to MB, a download just over would read "2.5 MB, over 2.5 MB". */
 const kB = (n: number) => `${(n / 1000).toFixed(1)} kB`;
 
-export function measure(dist: string): Measurement {
+/**
+ * The recordings the player requests on the front door, where nobody has pressed anything: the
+ * event opened paused, then playing by itself behind the opening (src/opening.ts).
+ */
+function frontDoorAudio(event: EventDetail, lang: Lang, Player: typeof Narration): string[] {
+  const asked: string[] = [];
+  const player = new Player(event, pickAudio(Object.keys(event.audioFiles ?? {}) as Lang[], lang), { duration: event.durationSeconds }, (src) => {
+    asked.push(src);
+    return { paused: true, seeking: false, readyState: 0, currentTime: 0, play: async () => {}, pause: () => {}, load: () => {}, removeAttribute: () => {}, addEventListener: () => {} };
+  });
+  for (const playing of [false, true]) {
+    player.holds(0);
+    player.sync(playing ? 1 : 0, playing);
+  }
+  return asked;
+}
+
+/** `Player` is the site's own recording player, replaceable in tests. */
+export function measure(dist: string, Player: typeof Narration = Narration): Measurement {
   const read = (f: string) => fs.readFileSync(path.join(dist, f));
   const manifest = JSON.parse(read('.vite/manifest.json').toString()) as Record<string, Chunk>;
 
@@ -59,11 +83,12 @@ export function measure(dist: string): Measurement {
   };
 
   // A chunk by the name Rollup gave it. Missing is an error: a renamed or inlined module would
-  // otherwise drop out of its budget without a word.
+  // otherwise drop out of its budget without a word. So are two of one name: which is meant?
   const key = (name: string) => {
-    const found = Object.keys(manifest).find((k) => manifest[k].name === name);
-    if (!found) throw new Error(`budget: no "${name}" chunk in dist/.vite/manifest.json; update scripts/budget.ts`);
-    return found;
+    const found = Object.keys(manifest).filter((k) => manifest[k].name === name);
+    if (!found.length) throw new Error(`budget: no "${name}" chunk in dist/.vite/manifest.json; update scripts/budget.ts`);
+    if (found.length > 1) throw new Error(`budget: ${found.length} chunks named "${name}" in dist/.vite/manifest.json (${found.join(', ')}); rename a module`);
+    return found[0];
   };
   /** The files those chunks need to run: each with its static imports and their CSS. */
   const filesOf = (keys: string[]) => {
@@ -82,19 +107,45 @@ export function measure(dist: string): Measurement {
   const entry = Object.keys(manifest).find((k) => manifest[k].isEntry);
   if (!entry) throw new Error('budget: no entry chunk in dist/.vite/manifest.json');
   const first = filesOf([entry, key('three'), key('cosmos')]);
-  /** What a stage adds to the front door's code. */
-  const beyondFirst = (...names: string[]) => [...filesOf(names.map(key))].filter((f) => !first.has(f));
+  /** What some chunks add to the front door's code. */
+  const added = (keys: string[]) => [...filesOf(keys)].filter((f) => !first.has(f));
+  const beyondFirst = (...names: string[]) => added(names.map(key));
+
+  // The front door's event, as main.ts picks it (`homeId`), and what its player asks for. A
+  // visitor reads one language, so the costliest one counts.
+  const { events } = JSON.parse(read('data/index.json').toString()) as ContentIndex;
+  const playable = events.filter((e) => e.stage);
+  const home = (playable.find((e) => e.stage === 'cosmos') ?? playable[0])?.id;
+  const homeFile = `data/events/${home}.json`;
+  const homeEvent = JSON.parse(read(homeFile).toString()) as EventDetail;
+  const [audio = []] = LANGS.map((lang) => frontDoorAudio(homeEvent, lang, Player))
+    .sort((a, b) => b.reduce((s, f) => s + size(f), 0) - a.reduce((s, f) => s + size(f), 0));
 
   const items = [
-    download('first load', 'firstLoad', ['index.html', ...first, 'data/index.json']),
+    download('first load', 'firstLoad', ['index.html', ...first, 'data/index.json', homeFile, ...audio]),
     download('index.json', 'indexJson', ['data/index.json']),
   ];
 
   const maps = fs.readdirSync(path.join(dist, 'data/maps')).map((f) => `data/maps/${f}`).sort((a, b) => size(b) - size(a));
   items.push(download('world', 'world', [...beyondFirst('worldStage'), ...maps.slice(0, 1)]));
 
+  // Which animation is which event's is scene/cosmos.ts's business: each is measured by its chunk.
+  const animations = manifest[key('cosmos')].dynamicImports ?? [];
+  if (!animations.length) throw new Error('budget: the "cosmos" chunk loads no animation chunk; update scripts/budget.ts');
+  for (const k of animations) items.push(download(manifest[k].name ?? k, 'cosmosAnimation', added([k])));
+
   const diorama = beyondFirst('dioramaStage', 'models', 'sets');
   const recordings: Download[] = [];
+  const recording = (of: string, src: string) =>
+    recordings.push(download(`${of} (${path.basename(src, path.extname(src))})`, 'recording', [src]));
+
+  const arcs = path.join(dist, 'data/arcs');
+  for (const f of fs.existsSync(arcs) ? fs.readdirSync(arcs).sort() : []) {
+    const arc = JSON.parse(read(`data/arcs/${f}`).toString()) as Pick<ArcDetail, 'id' | 'map' | 'audioFiles'>;
+    items.push(download(`telling ${arc.id}`, 'telling', [`data/arcs/${f}`, `data/maps/${arc.map}.json`, ...beyondFirst('worldStage')]));
+    for (const rec of Object.values(arc.audioFiles)) recording(`arc/${arc.id}`, rec.src);
+  }
+
   for (const f of fs.readdirSync(path.join(dist, 'data/events')).sort()) {
     const event = JSON.parse(read(`data/events/${f}`).toString()) as Pick<EventDetail, 'id' | 'stage' | 'payload'>;
     // A cold event is a muted one: a recording is fetched only when it is played.
@@ -104,7 +155,7 @@ export function measure(dist: string): Measurement {
       ...event.payload.filter((p) => p.kind !== 'recording').map((p) => p.src),
     ]));
     for (const p of event.payload) {
-      if (p.kind === 'recording') recordings.push(download(`${event.id} (${path.basename(p.src, path.extname(p.src))})`, 'recording', [p.src]));
+      if (p.kind === 'recording') recording(event.id, p.src);
     }
   }
 
@@ -117,6 +168,7 @@ export function measure(dist: string): Measurement {
 
 const LABEL: Record<Budget, string> = {
   firstLoad: 'first load', indexJson: 'index.json', coldEvent: 'cold event', recording: 'recording', world: 'world',
+  telling: 'telling', cosmosAnimation: 'cosmos animation',
 };
 
 /** The table, and whether everything fits. Events and recordings are listed largest first. */
@@ -129,6 +181,10 @@ export function report({ items, thirdParty }: Measurement): { ok: boolean; text:
     ...of('firstLoad', 'indexJson', 'world').map(row),
     `cold events (${of('coldEvent').length} staged, largest first)`,
     ...largest('coldEvent').map(row),
+    `tellings (${of('telling').length}, largest first)`,
+    ...largest('telling').map(row),
+    `cosmos animations (${of('cosmosAnimation').length}, largest first)`,
+    ...largest('cosmosAnimation').map(row),
     `recordings (${of('recording').length}, largest first)`,
     ...largest('recording').map(row),
     ...thirdParty.length ? ['third party, not counted', ...thirdParty.map((url) => `  ${url}`)] : [],
