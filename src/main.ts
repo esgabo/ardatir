@@ -22,7 +22,7 @@ import { DEFAULT_MOMENT, momentOfEvent, momentPath, momentSpan, parseMoment } fr
 import { scopeAt, type Scope } from './worldScope';
 import { hostDraws, tellingScope } from './telling';
 import { MAP_PALETTE, PALETTES, paletteStyle } from './scene/mapPalette';
-import { coverOf, keyFolds, roadColour, type ScreenRect } from './scene/mapView';
+import { coverOf, keyFolds, roadStyles, swatchStyle, type ScreenRect } from './scene/mapView';
 import { fitZoom, ZOOMS, type Zoom } from './timeAxis';
 import { momentHref, renderTime, resolveMoment, type TimeState } from './timeCursor';
 import { pickAudio } from './audioChoice';
@@ -487,8 +487,9 @@ function renderWorld(): void {
 /** Which colour is which road, each with its journey's name, on the card. */
 function roadKey(): void {
   const L = state.lang;
+  const styles = roadStyles(worldScope?.roads ?? []);
   const key = worldScope?.roads.map((r, i) => h('span', { class: 'fx', title: tr(r.title, L) },
-    h('span', { class: 'fx-dot road', style: `background:${roadColour(i)}`, 'aria-hidden': 'true' }), tr(r.title, L)));
+    h('span', { class: 'fx-dot road', style: swatchStyle(styles[i]), 'aria-hidden': 'true' }), tr(r.title, L)));
   // A crowded year's key would cover the map: it waits behind one line, and scrolls when opened.
   $('event-sides').replaceChildren(...key && keyFolds(key.length)
     ? [h('details', { class: 'road-key' }, h('summary', {}, ui('mapJourneys', L).replace('{n}', String(key.length))), h('div', { class: 'road-list' }, ...key))]

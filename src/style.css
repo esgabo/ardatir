@@ -412,6 +412,10 @@ body.world-open .disclaimer { bottom: 0; padding-top: 16px; padding-bottom: 5px;
   font-family: var(--serif); font-size: 14px; font-weight: 700; color: var(--map-name); letter-spacing: 0.03em;
   text-shadow: 0 0 2px var(--map-halo), 0 0 3px var(--map-halo), 0 0 3px var(--map-halo), 0 0 7px var(--map-halo); white-space: nowrap; pointer-events: none;
 }
+.world-label.sea {
+  font-style: italic; font-weight: 600; letter-spacing: 0.12em; color: var(--map-sea);
+  text-shadow: 0 0 3px var(--map-sea-halo), 0 0 4px var(--map-sea-halo), 0 0 8px var(--map-sea-halo);
+}
 .world-label.region { font-size: 19px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--map-region); }
 /* The place the view was framed on is often where the roads meet: a heavier halo keeps its name off them. */
 .world-label.focus {
@@ -459,6 +463,16 @@ body.world-open .disclaimer { bottom: 0; padding-top: 16px; padding-bottom: 5px;
   content: ''; position: absolute; inset: -2px; transform: translate(4px, -4px); border: 2px solid var(--map-edge); z-index: -1;
   box-shadow: 0 0 0 1.5px var(--map-ring);
 }
+/* Several places that crowd one another: two diamonds behind the one, and how many scenes they hold. */
+.wd-mark.cluster span::before, .wd-mark.cluster span::after {
+  content: ''; position: absolute; inset: -2px; border: 2px solid var(--map-edge); box-shadow: 0 0 0 1.5px var(--map-ring); z-index: -1;
+}
+.wd-mark.cluster span::before { transform: translate(4px, -4px); }
+.wd-mark.cluster span::after { transform: translate(-4px, 4px); }
+.wd-mark.cluster b {
+  position: absolute; right: -4px; bottom: -3px; min-width: 15px; padding: 0 3px; border-radius: 8px; pointer-events: none;
+  font: 700 10px/15px var(--sans, sans-serif); text-align: center; color: var(--map-halo); background: var(--map-edge); box-shadow: 0 0 0 1.5px var(--map-ring);
+}
 .wd-list {
   pointer-events: auto; position: absolute; top: 24px; left: 50%; transform: translateX(-50%); margin: 0; padding: 6px; list-style: none;
   min-width: 190px; max-width: 280px; max-height: 40vh; overflow-y: auto;
@@ -466,6 +480,7 @@ body.world-open .disclaimer { bottom: 0; padding-top: 16px; padding-bottom: 5px;
   font-family: var(--serif); font-size: 14px; text-align: left; white-space: normal;
 }
 .wd-list[hidden] { display: none; }
+.world-diamond.up .wd-list { top: auto; bottom: 24px; }
 .wd-head { padding: 2px 8px 6px; font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .wd-list a { display: block; padding: 5px 8px 5px 24px; position: relative; color: var(--ink); text-decoration: none; border-radius: 5px; }
 .wd-list a:hover, .wd-list a:focus-visible { background: rgba(232, 199, 122, 0.14); outline: none; }
@@ -475,7 +490,7 @@ body.world-open .disclaimer { bottom: 0; padding-top: 16px; padding-bottom: 5px;
 .wd-list a.filled::before { background: var(--map-watch); border-color: var(--map-watch); }
 /* The key to the roads, on the card (the card hides the battle sides on a phone, not this). */
 .event-sides .fx { margin-right: 14px; }
-body.world-open .event-sides .fx-dot { width: 14px; height: 4px; transform: none; border-radius: 2px; vertical-align: middle; }
+body.world-open .event-sides .fx-dot { width: 26px; height: 4px; transform: none; border-radius: 2px; vertical-align: middle; }
 body.world-open .event-sides:not([hidden]) { display: block; }
 .road-key summary { cursor: pointer; color: var(--gold); width: fit-content; }
 /* A road's swatch wears its casing, as the road does on the map: a dark road is still a dot on the dark card. */

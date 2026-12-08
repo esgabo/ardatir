@@ -73,6 +73,12 @@ describe('the map palettes', () => {
     for (const road of p.roads) expect(contrast(road, p.casing), road).toBeGreaterThan(2.5);
   });
 
+  it.each(BOTH)('%s: a sea\'s name stands out from the water and from its halo (#179)', (_, p) => {
+    expect(contrast(p.names.sea, p.seaDeep)).toBeGreaterThan(4.5);
+    expect(contrast(p.names.sea, p.names.seaHalo)).toBeGreaterThan(4.5);
+    expect(paletteStyle(p)['--map-sea']).toBe(p.names.sea);
+  });
+
   it.each(BOTH)('%s: names stand out from their halo', (_, p) => {
     for (const ink of [p.names.ink, p.names.region, p.names.focus]) expect(contrast(ink, p.names.halo), ink).toBeGreaterThan(4.5);
   });

@@ -72,3 +72,22 @@ describe('smoothPath: a river drawn from a few points (#143)', () => {
     }
   });
 });
+
+describe('roadStrip: a patterned road (#179)', () => {
+  const xs = (pos: number[]) => pos.filter((_, i) => i % 3 === 0);
+  const opts = { width: 1, offset: 0, step: 1.2, heightAt: flat };
+
+  it('lays only the dashes, from the start of the leg, with the gaps left bare', () => {
+    const pos = roadStrip([[0, 0], [10, 0]], { ...opts, dashes: { on: 2, off: 1 } });
+    // Dashes at 0–2, 3–5, 6–8 and 9–10: seven units of ten.
+    expect(area(pos)).toBeCloseTo(7, 5);
+    expect(Math.min(...xs(pos))).toBeCloseTo(0, 6);
+    expect(xs(pos).some((x) => x > 2 + 1e-6 && x < 3 - 1e-6)).toBe(false);
+  });
+
+  it('stops where the road has been painted to, mid-dash too', () => {
+    const pos = roadStrip([[0, 0], [10, 0]], { ...opts, dashes: { on: 2, off: 1 }, until: 0.4 });
+    expect(area(pos)).toBeCloseTo(3, 5); // 0–2 and 3–4
+    expect(Math.max(...xs(pos))).toBeCloseTo(4, 6);
+  });
+});
