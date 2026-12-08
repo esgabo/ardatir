@@ -33,7 +33,8 @@ const meshesUnder = (o: THREE.Object3D): THREE.Mesh[] => {
 /** Where a ray dropped on the terrain lands: three.js's own answer, to hold ours against. */
 function byRay(tile: THREE.Object3D, x: number, z: number): number | undefined {
   const ray = new THREE.Raycaster(new THREE.Vector3(x, 50, z), new THREE.Vector3(0, -1, 0));
-  return ray.intersectObject(tile.getObjectByName('terrain')!, true)[0]?.point.y;
+  const walk = tile.getObjectByName('walk');
+  return ray.intersectObjects([tile.getObjectByName('terrain')!, ...walk ? [walk] : []], true)[0]?.point.y;
 }
 
 /** Spots over the tile, off its grid lines. */
@@ -71,6 +72,32 @@ describe('the ground of every shipped kit', () => {
     vi.restoreAllMocks();
   });
 
+  // Paths, mud, paving and doorsteps are drawn over the terrain (#216): a kit puts what is walked
+  // on in `walk`, and the join of colours (bake.ts) must not lose the name.
+  it.each(KITS)('%s: what is walked on over the terrain is ground too', async (kit) => {
+    const tile = new THREE.Group();
+    tile.add((await load(kit)).scene.clone(true));
+    tile.updateMatrixWorld(true);
+    const walk = tile.getObjectByName('walk');
+    expect(walk, 'a `walk` node').toBeDefined();
+    const ray = new THREE.Raycaster();
+    let over = 0;
+    for (const mesh of meshesUnder(walk!)) {
+      const position = mesh.geometry.getAttribute('position'), index = mesh.geometry.index!;
+      for (let i = 0; i < index.count; i += 3) {
+        const face = new THREE.Triangle(...[0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(position, index.getX(i + k)).applyMatrix4(mesh.matrixWorld)));
+        if (Math.abs(face.getNormal(new THREE.Vector3()).y) < 0.5) continue; // the side of a step
+        const middle = face.getMidpoint(new THREE.Vector3());
+        ray.set(new THREE.Vector3(middle.x, 50, middle.z), new THREE.Vector3(0, -1, 0));
+        const under = ray.intersectObject(tile.getObjectByName('terrain')!, true)[0]?.point.y;
+        const ground = groundHeight(tile, middle.x, middle.z);
+        expect(ground).toBeGreaterThanOrEqual(middle.y - 1e-3);
+        if (under !== undefined && ground > under + 0.01) over++;
+      }
+    }
+    expect(over, 'places where the terrain alone would sink a foot').toBeGreaterThan(5);
+  });
+
   it('is 0 off the tile', async () => {
     const tile = new THREE.Group();
     tile.add((await load(KITS[0])).scene.clone(true));
@@ -79,7 +106,8 @@ describe('the ground of every shipped kit', () => {
 
   it.each(KITS)('%s: the terrain alone is raycast, and it casts no shadow', async (kit) => {
     const set = await loadSet(path.join(ASSETS, kit));
-    const ground = new Set(meshesUnder(set.object.getObjectByName('terrain')!));
+    const walk = set.object.getObjectByName('walk');
+    const ground = new Set([set.object.getObjectByName('terrain')!, ...walk ? [walk] : []].flatMap(meshesUnder));
     // what the kit brought: its markers are empties, so a mesh under one is the site's smoke
     const underMarker = (o: THREE.Object3D): boolean => o.name.startsWith('fx-') || (!!o.parent && underMarker(o.parent));
     const kitMeshes = meshesUnder(set.object).filter((m) => !underMarker(m));

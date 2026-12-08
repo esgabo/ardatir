@@ -48,17 +48,13 @@ function discTexture(): THREE.Texture {
 /**
  * How far above the ground the discs sit.
  *
- * `groundHeight` reports the height of the kit's `terrain` mesh, which is the walkable ground,
- * but a kit also draws its lawn, paving and path as thin meshes just above it. A disc lifted by
- * a hair is buried under those and never appears at all.
- *
- * Measured across the four kits, those skins stand at most about 6 cm above the terrain where
- * characters actually stand, so this clears them with a little to spare and still reads as
- * darkness at the feet rather than a disc hovering under them. Anything a character stands *on*
- * rather than over — a log, a bench, a doorstep — is the staging's `y` (data/types.ts), which is
- * already in the spot's height by the time it gets here.
+ * The ground (`groundHeight`) is a kit's `terrain` and `walk`, so its lanes, mud, paving and
+ * doorsteps are already in the spot's height (#216). What is left lying over it where characters
+ * stand is thin: a rug, fallen leaves, the straw of a pallet, none more than about 3 cm, so this
+ * clears them and still reads as darkness at the feet. Anything a character stands *on* that is not
+ * ground (a log, a bench, a bridge) is the staging's `y` (data/types.ts), in the height already.
  */
-const LIFT = 0.08;
+const LIFT = 0.04;
 
 export function createContactShadows(): ContactShadows {
   const group = new THREE.Group();

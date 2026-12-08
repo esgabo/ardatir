@@ -49,7 +49,7 @@ tracks:
       - { t: 1, x: -4.5, z: 3.2, action: walk }
   - characterId: gandalf
     keyframes:
-      - { t: 0, x: 6.2, z: 4.2, action: walk }
+      - { t: 0, x: 6.2, z: 4.9, action: walk }
       - { t: 0.15, x: 1.7, z: 2, action: idle, thought: { en: "Rivendell again. A good place to rest.", es: "Rivendel otra vez. Un buen lugar para descansar." } }
       - { t: 0.2, x: 1.7, z: 2, action: idle }
       - { t: 0.42, x: 1.1, z: -1.8, action: walk }

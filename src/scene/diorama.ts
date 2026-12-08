@@ -157,6 +157,10 @@ export function groundHeight(diorama: THREE.Object3D, x: number, z: number): num
   const terrain = diorama.getObjectByName('terrain');
   if (!terrain) return 0;
   let field = fields.get(terrain);
-  if (!field) fields.set(terrain, field = heightField(terrain));
+  if (!field) {
+    // A kit's `walk` is what is walked on over its terrain: a lane, mud, paving, a doorstep.
+    const walk = diorama.getObjectByName('walk');
+    fields.set(terrain, field = heightField(terrain, ...walk ? [walk] : []));
+  }
   return field(x, z) ?? 0;
 }

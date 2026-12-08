@@ -76,7 +76,14 @@ SMOKE_HOLE = (HEARTH[0] - 0.55, HEARTH[0] + 0.55)
 # The long table down the hall, east of the hearth; Beorn's own seat at its head.
 TABLE = (-0.5, 3.0, -4.3, -3.75)         # x from, x to, z from, z to
 BENCH_Z = (TABLE[2] - 0.5, TABLE[3] + 0.5)
-BEDS = (-3.2, -1.3, -5.15, -4.6)         # the straw along the hall's north-west corner
+# Where the guests sleep: (x, z, along) of each straw pallet's middle, lying `along` x or z.
+# Thirteen dwarves and a hobbit, round the table and the hearth (#216); the staging of
+# guests-of-beorn lays them there.
+BEDS = ((0.15, -5.12, 'x'), (1.25, -5.12, 'x'), (2.35, -5.12, 'x'),          # behind the north bench
+        (0.15, -2.9, 'x'), (1.42, -2.9, 'x'), (2.52, -2.9, 'x'),             # before the south bench
+        (-1.17, -4.62, 'z'), (-0.79, -4.62, 'z'), (-1.17, -3.52, 'z'), (-0.79, -3.52, 'z'),
+        (-2.87, -2.9, 'x'), (-1.77, -2.9, 'x'),                              # south of the hearth
+        (-2.75, -5.12, 'x'), (-1.75, -5.12, 'x'))                            # north of it
 # The gate in the thorn hedge, and the lane of flowers in from it.
 GATE = (-1.35, 4.15)
 LANE = [(-1.35, 4.6), (-1.25, 3.5), (-0.95, 2.4), (-0.6, 1.4), (-0.25, 0.5), (0.0, -0.6), (0.0, -2.1)]
@@ -252,7 +259,9 @@ def porch():
     gable_roof(px - 1.75, px + 1.75, pz - 0.1, pz + PORCH_OUT, y + 1.52, y + 1.92,
                THATCH, THATCH_DARK, over=0.2, gable_mat=THATCH_DARK)
     out_of()
+    into(walk_parts)
     bx((px, y + 0.045, pz + 0.5), (1.7, 0.09, 1.0), WOOD_DARK)                     # the doorstep
+    out_of()
     # the door itself: two leaves of oak, standing open against the wall, as they are all summer
     for side in (-1, 1):
         bx((px + side * 0.84, y + 0.62, pz - 0.1), (0.1, 1.2, 0.56), WOOD)
@@ -277,18 +286,19 @@ def hall_inside():
     table()
     beds()
 
-    # Beorn's gear along the north wall: a great axe, honey jars, a churn, baskets
-    bx((-3.0, y + 0.78, HALL[2] + 0.22), (0.14, 1.55, 0.12), WOOD_DARK)        # the axe's haft
-    bx((-3.0, y + 1.5, HALL[2] + 0.3), (0.46, 0.3, 0.1), IRON)
-    for k in range(5):
-        jx = 1.1 + k * 0.33
-        cyl((jx, y, HALL[2] + 0.26), 0.12, 0.3, JAR, sides=8)
-        bl((jx, y + 0.31, HALL[2] + 0.26), (0.11, 0.05, 0.11), HONEY, subdiv=0)
-    cyl((-1.6, y, HALL[2] + 0.3), 0.2, 0.6, WOOD, sides=9)                     # the churn
-    cyl((-1.6, y + 0.6, HALL[2] + 0.3), 0.07, 0.5, WOOD_DARK, sides=6)
-    for k, (bx_, r) in enumerate(((0.1, 0.26), (0.62, 0.22))):                 # baskets of bread
-        cyl((bx_, y, HALL[2] + 0.3), r, 0.2, STRAW_DARK, sides=9)
-        bl((bx_, y + 0.22, HALL[2] + 0.3), (r * 0.9, 0.09, r * 0.9), BREAD, subdiv=0)
+    # Beorn's gear in the corners and on the walls, clear of where his guests lie: the great axe
+    # on the west gable, honey jars and a churn by the east one, a basket of bread in the north-west
+    wx, ex = HALL[0] + 0.22, HALL[1] - 0.22
+    bx((wx, y + 0.78, -3.4), (0.12, 1.55, 0.14), WOOD_DARK)                    # the axe's haft
+    bx((wx + 0.08, y + 1.5, -3.4), (0.1, 0.3, 0.46), IRON)
+    for k in range(4):
+        jz = -5.15 + k * 0.2
+        cyl((ex, y, jz), 0.1, 0.3, JAR, sides=8)
+        bl((ex, y + 0.31, jz), (0.09, 0.05, 0.09), HONEY, subdiv=0)
+    cyl((ex, y, -3.3), 0.15, 0.6, WOOD, sides=9)                               # the churn
+    cyl((ex, y + 0.6, -3.3), 0.06, 0.5, WOOD_DARK, sides=6)
+    cyl((wx + 0.02, y, -4.75), 0.16, 0.2, STRAW_DARK, sides=9)
+    bl((wx + 0.02, y + 0.22, -4.75), (0.14, 0.09, 0.14), BREAD, subdiv=0)
 
 
 def hearth():
@@ -355,16 +365,16 @@ def table():
 
 
 def beds():
-    """Straw mattresses and blankets along the west end: where fifteen guests sleep."""
-    x0, x1, z0, z1 = BEDS
+    """Straw pallets and blankets round the table and the hearth: where fourteen guests sleep."""
     y = FLOOR
-    n = 4
-    for k in range(n):
-        cz = z0 + (z1 - z0) * (k + 0.5) / n
-        bl(((x0 + x1) / 2, y + 0.1, cz), ((x1 - x0) / 2 - 0.05, 0.1, (z1 - z0) / n / 2 - 0.04),
-           STRAW if k % 2 else STRAW_DARK, subdiv=0)
-        bl(((x0 + x1) / 2 + 0.25, y + 0.19, cz), ((x1 - x0) / 2 - 0.3, 0.05, (z1 - z0) / n / 2 - 0.06),
-           RUG if k % 2 else CLOTH, subdiv=0)
+    for k, (x, z, along) in enumerate(BEDS):
+        def span(long, short):
+            return (long, short) if along == 'x' else (short, long)
+        lx, lz = span(0.5, 0.17)
+        bl((x, y + 0.012, z), (lx, 0.025, lz), STRAW if k % 2 else STRAW_DARK, subdiv=0)
+        wide, deep = span(0.46, 0.28)
+        ox, oz = span(0.17, 0.0)
+        bx((x + ox, y + 0.036, z + oz), (wide, 0.012, deep), RUG if k % 2 else CLOTH)    # a blanket
 
 
 def wings():
@@ -526,7 +536,9 @@ def trough(x, z):
 
 def flower_lane():
     """The lane in from the gate, with the beds of flowers Beorn keeps along it."""
+    into(walk_parts)
     strip(resample(LANE, 0.45), 0.5, STONE_WARM, lift=0.02)
+    out_of()
     for side in (-1, 1):
         for k in range(9):
             t = (k + 0.5) / 9
@@ -598,6 +610,7 @@ def main():
 
     fire = (HEARTH[0], FLOOR + 0.42, HEARTH[1])
     decor = lp.finish('beorns-house', kit.parts)
+    objs += [walk_object()]
     roof = lp.finish('cover-roof', roof_parts)
     front = lp.finish('cover-front', front_parts)
     leaf = hinge_object('door-gate', gate_leaf, (GATE[0] - 0.95, base_height(*GATE), GATE[1]))

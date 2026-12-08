@@ -15,6 +15,7 @@ const FALLBACK: Record<Action, Action[]> = {
   fight: ['idle'],
   sit: ['idle'],
   play: ['sit', 'idle'],
+  sleep: ['idle'], // laid down by the diorama (sleep.ts)
 };
 
 /** The clip a model plays for `action`: its own, a fallback, or none (the placeholder's motion stays). */
@@ -70,7 +71,8 @@ const GAITS: ReadonlySet<Action> = new Set(['walk', 'run']);
 export function clipLayers(
   mix: { action: Action; previous?: Action; w: number }, eventSeconds: number, t: number, strides: number,
 ): ClipLayer[] {
-  const seconds = (a: Action) => (GAITS.has(a) ? strides : t * eventSeconds);
+  // A sleeper holds still: the first frame of its clip, not an idler shifting its weight.
+  const seconds = (a: Action) => (a === 'sleep' ? 0 : GAITS.has(a) ? strides : t * eventSeconds);
   const layers: ClipLayer[] = [{ action: mix.action, seconds: seconds(mix.action), w: mix.w }];
   if (mix.previous && mix.w < 1) layers.push({ action: mix.previous, seconds: seconds(mix.previous), w: 1 - mix.w });
   return layers.sort((a, b) => b.w - a.w);

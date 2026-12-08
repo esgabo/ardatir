@@ -14,6 +14,7 @@ import { FILL_FROM, fogRange, lightAt } from './lighting';
 import { QUALITY, type QualitySettings } from './quality';
 import { whenSettled } from './ready';
 import { revealAt } from './reveal';
+import { lieDown, lyingAt } from './sleep';
 import { createFigure, FIGURE_HEIGHT, setSelected, useModel } from './figure';
 import type { ModelInstance } from './models';
 import type { SetInstance } from './sets';
@@ -201,6 +202,12 @@ export function createDioramaStage(
         fig.position.set(pose.x, ground + bob, pose.z);
         fig.rotation.y = headingAt(track, t, eventSeconds);
         fig.scale.y = lowered(pose.action, model?.clips) ? 0.75 : 1;
+        // Whatever stands for the figure lies down to sleep, unless a model's own clip does it.
+        const body = shown?.object ?? fig.getObjectByName('placeholder');
+        if (body) {
+          const lying = shown?.clips.has('sleep') ? 0 : lyingAt(track, t, eventSeconds);
+          lieDown(body, lying, FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1));
+        }
         if (fig.visible) {
           const height = FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1);
           spots.push({ x: pose.x, y: ground, z: pose.z, radius: height * 0.38 });
