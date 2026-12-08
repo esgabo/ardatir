@@ -187,7 +187,7 @@ How to take them:
 - Headless Chromium needs `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` for WebGL.
 - Close the desktop sidebar before the page loads (its icon rail stays): set `localStorage['ardatir.sidebar']` to `{"view":"ages","open":false}` (`addInitScript`).
 - `quality` is remembered in the browser: name it in every URL.
-- Wait for the loading card to have gone before each shot (`#loading` hidden, DESIGN §3.7): until then the scene is not on screen. It leaves after 20 s even if a model is missing, so check the shot for placeholder figures.
+- Wait for the loading card to have gone before each shot (`#loading` hidden, DESIGN §3.7): until then the scene, map or telling is not on screen. It leaves after 20 s even if a model is missing, so check the shot for placeholder figures.
 - At a passage's own `t` only its first word is lit yet; the rest being dim there is not a fail.
 - A software renderer may play unevenly; record the video on a machine with a GPU if it does. Where there is none, record at whatever speed it plays (swiftshader, 1280×800: about a quarter), re-time the clip to the event's own length (`ffmpeg -ss <start> -i in.webm -filter:v "setpts=<story seconds ÷ wall seconds>*PTS,fps=25" out.mp4`) and say in the review that it was re-timed.
 

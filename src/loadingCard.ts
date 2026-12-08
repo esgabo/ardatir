@@ -1,5 +1,6 @@
-// The title card while a staged event loads (docs/DESIGN.md §3.7): what we already know about the
-// scene, and a gold thread drawn to what has arrived. loading.ts decides when; this is the page.
+// The title card while a staged event, a map or a telling loads (docs/DESIGN.md §3.7): what we
+// already know of it, and a gold thread drawn to what has arrived. loading.ts decides when; this is
+// the page.
 
 import { h } from './dom';
 import { loadingView, SHOW_AFTER_MS, type CardText, type LoadingState } from './loading';
@@ -8,6 +9,10 @@ import { loadingView, SHOW_AFTER_MS, type CardText, type LoadingState } from './
 export interface Loading {
   /** The card is on the page, over whatever is under it: the clock waits. */
   readonly up: boolean;
+  /** What the thread is drawn from, for a load that knows before its stage is built (a map's steps). */
+  counts(files: LoadingState['files']): void;
+  /** More is known of what is coming (a telling's first passage): the card says it. */
+  say(text: CardText): void;
   /** The stage is built: the files its thread is drawn from, and when it will be whole. */
   built(files: LoadingState['files'], ready: Promise<void> | undefined): void;
   /** Resolves when the new stage belongs on screen (the card about to leave, or none was needed), or this load was dropped. */
@@ -40,6 +45,8 @@ export function openLoading(root: HTMLElement, text: CardText, onShow: () => voi
   let built = false, leaving = false, over = false, up = false, drawn = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let thread: HTMLElement | undefined;
+  let words = text;
+  const title = h('h2', { class: 'ld-title' }), meta = h('p', { class: 'ld-meta' }), line = h('p', { class: 'ld-line' });
   let reveal!: () => void, gone!: () => void;
   const revealed = new Promise<void>((r) => { reveal = r; });
   const left = new Promise<void>((r) => { gone = r; });
@@ -55,17 +62,26 @@ export function openLoading(root: HTMLElement, text: CardText, onShow: () => voi
     state.shownAtMs = state.sinceMs;
     up = true;
     thread = h('div', { class: 'ld-thread', 'aria-hidden': 'true' }, h('i'));
-    const meta = h('p', { class: 'ld-meta' },
-      text.badge && h('span', { class: 'foretold-badge' }, text.badge),
-      text.place && h('span', {}, text.place),
-      text.place && text.date && h('span', { class: 'ld-mark', 'aria-hidden': 'true' }),
-      text.date && h('span', {}, text.date));
+    write();
     // Taking the card over, it is already opaque: fading in again would flash the view under it.
     root.className = takeOver ? 'loading instant' : 'loading';
-    root.replaceChildren(h('div', { class: 'ld-box' },
-      h('h2', { class: 'ld-title' }, text.title), thread, meta, h('p', { class: 'ld-line' }, text.line)));
+    root.replaceChildren(h('div', { class: 'ld-box' }, title, thread, meta, line));
     root.hidden = false;
     onShow();
+  }
+
+  /** The card's words, into the same elements: only a line that was not there yet rises in. */
+  function write(): void {
+    title.textContent = words.title;
+    meta.replaceChildren(...[
+      words.badge && h('span', { class: 'foretold-badge' }, words.badge),
+      words.place && h('span', {}, words.place),
+      words.place && words.date && h('span', { class: 'ld-mark', 'aria-hidden': 'true' }),
+      words.date && h('span', {}, words.date),
+    ].filter((n): n is HTMLElement => !!n));
+    meta.hidden = !meta.childElementCount;
+    line.textContent = words.line;
+    line.hidden = !words.line;
   }
 
   /** The thread only ever grows: it is what has arrived, never a guess that creeps on its own. */
@@ -115,6 +131,8 @@ export function openLoading(root: HTMLElement, text: CardText, onShow: () => voi
 
   return {
     get up() { return up; },
+    counts(files) { state.files = files; tick(); },
+    say(next) { words = next; write(); },
     built(files, ready) {
       built = true;
       state.files = files;

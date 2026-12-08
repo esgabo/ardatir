@@ -1197,6 +1197,7 @@ body.opening .stage-labels { opacity: 0; transition: opacity 0.4s ease; }
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px;
   margin: 0; font-family: var(--sans); font-size: 12.5px; letter-spacing: 0.04em; color: var(--muted);
 }
+.ld-meta[hidden] { display: none; } /* a telling has no place or date to say */
 .ld-mark { width: 4px; height: 4px; transform: rotate(45deg); background: var(--gold-soft); }
 .ld-line { max-width: 28em; margin: 18px auto 0; font-size: 21px; font-style: italic; font-weight: 500; line-height: 1.45; color: rgba(236, 230, 216, 0.82); text-wrap: pretty; }
 .ld-box > * { animation: ld-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
@@ -1206,6 +1207,7 @@ body.opening .stage-labels { opacity: 0; transition: opacity 0.4s ease; }
 /* The scene's own panels wait with it; the transport keeps play and mute, whatever the view under the card hid. */
 body.loading-card #event-panel, body.loading-card #selection-panel, body.loading-card .meanwhile { display: none !important; }
 body.loading-card .timeline { display: flex !important; }
+body.loading-card.loading-map .timeline { display: none !important; } /* an atlas map has no transport */
 body.loading-card .timeline > :not(#play, #mute, .track) { visibility: hidden; }
 body.loading-card .track { opacity: 0.35; }
 body.loading-card .time { visibility: hidden; }
