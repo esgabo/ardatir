@@ -1,0 +1,47 @@
+#187: what was measured (npm run build + preview, Chromium on swiftshader, 2026-12-07).
+android-mid = Pixel 7 descriptor, 4x CPU, Slow 4G, sidebar closed, no quality in the URL except where shown.
+The machine has 4 cores, which guesses `low` for a phone (nothing to step down to), so
+navigator.hardwareConcurrency is set to 8 (CDP Emulation.setHardwareConcurrencyOverride), a Pixel 7's own.
+"uncovered" counts measuring draws made while neither the card (fully opaque) nor the first paint was over the canvas.
+
+--- android-mid-first (29.8 s) #/event/unexpected-party?t=0.3&audio=off&perf=1
+readout: medium (measured) dpr 1.5 canvas 618×1258 cores 8 mem 16
+measured: median 27.9 frames [39.9, 39.8, 33.5, 28.0, 27.6, 33.1, 29.3, 27.4, 26.8, 28.1, 27.8, 24.7, 27.0, 28.9, 34.7, 29.6, 33.6, 26.7, 27.7, 30.3, 27.9, 23.4, 22.5, 25.2]
+stored: { chosen: null, measured: 'medium' }
+measuring draws: 26 uncovered: 0 ratios 1.50
+--- android-mid-return (14.6 s) #/event/unexpected-party?t=0.3&audio=off&perf=1
+readout: medium (measured) dpr 1.5 canvas 618×1258 cores 8 mem 16
+measured: median 27.7 frames [28.2, 39.0, 27.1, 32.9, 34.5, 39.6, 26.1, 29.9, 27.1, 24.4, 26.8, 32.7, 23.5, 27.4, 27.7, 23.1, 30.0, 21.8, 29.2, 26.3, 27.7, 27.3, 30.3, 31.5]
+stored: { chosen: null, measured: 'medium' }
+measuring draws: 26 uncovered: 0 ratios 1.50
+--- android-mid-auto (14.1 s) #/event/unexpected-party?t=0.3&audio=off&perf=1&quality=auto
+readout: medium (measured) dpr 1.5 canvas 618×1258 cores 8 mem 16
+measured: median 20.5 frames [25.4, 24.9, 22.4, 18.9, 23.0, 22.3, 24.3, 19.6, 18.1, 22.9, 21.8, 17.3, 27.9, 17.4, 27.2, 19.8, 19.3, 21.2, 19.2, 21.8, 19.6, 19.8, 19.4, 19.4]
+stored: { chosen: null, measured: 'medium' }
+measuring draws: 26 uncovered: 0 ratios 1.50
+--- android-mid-roast-mutton (24.3 s) #/event/roast-mutton?t=0.45&audio=off&perf=1
+readout: medium (measured) dpr 1.5 canvas 618×1258 cores 8 mem 16
+measured: median 24.1 frames [28.8, 25.1, 32.7, 38.4, 26.3, 39.5, 42.5, 25.4, 22.1, 29.4, 21.7, 19.5, 30.2, 21.6, 22.3, 22.6, 20.9, 22.9, 20.3, 21.8, 22.8, 28.4, 30.7, 23.1]
+stored: { chosen: null, measured: 'medium' }
+measuring draws: 26 uncovered: 0 ratios 1.50
+--- android-mid-battle-of-five-armies (18.8 s) #/event/battle-of-five-armies?t=0.45&audio=off&perf=1
+readout: low (measured) dpr 1 canvas 412×839 cores 8 mem 16
+measured: median 44.7 frames [49.8, 61.9, 34.5, 45.5, 39.7, 39.5, 40.0, 44.7, 42.8, 41.6, 44.8, 48.8, 47.6, 47.7, 46.8, 48.8, 44.2, 43.8, 50.5, 35.4, 69.7, 36.2, 44.7, 39.0]
+stored: { chosen: null, measured: 'low' }
+measuring draws: 26 uncovered: 0 ratios 1.50
+console: [
+  'THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.',
+  'THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.',
+  'THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.',
+  'THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.'
+]
+--- asked (27.0 s) #/event/unexpected-party?t=0.3&audio=off&perf=1&quality=medium
+readout: medium (asked) dpr 1.5 canvas 618×1258 cores 8 mem 16
+measured: none
+stored: { chosen: 'medium', measured: null }
+measuring draws: 0 uncovered: 0 ratios 
+--- laptop-high (31.5 s) #/event/unexpected-party?t=0.3&audio=off&perf=1
+readout: medium (measured) dpr 1 canvas 1204×800 cores 8 mem 16
+measured: median 42.8 frames [60.1, 36.0, 40.0, 44.3, 54.0, 31.5, 44.2, 53.1, 46.8, 41.4, 45.9, 41.4, 42.1, 49.1, 41.6, 45.5, 45.3, 40.6, 41.3, 43.5, 33.9, 49.4, 41.6, 40.1]
+stored: { chosen: null, measured: 'medium' }
+measuring draws: 26 uncovered: 0 ratios 1.00
