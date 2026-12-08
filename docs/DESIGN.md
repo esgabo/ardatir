@@ -1202,6 +1202,7 @@ The URL always reflects where you are:
 /#/world/middle-earth/third-age/2941?focus=erebor    a map, at a year, framed on a place (§2); an unknown map is the front door
 /#/arc/the-fall-of-gondolin?t=0.42                   an arc's telling over the map of its age (§4.10)
 /#/start                                            the opening over the cosmos (§3.5)
+…?perf=1                                            on any of these: the performance readout, kept for the tab; ?perf=0 drops it (§8)
 ```
 
 Moving to another event or view adds a history entry, so the back button returns; scrubbing and selecting only update the current one. A link to the event already on screen seeks to its `t` and follows its `follow`, when it gives them. Links inside the site are plain `href`s built in `src/routes.ts`.
@@ -1221,6 +1222,7 @@ After every navigation, focus moves to the new view's heading (its `h1`), so key
 - **Validation fails the build**: unknown ids, missing English, a status without its files, narration or beat ids that don't match their staging or audio timing, impossible dates, a missing or oversized model. Missing Spanish is a warning.
 - Runs automatically with `npm run dev` (rebuilds on change) and `npm run build`; `npm run content` checks content on its own.
 - Overlap queries ("what's happening at this moment?") run in the browser over the sorted index; with hundreds of events that's instant, so no precomputed overlap table is stored.
+- **Measuring (#30)**: `?perf=1` shows a readout of what the device is doing (frame times over the last 5 s, the quality and why it was chosen, draw calls and triangles including the shadow pass, device hints), with a *Copy* button for pasting it into an issue. English only: it is an instrument. It is its own chunk, and nothing leaves the device. Every stage has a `ready` promise that resolves once its background loads (the diorama's set and models) have finished or failed; scripts read both as `window.ardatir.perf()` and `window.ardatir.ready()`.
 
 ## 9. Art direction
 

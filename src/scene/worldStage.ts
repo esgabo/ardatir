@@ -510,6 +510,8 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
 
   return {
     scene, camera, target,
+    // The geography came in as an argument and the terrain is built above: nothing is still on its way.
+    ready: Promise.resolve(),
 
     update(t, ambient) {
       const zoom = camera.zoom;

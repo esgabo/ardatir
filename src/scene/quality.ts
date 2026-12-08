@@ -11,8 +11,8 @@
 // compiles, not a pass of its own, so switching it off would buy a device nothing and cost it
 // the depth of the scene. Every quality gets the same air.
 //
-// The guessing below is coarse on purpose. Measuring what a device can actually do is #30; until
-// then a visitor who disagrees with the guess can say so with `?quality=`.
+// The guessing below is coarse on purpose. Measuring what a device can actually do is #30 (the
+// `?perf` readout, perfHud.ts, says what it is doing); until then a visitor who disagrees with the guess can say so with `?quality=`.
 
 export type Quality = 'low' | 'medium' | 'high';
 
@@ -78,4 +78,13 @@ export function chooseQuality(asked: string | null | undefined, remembered: stri
   if (asked === 'auto') return detectQuality(device);
   if (isQuality(remembered)) return remembered;
   return detectQuality(device);
+}
+
+/** Why the quality is what it is, for the ?perf readout. */
+export type QualitySource = 'asked' | 'remembered' | 'guessed';
+
+/** Which of the three `chooseQuality` went by. */
+export function qualitySource(asked: string | null | undefined, remembered: string | null | undefined): QualitySource {
+  if (isQuality(asked)) return 'asked';
+  return asked !== 'auto' && isQuality(remembered) ? 'remembered' : 'guessed';
 }

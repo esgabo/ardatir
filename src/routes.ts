@@ -12,6 +12,7 @@
 //   #/arc/the-fall-of-gondolin?t=0.42            an arc's telling over the map of its age (docs/DESIGN.md §4.10)
 //   #/world/middle-earth/third-age/2941?focus=erebor   a map, at a year, framed on a place (docs/DESIGN.md §2, World)
 //   #/start                                     the opening over the cosmos (a first visit's welcome)
+//   …?perf=1  …?perf=0                          on any of them: the performance readout, on or off for the tab
 //
 // Links inside the site are plain hrefs built here, so the back button and sharing just work.
 
@@ -55,6 +56,15 @@ export function parseDepth(v: string | null): Depth | undefined {
 /** A single id, or nothing: a value that is not one is never carried into a link. */
 const idParam = (v: string | null): string | undefined => (v && /^[\w-]+$/.test(v) ? v : undefined);
 const idList = (v: string | null) => (v ?? '').split(',').filter((x) => /^[\w-]+$/.test(x));
+
+/**
+ * Whether the readout is on: `?perf=1` before the hash or in the hash's query, else what the tab
+ * remembers (in-site links don't carry it). `?perf=0` turns it off; the hash has the last word.
+ */
+export function perfWanted(search: string, hash: string, remembered: boolean): boolean {
+  const asked = new URLSearchParams(hash.split('?')[1] ?? '').get('perf') ?? new URLSearchParams(search).get('perf');
+  return asked === '1' || (asked !== '0' && remembered);
+}
 
 export function parseRoute(hash = location.hash): Route {
   const [path, query = ''] = hash.replace(/^#/, '').split('?');

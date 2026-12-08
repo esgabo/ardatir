@@ -97,6 +97,10 @@ Takes are cached in `out/narration-cache/`, so a run that fails halfway resumes 
 
 Never use a reference clip of a real person.
 
+## Reading performance on a device
+
+Open the site with `?perf=1` on the end of the address, for example `…/#/event/unexpected-party?perf=1`. A readout appears at the top right and stays for that tab; `?perf=0` removes it. Let the scene play for a few seconds, press **Copy** and paste the line into the issue. Add `&quality=low`, `medium` or `high` to measure one level (the browser remembers it; `&quality=auto` goes back to the guess for that visit). Frame rates from a headless browser without a GPU mean nothing; draw calls and triangles are the same everywhere.
+
 ## Not set up yet
 
 - A **private `art/` folder** (not in this repo, e.g. on a NAS) for working `.blend` files and reference images. Only finished `.blend` sources beside their `.glb` go in `assets/`.
