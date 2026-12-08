@@ -74,6 +74,15 @@ function renderSamples(page: Page): Promise<Sample[]> {
   }, SAMPLES);
 }
 
+/**
+ * Waits until nothing lies over the scene: the first paint and the title card of #185, which holds
+ * the clock until it has gone. A site without them is uncovered at once.
+ */
+function uncovered(page: Page): Promise<unknown> {
+  return page.waitForFunction(() => !document.getElementById('first-paint') && (document.getElementById('loading')?.hidden ?? true),
+    undefined, { timeout: TIMEOUT_MS, polling: 100 });
+}
+
 /** Frame times while the scene plays (or, on a map with no clock, while it is looked at). */
 function frameTimes(page: Page, ms: number): Promise<number[]> {
   return page.evaluate((ms) => new Promise<number[]>((resolve) => {
@@ -140,6 +149,7 @@ async function measure(browser: Browser, base: string, profile: Profile, scenari
       ...(window as Instrumented).perfNotes,
       firstPaint: performance.getEntriesByType('paint').find((e) => e.name === 'first-paint')?.startTime,
     })));
+    await uncovered(page);
     // Two frames on, so what has just loaded is on the picture.
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     await page.screenshot({ path: shot, timeout: TIMEOUT_MS });
