@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { whenSettled } from '../src/scene/ready';
+import { whenSettled, whenShown } from '../src/scene/ready';
 
 /** A load we can finish by hand. */
 function load() {
@@ -37,5 +37,57 @@ describe('whenSettled', () => {
 
   it('no loads settle at once', async () => {
     expect(await settled(whenSettled([]))).toBe(true);
+  });
+});
+
+describe('whenShown', () => {
+  /** A router we drive by hand: what is on screen, and whether something is on its way in. */
+  function router() {
+    const r = { stage: undefined as { ready?: Promise<void> } | undefined, loading: false };
+    return Object.assign(r, { ready: () => whenShown(() => r.stage, () => r.loading, () => new Promise((ok) => setTimeout(ok, 1))) });
+  }
+  const later = () => new Promise((r) => setTimeout(r, 10));
+  const watch = (p: Promise<void>) => { const w = { done: false }; void p.then(() => { w.done = true; }); return w; };
+
+  it('waits for the first stage', async () => {
+    const r = router();
+    const w = watch(r.ready());
+    await later();
+    expect(w.done).toBe(false);
+    r.stage = { ready: Promise.resolve() };
+    await later();
+    expect(w.done).toBe(true);
+  });
+
+  it('waits for the stage on its way, not the whole one still on screen', async () => {
+    const r = router();
+    r.stage = { ready: Promise.resolve() }; // roast-mutton, ready
+    const w = watch(r.ready());
+    r.loading = true; // the hash changed just now: the router hears it before we look
+    await later();
+    expect(w.done).toBe(false);
+    const next = load();
+    r.stage = { ready: next.promise };
+    r.loading = false;
+    await later();
+    expect(w.done).toBe(false);
+    next.done();
+    await later();
+    expect(w.done).toBe(true);
+  });
+
+  it('follows a stage that was replaced while it waited', async () => {
+    const r = router();
+    const first = load(), second = load();
+    r.stage = { ready: first.promise };
+    const w = watch(r.ready());
+    await later();
+    r.stage = { ready: second.promise };
+    first.done();
+    await later();
+    expect(w.done).toBe(false);
+    second.done();
+    await later();
+    expect(w.done).toBe(true);
   });
 });
