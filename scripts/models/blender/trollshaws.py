@@ -419,8 +419,10 @@ def leaf_litter():
 
 def ways():
     """The road through the wood, and the trodden way up to the fire."""
+    into(walk_parts)
     strip(resample(ROAD, 0.5), 0.95, MUD, lift=0.02)
     strip(resample(WAY, 0.4), 0.42, MUD, lift=0.022)
+    out_of()
     rnd = lp.seeded(47)
     for k in range(26):                     # stones turned up in the road
         t = (k + 0.5) / 26
@@ -448,6 +450,7 @@ def main():
     leaf_litter()
 
     decor = lp.finish('trollshaws', kit.parts)
+    objs += [walk_object()]
     door = hinge_object('door-cave', cave_door, (CAVE[0], base_height(*CAVE), CAVE[1] + 0.06))
     objs += [decor, door]
     tris = triangles(objs)

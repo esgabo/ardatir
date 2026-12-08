@@ -174,6 +174,28 @@ export function strideSeconds(
  */
 const GROUND_RADIUS = 0.82 * 0.3;
 
+/** The same for a figure lying down, across its body. */
+const LYING_RADIUS = 0.82 * 0.15;
+
+type Strip = { pose: { x: number; z: number }; ax: number; az: number };
+
+/** The distance from (x, z) to the strip `s` (a point, if it has no length). */
+function toStrip(x: number, z: number, s: Strip): number {
+  const dx = x - s.pose.x, dz = z - s.pose.z;
+  const long = s.ax * s.ax + s.az * s.az;
+  const u = long > 0 ? Math.min(1, Math.max(-1, (dx * s.ax + dz * s.az) / long)) : 0;
+  return Math.hypot(dx - u * s.ax, dz - u * s.az);
+}
+
+/** The distance between two figures' strips: from the ends of each to the other, 0 where they cross. */
+function between(p: Strip, q: Strip): number {
+  const side = (s: Strip, x: number, z: number) => Math.sign(s.ax * (z - s.pose.z) - s.az * (x - s.pose.x));
+  const ends = (s: Strip) => [-1, 1].map((k) => [s.pose.x + k * s.ax, s.pose.z + k * s.az] as const);
+  const [a, b] = ends(p), [c, d] = ends(q);
+  if (side(p, ...c) * side(p, ...d) < 0 && side(q, ...a) * side(q, ...b) < 0) return 0;
+  return Math.min(toStrip(...a, q), toStrip(...b, q), toStrip(...c, p), toStrip(...d, p));
+}
+
 export interface Crowding {
   a: string;
   b: string;
@@ -205,18 +227,31 @@ export function crowding(
   steps = 200,
 ): Crowding[] {
   const worst = new Map<string, Crowding>();
+  // What a figure takes of the ground: a disc where it stands, a strip as long as it where it lies.
+  const room = (tr: Track, t: number) => {
+    const pose = samplePose(tr, t);
+    const scale = scaleOf(tr.characterId);
+    if (pose.action !== 'sleep') return { pose, r: GROUND_RADIUS * scale, half: 0, ax: 0, az: 0 };
+    const h = headingAt(tr, t, 1, 0);
+    const r = LYING_RADIUS * scale, half = (0.82 * scale) / 2 - r;
+    return { pose, r, half, ax: Math.sin(h) * half, az: Math.cos(h) * half };
+  };
   const seen = new Map<string, number>();
   for (let s = 0; s <= steps; s++) {
     const t = s / steps;
-    const at = tracks.map((tr) => ({ id: tr.characterId, pose: samplePose(tr, t), r: GROUND_RADIUS * scaleOf(tr.characterId) }));
+    const at = tracks.map((tr) => ({ id: tr.characterId, ...room(tr, t) }));
     for (let i = 0; i < at.length; i++) {
       for (let j = i + 1; j < at.length; j++) {
         const p = at[i], q = at[j];
         if (!onTile(p.pose) || !onTile(q.pose)) continue;
         // Figures on different levels (one on a bench, one beside it) do not collide.
         if (Math.abs(p.pose.y - q.pose.y) > 0.4) continue;
-        const gap = Math.hypot(p.pose.x - q.pose.x, p.pose.z - q.pose.z);
+        const apart = Math.hypot(p.pose.x - q.pose.x, p.pose.z - q.pose.z);
         const needs = p.r + q.r;
+        // Strips are only measured for sleepers near enough to touch: this runs for every pair
+        // at thousands of moments.
+        if (apart - p.half - q.half >= needs) continue;
+        const gap = p.half || q.half ? between(p, q) : apart;
         if (gap >= needs) continue;
         const key = p.id < q.id ? `${p.id}|${q.id}` : `${q.id}|${p.id}`;
         seen.set(key, (seen.get(key) ?? 0) + 1);

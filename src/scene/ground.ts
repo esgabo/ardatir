@@ -11,14 +11,13 @@ const CELL = 0.5;
 export type HeightField = (x: number, z: number) => number | undefined;
 
 /**
- * Read `ground` (a mesh, or a node with meshes under it, as a packed kit's `terrain` is) into a
- * lookup in world space. It does not follow the object afterwards: the ground does not move.
+ * Read `grounds` (each a mesh, or a node with meshes under it, as a packed kit's `terrain` is) into
+ * one lookup in world space. It does not follow them afterwards: the ground does not move.
  */
-export function heightField(ground: THREE.Object3D): HeightField {
-  ground.updateWorldMatrix(true, true);
+export function heightField(...grounds: THREE.Object3D[]): HeightField {
   const cells = new Map<string, number[][]>();
   const corner = new THREE.Vector3();
-  ground.traverse((o) => {
+  const read = (o: THREE.Object3D) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
     const position = mesh.geometry.getAttribute('position');
@@ -43,7 +42,11 @@ export function heightField(ground: THREE.Object3D): HeightField {
         }
       }
     }
-  });
+  };
+  for (const ground of grounds) {
+    ground.updateWorldMatrix(true, true);
+    ground.traverse(read);
+  }
 
   return (x, z) => {
     let best: number | undefined;

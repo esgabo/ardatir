@@ -365,6 +365,15 @@ def out_of():
     _into.pop()
 
 
+# What is walked on over the terrain (a lane, mud, paving, a doorstep): collected `into(walk_parts)`
+# and exported as the object `walk`, which the site stands figures on as it does `terrain` (#216).
+walk_parts = []
+
+
+def walk_object():
+    return lp.finish('walk', walk_parts)
+
+
 def add(bm, mat):
     _into[-1].append(lp.Part('p', bm, mat, NONE))
 

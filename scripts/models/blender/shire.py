@@ -487,7 +487,9 @@ def outside():
            start=-0.05, end=math.pi + 0.05)
     for sx in (-1, 1):
         bx((DOOR_C[0] + sx * (DOOR_R + 0.04), (FLOOR + DOOR_C[1]) / 2, ZF + 0.03), (0.12, DOOR_C[1] - FLOOR, 0.08), WOOD)
+    into(walk_parts)
     bx((DOOR_C[0], FLOOR + 0.03, ZF + 0.22), (1.0, 0.06, 0.4), STONE)          # the doorstep
+    out_of()
     # the front bank's stones, laid in courses, a half-stone offset every other row
     rnd = lp.seeded(17)
     stones = [STONE, STONE_DARK, ROCK, STONE_WARM]
@@ -538,6 +540,7 @@ def outside():
     smoke = (chx, top + 0.7, chz)
 
     # the garden path: flat stones from the doorstep to the gate
+    into(walk_parts)
     rnd = lp.seeded(5)
     t = 0.0
     while t <= 1.0:
@@ -555,6 +558,7 @@ def outside():
             add(lp.jitter(lp.blob(P(px_, base_height(px_, pz) + 0.01, pz), (0.13, 0.12, 0.025), subdiv=1), 0.01, int(t * 999)),
                 STONE if rnd.random() < 0.6 else STONE_DARK)
         t += 0.075
+    out_of()
     # the gate and its posts, in the hedge
     gx, gz = -0.6, 2.95
     for sx in (-0.4, 0.4):
@@ -599,6 +603,7 @@ def outside():
             LEAF_LIGHT if k % 2 else GOLD_GRASS)
 
     # the lane: a worn strip of earth with a paler crown, from the gate towards Bywater
+    into(walk_parts)
     for width, mat, lift in ((0.36, lp.material('lane', '#b89a6a'), 0.012), (0.2, lp.material('lane_crown', '#c9ae7f'), 0.02)):
         lane = bmesh.new()
         pts = resample(LANE, 0.25)
@@ -619,6 +624,7 @@ def outside():
             if f.normal.z < 0:
                 f.normal_flip()
         add(lane, mat)
+    out_of()
     for bx0, bz0, rx, rz in BEDS + [VEG]:
         y = base_height(bx0, bz0)
         add(lp.blob(P(bx0, y + 0.0, bz0), (rx, rz, 0.06), subdiv=2), lp.material('bed', '#5e4029'))
@@ -745,6 +751,7 @@ def main():
     lamps = interior()
     fx = outside()
     decor = lp.finish('bag-end', kit.parts)
+    objs += [walk_object()]
     vaults = lp.finish('cover-vaults', vault_parts)
     door = hinge_object('door', door_parts, (DOOR_C[0] - DOOR_R, FLOOR, ZF - 0.05))
     objs += [decor, vaults, door]
