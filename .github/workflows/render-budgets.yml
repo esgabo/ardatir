@@ -15,7 +15,7 @@ jobs:
   counts:
     name: draw calls and triangles
     runs-on: ubuntu-latest
-    timeout-minutes: 30 # about eight minutes today; it grows with the staged events
+    timeout-minutes: 30 # about twelve minutes today; it grows with the staged events
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
