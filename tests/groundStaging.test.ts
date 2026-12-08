@@ -1,17 +1,19 @@
-// The kit events, staged on the kits' real ground (#208): nobody at rest is inside what the kit
-// built, whoever sits is on the seat, and the supper table and the bridge are gone round and over.
+// The kit events, staged on the kits' real ground (#208, #216): nobody at rest is inside what the
+// kit built, whoever sits is on the seat, the supper table, the ponies and the hedges are gone
+// round, feet are on the paths, and at Beorn's the company sleeps at night and walks like walkers.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
-import type { EventDetail, Track } from '../src/data/types.ts';
+import { LANGS, type EventDetail, type Track } from '../src/data/types.ts';
+import { EventClock } from '../src/eventClock.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
 import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
 import { parseModel } from '../src/scene/models.ts';
 import { SIT_HIP } from '../src/scene/seats.ts';
-import { onTile, samplePose } from '../src/timeline.ts';
+import { headingAt, onTile, samplePose } from '../src/timeline.ts';
 
 // The kits with their materials as authored: the bake (#188) joins the same triangles under one
 // name, and this has to tell bracken from a bench.
@@ -30,8 +32,22 @@ const SKIN = 0.12;
 /** What a figure may stand among. */
 const GROWING = /^(bracken|flower|clover|leaf|moss)/;
 
+/** What each kit draws over its ground to be walked on. */
+const WALKED: Record<string, RegExp> = {
+  'bag-end': /^(lane|lane_crown|stone|stone_dark)$/,
+  'green-dragon': /^(lane_42|lane_24|stone)$/,
+  'trolls-camp': /^mud$/,
+  'last-homely-house': /^(pale_stone_dark|stone)$/,
+  'beorns-house': /^(stone_warm|wood_dark)$/,
+};
+const PROPS = /^(pony|hedge|thorn)/;
+
+interface Face { of: string; triangle: THREE.Triangle; box: THREE.Box3 }
+
 interface Kit {
   tile: THREE.Group;
+  /** Every face drawn, the ground's paths among them. */
+  drawn: Face[];
   /** What a ray dropped from `from` lands on. */
   under(x: number, z: number, from: number): { y: number; of: string } | undefined;
   /** What has a face inside `column`, plants apart: a post through a figure, not only a stump under it. */
@@ -47,15 +63,14 @@ async function loadKit(set: string): Promise<Kit> {
   // Everything built on the ground that stays put: not the ground itself, the lids or the doors.
   const built: THREE.Mesh[] = [];
   const gather = (o: THREE.Object3D) => {
-    if (o.name === 'terrain' || o.name.startsWith('cover-') || o.name.startsWith('door')) return;
+    if (o.name === 'terrain' || o.name === 'walk' || o.name.startsWith('cover-') || o.name.startsWith('door')) return;
     if ((o as THREE.Mesh).isMesh) built.push(o as THREE.Mesh);
     o.children.forEach(gather);
   };
   gather(tile);
   const ray = new THREE.Raycaster();
-  const faces = built.flatMap((mesh) => {
+  const facesOf = (mesh: THREE.Mesh): Face[] => {
     const of = (mesh.material as THREE.Material).name;
-    if (GROWING.test(of)) return [];
     const position = mesh.geometry.getAttribute('position');
     const index = mesh.geometry.index!;
     return Array.from({ length: index.count / 3 }, (_, i) => {
@@ -63,12 +78,15 @@ async function loadKit(set: string): Promise<Kit> {
       const triangle = new THREE.Triangle(a, b, c);
       return { of, triangle, box: new THREE.Box3().setFromPoints([a, b, c]) };
     });
-  });
+  };
+  const faces = built.flatMap(facesOf).filter((f) => !GROWING.test(f.of));
+  const drawn: Face[] = [];
+  tile.traverse((o) => { if ((o as THREE.Mesh).isMesh && !o.name.startsWith('door')) drawn.push(...facesOf(o as THREE.Mesh)); });
   const crossed = new Map<string, string | undefined>();
   // Figures at rest ask about the same spot at every sample: ask the kit once.
   const asked = new Map<string, { y: number; of: string } | undefined>();
   return {
-    tile,
+    tile, drawn,
     under(x, z, from) {
       const spot = `${x.toFixed(3)} ${z.toFixed(3)} ${from.toFixed(3)}`;
       if (!asked.has(spot)) {
@@ -190,5 +208,133 @@ describe('the kit events on their ground', () => {
       }
       expect(crossed, `${id} crosses`).toBeGreaterThan(5);
     }
+  });
+});
+
+const kindOf = (track: Track) => characters.get(track.characterId)!.kind;
+
+describe('feet on the paths (#216)', () => {
+  it.each(Object.keys(WALKED))('%s: nothing walked on stands over anybody\'s feet', (name) => {
+    const here = events.filter((e) => e.set!.endsWith(`${name}.glb`));
+    expect(here.length).toBeGreaterThan(0);
+    const kit = kits.get(here[0].set!)!;
+    // Faces that look up, of what is walked on.
+    const walked = kit.drawn.filter((f) => WALKED[name].test(f.of) && f.triangle.getNormal(new THREE.Vector3()).y > 0.7);
+    const cells = new Map<string, Face[]>();
+    for (const f of walked) {
+      for (let x = Math.floor(f.box.min.x); x <= Math.floor(f.box.max.x); x++) {
+        for (let z = Math.floor(f.box.min.z); z <= Math.floor(f.box.max.z); z++) {
+          (cells.get(`${x},${z}`) ?? cells.set(`${x},${z}`, []).get(`${x},${z}`)!).push(f);
+        }
+      }
+    }
+    const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+    const hit = new THREE.Vector3();
+    const wrong = new Map<string, string>();
+    for (const e of here) {
+      for (const track of e.tracks) {
+        for (const t of SAMPLES) {
+          const p = samplePose(track, t);
+          if (!onTile(p) || p.action === 'sit' || p.action === 'play' || p.action === 'sleep') continue;
+          const feet = groundHeight(kit.tile, p.x, p.z) + p.y;
+          ray.origin.set(p.x, feet + 0.16, p.z);
+          for (const f of cells.get(`${Math.floor(p.x)},${Math.floor(p.z)}`) ?? []) {
+            if (!ray.intersectTriangle(f.triangle.a, f.triangle.b, f.triangle.c, false, hit) || hit.y <= feet + 0.015) continue;
+            const key = `${e.id}/${track.characterId}/${f.of}`;
+            if (!wrong.has(key)) wrong.set(key, `${where(e, track, t, f.of)}: ${(hit.y - feet).toFixed(3)} deep`);
+          }
+        }
+      }
+    }
+    expect([...wrong.values()]).toEqual([]);
+  });
+});
+
+describe('walkers go round the ponies and the hedges (#216)', () => {
+  it('nobody on the move goes through one', () => {
+    const wrong = new Map<string, string>();
+    let props = 0;
+    for (const e of events) {
+      const kit = kits.get(e.set!)!;
+      const bounds = kit.drawn.filter((f) => PROPS.test(f.of));
+      props += bounds.length;
+      for (const track of e.tracks) {
+        for (const t of SAMPLES) {
+          const p = samplePose(track, t);
+          if (!p.moving || !onTile(p)) continue;
+          const feet = groundHeight(kit.tile, p.x, p.z) + p.y;
+          const half = 0.12 * height(track);
+          const body = new THREE.Box3(
+            new THREE.Vector3(p.x - half, feet + SKIN, p.z - half),
+            new THREE.Vector3(p.x + half, feet + 0.6 * height(track), p.z + half),
+          );
+          const met = bounds.find((f) => body.intersectsBox(f.box) && body.intersectsTriangle(f.triangle));
+          if (!met) continue;
+          const key = `${e.id}/${track.characterId}/${met.of.split('_')[0]}`;
+          if (!wrong.has(key)) wrong.set(key, where(e, track, t, met.of));
+        }
+      }
+    }
+    expect(props).toBeGreaterThan(0);
+    expect([...wrong.values()]).toEqual([]);
+  });
+});
+
+describe('the night at Beorn\'s (#216)', () => {
+  const guests = () => event('guests-of-beorn');
+  const dwarves = () => guests().tracks.filter((k) => kindOf(k) === 'dwarf');
+  const NIGHT = SAMPLES.filter((t) => t >= 0.7 && t <= 0.82);
+
+  it('all thirteen dwarves lie asleep, none at the table', () => {
+    expect(dwarves()).toHaveLength(13);
+    const awake = dwarves().filter((k) => NIGHT.some((t) => samplePose(k, t).action !== 'sleep'));
+    expect(awake.map((k) => k.characterId)).toEqual([]);
+    for (const k of dwarves()) expect(samplePose(k, 0.9).action, k.characterId).not.toBe('sleep');
+  });
+
+  it('each lies clear of the benches, the walls and the hearth', () => {
+    const kit = () => kits.get(guests().set!)!;
+    const wrong: string[] = [];
+    for (const k of dwarves()) {
+      const p = samplePose(k, 0.75);
+      const h = headingAt(k, 0.75, guests().durationSeconds);
+      const feet = groundHeight(kit().tile, p.x, p.z) + p.y;
+      for (const along of [-0.4, -0.2, 0, 0.2, 0.4]) {
+        const x = p.x + Math.sin(h) * along * height(k), z = p.z + Math.cos(h) * along * height(k);
+        const of = kit().crossing(new THREE.Box3(
+          new THREE.Vector3(x - 0.08, feet + 0.08, z - 0.08), new THREE.Vector3(x + 0.08, feet + 0.28, z + 0.08),
+        ));
+        if (of) wrong.push(`${k.characterId} in ${of} at (${x.toFixed(2)}, ${z.toFixed(2)})`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+});
+
+// A hobbit is 0.82 tall on the tile and 1.05 m in the books (docs/MODELS.md).
+const METRES = 1.05 / 0.82;
+
+describe('walking pace at Beorn\'s (#216)', () => {
+  it.each(['guests-of-beorn', 'yule-at-beorns'])('%s: everyone walks at 1.0 to 1.6 m/s, muted or heard', (id) => {
+    const e = event(id);
+    const wrong = new Map<string, string>();
+    let walked = 0;
+    for (const lang of [null, ...LANGS]) {
+      if (lang) expect(e.audioFiles[lang], lang).toBeDefined();
+      const clock = new EventClock(e, lang);
+      for (const track of e.tracks) {
+        for (let i = 1; i < track.keyframes.length; i++) {
+          const a = track.keyframes[i - 1], b = track.keyframes[i];
+          const mid = samplePose(track, (a.t + b.t) / 2);
+          if (!mid.moving || mid.action !== 'walk' || !(onTile(a) || onTile(b))) continue;
+          walked++;
+          const speed = (Math.hypot(b.x - a.x, b.z - a.z) * METRES) / (clock.secondsAt(b.t) - clock.secondsAt(a.t));
+          const key = `${track.characterId} ${a.t}-${b.t}`;
+          if ((speed < 0.97 || speed > 1.63) && !wrong.has(key)) wrong.set(key, `${key} (${lang ?? 'muted'}): ${speed.toFixed(2)} m/s`);
+        }
+      }
+    }
+    expect(walked).toBeGreaterThan(5);
+    expect([...wrong.values()]).toEqual([]);
   });
 });

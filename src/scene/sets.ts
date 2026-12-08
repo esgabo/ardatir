@@ -3,7 +3,7 @@
 // light up as the light fades, chimney smoke, waterfall spray, fireflies at dusk. Loaded with
 // a dynamic import() from dioramaStage.ts, so it shares the models chunk.
 //
-// What the kit names (scripts/models/blender/shire.py): `terrain` (walkable ground), materials
+// What the kit names (scripts/models/blender/shire.py): `terrain` and `walk` (walkable ground), materials
 // `glow-*` (lit by `Light.lamps`; `glow-fire*` by `Light.hearth`), objects `cover-*` (lifted away by `reveal`, scene/reveal.ts)
 // and empty markers `fx-smoke`, `fx-spray`, `fx-fireflies-*`, `fx-lamp-*`, `fx-fire`. Story state
 // comes from the light and the reveal (both functions of t); `ambient` seconds only move the
@@ -48,10 +48,10 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
   object.name = 'set';
   const owned: { dispose(): void }[] = [];
 
-  // The ground is `terrain` and everything under it: gltfpack leaves the name on a node and puts
-  // the mesh below it.
+  // The ground is `terrain`, and `walk` over it, with everything under them: gltfpack leaves the
+  // name on a node and puts the mesh below it.
   const ground = new Set<THREE.Object3D>();
-  object.getObjectByName('terrain')?.traverse((o) => ground.add(o));
+  for (const name of ['terrain', 'walk']) object.getObjectByName(name)?.traverse((o) => ground.add(o));
 
   // Glowing materials: their own copies, so the cached model stays untouched.
   const glows: { mat: THREE.MeshStandardMaterial; base: number; fire: boolean }[] = [];

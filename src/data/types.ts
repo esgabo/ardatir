@@ -515,7 +515,7 @@ export interface Keyframe {
 }
 
 /** Every action a character's keyframe may name; the build rejects any other. */
-export const TRACK_ACTIONS = ['idle', 'walk', 'run', 'fight', 'talk', 'hide', 'sit', 'play'] as const;
+export const TRACK_ACTIONS = ['idle', 'walk', 'run', 'fight', 'talk', 'hide', 'sit', 'play', 'sleep'] as const;
 
 export interface Track {
   characterId: string;

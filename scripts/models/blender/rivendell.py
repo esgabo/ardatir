@@ -622,6 +622,7 @@ def garden():
 
 def paving():
     """The paved way up the lawn, with slabs showing through the grass."""
+    into(walk_parts)
     strip(resample(PATH, 0.5), 0.5, PALE_DARK, lift=0.02)
     rnd = lp.seeded(57)
     for k in range(22):
@@ -631,6 +632,7 @@ def paving():
         bx((x + o, base_height(x + o, z) + 0.035, z + rnd.uniform(-0.2, 0.2)),
            (rnd.uniform(0.26, 0.4), 0.05, rnd.uniform(0.24, 0.36)), PALE_DARK if k % 2 else STONE,
            rot=rnd.uniform(0, 1.5))
+    out_of()
 
 
 # --- build ------------------------------------------------------------------------------------------
@@ -652,6 +654,7 @@ def main():
     paving()
 
     decor = lp.finish('rivendell', kit.parts)
+    objs += [walk_object()]
     door = hinge_object('door-house', front_door, (DOOR[0], house_floor(), DOOR[1]))
     objs += [decor, door]
     tris = triangles(objs)

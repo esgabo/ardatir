@@ -38,7 +38,7 @@ beats:
 tracks:
   - characterId: elrond
     keyframes:
-      - { t: 0, x: -3.5, z: -3, action: idle, thought: { en: "Weary travellers have come to my door again.", es: "Otra vez llegan viajeros cansados a mi puerta." } }
+      - { t: 0, x: -2.8, z: -2.9, action: idle, thought: { en: "Weary travellers have come to my door again.", es: "Otra vez llegan viajeros cansados a mi puerta." } }
       - { t: 0.17, x: -2.5, z: -2, action: idle }
       - { t: 0.2, x: -2.5, z: -2, action: talk, thought: { en: "These blades were forged in Gondolin, long ago.", es: "Estas hojas se forjaron en Gondolin hace mucho." } }
       - { t: 0.33, x: -1.6, z: -1.3, action: idle }
@@ -64,8 +64,8 @@ tracks:
       - { t: 1, x: 1.2, z: 0.6, action: idle }
   - characterId: gandalf
     keyframes:
-      - { t: 0, x: 5.0, z: 5.8, action: walk }
-      - { t: 0.12, x: 2.8, z: 1.4, action: walk }
+      - { t: 0, x: 5.6, z: 5.6, action: walk }
+      - { t: 0.12, x: 3.0, z: 1.4, action: walk }
       - { t: 0.33, x: 0.8, z: -0.6, action: idle }
       - { t: 0.5, x: 0.8, z: -0.6, action: idle, thought: { en: "Luck, or the right night. The Valar are kind.", es: "Suerte, o la noche justa. Los Valar son amables." } }
       - { t: 0.67, x: 0.8, z: -0.6, action: talk, thought: { en: "The key and the map. It all begins to fit.", es: "La llave y el mapa. Todo empieza a encajar." } }

@@ -24,7 +24,7 @@ export type AssetType = keyof typeof MODEL_BUDGETS;
 export const SOURCE_BUDGET = 20_000_000;
 
 /** Clip names the diorama plays from a character's pose (src/scene/modelClips.ts). */
-export const CLIP_NAMES = ['idle', 'walk', 'run', 'talk', 'hide', 'fight', 'sit', 'play'] as const;
+export const CLIP_NAMES = ['idle', 'walk', 'run', 'talk', 'hide', 'fight', 'sit', 'play', 'sleep'] as const;
 
 /** Where the site finds models: public/data/models/<path under assets/>. */
 export const MODELS_URL = 'data/models/';

@@ -308,7 +308,9 @@ def hobbit_holes():
         ring_z(dx, cy, zf + 0.03, dr - 0.02, dr + 0.09, WOOD, depth=0.07, sides=20, start=-0.05, end=math.pi + 0.05)
         for sx in (-1, 1):
             bx((dx + sx * (dr + 0.035), (foot + cy) / 2, zf + 0.03), (0.11, cy - foot, 0.08), WOOD)
+        into(walk_parts)
         bx((dx, foot + 0.03, zf + 0.2), (dr * 2.0, 0.06, 0.36), STONE)        # the doorstep
+        out_of()
         del bi, x0, x1
     for wx, wy, wr, b in HOLE_WINDOWS:
         _, _, zf, _ = BANKS[b]
@@ -430,7 +432,9 @@ def green_dragon():
     ring_z(dx, y0 + 0.94, z1 + 0.02, dw / 2 - 0.01, dw / 2 + 0.07, WOOD, depth=0.06, sides=14, start=0, end=math.pi)
     for sx in (-1, 1):
         bx((dx + sx * (dw / 2 + 0.03), y0 + 0.47, z1 + 0.02), (0.08, 0.94, 0.06), WOOD)
+    into(walk_parts)
     bx((dx, y0 + 0.03, z1 + 0.16), (dw + 0.5, 0.06, 0.3), STONE)              # the threshold
+    out_of()
 
     # the windows: small panes that glow
     lamps = []
@@ -586,8 +590,9 @@ def yard():
         for by in (0.07, 0.33):
             cyl((px_, y + by, pz_), 0.175, 0.03, IRON, sides=10)
     bx((0.62, base_height(0.62, -0.2) + 0.12, -0.2), (0.4, 0.24, 0.3), WOOD_LIGHT)
-    # two trestle tables with benches under the windows, mugs left standing on them
-    for k, (tx_, tz_, rot) in enumerate(((1.2, 0.75, 0.1), (4.4, 0.7, -0.2))):
+    # two trestle tables with benches at the east gable, mugs left standing on them: the yard
+    # between the inn and the ponies is the way out (#216)
+    for k, (tx_, tz_, rot) in enumerate(((6.4, -1.45, 0.0), (6.45, -0.2, 0.0))):
         y = base_height(tx_, tz_)
         bx((tx_, y + 0.4, tz_), (1.2, 0.06, 0.46), WOOD_LIGHT, rot=rot)
         for sx in (-0.5, 0.5):
@@ -892,6 +897,7 @@ def fields():
 
 def ground_cover():
     """The lane itself, the garden path, flowers, tufts and rocks."""
+    into(walk_parts)
     for width, colour, lift in ((0.42, '#b89a6a', 0.012), (0.24, '#c9ae7f', 0.02)):
         strip(resample(LANE, 0.25), width, lp.material(f'lane_{int(width * 100)}', colour), lift=lift)
     # Bag End's garden path: flat stones to the gate
@@ -904,6 +910,7 @@ def ground_cover():
             add(lp.jitter(lp.blob(P(px_, base_height(px_, pz_) + 0.01, pz_), (0.12, 0.11, 0.025), subdiv=1),
                           0.01, int(t * 999)), STONE if rnd.random() < 0.6 else STONE_DARK)
         t += 0.1
+    out_of()
     # the garden gate on the lane
     gx, gz = -5.15, -0.05
     for sx in (-0.38, 0.38):
@@ -1002,6 +1009,7 @@ def main():
     spray = waterfall()
 
     decor = lp.finish('bywater', kit.parts)
+    objs += [walk_object()]
     door = hinge_object('door', door_parts,
                         (HOLE_DOORS[0][0] - HOLE_DOORS[0][2], bank_foot(0), BANKS[0][2] - 0.05))
     objs += [decor, door]
