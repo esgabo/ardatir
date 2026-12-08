@@ -115,13 +115,15 @@ A `.blend` source over 20 MB draws a warning. There is no separate triangle or t
 
 | Download | Budget | What is counted | Today (2026-12-07) |
 |---|---|---|---|
-| First load (`#/`, to the cosmos' first frame) | 500 kB | `index.html`, the entry chunk and its static imports, the CSS, the `three` and `cosmos` chunks, `data/index.json` | 410 kB |
+| First load (`#/`, to the cosmos' first frame) | 500 kB | `index.html`, the entry chunk and its static imports, the CSS, the `three` and `cosmos` chunks, `data/index.json`, the Ainulindalë's `events/ainulindale.json`, and any recording the player asks for before anyone presses anything (none) | 413 kB |
 | `data/index.json` alone | 250 kB | the part that grows with the content | 184 kB |
 | A cold event (each staged one, reached by a link, muted; over the first load) | 2500 kB | its `events/<id>.json`, the set and models of its `payload` (a model two events share counts in each), and for a diorama the `dioramaStage`, `models` and `sets` chunks and what they import | largest: *Roast Mutton*, 2.2 MB. The Unexpected Party: 1.9 MB |
 | A recording, per event and language | 1000 kB | the `.mp3` | largest: *Riddles in the Dark* (es), 872 kB |
 | The world (over the first load) | 100 kB | the `worldStage` chunk, what only it imports, and the largest `maps/<id>.json` | 12 kB |
+| An arc's telling (over the first load, muted) | 100 kB | its `arcs/<id>.json`, its map, the `worldStage` chunk and what only it imports. Its recordings count as recordings | largest: *The Quest of Erebor*, 17 kB |
+| A cosmos animation (over the first load) | 50 kB | each chunk `scene/cosmos.ts` loads for one event, with what it imports that the front door doesn't | largest: `cosmosRekindled`, 12 kB |
 
-Google Fonts are third-party: the report lists them and does not count them. Two things a browser fetches are outside these numbers: a cosmos event's own animation chunk (under 20 kB), and on the front door the Ainulindalë's `events/ainulindale.json` (2 kB) and, today, its recording, because the player preloads a recording when an event opens (`src/narration.ts`).
+Google Fonts are third-party: the report lists them and does not count them. A recording is fetched only when the visitor plays it unmuted (`src/narration.ts`, #193), so no event's cold number includes one; the check replays that player on the front door, and anything it requests there counts in the first load. A chunk name the report looks for must match exactly one chunk. Vite's manifest, which the report reads, is removed before the site is deployed.
 
 **Render quality** (`src/scene/quality.ts`), guessed from the device, overridable with `?quality=`:
 

@@ -36,4 +36,12 @@ describe('workflows', () => {
       expect(budget, `${file} must run \`npm run budget\` after \`npm run build\``).toBeGreaterThan(build);
     }
   });
+
+  it("deploy drops Vite's manifest after the budget has read it, before the site is uploaded", () => {
+    const doc = parse(readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8'));
+    const steps: string[] = doc.jobs.build.steps.map((s: any) => String(s.run ?? s.uses).trim());
+    const drop = steps.indexOf('rm -rf dist/.vite');
+    expect(drop).toBeGreaterThan(steps.indexOf('npm run budget'));
+    expect(drop).toBeLessThan(steps.findIndex((s) => s.startsWith('actions/upload-pages-artifact')));
+  });
 });
