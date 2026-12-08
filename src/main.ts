@@ -275,7 +275,7 @@ let pending: StageLoad | undefined;
 let looping = false;
 /** The generation of the load on its way in; a newer view (stage or page) outdates it. */
 let inFlight = -1; // none yet (0 would match the first generation, and a failed index never loads)
-const loading = () => inFlight === stageGeneration;
+const onItsWay = () => inFlight === stageGeneration;
 
 /**
  * Show an event: fetch it (when `load` is given), build its stage, and only then switch
@@ -1505,6 +1505,6 @@ function renderCounts(t: number): { drawCalls: number; triangles: number } {
 // Handy for debugging, automated screenshots and the perf harness. `ready()` resolves when what the
 // URL names is on screen and whole (a page, or a failed load, is as whole as it gets); `perf()` is
 // what the ?perf readout says (undefined without it).
-const ready = () => whenShown(() => (page || loadError ? NOTHING_TO_LOAD : stage), loading);
+const ready = () => whenShown(() => (page || loadError ? NOTHING_TO_LOAD : stage), onItsWay);
 const NOTHING_TO_LOAD: { ready?: Promise<void> } = {};
 Object.assign(window, { ardatir: { state, seek: seekTo, page: () => page, ready, counts: renderCounts, perf: () => perfHud?.read(), azimuth: () => Math.atan2(stage.camera.position.x - controls.target.x, stage.camera.position.z - controls.target.z) * 180 / Math.PI } });
