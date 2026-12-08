@@ -1215,11 +1215,8 @@ body.opening .stage-labels { opacity: 0; transition: opacity 0.4s ease; }
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px;
   margin: 0; font-family: var(--sans); font-size: 12.5px; letter-spacing: 0.04em; color: var(--muted);
 }
-.ld-meta[hidden] { display: none; } /* a telling has no place or date to say */
-.ld-mark { width: 4px; height: 4px; transform: rotate(45deg); background: var(--gold-soft); }
-.ld-line { max-width: 28em; margin: 18px auto 0; font-size: 21px; font-style: italic; font-weight: 500; line-height: 1.45; color: rgba(236, 230, 216, 0.82); text-wrap: pretty; }
 .ld-box > * { animation: ld-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-.ld-box > .ld-meta, .ld-box > .ld-line { animation-delay: 0.12s; }
+.ld-box > .ld-meta { animation-delay: 0.12s; }
 @keyframes ld-fade { from { opacity: 0; } }
 @keyframes ld-rise { from { opacity: 0; transform: translateY(6px); } }
 /* The scene's own panels wait with it; the transport keeps play and mute, whatever the view under the card hid. */
@@ -1234,12 +1231,11 @@ body:has(#loading:not([hidden])) .disclaimer { z-index: 5; }
   .loading { padding: 0 24px 12vh; }
   .ld-title { font-size: 34px; }
   .ld-thread { width: 128px; margin: 18px auto 14px; }
-  .ld-line { font-size: 18px; }
 }
 /* Less motion: the thread jumps to what has arrived, and the card only crossfades. */
 @media (prefers-reduced-motion: reduce) {
   .ld-box > *, .ld-box::before { animation: none; }
-  .ld-box > .ld-meta, .ld-box > .ld-line { animation: none; }
+  .ld-box > .ld-meta { animation: none; }
   .loading.leaving .ld-box { transform: none; }
   .ld-thread i { transition: none; }
 }

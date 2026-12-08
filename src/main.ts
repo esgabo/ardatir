@@ -39,6 +39,7 @@ import { framingWidth, zoomForShot } from './scene/framing';
 import { restOf, sweepLimits, tapSlop, turnedOffset, turnStep } from './scene/sweep';
 import { Opening, openingSeen } from './opening';
 import { renderLearn, sayHint } from './learn';
+import { captionAt } from './caption';
 import { eventCardText, FADE_IN_MS, mapCardText, mapSteps, tellingCardText, trackFiles } from './loading';
 import { openLoading, type Loading } from './loadingCard';
 import { Warmer, type FirstShot } from './scene/warmUp';
@@ -630,7 +631,7 @@ async function loadWorld(w: WorldView, startT?: number): Promise<void> {
   const moment = w.where ? resolveMoment(w.where) : undefined;
   const opensAt = w.arc ? startT ?? 0 : 0;
   dropVoice();
-  const text = listed ? tellingCardText(listed, L) : mapCardText(w.map, moment, L);
+  const text = listed ? tellingCardText(listed, L) : mapCardText(w.map, L);
   const card = openLoading($('loading'), text, () => showWaiting({
     kind: listed ? 'telling' : 'map', key: worldKey(w), t: opensAt, age: listed ? listed.voiceOf : moment?.age,
     title: text.title, zoom: 'world', sound: !!listed?.audio?.length,
@@ -647,7 +648,6 @@ async function loadWorld(w: WorldView, startT?: number): Promise<void> {
     if (gen !== stageGeneration) return;
     if (arc) {
       steps.done('telling');
-      card.say(tellingCardText(arc, L));
       incoming = { of: arc, t: opensAt };
     }
     scope = arc ? tellingScope(arc, index) : scopeOf(w);
@@ -1415,15 +1415,9 @@ function updateDynamic(): void {
 
 /** Narration text: the passage being read, revealed as it is read. Runs every frame. */
 function renderNarration(): void {
-  let text = '', shown = 1;
-  const seg = clock.segmentAt(playhead);
-  if (loadError) text = ui('loadFailed', state.lang);
-  else if (!state.playing && playhead === 0) text = ui('pressPlay', state.lang);
-  else if (seg) {
-    text = tr(seg.segment.text, state.lang);
-    // Speech usually ends a little before the next passage starts, so finish revealing early.
-    shown = Math.min(seg.progress / 0.85, 1);
-  }
+  const { text, shown } = loadError ? { text: ui('loadFailed', state.lang), shown: 1 } : captionAt({
+    playing: state.playing, playhead, seg: clock.segmentAt(playhead), first: told()?.narration[0]?.text, lang: state.lang,
+  });
   // Reveal whole words only.
   let cut = Math.round(text.length * shown);
   if (cut < text.length) { const sp = text.indexOf(' ', cut); cut = sp < 0 ? text.length : sp; }

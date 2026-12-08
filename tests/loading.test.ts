@@ -1,10 +1,7 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import YAML from 'yaml';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadIndex } from '../src/chronicle';
-import type { ArcDetail, ContentIndex, EventSummary, LocalizedText } from '../src/data/types';
-import { eventCardText, firstSentence, loadingView, mapCardText, mapSteps, tellingCardText, trackFiles, type LoadingState } from '../src/loading';
+import type { ContentIndex, EventSummary } from '../src/data/types';
+import { eventCardText, loadingView, mapCardText, mapSteps, tellingCardText, trackFiles, type LoadingState } from '../src/loading';
 
 const state = (s: Partial<LoadingState>): LoadingState => ({ sinceMs: 0, files: [], ready: false, ...s });
 const phase = (s: Partial<LoadingState>) => loadingView(state(s)).phase;
@@ -119,64 +116,19 @@ describe("the card's words", () => {
     vi.unstubAllGlobals();
   });
 
-  it('the title, the place, the honest date and the first sentence, in the reading language', () => {
-    expect(eventCardText(party, 'en')).toEqual({
-      title: 'An Unexpected Party', place: 'Bag End', date: '26 April, T.A. 2941', line: 'Gandalf marks the door.',
-    });
-    expect(eventCardText(party, 'es')).toEqual({
-      title: 'Una fiesta inesperada', place: 'Bolsón Cerrado', date: '26 de abril, T.E. 2941', line: 'Gandalf marca la puerta.',
-    });
+  // Variant B (#190): quieter. The card is the title alone; the story's first words come after it.
+  it('the title alone, in the reading language', () => {
+    expect(eventCardText(party, 'en')).toEqual({ title: 'An Unexpected Party' });
+    expect(eventCardText(party, 'es')).toEqual({ title: 'Una fiesta inesperada' });
   });
 
-  it('what is foretold says so on the card too, in the event card\'s words', () => {
+  it('what is foretold still says so on the card', () => {
     const end = { id: 'x', age: 'foretold', foretoldBy: 'mandos', title: { en: 'The Last Battle' }, summary: { en: 'Morgoth returns.' } };
-    expect(eventCardText(end as unknown as EventSummary, 'en')).toEqual({
-      title: 'The Last Battle', place: '', date: 'Foretold by Mandos, not told as history.', line: 'Morgoth returns.', badge: 'Foretold',
-    });
+    expect(eventCardText(end as unknown as EventSummary, 'en')).toEqual({ title: 'The Last Battle', badge: 'Foretold' });
   });
 
-  it('a map: its name, and the year in words', () => {
-    const moment = { age: 'third-age', date: { age: 'third-age', year: 2941 } };
-    expect(mapCardText('middle-earth', moment, 'en')).toEqual({ title: 'Middle-earth', place: '', date: '2941, Third Age', line: '' });
-    expect(mapCardText('middle-earth', moment, 'es')).toEqual({ title: 'Tierra Media', place: '', date: '2941, Tercera Edad', line: '' });
-    // A map opened on an age and no year says the age; opened on nothing, only its name.
-    expect(mapCardText('middle-earth', { age: 'third-age' }, 'en').date).toBe('Third Age');
-    expect(mapCardText('beleriand', undefined, 'en')).toEqual({ title: 'Beleriand', place: '', date: '', line: '' });
-  });
-
-  it("a telling's card shows its first passage in the reading language", () => {
-    const arc = {
-      title: { en: 'The Quest of Erebor', es: 'La Búsqueda de Erebor' },
-      narration: [
-        { id: 'bree', t: 0, text: { en: 'It began near Bree. A wizard feared a dragon.', es: 'Todo empezó cerca de Bree. Un mago temía a un dragón.' } },
-        { id: 'hobbit', t: 0.1, text: { en: 'The plan needed a burglar.', es: 'El plan necesitaba un saqueador.' } },
-      ],
-    } as Pick<ArcDetail, 'title' | 'narration'>;
-    expect(tellingCardText(arc, 'en')).toEqual({ title: 'The Quest of Erebor', place: '', date: '', line: 'It began near Bree. A wizard feared a dragon.' });
-    expect(tellingCardText(arc, 'es')).toEqual({ title: 'La Búsqueda de Erebor', place: '', date: '', line: 'Todo empezó cerca de Bree. Un mago temía a un dragón.' });
-    // Before the arc has arrived the card has only its title, from index.json.
-    expect(tellingCardText({ title: arc.title }, 'en').line).toBe('');
-  });
-
-  it('a first sentence does not stop at the dots of an age', () => {
-    expect(firstSentence('In T.A. 2941 the dwarves meet. Then they leave.')).toBe('In T.A. 2941 the dwarves meet.');
-    expect(firstSentence('¿Quién llama? Nadie lo sabe.')).toBe('¿Quién llama?');
-    expect(firstSentence('He asks: “Why?” Nobody says.')).toBe('He asks: “Why?”');
-    expect(firstSentence('No full stop at all')).toBe('No full stop at all');
-  });
-
-  it("every summary in content/ gives a whole first sentence, not an abbreviation's stub", () => {
-    const events = path.join(__dirname, '..', 'content', 'events');
-    const stubs: string[] = [];
-    for (const f of fs.readdirSync(events, { recursive: true }) as string[]) {
-      if (!f.endsWith('event.yaml')) continue;
-      const { summary } = YAML.parse(fs.readFileSync(path.join(events, f), 'utf8')) as { summary: LocalizedText };
-      for (const s of [summary.en, summary.es]) {
-        if (!s) continue;
-        const first = firstSentence(s);
-        if (first.length < 12 && first !== s.trim()) stubs.push(`${f}: ${first}`);
-      }
-    }
-    expect(stubs).toEqual([]);
+  it("a map's and a telling's card are their names alone", () => {
+    expect(mapCardText('middle-earth', 'es')).toEqual({ title: 'Tierra Media' });
+    expect(tellingCardText({ title: { en: 'The Quest of Erebor' } }, 'en')).toEqual({ title: 'The Quest of Erebor' });
   });
 });
