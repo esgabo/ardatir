@@ -112,21 +112,28 @@ export function createDioramaStage(
       ...tr.becomes ? [{ ch: characters.get(tr.characterId), key: `${tr.characterId}#becomes`, url: tr.becomes.model }] : [],
     ])
     .filter((w): w is { ch: Character; key: string; url: string } => !!w.ch && !!w.url);
-  // What is fetched behind the first frame: the stage's `ready` waits for all of it.
-  const loads: Promise<unknown>[] = [];
+  // What is fetched behind the first frame: the stage's `ready` waits for all of it, and `loads`
+  // names each file for the loading card.
+  const pending: Promise<unknown>[] = [];
+  const loads = new Map<string, Promise<void>>();
   if (event.set) {
     const url = import.meta.env.BASE_URL + event.set;
-    loads.push(import('./sets').then((S) => S.loadSet(url, quality)).then((inst) => {
+    const loaded = import('./sets').then((S) => S.loadSet(url, quality)).then((inst) => {
       if (disposed) { inst.dispose(); return; }
       set = inst;
       diorama.add(inst.object);
     }).catch((e) => {
       console.warn(`set ${url} did not load; using the generic tile`, e);
       if (!disposed) diorama.add(createDiorama({ seed }));
-    }));
+    });
+    pending.push(loaded);
+    loads.set(event.set, whenSettled([loaded]));
   }
   if (wanted.length) {
-    loads.push(import('./models').then((M) => Promise.all(wanted.map(async ({ ch, key, url }) => {
+    const loader = import('./models');
+    // The loader keeps one promise per URL, so this asks for nothing twice.
+    for (const { url } of wanted) loads.set(url, whenSettled([loader.then((M) => M.loadModel(import.meta.env.BASE_URL + url))]));
+    pending.push(loader.then((M) => Promise.all(wanted.map(async ({ ch, key, url }) => {
       try {
         const model = await M.loadModel(import.meta.env.BASE_URL + url);
         const fig = figures.get(ch.id);
@@ -144,7 +151,8 @@ export function createDioramaStage(
 
   return {
     scene, camera, target,
-    ready: whenSettled(loads),
+    ready: whenSettled(pending),
+    loads,
 
     update(t, ambient, eventSeconds = event.durationSeconds) {
       const light = graded(lightAt(event.light, t), grade);

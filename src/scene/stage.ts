@@ -26,6 +26,11 @@ export interface Stage {
    * from then on the scene is whole. A stage that fetches nothing is ready at once.
    */
   ready?: Promise<void>;
+  /**
+   * The same loads file by file, by the `src` the event's `payload` gives each, so the loading card
+   * can draw how much has arrived (loading.ts `trackFiles`). Each settles whether it worked or not.
+   */
+  loads?: ReadonlyMap<string, Promise<void>>;
   /** `eventSeconds`: the event clock's length (the recording's, when there is one), for motion keyed to seconds. */
   update(t: number, ambient: number, eventSeconds?: number): void;
   resize(width: number, height: number): void;
