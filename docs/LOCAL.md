@@ -99,7 +99,7 @@ Never use a reference clip of a real person.
 
 ## Reading performance on a device
 
-Open the site with `?perf=1` on the end of the address, for example `…/#/event/unexpected-party?perf=1`. A readout appears at the top right and stays for that tab; `?perf=0` removes it. Let the scene play for a few seconds, press **Copy** and paste the line into the issue. Add `&quality=low`, `medium` or `high` to measure one level (the browser remembers it as your choice). Without it the device is measured behind the loading card and may be taken a level down (the readout then says *measured at … ms*); `&quality=auto` forgets both your choice and the measured level and measures again. Frame rates from a headless browser without a GPU mean nothing; draw calls and triangles are the same everywhere.
+Open the site with `?perf=1` on the end of the address, for example `…/#/event/unexpected-party?perf=1`. A readout appears at the top right and stays for that tab; `?perf=0` removes it. Let the scene play for a few seconds, press **Copy** and paste the line into the issue. Add `&quality=low`, `medium` or `high` to measure one level (the browser remembers it as your choice). Without it the device is measured behind the loading card and, after two slow loads in a row, taken a level down for 7 days (the readout says *measured at … ms*, the last load's median); `&quality=auto` forgets your choice and everything measured, and starts again. Frame rates from a headless browser without a GPU mean nothing; draw calls and triangles are the same everywhere.
 
 ## Performance runs
 

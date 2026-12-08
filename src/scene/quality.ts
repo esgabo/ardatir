@@ -13,9 +13,11 @@
 //
 // The guessing below is coarse on purpose: it is only where a visit starts. Behind the loading card,
 // where nobody sees it, the device is then measured on the scene it is about to show (measure.ts),
-// and a slow one is taken a level down (`stepDown`, #187). A measured level only ever goes down, and
-// is kept apart from the visitor's own choice, which they make with `?quality=` and which is never
-// measured over. `?quality=auto` forgets both. The `?perf` readout (perfHud.ts) says which it was.
+// and one that is slow two loads running is taken a level down (`judge`, #187). Within a visit it
+// only goes down. A step down is remembered for 7 days, apart from the visitor's own choice, which
+// they make with `?quality=` and which is never measured over; then the visit starts from the guess
+// and is measured again, so a bad day is never for good. `?quality=auto` forgets everything at once.
+// The `?perf` readout (perfHud.ts) says which it was.
 
 import { frameStats } from '../perfStats.ts';
 
@@ -113,9 +115,15 @@ export function qualitySource(asked: string | null | undefined, remembered: stri
   return isQuality(measured) ? 'measured' : 'guessed';
 }
 
-/** Where the visitor's own choice and the measured level are kept: apart, so one never passes for the other. */
+/** Where the visitor's own choice and what was measured are kept: apart, so one never passes for the other. */
 export const CHOSEN_KEY = 'ardatir.quality';
+/** The level a device was stepped down to, and when. */
 export const MEASURED_KEY = 'ardatir.quality.measured';
+/** The level a first slow load was measured at, and when: a second one in a row steps down. */
+export const SLOW_KEY = 'ardatir.quality.slow';
+
+/** How long what was measured stands. */
+export const REMEMBER_MS = 7 * 24 * 60 * 60 * 1000;
 
 export type QualityStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
@@ -124,21 +132,33 @@ function tryStore<T>(act: () => T): T | undefined {
   try { return act(); } catch { return undefined; }
 }
 
-/** The quality a visit starts at, from `?quality=` and what is stored, keeping the storage in step. */
-export function settleQuality(asked: string | null | undefined, store: QualityStore | undefined, device: DeviceHints): { quality: Quality; why: QualitySource } {
-  if (asked === 'auto') {
-    // The choice goes too: left in place it would be back on the next visit and nothing would be measured.
-    tryStore(() => store?.removeItem(CHOSEN_KEY));
-    tryStore(() => store?.removeItem(MEASURED_KEY));
-  }
-  const chosen = tryStore(() => store?.getItem(CHOSEN_KEY));
-  const measured = tryStore(() => store?.getItem(MEASURED_KEY));
-  if (isQuality(asked)) tryStore(() => store?.setItem(CHOSEN_KEY, asked));
-  return { quality: chooseQuality(asked, chosen, device, measured), why: qualitySource(asked, chosen, measured) };
+/** The level kept under `key`, unless it has lapsed. A date ahead of now (a clock set back) is not trusted. */
+function recall(store: QualityStore | undefined, key: string, now: number): Quality | undefined {
+  const kept = tryStore(() => JSON.parse(store?.getItem(key) ?? 'null') as { level?: string; at?: number } | null);
+  const age = now - (kept?.at ?? NaN);
+  return isQuality(kept?.level) && age >= 0 && age < REMEMBER_MS ? kept.level : undefined;
 }
 
-export function rememberMeasured(store: QualityStore | undefined, quality: Quality): void {
-  tryStore(() => store?.setItem(MEASURED_KEY, quality));
+function keep(store: QualityStore | undefined, key: string, level: Quality, now: number): void {
+  tryStore(() => store?.setItem(key, JSON.stringify({ level, at: now })));
+}
+
+/**
+ * The quality a visit starts at, from `?quality=` and what is stored, keeping the storage in step.
+ * `slow` says that the last load measured at that level was a slow one.
+ */
+export function settleQuality(
+  asked: string | null | undefined, store: QualityStore | undefined, device: DeviceHints, now = Date.now(),
+): { quality: Quality; why: QualitySource; slow: boolean } {
+  if (asked === 'auto') {
+    // The choice goes too: left in place it would be back on the next visit and nothing would be measured.
+    for (const key of [CHOSEN_KEY, MEASURED_KEY, SLOW_KEY]) tryStore(() => store?.removeItem(key));
+  }
+  const chosen = tryStore(() => store?.getItem(CHOSEN_KEY));
+  const measured = recall(store, MEASURED_KEY, now);
+  if (isQuality(asked)) tryStore(() => store?.setItem(CHOSEN_KEY, asked));
+  const quality = chooseQuality(asked, chosen, device, measured);
+  return { quality, why: qualitySource(asked, chosen, measured), slow: recall(store, SLOW_KEY, now) === quality };
 }
 
 /** Only what nobody chose is measured, and only where there is a level to step down to. */
@@ -151,8 +171,32 @@ const ENOUGH_FRAMES = 20;
 /** A median frame over this is under thirty a second (#30). */
 const SLOW_FRAME_MS = 33;
 
-/** One level down when the frames measured are slow, else the same. Never below `low`. */
+/** What one load's frames say: a level down when they are slow, else the same. Never below `low`. */
 export function stepDown(q: Quality, frameMs: readonly number[]): Quality {
   if (frameMs.length < ENOUGH_FRAMES || frameStats(frameMs, Infinity).median <= SLOW_FRAME_MS) return q;
   return QUALITIES[Math.max(0, QUALITIES.indexOf(q) - 1)];
+}
+
+/** After a measured load: the level to be at, and whether one slow load now waits for a second. */
+export interface Verdict { quality: Quality; slow: boolean }
+
+/**
+ * One noisy load near the line must not lower the quality, so it takes two slow loads in a row:
+ * `slowBefore` is whether the last one measured at this level was slow.
+ */
+export function judge(q: Quality, frameMs: readonly number[], slowBefore: boolean): Verdict {
+  if (frameMs.length < ENOUGH_FRAMES) return { quality: q, slow: slowBefore };
+  const lower = stepDown(q, frameMs);
+  if (lower === q) return { quality: q, slow: false };
+  return slowBefore ? { quality: lower, slow: false } : { quality: q, slow: true };
+}
+
+/**
+ * Keep what a load measured at `before` decided. A step down is dated when it is made and not by the
+ * quick loads that follow, so it does lapse.
+ */
+export function rememberVerdict(store: QualityStore | undefined, before: Quality, { quality, slow }: Verdict, now = Date.now()): void {
+  if (quality !== before) keep(store, MEASURED_KEY, quality, now);
+  if (slow) keep(store, SLOW_KEY, quality, now);
+  else tryStore(() => store?.removeItem(SLOW_KEY));
 }

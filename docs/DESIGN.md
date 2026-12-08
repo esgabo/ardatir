@@ -1321,13 +1321,19 @@ the same frame.
   the shaders are warmed up (§3.7), the scene about to be shown is drawn 24 times, and each drawing
   is timed to its end (a one-pixel read waits for the graphics processor). Not the gap between
   frames: that follows the screen's refresh, and a screen held to 30 a second would look slow. With
-  at least 20 frames, a median over **33 ms** takes it **one level down**, never below `low`: the
-  pixel ratio and the shadow map at once, the particle counts and the map's grid and trees from the next stage.
+  at least 20 frames, a median over **33 ms** makes a load a slow one. **Two slow loads in a row**
+  take it **one level down**, never below `low`, since one load near the line is as likely noise: a
+  quick load between breaks the row, and a first slow load is kept for the next visit
+  (`ardatir.quality.slow`). The pixel ratio and the shadow map change at once, the particle counts
+  and the map's grid and trees from the next stage.
   - Only a quality nobody chose is measured: never one asked for in the URL or remembered as the
     visitor's own, and not one already `low`.
-  - Once per load that has a card to hide it, and never upwards. The result is remembered apart from
-    the visitor's own choice (`ardatir.quality.measured`, beside `ardatir.quality`), and the next
-    visit starts from it. `?quality=auto` forgets both and measures again.
+  - Once per load that has a card to hide it, and never upwards within a visit.
+  - A step down is **remembered for 7 days**, apart from the visitor's own choice
+    (`ardatir.quality.measured`, beside `ardatir.quality`): visits meanwhile start from it, and may
+    step down again. Then it lapses, the visit starts from the guess and the device is measured
+    afresh, so a hot phone or a busy afternoon is never for good. `?quality=auto` forgets everything
+    at once.
   - A load with no card (whole within 300 ms) is not measured. A measurement whose cover goes (the
     visitor turns back, or the card gives up at 20 s) is thrown away.
   - `?perf=1` says *measured*, with the median it was measured at.
@@ -1601,6 +1607,7 @@ fade as they come between the camera and the room). Decided 2026-12-06 (#77).
 | 2026-12-07 | **Host marks** (#141): the six marks are drawn from `hostAt` by a pure module (`src/scene/hostMarks.ts`) onto the telling's world stage. **Size is weight in ground units (0.18 unit a point) kept between a floor and a ceiling in pixels that both rise with the weight**, so a heavier host is never smaller at any zoom; a column, thread and fleet trail the road just walked (not a length), a flight floats a few pixels over its shadow, a swarm is a fixed scatter, a mass a low faceted block; a change of weight or mark **eases** in `hostLook` while `hostAt` stays a step; every mark has a pale halo, and each host a name tag that moves round its mark to find room and competes for it with place names. **Two hosts on one spot are a build warning** (`crowdedHosts`, `HOSTS_APART` 0.25), as two figures on a tile are, and the Quest of Erebor's and the Fall of Gondolin's battles were restaged with a station for each host; the Erebor camera is held on the battle (0.824–0.872). After review: the Five Armies stand as in *The Hobbit* ch. 17 and arrive in its order, and the Gondolin ambush is in the cleft itself; the bats are not drawn (none of the five armies, never named by the telling's words, and a ninth mark would crowd the valley). Advised by claude-opus-5-5: pixel-bounded ground size over constant pixels or pure ground units, authored stations and a warning over a render-time push-apart. |
 | 2026-12-07 | **Loading** (#185): the first paint is static HTML on the cosmos' own field; a staged event shows a title card from `index.json` with a gold thread drawn by the bytes arrived, and its stage is swapped in only when whole, the clock waiting until the card has gone (§3.7). The card covers the stage only, with the top bar and the transport's play and mute left usable (advised by claude-opus-5-5). |
 | 2026-12-07 | **Loading a map and a telling** (#186): the same card, its thread counting steps; the terrain is built in slices so the card can draw; every stage's shaders are compiled before its card leaves (§3.7; the slicing advised by claude-opus-5-5). |
+| 2026-12-07 | **The device's quality is measured** (#187): behind the loading card, after the warm-up, 24 drawings of the scene about to be shown; two loads in a row with a median over 33 ms go one level down, never up within a visit. Only where nobody chose the quality; a step down is remembered for 7 days, apart from the visitor's own choice, then measured again; `?quality=auto` forgets everything (§9.1). |
 
 ## 12. Open questions
 
@@ -1608,4 +1615,3 @@ fade as they come between the camera and the room). Decided 2026-12-06 (#77).
 - **A standalone journey view**: *There and Back Again* end to end, outside any arc (§4.10). Worth having, not designed yet; it should draw the road exactly as an arc's `roads` does.
 - **Family trees** (#89, §3.6, §4.11): the format and the view are designed; the content is the larger half. The four worth authoring first are the house of Finwë, Durin's line, the Line of Elros through to Aragorn, and the Baggins/Took/Brandybuck knot. Open within the design: whether the generation bands ever want a **second arrangement for a single line** (Durin's twenty generations read as a column already, but twenty cards is a long scroll on a phone), and how far **`up=all` on a crowded house** can go before the collapse chips are doing all the work. Both are answerable only by drawing it.
 - **World view**: Middle-earth's map is built and reachable (§2, #132, #133, #137): its geography is data in `content/maps/`, its land is built in code, the World button opens it, and a year draws its journeys and scenes (#138). An arc plays over it (#140), with its hosts drawn as marks (#141). Still to come: the other maps' stages (Beleriand's geography is drawn, #142). The palette is A (#143); B is kept, one line away, should Gabriel ask for it. Not decided: whether the atlas should ever follow a moment within its year.
-| 2026-12-07 | **The device's quality is measured** (#187): behind the loading card, after the warm-up, 24 drawings of the scene about to be shown; a median over 33 ms goes one level down, never up. Only where nobody chose the quality; remembered apart from the visitor's own choice; `?quality=auto` forgets both (§9.1). |
