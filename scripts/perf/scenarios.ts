@@ -2,6 +2,7 @@
 // processor, and `audio=off`, so a visit that fetches a recording anyway is caught.
 
 import type { Quality } from '../../src/scene/quality.ts';
+import { PROFILES, type Profile } from './profiles.ts';
 
 export interface Scenario {
   name: string;
@@ -34,4 +35,25 @@ export function pickScenarios(only: string | undefined): readonly Scenario[] {
   const found = SCENARIOS.filter((s) => s.name === only);
   if (!found.length) throw new Error(`no scenario "${only}"; there are: ${SCENARIOS.map((s) => s.name).join(', ')}`);
   return found;
+}
+
+export interface Plan {
+  /** The profiles the scenarios are measured on. */
+  measure: Profile[];
+  scenarios: readonly Scenario[];
+  /** The profiles the smoke checks (smoke.ts) run on. */
+  smoke: Profile[];
+}
+
+/** What `--only` and `--profile` ask for. `--only smoke` is the smoke checks alone. */
+export function plan(only: string | undefined, profile: string | undefined): Plan {
+  const profiles = Object.values(PROFILES).filter((p) => profile === undefined || p.name === profile);
+  if (!profiles.length) throw new Error(`no profile "${profile}"; there are: ${Object.keys(PROFILES).join(', ')}`);
+  if (only === 'smoke') return { measure: [], scenarios: [], smoke: profiles };
+  const scenarios = pickScenarios(only);
+  const measure = profiles.filter((p) => p.measures);
+  if (only !== undefined && !measure.length) {
+    throw new Error(`${profile} runs the smoke checks only (--only smoke); scenarios are measured on: ${Object.values(PROFILES).filter((p) => p.measures).map((p) => p.name).join(', ')}`);
+  }
+  return { measure, scenarios, smoke: only === undefined ? profiles : [] };
 }
