@@ -3,8 +3,8 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadIndex } from '../src/chronicle';
-import type { ContentIndex, EventSummary, LocalizedText } from '../src/data/types';
-import { eventCardText, firstSentence, loadingView, trackFiles, type LoadingState } from '../src/loading';
+import type { ArcDetail, ContentIndex, EventSummary, LocalizedText } from '../src/data/types';
+import { eventCardText, firstSentence, loadingView, mapCardText, mapSteps, tellingCardText, trackFiles, type LoadingState } from '../src/loading';
 
 const state = (s: Partial<LoadingState>): LoadingState => ({ sinceMs: 0, files: [], ready: false, ...s });
 const phase = (s: Partial<LoadingState>) => loadingView(state(s)).phase;
@@ -77,6 +77,28 @@ describe('what the thread is drawn from', () => {
   });
 });
 
+describe("a map's thread", () => {
+  const progress = (files: LoadingState['files']) => loadingView(state({ files })).progress;
+
+  it("a map's progress counts the terrain build as a step", () => {
+    const steps = mapSteps(false);
+    expect(progress(steps.files)).toBe(0);
+    steps.done('geography');
+    expect(progress(steps.files)).toBe(0.5); // fetched, but the land is not there yet
+    steps.done('terrain');
+    expect(progress(steps.files)).toBe(1);
+  });
+
+  it('a telling has its arc to fetch as well', () => {
+    const steps = mapSteps(true);
+    steps.done('telling');
+    steps.done('geography');
+    expect(progress(steps.files)).toBeCloseTo(2 / 3);
+    steps.done('terrain');
+    expect(progress(steps.files)).toBe(1);
+  });
+});
+
 describe("the card's words", () => {
   const places = [{ id: 'bag-end', name: { en: 'Bag End', es: 'Bolsón Cerrado' } }];
   const party = {
@@ -88,7 +110,7 @@ describe("the card's words", () => {
 
   beforeAll(async () => {
     const ages = [
-      { id: 'third-age', order: 6, name: { en: 'Third Age' }, abbr: { en: 'T.A.', es: 'T.E.' }, summary: { en: '' } },
+      { id: 'third-age', order: 6, name: { en: 'Third Age', es: 'Tercera Edad' }, abbr: { en: 'T.A.', es: 'T.E.' }, summary: { en: '' } },
       { id: 'foretold', order: 9, foretold: true, name: { en: 'Foretold', es: 'Lo anunciado' }, summary: { en: '' } },
     ];
     const ix = { ages, characters: [{ id: 'mandos', name: { en: 'Mandos' } }], places, arcs: [], events: [] } as unknown as ContentIndex;
@@ -111,6 +133,29 @@ describe("the card's words", () => {
     expect(eventCardText(end as unknown as EventSummary, 'en')).toEqual({
       title: 'The Last Battle', place: '', date: 'Foretold by Mandos, not told as history.', line: 'Morgoth returns.', badge: 'Foretold',
     });
+  });
+
+  it('a map: its name, and the year in words', () => {
+    const moment = { age: 'third-age', date: { age: 'third-age', year: 2941 } };
+    expect(mapCardText('middle-earth', moment, 'en')).toEqual({ title: 'Middle-earth', place: '', date: '2941, Third Age', line: '' });
+    expect(mapCardText('middle-earth', moment, 'es')).toEqual({ title: 'Tierra Media', place: '', date: '2941, Tercera Edad', line: '' });
+    // A map opened on an age and no year says the age; opened on nothing, only its name.
+    expect(mapCardText('middle-earth', { age: 'third-age' }, 'en').date).toBe('Third Age');
+    expect(mapCardText('beleriand', undefined, 'en')).toEqual({ title: 'Beleriand', place: '', date: '', line: '' });
+  });
+
+  it("a telling's card shows its first passage in the reading language", () => {
+    const arc = {
+      title: { en: 'The Quest of Erebor', es: 'La Búsqueda de Erebor' },
+      narration: [
+        { id: 'bree', t: 0, text: { en: 'It began near Bree. A wizard feared a dragon.', es: 'Todo empezó cerca de Bree. Un mago temía a un dragón.' } },
+        { id: 'hobbit', t: 0.1, text: { en: 'The plan needed a burglar.', es: 'El plan necesitaba un saqueador.' } },
+      ],
+    } as Pick<ArcDetail, 'title' | 'narration'>;
+    expect(tellingCardText(arc, 'en')).toEqual({ title: 'The Quest of Erebor', place: '', date: '', line: 'It began near Bree. A wizard feared a dragon.' });
+    expect(tellingCardText(arc, 'es')).toEqual({ title: 'La Búsqueda de Erebor', place: '', date: '', line: 'Todo empezó cerca de Bree. Un mago temía a un dragón.' });
+    // Before the arc has arrived the card has only its title, from index.json.
+    expect(tellingCardText({ title: arc.title }, 'en').line).toBe('');
   });
 
   it('a first sentence does not stop at the dots of an age', () => {
