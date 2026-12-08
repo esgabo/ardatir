@@ -20,7 +20,8 @@ import { buildMark, hostLook, hostTrail, markRadiusPx, trailLength } from './hos
 import type { PlaceXZ } from './hosts';
 import { albedoFor, LIGHT, MAP_PALETTE, PALETTES, type PaletteId } from './mapPalette';
 import { boundsOf, buildTerrain, forestTrees, heightAt, terrainSteps, type Terrain } from './mapTerrain';
-import { alongCourse, behindAny, clusterMarks, courseOutline, crossesRoad, focusFraming, isRegion, listPlace, mapPoint, namesShown, nameSpots, offRoads, onScreen, onWater, orderSpots, placeNames, regionNamed, regionWeight, pinScale, riverPx, ROAD_DASHES, roadStyles, scopeFraming, seaSpots, slideOntoMap, spreadMarks, tagSpots, wholeMapFraming, type NameBox, type ScreenRect } from './mapView';
+import type { LinePoint } from '../data/geometry';
+import { alongCourse, behindAny, clusterMarks, courseOutline, crossesRoad, focusFraming, isRegion, listPlace, mapPoint, namesShown, nameSpots, offRoads, onScreen, onScreenRuns, onWater, orderSpots, placeNames, regionNamed, regionWeight, pinScale, riverPx, ROAD_DASHES, roadStyles, scopeFraming, seaSpots, slideOntoMap, spreadMarks, tagSpots, wholeMapFraming, type NameBox, type ScreenRect } from './mapView';
 import { QUALITY, type QualitySettings } from './quality';
 import { roadStrip, samplePath, smoothPath } from './roads';
 import { inSlices } from './slices';
@@ -97,6 +98,14 @@ const SCENES = { en: 'scenes', es: 'escenas' };
 const CLUSTER = { en: '{n} scenes in {m} places', es: '{n} escenas en {m} lugares' };
 /** How near (px) a place's diamond is to another with more scenes before the two, and any third, are drawn as one. */
 const CLUSTER_REACH = 26;
+/** The grid the view is snapped to before the names are fitted, in pixels: half of it each, panned and zoomed, is the most a name can be out. */
+const FIT_STEP_PX = 4;
+/** The step in scale, as a logarithm (about a twentieth), within which a sea's room for its name is not asked again. */
+const WET_STEP = 0.05;
+/** How far off the screen a pin, a mark or a stretch of road can still bear on a name on it, in pixels. */
+const NEAR_PX = 120;
+/** How far from its own point a long place's name may slide along its course, in pixels. */
+const COURSE_REACH = 240;
 /** A list's width before it has been laid out, in pixels. */
 const LIST_WIDTH = 220;
 
@@ -495,7 +504,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   }
 
   // Where diamonds crowd one another, several places are drawn as one mark with the count of their scenes
-  // (clusterMarks): made the first time a view asks for it, and kept for the next.
+  // (clusterMarks): made when a view first asks for it, and thrown away by the first view that no longer does.
   const gathered = new Map<string, CSS2DObject>();
   const clusterMark = (members: readonly number[]): CSS2DObject => {
     const key = members.map((i) => diamondPlaces[i]).join(' ');
@@ -529,7 +538,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   };
   const ground = (x: number, z: number) => Math.max(0, heightAt(geo, x, z));
   interface MarkMeshRig { mesh: THREE.Mesh; position: THREE.BufferAttribute; shade: THREE.BufferAttribute; material: THREE.MeshBasicMaterial }
-  interface HostRig { draw: HostDraw; colour: THREE.Color; seed: number; marks: Map<HostMark, MarkMeshRig>; tag: CSS2DObject; tagWidth?: number; measured?: boolean; look?: { x: number; z: number; radiusPx: number; lift: number } }
+  interface HostRig { draw: HostDraw; colour: THREE.Color; seed: number; marks: Map<HostMark, MarkMeshRig>; tag: CSS2DObject; tagWidth?: number; measured?: boolean; look?: { x: number; z: number; radiusPx: number; lift: number; tail: readonly LinePoint[] } }
   const rigs: HostRig[] = (opts.hosts ?? []).map((draw, i) => {
     const used = new Set<HostMark>([draw.host.mark, ...draw.host.keyframes.flatMap((k) => (k.mark ? [k.mark] : []))]);
     const marks = new Map<HostMark, MarkMeshRig>();
@@ -572,9 +581,9 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
    * a name appears or goes, or its mark has moved `TAG_STEP_PX` on the screen. The places the names are fitted at are
    * snapped to that step, so the fit does not depend on which frame first crossed it.
    */
-  const layHosts = (t: number, ambient: number, pxPerUnit: number): string => {
+  const layHosts = (t: number, ambient: number, pxPerUnit: number, fitPxPerUnit: number): string => {
     let key = '';
-    const step = TAG_STEP_PX / pxPerUnit;
+    const step = TAG_STEP_PX / fitPxPerUnit;
     const snap = (v: number) => Math.round(v / step) * step;
     for (const rig of rigs) {
       const look = hostLook(rig.draw.host, t, placeXZ);
@@ -609,10 +618,15 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       }
       for (const [mark, m] of rig.marks) m.mesh.visible = shown.has(mark);
       // A host that has thinned past half is no longer named.
-      rig.look = look.on && look.fade > 0.5
-        ? { x: snap(look.x), z: snap(look.z), radiusPx: Math.round(markRadiusPx(look.weight, pxPerUnit)), lift: look.marks.some((m) => m.mark === 'flight') ? FLIGHT_LIFT_PX : 0 }
-        : undefined;
-      key += `${rig.look ? `${rig.look.x.toFixed(3)},${rig.look.z.toFixed(3)},${rig.look.radiusPx},${rig.look.lift}` : '-'};`;
+      rig.look = undefined;
+      if (look.on && look.fade > 0.5) {
+        const radiusPx = Math.round(markRadiusPx(look.weight, fitPxPerUnit));
+        // The tail it draws, which the names of hosts keep off: snapped as its place is, so it is in the key.
+        const length = Math.max(0, ...look.marks.map((m) => trailLength(m.mark, radiusPx / fitPxPerUnit)));
+        const tail = length > 0 ? hostTrail(rig.draw.host, t, placeXZ, length).map(([x, z]): LinePoint => [snap(x), snap(z)]) : [];
+        rig.look = { x: snap(look.x), z: snap(look.z), radiusPx, lift: look.marks.some((m) => m.mark === 'flight') ? FLIGHT_LIFT_PX : 0, tail };
+      }
+      key += `${rig.look ? `${rig.look.x.toFixed(3)},${rig.look.z.toFixed(3)},${rig.look.radiusPx},${rig.look.lift},${rig.look.tail.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join()}` : '-'};`;
     }
     return key;
   };
@@ -621,11 +635,226 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   let px = { w: 1280, h: 800 };
   let fitted = '';
   const here = new THREE.Vector3();
+  /**
+   * The camera the names are fitted with: at the map's one angle, whatever the page's camera is turned to this
+   * frame (the controls point it at the origin until their first update), and moved to the snapped view.
+   */
+  const lens = camera.clone();
   /** Where a point of the map falls on the screen, in pixels. */
   const onto = (p: THREE.Vector3): { x: number; y: number } => {
     if (p !== here) here.copy(p);
-    here.project(camera);
+    here.project(lens);
     return { x: (here.x * 0.5 + 0.5) * px.w, y: (-here.y * 0.5 + 0.5) * px.h };
+  };
+
+  /** How far up the screen the page's camera stands, in ground units: a drag moves it in height as well as south. */
+  const upScreen = (): number => camera.position.y * MAP_VIEW.z - camera.position.z * MAP_VIEW.y;
+  /**
+   * The view as the names are fitted to it: on a grid `FIT_STEP_PX` wide, and the zoom in steps that move the
+   * screen's edge by as much. A smaller move is no reason to fit anything again.
+   */
+  const snapped = (): { x: number; up: number; zoom: number } => {
+    const step = (2 * FIT_STEP_PX) / Math.max(px.w, px.h);
+    const zoom = Math.exp(Math.round(Math.log(camera.zoom) / step) * step);
+    const unit = (FIT_STEP_PX * 2 * MAP_HALF_HEIGHT) / (zoom * px.h); // the grid's width in ground
+    const grid = (v: number) => Math.round(v / unit) * unit;
+    return { zoom, x: grid(camera.position.x), up: grid(upScreen()) };
+  };
+  const aim = (v: { x: number; up: number; zoom: number }): void => {
+    const by = v.up - upScreen();
+    lens.position.set(v.x, camera.position.y + by * MAP_VIEW.z, camera.position.z - by * MAP_VIEW.y);
+    Object.assign(lens, { left: camera.left, right: camera.right, top: camera.top, bottom: camera.bottom, zoom: v.zoom });
+    lens.updateProjectionMatrix();
+    lens.updateMatrixWorld();
+  };
+
+  /** Whole on the screen however the camera stands within the grid: by as much to spare as it can be out. */
+  const whole = (b: NameBox): boolean => onScreen({ ...b, w: b.w + 2 * FIT_STEP_PX, h: b.h + 2 * FIT_STEP_PX }, px);
+
+  /** Which names are on show and where, with the diamonds parted or gathered, as `lens` sees the map. */
+  const fitNames = (zoom: number, clear: readonly ScreenRect[]): void => {
+    const across = (2 * MAP_HALF_HEIGHT * aspect) / zoom;
+    const single = namesShown(across);
+    // Diamonds that would lie on one another are parted a little in screen space, so each can be aimed at
+    // (Erebor under Dale); the name of a place goes with its diamond.
+    const points = diamonds.map((d) => onto(d.position));
+    // A crowd of them is one mark with a count (an atlas only: a telling's scenes light one by one), standing
+    // where the one with the most scenes does; the others, and their names, wait for the view to come in.
+    const groups = opts.telling ? [] : clusterMarks(points.map((p, i) => {
+      const id = diamondPlaces[i];
+      return { id, ...p, weight: diamondAt.get(id)!.events.length, keep: id === opts.focus };
+    }), CLUSTER_REACH);
+    const seeds = new Map(groups.map((g) => [g[0], g]));
+    const within = new Set(groups.flatMap((g) => g.slice(1)));
+    const drawn = diamonds.map((_, i) => i).filter((i) => !within.has(i));
+    const shift = spreadMarks(drawn.map((i) => points[i]), DIAMOND_APART);
+    const shifted = new Map<string, { dx: number; dy: number }>();
+    /** Every mark on the screen, where it is drawn and how much room it takes. */
+    const marks: { place: string; x: number; y: number; w: number; h: number; scenes: number }[] = [];
+    const shown = new Set<CSS2DObject>(), wanted = new Set<CSS2DObject>();
+    for (const d of diamonds) d.visible = false;
+    drawn.forEach((i, k) => {
+      const group = seeds.get(i);
+      const o = group ? clusterMark(group) : diamonds[i];
+      if (group) wanted.add(o);
+      const el = o.element as HTMLElement;
+      el.style.marginLeft = `${Math.round(shift[k].dx)}px`;
+      el.style.marginTop = `${Math.round(shift[k].dy)}px`;
+      shifted.set(diamondPlaces[i], shift[k]);
+      const scenes = (group ?? [i]).reduce((n, j) => n + diamondAt.get(diamondPlaces[j])!.events.length, 0);
+      const mark = { place: diamondPlaces[i], x: points[i].x + shift[k].dx, y: points[i].y + shift[k].dy, w: group ? 30 : 22, h: 22, scenes };
+      o.visible = !behindAny({ ...mark, id: '', priority: 0, w: 18, h: 18 }, clear.filter((r) => r.marks));
+      if (o.visible) { marks.push(mark); shown.add(o); markAt.set(el, mark); }
+    });
+    for (const o of gathered.values()) if (!shown.has(o)) o.visible = false;
+    // A list whose mark has gone from the view goes with it.
+    if (openList && [...diamonds, ...gathered.values()].some((o) => o.element === openList!.wrap && !o.visible)) closeList();
+    for (const [key, o] of gathered) {
+      if (wanted.has(o)) continue;
+      scene.remove(o);
+      o.element.remove();
+      markAt.delete(o.element as HTMLElement);
+      gathered.delete(key);
+    }
+    const absorbed = new Set([...within].map((i) => diamondPlaces[i]));
+    const boxes: NameBox[] = [];
+    /** Where each name's own point falls on the screen, to set it off from there once its place is chosen. */
+    const anchors = new Map<string, { x: number; y: number }>();
+    // The roads as they fall on the screen, so a name can stand off them. A telling keeps off the whole of each
+    // road from the start, painted or not: a name that moved when the pen reached it would hop as the story plays.
+    // Only what is on the screen is looked at, here and below: a name is whole on the screen or not shown at all.
+    const lines = onScreenRuns(draped.map((leg) => leg.map((p) => onto(p))), px, NEAR_PX);
+    const studUp = 0.25 * (Math.round(pinScale(zoom) * 20) / 20);
+    const studs = pins.map((p) => ({ id: p.id, ...onto(here.set(p.x, p.y + studUp, p.z)) }));
+    const near = studs.filter((p) => p.x > -NEAR_PX && p.x < px.w + NEAR_PX && p.y > -NEAR_PX && p.y < px.h + NEAR_PX);
+    const pxPerUnitNow = (zoom * px.h) / (2 * MAP_HALF_HEIGHT);
+    for (const n of names) {
+      const by = shifted.get(n.id) ?? { dx: 0, dy: 0 };
+      if (absorbed.has(n.id)) continue;
+      if (!(n.region || single || n.marked || n.id === opts.focus)) continue;
+      if (n.region && !n.marked && n.id !== opts.focus && !regionNamed(n.reach, across)) continue;
+      // A hidden label has no width to measure: take the last one seen, else a guess from its letters.
+      const el = n.label.element as HTMLElement;
+      if (el.offsetWidth) n.width = el.offsetWidth;
+      const w = n.width ?? (el.textContent?.length ?? 8) * (n.region ? 15 : 8);
+      const at = onto(n.label.position);
+      anchors.set(n.id, at);
+      // Between places, the one where more of the year happens is named first (a cluster counts for its seed).
+      const scenes = marks.find((m) => m.place === n.id)?.scenes ?? 0;
+      const box = { id: n.id, w, h: n.region ? 24 : 18, priority: n.region || n.id === opts.focus ? n.rank : n.rank + Math.min(scenes, 99) / 100 };
+      // Its mark is its diamond, else its pin; a region without either is named on its own ground.
+      const stud = studs.find((p) => p.id === n.id);
+      const mark = n.lift ? { x: at.x + by.dx, y: at.y + by.dy } : stud ?? at;
+      const home = n.lift ? { x: mark.x, y: mark.y - n.lift } : at;
+      // A name whose every spot would be off the screen is not worked out: a long place's may slide a way along
+      // its course, any other stays by its mark.
+      const slack = w + (n.course ? COURSE_REACH : NEAR_PX);
+      if (mark.x < -slack || mark.x > px.w + slack || mark.y < -slack || mark.y > px.h + slack) continue;
+      // The first spot that is whole on the screen and clear of the page, one clear of the roads and of other
+      // pins before one that is not (nameSpots, offRoads). A name cut by the edge reads as a mistake, so with
+      // none it waits.
+      const elsewhere = near.filter((p) => p.id !== n.id);
+      const open = nameSpots({
+        kind: n.course ? 'long' : n.region ? 'region' : 'point', mark, home, size: box, view: px,
+        others: [...marks.filter((m) => m.place !== n.id), ...elsewhere],
+        more: n.id === opts.focus,
+        room: (marks.find((m) => m.place === n.id)?.w ?? 22) / 2,
+        reach: n.reach * pxPerUnitNow * MAP_VIEW.y,
+        along: n.course ? alongCourse(n.course.map((p) => onto(p)), at, 12, COURSE_REACH) : undefined,
+      }).filter((spot) => whole({ ...box, ...spot }) && !behindAny({ ...box, ...spot }, clear));
+      // A place the year only happens to hold (no scene, no stop) is not worth a name across a road.
+      const incidental = !n.region && !n.marked && n.id !== opts.focus;
+      const room = { w: box.w, h: box.h + ROAD_ROOM };
+      const spots = incidental
+        ? offRoads(room, open.filter((spot) => !crossesRoad(room, spot, lines)), [], elsewhere, box)
+        : offRoads(room, open, lines, elsewhere, box);
+      if (!spots.length) continue;
+      boxes.push({ ...box, ...spots[0], elsewhere: spots.slice(1), always: n.id === opts.focus });
+    }
+    // A sea's name: on water with the whole of it, and giving way to every place the year is about. It has
+    // room to move, so it is offered a few spots well apart, the farthest from any shore first.
+    const seaAt = new Map<string, Map<string, readonly [number, number]>>();
+    // The sea is level and the camera orthographic, so where a point of it falls is two multiplications.
+    const nought = onto(here.set(0, 0, 0)), east = onto(here.set(1, 0, 0)).x - nought.x, south = onto(here.set(0, 0, 1)).y - nought.y;
+    // Whether a name has water all round it is asked at a scale in steps (`WET_STEP`), rounded down so the ground
+    // asked about is never less than the name's, and remembered while a zoom stays within the step.
+    const wetScale = Math.exp(Math.floor(Math.log(pxPerUnitNow) / WET_STEP) * WET_STEP);
+    for (const sea of seas) {
+      const el = sea.label.element as HTMLElement;
+      if (el.offsetWidth) sea.width = el.offsetWidth;
+      const w = sea.width ?? (el.textContent?.length ?? 8) * 9;
+      const box = { id: sea.id, w, h: 20, priority: SEA_RANK };
+      const found: { x: number; y: number }[] = [];
+      const grounds = new Map<string, readonly [number, number]>();
+      const size = `${wetScale.toFixed(3)}|${w}`;
+      if (sea.wet.at !== size) sea.wet = { at: size, spots: new Map() };
+      for (const [i, [x, z]] of sea.spots.entries()) {
+        const at = { x: nought.x + x * east, y: nought.y + z * south };
+        if (!whole({ ...box, ...at }) || behindAny({ ...box, ...at }, clear) || found.some((f) => Math.hypot(f.x - at.x, f.y - at.y) < w / 2)) continue;
+        let wet = sea.wet.spots.get(i);
+        if (wet === undefined) sea.wet.spots.set(i, wet = onWater(sea.outline, x, z, w / 2 / wetScale, box.h / 2 / (wetScale * MAP_VIEW.y)));
+        if (!wet) continue;
+        found.push(at);
+        grounds.set(`${at.x} ${at.y}`, [x, z]);
+        if (found.length === 6) break;
+      }
+      const spots = offRoads({ w, h: box.h + ROAD_ROOM }, found, lines, near, box);
+      if (!spots.length) continue;
+      seaAt.set(sea.id, grounds);
+      boxes.push({ ...box, ...spots[0], elsewhere: spots.slice(1) });
+    }
+    // A diamond is drawn whatever else is: every one takes its room, also beside a neighbour's, and no name is let to lie across it.
+    marks.forEach((m, i) => boxes.push({ id: `diamond:${i}`, x: m.x, y: m.y, w: m.w, h: m.h, priority: 1e9, always: true }));
+    // A host's name says whose mark it is, which the telling needs more than the name of a place it merely passes: it ranks above every such name, the heavier host first, and below only the place the view was framed on and a region.
+    const roomForHosts = across < HOST_NAMES_BELOW;
+    // Where each host stands on the screen, and its mark there: a name goes by its own, and off the places' names
+    // where it can (which it still outranks when there is nowhere else to go).
+    const asked = new Map<number, { x: number; y: number }>();
+    const discs = new Map<number, { x: number; y: number; r: number }>();
+    rigs.forEach((rig, i) => {
+      if (!rig.look || !roomForHosts) return;
+      const at = onto(here.set(rig.look.x, ground(rig.look.x, rig.look.z), rig.look.z));
+      asked.set(i, at);
+      discs.set(i, { x: at.x, y: at.y - rig.look.lift, r: rig.look.radiusPx });
+    });
+    // The roads and every host's tail, for the hosts' names to keep off.
+    const crossing = asked.size ? [...lines, ...onScreenRuns(rigs.flatMap((r) => (r.look && r.look.tail.length > 1 ? [r.look.tail.map(([x, z]) => onto(here.set(x, ground(x, z), z)))] : [])), px, NEAR_PX)] : [];
+    const placeRects = boxes.filter((b) => b.priority < 1e9).map((b) => ({ x: b.x - b.w / 2, y: b.y - b.h / 2, w: b.w, h: b.h }));
+    for (const [i, at] of asked) {
+      const rig = rigs[i];
+      const w = rig.tagWidth ?? tagWidthGuess(tr(rig.draw.name, lang));
+      const name = { id: `host:${i}`, w, h: 18, priority: 20 + rig.draw.host.weight };
+      const open = tagSpots(at, rig.look!.radiusPx, w, rig.look!.lift).filter((c) => whole({ ...name, ...c }) && !behindAny({ ...name, ...c }, clear));
+      const spots = orderSpots(open, name, discs.get(i)!, [...discs].filter(([j]) => j !== i).map(([, d]) => d), placeRects, crossing);
+      if (spots.length) boxes.push({ ...name, ...spots[0], elsewhere: spots.slice(1) });
+    }
+    const placed = placeNames(boxes);
+    for (const sea of seas) {
+      const spot = placed.get(sea.id);
+      sea.label.visible = !!spot;
+      if (!spot) continue;
+      const [x, z] = seaAt.get(sea.id)!.get(`${spot.x} ${spot.y}`)!;
+      sea.label.position.set(x, 0, z);
+    }
+    for (const n of names) {
+      const spot = placed.get(n.id), at = anchors.get(n.id);
+      n.label.visible = !!spot;
+      if (!spot || !at) continue;
+      const el = n.label.element as HTMLElement;
+      el.style.marginLeft = `${Math.round(spot.x - at.x)}px`;
+      el.style.marginTop = `${Math.round(spot.y - at.y)}px`;
+    }
+    rigs.forEach((rig, i) => {
+      const spot = placed.get(`host:${i}`), at = asked.get(i);
+      rig.tag.visible = !!spot;
+      if (!spot || !at) return;
+      const el = rig.tag.element as HTMLElement;
+      el.style.marginLeft = `${Math.round(spot.x - at.x)}px`;
+      el.style.marginTop = `${Math.round(spot.y - at.y)}px`;
+      // A name standing to the left of its mark ends in its colour chip, so the chip is against the mark.
+      const side = spot.x + (rig.tagWidth ?? tagWidthGuess(tr(rig.draw.name, lang))) / 2 <= at.x + 1 ? 'world-host before' : 'world-host';
+      if (el.className !== side) el.className = side;
+    });
   };
 
   return {
@@ -639,7 +868,8 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       if (trees) trees.visible = (zoom * px.h) / (2 * MAP_HALF_HEIGHT) >= TREES_FROM_PX;
       layRivers((zoom * px.h) / (2 * MAP_HALF_HEIGHT));
       layRoads((zoom * px.h) / (2 * MAP_HALF_HEIGHT), t);
-      const hostsKey = rigs.length ? layHosts(t, ambient, (zoom * px.h) / (2 * MAP_HALF_HEIGHT)) : '';
+      const seen = snapped();
+      const hostsKey = rigs.length ? layHosts(t, ambient, (zoom * px.h) / (2 * MAP_HALF_HEIGHT), (seen.zoom * px.h) / (2 * MAP_HALF_HEIGHT)) : '';
       if (opts.telling) {
         // A scene lights at its `t` and stays lit; the class is only touched when it changes.
         const lit = litScenes(opts.telling.scenes, t);
@@ -677,168 +907,13 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
         const w = (rig.tag.element as HTMLElement).offsetWidth;
         if (w) { rig.tagWidth = w; fitted = ''; }
       }
-      const view = `${zoom.toFixed(3)}|${camera.position.x.toFixed(2)}|${camera.position.z.toFixed(2)}|${px.w}x${px.h}|${hostsKey}|${clear.map((r) => [r.x, r.y, r.w, r.h].map(Math.round).join(',')).join(';')}`;
+      const view = `${seen.zoom}|${seen.x}|${seen.up}|${px.w}x${px.h}|${hostsKey}|${clear.map((r) => [r.x, r.y, r.w, r.h].map(Math.round).join(',')).join(';')}`;
       if (view === fitted) return;
       fitted = view;
-      const across = (2 * MAP_HALF_HEIGHT * aspect) / zoom;
-      const single = namesShown(across);
-      // Diamonds that would lie on one another are parted a little in screen space, so each can be aimed at
-      // (Erebor under Dale); the name of a place goes with its diamond.
-      const points = diamonds.map((d) => onto(d.position));
-      // A crowd of them is one mark with a count (an atlas only: a telling's scenes light one by one), standing
-      // where the one with the most scenes does; the others, and their names, wait for the view to come in.
-      const groups = opts.telling ? [] : clusterMarks(points.map((p, i) => {
-        const id = diamondPlaces[i];
-        return { id, ...p, weight: diamondAt.get(id)!.events.length, keep: id === opts.focus };
-      }), CLUSTER_REACH);
-      const seeds = new Map(groups.map((g) => [g[0], g]));
-      const within = new Set(groups.flatMap((g) => g.slice(1)));
-      const drawn = diamonds.map((_, i) => i).filter((i) => !within.has(i));
-      const shift = spreadMarks(drawn.map((i) => points[i]), DIAMOND_APART);
-      const shifted = new Map<string, { dx: number; dy: number }>();
-      /** Every mark on the screen, where it is drawn and how much room it takes. */
-      const marks: { place: string; x: number; y: number; w: number; h: number; scenes: number }[] = [];
-      const shown = new Set<CSS2DObject>();
-      for (const d of diamonds) d.visible = false;
-      drawn.forEach((i, k) => {
-        const group = seeds.get(i);
-        const o = group ? clusterMark(group) : diamonds[i];
-        const el = o.element as HTMLElement;
-        el.style.marginLeft = `${Math.round(shift[k].dx)}px`;
-        el.style.marginTop = `${Math.round(shift[k].dy)}px`;
-        shifted.set(diamondPlaces[i], shift[k]);
-        const scenes = (group ?? [i]).reduce((n, j) => n + diamondAt.get(diamondPlaces[j])!.events.length, 0);
-        const mark = { place: diamondPlaces[i], x: points[i].x + shift[k].dx, y: points[i].y + shift[k].dy, w: group ? 30 : 22, h: 22, scenes };
-        o.visible = !behindAny({ ...mark, id: '', priority: 0, w: 18, h: 18 }, clear.filter((r) => r.marks));
-        if (o.visible) { marks.push(mark); shown.add(o); markAt.set(el, mark); }
-      });
-      for (const o of gathered.values()) if (!shown.has(o)) o.visible = false;
-      // A list whose mark has gone from the view goes with it.
-      if (openList && [...diamonds, ...gathered.values()].some((o) => o.element === openList!.wrap && !o.visible)) closeList();
-      const absorbed = new Set([...within].map((i) => diamondPlaces[i]));
-      const boxes: NameBox[] = [];
-      /** Where each name's own point falls on the screen, to set it off from there once its place is chosen. */
-      const anchors = new Map<string, { x: number; y: number }>();
-      // The roads as they fall on the screen, so a name can stand off them. A telling keeps off the whole of each
-      // road from the start, painted or not: a name that moved when the pen reached it would hop as the story plays.
-      const lines = draped.map((leg) => leg.map((p) => onto(p)));
-      const studs = pins.map((p) => ({ id: p.id, ...onto(here.set(p.x, p.y + 0.25 * pinsAt, p.z)) }));
-      const pxPerUnitNow = (zoom * px.h) / (2 * MAP_HALF_HEIGHT);
-      for (const n of names) {
-        const by = shifted.get(n.id) ?? { dx: 0, dy: 0 };
-        if (absorbed.has(n.id)) continue;
-        if (!(n.region || single || n.marked || n.id === opts.focus)) continue;
-        if (n.region && !n.marked && n.id !== opts.focus && !regionNamed(n.reach, across)) continue;
-        // A hidden label has no width to measure: take the last one seen, else a guess from its letters.
-        const el = n.label.element as HTMLElement;
-        if (el.offsetWidth) n.width = el.offsetWidth;
-        const w = n.width ?? (el.textContent?.length ?? 8) * (n.region ? 15 : 8);
-        const at = onto(n.label.position);
-        anchors.set(n.id, at);
-        // Between places, the one where more of the year happens is named first (a cluster counts for its seed).
-        const scenes = marks.find((m) => m.place === n.id)?.scenes ?? 0;
-        const box = { id: n.id, w, h: n.region ? 24 : 18, priority: n.region || n.id === opts.focus ? n.rank : n.rank + Math.min(scenes, 99) / 100 };
-        // Its mark is its diamond, else its pin; a region without either is named on its own ground.
-        const stud = studs.find((p) => p.id === n.id);
-        const mark = n.lift ? { x: at.x + by.dx, y: at.y + by.dy } : stud ?? at;
-        const home = n.lift ? { x: mark.x, y: mark.y - n.lift } : at;
-        // The first spot that is whole on the screen and clear of the page, one clear of the roads and of other
-        // pins before one that is not (nameSpots, offRoads). A name cut by the edge reads as a mistake, so with
-        // none it waits.
-        const elsewhere = studs.filter((p) => p.id !== n.id);
-        const open = nameSpots({
-          kind: n.course ? 'long' : n.region ? 'region' : 'point', mark, home, size: box, view: px,
-          others: [...marks.filter((m) => m.place !== n.id), ...elsewhere],
-          more: n.id === opts.focus,
-          room: (marks.find((m) => m.place === n.id)?.w ?? 22) / 2,
-          reach: n.reach * pxPerUnitNow * MAP_VIEW.y,
-          along: n.course ? alongCourse(n.course.map((p) => onto(p)), at) : undefined,
-        }).filter((spot) => onScreen({ ...box, ...spot }, px) && !behindAny({ ...box, ...spot }, clear));
-        // A place the year only happens to hold (no scene, no stop) is not worth a name across a road.
-        const incidental = !n.region && !n.marked && n.id !== opts.focus;
-        const spots = offRoads({ w: box.w, h: box.h + ROAD_ROOM }, open, lines, elsewhere, box)
-          .filter((spot) => !incidental || !crossesRoad({ w: box.w, h: box.h + ROAD_ROOM }, spot, lines));
-        if (!spots.length) continue;
-        boxes.push({ ...box, ...spots[0], elsewhere: spots.slice(1), always: n.id === opts.focus });
-      }
-      // A sea's name: on water with the whole of it, and giving way to every place the year is about. It has
-      // room to move, so it is offered a few spots well apart, the farthest from any shore first.
-      const seaAt = new Map<string, Map<string, readonly [number, number]>>();
-      for (const sea of seas) {
-        const el = sea.label.element as HTMLElement;
-        if (el.offsetWidth) sea.width = el.offsetWidth;
-        const w = sea.width ?? (el.textContent?.length ?? 8) * 9;
-        const box = { id: sea.id, w, h: 20, priority: SEA_RANK };
-        const found: { x: number; y: number }[] = [];
-        const grounds = new Map<string, readonly [number, number]>();
-        const size = `${pxPerUnitNow.toFixed(3)}|${w}`;
-        if (sea.wet.at !== size) sea.wet = { at: size, spots: new Map() };
-        for (const [i, [x, z]] of sea.spots.entries()) {
-          const at = onto(here.set(x, 0, z));
-          if (!onScreen({ ...box, ...at }, px) || behindAny({ ...box, ...at }, clear) || found.some((f) => Math.hypot(f.x - at.x, f.y - at.y) < w / 2)) continue;
-          let wet = sea.wet.spots.get(i);
-          if (wet === undefined) sea.wet.spots.set(i, wet = onWater(sea.outline, x, z, w / 2 / pxPerUnitNow, box.h / 2 / (pxPerUnitNow * MAP_VIEW.y)));
-          if (!wet) continue;
-          found.push(at);
-          grounds.set(`${at.x} ${at.y}`, [x, z]);
-          if (found.length === 6) break;
-        }
-        const spots = offRoads({ w, h: box.h + ROAD_ROOM }, found, lines, studs, box);
-        if (!spots.length) continue;
-        seaAt.set(sea.id, grounds);
-        boxes.push({ ...box, ...spots[0], elsewhere: spots.slice(1) });
-      }
-      // A diamond is drawn whatever else is: every one takes its room, also beside a neighbour's, and no name is let to lie across it.
-      marks.forEach((m, i) => boxes.push({ id: `diamond:${i}`, x: m.x, y: m.y, w: m.w, h: m.h, priority: 1e9, always: true }));
-      // A host's name says whose mark it is, which the telling needs more than the name of a place it merely passes: it ranks above every such name, the heavier host first, and below only the place the view was framed on and a region.
-      const roomForHosts = across < HOST_NAMES_BELOW;
-      // Where each host stands on the screen, and its mark there: a name goes by its own, and off the places' names
-      // where it can (which it still outranks when there is nowhere else to go).
-      const asked = new Map<number, { x: number; y: number }>();
-      const discs = new Map<number, { x: number; y: number; r: number }>();
-      rigs.forEach((rig, i) => {
-        if (!rig.look || !roomForHosts) return;
-        here.set(rig.look.x, ground(rig.look.x, rig.look.z), rig.look.z).project(camera);
-        const at = { x: (here.x * 0.5 + 0.5) * px.w, y: (-here.y * 0.5 + 0.5) * px.h };
-        asked.set(i, at);
-        discs.set(i, { x: at.x, y: at.y - rig.look.lift, r: rig.look.radiusPx });
-      });
-      const placeRects = boxes.filter((b) => b.priority < 1e9).map((b) => ({ x: b.x - b.w / 2, y: b.y - b.h / 2, w: b.w, h: b.h }));
-      for (const [i, at] of asked) {
-        const rig = rigs[i];
-        const w = rig.tagWidth ?? tagWidthGuess(tr(rig.draw.name, lang));
-        const name = { id: `host:${i}`, w, h: 18, priority: 20 + rig.draw.host.weight };
-        const open = tagSpots(at, rig.look!.radiusPx, w, rig.look!.lift).filter((c) => onScreen({ ...name, ...c }, px) && !behindAny({ ...name, ...c }, clear));
-        const spots = orderSpots(open, name, discs.get(i)!, [...discs].filter(([j]) => j !== i).map(([, d]) => d), placeRects);
-        if (spots.length) boxes.push({ ...name, ...spots[0], elsewhere: spots.slice(1) });
-      }
-      const placed = placeNames(boxes);
-      for (const sea of seas) {
-        const spot = placed.get(sea.id);
-        sea.label.visible = !!spot;
-        if (!spot) continue;
-        const [x, z] = seaAt.get(sea.id)!.get(`${spot.x} ${spot.y}`)!;
-        sea.label.position.set(x, 0, z);
-      }
-      for (const n of names) {
-        const spot = placed.get(n.id), at = anchors.get(n.id);
-        n.label.visible = !!spot;
-        if (!spot || !at) continue;
-        const el = n.label.element as HTMLElement;
-        el.style.marginLeft = `${Math.round(spot.x - at.x)}px`;
-        el.style.marginTop = `${Math.round(spot.y - at.y)}px`;
-      }
-      rigs.forEach((rig, i) => {
-        const spot = placed.get(`host:${i}`), at = asked.get(i);
-        rig.tag.visible = !!spot;
-        if (!spot || !at) return;
-        const el = rig.tag.element as HTMLElement;
-        el.style.marginLeft = `${Math.round(spot.x - at.x)}px`;
-        el.style.marginTop = `${Math.round(spot.y - at.y)}px`;
-        // A name standing to the left of its mark ends in its colour chip, so the chip is against the mark.
-        const side = spot.x + (rig.tagWidth ?? tagWidthGuess(tr(rig.draw.name, lang))) / 2 <= at.x + 1 ? 'world-host before' : 'world-host';
-        if (el.className !== side) el.className = side;
-      });
+      // Fitted as the snapped view sees it: names keep their places by their own points meanwhile, and what is
+      // fitted depends on `t` and the view and never on the way here.
+      aim(seen);
+      fitNames(seen.zoom, clear);
     },
 
     resize(w, h) {
