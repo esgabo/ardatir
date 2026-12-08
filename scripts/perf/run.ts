@@ -1,4 +1,4 @@
-// `npm run perf -- [--only <scenario>|smoke] [--profile <name>]`: the emulated performance run (#30).
+// `npm run perf -- [--only <event>|<scenario>|smoke] [--profile <name>]`: the emulated performance run (#30).
 // It builds nothing: it serves the dist/ already there with `vite preview`, runs the smoke checks
 // (smoke.ts) on every profile and visits each scenario cold on the Chromium ones, and writes
 // out/perf/<date>/report.md, report.json and screenshots. It exits 1 on a smoke check, a render
@@ -294,10 +294,16 @@ function commit(): string {
 
 const ENGINES = { chromium, firefox, webkit };
 
+/** The ids of the events the built site can play. */
+function watchable(): string[] {
+  const { events } = JSON.parse(fs.readFileSync('dist/data/index.json', 'utf8')) as { events: { id: string; stage?: string }[] };
+  return events.filter((e) => e.stage).map((e) => e.id);
+}
+
 async function main(): Promise<void> {
   const { values } = parseArgs({ options: { only: { type: 'string' }, profile: { type: 'string' } } });
-  const run = plan(values.only, values.profile);
   if (!fs.existsSync('dist/index.html')) throw new Error('there is no dist/ to measure: run `npm run build` first');
+  const run = plan(values.only, values.profile, watchable());
 
   const date = new Date().toLocaleDateString('en-CA');
   const out = path.join('out', 'perf', date);

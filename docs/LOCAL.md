@@ -111,7 +111,8 @@ npm run build                       # the run looks at what is in dist/
 npm run perf                        # everything: about eighteen minutes on a 4-core machine
 npm run perf -- --only smoke        # the smoke checks alone, on all five profiles: about eight minutes
 npm run perf -- --only smoke --profile iphone
-npm run perf -- --only roast-mutton --profile android-mid
+npm run perf -- --only unexpected-party   # one staged event at all three qualities (the scene review, ART.md item 12)
+npm run perf -- --only world-erebor --profile android-mid   # or one scenario by name
 ```
 
 **WebKit on Debian 12** also needs a few system libraries (the install warns of `libgtk-4.so.1` and `libevent-2.1.so.7`). `sudo npx playwright install-deps webkit` adds them for the whole machine. Without root, unpack them into the browser's own library folder (repeat after Playwright downloads a new WebKit):
@@ -123,15 +124,7 @@ for f in *.deb; do dpkg -x "$f" root; done
 for d in ~/.cache/ms-playwright/webkit-*/minibrowser-*; do cp -a root/usr/lib/x86_64-linux-gnu/*.so* root/lib/x86_64-linux-gnu/*.so* "$d/sys/lib/"; done
 ```
 
-Each profile (`scripts/perf/profiles.ts`) stands for one target of the goal (`MATRIX`):
-
-| Profile | What it is | Stands for | Not covered |
-|---|---|---|---|
-| `laptop` | Chromium, 1280×800 | desktop Chrome | a real GPU |
-| `android-mid` | Chromium, Playwright's Pixel 7, processor four times slower, Slow 4G | Android Chrome on a mid-range phone | a real GPU, heat, memory |
-| `laptop-firefox` | Playwright's Firefox, 1280×800 | desktop Firefox | a real GPU |
-| `laptop-webkit` | Playwright's WebKit, 1280×800 | desktop Safari | Safari itself: this is its engine, built for Linux |
-| `iphone` | Playwright's WebKit as an iPhone 13: 390×664 (what Safari's bars leave of 390×844), pixel ratio 3, touch | iOS Safari | iOS itself: audio unlocking, the moving toolbars, memory limits, speed |
+The five profiles (`scripts/perf/profiles.ts`), what each stands for and what it cannot say are in [`ART.md`](ART.md), "Budgets", with the targets and the numbers.
 
 It starts `vite preview` on a free port and writes `out/perf/<date>/report.md`, `report.json` and screenshots. A run with `--only` or `--profile` replaces that day's report with what it ran.
 
@@ -139,9 +132,10 @@ It starts `vite preview` on a free port and writes `out/perf/<date>/report.md`, 
 
 **Measured scenarios** (`scripts/perf/scenarios.ts`, each naming its quality and `audio=off`, so the software renderer is never taken for a device and measured down) run on `laptop` and `android-mid` only: throttling and bytes on the wire need Chromium, and another engine submits the same draw calls.
 
+- **`--only`** takes a staged event's id (that event at all three qualities, on both measured profiles) or a scenario's name.
 - **Exit 1** when a smoke check fails, a frame costs more than its quality's draw calls or triangles (`RENDER_BUDGETS`, [`ART.md`](ART.md), "Budgets"), a muted visit fetched a recording, or a scene could not be measured whole.
 - **Times** are marked when over target and never fail. They depend on what else the machine is doing.
-- **Frame rates** come from a software renderer (swiftshader): not a device's. Real devices are read with `?perf=1`, above.
+- **Frame rates** come from a software renderer (swiftshader): not a device's. Real devices are read with `?perf=1`, above, against the targets in [`ART.md`](ART.md), "Budgets".
 
 ## Not set up yet
 

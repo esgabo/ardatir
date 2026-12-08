@@ -99,6 +99,16 @@ A non-commercial fan project (DESIGN §10).
 
 ## Budgets
 
+The one page for performance ([#30](https://github.com/esgabo/ardatir/issues/30)). **Bytes and render counts gate**: they come out the same on every machine. **Times are reported** against targets, and **frame rates are checked on real devices**, never under emulation. The measured numbers are of 2026-12-07; the Unexpected Party's stand beside each target, as the first finished scene.
+
+| What | Gates? | Checked by | Where |
+|---|---|---|---|
+| Model and chunk sizes | yes, CI | `npm run content`, `npm run build` | below |
+| What a visitor downloads | yes, CI and deploy | `npm run budget` | "Downloads" |
+| Draw calls and triangles of a frame | yes, locally | `npm run perf` | "Render counts" |
+| Times on an emulated phone | no, reported | `npm run perf` | "Times" |
+| Frame rate | by eye and by `?perf=1`, on devices | [#189](https://github.com/esgabo/ardatir/issues/189) | "Frame rate on real devices" |
+
 **Models**, bytes on disk after `npm run model:pack`, checked by the build (`MODEL_BUDGETS` in `scripts/content/models.ts`):
 
 | Type | Budget |
@@ -113,27 +123,52 @@ A `.blend` source over 20 MB draws a warning. There is no separate triangle or t
 
 **Downloads**: what a visitor fetches, measured on the built site by `npm run budget` after `npm run build` (`BUDGETS` in `scripts/budget.ts`), in CI and again on deploy. Counted as GitHub Pages sends it: JS, CSS, HTML and JSON gzipped; `.glb` and `.mp3` raw. 1 kB = 1000 bytes. Over a budget fails, naming the item and its three largest files.
 
-| Download | Budget | What is counted | Today (2026-12-07) |
+| Download | Budget | What is counted | Measured (2026-12-07) |
 |---|---|---|---|
-| First load (`#/`, to the cosmos' first frame) | 500 kB | `index.html`, the entry chunk and its static imports, the CSS, the `three` and `cosmos` chunks, `data/index.json`, the Ainulindalë's `events/ainulindale.json`, and any recording the player asks for before anyone presses anything (none) | 413 kB |
+| First load (`#/`, to the cosmos' first frame) | 500 kB | `index.html`, the entry chunk and its static imports, the CSS, the `three` and `cosmos` chunks, `data/index.json`, the Ainulindalë's `events/ainulindale.json`, and any recording the player asks for before anyone presses anything (none) | 422 kB |
 | `data/index.json` alone | 250 kB | the part that grows with the content | 184 kB |
-| A cold event (each staged one, reached by a link, muted; over the first load) | 2500 kB | its `events/<id>.json`, the set and models of its `payload` (a model two events share counts in each), and for a diorama the `dioramaStage`, `models` and `sets` chunks and what they import | largest: *Roast Mutton*, 2.2 MB. The Unexpected Party: 1.9 MB |
-| A recording, per event and language | 1000 kB | the `.mp3` | largest: *Riddles in the Dark* (es), 872 kB |
-| The world (over the first load) | 100 kB | the `worldStage` chunk, what only it imports, and the largest `maps/<id>.json` | 12 kB |
-| An arc's telling (over the first load, muted) | 100 kB | its `arcs/<id>.json`, its map, the `worldStage` chunk and what only it imports. Its recordings count as recordings | largest: *The Quest of Erebor*, 17 kB |
+| A cold event (each staged one, reached by a link, muted; over the first load) | 2500 kB | its `events/<id>.json`, the set and models of its `payload` (a model two events share counts in each), and for a diorama the `dioramaStage`, `models` and `sets` chunks and what they import | **The Unexpected Party: 1.94 MB**. Largest: *Roast Mutton*, 2.17 MB |
+| A recording, per event and language | 1000 kB | the `.mp3` | largest: *Riddles in the Dark* (es), 872 kB. The Unexpected Party's are out until re-recorded |
+| The world (over the first load) | 100 kB | the `worldStage` chunk, what only it imports, and the largest `maps/<id>.json` | 15 kB |
+| An arc's telling (over the first load, muted) | 100 kB | its `arcs/<id>.json`, its map, the `worldStage` chunk and what only it imports. Its recordings count as recordings | largest: *The Quest of Erebor*, 20 kB |
 | A cosmos animation (over the first load) | 50 kB | each chunk `scene/cosmos.ts` loads for one event, with what it imports that the front door doesn't | largest: `cosmosRekindled`, 12 kB |
 
 Google Fonts are third-party: the report lists them and does not count them. A recording is fetched only when the visitor plays it unmuted (`src/narration.ts`, #193), so no event's cold number includes one; the check replays that player on the front door, and anything it requests there counts in the first load. A chunk name the report looks for must match exactly one chunk. Vite's manifest, which the report reads, is removed before the site is deployed.
 
 **Render counts**: what one frame may cost at each quality, in any view, the shadow pass counted in the draw calls (`RENDER_BUDGETS` in `src/scene/quality.ts`). Checked by `npm run perf` (local, `docs/LOCAL.md`) at 40 moments of each scenario; over one fails the run. A ceiling is not raised to make a scene pass.
 
-| Quality | Draw calls | Triangles | The Unexpected Party's peak draw calls (2026-12-07), laptop / phone | Its peak triangles |
+| Quality | Draw calls | Triangles | The Unexpected Party's peak draw calls, laptop / phone | Its peak triangles |
 |---|---|---|---|---|
-| `low` | 150 | 300 000 | **263 / 261** (over) | 66 306 / 66 040 |
-| `medium` | 300 | 500 000 | **509 / 509** (over) | 132 782 / 132 556 |
-| `high` | 400 | 750 000 | **510 / 512** (over) | 132 782 / 132 616 |
+| `low` | 150 | 300 000 | **108 / 108** | 66 306 / 66 160 |
+| `medium` | 300 | 500 000 | **199 / 201** | 132 782 / 132 676 |
+| `high` | 400 | 750 000 | **200 / 204** | 132 782 / 132 736 |
 
-Also over at `medium` that day: *Roast Mutton* (516 draw calls) and *The Battle of Five Armies* (495 on a laptop, 377 on a phone). The front door, the map and the Quest of Erebor's telling stay under 40. Triangles are nowhere near their line: what is over is the number of separate things drawn.
+Also at `medium`: *Roast Mutton* 212 draw calls, *The Battle of Five Armies* 269 on a laptop and 217 on a phone (the closest to its line); the front door, the map and the Quest of Erebor's telling stay under 40. Triangles are nowhere near theirs. Draw calls are what a scene runs out of, and they come from materials and separate objects, not from detail: a model's flat colours are drawn together as it loads ([`MODELS.md`](MODELS.md), "Draw calls"). Before that ([#188](https://github.com/esgabo/ardatir/issues/188)) the Party drew 263 / 509 / 510 on a laptop.
+
+**Times**, on the emulated mid-range phone (`android-mid`), from the start of the visit (`TIME_TARGETS` in `scripts/perf/profiles.ts`). Marked in the report when over, never failing it: they move with what else the machine is doing.
+
+| Time | Target | Measured |
+|---|---|---|
+| First paint, any view | ≤ 1 s | the Unexpected Party 0.77 s; the front door 0.80 s |
+| The front door's first canvas frame | ≤ 5 s | 3.7 s |
+| An event ready (whole, on screen) | ≤ 15 s | **the Unexpected Party 14.2 to 14.4 s**; *Roast Mutton* 15.3 s, over ([#209](https://github.com/esgabo/ardatir/issues/209)) |
+
+**Frame rate on real devices**, read with `?perf=1` ([`LOCAL.md`](LOCAL.md), "Reading performance on a device"). No emulated number stands in for these: the harness draws in software, where the Party plays at a few frames a second whatever is done to it.
+
+| Device | Target | The Unexpected Party |
+|---|---|---|
+| A laptop, `high` | **60 fps**: median ≤ 17 ms | not measured yet ([#189](https://github.com/esgabo/ardatir/issues/189)) |
+| A mid-range phone, at the quality it chooses | **30 fps**: median ≤ 33 ms, p95 ≤ 50 ms | not measured yet ([#189](https://github.com/esgabo/ardatir/issues/189)) |
+
+**The emulated matrix.** Each profile of `npm run perf` (`scripts/perf/profiles.ts`) stands for one target of the goal (`MATRIX`). All five run the smoke checks (the front door draws; the Unexpected Party is whole and plays to its end with no console error; on the two phones its caption stays on screen); render counts, times and bytes are measured on the two Chromium ones.
+
+| Profile | What it is | Stands for | Not covered |
+|---|---|---|---|
+| `laptop` | Chromium, 1280×800 | desktop Chrome | a real GPU |
+| `android-mid` | Chromium, Playwright's Pixel 7, processor four times slower, Slow 4G | Android Chrome on a mid-range phone | a real GPU, heat, memory |
+| `laptop-firefox` | Playwright's Firefox, 1280×800 | desktop Firefox | a real GPU |
+| `laptop-webkit` | Playwright's WebKit, 1280×800 | desktop Safari | Safari itself: this is its engine, built for Linux |
+| `iphone` | Playwright's WebKit as an iPhone 13: 390×664 (what Safari's bars leave of 390×844), pixel ratio 3, touch | iOS Safari | iOS itself: audio unlocking, the moving toolbars, memory limits, speed |
 
 **Render quality** (`src/scene/quality.ts`), guessed from the device, corrected by measuring it behind the loading card, overridable with `?quality=`:
 
@@ -164,6 +199,7 @@ Run on a scene before it is called finished. Each line is **pass** or **fail**, 
 9. **No crowding warnings.** `npm run content` prints none.
 10. **Style and IP.** The scene follows the style rules and the book notes above, and nothing in it comes from a film, series or published drawing.
 11. **Quality levels.** Items 3 and 4 still hold with `?quality=low`.
+12. **Performance.** `npm run budget` passes, and `npm run perf -- --only <event>` is within the render budgets at every quality on every profile that measures (`laptop` and `android-mid`).
 
 ### Evidence a review attaches
 
@@ -183,6 +219,8 @@ at `#/event/<id>?t=<t>&lang=<en|es>&quality=high`, plus the darkest `t` and one 
 **A silent full playthrough video** at 1280×800, sidebar closed: open `#/event/<id>?t=0&audio=off&quality=high`, press play, record until the event ends.
 
 **The output of `npm run content`** (item 9).
+
+**The performance report** (item 12): `out/perf/<date>/report.md` from `npm run perf -- --only <event>` after `npm run build`, and the event's line from `npm run budget`.
 
 How to take them:
 

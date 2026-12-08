@@ -100,6 +100,16 @@ Before exporting:
 - **Walk and run cycles** loop seamlessly (first and last frame match) and stay in place (no root motion): the site moves the figure along its track. Make them at a natural pace: a walk covering about 0.8 of the figure's height per second, a run about 2 (`GAIT_PACE` in `src/scene/modelClips.ts`). A figure moving faster or slower on its track plays the cycle faster or slower to match, between half and two and a half times the clip's pace, so feet keep up with the ground.
 - **Playback** (#22): when an action changes, the old clip fades into the new one over a quarter of a second of event time (`FADE_SECONDS`, `actionMix` in `src/timeline.ts`); a figure turns to face each new direction of travel over about a third of a second, the short way round, and keeps facing it while it stands (`headingAt`). All of it is worked out from the keyframes and `t` alone, so a scrub or a deep link lands on the same pose and heading. The selection ring stays under the model, and a selected (followed) character is kept in view: when they walk toward the edge, the camera glides after them.
 
+## Draw calls
+
+A model is drawn once for each material it uses, and again into the shadow map. The exports keep one material per colour (it is what the Blender scripts write, and what a change of palette edits); the site joins them when it loads a model (`src/scene/bake.ts`, #188): the parts of one node that share a **finish** (everything about the material but its colour: roughness, metalness, sides, emission) become one mesh with the colour on its corners. So, when making a model:
+
+- A **colour** costs nothing. A new **finish** costs a draw call (two with shadows) in every figure or node that uses it: reuse the roughness and metalness already there (most things are 0.85 and 0).
+- A new **node** costs its own draw calls. Join the static pieces of a kit into few objects, as the scripts do.
+- Left as exported, because the site drives them by name: `glow-*` materials, `cover-*` and `terrain` nodes; also anything textured or see-through.
+
+What a frame may cost is in [`ART.md`](ART.md), "Budgets"; check an event with `npm run perf -- --only <event>`.
+
 ## Seats
 
 A seated figure (`sit`, `play`) is put on a bench or chair with the keyframe's `y` ([`DESIGN.md`](DESIGN.md) §9.2): the keyframe's `x`, `z` are the seat, and the feet go on the ground a thigh's length in front. `y` = **seat height − seated hip height**, where the seated hip height is the underside of the hips and thighs (what touches the seat, not the joint), not the figure's origin. It is `SIT_HIP` in `src/scene/seats.ts`, a fraction of the figure's height per body type, and `sitY(seat, body, scale)` there does the sum:

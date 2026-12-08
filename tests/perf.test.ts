@@ -203,6 +203,18 @@ describe('the scenarios', () => {
     expect(() => pickScenarios('mirkwood')).toThrow(/front-door/);
   });
 
+  // docs/ART.md, "Scene review checklist", item 12.
+  it('--only takes any staged event, and checks it at every quality', () => {
+    const events = ['unexpected-party', 'roast-mutton', 'guests-of-beorn'];
+    const party = SCENARIOS.filter((s) => s.name.startsWith('unexpected-party-'));
+    expect(pickScenarios('unexpected-party', events)).toEqual(party);
+    expect(pickScenarios('guests-of-beorn', events).map((s) => s.hash)).toEqual(
+      ['low', 'medium', 'high'].map((q) => `#/event/guests-of-beorn?t=0&quality=${q}&audio=off`));
+    expect(plan('roast-mutton', 'android-mid', events).scenarios.map((s) => s.quality)).toEqual(['low', 'medium', 'high']);
+    expect(pickScenarios('front-door', events).map((s) => s.name)).toEqual(['front-door']);
+    expect(() => pickScenarios('mirkwood', events)).toThrow(/staged event/);
+  });
+
   it('the phone is a Pixel 7 on a slowed processor and Slow 4G', () => {
     expect(PROFILES['android-mid']).toMatchObject({ device: 'Pixel 7', cpuThrottle: 4, network: { latencyMs: 150, downKbps: 1600, upKbps: 750 } });
     expect(PROFILES.laptop).toMatchObject({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, cpuThrottle: 1 });
