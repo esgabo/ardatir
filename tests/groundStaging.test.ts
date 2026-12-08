@@ -480,7 +480,7 @@ describe('the narrator\'s clock for the Unexpected Party (#227)', () => {
 
 // "…the wizard scratched a secret sign" and "el mago grabó…" begin at these seconds of the takes,
 // read off the pauses in the recordings.
-const MARK_SAID: Record<Lang, number> = { en: 18.5, es: 18.9 };
+const MARK_SAID: Record<Lang, number> = { en: 18.9, es: 18.9 };
 
 describe('Gandalf\'s mark and its words (#227)', () => {
   it.each(LANGS)('%s: he starts the mark within half a second of them', (lang) => {

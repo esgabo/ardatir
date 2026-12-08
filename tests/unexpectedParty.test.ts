@@ -14,7 +14,8 @@ import { LIGHTS, fireAt, lightAt } from '../src/scene/lighting.ts';
 import { parseModel } from '../src/scene/models.ts';
 import { liftOf, revealAt } from '../src/scene/reveal.ts';
 import { sitY } from '../src/scene/seats.ts';
-import { crowding, headingAt, samplePose } from '../src/timeline.ts';
+import { doorOpen } from '../src/scene/sets.ts';
+import { crowding, headingAt, onTile, samplePose } from '../src/timeline.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const built = buildContent(path.join(root, 'content'));
@@ -429,5 +430,57 @@ describe('the fire', () => {
       const p = samplePose(tr, song + 0.1);
       expect(Math.hypot(p.x - where(fire!).x, p.z - where(fire!).z), `${tr.characterId} is in the fire's room`).toBeLessThan(room);
     }
+  });
+});
+
+/**
+ * The next evening's company is not seen in the morning (#227): ch. 1 has the mark bring them the
+ * day after. So nothing of an arriving dwarf is on any screen before the card that says "The next
+ * evening", and Gandalf, who marked the door, has left the screen by then.
+ */
+describe('the morning and the next evening', () => {
+  const card = party.narration.find((n) => n.id === 'dwarves')!.t;
+  // The stage's own shape: a phone; 1280×800 with the sidebar open and shut; 1920×1080 with it shut.
+  const SCREENS = { phone: PHONE_ASPECT, '1280×800': 900 / 800, '1280×800, no sidebar': 1204 / 800, '1920×1080, no sidebar': 1844 / 1080 };
+  /** Is any part of this figure on the screen at t? The camera is isometric: see framing.ts. */
+  const seen = (id: string, t: number, aspect: number) => {
+    const p = at(id, t);
+    if (!onTile(p)) return false;
+    const shot = frame(t)!;
+    const halfUp = HALF_HEIGHT / zoomForShot(shot, aspect);
+    const dx = p.x - shot.x, dz = p.z - shot.z;
+    const across = (dx - dz) / Math.SQRT2, up = -(dx + dz) / Math.sqrt(6);
+    const tall = 0.82 * scale.get(id)! * Math.sqrt(2 / 3);
+    return Math.abs(across) < halfUp * aspect + 0.25 && up + tall > -halfUp && up < halfUp;
+  };
+
+  it.each(Object.entries(SCREENS))('%s: no arriving dwarf is seen before the card', (_, aspect) => {
+    const early: string[] = [];
+    for (const id of DWARVES) {
+      for (let t = 0; t < card; t += 0.001) if (seen(id, t, aspect)) { early.push(`${id} at t = ${t.toFixed(3)}`); break; }
+    }
+    expect(early).toEqual([]);
+  });
+
+  it.each(Object.entries(SCREENS))('%s: Gandalf is out of the frame when the card comes', (_, aspect) => {
+    expect(seen('gandalf', card - 0.001, aspect)).toBe(false);
+    expect(seen('gandalf', card + 0.02, aspect)).toBe(false);
+    expect(seen('gandalf', 0.3, aspect), 'and he is seen making the mark').toBe(true);
+  });
+
+  it('keeps the door shut but for the moment of the mark', async () => {
+    const file = fs.readFileSync(path.join(root, 'assets/kits/shire/bag-end.glb'));
+    const model = await parseModel(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
+    model.scene.updateMatrixWorld(true);
+    let door: THREE.Object3D | undefined;
+    model.scene.traverse((o) => { if (!door && o.name.startsWith('door')) door = o; });
+    const centre = new THREE.Box3().setFromObject(door!).getCenter(new THREE.Vector3());
+    const open = (t: number) => doorOpen(Math.min(...party.tracks!.map((k) => samplePose(k, t)).map((p) => Math.hypot(p.x - centre.x, p.z - centre.z))));
+    // from when Bilbo has shut himself in until the card
+    const seconds: number[] = [];
+    for (let t = 0.24; t < card; t += 0.0005) if (open(t) > 0.05) seconds.push(t * party.durationSeconds);
+    expect(seconds.length * 0.0005 * party.durationSeconds, 'seconds ajar').toBeLessThan(1.7);
+    const mark = track('gandalf').keyframes.find((k) => k.thought?.en.startsWith('A little mark'))!.t;
+    expect(open(mark), 'he is at the door for it').toBeGreaterThan(0.5);
   });
 });
