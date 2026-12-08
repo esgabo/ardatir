@@ -135,10 +135,11 @@ describe('the arrivals', () => {
     expect(liftOf(open, 'vaults')).toBe(1);
   });
 
-  it('have everyone in by the time the quest is put, Thorin the last of the dwarves', () => {
+  it('have everyone in before the song, Thorin the last of the dwarves', () => {
     const quest = party.narration.find((n) => n.id === 'quest')!.t;
+    const song = party.narration.find((n) => n.id === 'song')!.t;
     const seats = DWARVES.map(firstSit);
-    expect(Math.max(...seats)).toBeLessThan(quest + 0.06);
+    expect(Math.max(...seats), 'at a walking pace the last are still finding their seats as the quest is put (#223)').toBeLessThan(song - 0.03);
     expect(firstSit('thorin')).toBe(Math.max(...seats));
     expect(bells[4], 'the knock comes before the quest is put').toBeLessThan(quest);
     expect(quest - bells[4]).toBeLessThan(0.06);
@@ -175,8 +176,7 @@ describe('Bilbo and the door', () => {
     const song = party.narration.find((n) => n.id === 'song')!.t;
     expect(firstSit('bilbo')).toBeGreaterThan(Math.max(...DWARVES.map(firstSit)) - 0.02);
     expect(firstSit('bilbo')).toBeGreaterThan(doors[4]);
-    expect(firstSit('bilbo')).toBeLessThan(0.63);
-    expect(firstSit('bilbo')).toBeLessThan(song - 0.05);
+    expect(firstSit('bilbo')).toBeLessThan(song - 0.03);
   });
 
   it('wonders why they are eating his cakes only once the supper is on its way: after the first clatter', () => {

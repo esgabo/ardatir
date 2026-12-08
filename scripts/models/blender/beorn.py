@@ -82,7 +82,7 @@ BENCH_Z = (TABLE[2] - 0.5, TABLE[3] + 0.5)
 BEDS = ((0.15, -5.12, 'x'), (1.25, -5.12, 'x'), (2.35, -5.12, 'x'),          # behind the north bench
         (0.15, -2.9, 'x'), (1.42, -2.9, 'x'), (2.52, -2.9, 'x'),             # before the south bench
         (-1.17, -4.62, 'z'), (-0.79, -4.62, 'z'), (-1.17, -3.52, 'z'), (-0.79, -3.52, 'z'),
-        (-3.13, -4.0, 'z'), (-1.48, -2.82, 'x'),                               # west and south of it
+        (-3.13, -4.0, 'z'), (-1.42, -2.76, 'x'),                               # west and south of it
         (-2.75, -5.12, 'x'), (-1.75, -5.12, 'x'))                            # north of it
 LONG_BED = (-2.72, -2.9)                  # Gandalf's, along x: half as long again (#222)
 # The gate in the thorn hedge, and the lane of flowers in from it.

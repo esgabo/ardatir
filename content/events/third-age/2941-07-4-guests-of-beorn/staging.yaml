@@ -71,7 +71,7 @@ beats:
   bear: 0.67
   ponies: 0.84
 tracks:
-  # Beorn goes out after supper and is not seen again until he comes home at dawn: what pads
+  # Beorn stays while the supper is served (#223), then goes out and is not seen again until he comes home at dawn: what pads
   # round the house in the night is heard, never shown (ch. 7, #222). Everyone walks at about 65 tile units a unit of t, which is 1.0 to 1.6 m/s muted or heard
   # (#216, tests/groundStaging.test.ts). Seven dwarves sit to supper on the benches (a seated `y` is
   # the bench's 0.30 less the seated hip: sitY, seats.ts), six stand about the hearth and the table,
@@ -82,14 +82,14 @@ tracks:
     keyframes:
       - { t: 0, x: 3.17, z: -4.05, action: idle, thought: { en: "Visitors again. I like them better as stories.", es: "Otra vez visitas. Me gustan más como cuentos." } }
       - { t: 0.33, x: 3.17, z: -4.05, action: talk, thought: { en: "Tell me more. What came after the goblins?", es: "Cuéntame más. ¿Qué pasó tras los trasgos?" } }
-      - { t: 0.47, x: 3.17, z: -4.05, action: talk }
-      - { t: 0.4892, x: 3.35, z: -2.85, action: walk }
-      - { t: 0.5424, x: 0, z: -2.85, action: walk }
-      - { t: 0.5622, x: 0, z: -1.6, action: walk, thought: { en: "Goblins and wargs, they said. I will see for myself.", es: "Trasgos y huargos, dijeron. Lo veré con mis propios ojos." } }
-      - { t: 0.5959, x: -0.3, z: 0.5, action: walk }
-      - { t: 0.6562, x: -1.35, z: 4.15, action: walk }
-      - { t: 0.6776, x: -1.35, z: 5.5, action: walk }
-      - { t: 0.7094, x: -1.35, z: 7.5, action: idle }
+      - { t: 0.535, x: 3.17, z: -4.05, action: talk }
+      - { t: 0.5536, x: 3.35, z: -2.85, action: walk }
+      - { t: 0.6049, x: 0, z: -2.85, action: walk }
+      - { t: 0.624, x: 0, z: -1.6, action: walk, thought: { en: "Goblins and wargs, they said. I will see for myself.", es: "Trasgos y huargos, dijeron. Lo veré con mis propios ojos." } }
+      - { t: 0.6565, x: -0.3, z: 0.5, action: walk }
+      - { t: 0.7066, x: -1.35, z: 4.15, action: walk }
+      - { t: 0.7235, x: -1.35, z: 5.5, action: walk }
+      - { t: 0.7486, x: -1.35, z: 7.5, action: idle }
       - { t: 0.85, x: -1.35, z: 7.5, action: idle }
       - { t: 0.8794, x: -1.35, z: 5.5, action: walk }
       - { t: 0.8993, x: -1.35, z: 4.15, action: walk }
@@ -333,9 +333,9 @@ tracks:
       - { t: 0.3867, x: -1.9, z: -3.3, action: idle }
       - { t: 0.5, x: -1.9, z: -3.3, action: talk }
       - { t: 0.627, x: -1.9, z: -3.3, action: idle }
-      - { t: 0.637, x: -1.48, z: -2.82, y: 0.04, action: sleep, look: { x: -2.48, z: -2.82 } }
-      - { t: 0.831, x: -1.48, z: -2.82, y: 0.04, action: sleep, look: { x: -2.48, z: -2.82 } }
-      - { t: 0.8409, x: -0.9, z: -2.7, action: walk }
+      - { t: 0.6386, x: -1.42, z: -2.76, y: 0.04, action: sleep, look: { x: -2.42, z: -2.76 } }
+      - { t: 0.831, x: -1.42, z: -2.76, y: 0.04, action: sleep, look: { x: -2.42, z: -2.76 } }
+      - { t: 0.8403, x: -0.9, z: -2.7, action: walk }
       - { t: 0.8549, x: 0, z: -2.4, action: walk }
       - { t: 0.8726, x: 0.1, z: -1.2, action: walk }
       - { t: 0.9082, x: -0.4, z: 1.17, action: idle }
