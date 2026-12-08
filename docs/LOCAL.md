@@ -99,7 +99,7 @@ Never use a reference clip of a real person.
 
 ## Reading performance on a device
 
-Open the site with `?perf=1` on the end of the address, for example `…/#/event/unexpected-party?perf=1`. A readout appears at the top right and stays for that tab; `?perf=0` removes it. Let the scene play for a few seconds, press **Copy** and paste the line into the issue. Add `&quality=low`, `medium` or `high` to measure one level (the browser remembers it; `&quality=auto` goes back to the guess for that visit). Frame rates from a headless browser without a GPU mean nothing; draw calls and triangles are the same everywhere.
+Open the site with `?perf=1` on the end of the address, for example `…/#/event/unexpected-party?perf=1`. A readout appears at the top right and stays for that tab; `?perf=0` removes it. Let the scene play for a few seconds, press **Copy** and paste the line into the issue. Add `&quality=low`, `medium` or `high` to measure one level (the browser remembers it as your choice). Without it the device is measured behind the loading card and may be taken a level down (the readout then says *measured at … ms*); `&quality=auto` forgets both your choice and the measured level and measures again. Frame rates from a headless browser without a GPU mean nothing; draw calls and triangles are the same everywhere.
 
 ## Performance runs
 
@@ -137,7 +137,7 @@ It starts `vite preview` on a free port and writes `out/perf/<date>/report.md`, 
 
 **Smoke checks**, on every profile (`scripts/perf/smoke.ts`): the front door's canvas is not blank (looked at where Arda is on screen, since it opens on the Void); the Unexpected Party at `quality=low` is whole and plays to its end with no console error; on `android-mid` and `iphone` its caption is wholly on the screen at three passages. Nothing is painted while it plays: every frame still runs and is submitted, but painting 78 s of them in software takes many minutes.
 
-**Measured scenarios** (`scripts/perf/scenarios.ts`, each naming its quality and `audio=off`) run on `laptop` and `android-mid` only: throttling and bytes on the wire need Chromium, and another engine submits the same draw calls.
+**Measured scenarios** (`scripts/perf/scenarios.ts`, each naming its quality and `audio=off`, so the software renderer is never taken for a device and measured down) run on `laptop` and `android-mid` only: throttling and bytes on the wire need Chromium, and another engine submits the same draw calls.
 
 - **Exit 1** when a smoke check fails, a frame costs more than its quality's draw calls or triangles (`RENDER_BUDGETS`, [`ART.md`](ART.md), "Budgets"), a muted visit fetched a recording, or a scene could not be measured whole.
 - **Times** are marked when over target and never fail. They depend on what else the machine is doing.

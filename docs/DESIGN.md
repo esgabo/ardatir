@@ -311,11 +311,12 @@ A wait should feel like the opening of the scene, not a machine working. **Never
 
 - **The first paint** is in `index.html` with inline CSS and no JavaScript: the field the cosmos opens on (`#020308`), the wordmark *Ardatir* and *a watch over Arda*, in a stack that names an old-style serif per platform for when the web font has not arrived. `main.ts` turns the subtitle into the reading language and takes it away when the first view is on screen and has drawn a frame, so the words fade as that view comes up. On the **front door** that is the Void, on the same field, so nothing jumps; on a first visit the opening (§3.5) follows.
 - **A staged event's title card** (`src/loadingCard.ts`) shows what `index.json` already knows, so it needs nothing fetched: the title, the place and the honest date in the event card's words (a foretold event carries its badge and who foretold it, §4.8), and the summary's first sentence. A wait that teaches something is worth having. Under the title a thin **gold thread** is drawn to the bytes that have arrived: the set and the models of the event's `payload`, a failed file counting as arrived. It grows from the middle, never goes back and never creeps on its own; with nothing to fetch there is none.
-- **A map's card** (§2, World) says its name and the year in words (*Middle-earth · 2941, Third Age*; the age alone when no year was asked). Its thread counts **steps**, not bytes, each as long as the others: the geography fetched, then the terrain built. The device builds that terrain itself, **a slice of about 10 ms at a time** (`src/scene/slices.ts`), so the card can come up and draw meanwhile instead of the page freezing on the view being left.
+- **A map's card** (§2, World) says its name and the year in words (*Middle-earth · 2941, Third Age*; the age alone when no year was asked). Its thread counts **steps**, not bytes, each as long as the others: the geography fetched, then the terrain built. The device builds that terrain itself, **a slice of about 10 ms at a time** (`src/scene/slices.ts`), so the card can come up and draw meanwhile instead of the page freezing on the view being left. A build is kept while any load still wants that map, so changing the language meanwhile does not start it again.
 - **A telling's card** (§4.10) says its title and, once the arc's own file is here (one more step), its **first passage** in the reading language: the story starts being told while its map is made.
 - **When** (`src/loading.ts`, pure): no card if the scene is whole within **300 ms** (a cached revisit shows nothing); a card once up stays at least **700 ms**, so it never flickers past unread; it leaves over **500 ms** with the scene coming up under it; after **20 s** it leaves even if something is missing, and the placeholders stand in. It never leaves before there is a stage to show.
 - **Shaders are warmed up behind it** (`src/scene/warmUp.ts`): three.js compiles each the first time it is drawn, so before a card leaves, the stage is sized, set to the moment it opens at and handed to `compileAsync` (waited for 5 s at most). Only the shadow pass's own shader is left for the first drawn frame, which is still under the card.
-- **Nothing moves under it.** The stage is built behind the card and swapped in only when whole (what it fetches has arrived, its shaders are compiled). The clock and `t` wait until the card has gone, so a deep link's `?t=` lands exactly, and the scrubber's knob already stands there; a *Play* pressed meanwhile (or Space) is remembered, shown on the button, and starts once the scene is revealed. The view being left stays as it was until the card covers it, and falls silent then. Turning back before the new one arrives drops the card: the scene or telling that was playing comes back **paused** (the card stopped it), at the URL's `t`, or where it had got to when the URL names none.
+- **The device is measured behind it** (§9.1) once the shaders are warm, where the quality is nobody's choice.
+- **Nothing moves under it.** The stage is built behind the card and swapped in only when whole (what it fetches has arrived, its shaders are compiled, the device measured). The clock and `t` wait until the card has gone, so a deep link's `?t=` lands exactly, and the scrubber's knob already stands there; a *Play* pressed meanwhile (or Space) is remembered, shown on the button, and starts once the scene is revealed. The view being left stays as it was until the card covers it, and falls silent then. Turning back before the new one arrives drops the card: the scene or telling that was playing comes back **paused** (the card stopped it), at the URL's `t`, or where it had got to when the URL names none.
 - **What it covers:** the stage only. The sidebar, the top bar (which already names where you are going) and the transport stay in the visitor's hands; of the transport only play and mute are live, and a map, which has no clock, has no transport at all. The scene's own cards wait with it.
 - **Reduced motion:** the thread jumps to its length and the card only crossfades.
 - **Not carded:** the front door's first load keeps the first paint until the cosmos is up, and the opening (§3.5) is a welcome of its own.
@@ -1308,12 +1309,28 @@ the same frame.
   shadow behind it. Not ambient occlusion, and not pretending to be: a screen-space pass is the
   first thing that would fail on a phone.
 - **A quality setting** (`src/scene/quality.ts`), `low` / `medium` / `high`, guessed from what the
-  browser will say for free and overridable with `?quality=`, which is then remembered. It turns
+  browser will say for free, then measured (below), and overridable with `?quality=`, which is then
+  remembered. It turns
   the shadow map, the pixel ratio and the counts of small moving things down together. Contact
   shadows and the haze stay on all the way down: the discs are nearly free and are the only thing
   holding figures to the ground once the shadow map goes, and the haze is a term in shaders
   three.js already compiles, so switching it off would buy nothing and cost the scene its depth.
-  Measuring what a device can actually do, rather than guessing, is #30.
+- **The device is measured, not only guessed** (`src/scene/measure.ts`, #187). Quality is a cost and
+  never story, so it may change; but shadows switched off in the middle of a scene pop. So it is
+  measured where nobody sees it: behind the loading card (the first paint, on the front door), after
+  the shaders are warmed up (§3.7), the scene about to be shown is drawn 24 times, and each drawing
+  is timed to its end (a one-pixel read waits for the graphics processor). Not the gap between
+  frames: that follows the screen's refresh, and a screen held to 30 a second would look slow. With
+  at least 20 frames, a median over **33 ms** takes it **one level down**, never below `low`: the
+  pixel ratio and the shadow map at once, the particle counts and the map's grid and trees from the next stage.
+  - Only a quality nobody chose is measured: never one asked for in the URL or remembered as the
+    visitor's own, and not one already `low`.
+  - Once per load that has a card to hide it, and never upwards. The result is remembered apart from
+    the visitor's own choice (`ardatir.quality.measured`, beside `ardatir.quality`), and the next
+    visit starts from it. `?quality=auto` forgets both and measures again.
+  - A load with no card (whole within 300 ms) is not measured. A measurement whose cover goes (the
+    visitor turns back, or the card gives up at 20 s) is thrown away.
+  - `?perf=1` says *measured*, with the median it was measured at.
 
 ### 9.2 Where a figure stands (#81)
 
@@ -1591,3 +1608,4 @@ fade as they come between the camera and the room). Decided 2026-12-06 (#77).
 - **A standalone journey view**: *There and Back Again* end to end, outside any arc (§4.10). Worth having, not designed yet; it should draw the road exactly as an arc's `roads` does.
 - **Family trees** (#89, §3.6, §4.11): the format and the view are designed; the content is the larger half. The four worth authoring first are the house of Finwë, Durin's line, the Line of Elros through to Aragorn, and the Baggins/Took/Brandybuck knot. Open within the design: whether the generation bands ever want a **second arrangement for a single line** (Durin's twenty generations read as a column already, but twenty cards is a long scroll on a phone), and how far **`up=all` on a crowded house** can go before the collapse chips are doing all the work. Both are answerable only by drawing it.
 - **World view**: Middle-earth's map is built and reachable (§2, #132, #133, #137): its geography is data in `content/maps/`, its land is built in code, the World button opens it, and a year draws its journeys and scenes (#138). An arc plays over it (#140), with its hosts drawn as marks (#141). Still to come: the other maps' stages (Beleriand's geography is drawn, #142). The palette is A (#143); B is kept, one line away, should Gabriel ask for it. Not decided: whether the atlas should ever follow a moment within its year.
+| 2026-12-07 | **The device's quality is measured** (#187): behind the loading card, after the warm-up, 24 drawings of the scene about to be shown; a median over 33 ms goes one level down, never up. Only where nobody chose the quality; remembered apart from the visitor's own choice; `?quality=auto` forgets both (§9.1). |

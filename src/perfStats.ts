@@ -1,6 +1,6 @@
 // The sums behind the ?perf readout (perfHud.ts): pure, so they can be tested without a browser.
 
-import type { DeviceHints, Quality, QualitySource } from './scene/quality';
+import type { DeviceHints, Quality, QualitySource } from './scene/quality.ts';
 
 /** How much of the recent past the frame figures describe. */
 const WINDOW_MS = 5000;
@@ -35,6 +35,8 @@ export function frameStats(frameMs: readonly number[], windowMs = WINDOW_MS): Fr
 export interface Readout extends FrameStats, DeviceHints {
   quality: Quality;
   why: QualitySource;
+  /** The last measurement behind a loading card this visit (measure.ts): each frame's drawing time. */
+  measured?: { median: number; frames: number[] };
   pixelRatio: number;
   /** The drawing buffer, in device pixels. */
   canvas: string;
@@ -48,6 +50,11 @@ export interface Readout extends FrameStats, DeviceHints {
 /** One decimal, which is as much as a frame time is worth. */
 export const tenth = (v: number): string => String(Math.round(Number(v.toFixed(1)) * 10) / 10);
 
+/** Why the quality is what it is, with the figure it was measured at when there is one. */
+export function whyText({ why, measured }: Pick<Readout, 'why' | 'measured'>): string {
+  return why === 'measured' && measured ? `measured at ${tenth(measured.median)} ms over ${measured.frames.length} frames` : why;
+}
+
 /** The whole readout on one line, for pasting into an issue. */
 export function perfLine(r: Readout): string {
   return [
@@ -55,7 +62,7 @@ export function perfLine(r: Readout): string {
     `median ${tenth(r.median)} ms`,
     `p95 ${tenth(r.p95)} ms`,
     `long ${r.longFrames}`,
-    `quality ${r.quality} (${r.why})`,
+    `quality ${r.quality} (${whyText(r)})`,
     `dpr ${r.pixelRatio}`,
     `canvas ${r.canvas}`,
     `calls ${r.drawCalls}`,

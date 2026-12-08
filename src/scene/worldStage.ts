@@ -24,7 +24,7 @@ import type { LinePoint } from '../data/geometry';
 import { alongCourse, behindAny, clusterMarks, courseOutline, crossesRoad, focusFraming, isRegion, listPlace, mapPoint, namesShown, nameSpots, offRoads, onScreen, onScreenRuns, onWater, orderSpots, placeNames, regionNamed, regionWeight, pinScale, riverPx, ROAD_DASHES, roadStyles, scopeFraming, seaSpots, slideOntoMap, spreadMarks, tagSpots, wholeMapFraming, type NameBox, type ScreenRect } from './mapView';
 import { QUALITY, type QualitySettings } from './quality';
 import { roadStrip, samplePath, smoothPath } from './roads';
-import { inSlices } from './slices';
+import { onceInSlices } from './slices';
 import type { Stage } from './stage';
 import { disposeTree } from './util';
 
@@ -32,6 +32,9 @@ import { disposeTree } from './util';
 const terrains = new Map<string, Terrain>();
 
 const terrainKey = (geo: MapGeography, cell: number, palette: PaletteId) => `${geo.id}:${cell}:${palette}`;
+
+/** Terrains being built a slice at a time. */
+const building = new Map<string, Promise<Terrain | undefined>>();
 
 /** The terrain for a map at a cell in a palette (built once per visit: it is the one slow thing here). */
 function terrainFor(geo: MapGeography, cell: number, palette: PaletteId): Terrain {
@@ -43,12 +46,14 @@ function terrainFor(geo: MapGeography, cell: number, palette: PaletteId): Terrai
 
 /**
  * Build a map's terrain ahead of its stage, a slice at a time, so the loading card can come up and
- * draw meanwhile (docs/DESIGN.md §3.7). False when it was dropped before it was done.
+ * draw meanwhile (docs/DESIGN.md §3.7). False when it was dropped before it was done. `unwanted`
+ * says that no load wants this map any more: until then a build is kept, and a load that overtakes
+ * another for the same map (a language change) waits for it rather than starting again.
  */
-export async function prepareTerrain(geo: MapGeography, quality: QualitySettings, cancelled: () => boolean, palette: PaletteId = MAP_PALETTE): Promise<boolean> {
+export async function prepareTerrain(geo: MapGeography, quality: QualitySettings, unwanted: () => boolean, palette: PaletteId = MAP_PALETTE): Promise<boolean> {
   const key = terrainKey(geo, quality.mapCell, palette);
   if (terrains.has(key)) return true;
-  const built = await inSlices(terrainSteps(geo, { cell: quality.mapCell, palette: PALETTES[palette] }), { cancelled });
+  const built = await onceInSlices(building, key, () => terrainSteps(geo, { cell: quality.mapCell, palette: PALETTES[palette] }), { cancelled: unwanted });
   if (built) terrains.set(key, built);
   return !!built;
 }

@@ -3,14 +3,14 @@
 // import() from main.ts, only when asked for: never import it statically.
 
 import type * as THREE from 'three';
-import { frameStats, perfLine, shortAgent, tenth, type Readout } from './perfStats';
-import type { DeviceHints, Quality, QualitySource } from './scene/quality';
+import { frameStats, perfLine, shortAgent, tenth, whyText, type Readout } from './perfStats';
+import type { DeviceHints } from './scene/quality';
 import './perfHud.css';
 
 export interface PerfSources {
   renderer: THREE.WebGLRenderer;
-  quality: Quality;
-  why: QualitySource;
+  /** Asked every time: a measurement behind a loading card may take the quality down mid-visit. */
+  quality: () => Pick<Readout, 'quality' | 'why' | 'measured'>;
   device: DeviceHints;
 }
 
@@ -22,7 +22,7 @@ export interface PerfHud {
 /** Frames kept: more than 5 s of them at any refresh rate we will meet. */
 const KEPT = 1500;
 
-export function mountPerfHud({ renderer, quality, why, device }: PerfSources): PerfHud {
+export function mountPerfHud({ renderer, quality, device }: PerfSources): PerfHud {
   // three.js clears its counts after the shadow pass, which would leave the shadows out. We clear
   // them ourselves instead, once a frame: whichever of this loop and the app's runs first in a
   // frame, exactly one render falls between two clearings.
@@ -35,8 +35,7 @@ export function mountPerfHud({ renderer, quality, why, device }: PerfSources): P
 
   const read = (): Readout => ({
     ...frameStats(frames),
-    quality,
-    why,
+    ...quality(),
     pixelRatio: renderer.getPixelRatio(),
     canvas: `${renderer.domElement.width}×${renderer.domElement.height}`,
     ...counts,
@@ -61,7 +60,8 @@ export function mountPerfHud({ renderer, quality, why, device }: PerfSources): P
     text.textContent = [
       `${r.fps === null ? '–' : tenth(r.fps)} fps · ${r.longFrames} long`,
       `median ${tenth(r.median)} · p95 ${tenth(r.p95)} ms`,
-      `${r.quality} (${r.why}) · dpr ${r.pixelRatio} · ${r.canvas}`,
+      `${r.quality} (${whyText(r)})`,
+      `dpr ${r.pixelRatio} · ${r.canvas}`,
       `${r.drawCalls} calls · ${r.triangles.toLocaleString('en')} tris`,
       `${r.cores ?? '?'} cores · ${r.memory ?? '?'} GB · ${r.coarsePointer ? 'coarse' : 'fine'}`,
       r.agent,

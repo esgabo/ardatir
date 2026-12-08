@@ -12,6 +12,8 @@ import { t as ui, tr, type UiKey } from './i18n';
 export const SHOW_AFTER_MS = 300;
 /** A card that has come up stays at least this long, so it never flickers past unread. */
 export const STAY_MS = 700;
+/** How long the card takes to come up (`ld-fade`, style.css): until then what is under it shows through. */
+export const FADE_IN_MS = 300;
 /** How long the card takes to leave, with the scene coming up under it. */
 export const LEAVE_MS = 500;
 /** However little has arrived by now, the card leaves and the placeholders stand in. */

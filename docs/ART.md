@@ -135,7 +135,7 @@ Google Fonts are third-party: the report lists them and does not count them. A r
 
 Also over at `medium` that day: *Roast Mutton* (516 draw calls) and *The Battle of Five Armies* (495 on a laptop, 377 on a phone). The front door, the map and the Quest of Erebor's telling stay under 40. Triangles are nowhere near their line: what is over is the number of separate things drawn.
 
-**Render quality** (`src/scene/quality.ts`), guessed from the device, overridable with `?quality=`:
+**Render quality** (`src/scene/quality.ts`), guessed from the device, corrected by measuring it behind the loading card, overridable with `?quality=`:
 
 | | `high` | `medium` | `low` |
 |---|---|---|---|
@@ -144,7 +144,10 @@ Also over at `medium` that day: *Roast Mutton* (516 draw calls) and *The Battle 
 | Max pixel ratio | 2 | 1.5 | 1 |
 | Smoke puffs / fireflies / spray points | 9 / 9 / 40 | 6 / 6 / 22 | 4 / 4 / 10 |
 
-A scene must read at every level: nothing the story needs may depend on shadows or on the number of particles.
+- A visit starts at what `?quality=` asks, else the visitor's own remembered choice, else the level the device was last measured at, else the guess from cores, memory and touch.
+- Where nobody chose it, the device draws the scene 24 times behind the loading card; a median over **33 ms** takes it one level down before the scene is seen (never up). The pixel ratio and the shadow map change at once; the particle counts and the map's grid and trees with the next stage. A screenshot or review always names `quality`, so it is never measured.
+
+A scene must read at every level: nothing the story needs may depend on shadows or on the number of particles. A device can arrive at `medium` or `low` without anyone asking for it.
 
 ## Scene review checklist
 

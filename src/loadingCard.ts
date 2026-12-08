@@ -9,6 +9,8 @@ import { loadingView, SHOW_AFTER_MS, type CardText, type LoadingState } from './
 export interface Loading {
   /** The card is on the page, over whatever is under it: the clock waits. */
   readonly up: boolean;
+  /** How long it has been up; undefined when there is no card, or it is on its way out. */
+  shownFor(): number | undefined;
   /** What the thread is drawn from, for a load that knows before its stage is built (a map's steps). */
   counts(files: LoadingState['files']): void;
   /** More is known of what is coming (a telling's first passage): the card says it. */
@@ -131,6 +133,7 @@ export function openLoading(root: HTMLElement, text: CardText, onShow: () => voi
 
   return {
     get up() { return up; },
+    shownFor() { return up && !leaving ? performance.now() - start - state.shownAtMs! : undefined; },
     counts(files) { state.files = files; tick(); },
     say(next) { words = next; write(); },
     built(files, ready) {
