@@ -318,6 +318,24 @@ function crosses(a: Spot, b: Spot, c: Spot, w: number, h: number): boolean {
   return true;
 }
 
+/**
+ * The stretches of these lines that reach within `margin` pixels of the screen, as unbroken runs. A name is kept
+ * only whole on the screen, so no other stretch can lie through one, and most of a road is elsewhere on a close shot.
+ */
+export function onScreenRuns(lines: readonly (readonly Spot[])[], view: { w: number; h: number }, margin: number): Spot[][] {
+  const runs: Spot[][] = [];
+  for (const line of lines) {
+    let run: Spot[] | undefined;
+    for (let i = 1; i < line.length; i++) {
+      const a = line[i - 1], b = line[i];
+      const off = Math.max(a.x, b.x) < -margin || Math.min(a.x, b.x) > view.w + margin || Math.max(a.y, b.y) < -margin || Math.min(a.y, b.y) > view.h + margin;
+      if (off) { run = undefined; continue; }
+      if (run) run.push(b); else runs.push(run = [a, b]);
+    }
+  }
+  return runs;
+}
+
 /** Whether any road runs through a box of this size at `s`. */
 export function crossesRoad(size: { w: number; h: number }, s: Spot, roads: readonly (readonly Spot[])[]): boolean {
   return roads.some((line) => line.some((p, i) => i > 0 && crosses(line[i - 1], p, s, size.w, size.h)));
@@ -344,7 +362,10 @@ export function alongCourse(course: readonly Spot[], from: Spot, step = 12, reac
   const spots: Spot[] = [];
   course.forEach((b, i) => {
     if (i === 0) return;
-    const a = course[i - 1], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / step));
+    const a = course[i - 1];
+    // A stretch wholly out of reach is not walked: on a close shot a course runs for thousands of pixels.
+    if (Math.max(a.x, b.x) < from.x - reach || Math.min(a.x, b.x) > from.x + reach || Math.max(a.y, b.y) < from.y - reach || Math.min(a.y, b.y) > from.y + reach) return;
+    const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / step));
     for (let k = 0; k <= n; k++) spots.push({ x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n });
   });
   const away = (s: Spot) => Math.hypot(s.x - from.x, s.y - from.y);
@@ -361,12 +382,12 @@ export interface Disc { x: number; y: number; r: number }
 
 /**
  * A host's name spots in the order to try them. A name reads as naming the mark it is nearest to, so first come the
- * spots nearer their own mark than any other's; among those, the ones that also keep off the `places`' names, in the
- * order given. After them, for a crowded field, the spots that are by another mark as well: the one hiding least of
- * the other marks first, then the closest to home. One of those that also strays from its own mark is left out: no name is better than
+ * spots nearer their own mark than any other's; among those, the ones that also keep off the `places`' names and off
+ * the `lines` (roads and hosts' tails), in the order given, a line crossed before a place's name covered. After them, for a crowded field, the spots that are by another mark as well: the one hiding least of
+ * the other marks first, then one off the lines, then the closest to home. One of those that also strays from its own mark is left out: no name is better than
  * a name on the wrong mark.
  */
-export function orderSpots(spots: readonly Spot[], size: { w: number; h: number }, own: Disc, others: readonly Disc[], places: readonly ScreenRect[]): Spot[] {
+export function orderSpots(spots: readonly Spot[], size: { w: number; h: number }, own: Disc, others: readonly Disc[], places: readonly ScreenRect[], lines: readonly (readonly Spot[])[] = []): Spot[] {
   const gap = (s: Spot, d: Disc) => Math.hypot(Math.max(Math.abs(s.x - d.x) - size.w / 2, 0), Math.max(Math.abs(s.y - d.y) - size.h / 2, 0)) - d.r;
   // How much of another mark the name would lie on, the mark taken as the square round it.
   const hidden = (s: Spot, d: Disc) =>
@@ -374,9 +395,10 @@ export function orderSpots(spots: readonly Spot[], size: { w: number; h: number 
     * Math.max(0, Math.min(s.y + size.h / 2, d.y + d.r) - Math.max(s.y - size.h / 2, d.y - d.r));
   return spots.flatMap((s, i) => {
     const home = gap(s, own);
-    if (others.every((d) => gap(s, d) > home)) return [{ s, rank: behindAny({ id: '', priority: 0, ...size, ...s }, places) ? 1 : 0, area: 0, then: i }];
-    return home > STRAY_PX ? [] : [{ s, rank: 2, area: others.reduce((sum, d) => sum + hidden(s, d), 0), then: home }];
-  }).sort((a, b) => a.rank - b.rank || a.area - b.area || a.then - b.then).map((x) => x.s);
+    const crossed = () => (crossesRoad(size, s, lines) ? 1 : 0);
+    if (others.every((d) => gap(s, d) > home)) return [{ s, rank: (behindAny({ id: '', priority: 0, ...size, ...s }, places) ? 2 : 0) + crossed(), area: 0, line: 0, then: i }];
+    return home > STRAY_PX ? [] : [{ s, rank: 4, area: others.reduce((sum, d) => sum + hidden(s, d), 0), line: crossed(), then: home }];
+  }).sort((a, b) => a.rank - b.rank || a.area - b.area || a.line - b.line || a.then - b.then).map((x) => x.s);
 }
 /** How far from its mark a name may stand when it is by another mark too. */
 const STRAY_PX = 14;

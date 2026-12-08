@@ -2,7 +2,7 @@
 // what is measured rather than looked for (tests/helpers/worldPage.ts).
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { overlap, roadThrough, worldPage, type Box } from './helpers/worldPage.ts';
+import { overlap, PHONE, roadThrough, worldPage, type Box } from './helpers/worldPage.ts';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -46,5 +46,15 @@ describe('the map on a phone, from the real content (#179)', () => {
     const page = worldPage({ arc: 'the-quest-of-erebor', t: 0.85, lang });
     expect(page.name(lang === 'en' ? 'The Lonely Mountain' : 'La Montaña Solitaria')).toBeDefined();
     expect(page.names.filter((n) => roadThrough(n, page.roads)).map((n) => n.text)).toEqual([]);
+  });
+
+  // The review of PR 196: hosts' names lay across roads and across other hosts' tails. They keep off both where
+  // there is a spot for it; the thickest frames of the battle on a phone have none for some of them.
+  it.each([
+    ['the-quest-of-erebor', 0.83, { w: 1280, h: 800 }, 6], ['the-quest-of-erebor', 0.79, PHONE, 3], ['the-fall-of-gondolin', 0.69, PHONE, 3],
+  ] as const)('%s at %f: no host\'s name lies across a road or a tail', (arc, t, size, named) => {
+    const page = worldPage({ arc, t, size });
+    expect(page.hosts.length).toBe(named);
+    expect(page.hosts.filter((n) => roadThrough(n, page.roads) || roadThrough(n, page.trails)).map((n) => n.text)).toEqual([]);
   });
 });
