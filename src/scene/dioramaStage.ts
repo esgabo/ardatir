@@ -12,6 +12,7 @@ import { cuesBetween, type Walker } from '../sound/cues';
 import { heard, scapeFor } from '../sound/scape';
 import { FILL_FROM, fogRange, lightAt } from './lighting';
 import { QUALITY, type QualitySettings } from './quality';
+import { whenSettled } from './ready';
 import { revealAt } from './reveal';
 import { createFigure, FIGURE_HEIGHT, setSelected, useModel } from './figure';
 import type { ModelInstance } from './models';
@@ -111,19 +112,21 @@ export function createDioramaStage(
       ...tr.becomes ? [{ ch: characters.get(tr.characterId), key: `${tr.characterId}#becomes`, url: tr.becomes.model }] : [],
     ])
     .filter((w): w is { ch: Character; key: string; url: string } => !!w.ch && !!w.url);
+  // What is fetched behind the first frame: the stage's `ready` waits for all of it.
+  const loads: Promise<unknown>[] = [];
   if (event.set) {
     const url = import.meta.env.BASE_URL + event.set;
-    void import('./sets').then((S) => S.loadSet(url, quality)).then((inst) => {
+    loads.push(import('./sets').then((S) => S.loadSet(url, quality)).then((inst) => {
       if (disposed) { inst.dispose(); return; }
       set = inst;
       diorama.add(inst.object);
     }).catch((e) => {
       console.warn(`set ${url} did not load; using the generic tile`, e);
       if (!disposed) diorama.add(createDiorama({ seed }));
-    });
+    }));
   }
   if (wanted.length) {
-    void import('./models').then((M) => Promise.all(wanted.map(async ({ ch, key, url }) => {
+    loads.push(import('./models').then((M) => Promise.all(wanted.map(async ({ ch, key, url }) => {
       try {
         const model = await M.loadModel(import.meta.env.BASE_URL + url);
         const fig = figures.get(ch.id);
@@ -136,11 +139,12 @@ export function createDioramaStage(
       } catch (e) {
         console.warn(`model for ${ch.id} (${url}) did not load; keeping the placeholder`, e);
       }
-    })));
+    }))).catch((e) => { console.warn('the model loader did not load; keeping the placeholders', e); }));
   }
 
   return {
     scene, camera, target,
+    ready: whenSettled(loads),
 
     update(t, ambient, eventSeconds = event.durationSeconds) {
       const light = graded(lightAt(event.light, t), grade);

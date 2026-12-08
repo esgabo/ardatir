@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { QUALITIES, QUALITY, chooseQuality, detectQuality, isQuality } from '../src/scene/quality';
+import { QUALITIES, QUALITY, chooseQuality, detectQuality, isQuality, qualitySource } from '../src/scene/quality';
 
 describe('QUALITY', () => {
   it('turns everything down together, never up', () => {
@@ -77,5 +77,15 @@ describe('isQuality', () => {
     expect(QUALITIES.every(isQuality)).toBe(true);
     expect(isQuality('auto')).toBe(false);
     expect(isQuality(null)).toBe(false);
+  });
+});
+
+describe('qualitySource', () => {
+  it('says why the quality is what it is, in step with chooseQuality', () => {
+    expect(qualitySource('low', 'high')).toBe('asked');
+    expect(qualitySource(null, 'high')).toBe('remembered');
+    expect(qualitySource('auto', 'high')).toBe('guessed');
+    expect(qualitySource('nonsense', null)).toBe('guessed');
+    expect(qualitySource(null, null)).toBe('guessed');
   });
 });

@@ -8,14 +8,15 @@ import { h } from './dom';
 import { honestDate, momentLabel } from './format';
 import { foretoldBadge, foretoldParts, isForetold } from './foretold';
 import { ICONS } from './icons';
-import { chooseQuality, isQuality, QUALITY, type Quality } from './scene/quality';
+import { chooseQuality, isQuality, QUALITY, qualitySource, type DeviceHints, type Quality, type QualitySource } from './scene/quality';
+import type { PerfHud } from './perfHud';
 import { fillText, initialLang, isLang, rememberLang, t as ui, tr, type UiKey } from './i18n';
 import { renderReader } from './reader';
 import { sidesLine } from './sides';
 import { linkedEvents, sameTime } from './related';
 import { likelyParts, whyToggle } from './placement';
 import { MAX_LANES, PHONE_QUERY, renderLanes } from './lanes';
-import { arcHref, eventHref, kinHref, livesHref, parseRoute, startHref, timeHref, worldHref, type Route } from './routes';
+import { arcHref, eventHref, kinHref, livesHref, parseRoute, perfWanted, startHref, timeHref, worldHref, type Route } from './routes';
 import type { KinState } from './kin';
 import { DEFAULT_MOMENT, momentOfEvent, momentPath, momentSpan, parseMoment } from './moment';
 import { scopeAt, type Scope } from './worldScope';
@@ -144,17 +145,18 @@ const viewport = $('viewport');
 // How much render this device gets (scene/quality.ts): the shadow map, the haze, the pixel ratio
 // and the counts of small moving things, turned down together. `?quality=low|medium|high|auto`
 // overrides the guess and is remembered, so a visitor who knows better only says so once.
-const quality: Quality = (() => {
+const device: DeviceHints = {
+  cores: navigator.hardwareConcurrency,
+  memory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+  coarsePointer: matchMedia?.('(pointer: coarse)').matches,
+};
+const [quality, qualityWhy]: [Quality, QualitySource] = (() => {
   const asked = new URLSearchParams(location.hash.split('?')[1] ?? '').get('quality');
   let remembered: string | null = null;
   try { remembered = localStorage.getItem('ardatir.quality'); } catch { /* storage unavailable */ }
-  const chosen = chooseQuality(asked, remembered, {
-    cores: navigator.hardwareConcurrency,
-    memory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
-    coarsePointer: matchMedia?.('(pointer: coarse)').matches,
-  });
+  const chosen = chooseQuality(asked, remembered, device);
   if (isQuality(asked)) { try { localStorage.setItem('ardatir.quality', asked); } catch { /* storage unavailable */ } }
-  return chosen;
+  return [chosen, qualitySource(asked, remembered)];
 })();
 const render = QUALITY[quality];
 // The names and marks on the map take their colours from the palette in use (scene/mapPalette.ts).
@@ -172,6 +174,25 @@ labelRenderer.domElement.style.inset = '0';
 labelRenderer.domElement.style.pointerEvents = 'none';
 labelRenderer.domElement.classList.add('stage-labels');
 viewport.appendChild(labelRenderer.domElement);
+
+// ?perf=1: the readout (perfHud.ts), its own chunk, kept for the tab so in-site links don't lose it.
+const PERF_KEY = 'ardatir.perf';
+let perfOn = false;
+let perfHud: PerfHud | undefined;
+function checkPerf(): void {
+  let remembered = perfOn;
+  try { remembered ||= sessionStorage.getItem(PERF_KEY) === '1'; } catch { /* storage unavailable */ }
+  const wanted = perfWanted(location.search, location.hash, remembered);
+  try { if (wanted) sessionStorage.setItem(PERF_KEY, '1'); else sessionStorage.removeItem(PERF_KEY); } catch { /* storage unavailable */ }
+  if (wanted === perfOn) return;
+  perfOn = wanted;
+  if (!wanted) { perfHud?.remove(); perfHud = undefined; return; }
+  void import('./perfHud').then(({ mountPerfHud }) => {
+    if (perfOn && !perfHud) perfHud = mountPerfHud({ renderer, quality, why: qualityWhy, device });
+  }).catch((e) => console.warn('[ardatir] the perf readout did not load', e));
+}
+checkPerf();
+addEventListener('hashchange', checkPerf); // before the app's own listener, which rewrites the URL
 
 let stage: Stage;
 let controls: OrbitControls;
@@ -1439,5 +1460,6 @@ async function start(): Promise<void> {
 }
 start().catch(showLoadError);
 
-// Handy for debugging and automated screenshots.
-Object.assign(window, { ardatir: { state, seek: seekTo, page: () => page, azimuth: () => Math.atan2(stage.camera.position.x - controls.target.x, stage.camera.position.z - controls.target.z) * 180 / Math.PI } });
+// Handy for debugging and automated screenshots. `ready()` is the current stage's (undefined until
+// there is one); `perf()` is what the ?perf readout says (undefined without it).
+Object.assign(window, { ardatir: { state, seek: seekTo, page: () => page, ready: () => stage?.ready, perf: () => perfHud?.read(), azimuth: () => Math.atan2(stage.camera.position.x - controls.target.x, stage.camera.position.z - controls.target.z) * 180 / Math.PI } });
