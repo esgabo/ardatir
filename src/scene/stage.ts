@@ -21,6 +21,11 @@ export interface Stage {
   camera: THREE.PerspectiveCamera | THREE.OrthographicCamera;
   /** Point the orbit controls circle around. */
   target: THREE.Vector3;
+  /**
+   * Resolves when everything the stage fetches in the background has loaded or failed (ready.ts):
+   * from then on the scene is whole. A stage that fetches nothing is ready at once.
+   */
+  ready?: Promise<void>;
   /** `eventSeconds`: the event clock's length (the recording's, when there is one), for motion keyed to seconds. */
   update(t: number, ambient: number, eventSeconds?: number): void;
   resize(width: number, height: number): void;

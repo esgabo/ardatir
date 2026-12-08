@@ -8,6 +8,11 @@ import { createCosmosWorld, setOpacity, SLAB_RADIUS, type CosmosLabels } from '.
  * own modules (loaded on demand, so each event's code is its own chunk).
  */
 export async function createCosmosStage(eventId: string, labels: CosmosLabels): Promise<Stage> {
+  // The cosmos is built from code alone: once its chunk is here there is nothing left to fetch.
+  return { ...await cosmosStageFor(eventId, labels), ready: Promise.resolve() };
+}
+
+async function cosmosStageFor(eventId: string, labels: CosmosLabels): Promise<Stage> {
   if (eventId === 'the-spring-of-arda') return (await import('./cosmosLamps')).createLampsStage(labels);
   if (eventId === 'the-two-trees') return (await import('./cosmosTrees')).createTreesStage(labels);
   if (eventId === 'the-first-moon-and-sun') return (await import('./cosmosSunMoon')).createSunMoonStage(labels);

@@ -1,0 +1,18 @@
+/* The ?perf readout (perfHud.ts): top right under the zoom switch, clear of the caption and the
+   transport at the bottom. Its styles travel with its chunk. Under the phone drawer (z 9, 10). */
+.perf-hud {
+  position: fixed; z-index: 8; top: 68px; right: var(--gap); max-width: calc(100vw - 2 * var(--gap));
+  padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: rgba(8, 9, 14, 0.86);
+  color: #e4dcc8; font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; text-align: right;
+}
+.perf-hud pre { margin: 0; font: inherit; white-space: pre-wrap; text-align: left; }
+.perf-hud button { margin-top: 6px; min-height: 28px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--gold); font: inherit; }
+.perf-hud textarea { display: block; width: 100%; height: 5em; margin-top: 6px; font: inherit; }
+body.opening .perf-hud { z-index: 21; }
+/* The character panel has the same corner: step aside while it is open. */
+body:has(#selection-panel:not([hidden])) .perf-hud { right: calc(var(--gap) + 292px); }
+@media (max-width: 720px) {
+  /* Under the one-line event card. The character panel is full width there, and is left on top. */
+  .perf-hud { top: 124px; }
+  body:has(#selection-panel:not([hidden])) .perf-hud { right: var(--gap); z-index: 3; }
+}
