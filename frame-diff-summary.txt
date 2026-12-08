@@ -1,0 +1,27 @@
+270 frames compared; 171 identical, 99 differ
+  phone-medium__unexpected-party__0.900.png {"pixels":777444,"differing":7,"over2":4,"over8":4,"max":60}
+  phone-medium__unexpected-party__0.600.png {"pixels":777444,"differing":4,"over2":3,"over8":3,"max":11}
+  laptop-low__unexpected-party__0.600.png {"pixels":963200,"differing":5,"over2":1,"over8":1,"max":13}
+  laptop-high__unexpected-party__0.600.png {"pixels":963200,"differing":4,"over2":1,"over8":1,"max":13}
+  laptop-high__unexpected-party__0.660.png {"pixels":963200,"differing":4,"over2":1,"over8":1,"max":21}
+  laptop-high__bilbo-runs-to-the-green-dragon__0.170.png {"pixels":963200,"differing":2,"over2":1,"over8":1,"max":16}
+  laptop-high__return-to-rivendell__0.420.png {"pixels":963200,"differing":2,"over2":1,"over8":1,"max":33}
+  laptop-high__return-to-rivendell__0.600.png {"pixels":963200,"differing":2,"over2":1,"over8":1,"max":33}
+  laptop-high__battle-of-five-armies__0.130.png {"pixels":963200,"differing":1,"over2":1,"over8":1,"max":9}
+  laptop-high__the-gathering-of-the-clouds__0.000.png {"pixels":963200,"differing":1,"over2":1,"over8":1,"max":16}
+  laptop-high__the-secret-door__0.700.png {"pixels":963200,"differing":1,"over2":1,"over8":1,"max":12}
+  laptop-high__unexpected-party__0.000.png {"pixels":963200,"differing":1,"over2":1,"over8":1,"max":15}
+  laptop-low__unexpected-party__0.000.png {"pixels":963200,"differing":1,"over2":1,"over8":1,"max":15}
+  laptop-low__unexpected-party__0.350.png {"pixels":963200,"differing":7,"over2":0,"over8":0,"max":1}
+  laptop-high__unexpected-party__0.350.png {"pixels":963200,"differing":6,"over2":0,"over8":0,"max":1}
+  laptop-high__unexpected-party__0.720.png {"pixels":963200,"differing":6,"over2":0,"over8":0,"max":1}
+  laptop-high__unexpected-party__0.900.png {"pixels":963200,"differing":6,"over2":0,"over8":0,"max":1}
+  laptop-high__yule-at-beorns__0.620.png {"pixels":963200,"differing":6,"over2":1,"over8":0,"max":6}
+  laptop-low__unexpected-party__0.720.png {"pixels":963200,"differing":6,"over2":0,"over8":0,"max":1}
+  laptop-low__unexpected-party__0.900.png {"pixels":963200,"differing":6,"over2":0,"over8":0,"max":1}
+  phone-medium__unexpected-party__0.545.png {"pixels":777444,"differing":6,"over2":0,"over8":0,"max":2}
+  phone-medium__unexpected-party__0.660.png {"pixels":777444,"differing":6,"over2":0,"over8":0,"max":1}
+  laptop-high__guests-of-beorn__0.500.png {"pixels":963200,"differing":5,"over2":0,"over8":0,"max":1}
+  laptop-high__guests-of-beorn__0.900.png {"pixels":963200,"differing":5,"over2":0,"over8":0,"max":1}
+  laptop-high__unexpected-party__0.310.png {"pixels":963200,"differing":5,"over2":0,"over8":0,"max":1}
+totals {"maxChannelDiff":60,"mostDiffering":7,"mostOver2":4,"mostOver8":4}

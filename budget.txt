@@ -1,0 +1,143 @@
+
+> ardatir@0.1.0 budget
+> node scripts/budget.ts
+
+downloads, as GitHub Pages sends them (JS, CSS, HTML, JSON gzipped; .glb, .mp3 raw)
+  first load                                             421.7 kB  of   500.0 kB  ok
+  index.json                                             183.7 kB  of   250.0 kB  ok
+  world                                                   14.9 kB  of   100.0 kB  ok
+cold events (46 staged, largest first)
+  roast-mutton                                          2170.0 kB  of  2500.0 kB  ok
+  bilbo-runs-to-the-green-dragon                        2034.6 kB  of  2500.0 kB  ok
+  guests-of-beorn                                       1985.1 kB  of  2500.0 kB  ok
+  unexpected-party                                      1942.6 kB  of  2500.0 kB  ok
+  battle-of-five-armies                                 1546.5 kB  of  2500.0 kB  ok
+  rescued-by-the-eagles                                 1544.8 kB  of  2500.0 kB  ok
+  captured-in-goblin-town                               1544.6 kB  of  2500.0 kB  ok
+  gandalf-leaves-the-company                            1543.5 kB  of  2500.0 kB  ok
+  the-secret-door                                       1460.3 kB  of  2500.0 kB  ok
+  barrels-out-of-bond                                   1460.0 kB  of  2500.0 kB  ok
+  prisoners-of-the-elvenking                            1460.0 kB  of  2500.0 kB  ok
+  welcome-at-lake-town                                  1459.8 kB  of  2500.0 kB  ok
+  not-at-home                                           1458.6 kB  of  2500.0 kB  ok
+  the-gathering-of-the-clouds                           1458.5 kB  of  2500.0 kB  ok
+  spiders-of-mirkwood                                   1359.2 kB  of  2500.0 kB  ok
+  elrond-reads-the-moon-letters                          707.5 kB  of  2500.0 kB  ok
+  yule-at-beorns                                         670.7 kB  of  2500.0 kB  ok
+  return-to-rivendell                                    605.7 kB  of  2500.0 kB  ok
+  the-troll-gold                                         359.2 kB  of  2500.0 kB  ok
+  thrain-goes-wandering                                  348.6 kB  of  2500.0 kB  ok
+  thorins-farewell                                       330.1 kB  of  2500.0 kB  ok
+  thorin-is-laid-to-rest                                 246.2 kB  of  2500.0 kB  ok
+  the-arkenstone                                         229.3 kB  of  2500.0 kB  ok
+  the-auction-at-bag-end                                 227.2 kB  of  2500.0 kB  ok
+  meeting-in-bree                                        223.2 kB  of  2500.0 kB  ok
+  white-council-drives-out-sauron                        212.1 kB  of  2500.0 kB  ok
+  riddles-in-the-dark                                    145.7 kB  of  2500.0 kB  ok
+  bilbo-meets-smaug                                      145.6 kB  of  2500.0 kB  ok
+  battle-of-azanulbizar                                  140.1 kB  of  2500.0 kB  ok
+  smaug-comes-to-erebor                                  139.3 kB  of  2500.0 kB  ok
+  gandalf-finds-thrain                                   122.2 kB  of  2500.0 kB  ok
+  death-of-smaug                                          38.7 kB  of  2500.0 kB  ok
+  smeagol-takes-the-ring                                  38.5 kB  of  2500.0 kB  ok
+  after-the-fire                                          38.3 kB  of  2500.0 kB  ok
+  thrors-death-at-moria                                   37.9 kB  of  2500.0 kB  ok
+  the-spring-of-arda                                       2.3 kB  of  2500.0 kB  ok
+  ainulindale                                              2.0 kB  of  2500.0 kB  ok
+  the-world-is-made-round                                  1.8 kB  of  2500.0 kB  ok
+  the-first-moon-and-sun                                   1.8 kB  of  2500.0 kB  ok
+  the-two-trees                                            1.7 kB  of  2500.0 kB  ok
+  the-two-trees-are-rekindled                              1.7 kB  of  2500.0 kB  ok
+  beleriand-is-drowned                                     1.4 kB  of  2500.0 kB  ok
+  the-mountains-of-valinor-are-levelled                    1.4 kB  of  2500.0 kB  ok
+  the-second-music-of-the-ainur                            1.4 kB  of  2500.0 kB  ok
+  the-silmarils-are-recovered                              1.4 kB  of  2500.0 kB  ok
+  the-sun-and-moon-are-destroyed                           1.1 kB  of  2500.0 kB  ok
+tellings (2, largest first)
+  telling the-quest-of-erebor                             20.0 kB  of   100.0 kB  ok
+  telling the-fall-of-gondolin                            17.7 kB  of   100.0 kB  ok
+cosmos animations (10, largest first)
+  cosmosRekindled                                         12.3 kB  of    50.0 kB  ok
+  cosmosLightsOut                                         11.6 kB  of    50.0 kB  ok
+  cosmosLevelled                                          11.1 kB  of    50.0 kB  ok
+  cosmosJewels                                            11.0 kB  of    50.0 kB  ok
+  cosmosSecondMusic                                       10.8 kB  of    50.0 kB  ok
+  cosmosRound                                              9.4 kB  of    50.0 kB  ok
+  cosmosBeleriand                                          9.1 kB  of    50.0 kB  ok
+  cosmosSunMoon                                            9.0 kB  of    50.0 kB  ok
+  cosmosTrees                                              8.7 kB  of    50.0 kB  ok
+  cosmosLamps                                              6.2 kB  of    50.0 kB  ok
+recordings (70, largest first)
+  riddles-in-the-dark (es)                               872.3 kB  of  1000.0 kB  ok
+  riddles-in-the-dark (en)                               794.5 kB  of  1000.0 kB  ok
+  battle-of-five-armies (es)                             793.0 kB  of  1000.0 kB  ok
+  battle-of-five-armies (en)                             725.8 kB  of  1000.0 kB  ok
+  battle-of-azanulbizar (es)                             712.4 kB  of  1000.0 kB  ok
+  bilbo-meets-smaug (es)                                 712.4 kB  of  1000.0 kB  ok
+  battle-of-azanulbizar (en)                             691.4 kB  of  1000.0 kB  ok
+  spiders-of-mirkwood (es)                               685.5 kB  of  1000.0 kB  ok
+  the-gathering-of-the-clouds (es)                       679.1 kB  of  1000.0 kB  ok
+  not-at-home (es)                                       676.5 kB  of  1000.0 kB  ok
+  death-of-smaug (es)                                    671.5 kB  of  1000.0 kB  ok
+  not-at-home (en)                                       658.2 kB  of  1000.0 kB  ok
+  smeagol-takes-the-ring (es)                            656.1 kB  of  1000.0 kB  ok
+  captured-in-goblin-town (es)                           652.3 kB  of  1000.0 kB  ok
+  ainulindale (es)                                       650.9 kB  of  1000.0 kB  ok
+  elrond-reads-the-moon-letters (es)                     650.9 kB  of  1000.0 kB  ok
+  bilbo-meets-smaug (en)                                 645.9 kB  of  1000.0 kB  ok
+  welcome-at-lake-town (es)                              643.2 kB  of  1000.0 kB  ok
+  after-the-fire (es)                                    640.7 kB  of  1000.0 kB  ok
+  smeagol-takes-the-ring (en)                            637.9 kB  of  1000.0 kB  ok
+  the-gathering-of-the-clouds (en)                       631.9 kB  of  1000.0 kB  ok
+  death-of-smaug (en)                                    629.0 kB  of  1000.0 kB  ok
+  spiders-of-mirkwood (en)                               619.4 kB  of  1000.0 kB  ok
+  rescued-by-the-eagles (es)                             617.7 kB  of  1000.0 kB  ok
+  rescued-by-the-eagles (en)                             616.6 kB  of  1000.0 kB  ok
+  welcome-at-lake-town (en)                              610.8 kB  of  1000.0 kB  ok
+  prisoners-of-the-elvenking (es)                        606.2 kB  of  1000.0 kB  ok
+  elrond-reads-the-moon-letters (en)                     605.8 kB  of  1000.0 kB  ok
+  barrels-out-of-bond (es)                               602.3 kB  of  1000.0 kB  ok
+  after-the-fire (en)                                    589.7 kB  of  1000.0 kB  ok
+  the-secret-door (es)                                   589.5 kB  of  1000.0 kB  ok
+  bilbo-runs-to-the-green-dragon (es)                    581.8 kB  of  1000.0 kB  ok
+  the-arkenstone (es)                                    576.6 kB  of  1000.0 kB  ok
+  captured-in-goblin-town (en)                           573.9 kB  of  1000.0 kB  ok
+  barrels-out-of-bond (en)                               573.4 kB  of  1000.0 kB  ok
+  guests-of-beorn (es)                                   572.8 kB  of  1000.0 kB  ok
+  the-auction-at-bag-end (es)                            565.1 kB  of  1000.0 kB  ok
+  the-arkenstone (en)                                    564.1 kB  of  1000.0 kB  ok
+  ainulindale (en)                                       559.3 kB  of  1000.0 kB  ok
+  smaug-comes-to-erebor (es)                             558.8 kB  of  1000.0 kB  ok
+  gandalf-finds-thrain (es)                              552.4 kB  of  1000.0 kB  ok
+  smaug-comes-to-erebor (en)                             552.4 kB  of  1000.0 kB  ok
+  bilbo-runs-to-the-green-dragon (en)                    551.1 kB  of  1000.0 kB  ok
+  prisoners-of-the-elvenking (en)                        550.3 kB  of  1000.0 kB  ok
+  the-secret-door (en)                                   544.6 kB  of  1000.0 kB  ok
+  guests-of-beorn (en)                                   542.6 kB  of  1000.0 kB  ok
+  gandalf-finds-thrain (en)                              540.9 kB  of  1000.0 kB  ok
+  thrors-death-at-moria (en)                             538.2 kB  of  1000.0 kB  ok
+  meeting-in-bree (es)                                   537.1 kB  of  1000.0 kB  ok
+  thrors-death-at-moria (es)                             534.4 kB  of  1000.0 kB  ok
+  the-auction-at-bag-end (en)                            528.8 kB  of  1000.0 kB  ok
+  meeting-in-bree (en)                                   517.3 kB  of  1000.0 kB  ok
+  thorin-is-laid-to-rest (es)                            488.3 kB  of  1000.0 kB  ok
+  thorins-farewell (es)                                  488.3 kB  of  1000.0 kB  ok
+  gandalf-leaves-the-company (es)                        484.5 kB  of  1000.0 kB  ok
+  thrain-goes-wandering (es)                             475.6 kB  of  1000.0 kB  ok
+  thorin-is-laid-to-rest (en)                            462.2 kB  of  1000.0 kB  ok
+  white-council-drives-out-sauron (es)                   461.4 kB  of  1000.0 kB  ok
+  yule-at-beorns (es)                                    451.2 kB  of  1000.0 kB  ok
+  gandalf-leaves-the-company (en)                        451.1 kB  of  1000.0 kB  ok
+  thrain-goes-wandering (en)                             442.8 kB  of  1000.0 kB  ok
+  white-council-drives-out-sauron (en)                   435.5 kB  of  1000.0 kB  ok
+  thorins-farewell (en)                                  430.1 kB  of  1000.0 kB  ok
+  the-troll-gold (es)                                    424.4 kB  of  1000.0 kB  ok
+  yule-at-beorns (en)                                    410.7 kB  of  1000.0 kB  ok
+  return-to-rivendell (es)                               409.0 kB  of  1000.0 kB  ok
+  the-troll-gold (en)                                    397.3 kB  of  1000.0 kB  ok
+  roast-mutton (es)                                      384.6 kB  of  1000.0 kB  ok
+  return-to-rivendell (en)                               376.9 kB  of  1000.0 kB  ok
+  roast-mutton (en)                                      351.6 kB  of  1000.0 kB  ok
+third party, not counted
+  https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500&display=swap
+✓ every download is within budget
