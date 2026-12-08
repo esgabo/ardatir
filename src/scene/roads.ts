@@ -27,6 +27,26 @@ export function samplePath(path: readonly LinePoint[], step: number): Sample[] {
 }
 
 /**
+ * A line with the points it does not need left out: those within `tolerance` of the straight run between the ones
+ * kept (Douglas and Peucker). A road crosses flat country for most of its way, and whatever asks where it runs
+ * need not ask a hundred times.
+ */
+export function thinLine<P extends { x: number; y: number; z: number }>(points: readonly P[], tolerance: number): P[] {
+  if (points.length < 3) return [...points];
+  const a = points[0], b = points[points.length - 1];
+  const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, length = dx * dx + dy * dy + dz * dz;
+  let worst = 0, at = 0;
+  for (let i = 1; i < points.length - 1; i++) {
+    const p = points[i];
+    const f = length ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy + (p.z - a.z) * dz) / length)) : 0;
+    const off = Math.hypot(p.x - a.x - f * dx, p.y - a.y - f * dy, p.z - a.z - f * dz);
+    if (off > worst) { worst = off; at = i; }
+  }
+  if (worst <= tolerance) return [a, b];
+  return [...thinLine(points.slice(0, at + 1), tolerance).slice(0, -1), ...thinLine(points.slice(at), tolerance)];
+}
+
+/**
  * A course of a few points turned into one that bends gently, `per` steps to each leg, and still
  * runs through every one of them (a Catmull-Rom curve): a river is drawn from a handful of places
  * and should not turn in corners, nor leave the places that stand on it.

@@ -38,6 +38,20 @@ export function trailLength(mark: HostMark, radius: number): number {
   }
 }
 
+/**
+ * How wide a tail is drawn at the fraction `s` of the way back along it (0 at the head), for a mark of `radius`
+ * where a screen pixel is `px`, all in the same unit. The shapes below draw with it, and a host's name keeps
+ * off exactly as much (mapView.ts, `orderSpots`).
+ */
+export function trailWidth(mark: HostMark, radius: number, px: number, s: number): number {
+  switch (mark) {
+    case 'column': return radius * (1.15 - 0.85 * s); // thicker towards the head, thin at the tail
+    case 'trickle': return Math.max(2.2 * px, 0.1 * radius); // the same few pixels however heavy
+    case 'fleet': return Math.max(1.6 * px, 0.22 * radius) * (1 - 0.8 * s);
+    default: return 0;
+  }
+}
+
 /** What a host looks like at `t`: where it is, how heavy, and which marks to draw (two while one turns into another). */
 export interface HostLook {
   x: number;
@@ -227,8 +241,8 @@ function head(c: Canvas, p: MarkPlacement, size: number, grow: number, shade: nu
 
 const column = (p: MarkPlacement): Shape => (c, grow) => {
   const r = p.radius;
-  // Thicker towards the head, thin at the tail: it thickens as it comes on.
-  band(c, p.trail, (s) => r * (1.15 - 0.85 * s) + 2 * grow, 0.8);
+  // It thickens as it comes on.
+  band(c, p.trail, (s) => trailWidth('column', r, p.px, s) + 2 * grow, 0.8);
   head(c, p, r, grow, 1);
 };
 
@@ -272,9 +286,8 @@ const swarm = (p: MarkPlacement): Shape => (c, grow) => {
 };
 
 const trickle = (p: MarkPlacement): Shape => (c, grow) => {
-  // A thread: the same few pixels thick however heavy, with a small bead at its head.
-  const thin = Math.max(2.2 * p.px, 0.1 * p.radius) + 2 * grow;
-  band(c, p.trail, () => thin, 0.85);
+  // A thread, with a small bead at its head.
+  band(c, p.trail, (s) => trailWidth('trickle', p.radius, p.px, s) + 2 * grow, 0.85);
   const bead = Math.max(0.32 * p.radius, 2.4 * p.px) + grow;
   c.poly([[p.x, p.z - bead], [p.x + bead, p.z], [p.x, p.z + bead], [p.x - bead, p.z]], 1);
 };
@@ -287,7 +300,7 @@ const fleet = (p: MarkPlacement): Shape => (c, grow) => {
     c.poly([o(0.65, 0), o(0.1, 1), o(-0.55, 0.8), o(-0.55, -0.8), o(0.1, -1)], 1);
     if (grow === 0) c.poly([o(0.1, 0.35), o(-0.45, 0.25), o(-0.45, -0.25), o(0.1, -0.35)], 0.7);
   };
-  band(c, p.trail, (s) => Math.max(1.6 * p.px, 0.22 * r) * (1 - 0.8 * s) + 2 * grow, 0.55);
+  band(c, p.trail, (s) => trailWidth('fleet', r, p.px, s) + 2 * grow, 0.55);
   // 2 to 6 hulls in an arrowhead, the lead one in front.
   const ships = 1 + p.weight;
   hull(0, 0);

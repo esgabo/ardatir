@@ -251,22 +251,51 @@ export function nameSpots(r: NameRequest): Spot[] {
 
 /**
  * Where a host's name may stand, in screen pixels: below its mark, else above, else to either side, else off a
- * corner, else a line further out. `at` is the mark's ground, `radius` its size, `width` the name's, and `lift` how
- * far above its ground a flight is drawn. Every spot clears the mark itself.
+ * corner, else a little along from one of those, else a line further out, else further still, nearest first. `at` is the mark's ground, `radius` its
+ * size, `width` and `height` the name's, and `lift` how far above its ground a flight is drawn. Every spot clears
+ * the mark itself. There are many because a name takes none that a road or a tail crosses (`orderSpots`).
  */
-export function tagSpots(at: Spot, radius: number, width: number, lift: number): Spot[] {
-  const below = at.y + radius + 12, above = at.y - radius - 12 - lift;
+export function tagSpots(at: Spot, radius: number, width: number, lift: number, height = 18): Spot[] {
+  const reach = radius + height / 2 + 3;
+  const below = at.y + reach, above = at.y - reach - lift;
   const right = at.x + radius + width / 2 + 3, left = at.x - radius - width / 2 - 3;
   const middle = at.y - lift / 2;
-  return [
+  const line = height + 4, half = height / 2 + 4;
+  const quarter = width / 4, wide = width / 2;
+  const spots: Spot[] = [
     { x: at.x, y: below }, { x: at.x, y: above }, { x: right, y: middle }, { x: left, y: middle },
-    { x: at.x + width / 2, y: below }, { x: at.x - width / 2, y: below },
-    { x: at.x + width / 2, y: above }, { x: at.x - width / 2, y: above },
-    ...[0, width / 2, -width / 2].flatMap((dx) => [{ x: at.x + dx, y: below + TAG_LINE }, { x: at.x + dx, y: above - TAG_LINE }]),
+    { x: at.x + wide, y: below }, { x: at.x - wide, y: below }, { x: at.x + wide, y: above }, { x: at.x - wide, y: above },
+    { x: at.x + quarter, y: below }, { x: at.x + quarter, y: above }, { x: at.x - quarter, y: below }, { x: at.x - quarter, y: above },
+    { x: right, y: middle - half }, { x: left, y: middle - half }, { x: right, y: middle + half }, { x: left, y: middle + half },
+    { x: right + 12, y: middle }, { x: left - 12, y: middle },
+    { x: at.x, y: below + line }, { x: at.x, y: above - line }, { x: at.x + wide, y: below + line }, { x: at.x + wide, y: above - line },
+    { x: at.x - wide, y: below + line }, { x: at.x - wide, y: above - line },
   ];
+  // Plain loops: this is run for every host at every fit.
+  const beside = [0, -half, half, -line, line], along = [0, quarter, -quarter, wide, -wide];
+  for (const d of TAG_FURTHER) {
+    for (const dy of beside) spots.push({ x: right + d, y: middle + dy }, { x: left - d, y: middle + dy });
+    for (const dx of along) spots.push({ x: at.x + dx, y: below + d }, { x: at.x + dx, y: above - d });
+  }
+  return spots;
 }
-/** A line of a host's name and the room under it, in pixels. */
-const TAG_LINE = 22;
+/** How much further out from a mark its name is tried, in pixels, when every spot close in is taken. */
+const TAG_FURTHER = [12, 24, 36, 48];
+
+/** A name longer than this many letters is broken in two. */
+const ONE_LINE = 12;
+
+/**
+ * A host's name as the lines it is written in: a long one in two, broken between words where the longer line is
+ * shortest. Half as wide, it finds room between the roads of a battle where one line does not.
+ */
+export function breakName(name: string): string[] {
+  const words = name.split(' ');
+  if (name.length <= ONE_LINE || words.length < 2) return [name];
+  const breaks = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]);
+  const longer = (lines: string[]) => Math.max(...lines.map((l) => l.length));
+  return breaks.reduce((best, b) => (longer(b) < longer(best) ? b : best));
+}
 
 /**
  * How a mark's list of scenes opens: upward from a mark in the lower half of the screen, so a long list is not
@@ -380,32 +409,57 @@ export function behindAny(b: NameBox, rects: readonly ScreenRect[]): boolean {
 /** A host's mark on the screen, as a circle. */
 export interface Disc { x: number; y: number; r: number }
 
+/** A stretch of road or of a host's tail on the screen, and half the width it is drawn with there. */
+export interface Stroke { a: Spot; b: Spot; half: number }
+
 /**
- * A host's name spots in the order to try them. A name reads as naming the mark it is nearest to, so first come the
- * spots nearer their own mark than any other's; among those, the ones that also keep off the `places`' names and off
- * the `lines` (roads and hosts' tails), in the order given, a line crossed before a place's name covered. After them, for a crowded field, the spots that are by another mark as well: the one hiding least of
- * the other marks first, then one off the lines, then the closest to home. One of those that also strays from its own mark is left out: no name is better than
- * a name on the wrong mark.
+ * A host's name spots in the order to try them. A spot a road or a tail crosses is never one of them: with none
+ * left the name waits, as a name across the story's own lines cannot be read. A name reads as naming the mark it
+ * is nearest to, so first come the spots nearer their own mark than any other's; among those, the ones that also
+ * keep off the `places`' names, in the order given. After them, for a crowded field, the spots that are by another
+ * mark as well: the one hiding least of the other marks first, then the closest to home. One of those that also
+ * strays from its own mark is left out: no name is better than a name on the wrong mark. `fits` says whether a
+ * spot may be used at all (on the screen, clear of the page); it is asked only of the spots looked at.
  */
-export function orderSpots(spots: readonly Spot[], size: { w: number; h: number }, own: Disc, others: readonly Disc[], places: readonly ScreenRect[], lines: readonly (readonly Spot[])[] = []): Spot[] {
+export function orderSpots(spots: readonly Spot[], size: { w: number; h: number }, own: Disc, others: readonly Disc[], places: readonly ScreenRect[], strokes: readonly Stroke[] = [], fits?: (s: Spot) => boolean): Spot[] {
+  if (!spots.length) return [];
   const gap = (s: Spot, d: Disc) => Math.hypot(Math.max(Math.abs(s.x - d.x) - size.w / 2, 0), Math.max(Math.abs(s.y - d.y) - size.h / 2, 0)) - d.r;
   // How much of another mark the name would lie on, the mark taken as the square round it.
   const hidden = (s: Spot, d: Disc) =>
     Math.max(0, Math.min(s.x + size.w / 2, d.x + d.r) - Math.max(s.x - size.w / 2, d.x - d.r))
     * Math.max(0, Math.min(s.y + size.h / 2, d.y + d.r) - Math.max(s.y - size.h / 2, d.y - d.r));
-  return spots.flatMap((s, i) => {
+  // Only the strokes that reach the ground the spots cover are asked about, spot by spot: most of a road is elsewhere.
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const s of spots) { x0 = Math.min(x0, s.x); x1 = Math.max(x1, s.x); y0 = Math.min(y0, s.y); y1 = Math.max(y1, s.y); }
+  x0 -= size.w / 2; x1 += size.w / 2; y0 -= size.h / 2; y1 += size.h / 2;
+  const near = strokes.filter(({ a, b, half }) =>
+    Math.max(a.x, b.x) + half >= x0 && Math.min(a.x, b.x) - half <= x1 && Math.max(a.y, b.y) + half >= y0 && Math.min(a.y, b.y) - half <= y1);
+  const crossed = (s: Spot) => near.some(({ a, b, half }) => crosses(a, b, s, size.w + 2 * half, size.h + 2 * half));
+  const box = { id: '', priority: 0, w: size.w, h: size.h, x: 0, y: 0 };
+  const ranked: { s: Spot; rank: number; area: number; then: number }[] = [];
+  let good = 0;
+  for (let i = 0; i < spots.length && good < ENOUGH_SPOTS; i++) {
+    const s = spots[i];
+    if (fits && !fits(s)) continue;
     const home = gap(s, own);
-    const crossed = () => (crossesRoad(size, s, lines) ? 1 : 0);
-    if (others.every((d) => gap(s, d) > home)) return [{ s, rank: (behindAny({ id: '', priority: 0, ...size, ...s }, places) ? 2 : 0) + crossed(), area: 0, line: 0, then: i }];
-    return home > STRAY_PX ? [] : [{ s, rank: 4, area: others.reduce((sum, d) => sum + hidden(s, d), 0), line: crossed(), then: home }];
-  }).sort((a, b) => a.rank - b.rank || a.area - b.area || a.line - b.line || a.then - b.then).map((x) => x.s);
+    const mine = others.every((d) => gap(s, d) > home);
+    if ((!mine && home > STRAY_PX) || crossed(s)) continue;
+    box.x = s.x; box.y = s.y;
+    const rank = !mine ? 2 : behindAny(box, places) ? 1 : 0;
+    if (rank === 0) good++;
+    ranked.push({ s, rank, area: mine ? 0 : others.reduce((sum, d) => sum + hidden(s, d), 0), then: mine ? i : home });
+  }
+  return ranked.sort((a, b) => a.rank - b.rank || a.area - b.area || a.then - b.then).map((x) => x.s);
 }
+/** How many spots with nothing against them are plenty: the rest are not looked at (this runs for every host at every fit). */
+const ENOUGH_SPOTS = 12;
 /** How far from its mark a name may stand when it is by another mark too. */
 const STRAY_PX = 14;
 
 /** Where a name draws and how much room it takes: it is kept only when all of it is on the screen. */
-export function onScreen(b: NameBox, view: { w: number; h: number }): boolean {
-  return b.x - b.w / 2 >= 0 && b.x + b.w / 2 <= view.w && b.y - b.h / 2 >= 0 && b.y + b.h / 2 <= view.h;
+export function onScreen(b: NameBox, view: { w: number; h: number }, spare = 0): boolean {
+  const w = b.w / 2 + spare, h = b.h / 2 + spare;
+  return b.x - w >= 0 && b.x + w <= view.w && b.y - h >= 0 && b.y + h <= view.h;
 }
 
 /**

@@ -11,13 +11,15 @@ import { hostDraws, tellingScope } from '../../src/telling.ts';
 import { scopeAt } from '../../src/worldScope.ts';
 import { framingWidth, MAP_VIEW } from '../../src/scene/framing.ts';
 import { createWorldStage } from '../../src/scene/worldStage.ts';
-import { hostLook, hostTrail, markRadiusPx, trailLength } from '../../src/scene/hostMarks.ts';
+import { hostLook, hostTrail, markRadiusPx, trailLength, trailWidth } from '../../src/scene/hostMarks.ts';
 import { heightAt } from '../../src/scene/mapTerrain.ts';
 import { samplePath } from '../../src/scene/roads.ts';
 import type { Lang } from '../../src/data/types.ts';
 
 const content = buildContent(path.resolve(import.meta.dirname, '..', '..', 'content'));
 export const PHONE = { w: 390, h: 844 };
+/** The map's own room in a 1280x800 window with the sidebar open, as measured in a browser. */
+export const DESKTOP = { w: 900, h: 800 };
 
 interface El { className: string; textContent: string; style: Record<string, string>; offsetWidth: number; kids: El[] }
 export interface Box { text: string; l: number; r: number; t: number; b: number }
@@ -53,7 +55,8 @@ export function worldPage({ year, arc: arcId, t = 0, focus, lang = 'en', size = 
   // The card's foot as measured in a browser: a telling's (in Spanish its key takes a third line), a crowded
   // year's (its key folded), any other year's.
   const card = arc ? (lang === 'es' ? 159 : 141) : year?.endsWith('3019') ? 122 : 159;
-  const clear = [{ x: 0, y: 0, w: size.w, h: 64, marks: true }, { x: 8, y: 64, w: size.w - 16, h: card - 64 }, { x: 0, y: size.h - (arc ? 303 : 40), w: size.w, h: arc ? 303 : 40 }];
+  const desktopTelling = !!arc && size.w === DESKTOP.w;
+  const clear = desktopTelling ? [{ x: 0, y: 0, w: size.w, h: 54, marks: true }, { x: 20, y: 68, w: 320, h: 216 }, { x: 0, y: 553, w: size.w, h: 247 }] : [{ x: 0, y: 0, w: size.w, h: 64, marks: true }, { x: 8, y: 64, w: size.w - 16, h: card - 64 }, { x: 0, y: size.h - (arc ? 303 : 40), w: size.w, h: arc ? 303 : 40 }];
   const stage = createWorldStage(geo, {
     places: index.places, lang, focus, scope, events: index.events, cardBottom: () => card, keepClear: () => clear,
     telling: arc && { roads: arc.roads, scenes: arc.scenes, camera: arc.camera },
@@ -84,20 +87,42 @@ export function worldPage({ year, arc: arcId, t = 0, focus, lang = 'en', size = 
   // The hosts' names, as wide as the stage guesses them before the page has measured one, and the tails drawn
   // behind the hosts that march in a column, a thread or a fleet.
   const hosts = objects.filter((o) => o.visible && o.element?.className.startsWith('world-host')).map((o) => {
-    const el = o.element!, text = el.kids[1].textContent, at = onto(o.position), w = 14 + text.length * 5.4;
+    const el = o.element!, text = el.kids[1].textContent, at = onto(o.position), lines = text.split('\n');
+    const w = 14 + Math.max(...lines.map((l) => l.length)) * 5.4, h = lines.length > 1 ? 30 : 18;
     const x = at.x + parseFloat(el.style.marginLeft ?? '0'), y = at.y + parseFloat(el.style.marginTop ?? '0');
-    return { text, l: x - w / 2, r: x + w / 2, t: y - 9, b: y + 9 };
+    return { text: lines.join(' '), l: x - w / 2, r: x + w / 2, t: y - h / 2, b: y + h / 2 };
   });
   const placeXZ = (id: string) => { const p = index.places.find((x) => x.id === id)?.map; const on = Array.isArray(p) ? p.find((m) => m.on === map) : p; return typeof on === 'object' ? { x: on.x, z: on.z } : undefined; };
   const pxPerUnit = (camera.zoom * size.h) / (2 * camera.top);
+  // The tails as wide as they are drawn, in pieces: each with half the width of the band there.
+  const bands: { a: { x: number; y: number }; b: { x: number; y: number }; half: number }[] = [];
   const trails = (arc?.hosts ?? []).flatMap((host) => {
     const look = hostLook(host, t, placeXZ);
     if (!look.on) return [];
     const len = Math.max(0, ...look.marks.map((m) => trailLength(m.mark, markRadiusPx(look.weight, pxPerUnit) / pxPerUnit)));
     const path = hostTrail(host, t, placeXZ, len);
+    const lengths = path.slice(1).map((p, i) => Math.hypot(p[0] - path[i][0], p[1] - path[i][1]));
+    const total = lengths.reduce((a, b) => a + b, 0);
+    for (const { mark } of look.marks) {
+      const radius = markRadiusPx(look.weight, pxPerUnit) / pxPerUnit;
+      let done = 0;
+      lengths.forEach((d, i) => {
+        for (let k = 0; k < 8; k++) {
+          const at = (f: number) => { const x = path[i][0] + (path[i + 1][0] - path[i][0]) * f, z = path[i][1] + (path[i + 1][1] - path[i][1]) * f; return onto(new THREE.Vector3(x, Math.max(0, heightAt(geo, x, z)), z)); };
+          const half = (trailWidth(mark, radius, 1 / pxPerUnit, (done + (d * k) / 8) / total) * pxPerUnit) / 2;
+          if (half > 0) bands.push({ a: at(k / 8), b: at((k + 1) / 8), half });
+        }
+        done += d;
+      });
+    }
     return path.length > 1 ? [path.map(([x, z]) => onto(new THREE.Vector3(x, Math.max(0, heightAt(geo, x, z)), z)))] : [];
   });
-  return { names, marks, roads, hosts, trails, name: (text: string) => names.find((n) => n.text === text), scope, stage };
+  // The roads as the stage has drawn them: the casing's own triangles, on the screen.
+  const ribbons = (stage.scene.children as unknown as THREE.Mesh[]).filter((o) => o.name === 'road-casing').flatMap((o) => {
+    const p = o.geometry.getAttribute('position');
+    return Array.from({ length: (p?.count ?? 0) / 3 }, (_, i) => [0, 1, 2].map((k) => onto(new THREE.Vector3().fromBufferAttribute(p, 3 * i + k))));
+  });
+  return { names, marks, roads, hosts, trails, ribbons, bands, name: (text: string) => names.find((n) => n.text === text), scope, stage };
 }
 
 export const overlap = (a: Box, b: Box): boolean => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
@@ -108,3 +133,18 @@ export const roadThrough = (box: Box, roads: readonly (readonly { x: number; y: 
     const x = line[i - 1].x + (p.x - line[i - 1].x) * f, y = line[i - 1].y + (p.y - line[i - 1].y) * f;
     return x > box.l && x < box.r && y > box.t && y < box.b;
   })));
+
+/** Whether a triangle of the screen and a box share any ground (no axis parts them). */
+export const triangleOn = (box: Box, tri: readonly { x: number; y: number }[]): boolean => {
+  const corners = [{ x: box.l, y: box.t }, { x: box.r, y: box.t }, { x: box.r, y: box.b }, { x: box.l, y: box.b }];
+  const axes = [{ x: 1, y: 0 }, { x: 0, y: 1 }, ...tri.map((p, i) => ({ x: p.y - tri[(i + 1) % 3].y, y: tri[(i + 1) % 3].x - p.x }))];
+  return axes.every((n) => {
+    const on = (ps: readonly { x: number; y: number }[]) => ps.map((p) => p.x * n.x + p.y * n.y);
+    const a = on(corners), b = on(tri);
+    return Math.max(...a) > Math.min(...b) && Math.max(...b) > Math.min(...a);
+  });
+};
+
+/** Whether a band of a tail reaches into a box (sampled along it, its width about the line). */
+export const bandOn = (box: Box, bands: readonly { a: { x: number; y: number }; b: { x: number; y: number }; half: number }[]): boolean =>
+  bands.some(({ a, b, half }) => roadThrough({ ...box, l: box.l - half, r: box.r + half, t: box.t - half, b: box.b + half }, [[a, b]]));
