@@ -89,6 +89,9 @@ scenes:
 # So the valley is the ground between the Gate and Dale, the southern spur the side south of it and the eastern spur
 # the side east of it. Then, in the chapter's order: Thorin sallies from the gate when the fight is already joined,
 # the eagles come out of the west when it goes badly, and Beorn comes last.
+# The stations and the minutes of the march are also set by the names on a phone (#212): a name is fitted afresh at
+# every moment, so a host a few pixels from a road, a neighbour or the screen's edge has its name come and go. Move a
+# number here and run tests/worldNames.real.test.ts, which plays the battle at 390x844 and fails on a name that blinks.
 # Not drawn: the cloud of bats over the goblins. They are none of the five armies, the telling's words never name
 # them, and a ninth mark in the valley would crowd out the others; the battle's own scene can show the darkened sky.
 hosts:
@@ -106,7 +109,7 @@ hosts:
     keyframes:
       - { t: 0.721, x: 42, z: -28, action: hold }
       - { t: 0.78, x: 60, z: -24, action: march }
-      - { t: 0.814, x: 73, z: -15, action: march, mark: mass }
+      - { t: 0.812, x: 73, z: -14.55, action: march, mark: mass }
       - { t: 0.834, x: 74.45, z: -12.45, action: march }
       - { t: 0.862, x: 74.45, z: -12.45, action: fight }
       - { t: 0.88, x: 74.45, z: -12.45, action: fade }
@@ -118,7 +121,7 @@ hosts:
     keyframes:
       - { t: 0.733, x: 44, z: -27, action: hold }
       - { t: 0.792, x: 63, z: -23, action: march }
-      - { t: 0.822, x: 72.6, z: -14.2, action: march }
+      - { t: 0.822, x: 72.4, z: -14.2, action: march }
       - { t: 0.834, x: 73.8, z: -12.75, action: march }
       - { t: 0.862, x: 73.8, z: -12.75, action: fight }
       - { t: 0.88, x: 73.8, z: -12.75, action: fade }
@@ -134,8 +137,8 @@ hosts:
       - { t: 0.709, x: 90, z: -16, action: hold }
       - { t: 0.768, x: 80, z: -15, action: march }
       - { t: 0.804, x: 76.4, z: -12.6, action: march }
-      - { t: 0.832, x: 76.15, z: -12.2, action: march }
-      - { t: 0.884, x: 76.15, z: -12.2, action: fight }
+      - { t: 0.832, x: 76.2, z: -12.5, action: march }
+      - { t: 0.884, x: 76.2, z: -12.5, action: fight }
 
   # The Elvenking's host: out of the halls, down to Lake-town to help the homeless (on the shore
   # beside the town, where the men are), north with the men to the valley of Dale, and onto the southern
@@ -146,9 +149,9 @@ hosts:
     keyframes:
       - { t: 0.623, at: elvenking-halls, action: hold }
       - { t: 0.679, x: 71.2, z: -8.2, action: march }
-      - { t: 0.744, x: 72.9, z: -11.1, action: march }
-      - { t: 0.806, x: 72.9, z: -11.1, action: hold }
-      - { t: 0.832, x: 74.2, z: -11.1, action: march }
+      - { t: 0.744, x: 73.3, z: -11.1, action: march }
+      - { t: 0.824, x: 73.3, z: -11.1, action: hold }
+      - { t: 0.834, x: 74.2, z: -11.1, action: march }
       - { t: 0.884, x: 74.2, z: -11.1, action: fight }
 
   - faction: men-of-lake-town
@@ -158,7 +161,7 @@ hosts:
       - { t: 0.66, at: lake-town, action: hold }
       - { t: 0.744, x: 74.2, z: -10.2, action: march }
       - { t: 0.806, x: 74.2, z: -10.2, action: hold }
-      - { t: 0.832, x: 75.45, z: -12.05, action: march }
+      - { t: 0.8335, x: 75.45, z: -12.05, action: march }
       - { t: 0.884, x: 75.45, z: -12.05, action: fight }
 
   # Thorin's company walled in behind the gate, then out of it at the charge.
@@ -168,20 +171,21 @@ hosts:
     keyframes:
       - { t: 0.623, at: erebor, action: hold }
       - { t: 0.84, at: erebor, action: hold }
-      - { t: 0.846, x: 74.95, z: -12.65, action: march }
-      - { t: 0.884, x: 74.95, z: -12.65, action: fight }
+      - { t: 0.846, x: 75.35, z: -12.75, action: march }
+      - { t: 0.884, x: 75.35, z: -12.75, action: fight }
 
-  # The eagles of the Misty Mountains, who had long hated goblins, saw them gather and come.
+  # The eagles of the Misty Mountains, who had long hated goblins, saw them gather and come. They sweep in from the west
+  # and are on a phone's screen, with room for their name, from 0.842: further west their flight is cut by the edge (#212).
   - faction: eagles-of-the-misty-mountains
     mark: flight
     weight: 2
     keyframes:
       - { t: 0.768, at: eagles-eyrie, action: hold }
       - { t: 0.812, at: eagles-eyrie, action: hold }
-      - { t: 0.842, x: 70.5, z: -12.6, action: fly }
-      - { t: 0.85, x: 73.2, z: -12.05, action: fly }
-      - { t: 0.876, x: 73.2, z: -12.05, action: fight }
-      - { t: 0.892, x: 73.2, z: -12.05, action: fade }
+      - { t: 0.8415, x: 72.85, z: -12.6, action: fly }
+      - { t: 0.848, x: 73.25, z: -12.6, action: fly }
+      - { t: 0.876, x: 73.25, z: -12.6, action: fight }
+      - { t: 0.892, x: 73.25, z: -12.6, action: fade }
 
   # Beorn came alone, as a bear, and a lone being is a character, not a faction (CLAUDE.md,
   # Decisions): so he is a plain `label` here, a body of one, and not a side.

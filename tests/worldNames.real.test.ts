@@ -1,7 +1,8 @@
 // The map review's failing views (#179), drawn from the real content as a phone shows them: what lies on
 // what is measured rather than looked for (tests/helpers/worldPage.ts).
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import type * as THREE from 'three';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { bandOn, DESKTOP, overlap, PHONE, roadThrough, triangleOn, worldPage, type Box } from './helpers/worldPage.ts';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -98,12 +99,115 @@ describe('the Battle of Five Armies: no host\'s name is crossed by a road or a t
 // #205: Minas Tirith on a phone in 3019. Its mark gathers twenty-two scenes among five other marks, and every spot
 // clear of them is nearer one of those: a name there would read as theirs, so it waits (CLAUDE.md, Decisions).
 describe('T.A. 3019 on a phone: Minas Tirith is never given a name that reads as another mark\'s (#205)', () => {
-  it.each(['en', 'es'] as const)('%s: unnamed, with its own mark and list saying it first', (lang) => {
-    const page = worldPage({ year: 'third-age/3019', lang });
-    expect(page.name('Minas Tirith')).toBeUndefined();
-    type Mark = { visible: boolean; element?: { className: string; kids: { title: string; kids: { className: string; textContent: string }[] }[] } };
-    const mark = (page.stage.scene.children as unknown as Mark[]).find((o) => o.visible && o.element?.className === 'world-diamond cluster' && o.element.kids[0].title.startsWith('Minas Tirith:'))!;
-    expect(mark).toBeDefined();
-    expect(mark.element!.kids[1].kids[0]).toMatchObject({ className: 'wd-head', textContent: 'Minas Tirith' });
+  type Mark = { visible: boolean; position: THREE.Vector3; element?: { className: string; textContent: string; style: Record<string, string>; kids: { title: string; kids: { className: string; textContent: string }[] }[] } };
+  /** The page, its cluster for Minas Tirith, and whether a name there would stand nearer another mark than its own. */
+  const city = (lang: 'en' | 'es', focus?: string) => {
+    const page = worldPage({ year: 'third-age/3019', lang, focus });
+    const camera = page.stage.camera as THREE.OrthographicCamera;
+    const objects = page.stage.scene.children as unknown as Mark[];
+    const marks = objects.filter((o) => o.visible && o.element?.className.startsWith('world-diamond'));
+    // The city's mark is the one standing where its name's own point is (a cluster stands on its heaviest scene).
+    const point = objects.find((o) => o.element?.className.startsWith('world-label') && o.element.textContent === 'Minas Tirith')!.position;
+    const own = marks.find((o) => Math.hypot(o.position.x - point.x, o.position.z - point.z) < 0.01)!;
+    /** The room between a box and a mark, where the mark is drawn. */
+    const gap = (box: Box, o: Mark) => {
+      const v = o.position.clone().project(camera);
+      const x = (v.x * 0.5 + 0.5) * PHONE.w + parseFloat(o.element!.style.marginLeft ?? '0');
+      const y = (-v.y * 0.5 + 0.5) * PHONE.h + parseFloat(o.element!.style.marginTop ?? '0');
+      return Math.hypot(Math.max(box.l - x, 0, x - box.r), Math.max(box.t - y, 0, y - box.b));
+    };
+    const name = page.name('Minas Tirith');
+    const strays = !!name && marks.some((o) => o !== own && gap(name, o) <= gap(name, own));
+    return { name, strays, own: own as Mark | undefined };
+  };
+
+  it.each(['en', 'es'] as const)('%s: whatever name it has is by its own mark, and its mark\'s list says it first', (lang) => {
+    const { strays, own } = city(lang);
+    expect(strays).toBe(false);
+    expect(own).toBeDefined();
+    expect(own!.element!.kids[1].kids[0]).toMatchObject({ className: 'wd-head', textContent: 'Minas Tirith' });
+  });
+
+  // So that the rule is seen to hold of a name too, not only of none: framed on, the city is named.
+  it.each(['en', 'es'] as const)('%s: framed on, it is named by its own mark', (lang) => {
+    const { name, strays, own } = city(lang, 'minas-tirith');
+    expect(own).toBeDefined();
+    expect(name).toBeDefined();
+    expect(strays).toBe(false);
+  });
+});
+
+// #212: the same battle as it plays on a phone, from the camera's way in to its leaving the field. The widths are
+// the ones Chromium and WebKit (Safari's engine) measured at 390x844: the stage fits with what the page measures,
+// not with a guess, and a few pixels decide whether a name has room.
+const PLACES = { en: ['Dale', 'The Lonely Mountain'], es: ['Valle', 'La Montaña Solitaria'] } as const;
+const HOSTS = {
+  en: ['Dwarves of the Iron Hills', 'Elves of Mirkwood', 'Men of Lake-town', "Thorin's Company", 'Goblins of the Misty Mountains', 'The Wargs', 'Eagles of the Misty Mountains', 'Beorn'],
+  es: ['Enanos de las Colinas de Hierro', 'Elfos del Bosque Negro', 'Hombres de la Ciudad del Lago', 'La compañía de Thorin', 'Trasgos de las Montañas Nubladas', 'Los wargos', 'Águilas de las Montañas Nubladas', 'Beorn'],
+} as const;
+const measured = (lang: 'en' | 'es', widths: number[]): Record<string, number> => Object.fromEntries([...PLACES[lang], ...HOSTS[lang]].map((name, i) => [name, widths[i]]));
+const MEASURED = {
+  Chromium: { en: measured('en', [24, 117, 77, 63, 64, 59, 93, 62, 93, 42]), es: measured('es', [26, 112, 97, 79, 90, 73, 106, 65, 106, 42]) },
+  WebKit: { en: measured('en', [25, 119, 75, 62, 62, 58, 91, 61, 91, 41]), es: measured('es', [27, 116, 95, 77, 88, 72, 104, 64, 104, 41]) },
+};
+const STEP = 0.00025, FROM = 0.804, TO = 0.872;
+/** The shortest a name may be on, or off between two showings, in `t`: about two seconds of the telling. */
+const BLINK = 0.01;
+
+/** Every name's showing, sample by sample, as the telling plays from `FROM` to `TO` on a phone. */
+function played(lang: 'en' | 'es', widths: Record<string, number>): Map<string, boolean[]> {
+  const page = worldPage({ arc: 'the-quest-of-erebor', t: FROM, lang, widths });
+  const samples = Math.round((TO - FROM) / STEP) + 1;
+  const names = new Map<string, boolean[]>();
+  for (let i = 0; i < samples; i++) {
+    page.seek(FROM + i * STEP);
+    for (const name of page.shown()) {
+      if (!names.has(name)) names.set(name, new Array<boolean>(samples).fill(false));
+      names.get(name)![i] = true;
+    }
+  }
+  return names;
+}
+
+describe.each([['en', 'Chromium'], ['es', 'Chromium'], ['en', 'WebKit'], ['es', 'WebKit']] as const)('the Battle of Five Armies playing on a phone (%s, %s, #212)', (lang, engine) => {
+  let names: Map<string, boolean[]>;
+  beforeAll(() => { names = played(lang, MEASURED[engine][lang]); }, 60_000);
+
+  it('no name blinks: once on, or off between two showings, it stays so for a hundredth of the telling', () => {
+    const blinks: string[] = [];
+    for (const [name, on] of names) {
+      let from = 0;
+      for (let i = 1; i <= on.length; i++) {
+        if (i < on.length && on[i] === on[from]) continue;
+        // What the span cuts off at either end may go on beyond it.
+        if (from > 0 && i < on.length && (i - from) * STEP < BLINK - STEP / 2) blinks.push(`${name} ${on[from] ? 'on' : 'off'} at ${(FROM + from * STEP).toFixed(4)} for ${((i - from) * STEP).toFixed(4)}`);
+        from = i;
+      }
+    }
+    expect(blinks).toEqual([]);
+  });
+
+  it('names the Eagles from their coming (0.842) until the camera is about to leave (0.870)', () => {
+    const eagles = names.get(lang === 'en' ? 'Eagles of the Misty Mountains' : 'Águilas de las Montañas Nubladas') ?? [];
+    const unnamed: string[] = [];
+    for (let i = Math.round((0.842 - FROM) / STEP); i <= Math.round((0.87 - FROM) / STEP); i++) if (!eagles[i]) unnamed.push((FROM + i * STEP).toFixed(4));
+    expect(unnamed).toEqual([]);
+  });
+
+  // So that neither rule is met by naming less: while the camera holds the field, each army there from its start keeps
+  // its name, and at the height of the battle the late comers have theirs as well.
+  it('keeps the dwarves, the elves, the men, Thorin\'s company and the goblins named from 0.824 to 0.870', () => {
+    const unnamed = HOSTS[lang].slice(0, 5).flatMap((host) => {
+      const on = names.get(host) ?? [];
+      const gone: number[] = [];
+      for (let i = Math.round((0.824 - FROM) / STEP); i <= Math.round((0.87 - FROM) / STEP); i++) if (!on[i]) gone.push(FROM + i * STEP);
+      return gone.length ? [`${host}: ${gone[0].toFixed(4)} to ${gone[gone.length - 1].toFixed(4)}`] : [];
+    });
+    expect(unnamed).toEqual([]);
+  });
+
+  it('names all eight hosts once Beorn has come', () => {
+    const at = Math.round((0.862 - FROM) / STEP);
+    expect(HOSTS[lang].filter((host) => !names.get(host)?.[at])).toEqual([]);
   });
 });

@@ -422,8 +422,8 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   const draped = roads.flatMap((r) => r.legs.map((l) => thinLine(samplePath(l.path, 2).map(({ x, z }) => new THREE.Vector3(x, Math.max(0, heightAt(geo, x, z)), z)), ROAD_THIN)));
   // For the hosts' names, each leg exactly where its ribbon runs (the same samples and lift: a close shot of a
   // battle is a hundred pixels to the unit, where the coarser line above is a name's height out), with half the
-  // width it is drawn with, its casing and its strand's step aside.
-  const laid = roads.flatMap((r) => r.legs.map((l) => {
+  // width it is drawn with, its casing and its strand's step aside. A map with no hosts has no use for them.
+  const laid = !opts.hosts?.length ? [] : roads.flatMap((r) => r.legs.map((l) => {
     const strand = shared.get(strandOf(l))!;
     const aside = Math.abs(strandSlot(strand.journeys.length, strand.journeys.indexOf(r.id))) * ROAD_PX.strand;
     return {
