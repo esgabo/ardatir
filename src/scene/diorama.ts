@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { heightField, type HeightField } from './ground';
 
 /** Tiny deterministic value-noise so every diorama looks the same on every load. */
 function hash(x: number, z: number, seed: number): number {
@@ -148,14 +149,14 @@ export function sampleGround(diorama: THREE.Object3D, x: number, z: number): num
     : H[i + 1][j + 1] + (H[i][j + 1] - H[i + 1][j + 1]) * (1 - u) + (H[i + 1][j] - H[i + 1][j + 1]) * (1 - v);
 }
 
-const ray = new THREE.Raycaster();
-const down = new THREE.Vector3(0, -1, 0);
+const fields = new WeakMap<THREE.Object3D, HeightField>();
 
 /** Height of the terrain under (x, z), for placing characters and props on the ground. */
 export function groundHeight(diorama: THREE.Object3D, x: number, z: number): number {
+  // The generic tile's `terrain` is a mesh; a packed kit's is a node with the mesh under it.
   const terrain = diorama.getObjectByName('terrain');
   if (!terrain) return 0;
-  ray.set(new THREE.Vector3(x, 50, z), down);
-  const hit = ray.intersectObject(terrain, false)[0];
-  return hit ? hit.point.y : 0;
+  let field = fields.get(terrain);
+  if (!field) fields.set(terrain, field = heightField(terrain));
+  return field(x, z) ?? 0;
 }
