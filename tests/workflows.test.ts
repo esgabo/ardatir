@@ -44,4 +44,18 @@ describe('workflows', () => {
     expect(drop).toBeGreaterThan(steps.indexOf('npm run budget'));
     expect(drop).toBeLessThan(steps.findIndex((s) => s.startsWith('actions/upload-pages-artifact')));
   });
+
+  // The render budgets gate in CI, and what ships has passed them (#199).
+  it('CI counts every frame against its budget, and deploy waits for the same', () => {
+    const doc = (file: string) => parse(readFileSync(new URL(`../.github/workflows/${file}`, import.meta.url), 'utf8'));
+    const gate = './.github/workflows/render-budgets.yml';
+    const calls = (file: string) => Object.entries<any>(doc(file).jobs).filter(([, job]) => job.uses === gate).map(([name]) => name);
+    expect(calls('ci.yml')).toHaveLength(1);
+    expect(calls('deploy.yml')).toHaveLength(1);
+    expect([doc('deploy.yml').jobs.deploy.needs].flat()).toContain(calls('deploy.yml')[0]);
+    const steps = runs('render-budgets.yml');
+    const build = steps.indexOf('npm run build');
+    expect(build).toBeGreaterThanOrEqual(0);
+    expect(steps.indexOf('npm run perf -- --counts')).toBeGreaterThan(build);
+  });
 });

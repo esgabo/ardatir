@@ -1,0 +1,42 @@
+name: Render budgets
+
+# What a frame costs, counted for every staged event at every quality (#199): `npm run perf --
+# --counts`, Chromium drawing in software with nothing painted. Draw calls and triangles come out the
+# same on any machine, so they can fail a change; times and frame rates are not read here
+# (docs/ART.md, "Budgets"). Its own workflow so that CI and the deploy run the very same thing.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  counts:
+    name: draw calls and triangles
+    runs-on: ubuntu-latest
+    timeout-minutes: 30 # about twelve minutes today; it grows with the staged events
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      # The version package.json pins; `npm ci` downloads no browser of its own.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run perf -- --counts
+      - name: Show the counts
+        if: always()
+        run: cat out/perf/*/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: render-counts
+          path: out/perf/
+          if-no-files-found: ignore

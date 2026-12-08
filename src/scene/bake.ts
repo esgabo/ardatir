@@ -8,11 +8,14 @@
 // Only parts of the same finish (roughness, metalness, sides and the rest) are joined, so no shader
 // of ours has to follow three.js's. Left alone, because the site drives them by name: `glow-*`
 // materials (dimmed one by one), `cover-*` nodes (they fade, and fading parts are sorted one by
-// one) and `terrain`.
+// one) and `terrain`. A mesh the site finds by its own name (one of those, a `door*` or an `fx-*`)
+// is never joined to its siblings, and nothing textured or see-through is joined at all.
 
 import * as THREE from 'three';
 
 const KEPT_NODE = /^(terrain$|cover-)/;
+/** Found by name in `sets.ts` and `diorama.ts`: an object of one material is a mesh of that name. */
+const KEPT_MESH = /^(terrain$|cover-|door|fx-)/;
 const KEPT_MATERIAL = 'glow-';
 
 type Part = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
@@ -27,8 +30,10 @@ function finish(material: THREE.MeshStandardMaterial): string {
 function groupOf(o: THREE.Object3D): string | undefined {
   const mesh = o as Part;
   if (!mesh.isMesh || mesh.children.length || (mesh as unknown as THREE.InstancedMesh).isInstancedMesh) return;
+  if (KEPT_MESH.test(mesh.name)) return;
   const { material, geometry } = mesh;
   if (Array.isArray(material) || !material.isMeshStandardMaterial || material.name.startsWith(KEPT_MATERIAL)) return;
+  if (material.transparent || material.opacity < 1) return; // sorted part by part
   if (Object.values(material).some((v) => (v as THREE.Texture | undefined)?.isTexture)) return;
   if (!geometry.index || Object.keys(geometry.morphAttributes).length) return;
   const colour = geometry.getAttribute('color');

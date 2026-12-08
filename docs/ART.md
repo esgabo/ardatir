@@ -105,7 +105,7 @@ The one page for performance ([#30](https://github.com/esgabo/ardatir/issues/30)
 |---|---|---|---|
 | Model and chunk sizes | yes, CI | `npm run content`, `npm run build` | below |
 | What a visitor downloads | yes, CI and deploy | `npm run budget` | "Downloads" |
-| Draw calls and triangles of a frame | yes, locally | `npm run perf` | "Render counts" |
+| Draw calls and triangles of a frame | yes, CI and deploy | `npm run perf -- --counts` | "Render counts" |
 | Times on an emulated phone | no, reported | `npm run perf` | "Times" |
 | Frame rate | by eye and by `?perf=1`, on devices | [#189](https://github.com/esgabo/ardatir/issues/189) | "Frame rate on real devices" |
 
@@ -121,7 +121,7 @@ A `.blend` source over 20 MB draws a warning. There is no separate triangle or t
 
 **Code**: every JavaScript chunk ≤ 500 kB, three.js ≤ 600 kB (`chunkBudgets` in `vite.config.ts`). Over budget is a warning locally and an error in CI.
 
-**Downloads**: what a visitor fetches, measured on the built site by `npm run budget` after `npm run build` (`BUDGETS` in `scripts/budget.ts`), in CI and again on deploy. Counted as GitHub Pages sends it: JS, CSS, HTML and JSON gzipped; `.glb` and `.mp3` raw. 1 kB = 1000 bytes. Over a budget fails, naming the item and its three largest files.
+**Downloads**: what a visitor fetches, measured on the built site by `npm run budget` after `npm run build` (`BUDGETS` in `scripts/budget.ts`), in CI and again on deploy. Counted: JS, CSS, HTML and JSON gzipped, as GitHub Pages sends them; `.mp3` and `.glb` as they are on disk. Pages does gzip a `.glb` too, to about 40% of its size, so a visitor downloads less than the budget counts for a model; the ceiling is held on the unpacked bytes on purpose, since counting the packed ones would let it hold twice as much. 1 kB = 1000 bytes. Over a budget fails, naming the item and its three largest files.
 
 | Download | Budget | What is counted | Measured (2026-12-07) |
 |---|---|---|---|
@@ -135,7 +135,7 @@ A `.blend` source over 20 MB draws a warning. There is no separate triangle or t
 
 Google Fonts are third-party: the report lists them and does not count them. A recording is fetched only when the visitor plays it unmuted (`src/narration.ts`, #193), so no event's cold number includes one; the check replays that player on the front door, and anything it requests there counts in the first load. A chunk name the report looks for must match exactly one chunk. Vite's manifest, which the report reads, is removed before the site is deployed.
 
-**Render counts**: what one frame may cost at each quality, in any view, the shadow pass counted in the draw calls (`RENDER_BUDGETS` in `src/scene/quality.ts`). Checked by `npm run perf` (local, `docs/LOCAL.md`) at 40 moments of each scenario; over one fails the run. A ceiling is not raised to make a scene pass.
+**Render counts**: what one frame may cost at each quality, in any view, the shadow pass counted in the draw calls (`RENDER_BUDGETS` in `src/scene/quality.ts`). Checked at 40 moments of each scenario by `npm run perf` (`docs/LOCAL.md`); over one fails the run. CI and the deploy run `npm run perf -- --counts` ([#199](https://github.com/esgabo/ardatir/issues/199)): every staged event at all three qualities on a laptop and at `low` on the phone, and the three views that are not events. A ceiling is not raised to make a scene pass.
 
 | Quality | Draw calls | Triangles | The Unexpected Party's peak draw calls, laptop / phone | Its peak triangles |
 |---|---|---|---|---|
@@ -143,7 +143,7 @@ Google Fonts are third-party: the report lists them and does not count them. A r
 | `medium` | 300 | 500 000 | **199 / 201** | 132 782 / 132 676 |
 | `high` | 400 | 750 000 | **200 / 204** | 132 782 / 132 736 |
 
-Also at `medium`: *Roast Mutton* 212 draw calls, *The Battle of Five Armies* 269 on a laptop and 217 on a phone (the closest to its line); the front door, the map and the Quest of Erebor's telling stay under 40. Triangles are nowhere near theirs. Draw calls are what a scene runs out of, and they come from materials and separate objects, not from detail: a model's flat colours are drawn together as it loads ([`MODELS.md`](MODELS.md), "Draw calls"). Before that ([#188](https://github.com/esgabo/ardatir/issues/188)) the Party drew 263 / 509 / 510 on a laptop.
+Also at `medium`: *Roast Mutton* 212 draw calls, *The Battle of Five Armies* 269 on a laptop and 217 on a phone (the closest to its line: 146 of 150 on `low`); the front door, the map and the Quest of Erebor's telling stay under 40. Triangles are nowhere near theirs. Draw calls are what a scene runs out of, and they come from materials and separate objects, not from detail: a model's flat colours are drawn together as it loads ([`MODELS.md`](MODELS.md), "Draw calls"). Before that ([#188](https://github.com/esgabo/ardatir/issues/188)) the Party drew 263 / 509 / 510 on a laptop.
 
 **Times**, on the emulated mid-range phone (`android-mid`), from the start of the visit (`TIME_TARGETS` in `scripts/perf/profiles.ts`). Marked in the report when over, never failing it: they move with what else the machine is doing.
 
@@ -151,7 +151,7 @@ Also at `medium`: *Roast Mutton* 212 draw calls, *The Battle of Five Armies* 269
 |---|---|---|
 | First paint, any view | ≤ 1 s | the Unexpected Party 0.77 s; the front door 0.80 s |
 | The front door's first canvas frame | ≤ 5 s | 3.7 s |
-| An event ready (whole, on screen) | ≤ 15 s | **the Unexpected Party 14.2 to 14.4 s**; *Roast Mutton* 15.3 s, over ([#209](https://github.com/esgabo/ardatir/issues/209)) |
+| An event ready (whole, on screen) | ≤ 15 s | **the Unexpected Party 9.2 to 10.0 s**; *Roast Mutton* 9.1 to 10.3 s (2026-12-08). Both read about 5 s more until the run sent models gzipped, as the site does ([#209](https://github.com/esgabo/ardatir/issues/209)) |
 
 **Frame rate on real devices**, read with `?perf=1` ([`LOCAL.md`](LOCAL.md), "Reading performance on a device"). No emulated number stands in for these: the harness draws in software, where the Party plays at a few frames a second whatever is done to it.
 

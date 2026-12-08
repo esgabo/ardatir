@@ -44,3 +44,9 @@ jobs:
 
       # What a visitor downloads, measured on dist/ (scripts/budget.ts); over budget fails.
       - run: npm run budget
+
+  # What a frame costs (draw calls, triangles), counted in a headless browser: a job of its own, so
+  # the checks above answer in a couple of minutes without waiting for it.
+  render:
+    name: render budgets
+    uses: ./.github/workflows/render-budgets.yml

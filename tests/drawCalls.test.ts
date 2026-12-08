@@ -174,6 +174,26 @@ describe('bakeColours', () => {
     expect((outside.material as THREE.Material).name).toBe('painted');
   });
 
+  // A Blender object with one material comes out as a mesh carrying the object's own name (#199).
+  it.each(['terrain', 'cover-roof', 'door-front', 'fx-fire'])('never joins %s, found by its own name, to a sibling', (name) => {
+    const make = () => new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
+    for (const first of [true, false]) {
+      const [driven, sibling] = first ? [make(), make()] : [make(), make()].reverse();
+      driven.name = name;
+      const root = new THREE.Group().add(sibling, driven);
+      bakeColours(root);
+      expect(meshes(root)).toEqual([sibling, driven]);
+    }
+  });
+
+  // A fading part is sorted on its own: joined, three.js would sort the lot as one (#199).
+  it.each([{ transparent: true }, { opacity: 0.5 }])('leaves a see-through material as exported (%o)', (through) => {
+    const parts = [0, 1].map(() => new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial(through)));
+    const root = new THREE.Group().add(...parts);
+    bakeColours(root);
+    expect(meshes(root)).toEqual(parts);
+  });
+
   it('does not join what is placed differently', () => {
     const make = () => new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
     const [a, b] = [make(), make()];
