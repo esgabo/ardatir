@@ -19,22 +19,37 @@ import { framingAt, framingWidth, MAP_HALF_HEIGHT, MAP_VIEW, mapZoomFor, type Fr
 import { buildMark, hostLook, hostTrail, markRadiusPx, trailLength } from './hostMarks';
 import type { PlaceXZ } from './hosts';
 import { LIGHT, MAP_PALETTE, PALETTES, type PaletteId } from './mapPalette';
-import { boundsOf, buildTerrain, heightAt, type Terrain } from './mapTerrain';
+import { boundsOf, buildTerrain, heightAt, terrainSteps, type Terrain } from './mapTerrain';
 import { alongCourse, behindAny, courseOutline, focusFraming, isRegion, mapPoint, namesShown, offRoads, onScreen, orderSpots, placeNames, regionNamed, pinScale, riverPx, scopeFraming, slideOntoMap, spreadMarks, tagSpots, wholeMapFraming, type NameBox, type ScreenRect } from './mapView';
 import { QUALITY, type QualitySettings } from './quality';
 import { roadStrip, smoothPath } from './roads';
+import { inSlices } from './slices';
 import type { Stage } from './stage';
 import { disposeTree } from './util';
 
 /** The terrain does not change with the language or the focus, so a stage rebuilt for either reuses it. */
 const terrains = new Map<string, Terrain>();
 
+const terrainKey = (geo: MapGeography, cell: number, palette: PaletteId) => `${geo.id}:${cell}:${palette}`;
+
 /** The terrain for a map at a cell in a palette (built once per visit: it is the one slow thing here). */
 function terrainFor(geo: MapGeography, cell: number, palette: PaletteId): Terrain {
-  const key = `${geo.id}:${cell}:${palette}`;
+  const key = terrainKey(geo, cell, palette);
   let t = terrains.get(key);
   if (!t) { t = buildTerrain(geo, { cell, palette: PALETTES[palette] }); terrains.set(key, t); }
   return t;
+}
+
+/**
+ * Build a map's terrain ahead of its stage, a slice at a time, so the loading card can come up and
+ * draw meanwhile (docs/DESIGN.md §3.7). False when it was dropped before it was done.
+ */
+export async function prepareTerrain(geo: MapGeography, quality: QualitySettings, cancelled: () => boolean, palette: PaletteId = MAP_PALETTE): Promise<boolean> {
+  const key = terrainKey(geo, quality.mapCell, palette);
+  if (terrains.has(key)) return true;
+  const built = await inSlices(terrainSteps(geo, { cell: quality.mapCell, palette: PALETTES[palette] }), { cancelled });
+  if (built) terrains.set(key, built);
+  return !!built;
 }
 
 export interface WorldOptions {
@@ -663,6 +678,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       aspect = w / h;
       px = { w, h };
       for (const rig of rigs) { rig.tagWidth = undefined; rig.measured = false; } // the type is smaller on a phone
+      fitted = ''; // names fitted before the stage was on the page (warmUp.ts) are fitted again
       Object.assign(camera, { left: -MAP_HALF_HEIGHT * aspect, right: MAP_HALF_HEIGHT * aspect, top: MAP_HALF_HEIGHT, bottom: -MAP_HALF_HEIGHT });
       camera.updateProjectionMatrix();
     },

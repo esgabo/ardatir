@@ -164,6 +164,8 @@ export const heightAt = (geo: MapGeography, x: number, z: number): number => sur
 /** What the ground at (x, z) is, for its colour and for what stands on it. */
 export const surfaceAt = (geo: MapGeography, x: number, z: number): Surface => survey(geo, x, z).surface;
 
+export interface TerrainOptions { cell: number; maxTriangles?: number; palette?: MapPalette }
+
 export interface Terrain {
   /** Three vertices a triangle, x y z each: flat-shaded, nothing shared. */
   positions: Float32Array;
@@ -260,7 +262,19 @@ function painter(p: MapPalette) {
  * A geography whose extent would give more than `maxTriangles` at that cell is built at the
  * finest cell that fits, so no map can blow the budget, whatever extent its coastline frames.
  */
-export function buildTerrain(geo: MapGeography, opts: { cell: number; maxTriangles?: number; palette?: MapPalette }): Terrain {
+export function buildTerrain(geo: MapGeography, opts: TerrainOptions): Terrain {
+  const steps = terrainSteps(geo, opts);
+  for (;;) {
+    const step = steps.next();
+    if (step.done) return step.value;
+  }
+}
+
+/**
+ * The same terrain a row of cells at a time: a map takes long enough to build that the loading card
+ * has to be able to come up and draw meanwhile (slices.ts, docs/DESIGN.md §3.7).
+ */
+export function* terrainSteps(geo: MapGeography, opts: TerrainOptions): Generator<void, Terrain, void> {
   const { x0, x1, z0, z1 } = boundsOf(geo);
   const cell = Math.max(opts.cell, cellFor(geo, opts.maxTriangles ?? MAX_TRIANGLES));
   const nx = Math.max(1, Math.ceil((x1 - x0) / cell)), nz = Math.max(1, Math.ceil((z1 - z0) / cell));
@@ -270,7 +284,7 @@ export function buildTerrain(geo: MapGeography, opts: { cell: number; maxTriangl
   // The grid's corners, each a little off square (the same way every time). The slab's rim stays square.
   interface Corner { p: number[]; surface: Surface; wet: boolean; off: number }
   const corner: Corner[] = [];
-  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+  for (let j = 0; j <= nz; j++, yield) for (let i = 0; i <= nx; i++) {
     const inner = i > 0 && i < nx && j > 0 && j < nz;
     const x = xs(i) + (inner ? JITTER * dx * (2 * hash(3 * corner.length + 1) - 1) : 0);
     const z = zs(j) + (inner ? JITTER * dz * (2 * hash(3 * corner.length + 2) - 1) : 0);
@@ -370,7 +384,7 @@ export function buildTerrain(geo: MapGeography, opts: { cell: number; maxTriangl
     }
   };
 
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+  for (let j = 0; j < nz; j++, yield) for (let i = 0; i < nx; i++) {
     const [first, second] = cornersOf(i, j);
     if (fine.has(j * nx + i)) {
       const plain = (di: number, dj: number) => i + di < 0 || i + di >= nx || j + dj < 0 || j + dj >= nz || !fine.has((j + dj) * nx + i + di);
