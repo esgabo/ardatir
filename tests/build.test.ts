@@ -651,6 +651,54 @@ describe('the valid fixture', () => {
     expect(r.details.find((x) => x.id === 'the-party')!.set).toBeUndefined();
   });
 
+  it('an event\'s payload lists its set, every model its tracks use and a `becomes` model, with their sizes on disk', () => {
+    const OWN = 'characters/own/own.glb';
+    const ownGlb = glb({ scenes: [{}], extensionsUsed: ['EXT_meshopt_compression'], extras: { padding: 'x'.repeat(100) } });
+    const stoneGlb = glb({ scenes: [{}], extensionsUsed: ['EXT_meshopt_compression'] });
+    const kitGlb = glb(KIT_GLB);
+    const ok = buildWith([
+      { file: `../assets/${TEST_KIT}`, write: kitGlb },
+      { file: `../assets/${OWN}`, write: ownGlb },
+      { file: `../assets/${STONE}`, write: stoneGlb },
+      withSet(`set: ${TEST_KIT}\n`),
+      // Gandalf keeps his usual model; Bilbo has this event's own, and another from half way.
+      { file: STAGING, replace: ['  - characterId: bilbo\n', `  - characterId: bilbo\n    model: ${OWN}\n    becomes: { t: 0.5, model: ${STONE} }\n`] },
+    ]);
+    expect(ok.errors).toEqual([]);
+    const payload = ok.details.find((x) => x.id === 'the-party')!.payload;
+    const bySrc = (a: { src: string }, b: { src: string }) => a.src.localeCompare(b.src);
+    expect([...payload].sort(bySrc)).toEqual([
+      { src: `data/models/${OWN}`, bytes: ownGlb.length, kind: 'model' },
+      { src: `data/models/${STONE}`, bytes: stoneGlb.length, kind: 'model' },
+      { src: `data/models/${TEST_MODEL}`, bytes: fs.statSync(path.join(ASSETS, TEST_MODEL)).size, kind: 'model' },
+      { src: `data/models/${TEST_KIT}`, bytes: kitGlb.length, kind: 'set' },
+    ].sort(bySrc));
+  });
+
+  it('lists a model two figures share once, and not the usual model a track replaces', () => {
+    const OWN = 'characters/own/own.glb';
+    const ok = buildWith([
+      { file: `../assets/${OWN}`, write: glb({ scenes: [{}], extensionsUsed: ['EXT_meshopt_compression'] }) },
+      { file: STAGING, replace: ['  - characterId: bilbo\n', `  - characterId: bilbo\n    model: ${TEST_MODEL}\n`] },
+    ]);
+    expect(ok.errors).toEqual([]);
+    expect(ok.details.find((x) => x.id === 'the-party')!.payload.map((f) => f.src)).toEqual([`data/models/${TEST_MODEL}`]);
+    const replaced = buildWith([
+      { file: `../assets/${OWN}`, write: glb({ scenes: [{}], extensionsUsed: ['EXT_meshopt_compression'] }) },
+      { file: STAGING, replace: ['  - characterId: gandalf\n', `  - characterId: gandalf\n    model: ${OWN}\n`] },
+    ]);
+    expect(replaced.details.find((x) => x.id === 'the-party')!.payload.map((f) => f.src)).toEqual([`data/models/${OWN}`]);
+  });
+
+  it('a recording is in the payload as `recording`', () => {
+    const ok = buildWith([
+      { file: `${PARTY}/audio/en.yaml`, write: 'duration: 20\n' },
+      { file: `${PARTY}/audio/en.mp3`, write: 'not really sound' }, // created for the test only; never committed
+    ]);
+    expect(ok.errors).toEqual([]);
+    expect(ok.details.find((x) => x.id === 'the-party')!.payload).toContainEqual({ src: 'data/audio/the-party/en.mp3', bytes: 16, kind: 'recording' });
+  });
+
   it('reads a recording with uneven starts', () => {
     const ok = buildWith([
       { file: `${PARTY}/audio/en.yaml`, write: 'duration: 20\nstarts: { door: 1.5, tea: 14 }\n' },

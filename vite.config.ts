@@ -72,6 +72,8 @@ export default defineConfig({
   base: './',
   plugins: [ardatirContent(), chunkBudgets()],
   build: {
+    // dist/.vite/manifest.json: which chunk imports which, for `npm run budget` (scripts/budget.ts).
+    manifest: true,
     // Vite's single warning limit, raised to the largest budget; chunkBudgets() checks each chunk.
     chunkSizeWarningLimit: Math.max(CHUNK_BUDGET, ...Object.values(CHUNK_BUDGETS)),
     rollupOptions: {

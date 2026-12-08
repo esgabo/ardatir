@@ -27,6 +27,7 @@ import { deriveFamily, FAMILY_KEYS, type LifeDeclaration, readFamily, readLifeEv
 import { checkAnimated } from './animated.ts';
 import { readGeographies } from './maps.ts';
 import { checkSources, coverNames, readModel } from './models.ts';
+import { eventPayload } from './payload.ts';
 
 export interface BuildResult {
   index: ContentIndex;
@@ -952,7 +953,9 @@ export function buildContent(contentDir: string): BuildResult {
     r.summary.audio.push(...rec.langs);
 
     r.summary.stage = stage;
-    const detail: EventDetail = { ...r.summary, stage, durationSeconds: Number(s.duration), narration, beats, tracks, ...armies ? { armies } : {}, ...set ? { set } : {}, ...light?.length ? { light } : {}, ...camera?.length ? { camera } : {}, ...reveal?.length ? { reveal } : {}, ...sound?.length ? { sound } : {}, audioFiles };
+    const detail: EventDetail = { ...r.summary, stage, durationSeconds: Number(s.duration), narration, beats, tracks, ...armies ? { armies } : {}, ...set ? { set } : {}, ...light?.length ? { light } : {}, ...camera?.length ? { camera } : {}, ...reveal?.length ? { reveal } : {}, ...sound?.length ? { sound } : {}, audioFiles, payload: [] };
+    // Every URL in it was put on `copies` by the reader that returned it.
+    detail.payload = eventPayload(detail, (c) => characters.find((x) => x.id === c)?.model, (src) => fs.statSync(copies.find((c) => c.to === src)!.from).size);
     if (r.summary.status === 'animated') {
       checkAnimated((m) => R.error(r.file, m), detail, (c) => characters.find((x) => x.id === c)?.model, rec.stale, assetsDir);
     }

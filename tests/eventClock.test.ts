@@ -11,7 +11,7 @@ function event(ts: number[], audio?: NarrationAudio, durationSeconds = 24): Even
     title: { en: 'Test' }, summary: { en: 'Test' }, links: [], audio: audio ? ['en'] : [],
     stage: 'diorama', durationSeconds, beats: [], tracks: [],
     narration: ts.map((t, i) => ({ id: `p${i}`, t, text: { en: `Passage ${i}` } })),
-    audioFiles: audio ? { en: audio } : {},
+    audioFiles: audio ? { en: audio } : {}, payload: [],
   };
 }
 
