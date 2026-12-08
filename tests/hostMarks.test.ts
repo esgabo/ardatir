@@ -2,10 +2,24 @@ import { describe, expect, it } from 'vitest';
 import type { Host } from '../src/data/types';
 import { HOST_MARKS } from '../src/data/types';
 import type { PlaceXZ } from '../src/scene/hosts';
-import { buildMark, EASE, hostLook, hostTrail, markRadiusPx, trailLength, type MarkPlacement } from '../src/scene/hostMarks';
+import { buildMark, EASE, hostLook, hostTrail, markRadiusPx, trailLength, trailWidth, type MarkPlacement } from '../src/scene/hostMarks';
 
 const places: Record<string, { x: number; z: number }> = { a: { x: 0, z: 0 }, b: { x: 10, z: 0 }, c: { x: 10, z: 10 } };
 const placeXZ: PlaceXZ = (id) => places[id];
+
+describe('trailWidth: how wide a tail is drawn along its way (#205)', () => {
+  it('thins a column and a fleet towards the end, and keeps a thread the same few pixels', () => {
+    expect(trailWidth('column', 20, 1, 0)).toBeCloseTo(23);
+    expect(trailWidth('column', 20, 1, 1)).toBeCloseTo(6);
+    expect(trailWidth('fleet', 20, 1, 1)).toBeLessThan(trailWidth('fleet', 20, 1, 0));
+    expect(trailWidth('trickle', 5, 1, 0)).toBeCloseTo(2.2);
+    expect(trailWidth('trickle', 5, 1, 1)).toBeCloseTo(2.2);
+  });
+
+  it('is nothing for the marks that leave no tail', () => {
+    for (const mark of ['mass', 'swarm', 'flight'] as const) expect(trailWidth(mark, 20, 1, 0)).toBe(0);
+  });
+});
 
 describe('markRadiusPx', () => {
   it('is never smaller for a heavier host, at any zoom', () => {
