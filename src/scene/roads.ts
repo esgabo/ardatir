@@ -67,23 +67,41 @@ export interface StripOptions {
   lift?: number;
   /** Only the first part of the path, 0 → 1 of its length (an arc's road as it is being painted); the whole of it when absent. */
   until?: number;
+  /** Lay it in dashes this long with this much bare between, in ground units, counted from the path's start; whole when absent. */
+  dashes?: { on: number; off: number };
 }
 
-/** The samples up to `until` of the way, the last of them put exactly there. */
-function painted(pts: Sample[], until = 1): Sample[] {
-  if (until >= 1) return pts;
-  if (until <= 0) return [];
-  const kept = pts.filter((p) => p.s < until);
-  const next = pts[kept.length];
-  const prev = kept[kept.length - 1];
-  if (!prev || !next) return kept;
-  const f = (until - prev.s) / (next.s - prev.s);
-  return [...kept, { x: prev.x + (next.x - prev.x) * f, z: prev.z + (next.z - prev.z) * f, s: until }];
+/** The point `s` of the way along, between the two samples either side of it. */
+function sampleAt(pts: Sample[], i: number, s: number): Sample {
+  const a = pts[i - 1], b = pts[i];
+  const f = (s - a.s) / (b.s - a.s || 1);
+  return { x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f, s };
+}
+
+/** The samples from `from` to `to` of the way, the first and the last put exactly there. */
+function part(pts: Sample[], from: number, to: number): Sample[] {
+  if (to <= from) return [];
+  if (from <= 0 && to >= 1) return pts;
+  const i = pts.findIndex((p) => p.s > from), j = pts.findIndex((p) => p.s >= to);
+  if (i < 0) return [];
+  const end = j < 0 ? pts.length - 1 : j;
+  return [i > 0 ? sampleAt(pts, i, from) : pts[0], ...pts.slice(i, end), to >= pts[end].s ? pts[end] : sampleAt(pts, end, to)];
 }
 
 /** The triangles of a ribbon along a path, as a flat list of positions (x, y, z per vertex, three to a face). */
 export function roadStrip(path: readonly LinePoint[], o: StripOptions): number[] {
-  const pts = painted(samplePath(path, o.step), o.until);
+  const pts = samplePath(path, o.step);
+  const until = Math.min(1, o.until ?? 1);
+  if (!o.dashes) return ribbonOf(part(pts, 0, until), o);
+  const length = path.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - path[i][0], p[1] - path[i][1]), 0) || 1;
+  const on = o.dashes.on / length, period = (o.dashes.on + o.dashes.off) / length;
+  const out: number[] = [];
+  for (let k = 0; k * period < until - 1e-9; k++) out.push(...ribbonOf(part(pts, k * period, Math.min(until, k * period + on)), o));
+  return out;
+}
+
+/** A ribbon through these samples. */
+function ribbonOf(pts: Sample[], o: StripOptions): number[] {
   if (pts.length < 2) return [];
   const lift = o.lift ?? 0.15;
   const dir = (i: number): [number, number] => {

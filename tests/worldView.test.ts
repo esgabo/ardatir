@@ -5,7 +5,9 @@ import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { boundsOf } from '../src/scene/mapTerrain.ts';
-import { PLACE_NAMES_BELOW, behindAny, regionNamed, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, spreadMarks, wholeMapFraming, placeNames, tagSpots, orderSpots, riverPx, coverOf, slideOntoMap, keyFolds, offRoads, ROAD_COLOURS } from '../src/scene/mapView.ts';
+import { PLACE_NAMES_BELOW, behindAny, regionNamed, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, spreadMarks, wholeMapFraming, placeNames, tagSpots, orderSpots, riverPx, coverOf, slideOntoMap, keyFolds, offRoads, ROAD_COLOURS, roadStyles, swatchStyle, ROAD_DASHES, clusterMarks, nameSpots, regionWeight, seaSpots, onWater, listPlace } from '../src/scene/mapView.ts';
+import { distanceToPolygon, insidePolygon } from '../src/data/geometry.ts';
+import { PALETTES } from '../src/scene/mapPalette.ts';
 import { MAP_ELEVATION, MAP_HALF_HEIGHT, MAP_HEADROOM, mapZoomFor } from '../src/scene/framing.ts';
 import { defaultWorld, mapFor, mapForAge, momentOnTheMap, onTheMapFor, worldLinkFor } from '../src/worldLink.ts';
 import type { ContentIndex, EventSummary, MapId, Place } from '../src/data/types.ts';
@@ -101,12 +103,12 @@ describe('mapView: framing the year', () => {
 });
 
 describe('mapView: framing', () => {
-  it('frames the whole map on its centre, wide enough for the longer side', () => {
+  it('frames the whole map on its centre, wide enough for it', () => {
     const b = boundsOf(geo, 0);
     const f = wholeMapFraming(geo, 0.46);
     expect(f.x).toBeCloseTo((b.x0 + b.x1) / 2, 6);
     expect(f.z).toBeCloseTo((b.z0 + b.z1) / 2, 6);
-    expect(f.width).toBeGreaterThanOrEqual(Math.max(b.x1 - b.x0, b.z1 - b.z0));
+    expect(f.width).toBeGreaterThanOrEqual(b.x1 - b.x0);
   });
 
   it('on a wide screen leaves the top of the view clear for the card, and still holds the whole map', () => {
@@ -122,6 +124,25 @@ describe('mapView: framing', () => {
     expect(f.z).toBeLessThan((b.z0 + b.z1) / 2); // looking north of the middle: the map sits lower
     // On a phone the card is a bar and the map is limited by width, so it is not shrunk for room it has.
     expect(wholeMapFraming(geo, 0.46).width).toBeLessThan(f.width);
+  });
+
+  it('on a phone fills the width with the map, edge to edge (#179)', () => {
+    const slab = boundsOf(geo);
+    const f = wholeMapFraming(geo, 390 / 844);
+    const across = (2 * MAP_HALF_HEIGHT * (390 / 844)) / mapZoomFor(f.width, 390 / 844);
+    expect(across).toBeCloseTo(slab.x1 - slab.x0, 6);
+  });
+
+  it('on a window nearly square still holds the whole map, north to south too', () => {
+    const slab = boundsOf(geo);
+    for (const aspect of [0.7, 1, 1.19]) {
+      const f = wholeMapFraming(geo, aspect);
+      for (const z of [slab.z0, slab.z1]) {
+        const y = screenY(f, z, { w: 1000 * aspect, h: 1000 });
+        expect(y, `${aspect} ${z}`).toBeGreaterThanOrEqual(-1e-6);
+        expect(y, `${aspect} ${z}`).toBeLessThanOrEqual(1000 + 1e-6);
+      }
+    }
   });
 
   it('frames a place on its point, close enough to read it', () => {
@@ -490,6 +511,30 @@ describe('slideOntoMap: no empty dark above the map when there is map below (#14
     expect(slideOntoMap(whole, phone, slab, { z: 150, top: 0 })).toEqual(whole);
   });
 
+  it('centres a map shorter than the screen between the card and the small print, so the dark is split (#179)', () => {
+    const wide = { x: 20, z: 20, width: 170 };                        // T.A. 3019 on a phone: dark mostly above
+    const slid = slideOntoMap(wide, phone, slab, { z: 20, top: 150, card: 145, foot: 40 });
+    const above = screenY(slid, slab.z0, phone) - 145, under = 844 - 40 - screenY(slid, slab.z1, phone);
+    expect(above).toBeCloseTo(under, 6);
+    expect(slid.x).toBe(wide.x);
+    expect(slid.width).toBe(wide.width);
+  });
+
+  it('centres it too when the dark is all above and the map would still fit between the two (#179)', () => {
+    const wide = { x: 20, z: 6, width: 130 };                          // T.A. 2941: the map's southern edge at the foot
+    const map = { z0: -40, z1: 185 };
+    expect(screenY(wide, map.z0, phone)).toBeGreaterThan(145);
+    expect(screenY(wide, map.z1, phone)).toBeGreaterThanOrEqual(844);
+    const slid = slideOntoMap(wide, phone, map, { z: 6, top: 150, card: 145, foot: 40 });
+    expect(screenY(slid, map.z0, phone) - 145).toBeCloseTo(844 - 40 - screenY(slid, map.z1, phone), 6);
+  });
+
+  it('but never so far that what the shot is about goes up under the card', () => {
+    const wide = { x: 20, z: 20, width: 170 };
+    const slid = slideOntoMap(wide, phone, slab, { z: -40, top: 400, card: 145, foot: 40 });
+    expect(screenY(slid, -40, phone)).toBeGreaterThanOrEqual(400 - 1e-6);
+  });
+
   it('measures a phone by the shot\'s own phone width', () => {
     const held = { x: 18, z: -30, width: 56, portrait: 20 };
     const slid = slideOntoMap(held, phone, slab, keep);
@@ -527,5 +572,212 @@ describe('offRoads: a name stands off the roads where it can (#143)', () => {
 
   it('sees a road that cuts a corner of the name', () => {
     expect(offRoads(size, [above, below], [[{ x: 130, y: 90 }, { x: 170, y: 60 }]])).toEqual([below, above]);
+  });
+});
+
+describe('roadStyles: no two roads of a year are drawn alike (#179)', () => {
+  const road = (told: number, length = 10) => ({
+    legs: Array.from({ length: Math.max(1, told) }, (_, i) => ({ told: i < told, path: [[0, 0], [length, 0]] as [number, number][] })),
+  });
+  const key = (s: { colour: string; pattern: string }) => `${s.colour} ${s.pattern}`;
+
+  it('gives seventeen roads (T.A. 3019) seventeen different lines', () => {
+    const styles = roadStyles(Array.from({ length: 17 }, () => road(1)));
+    expect(new Set(styles.map(key)).size).toBe(17);
+    expect(styles.filter((s) => s.pattern === 'solid')).toHaveLength(ROAD_COLOURS.length);
+  });
+
+  it('keeps the solid lines for the roads with most told, then the longest', () => {
+    const minor = Array.from({ length: ROAD_COLOURS.length }, () => road(1));
+    const styles = roadStyles([...minor, road(5), road(1, 90)]);
+    expect(styles[8].pattern).toBe('solid');
+    expect(styles[9].pattern).toBe('solid');
+    expect(styles.slice(6, 8).map((s) => s.pattern)).toEqual(['dashed', 'dashed']);
+  });
+
+  it('leaves a year with no more roads than colours as it was: the colours in order, all solid', () => {
+    expect(roadStyles([road(0), road(4), road(2)])).toEqual(ROAD_COLOURS.slice(0, 3).map((colour) => ({ colour, pattern: 'solid' })));
+  });
+
+  it('takes its colours from the palette it is given', () => {
+    expect(roadStyles([road(1)], PALETTES.b.roads)[0].colour).toBe(PALETTES.b.roads[0]);
+  });
+});
+
+describe('swatchStyle: the key shows the line the map draws (#179)', () => {
+  it('is the colour for a solid road, and the colour in dashes over the casing for a patterned one', () => {
+    expect(swatchStyle({ colour: '#b23a22', pattern: 'solid' })).toBe('background:#b23a22');
+    const { on, off } = ROAD_DASHES.dashed;
+    expect(swatchStyle({ colour: '#b23a22', pattern: 'dashed' })).toBe(`background:repeating-linear-gradient(90deg, #b23a22 0 ${on}px, var(--map-casing) ${on}px ${on + off}px)`);
+    expect(swatchStyle({ colour: '#b23a22', pattern: 'dotted' })).not.toBe(swatchStyle({ colour: '#b23a22', pattern: 'dashed' }));
+  });
+});
+
+describe('clusterMarks: a crowd of diamonds becomes one (#179)', () => {
+  const m = (id: string, x: number, y: number, weight = 1, keep = false) => ({ id, x, y, weight, keep });
+
+  it('gathers three or more under the one with the most scenes, seed first', () => {
+    expect(clusterMarks([m('a', 0, 0), m('city', 10, 0, 7), m('c', 20, 4)], 26)).toEqual([[1, 0, 2]]);
+  });
+
+  it('leaves a pair alone: two can be parted and both aimed at', () => {
+    expect(clusterMarks([m('erebor', 0, 0), m('dale', 8, 0)], 26)).toEqual([]);
+  });
+
+  it('reaches from the seed only, never along a chain that would swallow a whole country', () => {
+    const chain = Array.from({ length: 12 }, (_, i) => m(`p${String(i).padStart(2, '0')}`, i * 20, 0));
+    const clusters = clusterMarks(chain, 26);
+    expect(clusters.length).toBeGreaterThan(1);
+    for (const c of clusters) for (const i of c) expect(Math.abs(chain[i].x - chain[c[0]].x)).toBeLessThanOrEqual(26);
+    // And no mark is in two of them.
+    expect(new Set(clusters.flat()).size).toBe(clusters.flat().length);
+  });
+
+  it('never takes in the place the view is framed on', () => {
+    const clusters = clusterMarks([m('city', 0, 0, 20, true), m('a', 5, 0), m('b', 0, 5), m('c', 5, 5)], 26);
+    expect(clusters).toEqual([[1, 2, 3]]);
+  });
+
+  it('is the same wherever the view has been panned to', () => {
+    const marks = [m('a', 3, 3), m('b', 20, 8), m('c', 11, 20), m('d', 90, 90)];
+    const panned = marks.map((p) => ({ ...p, x: p.x - 400, y: p.y + 250 }));
+    expect(clusterMarks(panned, 26)).toEqual(clusterMarks(marks, 26));
+  });
+});
+
+describe('nameSpots: where a name may stand (#179)', () => {
+  const view = { w: 390, h: 844 };
+  const size = { w: 120, h: 18 };
+  const mark = { x: 200, y: 400 };
+  const point = { kind: 'point' as const, mark, home: { x: 200, y: 374 }, size, view, others: [] };
+
+  it('tries above its mark, then below, then the same a little to either side, never off its own point', () => {
+    const spots = nameSpots(point);
+    expect(spots.slice(0, 2)).toEqual([{ x: 200, y: 374 }, { x: 200, y: 426 }]);
+    expect(spots.some((s) => s.x !== mark.x)).toBe(true);
+    for (const s of spots.filter((s) => s.y !== mark.y)) expect(Math.abs(s.x - mark.x)).toBeLessThan(size.w / 2);
+  });
+
+  it('stands beside its mark when nothing over or under it will do: last, and hard against it', () => {
+    const spots = nameSpots(point);
+    const beside = spots.slice(-2);
+    expect(beside.map((s) => s.y)).toEqual([mark.y, mark.y]);
+    // The near end clears the room the mark takes (a diamond's, 11 px either side, unless told), to the right and then to the left.
+    const placed = (spot: { x: number; y: number }) => placeNames([{ id: 'mark', ...mark, w: 22, h: 22, priority: 2, always: true }, { id: 'name', ...size, ...spot, priority: 1 }]).has('name');
+    expect(placed(beside[0]) && placed(beside[1])).toBe(true);
+    expect(beside[0].x - size.w / 2 - mark.x).toBe(15);
+    expect(nameSpots({ ...point, room: 15 }).slice(-2)[0].x - size.w / 2 - mark.x).toBe(19);   // a cluster takes more
+    expect(beside[1].x).toBe(2 * mark.x - beside[0].x);
+    // A region or a long place is never moved aside.
+    for (const kind of ['region', 'long'] as const) expect(nameSpots({ ...point, kind, reach: 200 }).every((s) => s.x === mark.x)).toBe(true);
+  });
+
+  it('gives the place the view is framed on a second row', () => {
+    expect(nameSpots({ ...point, more: true }).some((s) => Math.abs(s.y - mark.y) > 40)).toBe(true);
+    expect(nameSpots(point).some((s) => Math.abs(s.y - mark.y) > 40)).toBe(false);
+  });
+
+  it('nudges the name of a place by the edge of the screen inward, while it still spans the place', () => {
+    const at = { x: 372, y: 400 };
+    const spots = nameSpots({ ...point, mark: at, home: { x: 372, y: 374 } }).filter((s) => onScreen({ id: '', priority: 0, ...size, ...s }, view));
+    expect(spots[0]).toEqual({ x: view.w - size.w / 2, y: 374 });
+    // Too far out to be nudged and still be its name: nowhere.
+    const off = { x: 440, y: 400 };
+    expect(nameSpots({ ...point, mark: off, home: { x: 440, y: 374 } }).filter((s) => onScreen({ id: '', priority: 0, ...size, ...s }, view))).toEqual([]);
+  });
+
+  it('never moves a name to where it would be nearer another place\'s mark than its own', () => {
+    const neighbour = { x: 230, y: 400 };
+    const spots = nameSpots({ ...point, others: [neighbour] });
+    expect(spots.filter((s) => s.x > mark.x)).toEqual([]);
+    expect(spots.some((s) => s.x < mark.x)).toBe(true);
+  });
+
+  it('moves a region\'s name up or down within the region, and never aside', () => {
+    const region = { ...point, kind: 'region' as const, home: mark, reach: 60 };
+    const spots = nameSpots(region);
+    expect(spots[0]).toEqual(mark);
+    expect(spots.length).toBeGreaterThan(1);
+    for (const s of spots) { expect(s.x).toBe(mark.x); expect(Math.abs(s.y - mark.y)).toBeLessThanOrEqual(60 * 0.6); }
+    expect(nameSpots({ ...region, reach: 10 })).toEqual([mark]);
+  });
+
+  it('slides a long place\'s name along its course, and never nudges it inward', () => {
+    const along = [{ x: 380, y: 300 }];
+    const long = { ...point, kind: 'long' as const, mark: { x: 380, y: 400 }, home: { x: 380, y: 400 }, along };
+    expect(nameSpots(long)).toEqual([{ x: 380, y: 400 }, ...along]);
+  });
+});
+
+describe('offRoads: a name keeps off other places\' pins too, roads first (#179)', () => {
+  const size = { w: 60, h: 18 };
+  const spots = [{ x: 0, y: 0 }, { x: 0, y: 100 }, { x: 0, y: 200 }];
+  const road = [{ x: -50, y: 0 }, { x: 50, y: 0 }];
+
+  it('takes a spot clear of both before one on a pin, and one on a pin before one on a road', () => {
+    expect(offRoads(size, spots, [road], [{ x: 10, y: 102 }])).toEqual([spots[2], spots[1], spots[0]]);
+  });
+});
+
+describe('placeNames: a name that is never left out (#179)', () => {
+  it('with every spot taken, stands where it covers least', () => {
+    const block = (id: string, x: number, y: number) => ({ id, x, y, w: 22, h: 22, priority: 9, always: true });
+    const name = { id: 'focus', x: 0, y: 0, w: 60, h: 18, priority: 1, always: true, elsewhere: [{ x: 0, y: 100 }] };
+    // Two marks lie where it would stand first, one at the edge of the other spot.
+    const placed = placeNames([block('a', -10, 0), block('b', 12, 0), block('c', 40, 100), name]);
+    expect(placed.get('focus')).toEqual({ x: 0, y: 100 });
+  });
+});
+
+describe('regionWeight: a country is named for what happens in it, not for its size (#179)', () => {
+  const pl = (id: string, map: object) => ({ id, map: [{ on: 'middle-earth' as const, ...map }] }) as unknown as Place;
+  const places = [pl('shire', { x: 0, z: 0, radius: 7 }), pl('hobbiton', { x: 1, z: 1 }), pl('far', { x: 40, z: 0 }), pl('river', { x: 20, z: 0, line: [[20, -30], [20, 30]], width: 4 }), pl('ford', { x: 21, z: 10 })];
+  const events = [{ place: 'shire' }, { place: 'hobbiton' }, { place: 'hobbiton' }, { place: 'far' }, { place: 'ford' }];
+
+  it('counts the scenes standing within it, its own among them', () => {
+    expect(regionWeight(places[0].map![0], places, events, 'middle-earth')).toBe(3);
+  });
+
+  it('measures a long place across its course, not from its anchor', () => {
+    expect(regionWeight(places[3].map![0], places, events, 'middle-earth')).toBe(1);
+  });
+
+  it('from the real content, puts the Shire above the Blue Mountains', () => {
+    const weight = (id: string) => regionWeight(mapPoint(ix.places.find((p) => p.id === id)!, 'middle-earth')!, ix.places, ix.events, 'middle-earth');
+    expect(weight('the-shire')).toBeGreaterThan(weight('ered-luin'));
+  });
+});
+
+describe('seaSpots and onWater: where a sea can be named (#179)', () => {
+  // A square sea with a headland bitten out of its east side.
+  const sea: [number, number][] = [[0, 0], [20, 0], [20, 8], [12, 10], [20, 12], [20, 20], [0, 20]];
+
+  it('offers points on its water, the farthest from any coast first', () => {
+    const spots = seaSpots(sea, 2);
+    expect(spots.length).toBeGreaterThan(20);
+    for (const [x, z] of spots) expect(insidePolygon(x, z, sea)).toBe(true);
+    expect(distanceToPolygon(spots[0][0], spots[0][1], sea)).toBeGreaterThanOrEqual(distanceToPolygon(spots[10][0], spots[10][1], sea));
+    expect(distanceToPolygon(spots[0][0], spots[0][1], sea)).toBeGreaterThan(5);
+  });
+
+  it('says a name fits only where the whole of it is on the water', () => {
+    expect(onWater(sea, 8, 10, 3, 1)).toBe(true);
+    expect(onWater(sea, 1, 10, 3, 1)).toBe(false);    // over the western shore
+    expect(onWater(sea, 14, 10, 3, 1)).toBe(false);   // over the headland, both ends in the water above and below it
+  });
+});
+
+describe('listPlace: how a mark\'s list of scenes opens (#179)', () => {
+  const view = { w: 390, h: 844 };
+  it('opens down from a mark in the upper half, up from one in the lower, so a long list stays on the screen', () => {
+    expect(listPlace({ x: 195, y: 200 }, 220, view).up).toBe(false);
+    expect(listPlace({ x: 195, y: 600 }, 220, view).up).toBe(true);
+  });
+  it('is moved in from the side by what would be cut off, and not otherwise', () => {
+    expect(listPlace({ x: 195, y: 200 }, 220, view).dx).toBe(0);
+    const right = listPlace({ x: 380, y: 200 }, 220, view);
+    expect(380 + right.dx + 110).toBe(view.w - 8);
+    const left = listPlace({ x: 10, y: 200 }, 220, view);
+    expect(10 + left.dx - 110).toBe(8);
   });
 });

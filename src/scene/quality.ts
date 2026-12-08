@@ -32,12 +32,14 @@ export interface QualitySettings {
    * moments (scene/mapTerrain.ts builds a geography wider than the budget at the finest cell that fits).
    */
   mapCell: number;
+  /** The most trees the world view stands on its woods (one instanced mesh of five faces a tree): none on `low`. */
+  mapTrees: number;
 }
 
 export const QUALITY: Record<Quality, QualitySettings> = {
-  high: { shadows: true, shadowMap: 2048, contactShadows: true, maxPixelRatio: 2, smokePuffs: 9, fireflies: 9, sprayPoints: 40, mapCell: 1 },
-  medium: { shadows: true, shadowMap: 1024, contactShadows: true, maxPixelRatio: 1.5, smokePuffs: 6, fireflies: 6, sprayPoints: 22, mapCell: 1.5 },
-  low: { shadows: false, shadowMap: 512, contactShadows: true, maxPixelRatio: 1, smokePuffs: 4, fireflies: 4, sprayPoints: 10, mapCell: 2 },
+  high: { shadows: true, shadowMap: 2048, contactShadows: true, maxPixelRatio: 2, smokePuffs: 9, fireflies: 9, sprayPoints: 40, mapCell: 1, mapTrees: 2000 },
+  medium: { shadows: true, shadowMap: 1024, contactShadows: true, maxPixelRatio: 1.5, smokePuffs: 6, fireflies: 6, sprayPoints: 22, mapCell: 1.5, mapTrees: 900 },
+  low: { shadows: false, shadowMap: 512, contactShadows: true, maxPixelRatio: 1, smokePuffs: 4, fireflies: 4, sprayPoints: 10, mapCell: 2, mapTrees: 0 },
 };
 
 export const QUALITIES: readonly Quality[] = ['low', 'medium', 'high'];

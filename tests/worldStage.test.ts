@@ -6,8 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import type { Place } from '../src/data/types.ts';
 import { createWorldStage } from '../src/scene/worldStage.ts';
-import { heightAt } from '../src/scene/mapTerrain.ts';
+import { boundsOf, heightAt } from '../src/scene/mapTerrain.ts';
 import { MAP_PALETTE, PALETTES } from '../src/scene/mapPalette.ts';
+import { insidePolygon } from '../src/data/geometry.ts';
+import { QUALITY } from '../src/scene/quality.ts';
 import { FIXTURE_GEOGRAPHY as geo } from './fixtures/mapGeography.ts';
 
 interface FakeEl {
@@ -134,7 +136,7 @@ describe('createWorldStage: the year it tells (#138)', () => {
 
   it('puts a diamond where a pin would have been, not on top of it', () => {
     const stage = createWorldStage(geo, { places: PLACES, lang: 'en', scope, events, href });
-    const pins = stage.scene.children.find((c) => (c as { isInstancedMesh?: boolean }).isInstancedMesh) as unknown as { count: number };
+    const pins = stage.scene.children.find((c) => c.name === 'pins') as unknown as { count: number };
     expect(pins.count).toBe(0); // rivendell and caradhras both have scenes; mirkwood and the-shire are regions
   });
 
@@ -441,5 +443,285 @@ describe('createWorldStage: names and diamonds with room to be read (#143)', () 
     const card = createWorldStage(geo, { places, lang: 'en', focus: 'city', scope, keepClear: () => [everywhere] });
     drawn(card);
     expect(marks(card).map((m) => m.visible)).toEqual([true, true]);
+  });
+});
+
+describe('createWorldStage: a crowded year\'s roads are told apart (#179)', () => {
+  type Mesh = { name: string; geometry: THREE.BufferGeometry; material: THREE.MeshBasicMaterial };
+  const roads = Array.from({ length: 10 }, (_, i) => ({
+    id: `r${i}`, title: { en: `r${i}` },
+    legs: [{ journey: `r${i}`, from: `a${i}`, to: `b${i}`, path: [[20, -12 + i], [48, -12 + i]] as [number, number][], told: true }],
+  }));
+  /** The ground a mesh covers, seen from above. */
+  const area = (m: Mesh) => {
+    const p = m.geometry.getAttribute('position');
+    let s = 0;
+    for (let i = 0; i < p.count; i += 3) s += Math.abs((p.getX(i + 1) - p.getX(i)) * (p.getZ(i + 2) - p.getZ(i)) - (p.getX(i + 2) - p.getX(i)) * (p.getZ(i + 1) - p.getZ(i))) / 2;
+    return s;
+  };
+
+  it('draws the ninth colour round as a dashed line over an unbroken casing', () => {
+    const stage = createWorldStage(geo, { places: [], lang: 'en', scope: { roads, diamonds: [], empty: false } });
+    stage.resize(1280, 800); stage.camera.updateMatrixWorld(); stage.update(0, 0);
+    const fills = (stage.scene.children as unknown as Mesh[]).filter((m) => m.name === 'road' && m.geometry.getAttribute('position').count > 0);
+    expect(fills).toHaveLength(10);
+    const solid = area(fills[0]);
+    // Equal roads: the first eight solid, the ninth and tenth dashed, which covers less ground.
+    expect(fills.slice(0, 8).every((m) => Math.abs(area(m) - solid) < 1e-6)).toBe(true);
+    for (const m of fills.slice(8)) expect(area(m)).toBeLessThan(solid * 0.8);
+    expect(fills[8].material.color.getHexString()).toBe(fills[0].material.color.getHexString());
+    // The casing runs under the gaps too.
+    const casing = (stage.scene.children as unknown as Mesh[]).find((m) => m.name === 'road-casing' && m.geometry.getAttribute('position').count > 0)!;
+    expect(area(casing)).toBeGreaterThan(solid * 10);
+  });
+});
+
+describe('createWorldStage: a crowd of diamonds becomes one (#179)', () => {
+  // Three places within a mile or two of one another, and one well away.
+  const places = [place('city', { x: 34, z: -7 }), place('ford', { x: 34.2, z: -7 }), place('hill', { x: 34, z: -6.8 }), place('far', { x: 44, z: -7 })];
+  const at = (id: string, x: number, z: number, events: string[], watchable = false) => ({ place: id, x, z, events, watchable });
+  const scope = {
+    roads: [],
+    diamonds: [at('city', 34, -7, ['a', 'b']), at('ford', 34.2, -7, ['c'], true), at('hill', 34, -6.8, ['d']), at('far', 44, -7, ['e'])],
+    empty: false,
+  };
+  const events = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, title: { en: `Scene ${id}` } }));
+  type Obj = { element?: FakeEl; visible: boolean };
+  const objects = (stage: ReturnType<typeof createWorldStage>) => stage.scene.children as unknown as Obj[];
+  const clusters = (stage: ReturnType<typeof createWorldStage>) => objects(stage).filter((o) => o.element?.className.startsWith('world-diamond cluster') && o.visible);
+  const singles = (stage: ReturnType<typeof createWorldStage>) => objects(stage).filter((o) => o.element?.className === 'world-diamond' && o.visible);
+  const name = (stage: ReturnType<typeof createWorldStage>, text: string) => objects(stage).find((o) => o.element?.textContent === text && o.element.className.startsWith('world-label'))!;
+  const drawn = (stage: ReturnType<typeof createWorldStage>, zoom?: number) => {
+    stage.resize(1280, 800);
+    if (zoom) { (stage.camera as THREE.OrthographicCamera).zoom = zoom; stage.camera.updateProjectionMatrix(); }
+    stage.camera.updateMatrixWorld();
+    stage.update(0, 0);
+  };
+  const build = (more: Partial<Parameters<typeof createWorldStage>[1]> = {}) => createWorldStage(geo, { places, lang: 'en', scope, events, href: (id) => `#/event/${id}`, ...more });
+
+  it('draws one mark with the count of its scenes, filled when one of them can be watched', () => {
+    const stage = build();
+    drawn(stage, 2);
+    expect(clusters(stage)).toHaveLength(1);
+    expect(singles(stage)).toHaveLength(1); // the far one
+    const mark = clusters(stage)[0].element!.kids[0];
+    expect(mark.tagName).toBe('BUTTON');
+    expect(mark.className).toContain('filled');
+    expect(mark.attrs['aria-label']).toBe('4 scenes in 3 places');
+    expect(mark.kids.map((k) => k.textContent)).toContain('4');
+  });
+
+  it('lists the scenes under the place each stands in', () => {
+    const stage = build();
+    drawn(stage, 2);
+    const [button, list] = clusters(stage)[0].element!.kids;
+    button.handlers.click();
+    expect(list.hidden).toBe(false);
+    expect(list.kids.map((li) => (li.className === 'wd-head' ? li.textContent : li.kids[0].href))).toEqual(['city', '#/event/a', '#/event/b', 'ford', '#/event/c', 'hill', '#/event/d']);
+  });
+
+  it('opens its list upward from low on the screen', () => {
+    const stage = build();
+    drawn(stage, 2);
+    const wrap = clusters(stage)[0].element!, button = wrap.kids[0];
+    stage.camera.position.z -= 100; // the view moves north, so the mark falls towards the foot
+    drawn(stage, 2);
+    button.handlers.click();
+    expect(wrap.className).toContain('up');
+    docHandlers.keydown({ key: 'Escape' });
+    expect(wrap.className).not.toContain(' up');
+    stage.camera.position.z += 200;
+    drawn(stage, 2);
+    button.handlers.click();
+    expect(wrap.className).not.toContain(' up');
+  });
+
+  it('keeps the name of the place it stands on, and none for the others gathered into it', () => {
+    const stage = build();
+    drawn(stage, 2);
+    expect(name(stage, 'city').visible).toBe(true);
+    expect(name(stage, 'ford').visible).toBe(false);
+    expect(name(stage, 'hill').visible).toBe(false);
+  });
+
+  it('parts into its diamonds when the view comes in, closing its list', () => {
+    const stage = build();
+    drawn(stage, 2);
+    const [button, list] = clusters(stage)[0].element!.kids;
+    button.handlers.click();
+    drawn(stage, 14);
+    expect(clusters(stage)).toEqual([]);
+    expect(singles(stage)).toHaveLength(4);
+    expect(list.hidden).toBe(true);
+  });
+
+  it('leaves the place the view is framed on a diamond of its own', () => {
+    const stage = build({ focus: 'ford' });
+    drawn(stage, 2);
+    const hrefs = singles(stage).map((o) => o.element!.kids[0].href);
+    expect(hrefs).toContain('#/event/c');
+  });
+
+  it('gathers nothing in a telling, whose scenes light one by one', () => {
+    const stage = build({ telling: { roads: [], scenes: [] } });
+    drawn(stage, 2);
+    expect(clusters(stage)).toEqual([]);
+    expect(objects(stage).filter((o) => o.element?.className === 'world-diamond telling' && o.visible)).toHaveLength(4);
+  });
+
+  it('takes its marks away with it', () => {
+    const stage = build();
+    drawn(stage, 2);
+    const made = clusters(stage)[0].element!;
+    stage.dispose();
+    expect(made.parentNode).toBeNull();
+  });
+});
+
+describe('createWorldStage: which name gives way (#179)', () => {
+  // Two places side by side with room for one name between their diamonds: the one where more happens takes it.
+  const places = [place('hamlet-of-the-west', { x: 24, z: -7 }), place('mountain-of-the-east', { x: 25.2, z: -7 })];
+  const at = (id: string, x: number, n: number) => ({ place: id, x, z: -7, events: Array.from({ length: n }, (_, i) => `${id}${i}`), watchable: false });
+  const shown = (more: 'hamlet-of-the-west' | 'mountain-of-the-east') => {
+    // The page covers the ground below them and to either side, so a name can only stand above, between the two.
+    const stage = createWorldStage(geo, {
+      places, lang: 'en',
+      scope: { roads: [], diamonds: [at(places[0].id, 24, more === places[0].id ? 5 : 1), at(places[1].id, 25.2, more === places[1].id ? 5 : 1)], empty: false },
+      keepClear: () => [{ x: 0, y: below, w: 5000, h: 5000 }, { x: 0, y: 0, w: left, h: 5000 }, { x: right, y: 0, w: 5000, h: 5000 }],
+    });
+    stage.resize(1280, 800);
+    (stage.camera as THREE.OrthographicCamera).zoom = 2.4; stage.camera.updateProjectionMatrix(); stage.camera.updateMatrixWorld();
+    const v = new THREE.Vector3(24, Math.max(0, heightAt(geo, 24, -7)) + 0.5, -7).project(stage.camera);
+    below = (-v.y * 0.5 + 0.5) * 800 + 12;
+    left = (v.x * 0.5 + 0.5) * 1280 - 75;
+    right = (v.x * 0.5 + 0.5) * 1280 + 125;
+    stage.update(0, 0);
+    return (stage.scene.children as unknown as { element?: FakeEl; visible: boolean }[])
+      .filter((o) => o.visible && o.element?.className.startsWith('world-label')).map((o) => o.element!.textContent);
+  };
+  let below = 0, left = 0, right = 0;
+
+  it('names the place with more scenes first, whichever comes first in the list', () => {
+    expect(shown('mountain-of-the-east')).toEqual(['mountain-of-the-east']);
+    expect(shown('hamlet-of-the-west')).toEqual(['hamlet-of-the-west']);
+  });
+});
+
+describe('createWorldStage: the seas are named (#179)', () => {
+  const named = { ...geo, seas: [{ ...geo.seas[0], name: { en: 'The Great Sea', es: 'El Gran Mar' } }] };
+  const seas = (stage: ReturnType<typeof createWorldStage>) =>
+    (stage.scene.children as unknown as { element?: FakeEl; visible: boolean; position: { x: number; z: number } }[]).filter((o) => o.element?.className === 'world-label sea');
+  const drawn = (stage: ReturnType<typeof createWorldStage>, x: number, z: number, zoom: number) => {
+    stage.resize(1280, 800);
+    const camera = stage.camera as THREE.OrthographicCamera;
+    camera.zoom = zoom;
+    camera.position.set(x, 245, z + 172);
+    camera.lookAt(x, 0, z);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    stage.update(0, 0);
+  };
+
+  it('names a sea on its own water, in the reader\'s language', () => {
+    const stage = createWorldStage(named, { places: [], lang: 'es' });
+    drawn(stage, -45, 10, 1);
+    const [sea] = seas(stage);
+    expect(sea.visible).toBe(true);
+    expect(sea.element!.textContent).toBe('El Gran Mar');
+    expect(insidePolygon(sea.position.x, sea.position.z, named.seas[0].points!)).toBe(true);
+  });
+
+  it('says nothing of a sea that is out of the view', () => {
+    const stage = createWorldStage(named, { places: [], lang: 'en' });
+    drawn(stage, 55, 30, 4);
+    expect(seas(stage).filter((s) => s.visible)).toEqual([]);
+  });
+
+  it('takes the name away with the stage', () => {
+    const stage = createWorldStage(named, { places: [], lang: 'en' });
+    const [sea] = seas(stage);
+    stage.dispose();
+    expect(sea.element!.parentNode).toBeNull();
+  });
+});
+
+describe('createWorldStage: a telling\'s view does not move when its card folds', () => {
+  it('frames the same shot whatever the card\'s height', () => {
+    let card = 300;
+    const camera = [{ t: 0, x: 20, z: 10, width: 200 }];
+    const stage = createWorldStage(geo, { places: [], lang: 'en', telling: { roads: [], scenes: [], camera }, cardBottom: () => card });
+    stage.resize(390, 844);
+    const open = stage.framing!(0);
+    card = 90;
+    expect(stage.framing!(0)).toEqual(open);
+  });
+});
+
+describe('createWorldStage: trees on the woods (#179)', () => {
+  const trees = (stage: ReturnType<typeof createWorldStage>) => stage.scene.children.find((o) => o.name === 'trees') as THREE.InstancedMesh | undefined;
+  const drawn = (stage: ReturnType<typeof createWorldStage>, zoom: number) => {
+    stage.resize(1280, 800);
+    (stage.camera as THREE.OrthographicCamera).zoom = zoom;
+    stage.camera.updateMatrixWorld();
+    stage.update(0, 0);
+  };
+
+  it('stands them up once the view is close enough to see one, and not on a device asked to go without', () => {
+    const stage = createWorldStage(geo, { places: [], lang: 'en' });
+    drawn(stage, 2);
+    expect(trees(stage)!.count).toBeGreaterThan(100);
+    expect(trees(stage)!.visible).toBe(true);
+    drawn(stage, 0.3);
+    expect(trees(stage)!.visible).toBe(false);
+    expect(trees(createWorldStage(geo, { places: [], lang: 'en', quality: QUALITY.low }))).toBeUndefined();
+  });
+});
+
+describe('createWorldStage: a telling\'s shot that reaches past the map\'s northern edge (#179)', () => {
+  it('slides until that edge is under the card: there is no ground to promise beyond it', () => {
+    const camera = [{ t: 0, x: 0, z: -30, width: 40 }];
+    const stage = createWorldStage(geo, { places: [], lang: 'en', telling: { roads: [], scenes: [], camera } });
+    stage.resize(390, 844);
+    const shot = stage.framing!(0)!;
+    const perUnit = ((stage.zoomFor!(shot.width, 390 / 844) * 844) / 60) * Math.sin((55 * Math.PI) / 180);
+    const north = 844 / 2 + (boundsOf(geo).z0 - shot.z) * perUnit;
+    expect(north).toBeLessThanOrEqual(0.18 * 844 + 1e-6);
+  });
+});
+
+describe('createWorldStage: a name nobody asked after keeps off the roads altogether (#179)', () => {
+  const road = { id: 'r', title: { en: 'r' }, legs: [{ journey: 'r', from: 'west', to: 'east', path: [[10, -7], [30, -7]] as [number, number][], told: true }] };
+  const shown = (path: [number, number][][]) => {
+    const roads = path.map((p, i) => ({ ...road, id: `r${i}`, legs: [{ ...road.legs[0], journey: `r${i}`, path: p }] }));
+    const stage = createWorldStage(geo, { places: [place('wayside', { x: 20, z: -7 })], lang: 'en', scope: { roads, diamonds: [], empty: false } });
+    stage.resize(1280, 800);
+    (stage.camera as THREE.OrthographicCamera).zoom = 4;
+    stage.camera.position.set(20, 245, -7 + 172); stage.camera.lookAt(20, 0, -7);
+    stage.camera.updateProjectionMatrix(); stage.camera.updateMatrixWorld();
+    stage.update(0, 0);
+    return (stage.scene.children as unknown as { element?: FakeEl; visible: boolean }[]).some((o) => o.element?.textContent === 'wayside' && o.visible);
+  };
+  const east = (z: number): [number, number][] => [[10, z], [30, z]];
+
+  it('is left out when a road runs through every spot it has, and shown when one is clear', () => {
+    expect(shown([east(-9)])).toBe(true);
+    expect(shown([east(-9), east(-8), east(-7), east(-6), east(-5)])).toBe(false);
+  });
+});
+
+describe('createWorldStage: names keep off a road where it is drawn, over the hills (#179)', () => {
+  it('moves a name off a road that climbs a range, though a straight line between its stops would miss it', () => {
+    // The road crosses the fixture's Misty Mountains just north of the place: on the crest it is drawn
+    // a long way up the screen from the line between its ends, and across the name above.
+    const road = { id: 'r', title: { en: 'r' }, legs: [{ journey: 'r', from: 'west', to: 'east', path: [[28, -7], [46, -7]] as [number, number][], told: true }] };
+    const stage = createWorldStage(geo, { places: [place('crest', { x: 38, z: -5.6 })], lang: 'en', scope: { roads: [road], diamonds: [], empty: false } });
+    stage.resize(1280, 800);
+    (stage.camera as THREE.OrthographicCamera).zoom = 4;
+    stage.camera.position.set(38, 245, -5.6 + 172); stage.camera.lookAt(38, 0, -5.6);
+    stage.camera.updateProjectionMatrix(); stage.camera.updateMatrixWorld();
+    stage.update(0, 0);
+    const name = (stage.scene.children as unknown as { element?: FakeEl; visible: boolean }[]).find((o) => o.element?.textContent === 'crest')!;
+    expect(name.visible).toBe(true);
+    expect(parseFloat(name.element!.style.marginTop)).toBeGreaterThan(50);
   });
 });

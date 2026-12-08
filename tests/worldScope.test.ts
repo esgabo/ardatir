@@ -8,7 +8,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { nearestOnLine } from '../src/data/geometry.ts';
 import { momentSpan, parseMoment } from '../src/moment.ts';
-import { roadColour, ROAD_COLOURS } from '../src/scene/mapView.ts';
+import { roadStyles } from '../src/scene/mapView.ts';
 import { diamondsAt, roadOf, scopeAt, scopeBounds, strandSlot, strands, type Road } from '../src/worldScope.ts';
 import type { ContentIndex, EventSummary, Journey, Place } from '../src/data/types.ts';
 
@@ -270,10 +270,20 @@ describe('scopeBounds: where the year is told', () => {
   });
 });
 
-describe('road colours', () => {
-  it('give each of the roads of a year its own, and never run out', () => {
-    expect(new Set(HOBBIT.map((_, i) => roadColour(i))).size).toBe(3);
-    expect(roadColour(ROAD_COLOURS.length)).toBe(roadColour(0));
+describe('road lines, from the real content', () => {
+  const lines = (where: string) => {
+    const { roads } = scopeAt(ix, 'middle-earth', span(where));
+    return { roads: roads.length, distinct: new Set(roadStyles(roads).map((s) => `${s.colour} ${s.pattern}`)).size };
+  };
+
+  it('give each of the roads of the Hobbit its own colour', () => {
+    expect(lines('third-age/2941')).toEqual({ roads: 3, distinct: 3 });
+  });
+
+  it('give each of the many roads of T.A. 3019 a line of its own (#179)', () => {
+    const { roads, distinct } = lines('third-age/3019');
+    expect(roads).toBeGreaterThan(8);
+    expect(distinct).toBe(roads);
   });
 });
 

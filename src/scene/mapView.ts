@@ -2,6 +2,7 @@
 // Pure, so a test can hold the policy without a renderer (the stage that uses it is worldStage.ts).
 // Units are the map's (ten miles); a width is the side of the square of ground the view holds.
 
+import { distanceToLine, distanceToPolygon, insidePolygon, type LinePoint } from '../data/geometry';
 import type { MapGeography, MapId, Place, PlacePoint } from '../data/types';
 import { framingWidth, MAP_ELEVATION, MAP_HALF_HEIGHT, MAP_HEADROOM, mapZoomFor, type Framing } from './framing';
 import { MAP_PALETTE, PALETTES } from './mapPalette';
@@ -21,16 +22,19 @@ const WIDE = 1.2;
 const CARD_ROOM = 1.3;
 
 /**
- * The whole map: on a square wide enough for the longer side (the camera holds both ways). On a
- * wide screen the view takes in a little more than the map and looks north of its middle, so the map
- * sits low and the card the page puts at the top left lies over empty sea, not over the Blue
- * Mountains. A phone's card is a bar the map already clears, so it is not shrunk for room it has.
+ * The whole map. A phone is filled edge to edge across with it, taking in more only where the window is so
+ * near square that the map would be cut top and bottom. On a wide screen the view takes a square wide enough
+ * for the longer side, a little more than the map, and looks north of its middle, so the map sits low and the
+ * card the page puts at the top left lies over empty sea, not over the Blue Mountains.
  */
 export function wholeMapFraming(geo: MapGeography, aspect = 1.6): Framing {
   const b = boundsOf(geo, 0);
   const z = (b.z0 + b.z1) / 2, base = Math.max(b.x1 - b.x0, b.z1 - b.z0) + 2;
   const x = (b.x0 + b.x1) / 2;
-  if (aspect < WIDE) return { x, z, width: base };
+  if (aspect < WIDE) {
+    const slab = boundsOf(geo);
+    return { x, z, width: Math.max(slab.x1 - slab.x0, aspect * ((slab.z1 - slab.z0) * Math.sin((MAP_ELEVATION * Math.PI) / 180) + MAP_HEADROOM)) };
+  }
   const width = base * CARD_ROOM;
   // North to south, the ground the view holds (framing.ts: what fits is `width·sin + headroom`, and a ground span draws `span·sin` of it).
   const span = width + MAP_HEADROOM / Math.sin((MAP_ELEVATION * Math.PI) / 180);
@@ -63,19 +67,28 @@ export function scopeFraming(b: { x0: number; x1: number; z0: number; z1: number
 }
 
 /**
- * A shot slid south when the view would show the dark above the map's northern edge while the map runs on
- * below: on a tall screen the shot's width is what fits, and the ground held north of it runs off the slab. It
- * slides until that edge is at the top of the screen, but never so far that the dark shows under the southern
- * edge instead, nor that the ground at `keep.z` (the northernmost thing the shot is about) rises above
- * `keep.top` pixels, where the card is.
+ * A shot slid so the dark a tall screen shows round the map is where it belongs. Where the map runs on below
+ * while the dark shows above its northern edge (the shot's width is what fits, and the ground held north of it
+ * runs off the slab), it slides south until that edge is at the top of the screen. Where the whole depth of the
+ * map fits between the card and the foot, or is on the screen with dark both above and below, it is centred between the card's foot (`keep.card`) and
+ * the small print (`keep.foot` pixels from the bottom): the slab reads as a made thing set down in a field, and
+ * no land is invented to fill it. Either way, never so far that the ground at `keep.z` (the northernmost thing
+ * the shot is about) rises above `keep.top` pixels, where the card is.
  */
-export function slideOntoMap(shot: Framing, view: { w: number; h: number }, slab: { z0: number; z1: number }, keep: { z: number; top: number }): Framing {
+export function slideOntoMap(shot: Framing, view: { w: number; h: number }, slab: { z0: number; z1: number }, keep: { z: number; top: number; card?: number; foot?: number }): Framing {
   const zoom = mapZoomFor(framingWidth(shot, view.w / view.h), view.w / view.h);
   const pxPerUnit = ((zoom * view.h) / (2 * MAP_HALF_HEIGHT)) * Math.sin((MAP_ELEVATION * Math.PI) / 180); // north to south
   const half = view.h / 2 / pxPerUnit;
   const dark = slab.z0 - (shot.z - half);
   const below = slab.z1 - (shot.z + half);
   const spare = keep.z - shot.z + (view.h / 2 - keep.top) / pxPerUnit;
+  const fits = (slab.z1 - slab.z0) * pxPerUnit <= view.h - (keep.card ?? view.h) - (keep.foot ?? 0);
+  if (dark > 0 && (below < 0 || fits)) {
+    const middle = ((keep.card ?? 0) + view.h - (keep.foot ?? 0)) / 2;
+    const to = (slab.z0 + slab.z1) / 2 - (middle - view.h / 2) / pxPerUnit;
+    const by = Math.min(to - shot.z, spare);
+    return by ? { ...shot, z: shot.z + by } : shot;
+  }
   const by = Math.min(dark, below, spare);
   return by > 0 ? { ...shot, z: shot.z + by } : shot;
 }
@@ -94,6 +107,19 @@ export function focusFraming(p: PlacePoint): Framing {
   }
   if (p.radius !== undefined) return { x: p.x, z: p.z, width: Math.max(POINT_WIDTH, 2 * p.radius * REGION_MARGIN) };
   return { x: p.x, z: p.z, width: POINT_WIDTH };
+}
+
+/**
+ * How much of the story stands in a region: the scenes whose place lies within it (a round one by its radius, a
+ * long one by its width about its course). When two regions want the same room the one with more is named: by
+ * size alone the Blue Mountains outranked the Shire.
+ */
+export function regionWeight(region: PlacePoint, places: readonly Pick<Place, 'id' | 'map'>[], events: readonly { place?: string }[], map: MapId): number {
+  const within = (p: PlacePoint | undefined) => !!p && (region.line
+    ? distanceToLine(p.x, p.z, region.line) <= (region.width ?? 2) / 2
+    : Math.hypot(p.x - region.x, p.z - region.z) <= (region.radius ?? 0));
+  const inside = new Set(places.filter((p) => within(mapPoint(p, map))).map((p) => p.id));
+  return events.filter((e) => e.place !== undefined && inside.has(e.place)).length;
 }
 
 /**
@@ -130,9 +156,12 @@ export interface NameBox {
   id: string; x: number; y: number; w: number; h: number; priority: number;
   /** Other places it may stand, tried in order when its own is taken (a host's name round its mark). */
   elsewhere?: readonly Spot[];
-  /** Never left out: with every place taken it stands at its own (the name of the place the view was framed on). */
+  /** Never left out: with every place taken it stands where it covers least (the name of the place the view was framed on, and the diamonds, which have one place only). */
   always?: boolean;
 }
+
+/** The clear ground `placeNames` asks between two boxes, in pixels. */
+const PAD = 4;
 
 /**
  * Which names fit, and where. The most important goes first and keeps its place; a name that would overlap
@@ -140,19 +169,84 @@ export interface NameBox {
  * enough to give it room, so the map never turns into a pile of letters but every name is there for whoever
  * zooms. Equal priorities keep the order they were given, so the same view always shows the same names.
  */
-export function placeNames(boxes: readonly NameBox[], pad = 4): Map<string, Spot> {
+export function placeNames(boxes: readonly NameBox[], pad = PAD): Map<string, Spot> {
   const kept: NameBox[] = [];
   const placed = new Map<string, Spot>();
   const order = boxes.map((b, i) => ({ b, i })).sort((a, c) => c.b.priority - a.b.priority || a.i - c.i);
   for (const { b } of order) {
-    const spot = [{ x: b.x, y: b.y }, ...(b.elsewhere ?? [])].find((s) =>
-      !kept.some((k) => Math.abs(k.x - s.x) < (k.w + b.w) / 2 + pad && Math.abs(k.y - s.y) < (k.h + b.h) / 2 + pad))
-      ?? (b.always ? { x: b.x, y: b.y } : undefined);
+    /** How much of what is already placed a name at `s` would lie on. */
+    const covered = (s: Spot) => kept.reduce((sum, k) =>
+      sum + Math.max(0, (k.w + b.w) / 2 + pad - Math.abs(k.x - s.x)) * Math.max(0, (k.h + b.h) / 2 + pad - Math.abs(k.y - s.y)), 0);
+    const spots = [{ x: b.x, y: b.y }, ...(b.elsewhere ?? [])];
+    const spot = spots.find((s) => covered(s) === 0)
+      ?? (b.always ? spots.reduce((best, s) => (covered(s) < covered(best) ? s : best)) : undefined);
     if (!spot) continue;
     kept.push({ ...b, ...spot });
     placed.set(b.id, spot);
   }
   return placed;
+}
+
+/** What `nameSpots` is told of a name: what it names, where that stands on the screen, and how big the name draws. */
+export interface NameRequest {
+  /** A single place, a round region, or a long place (a river, a range, a forest). */
+  kind: 'point' | 'region' | 'long';
+  /** The place's own mark on the screen: its diamond or pin, or the middle of a region. */
+  mark: Spot;
+  /** Where the name stands when nothing is in the way. */
+  home: Spot;
+  size: { w: number; h: number };
+  view: { w: number; h: number };
+  /** The other places' marks: a name that has been moved stays nearer its own than any of them. */
+  others: readonly Spot[];
+  /** A second row above and below (the place the view was framed on). */
+  more?: boolean;
+  /** Half the width of the room the mark takes, which a name beside it clears; a diamond's when absent. */
+  room?: number;
+  /** A region's radius on the screen, in pixels. */
+  reach?: number;
+  /** Further spots along a long place's course (`alongCourse`). */
+  along?: readonly Spot[];
+}
+
+/** A row of names, in pixels. */
+const ROW = 22;
+/** How much of a name must stay past its place's point when it is moved aside, in pixels. */
+const SPAN = 6;
+/** Half the room a diamond takes, in pixels. */
+const MARK_ROOM = 11;
+
+/**
+ * The places a name may stand, best first. A single place's name goes above its mark, else below it, else
+ * either of those moved aside by less than half its own width, so it still spans the point it names; by the edge
+ * of the screen it is nudged inward the same way. Last, it stands beside the mark and hard against it, right
+ * before left, for the mark with a road over and under it. A region's name moves only up and down, within the
+ * region, and a long place's along its own course: aside, either could stand on other ground and say something false.
+ */
+export function nameSpots(r: NameRequest): Spot[] {
+  const { kind, mark, home, size, view } = r;
+  const below = { x: home.x, y: mark.y + Math.max(mark.y - home.y, ROW - 8) };
+  const onMark = home.y < mark.y - 1;   // the name stands above a mark of its own, rather than on its ground
+  const rows = onMark ? [home, below] : [home];
+  if (kind === 'long') return [...rows, ...(r.along ?? [])];
+  if (kind === 'region') {
+    const further = [1, 2].flatMap((k) => [{ x: home.x, y: rows[0].y - k * ROW }, { x: home.x, y: rows[rows.length - 1].y + k * ROW }]);
+    return [...rows, ...further.filter((s) => Math.abs(s.y - mark.y) <= 0.6 * (r.reach ?? 0))];
+  }
+  const aside = size.w / 2 - SPAN;
+  const shifted = (row: Spot, dx: number) => ({ x: row.x + dx, y: row.y });
+  const inward = (row: Spot) => ({ x: Math.min(view.w - size.w / 2, Math.max(size.w / 2, row.x)), y: row.y });
+  const second = r.more && rows.length > 1 ? [{ x: home.x, y: rows[0].y - ROW }, { x: home.x, y: below.y + ROW }] : [];
+  const moved = [
+    ...rows.map(inward).filter((s) => s.x !== home.x && Math.abs(s.x - mark.x) <= aside),
+    ...[aside / 2, aside].flatMap((d) => rows.flatMap((row) => [shifted(row, -d), shifted(row, d)])),
+    ...second.flatMap((row) => [row, shifted(row, -aside / 2), shifted(row, aside / 2)]),
+    ...[1, -1].map((side) => ({ x: mark.x + side * ((r.room ?? MARK_ROOM) + PAD + size.w / 2), y: mark.y })),
+  ];
+  // How far a name drawn at `s` is from a point: a name reads as naming what it is nearest to.
+  // (Squared, and its own mark measured once: this runs for every name of every frame the view moves in.)
+  const gap = (s: Spot, p: Spot) => Math.max(Math.abs(s.x - p.x) - size.w / 2, 0) ** 2 + Math.max(Math.abs(s.y - p.y) - size.h / 2, 0) ** 2;
+  return [...rows, ...moved.filter((s) => { const own = gap(s, mark); return r.others.every((p) => gap(s, p) > own); })];
 }
 
 /**
@@ -173,6 +267,16 @@ export function tagSpots(at: Spot, radius: number, width: number, lift: number):
 }
 /** A line of a host's name and the room under it, in pixels. */
 const TAG_LINE = 22;
+
+/**
+ * How a mark's list of scenes opens: upward from a mark in the lower half of the screen, so a long list is not
+ * run off its foot, and moved in from a side by as much as would be cut there (`dx`, in pixels).
+ */
+export function listPlace(mark: Spot, width: number, view: { w: number; h: number }): { up: boolean; dx: number } {
+  const left = mark.x - width / 2;
+  const kept = Math.max(8, Math.min(view.w - 8 - width, left));
+  return { up: mark.y > view.h / 2, dx: kept - left };
+}
 
 /** A box on the screen, top-left and size in pixels (a caption, a card, the transport). */
 export interface ScreenRect {
@@ -202,6 +306,8 @@ export function coverOf(view: ScreenRect, page: { bar?: ScreenRect; foot: readon
 
 /** Does the line from `a` to `b` enter the box `w` by `h` centred at `c`? (Clipping it to the box, side by side.) */
 function crosses(a: Spot, b: Spot, c: Spot, w: number, h: number): boolean {
+  // Most of a road is nowhere near: both ends to one side of the box, and there is nothing to clip.
+  if ((a.x < c.x - w / 2 && b.x < c.x - w / 2) || (a.x > c.x + w / 2 && b.x > c.x + w / 2) || (a.y < c.y - h / 2 && b.y < c.y - h / 2) || (a.y > c.y + h / 2 && b.y > c.y + h / 2)) return false;
   let from = 0, to = 1;
   const sides = [[a.x - b.x, a.x - c.x + w / 2], [b.x - a.x, c.x + w / 2 - a.x], [a.y - b.y, a.y - c.y + h / 2], [b.y - a.y, c.y + h / 2 - a.y]];
   for (const [p, q] of sides) {
@@ -212,13 +318,21 @@ function crosses(a: Spot, b: Spot, c: Spot, w: number, h: number): boolean {
   return true;
 }
 
+/** Whether any road runs through a box of this size at `s`. */
+export function crossesRoad(size: { w: number; h: number }, s: Spot, roads: readonly (readonly Spot[])[]): boolean {
+  return roads.some((line) => line.some((p, i) => i > 0 && crosses(line[i - 1], p, s, size.w, size.h)));
+}
+
 /**
- * The places a name may stand, those no road runs through first and the order otherwise kept: a name stands off
- * the roads where it can, and on one only where it has nowhere else. Roads are lines of points on the screen.
+ * The places a name may stand, in one order of preference: those clear of the roads and of other places' pins,
+ * then those only a pin is under, then those a road runs through, each kept in the order given. A name stands
+ * off the roads where it can, and on one only where it has nowhere else. Roads are lines of points on the
+ * screen; `size` is the room a road must clear, `pinSize` the name itself.
  */
-export function offRoads(size: { w: number; h: number }, spots: readonly Spot[], roads: readonly (readonly Spot[])[]): Spot[] {
-  const crossed = (s: Spot) => roads.some((line) => line.some((p, i) => i > 0 && crosses(line[i - 1], p, s, size.w, size.h)));
-  return [...spots.filter((s) => !crossed(s)), ...spots.filter(crossed)];
+export function offRoads(size: { w: number; h: number }, spots: readonly Spot[], roads: readonly (readonly Spot[])[], pins: readonly Spot[] = [], pinSize = size): Spot[] {
+  const crossed = (s: Spot) => crossesRoad(size, s, roads);
+  const pinned = (s: Spot) => pins.some((p) => Math.abs(p.x - s.x) < pinSize.w / 2 && Math.abs(p.y - s.y) < pinSize.h / 2);
+  return spots.map((s, i) => ({ s, i, cost: (crossed(s) ? 2 : 0) + (pinned(s) ? 1 : 0) })).sort((a, b) => a.cost - b.cost || a.i - b.i).map((x) => x.s);
 }
 
 /**
@@ -312,11 +426,39 @@ export function courseOutline(line: readonly (readonly [number, number])[], half
 }
 
 /**
- * One colour per road of the year (a journey's ribbon on the map and its chip on the card), from the
- * palette in use (mapPalette.ts). Further roads than colours start the list again.
+ * One colour per road of the year (a journey's ribbon on the map and its swatch on the card), from the
+ * palette in use (mapPalette.ts).
  */
 export const ROAD_COLOURS = PALETTES[MAP_PALETTE].roads;
-export const roadColour = (i: number): string => ROAD_COLOURS[i % ROAD_COLOURS.length];
+
+export type RoadPattern = 'solid' | 'dashed' | 'dotted';
+/** How a road is told from the others: its colour and the pattern of its line. */
+export interface RoadStyle { colour: string; pattern: RoadPattern }
+const PATTERNS: readonly RoadPattern[] = ['solid', 'dashed', 'dotted'];
+/** A pattern's dash and the bare casing after it, in screen pixels: on the map and on the key's swatch alike. */
+export const ROAD_DASHES: Record<Exclude<RoadPattern, 'solid'>, { on: number; off: number }> = { dashed: { on: 9, off: 5 }, dotted: { on: 3, off: 3 } };
+
+/**
+ * A line of its own for every road of a year, in the order the roads come. With no more roads than colours,
+ * each takes the next colour, solid. With more (T.A. 3019 has seventeen), the colours go round again dashed,
+ * and then dotted, and the solid lines go to the roads with the most told legs, then the longest: the
+ * companies the story follows read best. Twenty-four lines before one repeats.
+ */
+export function roadStyles(roads: readonly { legs: readonly { told: boolean; path: readonly (readonly [number, number])[] }[] }[], colours: readonly string[] = ROAD_COLOURS): RoadStyle[] {
+  const told = (i: number) => roads[i].legs.filter((l) => l.told).length;
+  const long = (i: number) => roads[i].legs.reduce((sum, l) => sum + l.path.slice(1).reduce((d, p, k) => d + Math.hypot(p[0] - l.path[k][0], p[1] - l.path[k][1]), 0), 0);
+  const order = roads.map((_, i) => i);
+  if (roads.length > colours.length) order.sort((a, b) => told(b) - told(a) || long(b) - long(a) || a - b);
+  const rank = new Map(order.map((road, r) => [road, r]));
+  return roads.map((_, i) => ({ colour: colours[rank.get(i)! % colours.length], pattern: PATTERNS[Math.floor(rank.get(i)! / colours.length) % PATTERNS.length] }));
+}
+
+/** The road's swatch on the card, as the CSS of its background: the line the map draws, dashes and all. */
+export function swatchStyle({ colour, pattern }: RoadStyle): string {
+  if (pattern === 'solid') return `background:${colour}`;
+  const { on, off } = ROAD_DASHES[pattern];
+  return `background:repeating-linear-gradient(90deg, ${colour} 0 ${on}px, var(--map-casing) ${on}px ${on + off}px)`;
+}
 
 /** A key longer than this many rows pushes the map off the screen (T.A. 3019 has seventeen): it folds to one line. */
 const KEY_ROWS = 6;
@@ -356,4 +498,43 @@ export function spreadMarks(points: readonly { x: number; y: number }[], least: 
     if (!moved) break;
   }
   return off;
+}
+
+/**
+ * Which diamonds are drawn as one, as groups of indices with the seed first. The one with the most scenes goes
+ * first and takes in every other within `reach` pixels of itself; three or more become a cluster, standing at the
+ * seed's own point, and a pair is left to be parted (`spreadMarks`). The reach is from the seed, never passed along
+ * a chain, or the places of Gondor would swallow the whole south. A mark that says `keep` (the place the view was
+ * framed on) is never taken in. Only distances count, so panning changes nothing: zooming in parts a cluster.
+ */
+export function clusterMarks(marks: readonly { id: string; x: number; y: number; weight: number; keep?: boolean }[], reach: number): number[][] {
+  const order = marks.map((_, i) => i).sort((a, b) => marks[b].weight - marks[a].weight || (marks[a].id < marks[b].id ? -1 : 1));
+  const taken = new Set<number>();
+  const clusters: number[][] = [];
+  for (const seed of order) {
+    if (taken.has(seed) || marks[seed].keep) continue;
+    const near = order.filter((i) => i !== seed && !taken.has(i) && !marks[i].keep && Math.hypot(marks[i].x - marks[seed].x, marks[i].y - marks[seed].y) <= reach);
+    if (near.length < 2) continue;
+    const cluster = [seed, ...near.sort((a, b) => a - b)];
+    for (const i of cluster) taken.add(i);
+    clusters.push(cluster);
+  }
+  return clusters;
+}
+
+/** Points on a sea's water, a grid `step` apart, the farthest from any shore first: where its name has most room. */
+export function seaSpots(outline: readonly LinePoint[], step: number): LinePoint[] {
+  const xs = outline.map((p) => p[0]), zs = outline.map((p) => p[1]);
+  const found: { p: LinePoint; off: number }[] = [];
+  for (let x = Math.min(...xs) + step / 2; x < Math.max(...xs); x += step) {
+    for (let z = Math.min(...zs) + step / 2; z < Math.max(...zs); z += step) {
+      if (insidePolygon(x, z, outline)) found.push({ p: [x, z], off: distanceToPolygon(x, z, outline) });
+    }
+  }
+  return found.sort((a, b) => b.off - a.off).map((f) => f.p);
+}
+
+/** Whether a box of ground, `halfX` by `halfZ` about (x, z), lies wholly on a sea: a sea's name is never written on land. */
+export function onWater(outline: readonly LinePoint[], x: number, z: number, halfX: number, halfZ: number): boolean {
+  return [-1, -0.5, 0, 0.5, 1].every((i) => [-1, 0, 1].every((j) => insidePolygon(x + i * halfX, z + j * halfZ, outline)));
 }
