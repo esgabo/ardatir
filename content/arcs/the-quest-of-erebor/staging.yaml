@@ -47,8 +47,10 @@ camera:
   - { t: 0.697, x: 66, z: -18, width: 62 }
   # Held on the field from before the battle is joined until Beorn has come, so the hosts are seen at their size and
   # not mid-way out; a phone gets a closer width of its own, so the marks and their names have room (#141, #160).
-  - { t: 0.824, x: 74.6, z: -12.1, width: 6.5, portrait: 3.9 }
-  - { t: 0.872, x: 74.6, z: -12.1, width: 6.5, portrait: 3.9 }
+  # The shot looks a little north of the valley, so the whole field sits below the card on a desktop and the Eagles,
+  # who come in at the west of it, are not under it when the telling is paused there (#219).
+  - { t: 0.824, x: 74.6, z: -12.55, width: 6.5, portrait: 3.9 }
+  - { t: 0.872, x: 74.6, z: -12.55, width: 6.5, portrait: 3.9 }
   - { t: 0.892, x: 32, z: -5, width: 100 }
   - { t: 1, x: 32, z: -5, width: 100 }
 
@@ -87,11 +89,13 @@ scenes:
 # (74, -12) and the Gate (75, -13) stand wider apart here than a day of fighting would put them, so every station is
 # judged: a few miles from the next, none drawn on another (the build warns when two are) and none under a diamond.
 # So the valley is the ground between the Gate and Dale, the southern spur the side south of it and the eastern spur
-# the side east of it. Then, in the chapter's order: Thorin sallies from the gate when the fight is already joined,
-# the eagles come out of the west when it goes badly, and Beorn comes last.
+# the side east of it. Then, in the chapter's order: Thorin sallies from the gate into the goblins when the fight is
+# already joined; the company is hemmed in by goblins and wolves, the wolves coming round between it and the Mountain;
+# the eagles come out of the west to it so surrounded; and Beorn comes last (#219, tests/fiveArmies.test.ts).
 # The stations and the minutes of the march are also set by the names on a phone (#212): a name is fitted afresh at
 # every moment, so a host a few pixels from a road, a neighbour or the screen's edge has its name come and go. Move a
-# number here and run tests/worldNames.real.test.ts, which plays the battle at 390x844 and fails on a name that blinks.
+# number here and run tests/worldNames.real.test.ts, which plays the battle at 390x844 and fails on a name that blinks,
+# and tests/fiveArmies.test.ts, which holds the chapter's order and the Eagles clear of the card on a desktop (#219).
 # Not drawn: the cloud of bats over the goblins. They are none of the five armies, the telling's words never name
 # them, and a ninth mark in the valley would crowd out the others; the battle's own scene can show the darkened sky.
 hosts:
@@ -110,11 +114,14 @@ hosts:
       - { t: 0.721, x: 42, z: -28, action: hold }
       - { t: 0.78, x: 60, z: -24, action: march }
       - { t: 0.812, x: 73, z: -14.55, action: march, mark: mass }
-      - { t: 0.834, x: 74.45, z: -12.45, action: march }
-      - { t: 0.862, x: 74.45, z: -12.45, action: fight }
-      - { t: 0.88, x: 74.45, z: -12.45, action: fade }
+      - { t: 0.834, x: 74.55, z: -12.45, action: march }
+      - { t: 0.862, x: 74.55, z: -12.45, action: fight }
+      - { t: 0.88, x: 74.55, z: -12.45, action: fade }
 
-  # The wolves of the wild ride with them: a swarm ahead of the column, not a body in its own order.
+  # The wolves of the wild ride with them: a swarm ahead of the column, not a body in its own order. When Thorin's
+  # company has driven out among the goblins they run round the north of it and close the ring behind it, on the
+  # Mountain's side: The Hobbit ch. 17 has the company hemmed all about by goblins and wolves. The two points of that
+  # run are judged: past the company, never through it.
   - faction: wargs
     mark: swarm
     weight: 3
@@ -123,8 +130,10 @@ hosts:
       - { t: 0.792, x: 63, z: -23, action: march }
       - { t: 0.822, x: 72.4, z: -14.2, action: march }
       - { t: 0.834, x: 73.8, z: -12.75, action: march }
-      - { t: 0.862, x: 73.8, z: -12.75, action: fight }
-      - { t: 0.88, x: 73.8, z: -12.75, action: fade }
+      - { t: 0.8365, x: 74.85, z: -13.15, action: march }
+      - { t: 0.839, x: 75.26, z: -12.93, action: march }
+      - { t: 0.862, x: 75.26, z: -12.93, action: fight }
+      - { t: 0.88, x: 75.26, z: -12.93, action: fade }
 
   # Dáin's dwarves: no place for the Iron Hills either. They lie east of the Mountain, further than
   # a day's march; the sources give a forced march of some days and no distance, so the first
@@ -137,8 +146,8 @@ hosts:
       - { t: 0.709, x: 90, z: -16, action: hold }
       - { t: 0.768, x: 80, z: -15, action: march }
       - { t: 0.804, x: 76.4, z: -12.6, action: march }
-      - { t: 0.832, x: 76.2, z: -12.5, action: march }
-      - { t: 0.884, x: 76.2, z: -12.5, action: fight }
+      - { t: 0.832, x: 76.2, z: -12.75, action: march }
+      - { t: 0.884, x: 76.2, z: -12.75, action: fight }
 
   # The Elvenking's host: out of the halls, down to Lake-town to help the homeless (on the shore
   # beside the town, where the men are), north with the men to the valley of Dale, and onto the southern
@@ -150,29 +159,29 @@ hosts:
       - { t: 0.623, at: elvenking-halls, action: hold }
       - { t: 0.679, x: 71.2, z: -8.2, action: march }
       - { t: 0.744, x: 73.3, z: -11.1, action: march }
-      - { t: 0.824, x: 73.3, z: -11.1, action: hold }
-      - { t: 0.834, x: 74.2, z: -11.1, action: march }
-      - { t: 0.884, x: 74.2, z: -11.1, action: fight }
+      - { t: 0.826, x: 73.3, z: -11.1, action: hold }
+      - { t: 0.834, x: 73.8, z: -11.1, action: march }
+      - { t: 0.884, x: 73.8, z: -11.1, action: fight }
 
   - faction: men-of-lake-town
     mark: column
     weight: 3
     keyframes:
       - { t: 0.66, at: lake-town, action: hold }
-      - { t: 0.744, x: 74.2, z: -10.2, action: march }
-      - { t: 0.806, x: 74.2, z: -10.2, action: hold }
-      - { t: 0.8335, x: 75.45, z: -12.05, action: march }
-      - { t: 0.884, x: 75.45, z: -12.05, action: fight }
+      - { t: 0.744, x: 74.2, z: -10.65, action: march }
+      - { t: 0.806, x: 74.2, z: -10.65, action: hold }
+      - { t: 0.8335, x: 75.58, z: -12.12, action: march }
+      - { t: 0.884, x: 75.58, z: -12.12, action: fight }
 
-  # Thorin's company walled in behind the gate, then out of it at the charge.
+  # Thorin's company walled in behind the gate, then out of it at the charge, straight at the goblins in the valley.
   - faction: thorins-company
     mark: trickle
     weight: 1
     keyframes:
       - { t: 0.623, at: erebor, action: hold }
-      - { t: 0.84, at: erebor, action: hold }
-      - { t: 0.846, x: 75.35, z: -12.75, action: march }
-      - { t: 0.884, x: 75.35, z: -12.75, action: fight }
+      - { t: 0.828, at: erebor, action: hold }
+      - { t: 0.834, x: 74.84, z: -12.78, action: march }
+      - { t: 0.884, x: 74.84, z: -12.78, action: fight }
 
   # The eagles of the Misty Mountains, who had long hated goblins, saw them gather and come. They sweep in from the west
   # and are on a phone's screen, with room for their name, from 0.842: further west their flight is cut by the edge (#212).
@@ -182,7 +191,7 @@ hosts:
     keyframes:
       - { t: 0.768, at: eagles-eyrie, action: hold }
       - { t: 0.812, at: eagles-eyrie, action: hold }
-      - { t: 0.8415, x: 72.85, z: -12.6, action: fly }
+      - { t: 0.8415, x: 73.08, z: -12.4, action: fly }
       - { t: 0.848, x: 73.25, z: -12.6, action: fly }
       - { t: 0.876, x: 73.25, z: -12.6, action: fight }
       - { t: 0.892, x: 73.25, z: -12.6, action: fade }
