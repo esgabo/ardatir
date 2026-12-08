@@ -1,0 +1,206 @@
+## Render counts, 2026-12-08 (b91ff7e)
+
+### laptop
+
+#### Render counts (peaks over 40 moments, shadow pass included)
+
+| Scenario | Quality | Draw calls / budget | at t | Triangles / budget | at t |
+| --- | --- | --- | --- | --- | --- |
+| ainulindale-low | low | 10 / 150 | 0.846 | 11,564 / 300,000 | 0.846 |
+| ainulindale-medium | medium | 10 / 300 | 0.846 | 11,564 / 500,000 | 0.846 |
+| ainulindale-high | high | 10 / 400 | 0.846 | 11,564 / 750,000 | 0.846 |
+| the-spring-of-arda-low | low | 48 / 150 | 0.564 | 20,070 / 300,000 | 0.564 |
+| the-spring-of-arda-medium | medium | 48 / 300 | 0.564 | 20,070 / 500,000 | 0.564 |
+| the-spring-of-arda-high | high | 48 / 400 | 0.564 | 20,070 / 750,000 | 0.564 |
+| the-two-trees-low | low | 56 / 150 | 0.821 | 25,710 / 300,000 | 0.821 |
+| the-two-trees-medium | medium | 56 / 300 | 0.821 | 25,710 / 500,000 | 0.821 |
+| the-two-trees-high | high | 56 / 400 | 0.821 | 25,710 / 750,000 | 0.821 |
+| the-first-moon-and-sun-low | low | 33 / 150 | 0.821 | 24,552 / 300,000 | 0.821 |
+| the-first-moon-and-sun-medium | medium | 33 / 300 | 0.821 | 24,552 / 500,000 | 0.821 |
+| the-first-moon-and-sun-high | high | 33 / 400 | 0.821 | 24,552 / 750,000 | 0.821 |
+| beleriand-is-drowned-low | low | 39 / 150 | 0.205 | 29,344 / 300,000 | 0.205 |
+| beleriand-is-drowned-medium | medium | 39 / 300 | 0.205 | 29,344 / 500,000 | 0.205 |
+| beleriand-is-drowned-high | high | 39 / 400 | 0.205 | 29,344 / 750,000 | 0.205 |
+| the-world-is-made-round-low | low | 20 / 150 | 0.385 | 27,100 / 300,000 | 0.692 |
+| the-world-is-made-round-medium | medium | 20 / 300 | 0.385 | 27,100 / 500,000 | 0.692 |
+| the-world-is-made-round-high | high | 20 / 400 | 0.385 | 27,100 / 750,000 | 0.692 |
+| smeagol-takes-the-ring-low | low | 24 / 150 | 0 | 924 / 300,000 | 0 |
+| smeagol-takes-the-ring-medium | medium | 44 / 300 | 0 | 1,340 / 500,000 | 0 |
+| smeagol-takes-the-ring-high | high | 44 / 400 | 0 | 1,340 / 750,000 | 0 |
+| smaug-comes-to-erebor-low | low | 37 / 150 | 0 | 3,466 / 300,000 | 0 |
+| smaug-comes-to-erebor-medium | medium | 68 / 300 | 0 | 6,420 / 500,000 | 0 |
+| smaug-comes-to-erebor-high | high | 68 / 400 | 0 | 6,420 / 750,000 | 0 |
+| thrors-death-at-moria-low | low | 26 / 150 | 0 | 964 / 300,000 | 0 |
+| thrors-death-at-moria-medium | medium | 48 / 300 | 0 | 1,420 / 500,000 | 0 |
+| thrors-death-at-moria-high | high | 48 / 400 | 0 | 1,420 / 750,000 | 0 |
+| battle-of-azanulbizar-low | low | 43 / 150 | 0 | 3,566 / 300,000 | 0 |
+| battle-of-azanulbizar-medium | medium | 78 / 300 | 0 | 6,616 / 500,000 | 0 |
+| battle-of-azanulbizar-high | high | 78 / 400 | 0 | 6,616 / 750,000 | 0 |
+| thrain-goes-wandering-low | low | 36 / 150 | 0 | 8,266 / 300,000 | 0 |
+| thrain-goes-wandering-medium | medium | 66 / 300 | 0 | 16,020 / 500,000 | 0 |
+| thrain-goes-wandering-high | high | 66 / 400 | 0 | 16,020 / 750,000 | 0 |
+| gandalf-finds-thrain-low | low | 25 / 150 | 0 | 3,294 / 300,000 | 0 |
+| gandalf-finds-thrain-medium | medium | 46 / 300 | 0 | 6,080 / 500,000 | 0 |
+| gandalf-finds-thrain-high | high | 46 / 400 | 0 | 6,080 / 750,000 | 0 |
+| meeting-in-bree-low | low | 26 / 150 | 0 | 5,616 / 300,000 | 0 |
+| meeting-in-bree-medium | medium | 48 / 300 | 0 | 10,724 / 500,000 | 0 |
+| meeting-in-bree-high | high | 48 / 400 | 0 | 10,724 / 750,000 | 0 |
+| unexpected-party-low | low | 108 / 150 | 0.538 | 66,306 / 300,000 | 0.538 |
+| unexpected-party-medium | medium | 199 / 300 | 0.538 | 132,782 / 500,000 | 0.538 |
+| unexpected-party-high | high | 200 / 400 | 0.538 | 132,782 / 750,000 | 0.538 |
+| bilbo-runs-to-the-green-dragon-low | low | 119 / 150 | 0.667 | 74,188 / 300,000 | 0.667 |
+| bilbo-runs-to-the-green-dragon-medium | medium | 215 / 300 | 0.641 | 148,214 / 500,000 | 0.641 |
+| bilbo-runs-to-the-green-dragon-high | high | 224 / 400 | 0.641 | 148,394 / 750,000 | 0.641 |
+| roast-mutton-low | low | 117 / 150 | 0.615 | 62,294 / 300,000 | 0.615 |
+| roast-mutton-medium | medium | 212 / 300 | 0.615 | 124,512 / 500,000 | 0.615 |
+| roast-mutton-high | high | 215 / 400 | 0.615 | 124,572 / 750,000 | 0.615 |
+| elrond-reads-the-moon-letters-low | low | 44 / 150 | 0 | 32,434 / 300,000 | 0 |
+| elrond-reads-the-moon-letters-medium | medium | 78 / 300 | 0 | 64,860 / 500,000 | 0 |
+| elrond-reads-the-moon-letters-high | high | 78 / 400 | 0 | 64,860 / 750,000 | 0 |
+| captured-in-goblin-town-low | low | 109 / 150 | 0 | 38,724 / 300,000 | 0 |
+| captured-in-goblin-town-medium | medium | 200 / 300 | 0 | 76,912 / 500,000 | 0 |
+| captured-in-goblin-town-high | high | 200 / 400 | 0 | 76,912 / 750,000 | 0 |
+| riddles-in-the-dark-low | low | 20 / 150 | 0 | 4,712 / 300,000 | 0 |
+| riddles-in-the-dark-medium | medium | 36 / 300 | 0 | 8,916 / 500,000 | 0 |
+| riddles-in-the-dark-high | high | 36 / 400 | 0 | 8,916 / 750,000 | 0 |
+| rescued-by-the-eagles-low | low | 107 / 150 | 0 | 38,684 / 300,000 | 0 |
+| rescued-by-the-eagles-medium | medium | 196 / 300 | 0 | 76,832 / 500,000 | 0 |
+| rescued-by-the-eagles-high | high | 196 / 400 | 0 | 76,832 / 750,000 | 0 |
+| guests-of-beorn-low | low | 119 / 150 | 0.923 | 75,774 / 300,000 | 0.923 |
+| guests-of-beorn-medium | medium | 212 / 300 | 0.974 | 145,136 / 500,000 | 0.974 |
+| guests-of-beorn-high | high | 212 / 400 | 0.974 | 145,136 / 750,000 | 0.974 |
+| gandalf-leaves-the-company-low | low | 107 / 150 | 0 | 38,694 / 300,000 | 0 |
+| gandalf-leaves-the-company-medium | medium | 197 / 300 | 0 | 76,854 / 500,000 | 0 |
+| gandalf-leaves-the-company-high | high | 197 / 400 | 0 | 76,854 / 750,000 | 0 |
+| spiders-of-mirkwood-low | low | 95 / 150 | 0 | 33,822 / 300,000 | 0 |
+| spiders-of-mirkwood-medium | medium | 175 / 300 | 0 | 67,114 / 500,000 | 0 |
+| spiders-of-mirkwood-high | high | 175 / 400 | 0 | 67,114 / 750,000 | 0 |
+| prisoners-of-the-elvenking-low | low | 102 / 150 | 0 | 36,244 / 300,000 | 0 |
+| prisoners-of-the-elvenking-medium | medium | 187 / 300 | 0 | 71,954 / 500,000 | 0 |
+| prisoners-of-the-elvenking-high | high | 187 / 400 | 0 | 71,954 / 750,000 | 0 |
+| barrels-out-of-bond-low | low | 100 / 150 | 0 | 36,214 / 300,000 | 0 |
+| barrels-out-of-bond-medium | medium | 184 / 300 | 0 | 71,896 / 500,000 | 0 |
+| barrels-out-of-bond-high | high | 184 / 400 | 0 | 71,896 / 750,000 | 0 |
+| welcome-at-lake-town-low | low | 102 / 150 | 0 | 36,244 / 300,000 | 0 |
+| welcome-at-lake-town-medium | medium | 187 / 300 | 0 | 71,954 / 500,000 | 0 |
+| welcome-at-lake-town-high | high | 187 / 400 | 0 | 71,954 / 750,000 | 0 |
+| white-council-drives-out-sauron-low | low | 39 / 150 | 0 | 6,420 / 300,000 | 0 |
+| white-council-drives-out-sauron-medium | medium | 71 / 300 | 0 | 12,326 / 500,000 | 0 |
+| white-council-drives-out-sauron-high | high | 71 / 400 | 0 | 12,326 / 750,000 | 0 |
+| the-secret-door-low | low | 102 / 150 | 0 | 36,254 / 300,000 | 0 |
+| the-secret-door-medium | medium | 188 / 300 | 0 | 71,976 / 500,000 | 0 |
+| the-secret-door-high | high | 188 / 400 | 0 | 71,976 / 750,000 | 0 |
+| bilbo-meets-smaug-low | low | 18 / 150 | 0 | 4,672 / 300,000 | 0 |
+| bilbo-meets-smaug-medium | medium | 32 / 300 | 0 | 8,836 / 500,000 | 0 |
+| bilbo-meets-smaug-high | high | 32 / 400 | 0 | 8,836 / 750,000 | 0 |
+| not-at-home-low | low | 100 / 150 | 0 | 36,034 / 300,000 | 0 |
+| not-at-home-medium | medium | 184 / 300 | 0 | 71,536 / 500,000 | 0 |
+| not-at-home-high | high | 184 / 400 | 0 | 71,536 / 750,000 | 0 |
+| death-of-smaug-low | low | 26 / 150 | 0 | 954 / 300,000 | 0 |
+| death-of-smaug-medium | medium | 47 / 300 | 0 | 1,398 / 500,000 | 0 |
+| death-of-smaug-high | high | 47 / 400 | 0 | 1,398 / 750,000 | 0 |
+| after-the-fire-low | low | 26 / 150 | 0.641 | 954 / 300,000 | 0.641 |
+| after-the-fire-medium | medium | 47 / 300 | 0.641 | 1,398 / 500,000 | 0.641 |
+| after-the-fire-high | high | 47 / 400 | 0.641 | 1,398 / 750,000 | 0.641 |
+| the-gathering-of-the-clouds-low | low | 110 / 150 | 0.128 | 36,224 / 300,000 | 0.128 |
+| the-gathering-of-the-clouds-medium | medium | 203 / 300 | 0.128 | 71,914 / 500,000 | 0.128 |
+| the-gathering-of-the-clouds-high | high | 203 / 400 | 0.128 | 71,914 / 750,000 | 0.128 |
+| the-arkenstone-low | low | 33 / 150 | 0 | 7,302 / 300,000 | 0 |
+| the-arkenstone-medium | medium | 60 / 300 | 0 | 14,092 / 500,000 | 0 |
+| the-arkenstone-high | high | 60 / 400 | 0 | 14,092 / 750,000 | 0 |
+| battle-of-five-armies-low | low | 146 / 150 | 0.718 | 46,490 / 300,000 | 0.718 |
+| battle-of-five-armies-medium | medium | 269 / 300 | 0.718 | 92,434 / 500,000 | 0.718 |
+| battle-of-five-armies-high | high | 269 / 400 | 0.718 | 92,434 / 750,000 | 0.718 |
+| thorins-farewell-low | low | 32 / 150 | 0 | 9,594 / 300,000 | 0 |
+| thorins-farewell-medium | medium | 59 / 300 | 0 | 18,678 / 500,000 | 0 |
+| thorins-farewell-high | high | 59 / 400 | 0 | 18,678 / 750,000 | 0 |
+| thorin-is-laid-to-rest-low | low | 37 / 150 | 0 | 7,324 / 300,000 | 0 |
+| thorin-is-laid-to-rest-medium | medium | 67 / 300 | 0 | 14,134 / 500,000 | 0 |
+| thorin-is-laid-to-rest-high | high | 67 / 400 | 0 | 14,134 / 750,000 | 0 |
+| yule-at-beorns-low | low | 39 / 150 | 0.103 | 44,430 / 300,000 | 0.385 |
+| yule-at-beorns-medium | medium | 66 / 300 | 0.103 | 82,686 / 500,000 | 0.103 |
+| yule-at-beorns-high | high | 66 / 400 | 0.103 | 82,686 / 750,000 | 0.103 |
+| return-to-rivendell-low | low | 37 / 150 | 0 | 30,002 / 300,000 | 0 |
+| return-to-rivendell-medium | medium | 65 / 300 | 0 | 59,998 / 500,000 | 0 |
+| return-to-rivendell-high | high | 65 / 400 | 0 | 59,998 / 750,000 | 0 |
+| the-troll-gold-low | low | 27 / 150 | 0 | 13,050 / 300,000 | 0 |
+| the-troll-gold-medium | medium | 47 / 300 | 0 | 25,586 / 500,000 | 0 |
+| the-troll-gold-high | high | 47 / 400 | 0 | 25,586 / 750,000 | 0 |
+| the-auction-at-bag-end-low | low | 29 / 150 | 0 | 7,062 / 300,000 | 0 |
+| the-auction-at-bag-end-medium | medium | 54 / 300 | 0 | 13,616 / 500,000 | 0 |
+| the-auction-at-bag-end-high | high | 54 / 400 | 0 | 13,616 / 750,000 | 0 |
+| the-sun-and-moon-are-destroyed-low | low | 19 / 150 | 0.667 | 30,654 / 300,000 | 0.667 |
+| the-sun-and-moon-are-destroyed-medium | medium | 19 / 300 | 0.667 | 30,654 / 500,000 | 0.667 |
+| the-sun-and-moon-are-destroyed-high | high | 19 / 400 | 0.667 | 30,654 / 750,000 | 0.667 |
+| the-silmarils-are-recovered-low | low | 24 / 150 | 0.667 | 30,682 / 300,000 | 0.308 |
+| the-silmarils-are-recovered-medium | medium | 24 / 300 | 0.667 | 30,682 / 500,000 | 0.308 |
+| the-silmarils-are-recovered-high | high | 24 / 400 | 0.667 | 30,682 / 750,000 | 0.308 |
+| the-two-trees-are-rekindled-low | low | 68 / 150 | 0.487 | 25,058 / 300,000 | 0.487 |
+| the-two-trees-are-rekindled-medium | medium | 68 / 300 | 0.487 | 25,058 / 500,000 | 0.487 |
+| the-two-trees-are-rekindled-high | high | 68 / 400 | 0.487 | 25,058 / 750,000 | 0.487 |
+| the-mountains-of-valinor-are-levelled-low | low | 41 / 150 | 0.795 | 25,030 / 300,000 | 0.795 |
+| the-mountains-of-valinor-are-levelled-medium | medium | 41 / 300 | 0.795 | 25,030 / 500,000 | 0.795 |
+| the-mountains-of-valinor-are-levelled-high | high | 41 / 400 | 0.795 | 25,030 / 750,000 | 0.795 |
+| the-second-music-of-the-ainur-low | low | 16 / 150 | 0.821 | 10,146 / 300,000 | 0.231 |
+| the-second-music-of-the-ainur-medium | medium | 16 / 300 | 0.821 | 10,146 / 500,000 | 0.231 |
+| the-second-music-of-the-ainur-high | high | 16 / 400 | 0.821 | 10,146 / 750,000 | 0.231 |
+| front-door | medium | 10 / 300 | 0.846 | 11,564 / 500,000 | 0.846 |
+| world-erebor | medium | 21 / 300 | 0 | 43,446 / 500,000 | 0 |
+| quest-of-erebor | medium | 38 / 300 | 0.821 | 43,518 / 500,000 | 0.872 |
+
+### android-mid
+
+#### Render counts (peaks over 40 moments, shadow pass included)
+
+| Scenario | Quality | Draw calls / budget | at t | Triangles / budget | at t |
+| --- | --- | --- | --- | --- | --- |
+| ainulindale-low | low | 10 / 150 | 0.846 | 11,564 / 300,000 | 0.846 |
+| the-spring-of-arda-low | low | 48 / 150 | 0.564 | 20,070 / 300,000 | 0.564 |
+| the-two-trees-low | low | 56 / 150 | 0.821 | 25,710 / 300,000 | 0.821 |
+| the-first-moon-and-sun-low | low | 33 / 150 | 0.821 | 24,552 / 300,000 | 0.821 |
+| beleriand-is-drowned-low | low | 39 / 150 | 0.205 | 29,344 / 300,000 | 0.205 |
+| the-world-is-made-round-low | low | 20 / 150 | 0.385 | 27,100 / 300,000 | 0.692 |
+| smeagol-takes-the-ring-low | low | 14 / 150 | 0.103 | 724 / 300,000 | 0.103 |
+| smaug-comes-to-erebor-low | low | 24 / 150 | 0 | 914 / 300,000 | 0 |
+| thrors-death-at-moria-low | low | 19 / 150 | 0 | 824 / 300,000 | 0 |
+| battle-of-azanulbizar-low | low | 37 / 150 | 0.026 | 3,446 / 300,000 | 0.026 |
+| thrain-goes-wandering-low | low | 30 / 150 | 0 | 8,146 / 300,000 | 0 |
+| gandalf-finds-thrain-low | low | 21 / 150 | 0 | 3,214 / 300,000 | 0 |
+| meeting-in-bree-low | low | 21 / 150 | 0.282 | 5,516 / 300,000 | 0.282 |
+| unexpected-party-low | low | 108 / 150 | 0.641 | 66,160 / 300,000 | 0.641 |
+| bilbo-runs-to-the-green-dragon-low | low | 120 / 150 | 0 | 74,188 / 300,000 | 0 |
+| roast-mutton-low | low | 117 / 150 | 0.615 | 62,294 / 300,000 | 0.615 |
+| elrond-reads-the-moon-letters-low | low | 48 / 150 | 0 | 32,514 / 300,000 | 0 |
+| captured-in-goblin-town-low | low | 103 / 150 | 0 | 38,604 / 300,000 | 0 |
+| riddles-in-the-dark-low | low | 18 / 150 | 0.41 | 4,672 / 300,000 | 0.41 |
+| rescued-by-the-eagles-low | low | 105 / 150 | 0.487 | 38,644 / 300,000 | 0.487 |
+| guests-of-beorn-low | low | 123 / 150 | 0.923 | 75,854 / 300,000 | 0.923 |
+| gandalf-leaves-the-company-low | low | 101 / 150 | 0 | 38,574 / 300,000 | 0 |
+| spiders-of-mirkwood-low | low | 94 / 150 | 0 | 33,802 / 300,000 | 0 |
+| prisoners-of-the-elvenking-low | low | 100 / 150 | 0.308 | 36,204 / 300,000 | 0.308 |
+| barrels-out-of-bond-low | low | 97 / 150 | 0.538 | 36,154 / 300,000 | 0.538 |
+| welcome-at-lake-town-low | low | 99 / 150 | 0.949 | 36,184 / 300,000 | 0.949 |
+| white-council-drives-out-sauron-low | low | 35 / 150 | 0.462 | 6,340 / 300,000 | 0.462 |
+| the-secret-door-low | low | 97 / 150 | 0 | 36,154 / 300,000 | 0 |
+| bilbo-meets-smaug-low | low | 16 / 150 | 0.179 | 4,632 / 300,000 | 0.179 |
+| not-at-home-low | low | 98 / 150 | 0.513 | 35,994 / 300,000 | 0.513 |
+| death-of-smaug-low | low | 24 / 150 | 0 | 914 / 300,000 | 0 |
+| after-the-fire-low | low | 22 / 150 | 0.769 | 874 / 300,000 | 0.769 |
+| the-gathering-of-the-clouds-low | low | 80 / 150 | 0.615 | 27,012 / 300,000 | 0.615 |
+| the-arkenstone-low | low | 23 / 150 | 0.41 | 4,762 / 300,000 | 0.41 |
+| battle-of-five-armies-low | low | 94 / 150 | 0.744 | 27,252 / 300,000 | 0.462 |
+| thorins-farewell-low | low | 23 / 150 | 0 | 7,122 / 300,000 | 0 |
+| thorin-is-laid-to-rest-low | low | 32 / 150 | 0.179 | 7,224 / 300,000 | 0.179 |
+| yule-at-beorns-low | low | 43 / 150 | 0.103 | 44,502 / 300,000 | 0.103 |
+| return-to-rivendell-low | low | 41 / 150 | 0 | 30,082 / 300,000 | 0 |
+| the-troll-gold-low | low | 25 / 150 | 0 | 13,010 / 300,000 | 0 |
+| the-auction-at-bag-end-low | low | 21 / 150 | 0 | 6,902 / 300,000 | 0 |
+| the-sun-and-moon-are-destroyed-low | low | 19 / 150 | 0.667 | 30,654 / 300,000 | 0.667 |
+| the-silmarils-are-recovered-low | low | 24 / 150 | 0.615 | 30,682 / 300,000 | 0.308 |
+| the-two-trees-are-rekindled-low | low | 68 / 150 | 0.487 | 25,058 / 300,000 | 0.487 |
+| the-mountains-of-valinor-are-levelled-low | low | 41 / 150 | 0.795 | 25,030 / 300,000 | 0.795 |
+| the-second-music-of-the-ainur-low | low | 16 / 150 | 0.821 | 10,146 / 300,000 | 0.231 |
+
+### Failures
+
+None.
