@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { bakeColours } from './bake';
 import { clipFor, wrapClip, type Action, type ClipLayer } from './modelClips';
 
 /** A loaded model, shared by every figure that uses it. */
@@ -22,6 +23,7 @@ function gltfLoader(): GLTFLoader {
 }
 
 function toModel(gltf: { scene: THREE.Object3D; animations: THREE.AnimationClip[] }): Model {
+  bakeColours(gltf.scene); // its flat colours in one draw call a finish (bake.ts)
   gltf.scene.updateMatrixWorld(true);
   return { scene: gltf.scene, clips: gltf.animations, box: new THREE.Box3().setFromObject(gltf.scene) };
 }
