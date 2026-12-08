@@ -246,6 +246,18 @@ The world view is judged on its own list: it is read, not watched. Its colours a
 
 **Evidence.** Screenshots with the sidebar closed at 1280×800 and 390×844, in EN, ES and `quality=low`, of three framings: all of Middle-earth (`#/world/middle-earth`), the Shire to Rivendell (open `#/world/middle-earth/third-age/2941?focus=prancing-pony` and zoom out), and Erebor (`#/world/middle-earth/third-age/2941?focus=erebor`). Add a crowded year (`…/third-age/3019`) for item 3, each telling at its closest shots for item 4, and the output of `npm run content`. To compare palettes, change `MAP_PALETTE`, build and shoot again.
 
+## Loading review
+
+The wait is the opening of a scene (DESIGN §3.7), and it is judged on its own list. Run it when the first paint, the loading card, what a card says or when it comes and goes changes. As for a scene, each line is **pass** or **fail** with its evidence, and a fail is fixed, or filed as an issue and linked, before sign-off.
+
+1. **Nothing turns forever.** No spinner, no percentage, nothing that loops or creeps on its own: every animation on the first paint and the card runs once, the thread moves only when something has arrived, and the card is gone after 20 s whatever is still missing.
+2. **Nothing shows half-built.** Until the card has gone there is no grey placeholder figure, empty tile or half-made map to be seen, and no clock moves (a file that failed, or is still missing at 20 s, excepted). A cached revisit shows no card at all.
+3. **The card is readable at 390 px, EN and ES.** On a phone (390×844) every word on a card is whole and inside the stage, clear of the title bar, the transport and the small print, for the longest title and line the content has; what is foretold still says so.
+4. **The hand-over has no jump.** The first paint gives way to the card or the Void on the same field; the card fades over a stage already drawn at the moment it opens on; the play button does not move; the view being left never flashes back.
+5. **Reduced motion respected.** With `prefers-reduced-motion: reduce` nothing rises or lifts and the thread jumps to its length; the card only crossfades.
+
+**Evidence.** Screenshots at 1280×800 and 390×844, sidebar closed, in EN and ES: the first paint (JavaScript blocked), an event's card just up, half loaded and leaving, a map's card (`#/world/middle-earth/third-age/2941?focus=erebor`) and a telling's (`#/arc/the-quest-of-erebor`), each with `quality=` in the URL. Hold a card still by holding its requests back (Playwright `page.route`): the models for an event, the world stage's chunk for a map or a telling. The leaving frame lasts half a second, so freeze a copy of the card half faded. For item 3, open every staged event with its models held and measure the card's box in the page; for items 1 and 5, read the computed animations and transitions; `tests/loading.test.ts` covers the timing rules.
+
 ## Lessons from the Unexpected Party
 
 What the first finished scene ([#28](https://github.com/esgabo/ardatir/issues/28), staged in #108, reviewed in #109) taught, as rules for the next. Each says what went wrong first, because that is what a later scene will repeat.
