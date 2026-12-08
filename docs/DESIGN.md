@@ -636,6 +636,13 @@ hosts:
   `march`, `ride`, `sail`, `fly`, `flee`, `hold`, `fight`, `fade`. `hold` and `fight` happen where
   it stands; `fade` is a host that is destroyed or disperses, the mark thinning to nothing where
   it is. A host before its first keyframe is not on the map at all, which is how one arrives.
+- **`named: false` keeps a host quiet** from that keyframe to the next that does not say it: the mark is
+  drawn, its name is not, and the others' names keep off all of what it draws. It is for a dash a name
+  cannot follow through a crowd (the wolves closing the ring in the Five Armies). Names are fitted from the
+  view at `t` alone, so a name that would blink cannot be held by remembering the last frame; the staging
+  says it instead. The build refuses a quiet stretch, or a named one beside it, shorter than
+  `NAME_MIN_GAP` (0.01), which would be a blink of its own; quiet to the host's last keyframe is quiet for
+  good. It should stay rare (#225).
 
 `hostAt(host, t, placeXZ)` (`src/scene/hosts.ts`) is that function. Position runs straight between
 keyframes, a `fade` keyframe's included: the eagles wheel back toward their peaks *while* they thin
@@ -663,7 +670,7 @@ roads (a map is read, so a host behind a range is still seen).
 |---|---|
 | `column` | an arrowhead and a body that thickens towards it, along the road it has just walked |
 | `mass` | a low faceted block of eight uneven corners, sitting on the ground |
-| `swarm` | `6 + 3 × weight` small flat specks scattered over a disc, no front, the same scatter every time |
+| `swarm` | `6 + 3 × weight` small flat specks scattered over a disc, no front, the same scatter every time, all at the height of the swarm's own place, so a mountainside cannot string it out up the screen |
 | `trickle` | a thin thread, the same few pixels thick however heavy, with a small bead at its head |
 | `fleet` | `1 + weight` small hulls in an arrowhead on the water, with a wake along the road behind |
 | `flight` | `2 + weight` chevrons in a loose V, **floating above the ground** by the same few pixels at any zoom, with their shadow on it where they really are |

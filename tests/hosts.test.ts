@@ -54,6 +54,15 @@ describe('hostAt', () => {
     expect(hostAt(column, 0.9, placeXZ).heading).toBeCloseTo(Math.PI / 2, 6);
   });
 
+  // A quiet stretch (#225): a host may be drawn without its name, on the staging's word, from a keyframe to the next.
+  it('is not named from a keyframe that says so until the next one, and is named otherwise', () => {
+    const quiet: Host = { ...column, keyframes: column.keyframes.map((k, i) => (i === 1 ? { ...k, named: false } : k)) };
+    for (const t of [0.2, 0.3999]) expect(hostAt(quiet, t, placeXZ).named, `t = ${t}`).toBe(true);
+    for (const t of [0.4, 0.5, 0.5999]) expect(hostAt(quiet, t, placeXZ), `t = ${t}`).toMatchObject({ on: true, named: false });
+    for (const t of [0.6, 0.9]) expect(hostAt(quiet, t, placeXZ).named, `t = ${t}`).toBe(true);
+    expect(hostAt(column, 0.5, placeXZ).named).toBe(true);
+  });
+
   describe('fade', () => {
     const doomed: Host = {
       label: { en: 'Doomed' },

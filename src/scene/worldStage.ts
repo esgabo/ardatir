@@ -16,7 +16,7 @@ import type { ArcScene, CameraKey, EventSummary, HostMark, Lang, MapGeography, P
 import { scopeBounds, strandOf, strands, strandSlot, type Scope } from '../worldScope';
 import { diamondLit, legPaint, litScenes, roadPaint, type HostDraw } from '../telling';
 import { framingAt, framingWidth, MAP_HALF_HEIGHT, MAP_VIEW, mapZoomFor, type Framing } from './framing';
-import { buildMark, hostLook, hostTrail, markRadiusPx, trailLength, trailWidth } from './hostMarks';
+import { buildMark, hostLook, hostTrail, markRadiusPx, trailLength, trailWidth, SWARM_REACH } from './hostMarks';
 import type { PlaceXZ } from './hosts';
 import { albedoFor, LIGHT, MAP_PALETTE, PALETTES, type PaletteId } from './mapPalette';
 import { boundsOf, buildTerrain, forestTrees, heightAt, terrainSteps, type Terrain } from './mapTerrain';
@@ -569,7 +569,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   };
   const ground = (x: number, z: number) => Math.max(0, heightAt(geo, x, z));
   interface MarkMeshRig { mesh: THREE.Mesh; position: THREE.BufferAttribute; shade: THREE.BufferAttribute; material: THREE.MeshBasicMaterial }
-  interface HostRig { draw: HostDraw; colour: THREE.Color; seed: number; marks: Map<HostMark, MarkMeshRig>; tag: CSS2DObject; lines: string[]; tagWidth?: number; measured?: boolean; look?: { x: number; z: number; radiusPx: number; lift: number; tail: readonly LinePoint[]; tailed: HostMark[] } }
+  interface HostRig { draw: HostDraw; colour: THREE.Color; seed: number; marks: Map<HostMark, MarkMeshRig>; tag: CSS2DObject; lines: string[]; tagWidth?: number; measured?: boolean; look?: { x: number; z: number; radiusPx: number; lift: number; tail: readonly LinePoint[]; tailed: HostMark[]; named: boolean; swarm: boolean } }
   const rigs: HostRig[] = (opts.hosts ?? []).map((draw, i) => {
     const used = new Set<HostMark>([draw.host.mark, ...draw.host.keyframes.flatMap((k) => (k.mark ? [k.mark] : []))]);
     const marks = new Map<HostMark, MarkMeshRig>();
@@ -658,9 +658,9 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
         const tailed = look.marks.map((m) => m.mark).filter((m) => trailLength(m, 1) > 0);
         const length = Math.max(0, ...tailed.map((m) => trailLength(m, radiusPx / fitPxPerUnit)));
         const tail = length > 0 ? hostTrail(rig.draw.host, t, placeXZ, length).map(([x, z]): LinePoint => [snap(x), snap(z)]) : [];
-        rig.look = { x: snap(look.x), z: snap(look.z), radiusPx, lift: look.marks.some((m) => m.mark === 'flight') ? FLIGHT_LIFT_PX : 0, tail, tailed };
+        rig.look = { x: snap(look.x), z: snap(look.z), radiusPx, lift: look.marks.some((m) => m.mark === 'flight') ? FLIGHT_LIFT_PX : 0, tail, tailed, named: look.named, swarm: look.marks.some((m) => m.mark === 'swarm') };
       }
-      key += `${rig.look ? `${rig.look.x.toFixed(3)},${rig.look.z.toFixed(3)},${rig.look.radiusPx},${rig.look.lift},${rig.look.tailed},${rig.look.tail.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join()}` : '-'};`;
+      key += `${rig.look ? `${rig.look.named},${rig.look.x.toFixed(3)},${rig.look.z.toFixed(3)},${rig.look.radiusPx},${rig.look.lift},${rig.look.tailed},${rig.look.tail.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join()}` : '-'};`;
     }
     return key;
   };
@@ -849,10 +849,13 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       if (!rig.look || !roomForHosts) return;
       const at = onto(here.set(rig.look.x, ground(rig.look.x, rig.look.z), rig.look.z));
       asked.set(i, at);
-      discs.set(i, { x: at.x, y: at.y - rig.look.lift, r: rig.look.radiusPx });
+      // A quiet host has no name to say whose its specks are, so the others keep off all of what it draws.
+      const reach = !rig.look.named && rig.look.swarm ? SWARM_REACH : 1;
+      discs.set(i, { x: at.x, y: at.y - rig.look.lift, r: rig.look.radiusPx * reach });
     });
-    // A host further off the screen than its name reaches has none to place.
-    const naming = [...asked].filter(([, p]) => p.x > -TAG_REACH_PX && p.x < px.w + TAG_REACH_PX && p.y > -TAG_REACH_PX && p.y < px.h + TAG_REACH_PX);
+    // A host further off the screen than its name reaches has none to place; one the staging keeps quiet has none
+    // either, though its mark stays in `discs` for the other names to keep off.
+    const naming = [...asked].filter(([i, p]) => rigs[i].look!.named && p.x > -TAG_REACH_PX && p.x < px.w + TAG_REACH_PX && p.y > -TAG_REACH_PX && p.y < px.h + TAG_REACH_PX);
     // The roads and every host's tail as wide as they are drawn, for the hosts' names to keep off.
     const strokes: Stroke[] = [];
     if (naming.length) {

@@ -420,6 +420,7 @@ hosts:
 - **A keyframe may carry its own `mark` or `weight`**, which the host keeps from there on: a column that arrives and becomes a `mass` besieging a city is one body of people, not two hosts.
 - **A keyframe names a place** wherever one exists (`at: angband`): the map knows where it is (`map:` in `places/`, `docs/MAP.md`), it reads better than numbers, and it survives the geography being redrawn. `x`, `z` are for a point that is no place — a pass, a river crossing, open sea — in the map's own units (one unit ten miles, `x` east, `z` south). Exactly one of `at` or `x`/`z`.
 - **`action` is what the host does on the way to that keyframe**, as an army's is: `march`, `ride`, `sail`, `fly`, `flee`, `hold`, `fight`, `fade`. `hold` and `fight` happen where it stands; `fade` is a host destroyed or dispersed, the mark thinning to nothing where it is. Before its first keyframe a host is not on the map at all, which is how one arrives.
+- **`named: false`** on a keyframe draws the host without its name until the next keyframe that does not say it: for a dash its name could not follow without blinking. Rare, and never a way to save room. The build refuses a quiet stretch, or a named one beside it, shorter than 0.01 of the telling.
 
 Keys rise in `t`, and everything about a host is a pure function of `t`.
 

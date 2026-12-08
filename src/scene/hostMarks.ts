@@ -59,6 +59,8 @@ export interface HostLook {
   heading: number;
   on: boolean;
   fade: number;
+  /** Whether its name may be shown (`hostAt`). */
+  named: boolean;
   /** The weight, eased across a change. */
   weight: number;
   /** Marks to draw, with how much of each: one, or two cross-fading, summing to 1. */
@@ -75,7 +77,7 @@ const smooth = (u: number) => u * u * (3 - 2 * u);
  */
 export function hostLook(host: Host, t: number, placeXZ: PlaceXZ): HostLook {
   const now = hostAt(host, t, placeXZ);
-  const plain: HostLook = { x: now.x, z: now.z, heading: now.heading, on: now.on, fade: now.fade, weight: now.weight, marks: now.on ? [{ mark: now.mark, opacity: 1 }] : [] };
+  const plain: HostLook = { x: now.x, z: now.z, heading: now.heading, on: now.on, fade: now.fade, named: now.named, weight: now.weight, marks: now.on ? [{ mark: now.mark, opacity: 1 }] : [] };
   if (!now.on) return plain;
   // The latest keyframe of the last moments that changed something about a host that was already there.
   for (let k = host.keyframes.length - 1; k >= 0; k--) {
@@ -193,9 +195,9 @@ class Canvas {
   poly(pts: readonly (readonly [number, number])[], shade: number) {
     for (let i = 1; i + 1 < pts.length; i++) this.tri([pts[0][0], pts[0][1]], [pts[i][0], pts[i][1]], [pts[i + 1][0], pts[i + 1][1]], shade);
   }
-  /** A small convex polygon lying level, at the height of the highest ground under its corners. */
-  level(pts: readonly (readonly [number, number])[], shade: number) {
-    const y = Math.max(...pts.map(([x, z]) => this.ground(x, z))) + this.lift + 0.02;
+  /** A small convex polygon lying level, at the height of the ground at `under`. */
+  level(pts: readonly (readonly [number, number])[], shade: number, under: readonly [number, number]) {
+    const y = this.ground(under[0], under[1]) + this.lift + 0.02;
     for (let i = 1; i + 1 < pts.length; i++) for (const [x, z] of [pts[0], pts[i], pts[i + 1]]) this.vertex(x, z, shade, y);
   }
 }
@@ -272,16 +274,22 @@ const mass = (p: MarkPlacement): Shape => (c, grow) => {
   for (let i = 1; i + 1 < n; i++) for (const q of [edge[0], edge[i], edge[i + 1]]) c.vertex(q[0], q[1], i % 2 ? 1 : 0.94, top);
 };
 
+/** How far past a mark's radius a swarm's specks are scattered, and how far past it they reach as drawn. */
+const SCATTER = 1.35;
+export const SWARM_REACH = SCATTER + 0.16 + 0.07;
+
 const swarm = (p: MarkPlacement): Shape => (c, grow) => {
   const r = p.radius, count = 6 + 3 * p.weight;
   const speck = Math.max(0.16 * r, 1.7 * p.px) + grow;
   for (let i = 0; i < count; i++) {
     // Evenly over a disc a little wider than the mark, nowhere in particular: no front, no order.
-    const a = hash(p.seed, i * 2) * Math.PI * 2, d = 1.35 * r * Math.sqrt(hash(p.seed, i * 2 + 1));
+    const a = hash(p.seed, i * 2) * Math.PI * 2, d = SCATTER * r * Math.sqrt(hash(p.seed, i * 2 + 1));
     const wob = 0.07 * r;
     const x = p.x + Math.cos(a) * d + Math.sin(p.ambient * 1.3 + i * 1.7) * wob;
     const z = p.z + Math.sin(a) * d + Math.cos(p.ambient * 1.1 + i * 2.3) * wob;
-    c.level([[x, z - speck], [x + speck, z], [x, z + speck], [x - speck, z]], 0.75 + 0.25 * hash(p.seed, i + 40));
+    // Every speck at the height of the swarm's own place: each at its own ground's, a mountainside strings them
+    // out up the screen on a map read from above (#225). Nothing hides them, as marks are drawn over the land.
+    c.level([[x, z - speck], [x + speck, z], [x, z + speck], [x - speck, z]], 0.75 + 0.25 * hash(p.seed, i + 40), [p.x, p.z]);
   }
 };
 
