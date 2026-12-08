@@ -1,0 +1,10 @@
+A en item 3: 49 cards at 390x844, 5 foretold, 0 bad, least clearance 193 px
+A es item 3: 49 cards at 390x844, 5 foretold, 0 bad, least clearance 187 px
+A no-preference: {"iterations":[1],"running":["ld-fade","ld-rise","ld-rise","ld-rise","ld-rise"],"words":"ld-rise","thread":"0.45s, 0.45s","spinner":false}; animations still running after 3 s: 0; card gone with every model still missing: yes
+A reduce: {"iterations":[],"running":[],"words":"none","thread":"0s","spinner":false}; animations still running after 3 s: 0; card gone with every model still missing: yes
+A item 2 cached revisit shows a card: false
+B en item 3: 49 cards at 390x844, 5 foretold, 0 bad, least clearance 253 px
+B es item 3: 49 cards at 390x844, 5 foretold, 0 bad, least clearance 253 px
+B no-preference: {"iterations":[1],"running":["ld-fade","ld-rise","ld-rise"],"words":"ld-rise","thread":"0.45s, 0.45s","spinner":false}; animations still running after 3 s: 0; card gone with every model still missing: yes
+B reduce: {"iterations":[],"running":[],"words":"none","thread":"0s","spinner":false}; animations still running after 3 s: 0; card gone with every model still missing: yes
+B item 2 cached revisit shows a card: false
