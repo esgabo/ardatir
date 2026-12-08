@@ -103,7 +103,7 @@ Open the site with `?perf=1` on the end of the address, for example `…/#/event
 
 ## Performance runs
 
-`npm run perf` checks the built site the same way every time ([#30](https://github.com/esgabo/ardatir/issues/30)). It builds nothing and CI does not run it.
+`npm run perf` checks the built site the same way every time ([#30](https://github.com/esgabo/ardatir/issues/30)). It builds nothing. CI runs only its render counts (`--counts`, `.github/workflows/render-budgets.yml`); the rest is local.
 
 ```sh
 npx playwright install chromium firefox webkit   # once; npm ci itself downloads no browser
@@ -113,6 +113,7 @@ npm run perf -- --only smoke        # the smoke checks alone, on all five profil
 npm run perf -- --only smoke --profile iphone
 npm run perf -- --only unexpected-party   # one staged event at all three qualities (the scene review, ART.md item 12)
 npm run perf -- --only world-erebor --profile android-mid   # or one scenario by name
+npm run perf -- --counts            # what CI gates: every staged event's draw calls and triangles, Chromium only, about ten minutes
 ```
 
 **WebKit on Debian 12** also needs a few system libraries (the install warns of `libgtk-4.so.1` and `libevent-2.1.so.7`). `sudo npx playwright install-deps webkit` adds them for the whole machine. Without root, unpack them into the browser's own library folder (repeat after Playwright downloads a new WebKit):
@@ -126,12 +127,13 @@ for d in ~/.cache/ms-playwright/webkit-*/minibrowser-*; do cp -a root/usr/lib/x8
 
 The five profiles (`scripts/perf/profiles.ts`), what each stands for and what it cannot say are in [`ART.md`](ART.md), "Budgets", with the targets and the numbers.
 
-It starts `vite preview` on a free port and writes `out/perf/<date>/report.md`, `report.json` and screenshots. A run with `--only` or `--profile` replaces that day's report with what it ran.
+It starts `vite preview` on a free port, with models gzipped as GitHub Pages sends them (`scripts/perf/serve.ts`), and writes `out/perf/<date>/report.md`, `report.json` and screenshots. A run with `--only` or `--profile` replaces that day's report with what it ran.
 
 **Smoke checks**, on every profile (`scripts/perf/smoke.ts`): the front door's canvas is not blank (looked at where Arda is on screen, since it opens on the Void); the Unexpected Party at `quality=low` is whole and plays to its end with no console error; on `android-mid` and `iphone` its caption is wholly on the screen at three passages. Nothing is painted while it plays: every frame still runs and is submitted, but painting 78 s of them in software takes many minutes.
 
 **Measured scenarios** (`scripts/perf/scenarios.ts`, each naming its quality and `audio=off`, so the software renderer is never taken for a device and measured down) run on `laptop` and `android-mid` only: throttling and bytes on the wire need Chromium, and another engine submits the same draw calls.
 
+- **`--counts`** reads what gates and nothing else (`countVisits` in `scripts/perf/scenarios.ts`): every staged event at all three qualities on `laptop` and at `low` on `android-mid`, the front door, the map and the telling, with nothing painted, no slow line, screenshots or frame rates. It takes `--only` and `--profile` too.
 - **`--only`** takes a staged event's id (that event at all three qualities, on both measured profiles) or a scenario's name.
 - **Exit 1** when a smoke check fails, a frame costs more than its quality's draw calls or triangles (`RENDER_BUDGETS`, [`ART.md`](ART.md), "Budgets"), a muted visit fetched a recording, or a scene could not be measured whole.
 - **Times** are marked when over target and never fail. They depend on what else the machine is doing.

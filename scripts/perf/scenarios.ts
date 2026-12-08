@@ -63,3 +63,26 @@ export function plan(only: string | undefined, profile: string | undefined, even
   }
   return { measure, scenarios, smoke: only === undefined ? profiles : [] };
 }
+
+export interface Visit { profile: Profile; scenario: Scenario }
+
+/**
+ * What `--counts` visits, the gate CI runs (#199): every staged event at every quality on the
+ * laptop and at `low` on the phone (its portrait framing can hold what the laptop's does not, and
+ * `low` is the tightest ceiling), and the views that are not events. `--only` and `--profile`
+ * narrow it.
+ */
+export function countVisits(only: string | undefined, profile: string | undefined, events: readonly string[]): Visit[] {
+  if (only === 'smoke') throw new Error('the smoke checks count nothing: leave out --counts');
+  if (!events.length) throw new Error('there is no staged event to count');
+  const all = events.flatMap((id) => QUALITIES.map((q) => event(id, q)));
+  const views = SCENARIOS.filter((s) => s.kind !== 'event');
+  const scenarios = only === undefined ? [...all, ...views] : pickScenarios(only, events);
+  const phone = new Set(events.map((id) => `${id}-low`));
+  const visits = [
+    ...scenarios.map((scenario) => ({ profile: PROFILES.laptop, scenario })),
+    ...scenarios.filter((s) => phone.has(s.name)).map((scenario) => ({ profile: PROFILES['android-mid'], scenario })),
+  ].filter((v) => profile === undefined || v.profile.name === profile);
+  if (!visits.length) throw new Error(`nothing to count on "${profile}"; the counts are read on laptop and android-mid`);
+  return visits;
+}
