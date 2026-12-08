@@ -32,6 +32,8 @@ export interface MapPalette {
   /** The wood's floor, and the two greens of the canopy above it. */
   forest: string;
   canopy: readonly [string, string];
+  /** The trees standing on the canopy. */
+  tree: string;
   /** Ground the geography names (`grounds`): Mordor's ash, a marsh, a waste. */
   ashen: string;
   marsh: string;
@@ -54,7 +56,7 @@ export interface MapPalette {
   /** The thin edge under every road, which rivers lack: it parts a road from dark ground, snow and water alike. */
   casing: string;
   /** The names on the map, and the edge and ring of a scene's diamond. */
-  names: { ink: string; region: string; focus: string; halo: string; edge: string; ring: string };
+  names: { ink: string; region: string; focus: string; halo: string; edge: string; ring: string; sea: string; seaHalo: string };
   /** The fill of a diamond whose scene can be watched. */
   watch: string;
 }
@@ -64,28 +66,28 @@ export const PALETTES: Record<PaletteId, MapPalette> = {
     background: '#16130f',
     seaDeep: '#3e5860', seaShallow: '#6e8a86', lake: '#74958e', river: '#4f747a',
     land: '#cdb988', upland: '#bba476', north: '#c1b89d', south: '#d4b179',
-    forest: '#98905e', canopy: ['#6f7945', '#606b3c'],
+    forest: '#98905e', canopy: ['#6f7945', '#606b3c'], tree: '#566236',
     ashen: '#80705f', marsh: '#989669', barren: '#b49a73',
     rock: '#957c64', rockDark: '#735f4d', snow: '#efe7d6', earth: '#5a4330',
     sky: '#f6ecd6', bounce: '#4a4036', sun: '#fff0d6',
     pin: '#4a392a', hostHalo: '#f6ecd4',
     roads: ['#b23a22', '#6a2c91', '#d9760a', '#c2316f', '#2f2420', '#8f6a00', '#8a1038', '#4d6b12'],
     casing: '#f6ecd4',
-    names: { ink: '#2e2219', region: '#4d3321', focus: '#8c2f18', halo: '#f4e8cb', edge: '#2e2219', ring: '#f6ecd4' },
+    names: { ink: '#2e2219', region: '#4d3321', focus: '#8c2f18', halo: '#f4e8cb', edge: '#2e2219', ring: '#f6ecd4', sea: '#f1ecd9', seaHalo: '#27404a' },
     watch: '#d08c14',
   },
   b: {
     background: '#10151b',
     seaDeep: '#1f3d52', seaShallow: '#3b6c7b', lake: '#4f8592', river: '#6aa2ad',
     land: '#7d8e55', upland: '#8e895e', north: '#969684', south: '#a89962',
-    forest: '#566638', canopy: ['#35512f', '#2c442a'],
+    forest: '#566638', canopy: ['#35512f', '#2c442a'], tree: '#274024',
     ashen: '#4e4744', marsh: '#5f6d52', barren: '#8c7a58',
     rock: '#7c7166', rockDark: '#5d5754', snow: '#e8edf0', earth: '#4a3a2c',
     sky: '#e6eef4', bounce: '#3a3a36', sun: '#ffeed4',
     pin: '#efe6cc', hostHalo: '#efe6cc',
     roads: ['#f59a3e', '#f585b8', '#f7e04b', '#e2503c', '#cfa8f4', '#c4e85a', '#d455c8', '#ffc9ae'],
     casing: '#0b0d10',
-    names: { ink: '#f3ecd8', region: '#e9e2cc', focus: '#f0cf80', halo: '#0b0d10', edge: '#f3ecd8', ring: '#0a0c12' },
+    names: { ink: '#f3ecd8', region: '#e9e2cc', focus: '#f0cf80', halo: '#0b0d10', edge: '#f3ecd8', ring: '#0a0c12', sea: '#cfe3ea', seaHalo: '#0f2332' },
     watch: '#e8c77a',
   },
 };
@@ -111,6 +113,8 @@ export function paletteStyle(p: MapPalette): Record<string, string> {
     '--map-region': p.names.region,
     '--map-focus': p.names.focus,
     '--map-halo': p.names.halo,
+    '--map-sea': p.names.sea,
+    '--map-sea-halo': p.names.seaHalo,
     '--map-edge': p.names.edge,
     '--map-ring': p.names.ring,
     '--map-watch': p.watch,

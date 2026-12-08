@@ -23,6 +23,9 @@ const RIVER_REACH = 0.5;
 const SHORE = 0.8;          // land eases down to the water over this distance
 const FLOOR = -1;           // the slab's underside
 const CANOPY = 0.18;        // how far a wood stands above its floor, at least, and as much again at random: the facets of its crown
+const RAGGED = 1.2;         // the most a wood's edge bites into its drawn band, in units; a narrow wood is bitten less, and one thirty miles broad (Brethil) hardly at all
+const TREE_APART = 0.9;     // the grid trees are stood on, in units, each a little off its square
+const TREE_CLEAR = 1.5;     // no tree this near a place: it would hide the pin
 const SHALLOWS = 2.5;       // the water eases from its shallow colour to its deep one over this distance from a coast
 const TONE = 0.03;          // how far a face's own tone strays from its surface's colour
 const JITTER = 0.22;        // how far a corner of the grid strays from square, in cells: irregular facets, as the dioramas' are
@@ -103,9 +106,17 @@ const rangeAt = (geo: MapGeography, x: number, z: number): { over: number; rise:
   return best;
 };
 
+// How much of its bite the open ground takes out of a wood's edge here, from 0 to 1: lobes some sixty miles long,
+// longer than the coarsest grid's cells, so the edge reads as ragged and never as checks.
+const bite = (x: number, z: number) => 0.5 + 0.3 * Math.sin(0.9 * x + 0.5 * z + 1) + 0.2 * Math.sin(0.6 * x - 0.85 * z);
+const halfOf = (f: MapFeature) => (f.circle ? f.circle.radius : (f.width ?? 2) / 2);
+
 const inForest = (f: MapFeature, x: number, z: number): boolean => {
-  if (f.circle) return distanceToLine(x, z, [[f.circle.x, f.circle.z]]) <= f.circle.radius;
-  return !!f.points && distanceToLine(x, z, f.points as LinePoint[]) <= (f.width ?? 2) / 2;
+  const line: LinePoint[] | undefined = f.circle ? [[f.circle.x, f.circle.z]] : (f.points as LinePoint[] | undefined);
+  if (!line) return false;
+  const half = halfOf(f);
+  // Only ever inward: the geography's band is the most a wood claims.
+  return distanceToLine(x, z, line) <= half - Math.min(RAGGED, Math.max(0, half - 1.5) / 3) * bite(x, z);
 };
 
 const riverDip = (geo: MapGeography, x: number, z: number): number => {
@@ -153,7 +164,7 @@ function survey(geo: MapGeography, x0: number, z0: number): Survey {
   else {
     const named = geo.grounds?.find((f) => f.points && !beyond(f, x, z, 0) && insidePolygon(x, z, f.points));
     if (named) surface = named.kind!;
-    else if (geo.forests.some((f) => !beyond(f, x, z, f.circle ? 0 : (f.width ?? 2) / 2) && inForest(f, x, z))) surface = 'forest';
+    else if (geo.forests.some((f) => !beyond(f, x, z, f.circle ? 0 : halfOf(f)) && inForest(f, x, z))) surface = 'forest';
   }
   return { surface, height, off: 0 };
 }
@@ -417,4 +428,35 @@ export function* terrainSteps(geo: MapGeography, opts: TerrainOptions): Generato
     wall(shore, b.p);
   }
   return { positions, colors, triangles: n / 3 };
+}
+
+/** A tree standing on a wood's canopy: where, and how big against the usual. */
+export interface Tree { x: number; y: number; z: number; size: number }
+
+/**
+ * The trees of a map's woods, to stand on their canopy: one to a square of a grid, each a little off it, wherever
+ * the ground is wood, and none near a place (`clear`). At most `max`, thinned evenly over every wood. Pure: the
+ * same geography always grows the same wood.
+ */
+export function forestTrees(geo: MapGeography, opts: { max: number; clear?: readonly { x: number; z: number }[] }): Tree[] {
+  if (opts.max <= 0) return [];
+  const seen = new Set<number>();
+  const found: { tree: Tree; lot: number }[] = [];
+  for (const f of geo.forests) {
+    const b = boxOf(f), reach = f.circle ? 0 : halfOf(f);
+    for (let i = Math.floor((b.x0 - reach) / TREE_APART); i * TREE_APART <= b.x1 + reach; i++) {
+      for (let j = Math.floor((b.z0 - reach) / TREE_APART); j * TREE_APART <= b.z1 + reach; j++) {
+        const key = i * 65536 + j;
+        if (seen.has(key)) continue;
+        const x = (i + 0.7 * (hash(2 * key + 1) - 0.5)) * TREE_APART, z = (j + 0.7 * (hash(2 * key + 2) - 0.5)) * TREE_APART;
+        if (!inForest(f, x, z)) continue;
+        seen.add(key);
+        const here = survey(geo, x, z);
+        if (here.surface !== 'forest' || opts.clear?.some((p) => Math.hypot(p.x - x, p.z - z) < TREE_CLEAR)) continue;
+        found.push({ tree: { x, y: here.height + CANOPY * 1.2, z, size: 0.75 + 0.5 * hash(key + 7) }, lot: hash(key + 13) });
+      }
+    }
+  }
+  if (found.length <= opts.max) return found.map((f) => f.tree);
+  return found.sort((a, b) => a.lot - b.lot).slice(0, opts.max).map((f) => f.tree);
 }

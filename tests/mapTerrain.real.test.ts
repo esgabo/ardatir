@@ -149,6 +149,11 @@ describe.skipIf(!have)(have ? 'mapTerrain on the real Middle-earth geography' : 
     expect(surfaceAt(geo, -70, 0)).toBe('sea');
   });
 
+  it('a ragged forest edge takes no place into a wood and none out of one (#179)', () => {
+    expect(placed.filter((p) => surfaceAt(geo, p.x, p.z) === 'forest').map((p) => p.id).sort()).toEqual(
+      ['barrow-downs', 'cerin-amroth', 'crickhollow', 'dol-guldur', 'druadan-forest', 'elvenking-halls', 'fangorn', 'forest-gate', 'lothlorien', 'mirkwood', 'old-forest']);
+  });
+
   it('cell 1 stays under 60 000 triangles at the real extent; the low-quality cell under 20 000', () => {
     expect(buildTerrain(geo, { cell: 1 }).triangles).toBeLessThan(60_000);
     expect(buildTerrain(geo, { cell: 2 }).triangles).toBeLessThan(20_000);

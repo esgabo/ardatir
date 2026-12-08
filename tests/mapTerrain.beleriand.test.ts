@@ -25,6 +25,11 @@ describe.skipIf(!have)('mapTerrain on the real Beleriand geography', () => {
   const at = (id: string) => placed.find((p) => p.id === id)!;
   const h = (id: string) => heightAt(geo, at(id).x, at(id).z);
 
+  it('a ragged forest edge takes no place into a wood and none out of one (#179)', () => {
+    expect(placed.filter((p) => surfaceAt(geo, p.x, p.z) === 'forest').map((p) => p.id).sort()).toEqual(
+      ['brethil', 'cabed-en-aras', 'doriath', 'menegroth', 'nan-elmoth', 'vale-of-sirion']);
+  });
+
   it('every Beleriand place stands on land, or within 1 unit of water', () => {
     expect(placed.length).toBeGreaterThan(20);
     const wet = placed.filter((p) => ['sea', 'lake'].includes(surfaceAt(geo, p.x, p.z)) && shoreDistance(geo, p.x, p.z, 1) >= 1);

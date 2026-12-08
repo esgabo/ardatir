@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boundsOf, buildTerrain, cellFor, heightAt, shoreDistance, surfaceAt } from '../src/scene/mapTerrain.ts';
+import { boundsOf, buildTerrain, cellFor, forestTrees, heightAt, shoreDistance, surfaceAt } from '../src/scene/mapTerrain.ts';
 import { distanceToSegment, insidePolygon } from '../src/data/geometry.ts';
 import { albedoFor, PALETTES } from '../src/scene/mapPalette.ts';
 import { FIXTURE_GEOGRAPHY as geo, FIXTURE_PLACES } from './fixtures/mapGeography.ts';
@@ -263,5 +263,43 @@ describe('mapTerrain', () => {
     }
     expect(xs.size).toBeGreaterThan((4 * (b.x1 - b.x0)) / 2);   // far more places than the grid's columns
     expect(outside).toBe(0);
+  });
+});
+
+describe('a wood\'s edge and its trees (#179)', () => {
+  // The fixture's Mirkwood: a straight band eight units wide, from (60, −30) to (62, 0).
+  const from = [60, -30], along = [2, 30];
+  const len = Math.hypot(2, 30);
+  /** The ground `off` units east of the middle of the band, a fraction `f` of the way down it. */
+  const beside = (f: number, off: number): [number, number] => [from[0] + along[0] * f + (off * along[1]) / len, from[1] + along[1] * f - (off * along[0]) / len];
+  const woodAt = (off: number) => Array.from({ length: 60 }, (_, i) => surfaceAt(geo, ...beside(0.1 + (i / 60) * 0.8, off)) === 'forest');
+
+  it('is ragged: just inside its band it is wood here and open there, and never past it', () => {
+    expect(woodAt(-3.6).some(Boolean)).toBe(true);
+    expect(woodAt(-3.6).some((w) => !w)).toBe(true);
+    // The geography's band is the most a wood claims (Brethil never crosses the Sirion), and its heart is wood.
+    expect(woodAt(-4.1).some(Boolean)).toBe(false);
+    expect(woodAt(-2).every(Boolean)).toBe(true);
+  });
+
+  it('stands trees on the wood and nowhere else, clear of the places named to it', () => {
+    const clear = { x: 61, z: -15 };
+    const trees = forestTrees(geo, { max: 5000, clear: [clear] });
+    expect(trees.length).toBeGreaterThan(100);
+    for (const t of trees) {
+      expect(surfaceAt(geo, t.x, t.z)).toBe('forest');
+      expect(Math.hypot(t.x - clear.x, t.z - clear.z)).toBeGreaterThan(1.4);
+      expect(t.y).toBeGreaterThan(heightAt(geo, t.x, t.z));
+    }
+  });
+
+  it('is the same wood every time, and no more of it than a device is asked to draw', () => {
+    const some = forestTrees(geo, { max: 60 });
+    expect(some).toEqual(forestTrees(geo, { max: 60 }));
+    expect(some.length).toBeLessThanOrEqual(60);
+    expect(some.length).toBeGreaterThan(40);
+    // Thinned evenly over every wood, not the first one filled and the rest bare.
+    expect(some.some((t) => t.z > 40)).toBe(true);
+    expect(forestTrees(geo, { max: 0 })).toEqual([]);
   });
 });
