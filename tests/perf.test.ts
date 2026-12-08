@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PROFILES } from '../scripts/perf/profiles';
+import { MATRIX, PROFILES } from '../scripts/perf/profiles';
 import { failures, kindOf, landed, peaks, reportMarkdown, timeMarks, type Result } from '../scripts/perf/report';
-import { pickScenarios, SCENARIOS } from '../scripts/perf/scenarios';
+import { pickScenarios, plan, SCENARIOS } from '../scripts/perf/scenarios';
+import { canvasSample, captionMoments, smokeFailures, SMOKE, type CaptionSeen, type Smoke } from '../scripts/perf/smoke';
 import { RENDER_BUDGETS } from '../src/scene/quality';
 import { parseRoute } from '../src/routes';
 
@@ -196,5 +197,170 @@ describe('the scenarios', () => {
     expect(PROFILES['android-mid']).toMatchObject({ device: 'Pixel 7', cpuThrottle: 4, network: { latencyMs: 150, downKbps: 1600, upKbps: 750 } });
     expect(PROFILES.laptop).toMatchObject({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, cpuThrottle: 1 });
     expect(PROFILES.laptop.network).toBeUndefined();
+  });
+});
+
+describe('the matrix', () => {
+  it('the matrix covers Chrome, Firefox, Safari, iOS Safari and Android Chrome', () => {
+    expect(MATRIX).toEqual({
+      'chrome-desktop': 'laptop',
+      'firefox-desktop': 'laptop-firefox',
+      'safari-desktop': 'laptop-webkit',
+      'ios-safari': 'iphone',
+      'android-chrome': 'android-mid',
+    });
+  });
+
+  it('stands each target in with its own engine and shape', () => {
+    expect(PROFILES.laptop.engine).toBe('chromium');
+    expect(PROFILES['laptop-firefox']).toMatchObject({ engine: 'firefox', viewport: { width: 1280, height: 800 } });
+    expect(PROFILES['laptop-webkit']).toMatchObject({ engine: 'webkit', viewport: { width: 1280, height: 800 } });
+    expect(PROFILES.iphone).toMatchObject({ engine: 'webkit', device: 'iPhone 13', cpuThrottle: 1, phone: true });
+    expect(PROFILES.iphone.network).toBeUndefined();
+    expect(Object.values(PROFILES).filter((p) => p.phone).map((p) => p.name)).toEqual(['android-mid', 'iphone']);
+    for (const [key, p] of Object.entries(PROFILES)) expect(p.name).toBe(key);
+  });
+
+  // Throttling, bytes on the wire and the times held against targets come from CDP.
+  it('measures on Chromium only', () => {
+    expect(Object.values(PROFILES).filter((p) => p.measures).map((p) => p.engine)).toEqual(['chromium', 'chromium']);
+  });
+});
+
+describe('what a run visits', () => {
+  const names = (p: readonly { name: string }[]) => p.map((x) => x.name);
+  const all = ['laptop', 'android-mid', 'laptop-firefox', 'laptop-webkit', 'iphone'];
+
+  it('measures on the measuring profiles and smokes every one', () => {
+    const run = plan(undefined, undefined);
+    expect(names(run.measure)).toEqual(['laptop', 'android-mid']);
+    expect(run.scenarios).toHaveLength(SCENARIOS.length);
+    expect(names(run.smoke)).toEqual(all);
+  });
+
+  it('--only smoke smokes and measures nothing', () => {
+    const run = plan('smoke', undefined);
+    expect(run.measure).toEqual([]);
+    expect(names(run.smoke)).toEqual(all);
+  });
+
+  it('--only <scenario> measures it and smokes nothing', () => {
+    const run = plan('roast-mutton', undefined);
+    expect(names(run.scenarios)).toEqual(['roast-mutton']);
+    expect(names(run.measure)).toEqual(['laptop', 'android-mid']);
+    expect(run.smoke).toEqual([]);
+  });
+
+  it('--profile narrows both, and a smoke-only profile cannot be asked for a scenario', () => {
+    expect(names(plan(undefined, 'iphone').smoke)).toEqual(['iphone']);
+    expect(plan(undefined, 'iphone').measure).toEqual([]);
+    expect(() => plan('roast-mutton', 'iphone')).toThrow(/--only smoke/);
+    expect(() => plan(undefined, 'opera')).toThrow(/laptop-firefox/);
+  });
+});
+
+/** A canvas of `n` samples of the Void, with `lit` of them showing something. */
+function pixels(n: number, lit: number): number[] {
+  return Array.from({ length: n }, (_, i) => (i < lit ? [200, 180, 120, 255] : [2, 3, 8, 255])).flat();
+}
+
+const caption = (over: Partial<CaptionSeen> = {}): CaptionSeen => ({
+  t: 0.5, text: 'It was Gandalf.', box: { left: 12, top: 450, right: 378, bottom: 524 }, viewport: { width: 390, height: 664 }, clipped: false, ...over,
+});
+
+/** A smoke run with nothing wrong. */
+function smoke(over: Partial<Smoke> = {}): Smoke {
+  return {
+    profile: 'iphone', version: '26.6', canvas: canvasSample(pixels(1000, 200)), playedTo: 1,
+    captions: [caption({ t: 0 }), caption(), caption({ t: 1 })], errors: [], broken: [], ...over,
+  };
+}
+
+describe('the smoke checks', () => {
+  it('pass when all is well', () => {
+    expect(smokeFailures(smoke())).toEqual([]);
+  });
+
+  it('a blank canvas fails the smoke check', () => {
+    for (const blank of [pixels(1000, 0), Array<number>(4000).fill(0), []]) {
+      const [why] = smokeFailures(smoke({ canvas: canvasSample(blank) }));
+      expect(why).toContain('iphone');
+      expect(why).toContain('blank');
+    }
+    // A shade either way is not a picture.
+    expect(canvasSample([2, 3, 8, 255, 3, 4, 9, 255]).differing).toBe(0);
+    // A few stray pixels are not one either.
+    expect(smokeFailures(smoke({ canvas: canvasSample(pixels(1000, 5)) }))).toHaveLength(1);
+    expect(smokeFailures(smoke({ canvas: canvasSample(pixels(1000, 10)) }))).toEqual([]);
+  });
+
+  it('takes the colour most seen as the background, wherever the first sample falls', () => {
+    expect(canvasSample([...pixels(10, 1)])).toEqual({ sampled: 10, differing: 1 });
+  });
+
+  it('a canvas that was never sampled fails', () => {
+    expect(smokeFailures(smoke({ canvas: undefined }))[0]).toContain('front door');
+  });
+
+  it('a party that stopped short of t = 1 fails and says where', () => {
+    expect(smokeFailures(smoke({ playedTo: 0.4123 }))[0]).toContain('t=0.412');
+    expect(smokeFailures(smoke({ playedTo: undefined }))[0]).toContain(SMOKE.party);
+  });
+
+  it('any console error fails', () => {
+    expect(smokeFailures(smoke({ errors: ['TypeError: x is undefined'] }))).toEqual(['iphone · smoke: console error: TypeError: x is undefined']);
+  });
+
+  it('a caption reaching past the viewport fails on a phone profile', () => {
+    for (const box of [
+      { left: -1, top: 450, right: 378, bottom: 524 },
+      { left: 12, top: -2, right: 378, bottom: 524 },
+      { left: 12, top: 450, right: 392, bottom: 524 },
+      { left: 12, top: 600, right: 378, bottom: 670 },
+    ]) {
+      const [why] = smokeFailures(smoke({ captions: [caption({ t: 0 }), caption({ t: 0.5, box }), caption({ t: 1 })] }));
+      expect(why).toContain('caption');
+      expect(why).toContain('t=0.5');
+      expect(why).toContain('390×664');
+    }
+    // Half a pixel of rounding is inside.
+    expect(smokeFailures(smoke({ captions: Array(3).fill(caption({ box: { left: -0.4, top: 450, right: 390.4, bottom: 524 } })) }))).toEqual([]);
+  });
+
+  it('a phone caption that is cut off, empty or not shown fails', () => {
+    for (const bad of [{ clipped: true }, { text: '' }, { box: { left: 0, top: 0, right: 0, bottom: 0 } }]) {
+      expect(smokeFailures(smoke({ captions: [caption(bad), caption(), caption()] }))).toHaveLength(1);
+    }
+    expect(smokeFailures(smoke({ captions: [] }))[0]).toContain('caption');
+  });
+
+  it('asks no caption of a laptop', () => {
+    expect(smokeFailures(smoke({ profile: 'laptop-webkit', captions: [] }))).toEqual([]);
+  });
+
+  it('a browser that could not run fails', () => {
+    expect(smokeFailures(smoke({ broken: ['missing libgtk-4.so.1'], canvas: undefined, playedTo: undefined, captions: [] })))
+      .toEqual(['iphone · smoke: missing libgtk-4.so.1']);
+  });
+
+  it('reads the caption at three passages: the first, a middle one and the last', () => {
+    expect(captionMoments([0, 0.2, 0.4, 0.6, 0.8])).toEqual([0.01, 0.41, 0.81]);
+    expect(captionMoments([0, 0.5, 0.995])).toEqual([0.01, 0.51, 1]);
+  });
+
+  it('visits the front door and the Unexpected Party on low, muted', () => {
+    expect(SMOKE.frontDoor).toBe('#/?quality=medium&audio=off');
+    expect(SMOKE.partyHash).toBe('#/event/unexpected-party?t=0&quality=low&audio=off');
+  });
+
+  it('heads the report, one row per profile, and its failures end it', () => {
+    const md = reportMarkdown([result()], { date: '2026-12-07', commit: 'abc1234' }, [
+      smoke(), smoke({ profile: 'laptop-firefox', version: '155.0', captions: [], playedTo: 0.5 }),
+    ]);
+    expect(md).toContain('### Smoke checks');
+    expect(md).toContain('| iphone | webkit 26.6 | drawn | t=1 | 3 inside | none | ✓ |');
+    expect(md).toContain('| laptop-firefox | firefox 155.0 | drawn | t=0.5 | – | none | ✗ |');
+    expect(md.indexOf('### Smoke checks')).toBeLessThan(md.indexOf('### android-mid'));
+    expect(md).toContain('- laptop-firefox · smoke:');
   });
 });

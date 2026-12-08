@@ -6,6 +6,7 @@ import { parseRoute } from '../../src/routes.ts';
 import { RENDER_BUDGETS, type Quality } from '../../src/scene/quality.ts';
 import { PROFILES, TIME_TARGETS, type Profile } from './profiles.ts';
 import type { Scenario } from './scenarios.ts';
+import { blank, captionProblem, reached, smokeFailures, type Smoke } from './smoke.ts';
 
 export interface Peak { value: number; t: number }
 
@@ -113,11 +114,27 @@ function table(head: string[], rows: string[][]): string {
   return [head, head.map(() => '---'), ...rows].map((r) => `| ${r.join(' | ')} |`).join('\n');
 }
 
-export function reportMarkdown(results: readonly Result[], meta: { date: string; commit: string }): string {
+function smokeTable(smoke: readonly Smoke[]): string {
+  return table(['Profile', 'Browser', 'Front door', 'Played to', 'Captions', 'Console errors', 'Result'], smoke.map((s) => {
+    const inside = s.captions.filter((c) => !captionProblem(c)).length;
+    return [
+      s.profile,
+      `${PROFILES[s.profile as keyof typeof PROFILES]?.engine ?? '?'} ${s.version}`.trim(),
+      !s.canvas ? '–' : blank(s.canvas) ? 'blank' : 'drawn',
+      s.playedTo === undefined ? '–' : reached(s.playedTo),
+      !s.captions.length ? '–' : inside === s.captions.length ? `${inside} inside` : `${s.captions.length - inside} of ${s.captions.length} out`,
+      s.errors.length ? String(s.errors.length) : 'none',
+      smokeFailures(s).length ? '✗' : '✓',
+    ];
+  }));
+}
+
+export function reportMarkdown(results: readonly Result[], meta: { date: string; commit: string }, smoke: readonly Smoke[] = []): string {
   const out = [
     `## Performance run, ${meta.date} (${meta.commit})`,
-    'Chromium on swiftshader. Render counts are the same on any machine and are what gates; times are held against targets and never fail a run; frame rates are the software renderer — not a device measurement.',
+    'Every browser draws in software. The scenarios are measured on Chromium (swiftshader): render counts are the same on any machine and are what gates; times are held against targets and never fail a run; frame rates are the software renderer — not a device measurement. Firefox and WebKit run the smoke checks only; WebKit is Safari\'s engine, not Safari or iOS.',
   ];
+  if (smoke.length) out.push('### Smoke checks', smokeTable(smoke));
   for (const profile of [...new Set(results.map((r) => r.profile))]) {
     const rows = results.filter((r) => r.profile === profile);
     const measured = rows.filter((r) => !r.broken);
@@ -148,8 +165,11 @@ export function reportMarkdown(results: readonly Result[], meta: { date: string;
         measured.map((r) => [r.scenario, r.frames.fps === null ? '–' : r.frames.fps.toFixed(1), `${Math.round(r.frames.median)} ms`, `${Math.round(r.frames.p95)} ms`, String(r.frames.longFrames)])),
     );
   }
-  const errors = results.flatMap((r) => r.errors.map((e) => `- ${r.profile} · ${r.scenario}: ${e}`));
-  const failed = results.flatMap(failures).map((f) => `- ${f}`);
+  const errors = [
+    ...smoke.flatMap((r) => r.errors.map((e) => `- ${r.profile} · smoke: ${e}`)),
+    ...results.flatMap((r) => r.errors.map((e) => `- ${r.profile} · ${r.scenario}: ${e}`)),
+  ];
+  const failed = [...smoke.flatMap(smokeFailures), ...results.flatMap(failures)].map((f) => `- ${f}`);
   out.push(
     '### Console errors', errors.join('\n') || 'None.',
     '### Failures', failed.join('\n') || 'None.',
