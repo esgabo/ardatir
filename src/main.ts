@@ -8,7 +8,7 @@ import { h } from './dom';
 import { honestDate, momentLabel } from './format';
 import { foretoldBadge, foretoldParts, isForetold } from './foretold';
 import { ICONS } from './icons';
-import { QUALITY, rememberMeasured, settleQuality, shouldMeasure, stepDown, type DeviceHints, type QualityStore } from './scene/quality';
+import { judge, QUALITY, rememberVerdict, settleQuality, shouldMeasure, type DeviceHints, type QualityStore } from './scene/quality';
 import type { PerfHud } from './perfHud';
 import { frameStats, type Readout } from './perfStats';
 import { fillText, initialLang, isLang, rememberLang, t as ui, tr, type UiKey } from './i18n';
@@ -170,14 +170,16 @@ const viewport = $('viewport');
 // How much render this device gets (scene/quality.ts): the shadow map, the haze, the pixel ratio
 // and the counts of small moving things, turned down together. `?quality=low|medium|high` is the
 // visitor's own choice and is remembered, so a visitor who knows better only says so once. Otherwise
-// it is a guess, corrected by measuring behind the loading card (`measureDevice`); it only goes down.
+// it is a guess, corrected by measuring behind the loading card (`measureDevice`); within a visit it
+// only goes down.
 const device: DeviceHints = {
   cores: navigator.hardwareConcurrency,
   memory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
   coarsePointer: matchMedia?.('(pointer: coarse)').matches,
 };
 const qualityStore: QualityStore | undefined = (() => { try { return localStorage; } catch { return undefined; } })();
-let { quality, why: qualityWhy } = settleQuality(new URLSearchParams(location.hash.split('?')[1] ?? '').get('quality'), qualityStore, device);
+// `slowLoad`: the last measured load was slow, so another one now steps down (also kept for the next visit).
+let { quality, why: qualityWhy, slow: slowLoad } = settleQuality(new URLSearchParams(location.hash.split('?')[1] ?? '').get('quality'), qualityStore, device);
 let render = QUALITY[quality];
 /** The last measurement of this visit, for the ?perf readout. */
 let measured: Readout['measured'];
@@ -319,8 +321,8 @@ function warmed(gen: number, card: Loading | undefined, next: Stage, t: number, 
 
 /**
  * Draw the stage about to be shown, behind the card (or the first paint, on the front door), and take
- * a slow device one level down before it is seen (scene/measure.ts). A load that shows neither is not
- * measured: nothing would hide it.
+ * a device that is slow two loads running one level down before it is seen (scene/measure.ts). A load
+ * that shows neither is not measured: nothing would hide it.
  */
 async function measureDevice(gen: number, card: Loading | undefined, next: Stage, shot: FirstShot): Promise<void> {
   if (!shouldMeasure(qualityWhy, quality) || document.hidden) return;
@@ -339,13 +341,14 @@ async function measureDevice(gen: number, card: Loading | undefined, next: Stage
     },
   });
   if (!frames) return;
-  const lower = stepDown(quality, frames);
+  const verdict = judge(quality, frames, slowLoad);
   measured = { median: frameStats(frames, Infinity).median, frames };
   qualityWhy = 'measured';
-  rememberMeasured(qualityStore, lower);
-  if (lower === quality) return;
-  quality = lower;
-  render = QUALITY[lower];
+  rememberVerdict(qualityStore, quality, verdict);
+  slowLoad = verdict.slow;
+  if (verdict.quality === quality) return;
+  quality = verdict.quality;
+  render = QUALITY[quality];
   // The stage under the card too: it is what comes back if the visitor turns round.
   lowerRender(renderer, stage ? [next.scene, stage.scene] : [next.scene], render, devicePixelRatio);
   await warmer.warm(next, shot); // without shadows the materials are other shaders: compiled here, not on screen
