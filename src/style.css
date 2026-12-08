@@ -1181,3 +1181,62 @@ body.opening .stage-labels { opacity: 0; transition: opacity 0.4s ease; }
 .who-map, .tc-on-map { margin: 6px 0; }
 .who-map .on-map, .tc-on-map .on-map { margin-left: 0; }
 .arc-body .who-map { margin: 2px 0 8px 4px; }
+
+/* ---------- The loading card: what we know of a scene while it arrives (docs/DESIGN.md §3.7) ---------- */
+/* It covers the stage only: the sidebar, the top bar and the transport stay in the visitor's hands.
+   Its field is the first paint's and the cosmos' own, so neither hand-over jumps. */
+.loading {
+  position: fixed; z-index: 4; top: 0; bottom: 0; left: var(--sb); right: 0;
+  display: flex; align-items: center; justify-content: center; padding: 0 32px 12vh;
+  background: #020308; overflow: hidden; animation: ld-fade 0.3s ease backwards;
+  font-family: var(--serif);
+}
+.loading.instant { animation: none; }
+.loading.leaving { opacity: 0; pointer-events: none; transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+.ld-box { position: relative; width: min(34rem, 100%); text-align: center; }
+/* A little warmth behind the words, like a lamp on a title page; it arrives with them. */
+.ld-box::before {
+  content: ''; position: absolute; z-index: -1; inset: -35% -25%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(232, 199, 122, 0.08), rgba(232, 199, 122, 0.025) 55%, transparent);
+  animation: ld-fade 1.2s ease backwards;
+}
+.loading.leaving .ld-box { transform: translateY(-4px); transition: transform 0.5s ease-in; }
+.ld-title { margin: 0; font-size: 46px; font-weight: 600; line-height: 1.08; letter-spacing: 0.01em; color: var(--ink); text-wrap: balance; }
+.ld-thread { position: relative; width: 168px; height: 1px; margin: 22px auto 18px; background: rgba(232, 199, 122, 0.2); }
+.ld-thread i {
+  position: absolute; inset: 0; background: var(--gold); transform: scaleX(var(--p, 0)); transform-origin: 50% 50%;
+  transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.45s;
+}
+.ld-thread.near i { box-shadow: 0 0 7px rgba(232, 199, 122, 0.6); }
+.ld-meta {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px;
+  margin: 0; font-family: var(--sans); font-size: 12.5px; letter-spacing: 0.04em; color: var(--muted);
+}
+.ld-meta[hidden] { display: none; } /* a telling has no place or date to say */
+.ld-mark { width: 4px; height: 4px; transform: rotate(45deg); background: var(--gold-soft); }
+.ld-line { max-width: 28em; margin: 18px auto 0; font-size: 21px; font-style: italic; font-weight: 500; line-height: 1.45; color: rgba(236, 230, 216, 0.82); text-wrap: pretty; }
+.ld-box > * { animation: ld-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.ld-box > .ld-meta, .ld-box > .ld-line { animation-delay: 0.12s; }
+@keyframes ld-fade { from { opacity: 0; } }
+@keyframes ld-rise { from { opacity: 0; transform: translateY(6px); } }
+/* The scene's own panels wait with it; the transport keeps play and mute, whatever the view under the card hid. */
+body.loading-card #event-panel, body.loading-card #selection-panel, body.loading-card .meanwhile { display: none !important; }
+body.loading-card .timeline { display: flex !important; }
+body.loading-card.loading-map .timeline { display: none !important; } /* an atlas map has no transport */
+body.loading-card .timeline > :not(#play, #mute, .track) { visibility: hidden; }
+body.loading-card .track { opacity: 0.35; }
+body.loading-card .time { visibility: hidden; }
+body:has(#loading:not([hidden])) .disclaimer { z-index: 5; }
+@media (max-width: 720px) {
+  .loading { padding: 0 24px 12vh; }
+  .ld-title { font-size: 34px; }
+  .ld-thread { width: 128px; margin: 18px auto 14px; }
+  .ld-line { font-size: 18px; }
+}
+/* Less motion: the thread jumps to what has arrived, and the card only crossfades. */
+@media (prefers-reduced-motion: reduce) {
+  .ld-box > *, .ld-box::before { animation: none; }
+  .ld-box > .ld-meta, .ld-box > .ld-line { animation: none; }
+  .loading.leaving .ld-box { transform: none; }
+  .ld-thread i { transition: none; }
+}

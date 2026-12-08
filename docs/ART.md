@@ -125,6 +125,16 @@ A `.blend` source over 20 MB draws a warning. There is no separate triangle or t
 
 Google Fonts are third-party: the report lists them and does not count them. A recording is fetched only when the visitor plays it unmuted (`src/narration.ts`, #193), so no event's cold number includes one; the check replays that player on the front door, and anything it requests there counts in the first load. A chunk name the report looks for must match exactly one chunk. Vite's manifest, which the report reads, is removed before the site is deployed.
 
+**Render counts**: what one frame may cost at each quality, in any view, the shadow pass counted in the draw calls (`RENDER_BUDGETS` in `src/scene/quality.ts`). Checked by `npm run perf` (local, `docs/LOCAL.md`) at 40 moments of each scenario; over one fails the run. A ceiling is not raised to make a scene pass.
+
+| Quality | Draw calls | Triangles | The Unexpected Party's peak draw calls (2026-12-07), laptop / phone | Its peak triangles |
+|---|---|---|---|---|
+| `low` | 150 | 300 000 | **263 / 261** (over) | 66 306 / 66 040 |
+| `medium` | 300 | 500 000 | **509 / 509** (over) | 132 782 / 132 556 |
+| `high` | 400 | 750 000 | **510 / 512** (over) | 132 782 / 132 616 |
+
+Also over at `medium` that day: *Roast Mutton* (516 draw calls) and *The Battle of Five Armies* (495 on a laptop, 377 on a phone). The front door, the map and the Quest of Erebor's telling stay under 40. Triangles are nowhere near their line: what is over is the number of separate things drawn.
+
 **Render quality** (`src/scene/quality.ts`), guessed from the device, overridable with `?quality=`:
 
 | | `high` | `medium` | `low` |
@@ -177,7 +187,7 @@ How to take them:
 - Headless Chromium needs `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` for WebGL.
 - Close the desktop sidebar before the page loads (its icon rail stays): set `localStorage['ardatir.sidebar']` to `{"view":"ages","open":false}` (`addInitScript`).
 - `quality` is remembered in the browser: name it in every URL.
-- Wait for the models and the set to load before each shot (the placeholder figures are drawn first).
+- Wait for the loading card to have gone before each shot (`#loading` hidden, DESIGN §3.7): until then the scene, map or telling is not on screen. It leaves after 20 s even if a model is missing, so check the shot for placeholder figures.
 - At a passage's own `t` only its first word is lit yet; the rest being dim there is not a fail.
 - A software renderer may play unevenly; record the video on a machine with a GPU if it does. Where there is none, record at whatever speed it plays (swiftshader, 1280×800: about a quarter), re-time the clip to the event's own length (`ffmpeg -ss <start> -i in.webm -filter:v "setpts=<story seconds ÷ wall seconds>*PTS,fps=25" out.mp4`) and say in the review that it was re-timed.
 

@@ -16,7 +16,7 @@ import { sidesLine } from './sides';
 import { linkedEvents, sameTime } from './related';
 import { likelyParts, whyToggle } from './placement';
 import { MAX_LANES, PHONE_QUERY, renderLanes } from './lanes';
-import { arcHref, eventHref, kinHref, livesHref, parseRoute, perfWanted, startHref, timeHref, worldHref, type Route } from './routes';
+import { arcHref, eventHref, kinHref, livesHref, parseRoute, perfSearch, perfWanted, startHref, timeHref, worldHref, type Route } from './routes';
 import type { KinState } from './kin';
 import { DEFAULT_MOMENT, momentOfEvent, momentPath, momentSpan, parseMoment } from './moment';
 import { scopeAt, type Scope } from './worldScope';
@@ -32,11 +32,15 @@ import { Narration } from './narration';
 import type { Soundstage } from './sound/engine';
 import { DUCK, SILENCE } from './sound/scape';
 import type { Stage } from './scene/stage';
+import { whenShown } from './scene/ready';
 import { defaultWorld, worldLinkFor, yearOf, type WorldTarget } from './worldLink';
 import { framingWidth, zoomForShot } from './scene/framing';
 import { restOf, sweepLimits, tapSlop, turnedOffset, turnStep } from './scene/sweep';
 import { Opening, openingSeen } from './opening';
 import { renderLearn, sayHint } from './learn';
+import { eventCardText, mapCardText, mapSteps, tellingCardText, trackFiles } from './loading';
+import { openLoading, type Loading } from './loadingCard';
+import { Warmer } from './scene/warmUp';
 import './style.css';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -137,6 +141,25 @@ function asAudio(a: string | undefined): Lang | 'off' | undefined {
   return a === 'off' ? 'off' : isLang(a) ? (a as Lang) : undefined;
 }
 
+// The first paint is index.html's; once running, it speaks the reading language until a view replaces it.
+let firstPaint: HTMLElement | null = $('first-paint');
+document.documentElement.lang = state.lang;
+firstPaint.querySelector('.fp-sub')!.textContent = ui('tagline', state.lang);
+
+/** A view is on screen: the first paint goes, fading unless what replaces it is on the same dark field. */
+function leaveFirstPaint(atOnce = false): void {
+  const el = firstPaint;
+  if (!el) return;
+  firstPaint = null;
+  if (atOnce) { el.remove(); return; }
+  // The view under it draws a frame first, then the words fade as it comes up (the front door: the
+  // Void), never a fade onto a canvas with nothing on it yet.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    el.classList.add('leaving');
+    setTimeout(() => el.remove(), 600);
+  }));
+}
+
 /** The recording that plays now (null: none), from what is recorded, read and asked for. */
 const audioLang = (of: Pick<EventDetail, 'audio'> | Pick<ArcDetail, 'audio'>) => pickAudio(of.audio ?? [], state.lang, state.audio);
 
@@ -167,6 +190,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, render.maxPixelRatio));
 renderer.shadowMap.enabled = render.shadows;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 viewport.appendChild(renderer.domElement);
+const warmer = new Warmer(renderer);
 
 const labelRenderer = new CSS2DRenderer();
 labelRenderer.domElement.style.position = 'absolute';
@@ -184,6 +208,9 @@ function checkPerf(): void {
   try { remembered ||= sessionStorage.getItem(PERF_KEY) === '1'; } catch { /* storage unavailable */ }
   const wanted = perfWanted(location.search, location.hash, remembered);
   try { if (wanted) sessionStorage.setItem(PERF_KEY, '1'); else sessionStorage.removeItem(PERF_KEY); } catch { /* storage unavailable */ }
+  // A ?perf= before the hash outlives links and reloads: dropped once the tab has gone against it.
+  const search = perfSearch(location.search, wanted);
+  if (search !== location.search) history.replaceState(null, '', location.pathname + search + location.hash);
   if (wanted === perfOn) return;
   perfOn = wanted;
   if (!wanted) { perfHud?.remove(); perfHud = undefined; return; }
@@ -230,7 +257,7 @@ function startSound(): void {
 function syncSound(): void {
   const sound = soundstage;
   if (!sound) return;
-  if (page || !stage?.sound) { sound.set(SILENCE, 0); soundFrom = state.t; return; }
+  if (page || waiting || !stage?.sound) { sound.set(SILENCE, 0); soundFrom = state.t; return; }
   const to = state.t;
   const heardNow = stage.sound(soundFrom, to, clock.duration);
   soundFrom = to;
@@ -238,9 +265,9 @@ function syncSound(): void {
   // for as long as the recording runs, from its first passage on, because the narrators read an
   // event nearly end to end and a recording does not tell us where it pauses for breath. An event
   // with no recording has no voice to duck under and is heard in full.
-  const reading = state.playing && narration.started && !narration.muted && !!clock.segmentAt(playhead);
+  const reading = running() && narration.started && !narration.muted && !!clock.segmentAt(playhead);
   sound.set(heardNow.layers, reading ? DUCK : 1);
-  if (state.playing) for (const cue of heardNow.cues) sound.play(cue);
+  if (running()) for (const cue of heardNow.cues) sound.play(cue);
   sound.tick();
 }
 
@@ -268,27 +295,200 @@ let stageGeneration = 0;
 interface StageLoad { id: string; view: () => { t: number; selected: string | null }; onSwitch?: () => void }
 /** The newest loadStage's request while it is in flight, so a language change can redo it. */
 let pending: StageLoad | undefined;
+/** The same for loadWorld: the map or telling on its way. */
+let pendingWorld: { view: WorldView; t?: number } | undefined;
+const worldKey = (w: WorldView) => (w.arc ? `arc:${w.arc}` : `world:${w.map}/${w.where ?? ''}/${w.focus ?? ''}`);
 let looping = false;
+/** The generation of the load on its way in; a newer view (stage or page) outdates it. */
+let inFlight = -1; // none yet (0 would match the first generation, and a failed index never loads)
+const onItsWay = () => inFlight === stageGeneration;
+
+// ---------- Loading (docs/DESIGN.md §3.7): the title card, and a stage shown only when whole ----------
+/** A stage is whole once what it fetches has arrived (or failed) and its shaders are compiled. */
+function warmed(gen: number, next: Stage, t: number, eventSeconds?: number): Promise<void> {
+  return (next.ready ?? Promise.resolve()).then(() => {
+    // Gone elsewhere meanwhile, or already on screen (the card gave up waiting): nothing to get ahead of.
+    if (gen !== stageGeneration || stage === next) return undefined;
+    return warmer.warm(next, { width: viewport.clientWidth || innerWidth, height: viewport.clientHeight || innerHeight, t, eventSeconds });
+  });
+}
+
+/** The newest load's hold on the card, from the moment it starts until the card has gone. */
+let loading: Loading | undefined;
+/**
+ * Set while the card is up and the stage it names is not on screen yet: the bar and the transport
+ * speak for that scene. `play` is whether it should run once seen; `pressed`, that the visitor
+ * pressed play on the card, which also asks for its voice.
+ */
+let waiting: { kind: Coming['kind']; key: string; t: number; play: boolean; pressed: boolean } | undefined;
+/** The scene or telling on its way, once its words are here, and the voice readied for it. */
+let incoming: { of: EventDetail | ArcDetail; t: number } | undefined;
+let ahead: { lang: Lang; clock: EventClock; narration: Narration } | undefined;
 
 /**
- * Show an event: fetch it (when `load` is given), build its stage, and only then switch
- * `state` to it with `view()`, so the old stage never renders with the new event's state
- * while the chunk loads. Without `load` it rebuilds the current event (a language change).
+ * Called inside the visitor's own press on the card: the incoming scene's voice is started there
+ * and held at once, because iOS plays nothing that was not started inside a gesture (#193). It is
+ * heard when the card has gone.
+ */
+function readyVoice(): void {
+  if (!waiting?.pressed || !waiting.play || !incoming) return;
+  const lang = audioLang(incoming.of);
+  if (!lang) return;
+  if (ahead?.lang !== lang) {
+    ahead?.narration.dispose();
+    const clock = new EventClock(incoming.of, lang);
+    ahead = { lang, clock, narration: new Narration(incoming.of, lang, clock) };
+  }
+  const at = ahead.clock.secondsAt(incoming.t);
+  ahead.narration.start(at);
+  ahead.narration.sync(at, false);
+}
+
+function dropVoice(): void {
+  ahead?.narration.dispose();
+  ahead = undefined;
+  incoming = undefined;
+}
+/** The clock moves only when the scene can be seen: never under a card. */
+const running = () => state.playing && !loading?.up;
+
+/** What the bar and the transport say of what is on its way. */
+interface Coming {
+  kind: 'event' | 'telling' | 'map';
+  key: string;
+  /** Where its clock will open. */
+  t: number;
+  age?: string;
+  arcs?: string[];
+  title: string;
+  back?: HTMLElement;
+  zoom: 'cosmos' | 'world' | 'event';
+  /** Whether there will be something to hear, so mute is offered. */
+  sound: boolean;
+}
+
+/** The card has come up for `c`: the view under it stops, and the bar and transport turn to `c`. */
+function showWaiting(c: Coming, rebuild: boolean): void {
+  const same = waiting?.key === c.key ? waiting : undefined;
+  waiting = { kind: c.kind, key: c.key, t: c.t, play: same ? same.play : rebuild && state.playing, pressed: !!same?.pressed };
+  state.playing = false;
+  // Coming from the first paint, the card is on the same field: it takes over without a fade.
+  if (firstPaint) $('loading').classList.add('instant');
+  leaveFirstPaint(true);
+  document.body.classList.add('loading-card');
+  document.body.classList.toggle('loading-map', c.kind === 'map');
+  closeMeanwhile();
+  closeLearn();
+  $('selection-panel').hidden = true;
+  renderChrome();
+  renderCrumbs(c.age, c.arcs ?? [], c.title, c.back);
+  renderZoom(c.zoom);
+  sidebar.render();
+  // Only play and mute mean something yet; the scrubber and the beats wait with the clock.
+  $('scrubber').parentElement!.inert = true;
+  beatsEl.replaceChildren();
+  beatEls = [];
+  muteBtn.hidden = !c.sound;
+  // Hidden under the card but still holding their room, so play is already where the scene will have it.
+  prevBtn.hidden = nextBtn.hidden = meanwhileBtn.hidden = learnBtn.hidden = c.kind === 'telling'; // as renderTelling and renderStatic do
+  paintWaiting();
+}
+
+function paintWaiting(): void {
+  if (!waiting) return;
+  scrubber.value = String(Math.round(waiting.t * 1000)); // the knob of what is coming, not of what was left
+  const off = state.audio === 'off';
+  setIconButton(playBtn, waiting.play ? ICONS.pause : ICONS.play, ui(waiting.play ? 'pause' : 'play', state.lang));
+  setIconButton(muteBtn, off ? ICONS.muted : ICONS.sound, ui(off ? 'unmute' : 'mute', state.lang));
+}
+
+/** The bar and transport are no longer a waiting scene's. */
+function endWaiting(): void {
+  waiting = undefined;
+  document.body.classList.remove('loading-card', 'loading-map');
+}
+
+/** Nothing is being waited for any more: the visitor went elsewhere, or the load failed. */
+function dropLoading(): void {
+  loading?.cancel();
+  loading = undefined;
+  $('scrubber').parentElement!.inert = false;
+  endWaiting();
+  dropVoice();
+}
+
+/** The visitor turned back to what is on screen while something else was on its way. */
+function dropIncoming(): void {
+  stageGeneration++;
+  pending = undefined;
+  pendingWorld = undefined;
+  dropLoading();
+}
+
+/** The bar turned to something that did not come: turn it back to what is still on screen. */
+function restoreChrome(): void {
+  if (page) renderPage(); else if (world) renderWorld(); else if (stage) renderStatic(); else muteBtn.hidden = true;
+}
+
+/** Once the card has gone the transport is the scene's again, and a play asked on the card is heard. */
+function afterCard(card: Loading, speak: () => void): void {
+  void card.gone.then(() => {
+    if (loading !== card) return; // a newer load has the card
+    loading = undefined;
+    $('scrubber').parentElement!.inert = false;
+    speak();
+  });
+}
+
+/**
+ * Show an event: fetch it (when `load` is given), build its stage behind the loading card, wait until
+ * it is whole, and only then switch `state` to it with `view()`, so the old stage never renders with
+ * the new event's state and nothing shows half-built. Without `load` it rebuilds the current event
+ * (a language change).
  */
 async function loadStage(load?: StageLoad): Promise<void> {
   const gen = ++stageGeneration;
+  inFlight = gen;
   pending = load;
+  pendingWorld = undefined;
+  const summary = eventById(load?.id ?? state.event.id)!;
+  // The front door's first load keeps the first paint, and the opening is a welcome of its own.
+  const noCard = opening.open || (!stage && summary.id === homeId());
+  if (noCard) dropLoading();
+  dropVoice();
+  const card = noCard ? undefined : openLoading($('loading'), eventCardText(summary, state.lang), () => showWaiting({
+    kind: 'event', key: summary.id, t: load ? load.view().t : state.t,
+    age: summary.age, arcs: summary.arcs, title: tr(summary.title, state.lang), back: backLink(summary.id),
+    zoom: summary.stage === 'cosmos' ? 'cosmos' : 'event', sound: summary.stage === 'diorama',
+  }, !load));
+  if (card) loading = card;
   let event: EventDetail, next: Stage;
   try {
     event = load ? await loadEvent(load.id) : state.event;
     if (gen !== stageGeneration) return;
     next = await buildStage(event);
   } catch (e) {
-    if (gen === stageGeneration) { pending = undefined; showLoadError(e); }
+    if (gen !== stageGeneration) return;
+    pending = undefined;
+    inFlight = 0;
+    dropLoading();
+    restoreChrome();
+    showLoadError(e);
     return;
   }
-  if (gen !== stageGeneration) { next.dispose(); return; }
+  if (gen !== stageGeneration) { warmer.discard(next); return; }
+  const opensAt = load ? load.view().t : state.t;
+  const whole = warmed(gen, next, opensAt, event.durationSeconds);
+  if (card) {
+    incoming = { of: event, t: opensAt };
+    card.built(trackFiles(event.payload, next.loads ?? new Map()), whole);
+    await card.reveal;
+  } else await whole;
+  if (gen !== stageGeneration) { warmer.discard(next); return; }
   pending = undefined;
+  inFlight = 0;
+  const asked = waiting;
+  endWaiting();
 
   if (load) {
     if (page) hidePage(); // a page stays up until the stage that replaces it is ready
@@ -298,6 +498,9 @@ async function loadStage(load?: StageLoad): Promise<void> {
     state.selected = v.selected;
     load.onSwitch?.();
   }
+  // A play pressed on the card: it starts once the card has left (`running`).
+  if (asked) state.playing = asked.play;
+  leaveFirstPaint();
   loadError = false;
   stageStale = false;
   leaveWorld();
@@ -306,7 +509,7 @@ async function loadStage(load?: StageLoad): Promise<void> {
   const listening = !load && !!narration?.started;
 
   // The previous stage keeps rendering until the new one is ready, then is swapped out.
-  stage?.dispose();
+  if (stage) warmer.discard(stage);
   controls?.dispose();
   narration?.dispose();
 
@@ -345,10 +548,16 @@ async function loadStage(load?: StageLoad): Promise<void> {
   }
   staged = null; // a new stage: the first frame lands on its framing exactly (keepStaged)
   soundFrom = state.t; // a new place: no footsteps carried over from the last one
-  clock = new EventClock(event, audioLang(event));
-  narration = new Narration(event, audioLang(event), clock);
+  // The voice readied by a press on the card is this scene's, unless another language was asked since.
+  const readied = ahead && ahead.lang === audioLang(event) ? ahead : undefined;
+  if (readied) ahead = undefined;
+  dropVoice();
+  clock = readied?.clock ?? new EventClock(event, audioLang(event));
+  narration = readied?.narration ?? new Narration(event, audioLang(event), clock);
   playhead = clock.secondsAt(state.t);
-  if (listening && state.playing) narration.start(playhead);
+  // The voice joins when the scene can be seen: at once, or when the card has gone.
+  const speak = () => { if (state.playing && (listening || asked?.pressed)) narration.start(playhead); };
+  if (card) afterCard(card, speak); else speak();
   stage.select?.(state.selected);
   resize();
   renderStatic();
@@ -365,13 +574,29 @@ function leaveWorld(): void {
 }
 
 /**
- * Show a map (docs/DESIGN.md §2, World): fetch its geography, build the world stage (its own
- * chunk), and only then swap it in, so the old view never shows the new map's state. A map has no
- * event and no clock, so none of the narration, the sound or the transport comes with it.
+ * Show a map (docs/DESIGN.md §2, World): fetch its geography, build the terrain and the world stage
+ * (its own chunk) behind the loading card, and only then swap it in, so the old view never shows the
+ * new map's state. A map has no event and no clock, so none of the narration, the sound or the
+ * transport comes with it; an arc's telling is the same stage with a clock.
  */
 async function loadWorld(w: WorldView, startT?: number): Promise<void> {
   const gen = ++stageGeneration;
+  inFlight = gen;
   pending = undefined;
+  pendingWorld = { view: w, t: startT };
+  const L = state.lang;
+  const listed = w.arc ? index.arcs.find((a) => a.id === w.arc) : undefined;
+  const moment = w.where ? resolveMoment(w.where) : undefined;
+  const opensAt = w.arc ? startT ?? 0 : 0;
+  dropVoice();
+  const text = listed ? tellingCardText(listed, L) : mapCardText(w.map, moment, L);
+  const card = openLoading($('loading'), text, () => showWaiting({
+    kind: listed ? 'telling' : 'map', key: worldKey(w), t: opensAt, age: listed ? listed.voiceOf : moment?.age,
+    title: text.title, zoom: 'world', sound: !!listed?.audio?.length,
+  }, false));
+  loading = card;
+  const steps = mapSteps(!!listed);
+  card.counts(steps.files);
   let next: Stage;
   let arc: ArcDetail | undefined;
   let scope: Scope | undefined;
@@ -379,11 +604,19 @@ async function loadWorld(w: WorldView, startT?: number): Promise<void> {
     // An arc's telling is the same stage with a clock: its own roads and scenes instead of a year's.
     arc = w.arc ? await loadArc(w.arc) : undefined;
     if (gen !== stageGeneration) return;
+    if (arc) {
+      steps.done('telling');
+      card.say(tellingCardText(arc, L));
+      incoming = { of: arc, t: opensAt };
+    }
     scope = arc ? tellingScope(arc, index) : scopeOf(w);
     const geo = await loadMap(w.map);
     if (gen !== stageGeneration) return;
-    const { createWorldStage } = await import('./scene/worldStage');
+    steps.done('geography');
+    const { createWorldStage, prepareTerrain } = await import('./scene/worldStage');
+    if (gen !== stageGeneration || !await prepareTerrain(geo, render, () => gen !== stageGeneration)) return;
     if (gen !== stageGeneration) return;
+    steps.done('terrain');
     next = createWorldStage(geo, {
       places: index.places, lang: state.lang, focus: w.focus, quality: render,
       scope, events: index.events, href: (id) => eventHref(id, state.lang, { from: w.arc }),
@@ -404,19 +637,31 @@ async function loadWorld(w: WorldView, startT?: number): Promise<void> {
       onOpen: arc && (() => { resumeAt.set(arc!.id, state.t); setPlaying(false); }),
     });
   } catch (e) {
-    if (gen === stageGeneration) showLoadError(e);
+    if (gen !== stageGeneration) return;
+    pendingWorld = undefined;
+    inFlight = 0;
+    dropLoading();
+    restoreChrome();
+    showLoadError(e);
     return;
   }
-  if (gen !== stageGeneration) { next.dispose(); return; }
+  card.built(steps.files, warmed(gen, next, opensAt, arc?.durationSeconds));
+  await card.reveal;
+  if (gen !== stageGeneration) { warmer.discard(next); return; }
+  pendingWorld = undefined;
+  inFlight = 0;
+  const asked = waiting;
+  endWaiting();
   if (page) hidePage();
+  leaveFirstPaint();
   loadError = false;
   stageStale = false;
-  state.playing = false;
+  state.playing = !!arc && !!asked?.play; // a play pressed on a telling's card starts once it has left
   state.selected = null;
   closeMeanwhile();
   closeLearn();
 
-  stage?.dispose();
+  if (stage) warmer.discard(stage);
   controls?.dispose();
   narration?.dispose();
   stage = next;
@@ -426,11 +671,15 @@ async function loadWorld(w: WorldView, startT?: number): Promise<void> {
   document.body.classList.add('world-open');
   document.body.classList.toggle('telling-open', !!arc);
   document.body.classList.remove('foretold-stage');
+  // The voice readied by a press on the card is this telling's, unless another language was asked since.
+  const readied = arc && ahead && ahead.lang === audioLang(arc) ? ahead : undefined;
+  if (readied) ahead = undefined;
+  dropVoice();
   if (arc) {
     // The event machinery, unchanged: one clock for the animation, the passages and a recording when there is one.
-    state.t = startT ?? 0;
-    clock = new EventClock(arc, audioLang(arc));
-    narration = new Narration(arc, audioLang(arc), clock);
+    state.t = opensAt;
+    clock = readied?.clock ?? new EventClock(arc, audioLang(arc));
+    narration = readied?.narration ?? new Narration(arc, audioLang(arc), clock);
     playhead = clock.secondsAt(state.t);
   }
 
@@ -454,6 +703,8 @@ async function loadWorld(w: WorldView, startT?: number): Promise<void> {
   soundFrom = state.t;
   resize();
   renderWorld();
+  if (state.playing) foldForTelling();
+  afterCard(card, () => { if (telling && state.playing && asked?.pressed) narration.start(playhead); });
   writeRoute();
   focusView();
   if (!looping) { looping = true; frame(); }
@@ -538,6 +789,7 @@ let loadError = false;
 
 function showLoadError(e: unknown): void {
   console.error(e);
+  leaveFirstPaint();
   loadError = true;
   spoken.textContent = ui('loadFailed', state.lang);
   unspoken.textContent = '';
@@ -636,8 +888,14 @@ function applyRoute(r: Route): void {
     const focus = r.focus && index.places.some((p) => p.id === r.focus && p.map?.some((m) => m.on === r.map)) ? r.focus : undefined;
     const moment = resolveMoment(r.where);
     const where = moment && (yearOf(moment) ?? momentPath(moment));
-    if (world && !world.arc && !page && !stageStale && world.map === r.map && world.where === where && world.focus === focus) { writeRoute(); return; }
-    void loadWorld({ map: r.map, where, focus });
+    const view: WorldView = { map: r.map, where, focus };
+    if (world && !page && !stageStale && worldKey(world) === worldKey(view)) {
+      if (pending || pendingWorld) { dropIncoming(); renderWorld(); } // turned back while something else was coming
+      writeRoute();
+      return;
+    }
+    if (pendingWorld && !langChanged && worldKey(pendingWorld.view) === worldKey(view)) return; // already on its way
+    void loadWorld(view);
     return;
   }
   if (r.kind === 'arc') {
@@ -655,13 +913,17 @@ function applyRoute(r: Route): void {
     resumeAt.delete(arc.id); // the telling is on screen again: the next way back is from wherever it is left next
     if (telling?.id === arc.id && world?.arc === arc.id && !page && !stageStale) {
       // Already on screen: come back to the moment the URL names, paused.
+      const turnedBack = !!(pending || pendingWorld);
+      if (turnedBack) dropIncoming();
       if (r.t !== undefined) { state.playing = false; state.t = r.t; playhead = clock.secondsAt(r.t); }
       if (audioChanged) { rebuildAudio(); return; }
+      if (turnedBack) renderTelling(telling);
       updateDynamic();
       writeRoute();
       focusView();
       return;
     }
+    if (pendingWorld?.view.arc === arc.id && pendingWorld.t === (r.t ?? 0) && !langChanged && !audioChanged) return;
     void loadWorld({ map: arc.map, arc: arc.id }, r.t ?? 0);
     return;
   }
@@ -671,7 +933,9 @@ function applyRoute(r: Route): void {
   if (!id) return;
   const audioChanged = r.kind === 'event' && r.audio !== undefined && asAudio(r.audio) !== state.audio;
   if (audioChanged) state.audio = asAudio(r.audio);
-  if (state.event && !pending && !world && id === state.event.id) {
+  // The visitor turned back to the scene on screen while something else was on its way: drop that.
+  if (((pending && pending.id !== id) || pendingWorld) && state.event?.id === id && !world && !stageStale) dropIncoming();
+  if (state.event && !pending && !pendingWorld && !world && id === state.event.id) {
     // Already on screen (or under a page): come back to it, at the moment and with the
     // character the URL names, when it names them.
     if (page) hidePage();
@@ -700,8 +964,8 @@ function applyRoute(r: Route): void {
 }
 
 function showPage(p: Page): void {
-  stageGeneration++; // a stage still loading must not replace the page
-  pending = undefined;
+  dropIncoming(); // a stage still loading must not replace the page
+  leaveFirstPaint();
   const same = !!page && page.kind === p.kind && (p.kind !== 'event' || (page.kind === 'event' && page.id === p.id));
   page = p;
   if (p.kind === 'event') lastEvent = p.id;
@@ -833,14 +1097,16 @@ function setLang(lang: Lang): void {
   state.lang = lang;
   rememberLang(lang);
   opening.refresh();
-  if (page) {
+  // With something on its way (its card up, maybe), the new language is for that one, below.
+  if (page && !pending && !pendingWorld) {
     // The page redraws now; the stage underneath (labels and names baked in) when it is next shown.
     renderPage();
     writeRoute();
     if (state.event || world) stageStale = true;
     return;
   }
-  if (world) { writeRoute(); void loadWorld(world, world.arc ? state.t : undefined); return; } // names are baked into the labels: redo it in the new language
+  if (pendingWorld) { void loadWorld(pendingWorld.view, pendingWorld.t); return; }
+  if (world && !pending) { writeRoute(); void loadWorld(world, world.arc ? state.t : undefined); return; } // names are baked into the labels: redo it in the new language
   if (!pending) writeRoute();
   void loadStage(pending); // labels and names are baked into the stage; redo a load in flight in the new language
 }
@@ -930,7 +1196,7 @@ function renderChrome(): void {
 }
 
 function renderStatic(): void {
-  if (page || world) return; // the stage is hidden under a page, or is a map with no event; it is redrawn when shown again
+  if (page || world || waiting) return; // the stage is hidden under a page or a card, or is a map with no event; it is redrawn when shown again
   const L = state.lang;
   renderChrome();
   scrubber.setAttribute('aria-label', ui('progress', L));
@@ -1059,6 +1325,7 @@ function setIconButton(btn: HTMLElement, icon: string, label: string): void {
 
 let selSayKey = '';
 function updateDynamic(): void {
+  if (waiting) { paintWaiting(); return; } // the transport speaks for the scene on its way
   if (world && !telling) return; // an atlas map has no transport, no selection and no clock
   const L = state.lang;
   if (beatEls.length && currentBeat((told().beats ?? []).map((b) => b.t), state.t) !== beatCurrent) layoutBeats();
@@ -1131,25 +1398,45 @@ function seekTo(t: number): void {
 
 /** Play or pause because the visitor asked: playing is what fetches and starts the voice. */
 function setPlaying(on: boolean): void {
+  if (waiting) {
+    if (waiting.kind === 'map') return; // a map has no clock
+    // Pressed on the card: remembered, and sound and voice are woken now, while the press still counts as one.
+    waiting.play = on;
+    waiting.pressed ||= on;
+    if (on && waiting.kind === 'event' && state.audio !== 'off') startSound(); // a map has no sound of its own
+    readyVoice();
+    paintWaiting();
+    return;
+  }
+  if (!clock) return; // no scene ever arrived: there is nothing to play
   if (on && playhead >= clock.duration) { playhead = 0; state.t = 0; }
   if (on && state.audio !== 'off' && !telling) startSound(); // a map has no sound of its own, so no engine is fetched
   state.playing = on;
   if (on) narration.start(playhead);
-  // The card says what the telling is before it starts; once it plays it only covers the map, so it folds
-  // (once per telling: the visitor's own choice is theirs, and is not remembered for them).
-  if (on && telling && foldedFor !== telling.id) { foldedFor = telling.id; eventCard.classList.add('folded'); paintFold(); }
+  if (on) foldForTelling();
   if (!on) writeRoute();
   updateDynamic();
 }
-let foldedFor: string | undefined;
 
-playBtn.addEventListener('click', () => setPlaying(!state.playing));
+// The card says what the telling is before it starts; once it plays it only covers the map, so it folds
+// (once per telling: the visitor's own choice is theirs, and is not remembered for them).
+let foldedFor: string | undefined;
+function foldForTelling(): void {
+  if (!telling || foldedFor === telling.id) return;
+  foldedFor = telling.id;
+  eventCard.classList.add('folded');
+  paintFold();
+}
+
+const togglePlaying = () => setPlaying(!(waiting ? waiting.play : state.playing));
+playBtn.addEventListener('click', togglePlaying);
 // Muting is "no voice": ?audio=off, the event keeps its own pace (no recording to follow).
 // Muting is "nothing to hear": ?audio=off silences the voice (the event keeps its own pace, with
 // no recording to follow) and the world's sound with it, which is what a speaker icon promises.
 muteBtn.addEventListener('click', () => {
   state.audio = state.audio === 'off' ? undefined : 'off';
   soundstage?.setMuted(state.audio === 'off');
+  if (waiting) { readyVoice(); paintWaiting(); return; } // its stage takes the choice when it comes on
   if (state.audio !== 'off' && state.playing && !telling) startSound();
   rebuildAudio(state.audio !== 'off');
   updateDynamic();
@@ -1169,7 +1456,7 @@ menuBtn.addEventListener('click', () => sidebar.setDrawer(true));
 $('scrim').addEventListener('click', () => sidebar.setDrawer(false));
 $('zoom').addEventListener('click', (e) => {
   const z = (e.target as HTMLElement).closest<HTMLButtonElement>('button')?.dataset.zoom;
-  if (z === 'cosmos') { const c = homeId(); if (c && (page || world || state.event?.id !== c)) openEvent(c); }
+  if (z === 'cosmos') { const c = homeId(); if (c && (page || world || pending || pendingWorld || state.event?.id !== c)) openEvent(c); }
   if (z === 'event' && telling) {
     // From a telling, the scene it has told last (else the first it tells), opened as a diamond opens it.
     const reached = telling.scenes.filter((s) => s.t <= state.t);
@@ -1292,7 +1579,7 @@ function startOpening(): void {
   closeLearn();
   sidebar.setDrawer(false);
   opening.show();
-  if (state.event?.id === id && !pending && !world) {
+  if (state.event?.id === id && !pending && !pendingWorld && !world) {
     if (page) hidePage();
     state.selected = null;
     state.t = 0;
@@ -1317,7 +1604,7 @@ addEventListener('keydown', (e) => {
     closeMeanwhile(); closeLearn(); sidebar.setDrawer(false);
     if (inLearn) learnBtn.focus(); else if (inMeanwhile) meanwhileBtn.focus();
   }
-  if (e.code === 'Space' && !page && (!world || telling) && stage && !opening.open && !tgt.closest('input, textarea, select, button, a, #opening')) { e.preventDefault(); setPlaying(!state.playing); }
+  if (e.code === 'Space' && (waiting ? waiting.kind !== 'map' : !page && (!world || telling) && stage && !opening.open) && !tgt.closest('input, textarea, select, button, a, #opening')) { e.preventDefault(); togglePlaying(); }
 });
 addEventListener('hashchange', () => { focusHeading = true; applyRoute(parseRoute()); });
 
@@ -1434,6 +1721,8 @@ function frame(): void {
   const dt = Math.min(elapsed, 0.1);
   requestAnimationFrame(frame);
   if (page) { narration?.sync(playhead, false); syncSound(); return; } // hidden under a page: nothing to draw
+  // Under the card, before its scene is on: the last frame stays, and the device is left to the loading.
+  if (waiting) { narration?.sync(playhead, false); syncSound(); return; }
   ambient += dt;
   if (world && !telling) {
     // An atlas map has no clock: nothing plays, nothing is heard, and only the view moves.
@@ -1447,12 +1736,12 @@ function frame(): void {
   }
   // The scene waits a moment for its first words, counted in real time: dt is capped, and a slow
   // device would wait many times longer.
-  if (state.playing && !narration.holds(elapsed)) {
+  if (running() && !narration.holds(elapsed)) {
     playhead = Math.min(playhead + dt, clock.duration);
     state.t = clock.tAt(playhead);
     if (playhead >= clock.duration) setPlaying(false);
   }
-  narration.sync(playhead, state.playing);
+  narration.sync(playhead, running());
   syncSound();
   renderNarration();
   stage.update(state.t, ambient, clock.duration);
@@ -1477,6 +1766,24 @@ async function start(): Promise<void> {
 }
 start().catch(showLoadError);
 
-// Handy for debugging and automated screenshots. `ready()` is the current stage's (undefined until
-// there is one); `perf()` is what the ?perf readout says (undefined without it).
-Object.assign(window, { ardatir: { state, seek: seekTo, page: () => page, ready: () => stage?.ready, perf: () => perfHud?.read(), azimuth: () => Math.atan2(stage.camera.position.x - controls.target.x, stage.camera.position.z - controls.target.z) * 180 / Math.PI } });
+/** For `npm run perf`: draw the frame at `t` now and say what it cost, the shadow pass included. */
+function renderCounts(t: number): { drawCalls: number; triangles: number } {
+  const clocked = !world || !!telling; // an atlas map has no t
+  if (clocked) seekTo(t);
+  stage.update(clocked ? state.t : 0, 0, clocked ? clock.duration : undefined);
+  keepStaged();
+  const { autoReset } = renderer.info;
+  renderer.info.autoReset = false; // three.js clears its counts after the shadow pass
+  renderer.info.reset();
+  renderer.render(stage.scene, stage.camera);
+  const { calls, triangles } = renderer.info.render;
+  renderer.info.autoReset = autoReset;
+  return { drawCalls: calls, triangles };
+}
+
+// Handy for debugging, automated screenshots and the perf harness. `ready()` resolves when what the
+// URL names is on screen and whole (a page, or a failed load, is as whole as it gets); `perf()` is
+// what the ?perf readout says (undefined without it).
+const ready = () => whenShown(() => (page || loadError ? NOTHING_TO_LOAD : stage), onItsWay);
+const NOTHING_TO_LOAD: { ready?: Promise<void> } = {};
+Object.assign(window, { ardatir: { state, seek: seekTo, page: () => page, ready, counts: renderCounts, perf: () => perfHud?.read(), azimuth: () => Math.atan2(stage.camera.position.x - controls.target.x, stage.camera.position.z - controls.target.z) * 180 / Math.PI } });

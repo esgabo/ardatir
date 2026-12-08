@@ -16,7 +16,7 @@
 //
 // Links inside the site are plain hrefs built here, so the back button and sharing just work.
 
-import { MAP_IDS, type Lang, type MapId } from './data/types';
+import { MAP_IDS, type Lang, type MapId } from './data/types.ts';
 
 export type Route =
   /** `from`: the arc whose telling this was opened from, so the way back to it is offered (docs/DESIGN.md §4.10). */
@@ -64,6 +64,19 @@ const idList = (v: string | null) => (v ?? '').split(',').filter((x) => /^[\w-]+
 export function perfWanted(search: string, hash: string, remembered: boolean): boolean {
   const asked = new URLSearchParams(hash.split('?')[1] ?? '').get('perf') ?? new URLSearchParams(search).get('perf');
   return asked === '1' || (asked !== '0' && remembered);
+}
+
+/**
+ * The part of the address before the hash, without a `perf=` that no longer holds. In-site links
+ * and reloads keep that part, so a `?perf=1` left there would bring back a readout turned off.
+ */
+export function perfSearch(search: string, wanted: boolean): string {
+  const q = new URLSearchParams(search);
+  const asked = q.get('perf');
+  if (asked === null || (asked === '1') === wanted) return search;
+  q.delete('perf');
+  const rest = q.toString();
+  return rest ? `?${rest}` : '';
 }
 
 export function parseRoute(hash = location.hash): Route {
