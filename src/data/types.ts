@@ -759,6 +759,15 @@ export interface EventDetail extends EventSummary {
   /** One-shot sounds at their moments (staging.yaml `sound`); the ambience needs no authoring. */
   sound?: SoundKey[];
   audioFiles: Partial<Record<Lang, NarrationAudio>>;
+  /** Every file this event can fetch beyond the site, with its size (scripts/content/payload.ts). */
+  payload: PayloadFile[];
+}
+
+/** One file of an event's download: its URL in the site and its size on disk. */
+export interface PayloadFile {
+  src: string;
+  bytes: number;
+  kind: 'set' | 'model' | 'recording';
 }
 
 /**

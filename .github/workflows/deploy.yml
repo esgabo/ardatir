@@ -29,6 +29,7 @@ jobs:
       - run: npm run content
       - run: npm test
       - run: npm run build
+      - run: npm run budget # what CI checked, checked again on what ships (docs/ART.md)
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

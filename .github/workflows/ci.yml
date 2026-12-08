@@ -41,3 +41,6 @@ jobs:
 
       # Typechecks, then builds. CI=true also makes an over-budget chunk fail (vite.config.ts).
       - run: npm run build
+
+      # What a visitor downloads, measured on dist/ (scripts/budget.ts); over budget fails.
+      - run: npm run budget

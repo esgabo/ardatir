@@ -12,6 +12,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "budget": "node scripts/budget.ts",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "content": "node scripts/content/cli.ts",

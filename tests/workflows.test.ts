@@ -26,4 +26,14 @@ describe('workflows', () => {
       expect(content, `${file} must run \`npm run content\` before \`npm test\``).toBeLessThan(test);
     });
   }
+
+  it('CI and deploy both run `npm run budget` after the build', () => {
+    for (const file of ['ci.yml', 'deploy.yml']) {
+      const steps = runs(file);
+      const build = steps.indexOf('npm run build');
+      const budget = steps.indexOf('npm run budget');
+      expect(build, `${file} has no \`npm run build\` step`).toBeGreaterThanOrEqual(0);
+      expect(budget, `${file} must run \`npm run budget\` after \`npm run build\``).toBeGreaterThan(build);
+    }
+  });
 });
