@@ -16,10 +16,12 @@ import { heightAt } from '../../src/scene/mapTerrain.ts';
 import { samplePath } from '../../src/scene/roads.ts';
 import type { Lang } from '../../src/data/types.ts';
 
-const content = buildContent(path.resolve(import.meta.dirname, '..', '..', 'content'));
+export const content = buildContent(path.resolve(import.meta.dirname, '..', '..', 'content'));
 export const PHONE = { w: 390, h: 844 };
 /** The map's own room in a 1280x800 window with the sidebar open, as measured in a browser. */
 export const DESKTOP = { w: 900, h: 800 };
+/** A telling's card on that view, open as a paused deep link shows it, in the view's own pixels (the same in both languages). */
+export const DESKTOP_CARD = { x: 20, y: 68, w: 320, h: 216 };
 
 interface El { className: string; textContent: string; style: Record<string, string>; offsetWidth: number; kids: El[] }
 export interface Box { text: string; l: number; r: number; t: number; b: number }
@@ -27,14 +29,38 @@ export interface Box { text: string; l: number; r: number; t: number; b: number 
 /** Names' widths as a page measured them, in pixels, by the name as one line; a name not in it is guessed. */
 export type Widths = Readonly<Record<string, number>>;
 
-/** A stand-in document whose elements have a width once their text is set. */
-function stubDocument(widths: Widths = {}): void {
+/** The page's web fonts: `arrive` is a face finishing its load, as `document.fonts` reports one. */
+export interface Fonts {
+  set: { ready: Promise<unknown>; addEventListener(type: string, fn: () => void): void; removeEventListener(type: string, fn: () => void): void };
+  arrive(how: 'loadingdone' | 'ready'): Promise<void>;
+  listeners(): number;
+}
+export function webFonts(): Fonts {
+  const heard = new Set<() => void>();
+  let resolve = () => {};
+  const ready = new Promise<void>((r) => { resolve = r; });
+  return {
+    set: { ready, addEventListener: (type, fn) => { if (type === 'loadingdone') heard.add(fn); }, removeEventListener: (_type, fn) => { heard.delete(fn); } },
+    async arrive(how) {
+      if (how === 'ready') resolve(); else for (const fn of heard) fn();
+      await new Promise((r) => setTimeout(r, 0)); // whatever was waiting on `ready` has run by now
+    },
+    listeners: () => heard.size,
+  };
+}
+
+/** A stand-in document whose elements have a width once their text is set, and are on the page once `onPage` says so. */
+function stubDocument(widths: Widths = {}, fonts?: Fonts, onPage: () => boolean = () => true): void {
   vi.stubGlobal('document', {
+    fonts: fonts?.set,
     createElement: () => {
       const kids: unknown[] = [];
       const el = {
         className: '', textContent: '', style: {} as Record<string, string>, hidden: false, title: '', href: '', type: '',
+        // As the renderer attaches a label when it first draws it: until then it has no parent and no width.
+        get parentNode(): object | null { return onPage() ? {} : null; },
         get offsetWidth(): number {
+          if (!onPage()) return 0;
           const text = el.className.startsWith('world-host') ? (kids[1] as { textContent: string }).textContent.replace('\n', ' ') : el.textContent;
           return widths[text] ?? Math.round(el.textContent.length * (el.className.includes('region') ? 13 : el.className.startsWith('world-label') ? 7 : 0));
         },
@@ -47,11 +73,15 @@ function stubDocument(widths: Widths = {}): void {
   });
 }
 
-export interface View { year?: string; arc?: string; t?: number; focus?: string; lang?: Lang; size?: { w: number; h: number }; widths?: Widths }
+export interface View {
+  year?: string; arc?: string; t?: number; focus?: string; lang?: Lang; size?: { w: number; h: number }; widths?: Widths;
+  /** The page's web fonts, and whether its names are on the page yet (the renderer puts them there after a first update). */
+  fonts?: Fonts; onPage?: () => boolean;
+}
 
 /** What shows on the screen: names, the marks over them, and the roads as lines of screen points. */
-export function worldPage({ year, arc: arcId, t = 0, focus, lang = 'en', size = PHONE, widths }: View) {
-  stubDocument(widths);
+export function worldPage({ year, arc: arcId, t = 0, focus, lang = 'en', size = PHONE, widths, fonts, onPage }: View) {
+  stubDocument(widths, fonts, onPage);
   const { index } = content;
   const arc = arcId ? content.arcDetails.find((a) => a.id === arcId)! : undefined;
   const map = arc?.map ?? 'middle-earth';
@@ -62,7 +92,7 @@ export function worldPage({ year, arc: arcId, t = 0, focus, lang = 'en', size = 
   // year's (its key folded), any other year's.
   const card = arc ? (lang === 'es' ? 159 : 141) : year?.endsWith('3019') ? 122 : 159;
   const desktopTelling = !!arc && size.w === DESKTOP.w;
-  const clear = desktopTelling ? [{ x: 0, y: 0, w: size.w, h: 54, marks: true }, { x: 20, y: 68, w: 320, h: 216 }, { x: 0, y: 553, w: size.w, h: 247 }] : [{ x: 0, y: 0, w: size.w, h: 64, marks: true }, { x: 8, y: 64, w: size.w - 16, h: card - 64 }, { x: 0, y: size.h - (arc ? 303 : 40), w: size.w, h: arc ? 303 : 40 }];
+  const clear = desktopTelling ? [{ x: 0, y: 0, w: size.w, h: 54, marks: true }, DESKTOP_CARD, { x: 0, y: 553, w: size.w, h: 247 }] : [{ x: 0, y: 0, w: size.w, h: 64, marks: true }, { x: 8, y: 64, w: size.w - 16, h: card - 64 }, { x: 0, y: size.h - (arc ? 303 : 40), w: size.w, h: arc ? 303 : 40 }];
   const stage = createWorldStage(geo, {
     places: index.places, lang, focus, scope, events: index.events, cardBottom: () => card, keepClear: () => clear,
     telling: arc && { roads: arc.roads, scenes: arc.scenes, camera: arc.camera },
