@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { framingWidth, MAP_VIEW } from '../src/scene/framing.ts';
 import { PHONE, worldPage, type View } from './helpers/worldPage.ts';
 
-const seen = vi.hoisted(() => ({ fits: 0, soundings: 0 }));
+const seen = vi.hoisted(() => ({ fits: 0, soundings: 0, lines: 0 }));
 vi.mock('../src/scene/mapView.ts', async (original) => {
   const m = await original<typeof import('../src/scene/mapView.ts')>();
   return {
@@ -16,6 +16,10 @@ vi.mock('../src/scene/mapView.ts', async (original) => {
     placeNames: (...a: Parameters<typeof m.placeNames>) => { seen.fits++; return m.placeNames(...a); },
     onWater: (...a: Parameters<typeof m.onWater>) => { seen.soundings++; return m.onWater(...a); },
   };
+});
+vi.mock('../src/scene/roads.ts', async (original) => {
+  const m = await original<typeof import('../src/scene/roads.ts')>();
+  return { ...m, thinLine: (...a: Parameters<typeof m.thinLine>) => { seen.lines++; return m.thinLine(...a); } };
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -139,5 +143,25 @@ describe('the names of a playing telling are fitted again only when something mo
     const jumped = playing();
     jumped.moved(40 * 0.37);
     expect(crept.shown()).toEqual(jumped.shown());
+  });
+});
+
+// The review of PR 211: the finer lines are only for hosts' names, so a view without hosts is spared them.
+describe('the road lines names keep off (#212)', () => {
+  const built = (view: View) => {
+    seen.lines = 0;
+    const { scope } = worldPage(view);
+    return { lines: seen.lines, legs: scope!.roads.reduce((n, r) => n + r.legs.length, 0) };
+  };
+
+  it('are built once for each leg on a map with no hosts, for the places\' names', () => {
+    const { lines, legs } = built({ year: 'third-age/3019' });
+    expect(legs).toBeGreaterThan(0);
+    expect(lines).toBe(legs);
+  });
+
+  it('and a second, finer one where there are hosts to name', () => {
+    const { lines, legs } = built(VIEW);
+    expect(lines).toBe(2 * legs);
   });
 });

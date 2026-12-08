@@ -24,14 +24,20 @@ export const DESKTOP = { w: 900, h: 800 };
 interface El { className: string; textContent: string; style: Record<string, string>; offsetWidth: number; kids: El[] }
 export interface Box { text: string; l: number; r: number; t: number; b: number }
 
+/** Names' widths as a page measured them, in pixels, by the name as one line; a name not in it is guessed. */
+export type Widths = Readonly<Record<string, number>>;
+
 /** A stand-in document whose elements have a width once their text is set. */
-function stubDocument(): void {
+function stubDocument(widths: Widths = {}): void {
   vi.stubGlobal('document', {
     createElement: () => {
       const kids: unknown[] = [];
       const el = {
         className: '', textContent: '', style: {} as Record<string, string>, hidden: false, title: '', href: '', type: '',
-        get offsetWidth(): number { return Math.round(el.textContent.length * (el.className.includes('region') ? 13 : el.className.startsWith('world-label') ? 7 : 0)); },
+        get offsetWidth(): number {
+          const text = el.className.startsWith('world-host') ? (kids[1] as { textContent: string }).textContent.replace('\n', ' ') : el.textContent;
+          return widths[text] ?? Math.round(el.textContent.length * (el.className.includes('region') ? 13 : el.className.startsWith('world-label') ? 7 : 0));
+        },
         kids, setAttribute() {}, append(...k: unknown[]) { kids.push(...k); }, addEventListener() {}, contains: () => false, remove() {},
         classList: { toggle() {} }, ownerDocument: { defaultView: { Element: class {} } },
       };
@@ -41,11 +47,11 @@ function stubDocument(): void {
   });
 }
 
-export interface View { year?: string; arc?: string; t?: number; focus?: string; lang?: Lang; size?: { w: number; h: number } }
+export interface View { year?: string; arc?: string; t?: number; focus?: string; lang?: Lang; size?: { w: number; h: number }; widths?: Widths }
 
 /** What shows on the screen: names, the marks over them, and the roads as lines of screen points. */
-export function worldPage({ year, arc: arcId, t = 0, focus, lang = 'en', size = PHONE }: View) {
-  stubDocument();
+export function worldPage({ year, arc: arcId, t = 0, focus, lang = 'en', size = PHONE, widths }: View) {
+  stubDocument(widths);
   const { index } = content;
   const arc = arcId ? content.arcDetails.find((a) => a.id === arcId)! : undefined;
   const map = arc?.map ?? 'middle-earth';
@@ -64,14 +70,18 @@ export function worldPage({ year, arc: arcId, t = 0, focus, lang = 'en', size = 
   });
   stage.resize(size.w, size.h);
   const camera = stage.camera as THREE.OrthographicCamera;
-  const shot = stage.framing!(t)!;
-  camera.position.set(shot.x, MAP_VIEW.y * 300, shot.z + MAP_VIEW.z * 300);
-  camera.zoom = stage.zoomFor!(framingWidth(shot, size.w / size.h), size.w / size.h);
-  camera.lookAt(shot.x, 0, shot.z);
-  camera.updateProjectionMatrix();
-  camera.updateMatrixWorld();
-  stage.update(t, 0);
-  stage.update(t, 0);
+  /** The view and the stage as they are at another moment, as playing there leaves them. */
+  const seek = (at: number): void => {
+    const shot = stage.framing!(at)!;
+    camera.position.set(shot.x, MAP_VIEW.y * 300, shot.z + MAP_VIEW.z * 300);
+    camera.zoom = stage.zoomFor!(framingWidth(shot, size.w / size.h), size.w / size.h);
+    camera.lookAt(shot.x, 0, shot.z);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    stage.update(at, 0);
+    stage.update(at, 0);
+  };
+  seek(t);
   const objects = stage.scene.children as unknown as { element?: El; visible: boolean; position: THREE.Vector3 }[];
   const onto = (p: THREE.Vector3) => { const v = p.clone().project(camera); return { x: (v.x * 0.5 + 0.5) * size.w, y: (-v.y * 0.5 + 0.5) * size.h }; };
   const boxes = (match: (c: string) => boolean, w: (el: El) => number, h: (el: El) => number): Box[] =>
@@ -122,7 +132,10 @@ export function worldPage({ year, arc: arcId, t = 0, focus, lang = 'en', size = 
     const p = o.geometry.getAttribute('position');
     return Array.from({ length: (p?.count ?? 0) / 3 }, (_, i) => [0, 1, 2].map((k) => onto(new THREE.Vector3().fromBufferAttribute(p, 3 * i + k))));
   });
-  return { names, marks, roads, hosts, trails, ribbons, bands, name: (text: string) => names.find((n) => n.text === text), scope, stage };
+  /** Which names are on show now: places' as they read, hosts' as one line. */
+  const shown = (): string[] => objects.filter((o) => o.visible && /^world-(label|host)/.test(o.element?.className ?? ''))
+    .map((o) => (o.element!.className.startsWith('world-host') ? o.element!.kids[1].textContent.replace('\n', ' ') : o.element!.textContent));
+  return { names, marks, roads, hosts, trails, ribbons, bands, name: (text: string) => names.find((n) => n.text === text), scope, stage, seek, shown };
 }
 
 export const overlap = (a: Box, b: Box): boolean => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
