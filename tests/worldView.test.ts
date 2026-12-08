@@ -5,7 +5,7 @@ import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { boundsOf } from '../src/scene/mapTerrain.ts';
-import { PLACE_NAMES_BELOW, behindAny, regionNamed, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, spreadMarks, wholeMapFraming, placeNames, tagSpots, orderSpots, riverPx, coverOf, slideOntoMap, keyFolds, offRoads, ROAD_COLOURS, roadStyles, swatchStyle, ROAD_DASHES, clusterMarks, nameSpots, regionWeight, seaSpots, onWater, listPlace, onScreenRuns, crossesRoad } from '../src/scene/mapView.ts';
+import { PLACE_NAMES_BELOW, behindAny, regionNamed, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, spreadMarks, wholeMapFraming, placeNames, tagSpots, orderSpots, riverPx, coverOf, slideOntoMap, keyFolds, offRoads, ROAD_COLOURS, roadStyles, swatchStyle, ROAD_DASHES, clusterMarks, nameSpots, regionWeight, seaSpots, onWater, listPlace, onScreenRuns, crossesRoad, breakName } from '../src/scene/mapView.ts';
 import { distanceToPolygon, insidePolygon } from '../src/data/geometry.ts';
 import { PALETTES } from '../src/scene/mapPalette.ts';
 import { MAP_ELEVATION, MAP_HALF_HEIGHT, MAP_HEADROOM, mapZoomFor } from '../src/scene/framing.ts';
@@ -413,7 +413,8 @@ describe('tagSpots: where a host\'s name may stand round its mark', () => {
     const sorted = orderSpots(spots, size, own, [below], []);
     expect(sorted[0]).toEqual(spots[1]);
     expect(sorted.indexOf(spots[0])).toBeGreaterThan(sorted.indexOf(spots[2]));
-    expect(orderSpots(spots, size, own, [], [])).toEqual(spots);
+    // With nothing against any of them they come as given, and only as many as could ever be wanted.
+    expect(orderSpots(spots, size, own, [], [])).toEqual(spots.slice(0, 12));
   });
 
   it('then keeps off a place\'s name, but never at the price of leaving its own mark', () => {
@@ -425,12 +426,21 @@ describe('tagSpots: where a host\'s name may stand round its mark', () => {
     expect(orderSpots(near, size, own, others, [name])[0]).toEqual(spots[0]);
   });
 
-  it('keeps off a road or a tail where it can, and would rather cross one than lie on a place\'s name', () => {
-    const through = (s: { x: number; y: number }) => [{ x: s.x - 200, y: s.y }, { x: s.x + 200, y: s.y }];
-    expect(orderSpots(spots, size, own, [], [], [through(spots[0])])[0]).toEqual(spots[1]);
-    // A road under the first and a place's name under the second: the road is the lesser harm.
+  const through = (s: { x: number; y: number }, half = 0) => ({ a: { x: s.x - 200, y: s.y }, b: { x: s.x + 200, y: s.y }, half });
+
+  it('never takes a spot a road or a tail crosses, whatever else it costs (#205)', () => {
+    expect(orderSpots(spots, size, own, [], [], [through(spots[0])])).not.toContainEqual(spots[0]);
+    // A place's name under the one clear spot: the road is still the worse of the two.
     const name = { x: spots[1].x - 5, y: spots[1].y - 5, w: 10, h: 10 };
-    expect(orderSpots(spots.slice(0, 2), size, own, [], [name], [through(spots[0])])[0]).toEqual(spots[0]);
+    expect(orderSpots(spots.slice(0, 2), size, own, [], [name], [through(spots[0])])).toEqual([spots[1]]);
+    // Crossed everywhere: no name at all, rather than one with a road through it.
+    expect(orderSpots(spots.slice(0, 2), size, own, [], [], [through(spots[0]), through(spots[1])])).toEqual([]);
+  });
+
+  it('counts the width a road or a tail is drawn with, not only its middle (#205)', () => {
+    const beside = { x: 0, y: spots[0].y + size.h / 2 + 5 };
+    expect(orderSpots([spots[0]], size, own, [], [], [through(beside, 4)])).toEqual([spots[0]]);
+    expect(orderSpots([spots[0]], size, own, [], [], [through(beside, 6)])).toEqual([]);
   });
 
   it('when every spot is by another mark too, takes the one that hides least of them, and drops those that stray from its own', () => {
@@ -444,23 +454,49 @@ describe('tagSpots: where a host\'s name may stand round its mark', () => {
     expect(orderSpots([far], size, own, [], [])).toEqual([far]);
   });
 
-  it('among spots that hide as much of the other marks, takes one off the lines', () => {
-    // A mark on each side of the name, so every spot is by another mark too, and neither spot lies on one.
-    const others = [{ x: 100 - 44, y: 232, r: 4 }, { x: 100 - 44, y: 168, r: 4 }];
-    const through = [{ x: -100, y: spots[0].y }, { x: 300, y: spots[0].y }];
-    expect(orderSpots(spots.slice(0, 2), size, own, others, [], [through])).toEqual([spots[1], spots[0]]);
-  });
-
   it('counts how much of the other marks a spot would hide, not only how many', () => {
     // A sliver of one mark below; most of a big one above.
     const others = [{ x: 100, y: 245, r: 6 }, { x: 100, y: 160, r: 20 }];
     expect(orderSpots([spots[1], spots[0]], size, own, others, [])[0]).toEqual(spots[0]);
   });
 
+  it('has places further out too, nearest first, for a mark with roads close round it (#205)', () => {
+    const at = { x: 100, y: 200 };
+    const more = tagSpots(at, 20, 80, 0, 30);
+    const gaps = more.map((s) => Math.hypot(Math.max(Math.abs(s.x - at.x) - 40, 0), Math.max(Math.abs(s.y - at.y) - 15, 0)));
+    // Clear of the mark, and never more than a couple of lines of names from it.
+    for (const gap of gaps) {
+      expect(gap).toBeGreaterThanOrEqual(20);
+      expect(gap).toBeLessThanOrEqual(20 + 56);
+    }
+    expect(Math.max(...gaps.slice(0, 8))).toBeLessThan(30);
+    expect(Math.max(...gaps)).toBeGreaterThan(60);
+  });
+
+  it('stands a taller name as far from its mark as a short one', () => {
+    const one = tagSpots({ x: 100, y: 200 }, 20, 80, 0), two = tagSpots({ x: 100, y: 200 }, 20, 80, 0, 30);
+    expect(two[0].y - 15).toBe(one[0].y - 9);
+    expect(two[1].y + 15).toBe(one[1].y + 9);
+  });
+
   it('goes over a flight, which is drawn above its ground', () => {
     const up = tagSpots({ x: 100, y: 200 }, 20, 80, 16);
     expect(up[1].y).toBe(spots[1].y - 16);
     expect(up[0]).toEqual(spots[0]);
+  });
+});
+
+describe('breakName: a host\'s long name in two lines (#205)', () => {
+  it('leaves a short name, and a single word, as it is', () => {
+    expect(breakName('Beorn')).toEqual(['Beorn']);
+    expect(breakName('The Wargs')).toEqual(['The Wargs']);
+    expect(breakName('Supercalifragilistic')).toEqual(['Supercalifragilistic']);
+  });
+
+  it('breaks between words, where the longer line is shortest', () => {
+    expect(breakName('Goblins of the Misty Mountains')).toEqual(['Goblins of the', 'Misty Mountains']);
+    expect(breakName('Enanos de las Colinas de Hierro')).toEqual(['Enanos de las', 'Colinas de Hierro']);
+    expect(breakName('Elves of Mirkwood')).toEqual(['Elves of', 'Mirkwood']);
   });
 });
 

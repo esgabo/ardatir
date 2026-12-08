@@ -2,7 +2,7 @@
 // what is measured rather than looked for (tests/helpers/worldPage.ts).
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { overlap, PHONE, roadThrough, worldPage, type Box } from './helpers/worldPage.ts';
+import { bandOn, DESKTOP, overlap, PHONE, roadThrough, triangleOn, worldPage, type Box } from './helpers/worldPage.ts';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -48,13 +48,62 @@ describe('the map on a phone, from the real content (#179)', () => {
     expect(page.names.filter((n) => roadThrough(n, page.roads)).map((n) => n.text)).toEqual([]);
   });
 
-  // The review of PR 196: hosts' names lay across roads and across other hosts' tails. They keep off both where
-  // there is a spot for it; the thickest frames of the battle on a phone have none for some of them.
+  // The review of PR 196: hosts' names lay across roads and across other hosts' tails.
   it.each([
     ['the-quest-of-erebor', 0.83, { w: 1280, h: 800 }, 6], ['the-quest-of-erebor', 0.79, PHONE, 3], ['the-fall-of-gondolin', 0.69, PHONE, 3],
   ] as const)('%s at %f: no host\'s name lies across a road or a tail', (arc, t, size, named) => {
     const page = worldPage({ arc, t, size });
     expect(page.hosts.length).toBe(named);
     expect(page.hosts.filter((n) => roadThrough(n, page.roads) || roadThrough(n, page.trails)).map((n) => n.text)).toEqual([]);
+  });
+});
+
+// #205: the thick of the battle. From the passage that brings the armies to the one that goes home (which holds
+// the `battle` beat, the camera's hold on the field and every host's arrival), a fortieth of the way at a time.
+const BATTLE = Array.from({ length: 41 }, (_, i) => 0.804 + 0.002 * i);
+
+describe('the Battle of Five Armies: no host\'s name is crossed by a road or a tail (#205)', () => {
+  // The floors are what keeps the rule honest: it must not be met by naming nobody. Counted over these moments
+  // before the change (3ab3cda): 214 and 210 on a phone, 232 and 230 on a desktop, many of them crossed.
+  it.each([
+    ['en', 'phone', PHONE, 205], ['es', 'phone', PHONE, 200], ['en', 'desktop', DESKTOP, 225], ['es', 'desktop', DESKTOP, 220],
+  ] as const)('%s on a %s', (lang, _screen, size, floor) => {
+    const crossed: string[] = [];
+    let named = 0;
+    for (const t of BATTLE) {
+      const page = worldPage({ arc: 'the-quest-of-erebor', t, lang, size });
+      named += page.hosts.length;
+      for (const host of page.hosts) {
+        if (page.ribbons.some((tri) => triangleOn(host, tri))) crossed.push(`${t.toFixed(3)} ${host.text}: a road`);
+        if (bandOn(host, page.bands)) crossed.push(`${t.toFixed(3)} ${host.text}: a tail`);
+      }
+      vi.unstubAllGlobals();
+    }
+    expect(crossed).toEqual([]);
+    expect(named).toBeGreaterThanOrEqual(floor);
+  }, 60_000);
+
+  // The host with most of the field to say about it: its name is there from the moment the armies close until the
+  // camera leaves, on the smallest screen.
+  it.each([['en', 'Goblins of the Misty Mountains'], ['es', 'Trasgos de las Montañas Nubladas']] as const)('the goblins keep their name through the fight on a phone (%s)', (lang, goblins) => {
+    const unnamed = BATTLE.filter((t) => t >= 0.822 && t <= 0.872).filter((t) => {
+      const page = worldPage({ arc: 'the-quest-of-erebor', t, lang });
+      vi.unstubAllGlobals();
+      return !page.hosts.some((h) => h.text === goblins);
+    });
+    expect(unnamed).toEqual([]);
+  }, 60_000);
+});
+
+// #205: Minas Tirith on a phone in 3019. Its mark gathers twenty-two scenes among five other marks, and every spot
+// clear of them is nearer one of those: a name there would read as theirs, so it waits (CLAUDE.md, Decisions).
+describe('T.A. 3019 on a phone: Minas Tirith is never given a name that reads as another mark\'s (#205)', () => {
+  it.each(['en', 'es'] as const)('%s: unnamed, with its own mark and list saying it first', (lang) => {
+    const page = worldPage({ year: 'third-age/3019', lang });
+    expect(page.name('Minas Tirith')).toBeUndefined();
+    type Mark = { visible: boolean; element?: { className: string; kids: { title: string; kids: { className: string; textContent: string }[] }[] } };
+    const mark = (page.stage.scene.children as unknown as Mark[]).find((o) => o.visible && o.element?.className === 'world-diamond cluster' && o.element.kids[0].title.startsWith('Minas Tirith:'))!;
+    expect(mark).toBeDefined();
+    expect(mark.element!.kids[1].kids[0]).toMatchObject({ className: 'wd-head', textContent: 'Minas Tirith' });
   });
 });

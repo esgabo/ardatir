@@ -2,7 +2,7 @@
 // path, offset sideways where a strand is shared, and brought back to the stop at either end.
 
 import { describe, expect, it } from 'vitest';
-import { offsetAt, roadStrip, samplePath, smoothPath } from '../src/scene/roads.ts';
+import { offsetAt, roadStrip, samplePath, smoothPath, thinLine } from '../src/scene/roads.ts';
 
 const flat = () => 0;
 /** The area of a strip's triangles, seen from above. */
@@ -11,6 +11,27 @@ function area(pos: number[]): number {
   for (let i = 0; i < pos.length; i += 9) s += Math.abs((pos[i + 3] - pos[i]) * (pos[i + 8] - pos[i + 2]) - (pos[i + 6] - pos[i]) * (pos[i + 5] - pos[i + 2])) / 2;
   return s;
 }
+
+describe('thinLine: a line with the points it does not need left out (#205)', () => {
+  it('keeps the ends of a straight run, and every point that stands off it', () => {
+    const flat = [0, 1, 2, 3, 4].map((x) => ({ x, y: 0, z: 0 }));
+    expect(thinLine(flat, 0.02)).toEqual([flat[0], flat[4]]);
+    const hill = [flat[0], flat[1], { x: 2, y: 1, z: 0 }, flat[3], flat[4]];
+    expect(thinLine(hill, 0.02)).toEqual(hill);
+  });
+
+  it('never strays from the line it thins by more than the tolerance', () => {
+    const wavy = Array.from({ length: 60 }, (_, i) => ({ x: i / 10, y: 0.3 * Math.sin(i / 7), z: 0 }));
+    const thin = thinLine(wavy, 0.05);
+    expect(thin.length).toBeLessThan(wavy.length / 2);
+    for (const p of wavy) {
+      const k = thin.findIndex((q) => q.x >= p.x - 1e-9);
+      const a = thin[Math.max(0, k - 1)], b = thin[k];
+      const y = b.x === a.x ? b.y : a.y + ((b.y - a.y) * (p.x - a.x)) / (b.x - a.x);
+      expect(Math.abs(p.y - y)).toBeLessThanOrEqual(0.06);
+    }
+  });
+});
 
 describe('samplePath', () => {
   it('is no further apart than the step, ends on the ends, and keeps every bend', () => {

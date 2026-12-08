@@ -427,6 +427,9 @@ body.world-open .disclaimer { bottom: 0; padding-top: 16px; padding-bottom: 5px;
   display: flex; align-items: center; gap: 5px; font-family: var(--serif); font-size: 12.5px; font-weight: 700; color: var(--map-name);
   text-shadow: 0 0 2px var(--map-halo), 0 0 3px var(--map-halo), 0 0 3px var(--map-halo), 0 0 7px var(--map-halo); white-space: nowrap; pointer-events: none;
 }
+/* A long name is two lines (#205): broken where the stage says, never by the box. */
+.wh-name { white-space: pre; line-height: 1.15; }
+.world-host.before .wh-name { text-align: right; }
 /* A name to the left of its mark: the chip at the end next to it. */
 .world-host.before { flex-direction: row-reverse; }
 .wh-chip { width: 9px; height: 9px; border-radius: 2px; border: 1.5px solid var(--map-edge); box-shadow: 0 0 0 1px var(--map-ring); }

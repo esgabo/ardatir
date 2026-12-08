@@ -16,14 +16,14 @@ import type { ArcScene, CameraKey, EventSummary, HostMark, Lang, MapGeography, P
 import { scopeBounds, strandOf, strands, strandSlot, type Scope } from '../worldScope';
 import { diamondLit, legPaint, litScenes, roadPaint, type HostDraw } from '../telling';
 import { framingAt, framingWidth, MAP_HALF_HEIGHT, MAP_VIEW, mapZoomFor, type Framing } from './framing';
-import { buildMark, hostLook, hostTrail, markRadiusPx, trailLength } from './hostMarks';
+import { buildMark, hostLook, hostTrail, markRadiusPx, trailLength, trailWidth } from './hostMarks';
 import type { PlaceXZ } from './hosts';
 import { albedoFor, LIGHT, MAP_PALETTE, PALETTES, type PaletteId } from './mapPalette';
 import { boundsOf, buildTerrain, forestTrees, heightAt, terrainSteps, type Terrain } from './mapTerrain';
 import type { LinePoint } from '../data/geometry';
-import { alongCourse, behindAny, clusterMarks, courseOutline, crossesRoad, focusFraming, isRegion, listPlace, mapPoint, namesShown, nameSpots, offRoads, onScreen, onScreenRuns, onWater, orderSpots, placeNames, regionNamed, regionWeight, pinScale, riverPx, ROAD_DASHES, roadStyles, scopeFraming, seaSpots, slideOntoMap, spreadMarks, tagSpots, wholeMapFraming, type NameBox, type ScreenRect } from './mapView';
+import { alongCourse, behindAny, breakName, clusterMarks, courseOutline, crossesRoad, focusFraming, isRegion, listPlace, mapPoint, namesShown, nameSpots, offRoads, onScreen, onScreenRuns, onWater, orderSpots, placeNames, regionNamed, regionWeight, pinScale, riverPx, ROAD_DASHES, roadStyles, scopeFraming, seaSpots, slideOntoMap, spreadMarks, tagSpots, wholeMapFraming, type NameBox, type ScreenRect, type Stroke } from './mapView';
 import { QUALITY, type QualitySettings } from './quality';
-import { roadStrip, samplePath, smoothPath } from './roads';
+import { roadStrip, samplePath, smoothPath, thinLine } from './roads';
 import { onceInSlices } from './slices';
 import type { Stage } from './stage';
 import { disposeTree } from './util';
@@ -116,6 +116,10 @@ const LIST_WIDTH = 220;
 
 /** A road's ribbon and a strand's gap, in screen pixels: constant whatever the zoom. */
 const ROAD_PX = { told: 4.5, untold: 2.5, strand: 6, casing: 1.5 };
+/** How finely a road's ribbon follows the land, and how far above it it lies, in map units. */
+const ROAD_STEP = 1.2, ROAD_LIFT = 0.15;
+/** How far a road's line may be straightened for the names to keep off, in map units: two pixels on a battle's close shot. */
+const ROAD_THIN = 0.02;
 /** How far the foot of a name stands above its place's diamond centre, in pixels: the diamond's half, the gap names keep, and a little over. */
 const DIAMOND_LIFT = 17;
 /** How high above the ground a diamond stands, in map units; a name lifted off its diamond stands there too. */
@@ -131,7 +135,18 @@ const HOST_NAMES_BELOW = 70;
 /** How far a host moves on the screen before the names are fitted again, in pixels. */
 const TAG_STEP_PX = 8;
 /** About how wide a host's name draws before it has been measured: its chip, and the serif's average letter. */
-const tagWidthGuess = (name: string): number => 14 + name.length * 5.4;
+const tagWidthGuess = (lines: readonly string[]): number => 14 + Math.max(...lines.map((l) => l.length)) * 5.4;
+/** How tall a host's name draws, in one line and in two, in pixels. */
+const TAG_HEIGHT = [18, 30];
+/**
+ * How much further than their drawn width a host's name keeps off every road and tail, in pixels: the hosts are
+ * fitted on a grid (`TAG_STEP_PX`), so a name and what it clears can be that far out until the next fit.
+ */
+const TAG_SLACK = TAG_STEP_PX / 2;
+/** Further from a host than this, in pixels, nothing can lie under its name: its mark, the furthest spot and half its width. */
+const TAG_REACH_PX = 280;
+/** How many pieces a leg of a host's tail is cut into, so the width it keeps off thins with the band. */
+const TAIL_PIECES = 4;
 
 export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   const { places, lang, quality = QUALITY.high, palette: paletteId = MAP_PALETTE } = opts;
@@ -391,7 +406,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
         const flip = leg.from < leg.to ? 1 : -1;
         const slot = strandSlot(strand.journeys.length, strand.journeys.indexOf(road.id)) * flip;
         const key = leg.told ? 'told' : 'untold';
-        const strip = { offset: slot * ROAD_PX.strand * px, step: 1.2, heightAt: ground, until: done[i] };
+        const strip = { offset: slot * ROAD_PX.strand * px, step: ROAD_STEP, lift: ROAD_LIFT, heightAt: ground, until: done[i] };
         lay[key].push(...roadStrip(leg.path, { ...strip, width: ROAD_PX[key] * px, dashes }));
         under[key].push(...roadStrip(leg.path, { ...strip, width: (ROAD_PX[key] + 2 * ROAD_PX.casing) * px }));
       }
@@ -404,7 +419,18 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
 
   // Each leg as it lies over the land, for the names to keep off: a road over a range is drawn a long way
   // up the screen from the straight line between its stops. Worked out once; only projected at each fit.
-  const draped = roads.flatMap((r) => r.legs.map((l) => samplePath(l.path, 2).map(({ x, z }) => new THREE.Vector3(x, Math.max(0, heightAt(geo, x, z)), z))));
+  const draped = roads.flatMap((r) => r.legs.map((l) => thinLine(samplePath(l.path, 2).map(({ x, z }) => new THREE.Vector3(x, Math.max(0, heightAt(geo, x, z)), z)), ROAD_THIN)));
+  // For the hosts' names, each leg exactly where its ribbon runs (the same samples and lift: a close shot of a
+  // battle is a hundred pixels to the unit, where the coarser line above is a name's height out), with half the
+  // width it is drawn with, its casing and its strand's step aside.
+  const laid = roads.flatMap((r) => r.legs.map((l) => {
+    const strand = shared.get(strandOf(l))!;
+    const aside = Math.abs(strandSlot(strand.journeys.length, strand.journeys.indexOf(r.id))) * ROAD_PX.strand;
+    return {
+      points: thinLine(samplePath(l.path, ROAD_STEP).map(({ x, z }) => new THREE.Vector3(x, Math.max(0, heightAt(geo, x, z)) + ROAD_LIFT, z)), ROAD_THIN),
+      half: aside + ROAD_PX[l.told ? 'told' : 'untold'] / 2 + ROAD_PX.casing,
+    };
+  }));
 
   // The scenes of the year: a diamond where they stand, filled when one can be watched and hollow
   // when it is only a page. Each is a real link (so Back comes home to the map, and a keyboard or a
@@ -543,7 +569,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   };
   const ground = (x: number, z: number) => Math.max(0, heightAt(geo, x, z));
   interface MarkMeshRig { mesh: THREE.Mesh; position: THREE.BufferAttribute; shade: THREE.BufferAttribute; material: THREE.MeshBasicMaterial }
-  interface HostRig { draw: HostDraw; colour: THREE.Color; seed: number; marks: Map<HostMark, MarkMeshRig>; tag: CSS2DObject; tagWidth?: number; measured?: boolean; look?: { x: number; z: number; radiusPx: number; lift: number; tail: readonly LinePoint[] } }
+  interface HostRig { draw: HostDraw; colour: THREE.Color; seed: number; marks: Map<HostMark, MarkMeshRig>; tag: CSS2DObject; lines: string[]; tagWidth?: number; measured?: boolean; look?: { x: number; z: number; radiusPx: number; lift: number; tail: readonly LinePoint[]; tailed: HostMark[] } }
   const rigs: HostRig[] = (opts.hosts ?? []).map((draw, i) => {
     const used = new Set<HostMark>([draw.host.mark, ...draw.host.keyframes.flatMap((k) => (k.mark ? [k.mark] : []))]);
     const marks = new Map<HostMark, MarkMeshRig>();
@@ -573,12 +599,14 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     chip.className = 'wh-chip';
     chip.style.background = draw.color;
     const text = document.createElement('span');
-    text.textContent = tr(draw.name, lang);
+    const lines = breakName(tr(draw.name, lang));
+    text.className = 'wh-name';
+    text.textContent = lines.join('\n');
     el.append(chip, text);
     const tag = new CSS2DObject(el);
     tag.visible = false;
     scene.add(tag);
-    return { draw, colour: new THREE.Color(draw.color), seed: i + 1, marks, tag };
+    return { draw, colour: new THREE.Color(draw.color), seed: i + 1, marks, tag, lines };
   });
 
   /**
@@ -627,11 +655,12 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       if (look.on && look.fade > 0.5) {
         const radiusPx = Math.round(markRadiusPx(look.weight, fitPxPerUnit));
         // The tail it draws, which the names of hosts keep off: snapped as its place is, so it is in the key.
-        const length = Math.max(0, ...look.marks.map((m) => trailLength(m.mark, radiusPx / fitPxPerUnit)));
+        const tailed = look.marks.map((m) => m.mark).filter((m) => trailLength(m, 1) > 0);
+        const length = Math.max(0, ...tailed.map((m) => trailLength(m, radiusPx / fitPxPerUnit)));
         const tail = length > 0 ? hostTrail(rig.draw.host, t, placeXZ, length).map(([x, z]): LinePoint => [snap(x), snap(z)]) : [];
-        rig.look = { x: snap(look.x), z: snap(look.z), radiusPx, lift: look.marks.some((m) => m.mark === 'flight') ? FLIGHT_LIFT_PX : 0, tail };
+        rig.look = { x: snap(look.x), z: snap(look.z), radiusPx, lift: look.marks.some((m) => m.mark === 'flight') ? FLIGHT_LIFT_PX : 0, tail, tailed };
       }
-      key += `${rig.look ? `${rig.look.x.toFixed(3)},${rig.look.z.toFixed(3)},${rig.look.radiusPx},${rig.look.lift},${rig.look.tail.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join()}` : '-'};`;
+      key += `${rig.look ? `${rig.look.x.toFixed(3)},${rig.look.z.toFixed(3)},${rig.look.radiusPx},${rig.look.lift},${rig.look.tailed},${rig.look.tail.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join()}` : '-'};`;
     }
     return key;
   };
@@ -674,7 +703,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
   };
 
   /** Whole on the screen however the camera stands within the grid: by as much to spare as it can be out. */
-  const whole = (b: NameBox): boolean => onScreen({ ...b, w: b.w + 2 * FIT_STEP_PX, h: b.h + 2 * FIT_STEP_PX }, px);
+  const whole = (b: NameBox): boolean => onScreen(b, px, FIT_STEP_PX);
 
   /** Which names are on show and where, with the diamonds parted or gathered, as `lens` sees the map. */
   const fitNames = (zoom: number, clear: readonly ScreenRect[]): void => {
@@ -822,15 +851,54 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       asked.set(i, at);
       discs.set(i, { x: at.x, y: at.y - rig.look.lift, r: rig.look.radiusPx });
     });
-    // The roads and every host's tail, for the hosts' names to keep off.
-    const crossing = asked.size ? [...lines, ...onScreenRuns(rigs.flatMap((r) => (r.look && r.look.tail.length > 1 ? [r.look.tail.map(([x, z]) => onto(here.set(x, ground(x, z), z)))] : [])), px, NEAR_PX)] : [];
+    // A host further off the screen than its name reaches has none to place.
+    const naming = [...asked].filter(([, p]) => p.x > -TAG_REACH_PX && p.x < px.w + TAG_REACH_PX && p.y > -TAG_REACH_PX && p.y < px.h + TAG_REACH_PX);
+    // The roads and every host's tail as wide as they are drawn, for the hosts' names to keep off.
+    const strokes: Stroke[] = [];
+    if (naming.length) {
+      // Only the stretches within a name's reach of some host, and on the screen, where a name has to be.
+      const xs = naming.map(([, p]) => p.x), ys = naming.map(([, p]) => p.y);
+      const x0 = Math.max(0, Math.min(...xs) - TAG_REACH_PX), x1 = Math.min(px.w, Math.max(...xs) + TAG_REACH_PX);
+      const y0 = Math.max(0, Math.min(...ys) - TAG_REACH_PX), y1 = Math.min(px.h, Math.max(...ys) + TAG_REACH_PX);
+      for (const { points, half } of laid) {
+        let a = onto(points[0]);
+        for (let k = 1; k < points.length; k++) {
+          const b = onto(points[k]);
+          const wide = half + TAG_SLACK;
+          if (!((a.x < x0 - wide && b.x < x0 - wide) || (a.x > x1 + wide && b.x > x1 + wide) || (a.y < y0 - wide && b.y < y0 - wide) || (a.y > y1 + wide && b.y > y1 + wide))) strokes.push({ a, b, half: wide });
+          a = b;
+        }
+      }
+      for (const rig of rigs) {
+        if (!rig.look || rig.look.tail.length < 2) continue;
+        const { tail, tailed, radiusPx } = rig.look;
+        const lengths = tail.slice(1).map((p, k) => Math.hypot(p[0] - tail[k][0], p[1] - tail[k][1]));
+        const total = lengths.reduce((sum, d) => sum + d, 0) || 1;
+        let done = 0;
+        // Only its corners are put on the ground: the band runs straight between them, and the land is slow to ask.
+        const corners = tail.map(([x, z]) => onto(here.set(x, ground(x, z), z)));
+        lengths.forEach((d, k) => {
+          const from = corners[k], to = corners[k + 1];
+          const along = (f: number) => ({ x: from.x + (to.x - from.x) * f, y: from.y + (to.y - from.y) * f });
+          for (let n = 0; n < TAIL_PIECES; n++) {
+            const wide = Math.max(0, ...tailed.map((m) => trailWidth(m, radiusPx, 1, (done + (d * n) / TAIL_PIECES) / total)));
+            strokes.push({ a: along(n / TAIL_PIECES), b: along((n + 1) / TAIL_PIECES), half: wide / 2 + TAG_SLACK });
+          }
+          done += d;
+        });
+      }
+    }
     const placeRects = boxes.filter((b) => b.priority < 1e9).map((b) => ({ x: b.x - b.w / 2, y: b.y - b.h / 2, w: b.w, h: b.h }));
-    for (const [i, at] of asked) {
+    for (const [i, at] of naming) {
       const rig = rigs[i];
-      const w = rig.tagWidth ?? tagWidthGuess(tr(rig.draw.name, lang));
-      const name = { id: `host:${i}`, w, h: 18, priority: 20 + rig.draw.host.weight };
-      const open = tagSpots(at, rig.look!.radiusPx, w, rig.look!.lift).filter((c) => whole({ ...name, ...c }) && !behindAny({ ...name, ...c }, clear));
-      const spots = orderSpots(open, name, discs.get(i)!, [...discs].filter(([j]) => j !== i).map(([, d]) => d), placeRects, crossing);
+      const w = rig.tagWidth ?? tagWidthGuess(rig.lines);
+      const name = { id: `host:${i}`, w, h: TAG_HEIGHT[rig.lines.length - 1], priority: 20 + rig.draw.host.weight };
+      // One box moved from spot to spot: a host has a hundred of them, at every fit.
+      const box = { ...name, x: 0, y: 0 };
+      const spots = orderSpots(
+        tagSpots(at, rig.look!.radiusPx, w, rig.look!.lift, name.h), name, discs.get(i)!, [...discs].filter(([j]) => j !== i).map(([, d]) => d), placeRects, strokes,
+        (c) => { box.x = c.x; box.y = c.y; return whole(box) && !behindAny(box, clear); },
+      );
       if (spots.length) boxes.push({ ...name, ...spots[0], elsewhere: spots.slice(1) });
     }
     const placed = placeNames(boxes);
@@ -857,7 +925,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       el.style.marginLeft = `${Math.round(spot.x - at.x)}px`;
       el.style.marginTop = `${Math.round(spot.y - at.y)}px`;
       // A name standing to the left of its mark ends in its colour chip, so the chip is against the mark.
-      const side = spot.x + (rig.tagWidth ?? tagWidthGuess(tr(rig.draw.name, lang))) / 2 <= at.x + 1 ? 'world-host before' : 'world-host';
+      const side = spot.x + (rig.tagWidth ?? tagWidthGuess(rig.lines)) / 2 <= at.x + 1 ? 'world-host before' : 'world-host';
       if (el.className !== side) el.className = side;
     });
   };
