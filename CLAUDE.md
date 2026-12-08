@@ -17,7 +17,7 @@ npm install
 npm run dev        # http://localhost:5173
 npm run typecheck  # tsc --noEmit
 npm run build      # typecheck + static build into dist/
-npm run preview    # serve dist/ at http://localhost:4173 (add ?perf=1 to any URL for the performance readout)
+npm run preview    # serve dist/ at http://localhost:4173
 npm run content    # validate content/ and write public/data/ (dev and build also do this)
 npm run content -- show <id>   # summarise one thing by id: kind, names, events; reads only, writes nothing
 npm run graph      # the stories content/ knows but doesn't tell yet → out/graph.md
