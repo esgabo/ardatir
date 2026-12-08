@@ -101,6 +101,25 @@ Never use a reference clip of a real person.
 
 Open the site with `?perf=1` on the end of the address, for example `…/#/event/unexpected-party?perf=1`. A readout appears at the top right and stays for that tab; `?perf=0` removes it. Let the scene play for a few seconds, press **Copy** and paste the line into the issue. Add `&quality=low`, `medium` or `high` to measure one level (the browser remembers it; `&quality=auto` goes back to the guess for that visit). Frame rates from a headless browser without a GPU mean nothing; draw calls and triangles are the same everywhere.
 
+## Performance runs
+
+`npm run perf` measures the built site the same way every time ([#30](https://github.com/esgabo/ardatir/issues/30)). It builds nothing and CI does not run it.
+
+```sh
+npx playwright install chromium     # once; npm ci itself downloads no browser
+npm run build                       # the run measures what is in dist/
+npm run perf                        # both profiles, every scenario: about a quarter of an hour on a 4-core machine
+npm run perf -- --only roast-mutton --profile android-mid
+```
+
+It starts `vite preview` on a free port, visits each scenario cold as each profile (`scripts/perf/profiles.ts`: `laptop`, 1280×800; `android-mid`, a Pixel 7 on a processor four times slower and Slow 4G), and writes `out/perf/<date>/report.md`, `report.json` and a screenshot of each scene once ready. A run with `--only` or `--profile` replaces that day's report with what it ran.
+
+- **Exit 1** when a frame costs more than its quality's draw calls or triangles (`RENDER_BUDGETS`, [`ART.md`](ART.md), "Budgets"), when a muted visit fetched a recording, or when a scene could not be measured whole.
+- **Times** are marked when over target and never fail. They depend on what else the machine is doing.
+- **Frame rates** come from a software renderer (swiftshader): not a device's. Real devices are read with `?perf=1`, above.
+
+The scenarios are listed in `scripts/perf/scenarios.ts`. Each names its quality and `audio=off`.
+
 ## Not set up yet
 
 - A **private `art/` folder** (not in this repo, e.g. on a NAS) for working `.blend` files and reference images. Only finished `.blend` sources beside their `.glb` go in `assets/`.
