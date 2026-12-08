@@ -82,8 +82,9 @@ BENCH_Z = (TABLE[2] - 0.5, TABLE[3] + 0.5)
 BEDS = ((0.15, -5.12, 'x'), (1.25, -5.12, 'x'), (2.35, -5.12, 'x'),          # behind the north bench
         (0.15, -2.9, 'x'), (1.42, -2.9, 'x'), (2.52, -2.9, 'x'),             # before the south bench
         (-1.17, -4.62, 'z'), (-0.79, -4.62, 'z'), (-1.17, -3.52, 'z'), (-0.79, -3.52, 'z'),
-        (-2.87, -2.9, 'x'), (-1.77, -2.9, 'x'),                              # south of the hearth
+        (-3.13, -4.0, 'z'), (-1.48, -2.82, 'x'),                               # west and south of it
         (-2.75, -5.12, 'x'), (-1.75, -5.12, 'x'))                            # north of it
+LONG_BED = (-2.72, -2.9)                  # Gandalf's, along x: half as long again (#222)
 # The gate in the thorn hedge, and the lane of flowers in from it.
 GATE = (-1.35, 4.15)
 LANE = [(-1.35, 4.6), (-1.25, 3.5), (-0.95, 2.4), (-0.6, 1.4), (-0.25, 0.5), (0.0, -0.6), (0.0, -2.1)]
@@ -365,7 +366,7 @@ def table():
 
 
 def beds():
-    """Straw pallets and blankets round the table and the hearth: where fourteen guests sleep."""
+    """Straw pallets and blankets round the table and the hearth: where fifteen guests sleep."""
     y = FLOOR
     for k, (x, z, along) in enumerate(BEDS):
         def span(long, short):
@@ -375,6 +376,9 @@ def beds():
         wide, deep = span(0.46, 0.28)
         ox, oz = span(0.17, 0.0)
         bx((x + ox, y + 0.036, z + oz), (wide, 0.012, deep), RUG if k % 2 else CLOTH)    # a blanket
+    x, z = LONG_BED
+    bl((x, y + 0.012, z), (0.72, 0.025, 0.17), STRAW, subdiv=0)
+    bx((x + 0.24, y + 0.036, z), (0.66, 0.012, 0.28), CLOTH)
 
 
 def wings():

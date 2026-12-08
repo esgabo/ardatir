@@ -1,5 +1,6 @@
 stage: diorama
-duration: 34
+# As long as its recordings, so that muted or heard the walkers walk (#222).
+duration: 46
 set: kits/trollshaws/trolls-camp.glb
 # A wet night in the hills, and the sun that comes up over the eastern trees at the end of it.
 light:
@@ -51,6 +52,7 @@ tracks:
     keyframes:
       - { t: 0, x: -2.35, z: -0.90, action: talk, thought: { en: "Mutton again. Always mutton.", es: "Carnero otra vez. Siempre carnero." } }
       - { t: 0.3, x: -2.35, z: -0.90, action: idle }
+      - { t: 0.363, x: -2.35, z: -0.90, action: idle }
       - { t: 0.38, x: -2.30, z: -0.10, action: walk }
       - { t: 0.42, x: -2.30, z: -0.10, action: talk, thought: { en: "What is this little thing? Too small to be worth the trouble.", es: "¿Qué es esta cosita? Demasiado pequeña para tanto lío." } }
       - { t: 0.78, x: -2.30, z: -0.10, action: fight }
@@ -79,130 +81,136 @@ tracks:
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
     keyframes:
-      - { t: 0, x: -7.00, z: 4.45, action: walk, thought: { en: "A light, in all this wet. A burglar should go and look.", es: "Una luz, con todo este agua. Un saqueador debería ir a mirar." } }
-      - { t: 0.14, x: -4.30, z: 4.05, action: walk }
-      - { t: 0.22, x: -3.10, z: 2.75, action: walk }
+      - { t: 0, x: -6.75, z: 4.45, action: idle, thought: { en: "A light, in all this wet. A burglar should go and look.", es: "Una luz, con todo este agua. Un saqueador debería ir a mirar." } }
+      - { t: 0.162, x: -6.75, z: 4.45, action: idle }
+      - { t: 0.22, x: -4.30, z: 4.05, action: walk }
+      - { t: 0.258, x: -3.10, z: 2.75, action: walk }
       - { t: 0.27, x: -2.75, z: 2.35, action: hide, thought: { en: "Three of them. Big as houses, and the fire is theirs.", es: "Tres. Grandes como casas, y la fogata es suya." } }
       - { t: 0.34, x: -2.20, z: 1.35, action: hide }
       - { t: 0.4, x: -1.60, z: 0.45, action: hide, thought: { en: "That purse is right there. One quiet hand.", es: "Esa bolsa está justo ahí. Una mano en silencio." } }
       - { t: 0.45, x: -1.50, z: 0.20, action: run, thought: { en: "It talked! The purse talked!", es: "¡Habló! ¡La bolsa habló!" } }
+      - { t: 0.4505, x: -1.50, z: 0.20, action: hide }
+      - { t: 0.481, x: -1.50, z: 0.20, action: idle }
       - { t: 0.5, x: -2.20, z: 0.75, action: hide }
       - { t: 0.62, x: -0.50, z: 2.86, action: hide, thought: { en: "A sack, and the dark, and the three of them arguing.", es: "Un saco, la oscuridad, y los tres discutiendo." } }
       - { t: 0.88, x: -0.50, z: 2.86, action: hide }
+      - { t: 0.92, x: -0.50, z: 2.86, action: hide }
       - { t: 0.94, x: -1.10, z: 2.25, action: idle, thought: { en: "Stone. They are all stone.", es: "Piedra. Son todos de piedra." } }
       - { t: 1, x: -1.10, z: 2.25, action: idle }
   - characterId: gandalf
     keyframes:
       - { t: 0, x: -8.60, z: 5.00, action: idle }
       - { t: 0.46, x: -8.60, z: 5.00, action: idle }
-      - { t: 0.49, x: -7.70, z: 3.00, action: walk }
-      - { t: 0.52, x: -4.40, z: 1.60, action: walk }
+      - { t: 0.515, x: -7.40, z: 1.80, action: idle }
+      - { t: 0.579, x: -4.40, z: 1.60, action: walk }
       - { t: 0.6, x: -3.70, z: 0.90, action: hide, thought: { en: "Keep them quarrelling. The dawn is doing the rest.", es: "Que sigan discutiendo. El amanecer hace lo demás." } }
       - { t: 0.78, x: -3.50, z: 0.75, action: hide }
-      - { t: 0.9, x: -2.40, z: 1.50, action: walk }
+      - { t: 0.873, x: -3.50, z: 0.75, action: hide }
+      - { t: 0.9, x: -2.40, z: 1.50, action: idle }
+      - { t: 0.946, x: -2.40, z: 1.50, action: idle }
       - { t: 0.96, x: -1.90, z: 2.00, action: talk, thought: { en: "The light has them. Their own quarrel held them until it came.", es: "La luz los tiene. Su propia disputa los retuvo hasta que llegó." } }
       - { t: 1, x: -1.90, z: 2.00, action: talk }
   - characterId: thorin
     keyframes:
-      - { t: 0, x: -8.80, z: 6.40, action: idle }
-      - { t: 0.558, x: -8.80, z: 6.40, action: idle }
-      - { t: 0.613, x: -6.40, z: 4.38, action: walk }
-      - { t: 0.703, x: -2.70, z: 3.60, action: hide }
+      - { t: 0, x: -7.40, z: 4.38, action: idle }
+      - { t: 0.558, x: -7.40, z: 4.38, action: idle }
+      - { t: 0.5793, x: -6.40, z: 4.38, action: walk }
+      - { t: 0.6598, x: -2.70, z: 3.60, action: hide }
       - { t: 0.93, x: -2.70, z: 3.60, action: hide }
       - { t: 1, x: -2.70, z: 3.60, action: hide, thought: { en: "One by one, into their sacks. I should have come first.", es: "Uno a uno, a sus sacos. Debí haber venido yo primero." } }
   - characterId: balin
     keyframes:
-      - { t: 0, x: -8.30, z: 4.00, action: idle }
-      - { t: 0.393, x: -8.30, z: 4.00, action: idle }
-      - { t: 0.448, x: -6.40, z: 3.42, action: walk }
-      - { t: 0.538, x: 2.70, z: 4.30, action: hide }
+      - { t: 0, x: -7.40, z: 3.42, action: idle }
+      - { t: 0.393, x: -7.40, z: 3.42, action: idle }
+      - { t: 0.4143, x: -6.40, z: 3.42, action: walk }
+      - { t: 0.6088, x: 2.70, z: 4.30, action: hide }
       - { t: 0.93, x: 2.70, z: 4.30, action: hide }
       - { t: 1, x: 2.70, z: 4.30, action: hide, thought: { en: "The sun. Look at them — the sun has done it.", es: "El sol. Míralos: lo ha hecho el sol." } }
   - characterId: dwalin
     keyframes:
-      - { t: 0, x: -8.80, z: 4.00, action: idle }
-      - { t: 0.406, x: -8.80, z: 4.00, action: idle }
-      - { t: 0.461, x: -6.40, z: 4.38, action: walk }
-      - { t: 0.551, x: 1.90, z: 4.20, action: hide }
+      - { t: 0, x: -7.40, z: 4.38, action: idle }
+      - { t: 0.406, x: -7.40, z: 4.38, action: idle }
+      - { t: 0.4273, x: -6.40, z: 4.38, action: walk }
+      - { t: 0.6039, x: 1.90, z: 4.20, action: hide }
       - { t: 0.93, x: 1.90, z: 4.20, action: hide }
       - { t: 1, x: 1.90, z: 4.20, action: hide }
   - characterId: fili
     keyframes:
-      - { t: 0, x: -8.30, z: 4.60, action: idle }
-      - { t: 0.431, x: -8.30, z: 4.60, action: idle }
-      - { t: 0.486, x: -6.40, z: 2.95, action: walk }
-      - { t: 0.576, x: 1.50, z: 4.80, action: hide }
+      - { t: 0, x: -7.40, z: 2.95, action: idle }
+      - { t: 0.431, x: -7.40, z: 2.95, action: idle }
+      - { t: 0.4523, x: -6.40, z: 2.95, action: walk }
+      - { t: 0.6249, x: 1.50, z: 4.80, action: hide }
       - { t: 0.93, x: 1.50, z: 4.80, action: hide }
       - { t: 1, x: 1.50, z: 4.80, action: hide }
   - characterId: kili
     keyframes:
-      - { t: 0, x: -8.80, z: 4.60, action: idle }
-      - { t: 0.444, x: -8.80, z: 4.60, action: idle }
-      - { t: 0.499, x: -6.40, z: 3.90, action: walk }
-      - { t: 0.589, x: 1.10, z: 4.20, action: hide }
+      - { t: 0, x: -7.40, z: 3.90, action: idle }
+      - { t: 0.444, x: -7.40, z: 3.90, action: idle }
+      - { t: 0.4653, x: -6.40, z: 3.90, action: walk }
+      - { t: 0.625, x: 1.10, z: 4.20, action: hide }
       - { t: 0.93, x: 1.10, z: 4.20, action: hide }
       - { t: 1, x: 1.10, z: 4.20, action: hide }
   - characterId: dori
     keyframes:
-      - { t: 0, x: -9.30, z: 4.60, action: idle }
-      - { t: 0.457, x: -9.30, z: 4.60, action: idle }
-      - { t: 0.512, x: -6.40, z: 4.85, action: walk }
-      - { t: 0.602, x: 0.70, z: 4.80, action: hide }
+      - { t: 0, x: -7.40, z: 4.85, action: idle }
+      - { t: 0.457, x: -7.40, z: 4.85, action: idle }
+      - { t: 0.4783, x: -6.40, z: 4.85, action: walk }
+      - { t: 0.6294, x: 0.70, z: 4.80, action: hide }
       - { t: 0.93, x: 0.70, z: 4.80, action: hide }
       - { t: 1, x: 0.70, z: 4.80, action: hide }
   - characterId: nori
     keyframes:
-      - { t: 0, x: -8.30, z: 5.20, action: idle }
-      - { t: 0.469, x: -8.30, z: 5.20, action: idle }
-      - { t: 0.524, x: -6.40, z: 2.95, action: walk }
-      - { t: 0.614, x: 0.30, z: 4.20, action: hide }
+      - { t: 0, x: -7.40, z: 2.95, action: idle }
+      - { t: 0.469, x: -7.40, z: 2.95, action: idle }
+      - { t: 0.4903, x: -6.40, z: 2.95, action: walk }
+      - { t: 0.6353, x: 0.30, z: 4.20, action: hide }
       - { t: 0.93, x: 0.30, z: 4.20, action: hide }
       - { t: 1, x: 0.30, z: 4.20, action: hide }
   - characterId: ori
     keyframes:
-      - { t: 0, x: -8.80, z: 5.20, action: idle }
-      - { t: 0.482, x: -8.80, z: 5.20, action: idle }
-      - { t: 0.537, x: -6.40, z: 3.90, action: walk }
-      - { t: 0.627, x: -0.30, z: 3.80, action: hide }
+      - { t: 0, x: -7.40, z: 3.90, action: idle }
+      - { t: 0.482, x: -7.40, z: 3.90, action: idle }
+      - { t: 0.5033, x: -6.40, z: 3.90, action: walk }
+      - { t: 0.6331, x: -0.30, z: 3.80, action: hide }
       - { t: 0.93, x: -0.30, z: 3.80, action: hide }
       - { t: 1, x: -0.30, z: 3.80, action: hide }
   - characterId: oin
     keyframes:
-      - { t: 0, x: -9.30, z: 5.20, action: idle }
-      - { t: 0.495, x: -9.30, z: 5.20, action: idle }
-      - { t: 0.55, x: -6.40, z: 4.85, action: walk }
-      - { t: 0.64, x: -0.40, z: 4.60, action: hide }
+      - { t: 0, x: -7.40, z: 4.85, action: idle }
+      - { t: 0.495, x: -7.40, z: 4.85, action: idle }
+      - { t: 0.5163, x: -6.40, z: 4.85, action: walk }
+      - { t: 0.6441, x: -0.40, z: 4.60, action: hide }
       - { t: 0.93, x: -0.40, z: 4.60, action: hide }
       - { t: 1, x: -0.40, z: 4.60, action: hide }
   - characterId: gloin
     keyframes:
-      - { t: 0, x: -8.30, z: 5.80, action: idle }
-      - { t: 0.507, x: -8.30, z: 5.80, action: idle }
-      - { t: 0.562, x: -6.40, z: 2.95, action: walk }
-      - { t: 0.652, x: -1.00, z: 4.10, action: hide }
+      - { t: 0, x: -7.40, z: 2.95, action: idle }
+      - { t: 0.507, x: -7.40, z: 2.95, action: idle }
+      - { t: 0.5283, x: -6.40, z: 2.95, action: walk }
+      - { t: 0.6458, x: -1.00, z: 4.10, action: hide }
       - { t: 0.93, x: -1.00, z: 4.10, action: hide }
       - { t: 1, x: -1.00, z: 4.10, action: hide }
   - characterId: bifur
     keyframes:
-      - { t: 0, x: -8.80, z: 5.80, action: idle }
-      - { t: 0.52, x: -8.80, z: 5.80, action: idle }
-      - { t: 0.575, x: -6.40, z: 3.90, action: walk }
-      - { t: 0.665, x: -1.20, z: 3.40, action: hide }
+      - { t: 0, x: -7.40, z: 3.90, action: idle }
+      - { t: 0.52, x: -7.40, z: 3.90, action: idle }
+      - { t: 0.5413, x: -6.40, z: 3.90, action: walk }
+      - { t: 0.6524, x: -1.20, z: 3.40, action: hide }
       - { t: 0.93, x: -1.20, z: 3.40, action: hide }
       - { t: 1, x: -1.20, z: 3.40, action: hide }
   - characterId: bofur
     keyframes:
-      - { t: 0, x: -9.30, z: 5.80, action: idle }
-      - { t: 0.533, x: -9.30, z: 5.80, action: idle }
-      - { t: 0.588, x: -6.40, z: 4.85, action: walk }
-      - { t: 0.678, x: -1.70, z: 4.30, action: hide }
+      - { t: 0, x: -7.40, z: 4.85, action: idle }
+      - { t: 0.533, x: -7.40, z: 4.85, action: idle }
+      - { t: 0.5543, x: -6.40, z: 4.85, action: walk }
+      - { t: 0.655, x: -1.70, z: 4.30, action: hide }
       - { t: 0.93, x: -1.70, z: 4.30, action: hide }
       - { t: 1, x: -1.70, z: 4.30, action: hide }
   - characterId: bombur
     keyframes:
-      - { t: 0, x: -8.30, z: 6.40, action: idle }
-      - { t: 0.545, x: -8.30, z: 6.40, action: idle }
-      - { t: 0.6, x: -6.40, z: 3.42, action: walk }
-      - { t: 0.69, x: -1.90, z: 3.60, action: hide }
+      - { t: 0, x: -7.40, z: 3.42, action: idle }
+      - { t: 0.545, x: -7.40, z: 3.42, action: idle }
+      - { t: 0.5663, x: -6.40, z: 3.42, action: walk }
+      - { t: 0.6621, x: -1.90, z: 3.60, action: hide }
       - { t: 0.93, x: -1.90, z: 3.60, action: hide }
       - { t: 1, x: -1.90, z: 3.60, action: hide, thought: { en: "They are still arguing. Let them argue all night.", es: "Siguen discutiendo. Que discutan toda la noche." } }
