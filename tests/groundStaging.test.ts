@@ -7,15 +7,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import YAML from 'yaml';
 import { buildContent } from '../scripts/content/build.ts';
-import { LANGS, type EventDetail, type Track } from '../src/data/types.ts';
+import { LANGS, type EventDetail, type Lang, type Track } from '../src/data/types.ts';
 import { EventClock } from '../src/eventClock.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
+import { framingAt, inFrame } from '../src/scene/framing.ts';
 import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
 import { parseModel } from '../src/scene/models.ts';
 import { SIT_HIP } from '../src/scene/seats.ts';
 import { headingAt, onTile, samplePose } from '../src/timeline.ts';
-import { ALLOWED } from './pace-allowance.ts';
 
 // The kits with their materials as authored: the bake (#188) joins the same triangles under one
 // name, and this has to tell bracken from a bench.
@@ -307,7 +308,7 @@ describe('the night at Beorn\'s (#216)', () => {
   it('Beorn goes out after supper and is not seen again until morning (#222)', () => {
     const seen = (t: number) => onTile(samplePose(beorn(), t));
     expect(seen(0.45), 'at supper').toBe(true);
-    expect(SAMPLES.filter((t) => t >= 0.72 && t <= 0.85 && seen(t))).toEqual([]);
+    expect(SAMPLES.filter((t) => t >= 0.75 && t <= 0.85 && seen(t))).toEqual([]);
     expect(seen(0.95), 'in the morning').toBe(true);
     expect(SAMPLES.filter((t) => samplePose(beorn(), t).action === 'run')).toEqual([]);
   });
@@ -331,45 +332,153 @@ describe('the night at Beorn\'s (#216)', () => {
   });
 });
 
+// From the review of PR 224 (#223): the supper comes first, everyone has straw under them, and
+// the wizard's straw does not run into a dwarf's.
+describe('supper and beds at Beorn\'s (#223)', () => {
+  const guests = () => event('guests-of-beorn');
+
+  it('Beorn stays until his supper is served', () => {
+    const beorn = guests().tracks.find((k) => k.characterId === 'beorn')!;
+    const leaves = SAMPLES.find((t) => samplePose(beorn, t).moving)!;
+    expect(leaves).toBeGreaterThan(guests().narration.find((n) => n.id === 'supper')!.t);
+    expect(leaves).toBeGreaterThan(guests().sound!.find((c) => c.cue === 'pour')!.t);
+  });
+
+  // At a walking pace he is still on the lane when the first thud sounds: out of the shot, though.
+  it('and is out of the shot before the night passage\'s first thud', () => {
+    const beorn = guests().tracks.find((k) => k.characterId === 'beorn')!;
+    const first = Math.min(...guests().sound!.filter((c) => c.cue === 'thud').map((c) => c.t));
+    const shown = SAMPLES.filter((t) => t >= first && t <= 0.85).filter((t) => {
+      const p = samplePose(beorn, t);
+      return onTile(p) && inFrame(framingAt(guests().camera, t), p.x, p.z, 0.3);
+    });
+    expect(shown).toEqual([]);
+  });
+
+  /** Each straw pallet on the hall's floor: the faces of straw that hang together, as one box. */
+  function pallets(): THREE.Box3[] {
+    const floor = groundHeight(kits.get(guests().set!)!.tile, -1.5, -2.9);
+    const straw = kits.get(guests().set!)!.drawn.filter((f) => /^straw/.test(f.of) && f.box.max.y < floor + 0.1);
+    const found: { box: THREE.Box3; corners: Set<string> }[] = [];
+    for (const f of straw) {
+      const corners = [f.triangle.a, f.triangle.b, f.triangle.c].map((v) => v.toArray().map((n) => n.toFixed(2)).join());
+      const joined = found.filter((p) => corners.some((c) => p.corners.has(c)));
+      const one = joined[0] ?? { box: new THREE.Box3(), corners: new Set<string>() };
+      if (!joined.length) found.push(one);
+      for (const other of joined.slice(1)) {
+        one.box.union(other.box);
+        other.corners.forEach((c) => one.corners.add(c));
+        found.splice(found.indexOf(other), 1);
+      }
+      one.box.union(f.box);
+      corners.forEach((c) => one.corners.add(c));
+    }
+    // The flat discs of straw elsewhere are not beds: a pallet has thickness.
+    return found.map((p) => p.box).filter((b) => b.max.y - b.min.y > 0.03);
+  }
+
+  const sleepers = () => guests().tracks.filter((k) => samplePose(k, 0.75).action === 'sleep');
+  /** The pallet a sleeper's middle is over. */
+  const bedOf = (track: Track) => {
+    const p = samplePose(track, 0.75);
+    return pallets().find((b) => p.x >= b.min.x && p.x <= b.max.x && p.z >= b.min.z && p.z <= b.max.z);
+  };
+
+  it('every sleeper lies on a pallet, from end to end', () => {
+    expect(sleepers()).toHaveLength(14);
+    expect(pallets()).toHaveLength(15);
+    const wrong = sleepers().filter((k) => {
+      const bed = bedOf(k);
+      if (!bed) return true;
+      const p = samplePose(k, 0.75);
+      const h = headingAt(k, 0.75, guests().durationSeconds);
+      return [-0.4, 0, 0.4].some((along) => {
+        const x = p.x + Math.sin(h) * along * height(k), z = p.z + Math.cos(h) * along * height(k);
+        return x < bed.min.x || x > bed.max.x || z < bed.min.z || z > bed.max.z;
+      });
+    });
+    expect(wrong.map((k) => k.characterId)).toEqual([]);
+  });
+
+  const gandalf = () => sleepers().find((k) => k.characterId === 'gandalf')!;
+
+  it('Gandalf\'s pallet stands clear of every other', () => {
+    const his = bedOf(gandalf())!;
+    const gap = (b: THREE.Box3) => Math.hypot(
+      Math.max(0, b.min.x - his.max.x, his.min.x - b.max.x),
+      Math.max(0, b.min.z - his.max.z, his.min.z - b.max.z),
+    );
+    const others = pallets().filter((b) => !b.equals(his));
+    expect(Math.min(...others.map(gap))).toBeGreaterThanOrEqual(0.2);
+  });
+
+  // A sleeper is longer than the straw: head to foot, nobody may meet the wizard.
+  it('and nobody\'s head or feet reach him', () => {
+    const body = (k: Track) => {
+      const p = samplePose(k, 0.75);
+      const h = headingAt(k, 0.75, guests().durationSeconds);
+      const end = (s: number) => new THREE.Vector3(p.x + Math.sin(h) * s * height(k), 0, p.z + Math.cos(h) * s * height(k));
+      return new THREE.Line3(end(-0.5), end(0.5));
+    };
+    const his = body(gandalf());
+    const near = new THREE.Vector3();
+    const gaps = sleepers().filter((k) => k.characterId !== 'gandalf').map((k) => {
+      const theirs = body(k);
+      return Math.min(...Array.from({ length: 41 }, (_, i) => his.at(i / 40, new THREE.Vector3()))
+        .map((p) => theirs.closestPointToPoint(p, true, near).distanceTo(p)));
+    });
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(0.12);
+  });
+});
+
 // A hobbit is 0.82 tall on the tile and 1.05 m in the books (docs/MODELS.md).
 const METRES = 1.05 / 0.82;
 const SLOWEST = 0.97, FASTEST = 1.63;
 
+/**
+ * The Unexpected Party's recordings are stale (its song is new: #122), so the build leaves them out.
+ * Their four passages are unchanged, so their timing is what the new recording will have: the clock
+ * they give, with the song at the end read at the same pace. No walk is made during the song.
+ */
+function narratorsClock(e: EventDetail, lang: Lang) {
+  const file = path.join(root, 'content/events/third-age/2941-04-26-unexpected-party/audio', `${lang}.yaml`);
+  const take = YAML.parse(fs.readFileSync(file, 'utf8')) as { duration: number; starts: Record<string, number> };
+  const starts = e.narration.map((n) => take.starts[n.id] ?? take.duration);
+  const words = e.narration.at(-1)!.text[lang]!.split(/\s+/).length;
+  const duration = take.starts.song === undefined ? take.duration + words / 2.4 : take.duration;
+  return new EventClock({ ...e, audioFiles: { [lang]: { src: '', starts, duration } } }, lang);
+}
+
 /** Every walk of an event that is on the tile, with its speed on each clock the event has. */
 function walks(e: EventDetail) {
-  // A recording that no longer reads the words on screen is left out of the build: muted then.
-  const clocks = [null, ...LANGS.filter((l) => e.audioFiles[l])].map((lang) => ({ lang, clock: new EventClock(e, lang) }));
+  // A recording that no longer reads the words on screen is left out of the build.
+  const clocks = [
+    { name: 'muted', clock: new EventClock(e, null) },
+    ...LANGS.filter((l) => e.audioFiles[l]).map((l) => ({ name: l as string, clock: new EventClock(e, l) })),
+    ...(e.id === 'unexpected-party'
+      ? LANGS.filter((l) => !e.audioFiles[l]).map((l) => ({ name: `${l}, as the narrator reads it`, clock: narratorsClock(e, l) }))
+      : []),
+  ];
   return e.tracks.flatMap((track) => track.keyframes.slice(1).flatMap((b, i) => {
     const a = track.keyframes[i];
     const mid = samplePose(track, (a.t + b.t) / 2);
     if (!mid.moving || mid.action !== 'walk' || !(onTile(a) || onTile(b))) return [];
-    return clocks.map(({ lang, clock }) => ({
+    return clocks.map(({ name, clock }) => ({
       key: `${track.characterId} ${a.t}-${b.t}`,
-      lang,
+      name,
       speed: (Math.hypot(b.x - a.x, b.z - a.z) * METRES) / (clock.secondsAt(b.t) - clock.secondsAt(a.t)),
     }));
   }));
 }
 
-describe('walking pace in every kit event (#216, #222)', () => {
+describe('walking pace in every kit event (#216, #222, #223)', () => {
   it.each(events.map((e) => e.id))('%s: everyone walks at 1.0 to 1.6 m/s, muted or heard', (id) => {
     const wrong = new Map<string, string>();
     const all = walks(event(id));
-    for (const { key, lang, speed } of all) {
-      // The listed walks may be no further out than they are today: see tests/pace-allowance.ts.
-      const [min, max] = ALLOWED[id]?.[key] ?? [SLOWEST, FASTEST];
-      if ((speed < min || speed > max) && !wrong.has(key)) wrong.set(key, `${key} (${lang ?? 'muted'}): ${speed.toFixed(2)} m/s`);
+    for (const { key, name, speed } of all) {
+      if ((speed < SLOWEST || speed > FASTEST) && !wrong.has(key)) wrong.set(key, `${key} (${name}): ${speed.toFixed(2)} m/s`);
     }
     expect(all.length).toBeGreaterThan(0);
     expect([...wrong.values()]).toEqual([]);
-  });
-
-  it('allows only walks that are still out of pace, so the list can only shrink', () => {
-    const stale = Object.entries(ALLOWED).flatMap(([id, allowed]) => {
-      const out = new Set(walks(event(id)).filter((w) => w.speed < SLOWEST || w.speed > FASTEST).map((w) => w.key));
-      return Object.keys(allowed).filter((key) => !out.has(key)).map((key) => `${id}: ${key}`);
-    });
-    expect(stale).toEqual([]);
-    expect(Object.keys(ALLOWED)).toEqual(['unexpected-party']);
   });
 });
