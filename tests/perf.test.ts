@@ -1,9 +1,15 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer, request, type IncomingHttpHeaders } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { MATRIX, PROFILES } from '../scripts/perf/profiles';
-import { failures, kindOf, landed, peaks, reportMarkdown, timeMarks, type Result } from '../scripts/perf/report';
-import { pickScenarios, plan, SCENARIOS } from '../scripts/perf/scenarios';
+import { countsMarkdown, failures, kindOf, landed, peaks, reportMarkdown, timeMarks, type Result } from '../scripts/perf/report';
+import { countVisits, pickScenarios, plan, SCENARIOS } from '../scripts/perf/scenarios';
+import { gzipModels } from '../scripts/perf/serve';
 import { canvasSample, captionMoments, smokeFailures, SMOKE, type CaptionSeen, type Smoke } from '../scripts/perf/smoke';
 import { RENDER_BUDGETS } from '../src/scene/quality';
 import { parseRoute } from '../src/routes';
@@ -25,7 +31,7 @@ describe('the command', () => {
   // Node runs it as written, without a bundler: every module it reaches (the site's quality and
   // frame figures among them) has to name its imports in full. Vitest and Vite would not notice.
   it('loads under plain Node', () => {
-    const run = 'await import("./scripts/perf/report.ts"); await import("./scripts/perf/scenarios.ts"); await import("./src/perfStats.ts")';
+    const run = 'await import("./scripts/perf/report.ts"); await import("./scripts/perf/scenarios.ts"); await import("./scripts/perf/serve.ts"); await import("./src/perfStats.ts")';
     expect(() => execFileSync(process.execPath, ['--input-type=module', '-e', run], { stdio: 'pipe' })).not.toThrow();
   });
 });
@@ -384,5 +390,96 @@ describe('the smoke checks', () => {
     expect(md).toContain('| laptop-firefox | firefox 155.0 | drawn | t=0.5 | – | none | ✗ |');
     expect(md.indexOf('### Smoke checks')).toBeLessThan(md.indexOf('### android-mid'));
     expect(md).toContain('- laptop-firefox · smoke:');
+  });
+});
+
+describe('the counts gate, `npm run perf -- --counts` (#199)', () => {
+  const events = ['roast-mutton', 'unexpected-party', 'riddles-in-the-dark'];
+  const said = (visits: ReturnType<typeof countVisits>) => visits.map((v) => `${v.profile.name} ${v.scenario.name}`);
+
+  it('counts every staged event at every quality on a laptop, and at low on a phone', () => {
+    const visits = said(countVisits(undefined, undefined, events));
+    for (const id of events) {
+      for (const q of ['low', 'medium', 'high']) expect(visits).toContain(`laptop ${id}-${q}`);
+      expect(visits).toContain(`android-mid ${id}-low`);
+    }
+    expect(visits.filter((v) => v.startsWith('android-mid'))).toHaveLength(events.length);
+  });
+
+  it('counts the views that are not events too', () => {
+    const visits = said(countVisits(undefined, undefined, events));
+    for (const name of ['front-door', 'world-erebor', 'quest-of-erebor']) expect(visits).toContain(`laptop ${name}`);
+    expect(visits).toHaveLength(events.length * 4 + 3);
+  });
+
+  it('takes --only and --profile', () => {
+    expect(said(countVisits('roast-mutton', undefined, events)))
+      .toEqual(['laptop roast-mutton-low', 'laptop roast-mutton-medium', 'laptop roast-mutton-high', 'android-mid roast-mutton-low']);
+    expect(said(countVisits('roast-mutton', 'android-mid', events))).toEqual(['android-mid roast-mutton-low']);
+    expect(said(countVisits('world-erebor', undefined, events))).toEqual(['laptop world-erebor']);
+  });
+
+  // A gate that measures nothing would be green for the wrong reason.
+  it('refuses to run with nothing to count', () => {
+    expect(() => countVisits(undefined, undefined, [])).toThrow(/no staged event/);
+    expect(() => countVisits(undefined, 'iphone', events)).toThrow(/nothing to count/);
+    expect(() => countVisits('smoke', undefined, events)).toThrow(/smoke/);
+  });
+
+  it('reports the counts and what is over, with no times or frame rates', () => {
+    const report = countsMarkdown([
+      result({ scenario: 'roast-mutton-low', profile: 'laptop', quality: 'low', drawCalls: { value: 151, t: 0.5 } }),
+      result({ scenario: 'riddles-in-the-dark-low', profile: 'laptop', quality: 'low', broken: 'Timeout 180000ms exceeded.' }),
+    ], { date: '2026-12-08', commit: 'abc1234' });
+    expect(report).toContain('| roast-mutton-low | low | **151** / 150 ✗ |');
+    expect(report).toContain('laptop · roast-mutton-low: 151 draw calls at t=0.5, over the low budget of 150');
+    expect(report).toContain('laptop · riddles-in-the-dark-low: Timeout 180000ms exceeded.');
+    expect(report).not.toMatch(/Times|fps|Bytes/);
+  });
+});
+
+describe('the harness sends a model as GitHub Pages does (#209)', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'ardatir-serve-'));
+  const glb = Buffer.alloc(20_000, 'ardatir');
+  mkdirSync(path.join(root, 'data/models'), { recursive: true });
+  writeFileSync(path.join(root, 'data/models/a b.glb'), glb);
+  writeFileSync(path.join(root, 'data/models/a.mp3'), glb);
+
+  async function get(url: string, accept: string) {
+    const handle = gzipModels(root);
+    const server = createServer((req, res) => handle(req, res, () => { res.statusCode = 299; res.end(); }));
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+    try {
+      // Not fetch: it would unpack the body, and what was on the wire is what is being checked.
+      return await new Promise<{ status?: number; headers: IncomingHttpHeaders; body: Buffer }>((resolve, reject) => {
+        const { port } = server.address() as AddressInfo;
+        request({ port, host: '127.0.0.1', path: url, headers: { 'accept-encoding': accept } }, (res) => {
+          const parts: Buffer[] = [];
+          res.on('data', (d: Buffer) => parts.push(d));
+          res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(parts) }));
+        }).on('error', reject).end();
+      });
+    } finally {
+      server.close();
+    }
+  }
+
+  it('gzips a .glb for a browser that takes gzip', async () => {
+    const got = await get('/data/models/a%20b.glb?v=1', 'gzip, deflate, br');
+    expect(got.status).toBe(200);
+    expect(got.headers['content-encoding']).toBe('gzip');
+    expect(got.headers['content-type']).toBe('model/gltf-binary');
+    expect(got.headers['content-length']).toBe(String(got.body.length));
+    expect(got.body.length).toBeLessThan(glb.length / 2);
+    expect(gunzipSync(got.body).equals(glb)).toBe(true);
+  });
+
+  it.each([
+    ['/data/models/a.mp3', 'gzip'],
+    ['/data/models/a%20b.glb', 'identity'],
+    ['/data/models/missing.glb', 'gzip'],
+    ['/..%2F..%2Fetc%2Fx.glb', 'gzip'],
+  ])('leaves %s (accept %s) to vite preview', async (url, accept) => {
+    expect((await get(url, accept)).status).toBe(299);
   });
 });

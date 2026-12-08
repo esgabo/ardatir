@@ -1,7 +1,8 @@
 // `npm run budget`: what a visitor downloads, measured on the built site (dist/, after
 // `npm run build`) and held to the budgets below. Over one, it exits 1 and names the largest
-// files. Counted the way GitHub Pages sends them: JS, CSS, HTML and JSON gzipped; .glb and .mp3
-// as they are (already compressed, and Pages does not gzip them). See docs/ART.md, "Downloads".
+// files. JS, CSS, HTML and JSON are counted gzipped, as GitHub Pages sends them; .mp3 and .glb as
+// they are on disk. Pages gzips a .glb too, so a visitor gets less than is counted: the ceiling is
+// held on the unpacked model on purpose (docs/ART.md, "Downloads").
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -177,7 +178,7 @@ export function report({ items, thirdParty }: Measurement): { ok: boolean; text:
   const of = (...budgets: Budget[]) => items.filter((i) => budgets.includes(i.budget));
   const largest = (budget: Budget) => of(budget).sort((a, b) => b.bytes - a.bytes);
   const lines = [
-    'downloads, as GitHub Pages sends them (JS, CSS, HTML, JSON gzipped; .glb, .mp3 raw)',
+    'downloads (JS, CSS, HTML, JSON gzipped; .glb, .mp3 unpacked: Pages sends models smaller)',
     ...of('firstLoad', 'indexJson', 'world').map(row),
     `cold events (${of('coldEvent').length} staged, largest first)`,
     ...largest('coldEvent').map(row),

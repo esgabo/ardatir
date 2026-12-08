@@ -15,6 +15,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # What ships has passed the render budgets, as CI checked them (#199).
+  render:
+    name: render budgets
+    uses: ./.github/workflows/render-budgets.yml
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -36,7 +41,7 @@ jobs:
           path: dist
 
   deploy:
-    needs: build
+    needs: [build, render]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

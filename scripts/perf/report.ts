@@ -114,6 +114,31 @@ function table(head: string[], rows: string[][]): string {
   return [head, head.map(() => '---'), ...rows].map((r) => `| ${r.join(' | ')} |`).join('\n');
 }
 
+/** A peak against its quality's budget, marked when over. */
+function cost(r: Result, key: 'drawCalls' | 'triangles'): string {
+  const max = RENDER_BUDGETS[r.quality][key], v = r[key].value;
+  return v > max ? `**${count(v)}** / ${count(max)} ✗` : `${count(v)} / ${count(max)}`;
+}
+
+function countsTable(results: readonly Result[]): string {
+  return table(['Scenario', 'Quality', 'Draw calls / budget', 'at t', 'Triangles / budget', 'at t'],
+    results.map((r) => [r.scenario, r.quality, cost(r, 'drawCalls'), at(r.drawCalls.t), cost(r, 'triangles'), at(r.triangles.t)]));
+}
+
+const COUNTS_HEADING = '#### Render counts (peaks over 40 moments, shadow pass included)';
+
+const failed = (lines: readonly string[]) => lines.map((f) => `- ${f}`).join('\n') || 'None.';
+
+/** The report of `--counts`: what gates, and nothing a slow runner could make look wrong. */
+export function countsMarkdown(results: readonly Result[], meta: { date: string; commit: string }): string {
+  const out = [`## Render counts, ${meta.date} (${meta.commit})`];
+  for (const profile of [...new Set(results.map((r) => r.profile))]) {
+    out.push(`### ${profile}`, COUNTS_HEADING, countsTable(results.filter((r) => r.profile === profile && !r.broken)));
+  }
+  out.push('### Failures', failed(results.flatMap(failures)));
+  return out.join('\n\n') + '\n';
+}
+
 function smokeTable(smoke: readonly Smoke[]): string {
   return table(['Profile', 'Browser', 'Front door', 'Played to', 'Captions', 'Console errors', 'Result'], smoke.map((s) => {
     const inside = s.captions.filter((c) => !captionProblem(c)).length;
@@ -138,10 +163,6 @@ export function reportMarkdown(results: readonly Result[], meta: { date: string;
   for (const profile of [...new Set(results.map((r) => r.profile))]) {
     const rows = results.filter((r) => r.profile === profile);
     const measured = rows.filter((r) => !r.broken);
-    const cost = (r: Result, key: 'drawCalls' | 'triangles') => {
-      const max = RENDER_BUDGETS[r.quality][key], v = r[key].value;
-      return v > max ? `**${count(v)}** / ${count(max)} ✗` : `${count(v)} / ${count(max)}`;
-    };
     const time = (r: Result, key: TimeMark['time']) => {
       const mark = timeMarks(r).find((m) => m.time === key);
       return mark ? `${seconds(r[key])} ${mark.over ? '⚠ ' : ''}(≤ ${mark.target / 1000} s)` : seconds(r[key]);
@@ -150,13 +171,12 @@ export function reportMarkdown(results: readonly Result[], meta: { date: string;
     const total = (r: Result) => Object.values(r.bytes).reduce((a, b) => a + b, 0);
     out.push(
       `### ${profile}`,
-      '#### Render counts (peaks over 40 moments, shadow pass included)',
-      table(['Scenario', 'Quality', 'Draw calls / budget', 'at t', 'Triangles / budget', 'at t'],
-        measured.map((r) => [r.scenario, r.quality, cost(r, 'drawCalls'), at(r.drawCalls.t), cost(r, 'triangles'), at(r.triangles.t)])),
+      COUNTS_HEADING,
+      countsTable(measured),
       '#### Times (⚠ over target)',
       table(['Scenario', 'First paint', 'First canvas frame', '`ready()`'],
         measured.map((r) => [r.scenario, time(r, 'firstPaint'), time(r, 'firstFrame'), time(r, 'ready')])),
-      '#### Bytes transferred',
+      '#### Bytes on the wire (as GitHub Pages compresses them; `npm run budget` counts models unpacked)',
       table(['Scenario', ...kinds, 'Total'],
         measured.map((r) => [r.scenario, ...kinds.map((k) => (r.bytes[k] ? kB(r.bytes[k]!) : '–')), kB(total(r))])),
       `Recordings fetched: ${[...new Set(rows.flatMap((r) => r.recordings))].join(', ') || 'none'}`,
@@ -169,10 +189,9 @@ export function reportMarkdown(results: readonly Result[], meta: { date: string;
     ...smoke.flatMap((r) => r.errors.map((e) => `- ${r.profile} · smoke: ${e}`)),
     ...results.flatMap((r) => r.errors.map((e) => `- ${r.profile} · ${r.scenario}: ${e}`)),
   ];
-  const failed = [...smoke.flatMap(smokeFailures), ...results.flatMap(failures)].map((f) => `- ${f}`);
   out.push(
     '### Console errors', errors.join('\n') || 'None.',
-    '### Failures', failed.join('\n') || 'None.',
+    '### Failures', failed([...smoke.flatMap(smokeFailures), ...results.flatMap(failures)]),
   );
   return out.join('\n\n') + '\n';
 }

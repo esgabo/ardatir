@@ -1,10 +1,11 @@
-// `npm run perf -- [--only <event>|<scenario>|smoke] [--profile <name>]`: the emulated performance run (#30).
+// `npm run perf -- [--only <event>|<scenario>|smoke] [--profile <name>] [--counts]`: the emulated performance run (#30).
 // It builds nothing: it serves the dist/ already there with `vite preview`, runs the smoke checks
 // (smoke.ts) on every profile and visits each scenario cold on the Chromium ones, and writes
 // out/perf/<date>/report.md, report.json and screenshots. It exits 1 on a smoke check, a render
 // budget (src/scene/quality.ts), a recording on a muted visit or a scene that was not whole; times
 // and frame rates never fail it. Needs Playwright's three browsers (docs/LOCAL.md, "Performance
-// runs"); CI does not run it.
+// runs"). `--counts` is the part that gates and nothing else, on Chromium: the render counts of
+// every staged event (`countVisits`), which CI runs (.github/workflows/render-budgets.yml, #199).
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -14,8 +15,9 @@ import { chromium, devices, firefox, webkit, type Browser, type BrowserContext, 
 import { preview } from 'vite';
 import { frameStats } from '../../src/perfStats.ts';
 import { BROWSER_ARGS, STORAGE, type Profile } from './profiles.ts';
-import { failures, kindOf, landed, peaks, reportMarkdown, type Result, type Sample } from './report.ts';
-import { plan, type Scenario } from './scenarios.ts';
+import { countsMarkdown, failures, kindOf, landed, peaks, reportMarkdown, type Result, type Sample } from './report.ts';
+import { countVisits, plan, type Scenario } from './scenarios.ts';
+import { gzipModels } from './serve.ts';
 import { canvasSample, captionMoments, SMOKE, smokeFailures, type CaptionSeen, type Smoke } from './smoke.ts';
 
 /** Moments the render counts are read at, evenly spaced over t. */
@@ -58,6 +60,16 @@ function instrument(storage: Record<string, string>): void {
     clearInterval(wait);
     void page.ardatir.ready().then(() => { notes.ready = performance.now(); });
   }, 20);
+}
+
+/** Runs in the page before anything else: nothing is ever painted, only submitted and counted. */
+function paintNothing(): void {
+  const real = HTMLCanvasElement.prototype.getContext as (this: HTMLCanvasElement, ...args: unknown[]) => unknown;
+  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: unknown[]) {
+    const context = real.apply(this, args);
+    if (args[0] === 'webgl2' && context) (context as WebGL2RenderingContext).enable((context as WebGL2RenderingContext).RASTERIZER_DISCARD);
+    return context;
+  } as typeof HTMLCanvasElement.prototype.getContext;
 }
 
 /**
@@ -224,7 +236,8 @@ function listen(page: Page, errors: string[]): void {
   });
 }
 
-async function measure(browser: Browser, base: string, profile: Profile, scenario: Scenario, shot: string): Promise<Result> {
+/** One cold visit. With no `shot` only what gates is read: no slow line, screenshot or frame rate. */
+async function measure(browser: Browser, base: string, profile: Profile, scenario: Scenario, shot?: string): Promise<Result> {
   const result: Result = {
     scenario: scenario.name, profile: profile.name, kind: scenario.kind, quality: scenario.quality, url: scenario.hash,
     bytes: {}, recordings: [], errors: [],
@@ -233,6 +246,7 @@ async function measure(browser: Browser, base: string, profile: Profile, scenari
   const context = await newContext(browser, profile);
   try {
     await context.addInitScript(instrument, STORAGE);
+    if (!shot) await context.addInitScript(paintNothing);
     const page = await context.newPage();
     listen(page, result.errors);
 
@@ -249,27 +263,29 @@ async function measure(browser: Browser, base: string, profile: Profile, scenari
       const kind = kindOf(r.url, r.type);
       result.bytes[kind] = (result.bytes[kind] ?? 0) + e.encodedDataLength;
     });
-    if (profile.network) {
+    if (shot && profile.network) {
       const { latencyMs, downKbps, upKbps } = profile.network;
       await cdp.send('Network.emulateNetworkConditions', {
         offline: false, latency: latencyMs, downloadThroughput: (downKbps * 1000) / 8, uploadThroughput: (upKbps * 1000) / 8,
       });
     }
     const throttle = (rate: number) => cdp.send('Emulation.setCPUThrottlingRate', { rate });
-    await throttle(profile.cpuThrottle);
+    const slow = shot ? profile.cpuThrottle : 1;
+    await throttle(slow);
 
     await visit(page, base, scenario.hash);
     Object.assign(result, await page.evaluate(() => ({
       ...(window as Instrumented).perfNotes,
       firstPaint: performance.getEntriesByType('paint').find((e) => e.name === 'first-paint')?.startTime,
     })));
-    await page.screenshot({ path: shot, timeout: TIMEOUT_MS });
+    if (shot) await page.screenshot({ path: shot, timeout: TIMEOUT_MS });
 
     // What a frame costs does not depend on the processor, so count at full speed.
     await throttle(1);
     Object.assign(result, peaks(await renderSamples(page)));
+    if (!shot) return result;
 
-    await throttle(profile.cpuThrottle);
+    await throttle(slow);
     const play = page.locator('#play');
     if (await play.isVisible()) {
       await page.evaluate(() => (window as Instrumented).ardatir.seek(0));
@@ -301,14 +317,18 @@ function watchable(): string[] {
 }
 
 async function main(): Promise<void> {
-  const { values } = parseArgs({ options: { only: { type: 'string' }, profile: { type: 'string' } } });
+  const { values } = parseArgs({ options: { only: { type: 'string' }, profile: { type: 'string' }, counts: { type: 'boolean' } } });
   if (!fs.existsSync('dist/index.html')) throw new Error('there is no dist/ to measure: run `npm run build` first');
-  const run = plan(values.only, values.profile, watchable());
+  const visits = values.counts ? countVisits(values.only, values.profile, watchable()) : [];
+  const run = values.counts ? { measure: [], scenarios: [], smoke: [] } : plan(values.only, values.profile, watchable());
 
   const date = new Date().toLocaleDateString('en-CA');
   const out = path.join('out', 'perf', date);
   fs.mkdirSync(out, { recursive: true });
-  const server = await preview({ preview: { port: 0, host: '127.0.0.1' }, logLevel: 'warn' });
+  const server = await preview({
+    preview: { port: 0, host: '127.0.0.1' }, logLevel: 'warn',
+    plugins: [{ name: 'as-github-pages', configurePreviewServer: (s) => { s.middlewares.use(gzipModels('dist')); } }],
+  });
   const results: Result[] = [];
   const smoke: Smoke[] = [];
   const browsers = new Map<Profile['engine'], Promise<Browser>>();
@@ -328,6 +348,10 @@ async function main(): Promise<void> {
         smoke.push({ profile: profile.name, version: '', captions: [], errors: [], broken: [(e as Error).message.replace(/\s*[╔║╚═╗╝]+\s*/g, ' ').trim()] });
       }
     }
+    for (const { profile, scenario } of visits) {
+      console.log(`${profile.name} · ${scenario.name}`);
+      results.push(await measure(await browserFor(profile), base, profile, scenario));
+    }
     for (const profile of run.measure) {
       for (const scenario of run.scenarios) {
         console.log(`${profile.name} · ${scenario.name}`);
@@ -340,7 +364,7 @@ async function main(): Promise<void> {
   }
 
   const meta = { date, commit: commit() };
-  fs.writeFileSync(path.join(out, 'report.md'), reportMarkdown(results, meta, smoke));
+  fs.writeFileSync(path.join(out, 'report.md'), values.counts ? countsMarkdown(results, meta) : reportMarkdown(results, meta, smoke));
   fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify({ ...meta, smoke, results }, null, 2) + '\n');
   const failed = [...smoke.flatMap(smokeFailures), ...results.flatMap(failures)];
   console.log(`\n${path.join(out, 'report.md')}`);
