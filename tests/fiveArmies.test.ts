@@ -114,7 +114,7 @@ describe("a desktop paused on the battle: the Eagles' mark is clear of the card 
     expect(drawn).toBeGreaterThan(200);
     expect(touching).toEqual([]);
     expect(close).toEqual([]);
-  });
+  }, 60_000); // every moment of the battle is drawn: a few seconds here, more than vitest's five on CI
 });
 
 // The ground by the Gate is steep, so a few miles of it are a long way up the screen: the ring has to be one there.
