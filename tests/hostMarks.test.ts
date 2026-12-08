@@ -217,10 +217,17 @@ describe('buildMark', () => {
 
   it('keeps everything on the ground it stands on, over a hill', () => {
     const hill = (x: number) => (x > 50 ? 3 : 0);
-    for (const mark of ['column', 'mass', 'swarm', 'trickle', 'fleet'] as const) {
+    for (const mark of ['column', 'mass', 'trickle', 'fleet'] as const) {
       const m = buildMark(mark, place({ ground: hill }));
       for (let i = 0; i < m.positions.length; i += 3) expect(m.positions[i + 1], mark).toBeGreaterThanOrEqual(hill(m.positions[i]) - 1e-9);
     }
+  });
+
+  // Each speck at the height of its own ground strings a swarm up a mountainside, on a map read from above (#225).
+  it('lays a swarm out as one body at the height of its own place, however steep the side', () => {
+    const steep = (x: number, z: number) => 3 * x - 5 * z;
+    const level = buildMark('swarm', place({ ground: () => steep(50, 20) }));
+    expect(buildMark('swarm', place({ ground: steep }))).toEqual(level);
   });
 
   it('lays each speck of a swarm flat, so a steep side does not smear it into a bar (#143)', () => {

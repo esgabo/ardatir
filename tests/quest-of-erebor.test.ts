@@ -83,7 +83,7 @@ describe('the Quest of Erebor, told over the map', () => {
     // wolves leave their place to close round behind Thorin's company (#219, tests/fiveArmies.test.ts), so they are
     // looked for in the valley when the armies meet.
     it('lets the goblins and the wolves into the valley between the Gate and Dale, with the elves south of them and the men and dwarves together to the east', () => {
-      const MET = 0.834;
+      const MET = arc.scenes.find((s) => s.event === 'battle-of-five-armies')!.t;
       for (const t of [MET, 0.85, 0.858]) {
         const goblins = one(GOBLINS, t), wargs = one('wargs', MET);
         for (const l of [goblins, wargs]) {
@@ -107,9 +107,8 @@ describe('the Quest of Erebor, told over the map', () => {
       const near = (l: ReturnType<typeof hostLook>) => l.on && Math.hypot(l.x - dale.x, l.z - dale.z) < 1.5;
       const sally = first(THORIN, (l) => Math.hypot(l.x - gate.x, l.z - gate.z) > 0.05);
       const eagles = first(EAGLES, near), beorn = first('Beorn', near), thinning = first(GOBLINS, (l) => l.fade < 1);
-      // Joined as the telling marks it: its `battle` beat. The sally set off earlier than the armies' last steps so
-      // that the company is surrounded before the Eagles come, who keep their time (#219).
-      const joined = arc.beats.find((b) => b.id === 'battle')!.t;
+      // Joined as the telling marks it: the battle's own scene, which lights as the armies close (#225).
+      const joined = arc.scenes.find((s) => s.event === 'battle-of-five-armies')!.t;
       expect(sally).toBeGreaterThan(joined);
       expect(eagles).toBeGreaterThan(sally);
       expect(beorn).toBeGreaterThan(eagles);

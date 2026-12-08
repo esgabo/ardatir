@@ -583,6 +583,8 @@ export interface HostKeyframe {
   action?: HostAction;
   mark?: HostMark;
   weight?: number;
+  /** `false`: from here to the next keyframe the host is drawn without its name (a dash its name could not follow). */
+  named?: boolean;
 }
 
 /** A host on the map: a faction (its name and banner colour) or its own `label` and `color`, never both. */

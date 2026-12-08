@@ -3,6 +3,7 @@
 
 import type * as THREE from 'three';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { NAME_MIN_GAP } from '../src/scene/hosts.ts';
 import { bandOn, DESKTOP, overlap, PHONE, roadThrough, triangleOn, worldPage, type Box } from './helpers/worldPage.ts';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -50,8 +51,9 @@ describe('the map on a phone, from the real content (#179)', () => {
   });
 
   // The review of PR 196: hosts' names lay across roads and across other hosts' tails.
+  // (At 0.83 of the Quest of Erebor the wolves run unnamed, so five of the six hosts there are named, #225.)
   it.each([
-    ['the-quest-of-erebor', 0.83, { w: 1280, h: 800 }, 6], ['the-quest-of-erebor', 0.79, PHONE, 3], ['the-fall-of-gondolin', 0.69, PHONE, 3],
+    ['the-quest-of-erebor', 0.83, { w: 1280, h: 800 }, 5], ['the-quest-of-erebor', 0.79, PHONE, 3], ['the-fall-of-gondolin', 0.69, PHONE, 3],
   ] as const)('%s at %f: no host\'s name lies across a road or a tail', (arc, t, size, named) => {
     const page = worldPage({ arc, t, size });
     expect(page.hosts.length).toBe(named);
@@ -154,7 +156,7 @@ const MEASURED = {
 const scaled = (widths: Record<string, number>, by: number): Record<string, number> => Object.fromEntries(Object.entries(widths).map(([name, w]) => [name, Math.round(w * by)]));
 const STEP = 0.00025, FROM = 0.804, TO = 0.872;
 /** The shortest a name may be on, or off between two showings, in `t`: about two seconds of the telling. */
-const BLINK = 0.01;
+const BLINK = NAME_MIN_GAP;
 
 /** Every name's showing, sample by sample, as the telling plays from `FROM` to `TO` on a phone. */
 function played(lang: 'en' | 'es', widths: Record<string, number>): Map<string, boolean[]> {

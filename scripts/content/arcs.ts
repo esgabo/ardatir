@@ -12,7 +12,7 @@ import {
   type LocalizedText, type MapId, type NarrationAudio, type NarrationSegment, type Place,
   type Road, type Status,
 } from '../../src/data/types.ts';
-import { hostAt, type PlaceXZ } from '../../src/scene/hosts.ts';
+import { hostAt, NAME_MIN_GAP, type PlaceXZ } from '../../src/scene/hosts.ts';
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -335,7 +335,7 @@ function readHosts(C: ArcContext, sf: string, v: unknown, W: ArcWorld, onMap: On
       h.keyframes.forEach((k, j) => {
         const kw = `${what}.keyframes[${j}]`;
         if (!isObj(k) || typeof k.t !== 'number') { C.error(sf, `${kw}: needs a time t, 0–1`); return; }
-        C.keys(sf, k, ['t', 'at', 'x', 'z', 'action', 'mark', 'weight'], kw);
+        C.keys(sf, k, ['t', 'at', 'x', 'z', 'action', 'mark', 'weight', 'named'], kw);
         if (k.t < lt || k.t < 0 || k.t > 1) C.error(sf, `${kw}: t must rise from 0 to 1`);
         lt = k.t;
         // A place wherever one exists: it reads better than numbers and survives the map being
@@ -371,15 +371,39 @@ function readHosts(C: ArcContext, sf: string, v: unknown, W: ArcWorld, onMap: On
           else keyMark = String(k.mark) as HostMark;
         }
         const keyWeight = k.weight === undefined ? undefined : readWeight(C, sf, k.weight, `${kw}.weight`, false);
+        if (k.named !== undefined && typeof k.named !== 'boolean') C.error(sf, `${kw}.named: true or false`);
         keyframes.push({
+          ...k.named === false ? { named: false } : {},
           t: k.t, ...at ? { at } : {}, ...x !== undefined ? { x } : {}, ...z !== undefined ? { z } : {},
           ...action ? { action } : {}, ...keyMark ? { mark: keyMark } : {}, ...keyWeight !== undefined ? { weight: keyWeight } : {},
         });
       });
     }
+    checkQuiet(C, sf, what, keyframes);
     hosts.push({ ...faction ? { faction } : {}, ...label ? { label } : {}, ...color ? { color } : {}, mark, weight: weight ?? 1, keyframes });
   });
   return hosts;
+}
+
+/**
+ * A quiet stretch (`named: false`, from a keyframe to the next that does not say it) must not itself make the name
+ * blink: it lasts at least `NAME_MIN_GAP` when the name comes back after it, and so does any stretch it is named.
+ */
+function checkQuiet(C: ArcContext, sf: string, what: string, keyframes: readonly HostKeyframe[]): void {
+  const quiet = (k: HostKeyframe) => k.named === false;
+  if (!keyframes.some(quiet)) return;
+  const short = (from: number, to: number) => to - from > 1e-9 && to - from < NAME_MIN_GAP - 1e-9;
+  let from = 0;
+  for (let i = 1; i <= keyframes.length; i++) {
+    if (i < keyframes.length && quiet(keyframes[i]) === quiet(keyframes[from])) continue;
+    const unnamed = quiet(keyframes[from]);
+    const start = keyframes[from].t, end = keyframes[i]?.t ?? 1;
+    // Quiet to the end of the host's keyframes is quiet for good: no name comes back, so nothing blinks.
+    if ((!unnamed || i < keyframes.length) && short(start, end)) {
+      C.error(sf, `${what}.keyframes[${from}].named: ${unnamed ? 'unnamed' : 'named'} from t = ${start} to ${end}, less than ${NAME_MIN_GAP}, which reads as a blink`);
+    }
+    from = i;
+  }
 }
 
 /**

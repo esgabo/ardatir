@@ -820,6 +820,11 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'a host keyframe at an unknown place', changes: [{ file: RIDE_STAGING, replace: ['{ t: 0.1, at: bag-end, action: hold }', '{ t: 0.1, at: hobbiton, action: hold }'] }], error: 'hosts[0].keyframes[0].at: unknown place "hobbiton"' },
   { name: 'a host keyframe off every map', changes: [{ file: RIDE_STAGING, replace: ['{ t: 0.5, x: 10, z: -4, action: march, mark: trickle, weight: 1 }', '{ t: 0.5, x: 900, z: -4, action: march }'] }], error: 'hosts[0].keyframes[1].x: 900 is off every map' },
   { name: 'a host doing something the map has no word for', changes: [{ file: RIDE_STAGING, replace: ['action: march', 'action: walk'] }], error: 'hosts[0].keyframes[1].action: one of march, ride, sail, fly, flee, hold, fight, fade' },
+  // A quiet stretch must not itself be a blink (#225).
+  { name: 'a host named by anything but yes or no', changes: [{ file: RIDE_STAGING, replace: ['{ t: 0.1, at: bag-end, action: hold }', '{ t: 0.1, at: bag-end, action: hold, named: quiet }'] }], error: 'hosts[0].keyframes[0].named: true or false' },
+  { name: 'a host unnamed for a moment too short to read as anything but a blink', changes: [{ file: RIDE_STAGING, replace: ['{ t: 0.5, x: 10, z: -4, action: march, mark: trickle, weight: 1 }\n      - { t: 0.6,', '{ t: 0.5, x: 10, z: -4, action: march, mark: trickle, weight: 1, named: false }\n      - { t: 0.505,'] }], error: 'hosts[0].keyframes[1].named: unnamed from t = 0.5 to 0.505, less than 0.01' },
+  { name: 'a host named for a moment before it goes quiet', changes: [{ file: RIDE_STAGING, replace: ['{ t: 0.5, x: 10, z: -4, action: march, mark: trickle, weight: 1 }', '{ t: 0.105, x: 10, z: -4, action: march, named: false }'] }], error: 'hosts[0].keyframes[0].named: named from t = 0.1 to 0.105, less than 0.01' },
+  { name: 'a host named for a moment at the end', changes: [{ file: RIDE_STAGING, replace: ['{ t: 0.5, x: 10, z: -4, action: march, mark: trickle, weight: 1 }\n      - { t: 0.6, at: rivendell, action: hold }', '{ t: 0.5, x: 10, z: -4, action: march, named: false }\n      - { t: 0.995, at: rivendell, action: hold }'] }], error: 'hosts[0].keyframes[2].named: named from t = 0.995 to 1, less than 0.01' },
   { name: 'host keyframes out of order', changes: [{ file: RIDE_STAGING, replace: ['{ t: 0.6, at: rivendell, action: hold }', '{ t: 0.2, at: rivendell, action: hold }'] }], error: 'hosts[0].keyframes[2]: t must rise from 0 to 1' },
   // `roads`: a journey painted along its waypoints
   { name: 'a road along an unknown journey', changes: [{ file: RIDE_STAGING, replace: ['journey: the-road', 'journey: the-sea'] }], error: 'roads[0].journey: unknown journey "the-sea"' },
@@ -1125,6 +1130,13 @@ describe('broken content', () => {
     const r = buildWith([{ file: STAGING, replace: ['      - { t: 0.4, x: 1.5, z: -1.5, action: talk }\n', '      - { t: 0.4, x: 1.5, z: -1.5, action: talk }\n      - { t: 0.49, x: 0.5025, z: -3, action: run }\n      - { t: 0.515, x: 0.5025, z: 3, action: run }\n'] }]);
     expect(r.errors).toEqual([]);
     expect(r.warnings.some((w) => /bilbo and gandalf walk through each other at t = 0\.50/.test(w)), r.warnings.join('\n')).toBe(true);
+  });
+
+  // A host may run unnamed, on the staging's word (#225).
+  it('reads a quiet stretch of a host, and drops a `named: true` that says nothing', () => {
+    const r = buildWith([{ file: RIDE_STAGING, replace: ['{ t: 0.1, at: bag-end, action: hold }\n      - { t: 0.5, x: 10, z: -4, action: march, mark: trickle, weight: 1 }', '{ t: 0.1, at: bag-end, action: hold, named: true }\n      - { t: 0.5, x: 10, z: -4, action: march, named: false }'] }]);
+    expect(r.errors).toEqual([]);
+    expect(r.arcDetails.find((a) => a.id === 'the-ride')!.hosts[0].keyframes.map((k) => k.named)).toEqual([undefined, false, undefined]);
   });
 
   // Two hosts on one spot are drawn on one another: a body of people cannot be told from another (#141).

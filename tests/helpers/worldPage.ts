@@ -122,16 +122,19 @@ export function worldPage({ year, arc: arcId, t = 0, focus, lang = 'en', size = 
     });
   const names = boxes((c) => c.startsWith('world-label'), (el) => el.offsetWidth, (el) => (el.className.includes('region') ? 20 : 16));
   const marks = boxes((c) => c.startsWith('world-diamond'), () => 18, () => 18);
+  /** The diamonds now, as big as a browser draws them. */
+  const diamonds = (): Box[] => boxes((c) => c.startsWith('world-diamond'), () => 24, () => 24);
   // Draped over the land, as the roads are drawn.
   const roads = (scope?.roads ?? []).flatMap((r) => r.legs.map((l) => samplePath(l.path, 2).map(({ x, z }) => onto(new THREE.Vector3(x, Math.max(0, heightAt(geo, x, z)), z)))));
-  // The hosts' names, as wide as the stage guesses them before the page has measured one, and the tails drawn
-  // behind the hosts that march in a column, a thread or a fleet.
-  const hosts = objects.filter((o) => o.visible && o.element?.className.startsWith('world-host')).map((o) => {
+  // The hosts' names, as wide as the page measured them (else as the stage guesses them before it has), and the tails
+  // drawn behind the hosts that march in a column, a thread or a fleet.
+  const hostNames = (): Box[] => objects.filter((o) => o.visible && o.element?.className.startsWith('world-host')).map((o) => {
     const el = o.element!, text = el.kids[1].textContent, at = onto(o.position), lines = text.split('\n');
-    const w = 14 + Math.max(...lines.map((l) => l.length)) * 5.4, h = lines.length > 1 ? 30 : 18;
+    const w = widths?.[lines.join(' ')] ?? 14 + Math.max(...lines.map((l) => l.length)) * 5.4, h = lines.length > 1 ? 30 : 18;
     const x = at.x + parseFloat(el.style.marginLeft ?? '0'), y = at.y + parseFloat(el.style.marginTop ?? '0');
     return { text: lines.join(' '), l: x - w / 2, r: x + w / 2, t: y - h / 2, b: y + h / 2 };
   });
+  const hosts = hostNames();
   const placeXZ = (id: string) => { const p = index.places.find((x) => x.id === id)?.map; const on = Array.isArray(p) ? p.find((m) => m.on === map) : p; return typeof on === 'object' ? { x: on.x, z: on.z } : undefined; };
   const pxPerUnit = (camera.zoom * size.h) / (2 * camera.top);
   // The tails as wide as they are drawn, in pieces: each with half the width of the band there.
@@ -165,7 +168,7 @@ export function worldPage({ year, arc: arcId, t = 0, focus, lang = 'en', size = 
   /** Which names are on show now: places' as they read, hosts' as one line. */
   const shown = (): string[] => objects.filter((o) => o.visible && /^world-(label|host)/.test(o.element?.className ?? ''))
     .map((o) => (o.element!.className.startsWith('world-host') ? o.element!.kids[1].textContent.replace('\n', ' ') : o.element!.textContent));
-  return { names, marks, roads, hosts, trails, ribbons, bands, name: (text: string) => names.find((n) => n.text === text), scope, stage, seek, shown };
+  return { names, marks, roads, hosts, trails, ribbons, bands, name: (text: string) => names.find((n) => n.text === text), scope, stage, seek, shown, hostNames, diamonds };
 }
 
 export const overlap = (a: Box, b: Box): boolean => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;

@@ -3,9 +3,9 @@
 // the card.
 
 import * as THREE from 'three';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { hostAt } from '../src/scene/hosts.ts';
-import { content, DESKTOP, DESKTOP_CARD, PHONE, worldPage } from './helpers/worldPage.ts';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { hostAt, NAME_MIN_GAP } from '../src/scene/hosts.ts';
+import { content, DESKTOP, DESKTOP_CARD, PHONE, triangleOn, worldPage, type Box } from './helpers/worldPage.ts';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -66,6 +66,22 @@ describe('the order of ch. 17: the sally, the company surrounded, then the Eagle
 
   it('the Eagles keep their time', () => {
     expect(eagles).toBeLessThanOrEqual(0.842);
+  });
+
+  // #225: the armies close first. Each is where it first fights, and has stopped there, before Thorin comes out.
+  it('the armies close before the company sallies', () => {
+    const FIVE = [GOBLINS, WOLVES, 'elves-of-mirkwood', 'men-of-lake-town', 'dwarves-of-the-iron-hills'];
+    const closes = Math.max(...FIVE.map((id) => {
+      const stands = at(id, sallies);
+      return times(0.8, sallies).filter((t) => length(from(stands, at(id, t))) > 0.001).at(-1)! + STEP;
+    }));
+    expect(sallies - closes).toBeGreaterThanOrEqual(0.001);
+    // Where they stopped is where they fight (the wolves leave theirs later, to close the ring).
+    for (const id of FIVE.filter((f) => f !== WOLVES)) expect(length(from(at(id, closes), at(id, 0.862))), id).toBeLessThan(0.001);
+    // And the battle's own scene lights as they close, so the sally comes after it.
+    const lit = arc.scenes.find((s) => s.event === 'battle-of-five-armies')!.t;
+    expect(lit).toBeGreaterThanOrEqual(closes - STEP);
+    expect(lit).toBeLessThan(sallies);
   });
 
   it('the company sallies, and is surrounded only once it is out', () => {
@@ -147,4 +163,105 @@ describe('on the screen the company is ringed too, and the wolves are on no diam
     expect(length(toWolves)).toBeLessThan(80);
     expect(angle(toWolves, toGoblins)).toBeGreaterThan(100);
   });
+});
+
+// #225: names as Chromium measured them in a 1280x800 window and on a 390x844 phone.
+const NAMES = {
+  en: ['Goblins of the Misty Mountains', 'The Wargs', 'Dwarves of the Iron Hills', 'Elves of Mirkwood', 'Men of Lake-town', "Thorin's Company", 'Eagles of the Misty Mountains', 'Beorn'],
+  es: ['Trasgos de las Montañas Nubladas', 'Los wargos', 'Enanos de las Colinas de Hierro', 'Elfos del Bosque Negro', 'Hombres de la Ciudad del Lago', 'La compañía de Thorin', 'Águilas de las Montañas Nubladas', 'Beorn'],
+} as const;
+const WIDTHS = {
+  desktop: { en: [97, 65, 80, 66, 67, 62, 97, 44], es: [110, 69, 102, 82, 93, 76, 110, 44] },
+  phone: { en: [93, 62, 77, 63, 64, 59, 93, 42], es: [106, 65, 97, 79, 90, 73, 106, 42] },
+};
+const widthsOf = (screen: 'desktop' | 'phone', lang: 'en' | 'es') => Object.fromEntries(NAMES[lang].map((name, i) => [name, WIDTHS[screen][lang][i]]));
+const SCREENS = [['desktop', 'en', DESKTOP], ['desktop', 'es', DESKTOP], ['phone', 'en', PHONE], ['phone', 'es', PHONE]] as const;
+/** How far a speck wanders with the idle clock, in pixels, kept to spare. */
+const WOBBLE = 2;
+const grown = (b: Box, by: number): Box => ({ ...b, l: b.l - by, r: b.r + by, t: b.t - by, b: b.b + by });
+const between = (a: number, b: number, step = 0.00025) => Array.from({ length: Math.round((b - a) / step) + 1 }, (_, i) => a + i * step);
+
+describe.each(SCREENS)('the wolves on a %s (%s), through the whole of the held shot (#225)', (screen, lang, size) => {
+  /** At every moment: the wolves' drawn triangles on the screen, the diamonds, and the company's name. */
+  const frames = () => {
+    const page = worldPage({ arc: arc.id, t: 0.824, lang, size, widths: widthsOf(screen, lang) });
+    const camera = page.stage.camera as THREE.OrthographicCamera;
+    const mesh = page.stage.scene.getObjectByName(`host:${arc.hosts.indexOf(host(WOLVES))}:swarm`) as THREE.Mesh;
+    const company = NAMES[lang][5];
+    return between(0.824, 0.872).map((t) => {
+      page.seek(t);
+      const position = mesh.geometry.getAttribute('position');
+      const points = Array.from({ length: mesh.geometry.drawRange.count }, (_, v) => {
+        const p = new THREE.Vector3().fromBufferAttribute(position, v).project(camera);
+        return { x: (p.x * 0.5 + 0.5) * size.w, y: (-p.y * 0.5 + 0.5) * size.h };
+      });
+      const triangles = Array.from({ length: points.length / 3 }, (_, i) => points.slice(3 * i, 3 * i + 3));
+      return { t: t.toFixed(4), points, triangles, diamonds: page.diamonds(), company: page.hostNames().find((n) => n.text === company) };
+    });
+  };
+  let seen: ReturnType<typeof frames>;
+  beforeAll(() => { seen = frames(); }, 60_000);
+
+  it('are a body, never a string up the Mountain: no taller than they are wide', () => {
+    const strung = seen.filter(({ points }) => {
+      const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
+      return Math.max(...ys) - Math.min(...ys) > Math.max(...xs) - Math.min(...xs) + 2 * WOBBLE;
+    });
+    expect(strung.map((f) => f.t)).toEqual([]);
+  });
+
+  it('never run across a diamond, the Lonely Mountain\'s or any other', () => {
+    expect(seen.every((f) => f.diamonds.length > 0)).toBe(true);
+    const crossed = seen.filter((f) => f.diamonds.some((d) => f.triangles.some((tri) => triangleOn(grown(d, WOBBLE), tri))));
+    expect(crossed.map((f) => f.t)).toEqual([]);
+  });
+
+  it('put no speck under the name of Thorin\'s company', () => {
+    expect(seen.filter((f) => f.company).length).toBeGreaterThan(seen.length * 0.9);
+    const under = seen.filter((f) => f.company && f.triangles.some((tri) => triangleOn(grown(f.company!, WOBBLE), tri)));
+    expect(under.map((f) => f.t)).toEqual([]);
+  });
+});
+
+// #225: dashing round the company the wolves would lose and find their name; the staging has them run unnamed.
+describe('the wolves run unnamed from the valley to their place in the ring (#225)', () => {
+  const ringed = first(sallies, 0.884, surrounded);
+  const quiet = host(WOLVES).keyframes.find((k) => k.named === false)!.t;
+  const back = first(quiet, 0.884, (t) => at(WOLVES, t).named);
+
+  it('is quiet for long enough not to be a blink, and named again once the ring is closed and they stand', () => {
+    expect(back - quiet).toBeGreaterThanOrEqual(NAME_MIN_GAP);
+    expect(back).toBeGreaterThanOrEqual(ringed);
+    expect(back).toBeLessThanOrEqual(eagles);
+    expect(length(from(at(WOLVES, back), at(WOLVES, 0.862)))).toBeLessThan(0.001);
+  });
+
+  it.each(SCREENS)('on a %s (%s) the marks are drawn all the while, and the name comes back with the ring', (screen, lang, size) => {
+    const page = worldPage({ arc: arc.id, t: quiet, lang, size, widths: widthsOf(screen, lang) });
+    const mesh = page.stage.scene.getObjectByName(`host:${arc.hosts.indexOf(host(WOLVES))}:swarm`) as THREE.Mesh;
+    for (const t of between(quiet + 0.0002, back - 0.0002)) {
+      page.seek(t);
+      expect(mesh.visible, `t = ${t}`).toBe(true);
+      expect(page.shown(), `t = ${t}`).not.toContain(NAMES[lang][1]);
+    }
+    page.seek(back + 0.001);
+    expect(page.shown()).toContain(NAMES[lang][1]);
+  });
+});
+
+describe("a desktop paused on the battle: the Eagles' name is clear of the card (#225)", () => {
+  it.each(['en', 'es'] as const)('%s: named all the while the shot is held, with room under the card', (lang) => {
+    const page = worldPage({ arc: arc.id, t: 0.842, lang, size: DESKTOP, widths: widthsOf('desktop', lang) });
+    const card = DESKTOP_CARD, eagles = NAMES[lang][6];
+    const unnamed: string[] = [], close: string[] = [];
+    for (const t of between(0.812, 0.892)) {
+      page.seek(t);
+      const name = page.hostNames().find((n) => n.text === eagles);
+      if (!name) { if (t >= 0.842 && t <= 0.87) unnamed.push(t.toFixed(4)); continue; }
+      const room = Math.max(card.x - name.r, name.l - (card.x + card.w), card.y - name.b, name.t - (card.y + card.h));
+      if (t <= 0.872 && room < 8) close.push(`${t.toFixed(4)}: ${room.toFixed(1)} px`); // after it the camera is leaving
+    }
+    expect(unnamed).toEqual([]);
+    expect(close).toEqual([]);
+  }, 60_000);
 });

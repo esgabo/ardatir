@@ -10,6 +10,12 @@ import type { Host, HostKeyframe, HostMark } from '../data/types';
 /** A place's position on the arc's map: the caller picks the `Place.map` entry whose `on` is the arc's `map`. */
 export type PlaceXZ = (placeId: string) => { x: number; z: number } | undefined;
 
+/**
+ * The shortest a host's name may be on, or off between two showings, in `t`: less reads as a blink (#212). The build
+ * holds a quiet stretch and what is named beside it to this.
+ */
+export const NAME_MIN_GAP = 0.01;
+
 export interface HostState {
   x: number;
   z: number;
@@ -19,6 +25,8 @@ export interface HostState {
   on: boolean;
   /** How much of the mark is left, 1 → 0. A host that is not `on` has 0. */
   fade: number;
+  /** Whether its name may be shown: the staging's word (`named: false` on a keyframe), until the next keyframe. */
+  named: boolean;
   /** Radians, the way it is travelling, or last travelled: atan2(dx, dz) as a figure's, +Z (0) until it first has somewhere to go. It turns at a keyframe, as the stretch to the next begins. */
   heading: number;
 }
@@ -44,7 +52,7 @@ function resolve(k: HostKeyframe, placeXZ: PlaceXZ, what: string): { x: number; 
 export function hostAt(host: Host, t: number, placeXZ: PlaceXZ): HostState {
   const ks = host.keyframes;
   const off = (mark: HostMark, weight: number, x: number, z: number, heading: number): HostState =>
-    ({ x, z, mark, weight, on: false, fade: 0, heading });
+    ({ x, z, mark, weight, on: false, fade: 0, named: false, heading });
   if (!ks.length || t < ks[0].t) {
     const first = ks.length ? resolve(ks[0], placeXZ, 'host') : { x: 0, z: 0 };
     return off(ks[0]?.mark ?? host.mark, ks[0]?.weight ?? host.weight, first.x, first.z, 0);
@@ -72,12 +80,13 @@ export function hostAt(host: Host, t: number, placeXZ: PlaceXZ): HostState {
   const a = pos[i];
   const j = i + 1;
   if (ks[i].action === 'fade') return off(mark, weight, a.x, a.z, heading);
-  if (j >= ks.length) return { ...a, mark, weight, on: true, fade: 1, heading };
+  const named = ks[i].named !== false;
+  if (j >= ks.length) return { ...a, mark, weight, on: true, fade: 1, named, heading };
 
   const u = (t - ks[i].t) / (ks[j].t - ks[i].t);
   const b = pos[j];
   const dx = b.x - a.x, dz = b.z - a.z;
   if (dx || dz) heading = Math.atan2(dx, dz);
   const fade = ks[j].action === 'fade' ? 1 - u : 1;
-  return { x: a.x + dx * u, z: a.z + dz * u, mark, weight, on: fade > 0, fade: Math.max(fade, 0), heading };
+  return { x: a.x + dx * u, z: a.z + dz * u, mark, weight, on: fade > 0, fade: Math.max(fade, 0), named, heading };
 }
