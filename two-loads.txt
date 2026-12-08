@@ -1,0 +1,16 @@
+--- 1-first-slow-load: a new visitor
+readout: medium (measured) dpr 1.5 canvas 618×1258
+measured: median 44.4 ms, frames [60.4, 51.8, 53.8, 38.3, 34.8, 50.7, 61.2, 47.4, 44.1, 42.7, 45.5, 39.1, 47.4, 45.0, 39.4, 41.8, 44.7, 44.6, 41.9, 37.6, 46.0, 34.4, 35.8, 37.4]
+stored: slow {"level":"medium","at":1796701934901} · measured null
+--- 2-second-slow-load: the next visit
+readout: low (measured) dpr 1 canvas 412×839
+measured: median 47.1 ms, frames [76.0, 79.9, 60.3, 58.4, 62.4, 65.2, 48.9, 59.4, 48.9, 45.9, 43.6, 51.7, 52.3, 47.9, 43.3, 46.2, 40.4, 40.9, 36.3, 32.4, 36.6, 33.3, 41.8, 31.1]
+stored: slow null · measured {"level":"low","at":1796701956478}
+--- 3-remembered: the visit after the step down
+readout: low (measured) dpr 1 canvas 412×839
+measured: none
+stored: slow null · measured {"level":"low","at":1796701956478}
+--- 4-eight-days-later: the record dated 8 days back
+readout: medium (measured) dpr 1.5 canvas 618×1258
+measured: median 44.3 ms, frames [55.7, 59.7, 49.9, 49.0, 44.1, 42.6, 40.5, 50.3, 38.5, 43.0, 43.4, 32.0, 44.5, 46.9, 52.7, 45.3, 52.3, 49.1, 36.2, 34.1, 39.6, 38.4, 48.3, 41.6]
+stored: slow {"level":"medium","at":1796701994389} · measured {"level":"low","at":1796010756478}
