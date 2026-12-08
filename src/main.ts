@@ -389,6 +389,8 @@ function showWaiting(c: Coming, rebuild: boolean): void {
   beatsEl.replaceChildren();
   beatEls = [];
   muteBtn.hidden = !c.sound;
+  // Hidden under the card but still holding their room, so play is already where the scene will have it.
+  prevBtn.hidden = nextBtn.hidden = meanwhileBtn.hidden = learnBtn.hidden = c.kind === 'telling'; // as renderTelling and renderStatic do
   paintWaiting();
 }
 
