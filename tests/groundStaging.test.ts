@@ -1,6 +1,7 @@
 // The kit events, staged on the kits' real ground (#208, #216): nobody at rest is inside what the
 // kit built, whoever sits is on the seat, the supper table, the ponies and the hedges are gone
-// round, feet are on the paths, and at Beorn's the company sleeps at night and walks like walkers.
+// round, feet are on the paths, at Beorn's the company sleeps at night
+// while Beorn is out, and in every kit event walkers keep a walking pace (#222).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,6 +15,7 @@ import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
 import { parseModel } from '../src/scene/models.ts';
 import { SIT_HIP } from '../src/scene/seats.ts';
 import { headingAt, onTile, samplePose } from '../src/timeline.ts';
+import { ALLOWED } from './pace-allowance.ts';
 
 // The kits with their materials as authored: the bake (#188) joins the same triangles under one
 // name, and this has to tell bracken from a bench.
@@ -292,10 +294,28 @@ describe('the night at Beorn\'s (#216)', () => {
     for (const k of dwarves()) expect(samplePose(k, 0.9).action, k.characterId).not.toBe('sleep');
   });
 
+  const gandalf = () => guests().tracks.find((k) => k.characterId === 'gandalf')!;
+  const beorn = () => guests().tracks.find((k) => k.characterId === 'beorn')!;
+
+  it('Gandalf lies asleep too (#222)', () => {
+    expect(NIGHT.filter((t) => samplePose(gandalf(), t).action !== 'sleep')).toEqual([]);
+    expect(samplePose(gandalf(), 0.95).action).not.toBe('sleep');
+  });
+
+  // The Hobbit ch. 7, as our narration tells it: after supper Beorn goes out, and what pads round
+  // the house in the night is only heard. No bear model, so he is not to be seen at all (#222).
+  it('Beorn goes out after supper and is not seen again until morning (#222)', () => {
+    const seen = (t: number) => onTile(samplePose(beorn(), t));
+    expect(seen(0.45), 'at supper').toBe(true);
+    expect(SAMPLES.filter((t) => t >= 0.72 && t <= 0.85 && seen(t))).toEqual([]);
+    expect(seen(0.95), 'in the morning').toBe(true);
+    expect(SAMPLES.filter((t) => samplePose(beorn(), t).action === 'run')).toEqual([]);
+  });
+
   it('each lies clear of the benches, the walls and the hearth', () => {
     const kit = () => kits.get(guests().set!)!;
     const wrong: string[] = [];
-    for (const k of dwarves()) {
+    for (const k of [...dwarves(), gandalf()]) {
       const p = samplePose(k, 0.75);
       const h = headingAt(k, 0.75, guests().durationSeconds);
       const feet = groundHeight(kit().tile, p.x, p.z) + p.y;
@@ -313,28 +333,43 @@ describe('the night at Beorn\'s (#216)', () => {
 
 // A hobbit is 0.82 tall on the tile and 1.05 m in the books (docs/MODELS.md).
 const METRES = 1.05 / 0.82;
+const SLOWEST = 0.97, FASTEST = 1.63;
 
-describe('walking pace at Beorn\'s (#216)', () => {
-  it.each(['guests-of-beorn', 'yule-at-beorns'])('%s: everyone walks at 1.0 to 1.6 m/s, muted or heard', (id) => {
-    const e = event(id);
+/** Every walk of an event that is on the tile, with its speed on each clock the event has. */
+function walks(e: EventDetail) {
+  // A recording that no longer reads the words on screen is left out of the build: muted then.
+  const clocks = [null, ...LANGS.filter((l) => e.audioFiles[l])].map((lang) => ({ lang, clock: new EventClock(e, lang) }));
+  return e.tracks.flatMap((track) => track.keyframes.slice(1).flatMap((b, i) => {
+    const a = track.keyframes[i];
+    const mid = samplePose(track, (a.t + b.t) / 2);
+    if (!mid.moving || mid.action !== 'walk' || !(onTile(a) || onTile(b))) return [];
+    return clocks.map(({ lang, clock }) => ({
+      key: `${track.characterId} ${a.t}-${b.t}`,
+      lang,
+      speed: (Math.hypot(b.x - a.x, b.z - a.z) * METRES) / (clock.secondsAt(b.t) - clock.secondsAt(a.t)),
+    }));
+  }));
+}
+
+describe('walking pace in every kit event (#216, #222)', () => {
+  it.each(events.map((e) => e.id))('%s: everyone walks at 1.0 to 1.6 m/s, muted or heard', (id) => {
     const wrong = new Map<string, string>();
-    let walked = 0;
-    for (const lang of [null, ...LANGS]) {
-      if (lang) expect(e.audioFiles[lang], lang).toBeDefined();
-      const clock = new EventClock(e, lang);
-      for (const track of e.tracks) {
-        for (let i = 1; i < track.keyframes.length; i++) {
-          const a = track.keyframes[i - 1], b = track.keyframes[i];
-          const mid = samplePose(track, (a.t + b.t) / 2);
-          if (!mid.moving || mid.action !== 'walk' || !(onTile(a) || onTile(b))) continue;
-          walked++;
-          const speed = (Math.hypot(b.x - a.x, b.z - a.z) * METRES) / (clock.secondsAt(b.t) - clock.secondsAt(a.t));
-          const key = `${track.characterId} ${a.t}-${b.t}`;
-          if ((speed < 0.97 || speed > 1.63) && !wrong.has(key)) wrong.set(key, `${key} (${lang ?? 'muted'}): ${speed.toFixed(2)} m/s`);
-        }
-      }
+    const all = walks(event(id));
+    for (const { key, lang, speed } of all) {
+      // The listed walks may be no further out than they are today: see tests/pace-allowance.ts.
+      const [min, max] = ALLOWED[id]?.[key] ?? [SLOWEST, FASTEST];
+      if ((speed < min || speed > max) && !wrong.has(key)) wrong.set(key, `${key} (${lang ?? 'muted'}): ${speed.toFixed(2)} m/s`);
     }
-    expect(walked).toBeGreaterThan(5);
+    expect(all.length).toBeGreaterThan(0);
     expect([...wrong.values()]).toEqual([]);
+  });
+
+  it('allows only walks that are still out of pace, so the list can only shrink', () => {
+    const stale = Object.entries(ALLOWED).flatMap(([id, allowed]) => {
+      const out = new Set(walks(event(id)).filter((w) => w.speed < SLOWEST || w.speed > FASTEST).map((w) => w.key));
+      return Object.keys(allowed).filter((key) => !out.has(key)).map((key) => `${id}: ${key}`);
+    });
+    expect(stale).toEqual([]);
+    expect(Object.keys(ALLOWED)).toEqual(['unexpected-party']);
   });
 });

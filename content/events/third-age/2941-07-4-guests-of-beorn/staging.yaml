@@ -27,7 +27,7 @@ reveal:
   - { t: 0.92, cover: front, amount: 1 }
   - { t: 0.99, cover: front, amount: 0 }
 # The shot (#28): the whole holding, then in on the hall as the pairs arrive, tight on the table
-# for the supper, out again for the bear going round the house in the dark, and back to the court
+# for the supper, closer on the sleepers while the bear is only heard outside, and out to the court
 # for the ponies and the road east.
 camera:
   - { t: 0, x: -0.6, z: 0.6, width: 13 }
@@ -35,7 +35,8 @@ camera:
   - { t: 0.33, x: 0.3, z: -3.9, width: 8.2 }
   - { t: 0.5, x: 0.5, z: -4, width: 8 }
   - { t: 0.67, x: -0.4, z: -3.4, width: 8.6 }
-  - { t: 0.74, x: -0.5, z: 0, width: 13.4 }
+  - { t: 0.74, x: -0.9, z: -3.9, width: 7.6 }
+  - { t: 0.83, x: -0.9, z: -3.9, width: 7.6 }
   - { t: 0.88, x: -0.4, z: -0.6, width: 7.4 }
   - { t: 1, x: -0.9, z: 2.2, width: 10.4 }
 # What the scene does, at the beat it does it (DESIGN §9.5). The hall's fire, the bees and the
@@ -50,6 +51,11 @@ sound:
   - { t: 0.48, cue: clatter }
   - { t: 0.52, cue: pour }
   - { t: 0.56, cue: clatter, gain: 0.8 }
+  # Something huge padding round the house in the dark: Beorn, who is not seen (#222).
+  - { t: 0.71, cue: thud, gain: 0.35 }
+  - { t: 0.73, cue: thud, gain: 0.45 }
+  - { t: 0.76, cue: thud, gain: 0.35 }
+  - { t: 0.78, cue: thud, gain: 0.25 }
   # The company is out in the court with its ponies, and the hall door shuts behind them.
   - { t: 0.97, cue: door }
 narration:
@@ -65,33 +71,29 @@ beats:
   bear: 0.67
   ponies: 0.84
 tracks:
-  # Everyone walks at about 65 tile units a unit of t, which is 1.0 to 1.6 m/s muted or heard
+  # Beorn goes out after supper and is not seen again until he comes home at dawn: what pads
+  # round the house in the night is heard, never shown (ch. 7, #222). Everyone walks at about 65 tile units a unit of t, which is 1.0 to 1.6 m/s muted or heard
   # (#216, tests/groundStaging.test.ts). Seven dwarves sit to supper on the benches (a seated `y` is
   # the bench's 0.30 less the seated hip: sitY, seats.ts), six stand about the hearth and the table,
-  # and at night all thirteen lie on the straw pallets (beorn.py, `BEDS`), feet where they `look`.
+  # and at night all thirteen and Gandalf lie on the straw pallets (beorn.py, `BEDS`, `LONG_BED`), feet where they `look`.
   # Beorn's guests leave no way behind the north bench, so its four go in round the table's west
   # end, the farthest first.
   - characterId: beorn
     keyframes:
       - { t: 0, x: 3.17, z: -4.05, action: idle, thought: { en: "Visitors again. I like them better as stories.", es: "Otra vez visitas. Me gustan más como cuentos." } }
       - { t: 0.33, x: 3.17, z: -4.05, action: talk, thought: { en: "Tell me more. What came after the goblins?", es: "Cuéntame más. ¿Qué pasó tras los trasgos?" } }
-      - { t: 0.5, x: 3.17, z: -4.05, action: talk }
-      - { t: 0.545, x: 3.17, z: -4.05, action: talk }
-      - { t: 0.5637, x: 3.35, z: -2.85, action: walk }
-      - { t: 0.6152, x: 0, z: -2.85, action: walk }
-      - { t: 0.6344, x: 0, z: -1.6, action: walk }
-      - { t: 0.66, x: -0.3, z: 0.5, action: run }
-      - { t: 0.675, x: -1.35, z: 4.15, action: run }
-      - { t: 0.69, x: -1.35, z: 5.5, action: run, thought: { en: "Goblins and wargs, they said. I will see for myself.", es: "Trasgos y huargos, dijeron. Lo veré con mis propios ojos." } }
-      - { t: 0.72, x: -6.4, z: 5.6, action: run }
-      - { t: 0.775, x: 6.4, z: 5.6, action: run }
-      - { t: 0.81, x: -1.35, z: 5.5, action: run }
-      - { t: 0.825, x: -1.35, z: 4.15, action: run }
-      - { t: 0.85, x: -0.3, z: 0.5, action: run }
-      - { t: 0.865, x: 0.5, z: -1.9, action: run }
-      - { t: 0.88, x: 2.6, z: 0.5, action: run }
-      - { t: 0.92, x: 1.6, z: -1.9, action: walk, thought: { en: "Their tale was true. Ponies, then, and food.", es: "Su historia era cierta. Ponis, entonces, y comida." } }
-      - { t: 0.9294, x: 1.5, z: -2.5, action: talk }
+      - { t: 0.47, x: 3.17, z: -4.05, action: talk }
+      - { t: 0.4892, x: 3.35, z: -2.85, action: walk }
+      - { t: 0.5424, x: 0, z: -2.85, action: walk }
+      - { t: 0.5622, x: 0, z: -1.6, action: walk, thought: { en: "Goblins and wargs, they said. I will see for myself.", es: "Trasgos y huargos, dijeron. Lo veré con mis propios ojos." } }
+      - { t: 0.5959, x: -0.3, z: 0.5, action: walk }
+      - { t: 0.6562, x: -1.35, z: 4.15, action: walk }
+      - { t: 0.6776, x: -1.35, z: 5.5, action: walk }
+      - { t: 0.7094, x: -1.35, z: 7.5, action: idle }
+      - { t: 0.85, x: -1.35, z: 7.5, action: idle }
+      - { t: 0.8794, x: -1.35, z: 5.5, action: walk }
+      - { t: 0.8993, x: -1.35, z: 4.15, action: walk }
+      - { t: 0.9207, x: -1.5, z: 2.7, action: talk, look: { x: -0.5, z: 0.8 }, thought: { en: "Their tale was true. Ponies, then, and food.", es: "Su historia era cierta. Ponis, entonces, y comida." } }
   - characterId: gandalf
     keyframes:
       - { t: 0, x: -1.35, z: 5.4, action: idle, thought: { en: "Beorn dislikes crowds. We will arrive in pairs.", es: "Beorn detesta las multitudes. Llegaremos por parejas." } }
@@ -106,14 +108,15 @@ tracks:
       - { t: 0.1739, x: -3.1, z: -3.3, action: walk }
       - { t: 0.1894, x: -3, z: -4.3, action: talk }
       - { t: 0.5, x: -3, z: -4.3, action: talk }
-      - { t: 0.67, x: -3, z: -4.3, action: idle }
-      - { t: 0.822, x: -3, z: -4.3, action: idle }
-      - { t: 0.8375, x: -3.1, z: -3.3, action: walk }
-      - { t: 0.8613, x: -1.6, z: -2.9, action: walk }
-      - { t: 0.8801, x: -0.4, z: -2.7, action: walk }
-      - { t: 0.8878, x: 0, z: -2.4, action: walk }
-      - { t: 0.9038, x: -0.3, z: -1.4, action: walk }
-      - { t: 0.933, x: -2.1, z: -0.8, action: talk }
+      - { t: 0.627, x: -3, z: -4.3, action: idle }
+      - { t: 0.6417, x: -2.68, z: -3.4, action: walk }
+      - { t: 0.6494, x: -2.72, z: -2.9, y: 0.04, action: sleep, look: { x: -3.72, z: -2.9 } }
+      - { t: 0.828, x: -2.72, z: -2.9, y: 0.04, action: sleep, look: { x: -3.72, z: -2.9 } }
+      - { t: 0.8455, x: -1.6, z: -2.9, action: walk }
+      - { t: 0.8645, x: -0.4, z: -2.7, action: walk }
+      - { t: 0.8719, x: 0, z: -2.4, action: walk }
+      - { t: 0.8873, x: -0.3, z: -1.4, action: walk }
+      - { t: 0.9152, x: -2.1, z: -0.8, action: talk }
   - characterId: bilbo
     keyframes:
       - { t: 0, x: -0.9, z: 5.6, action: walk }
@@ -288,14 +291,15 @@ tracks:
       - { t: 0.3464, x: -2.1, z: -2.75, action: walk }
       - { t: 0.3643, x: -3.1, z: -3.35, action: idle }
       - { t: 0.5, x: -3.1, z: -3.35, action: talk }
-      - { t: 0.6, x: -3.1, z: -3.35, action: idle }
-      - { t: 0.6078, x: -2.87, z: -2.9, y: 0.04, action: sleep, look: { x: -3.87, z: -2.9 } }
-      - { t: 0.828, x: -2.87, z: -2.9, y: 0.04, action: sleep, look: { x: -3.87, z: -2.9 } }
-      - { t: 0.8476, x: -1.6, z: -2.8, action: walk }
-      - { t: 0.8677, x: -0.3, z: -2.7, action: walk }
-      - { t: 0.8742, x: 0, z: -2.4, action: walk }
-      - { t: 0.8988, x: -0.1, z: -0.8, action: walk }
-      - { t: 0.9312, x: 1.75, z: 0.2, action: idle }
+      - { t: 0.6434, x: -3.1, z: -3.35, action: idle }
+      - { t: 0.6534, x: -3.13, z: -4, y: 0.04, action: sleep, look: { x: -3.13, z: -3 } }
+      - { t: 0.822, x: -3.13, z: -4, y: 0.04, action: sleep, look: { x: -3.13, z: -3 } }
+      - { t: 0.833, x: -3.05, z: -3.3, action: walk }
+      - { t: 0.857, x: -1.6, z: -2.8, action: walk }
+      - { t: 0.8762, x: -0.3, z: -2.7, action: walk }
+      - { t: 0.8824, x: 0, z: -2.4, action: walk }
+      - { t: 0.906, x: -0.1, z: -0.8, action: walk }
+      - { t: 0.9369, x: 1.75, z: 0.2, action: idle }
   - characterId: bombur
     keyframes:
       - { t: 0, x: -1.65, z: 7.4, action: idle }
@@ -328,14 +332,13 @@ tracks:
       - { t: 0.3702, x: -0.9, z: -2.9, action: walk }
       - { t: 0.3867, x: -1.9, z: -3.3, action: idle }
       - { t: 0.5, x: -1.9, z: -3.3, action: talk }
-      - { t: 0.6, x: -1.9, z: -3.3, action: idle }
-      - { t: 0.615, x: -1.9, z: -3.3, action: idle }
-      - { t: 0.6215, x: -1.77, z: -2.9, y: 0.04, action: sleep, look: { x: -2.77, z: -2.9 } }
-      - { t: 0.831, x: -1.77, z: -2.9, y: 0.04, action: sleep, look: { x: -2.77, z: -2.9 } }
-      - { t: 0.8447, x: -0.9, z: -2.7, action: walk }
-      - { t: 0.8593, x: 0, z: -2.4, action: walk }
-      - { t: 0.8779, x: 0.1, z: -1.2, action: walk }
-      - { t: 0.9151, x: -0.4, z: 1.17, action: idle }
+      - { t: 0.627, x: -1.9, z: -3.3, action: idle }
+      - { t: 0.637, x: -1.48, z: -2.82, y: 0.04, action: sleep, look: { x: -2.48, z: -2.82 } }
+      - { t: 0.831, x: -1.48, z: -2.82, y: 0.04, action: sleep, look: { x: -2.48, z: -2.82 } }
+      - { t: 0.8409, x: -0.9, z: -2.7, action: walk }
+      - { t: 0.8549, x: 0, z: -2.4, action: walk }
+      - { t: 0.8726, x: 0.1, z: -1.2, action: walk }
+      - { t: 0.9082, x: -0.4, z: 1.17, action: idle }
   - characterId: balin
     keyframes:
       - { t: 0, x: -1.05, z: 7.4, action: idle }
@@ -373,11 +376,11 @@ tracks:
       - { t: 0.6076, x: -2.1, z: -2.8, action: walk }
       - { t: 0.6179, x: -1.5, z: -3.1, action: walk }
       - { t: 0.6261, x: -1.17, z: -3.52, y: 0.04, action: sleep, look: { x: -1.17, z: -2.52 } }
-      - { t: 0.84, x: -1.17, z: -3.52, y: 0.04, action: sleep, look: { x: -1.17, z: -2.52 } }
-      - { t: 0.8523, x: -0.95, z: -2.75, action: walk }
-      - { t: 0.8679, x: 0, z: -2.4, action: walk }
-      - { t: 0.8929, x: 0.3, z: -0.8, action: walk }
-      - { t: 0.9271, x: 0.42, z: 1.42, action: idle }
+      - { t: 0.835, x: -1.17, z: -3.52, y: 0.04, action: sleep, look: { x: -1.17, z: -2.52 } }
+      - { t: 0.8473, x: -0.95, z: -2.75, action: walk }
+      - { t: 0.8629, x: 0, z: -2.4, action: walk }
+      - { t: 0.8879, x: 0.3, z: -0.8, action: walk }
+      - { t: 0.9221, x: 0.42, z: 1.42, action: idle }
   - characterId: kili
     keyframes:
       - { t: 0, x: -1.05, z: 7.4, action: idle }
