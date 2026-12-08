@@ -150,6 +150,8 @@ const MEASURED = {
   Chromium: { en: measured('en', [24, 117, 77, 63, 64, 59, 93, 62, 93, 42]), es: measured('es', [26, 112, 97, 79, 90, 73, 106, 65, 106, 42]) },
   WebKit: { en: measured('en', [25, 119, 75, 62, 62, 58, 91, 61, 91, 41]), es: measured('es', [27, 116, 95, 77, 88, 72, 104, 64, 104, 41]) },
 };
+/** The same names set a tenth narrower or a twentieth wider: another system's fallback, or its rounding (#219). */
+const scaled = (widths: Record<string, number>, by: number): Record<string, number> => Object.fromEntries(Object.entries(widths).map(([name, w]) => [name, Math.round(w * by)]));
 const STEP = 0.00025, FROM = 0.804, TO = 0.872;
 /** The shortest a name may be on, or off between two showings, in `t`: about two seconds of the telling. */
 const BLINK = 0.01;
@@ -169,9 +171,12 @@ function played(lang: 'en' | 'es', widths: Record<string, number>): Map<string, 
   return names;
 }
 
-describe.each([['en', 'Chromium'], ['es', 'Chromium'], ['en', 'WebKit'], ['es', 'WebKit']] as const)('the Battle of Five Armies playing on a phone (%s, %s, #212)', (lang, engine) => {
+describe.each([
+  ['en', 'Chromium', 1], ['es', 'Chromium', 1], ['en', 'WebKit', 1], ['es', 'WebKit', 1],
+  ['en', 'Chromium', 0.9], ['es', 'Chromium', 0.9], ['en', 'Chromium', 1.05], ['es', 'Chromium', 1.05],
+] as const)('the Battle of Five Armies playing on a phone (%s, %s widths times %f, #212)', (lang, engine, by) => {
   let names: Map<string, boolean[]>;
-  beforeAll(() => { names = played(lang, MEASURED[engine][lang]); }, 60_000);
+  beforeAll(() => { names = played(lang, scaled(MEASURED[engine][lang], by)); }, 60_000);
 
   it('no name blinks: once on, or off between two showings, it stays so for a hundredth of the telling', () => {
     const blinks: string[] = [];

@@ -930,6 +930,19 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     });
   };
 
+  /** Forget every width read off the page, and fit the names again. */
+  const remeasure = (): void => {
+    for (const rig of rigs) { rig.tagWidth = undefined; rig.measured = false; }
+    for (const n of [...names, ...seas]) n.width = undefined;
+    fitted = '';
+  };
+  // A name is as wide as its font draws it, and the web font may arrive after the first names were measured in the
+  // fallback: they are measured again whenever a face finishes loading (`ready` for one already on its way).
+  const fonts = document.fonts;
+  let gone = false;
+  fonts?.addEventListener('loadingdone', remeasure);
+  void fonts?.ready.then(() => { if (!gone) remeasure(); });
+
   return {
     scene, camera, target,
     // The geography came in as an argument and the terrain is built above: nothing is still on its way.
@@ -972,12 +985,14 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       // Which names are on show: regions always, single places once the view has come in, the
       // focus whatever happens, and none on another's toes. Only worked out when the view moved.
       const clear = opts.keepClear?.() ?? [];
-      // A hidden name has no width, so a host's is guessed until it has been on the page: then it is measured, once,
-      // and the names fitted again with the true width.
+      // A name not on the page has no width, so a host's is guessed until it has been there: then it is measured, once
+      // (until the screen or a font changes it), and the names fitted again with the true width. The renderer puts a
+      // name on the page when it first draws it, which is after the update that first shows it.
       for (const rig of rigs) {
-        if (rig.measured || !rig.tag.visible) continue;
+        const el = rig.tag.element as HTMLElement;
+        if (rig.measured || !rig.tag.visible || !el.parentNode) continue;
         rig.measured = true;
-        const w = (rig.tag.element as HTMLElement).offsetWidth;
+        const w = el.offsetWidth;
         if (w) { rig.tagWidth = w; fitted = ''; }
       }
       const view = `${seen.zoom}|${seen.x}|${seen.up}|${px.w}x${px.h}|${hostsKey}|${clear.map((r) => [r.x, r.y, r.w, r.h].map(Math.round).join(',')).join(';')}`;
@@ -992,8 +1007,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     resize(w, h) {
       aspect = w / h;
       px = { w, h };
-      for (const rig of rigs) { rig.tagWidth = undefined; rig.measured = false; } // the type is smaller on a phone
-      fitted = ''; // names fitted before the stage was on the page (warmUp.ts) are fitted again
+      remeasure(); // the type is smaller on a phone, and names fitted before the stage was on the page (warmUp.ts) are fitted again
       Object.assign(camera, { left: -MAP_HALF_HEIGHT * aspect, right: MAP_HALF_HEIGHT * aspect, top: MAP_HALF_HEIGHT, bottom: -MAP_HALF_HEIGHT });
       camera.updateProjectionMatrix();
     },
@@ -1002,6 +1016,8 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     zoomFor: mapZoomFor,
 
     dispose() {
+      gone = true;
+      fonts?.removeEventListener('loadingdone', remeasure);
       // A name is an element of the CSS2D layer, not of the scene: it stays on the page, where the
       // renderer last put it, unless it is taken away (the cosmos stages do the same).
       for (const n of [...names, ...seas]) n.label.element.remove();

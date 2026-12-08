@@ -79,10 +79,13 @@ describe('the Quest of Erebor, told over the map', () => {
     });
 
     // The Hobbit ch. 17: the goblins and wolves are let into the valley between the Mountain's spurs, the elves
-    // hold the southern spur, and the men stand with Dáin's dwarves on the eastern one (review of #178).
+    // hold the southern spur, and the men stand with Dáin's dwarves on the eastern one (review of #178). Later the
+    // wolves leave their place to close round behind Thorin's company (#219, tests/fiveArmies.test.ts), so they are
+    // looked for in the valley when the armies meet.
     it('lets the goblins and the wolves into the valley between the Gate and Dale, with the elves south of them and the men and dwarves together to the east', () => {
-      for (const t of [0.836, 0.85, 0.858]) {
-        const goblins = one(GOBLINS, t), wargs = one('wargs', t);
+      const MET = 0.834;
+      for (const t of [MET, 0.85, 0.858]) {
+        const goblins = one(GOBLINS, t), wargs = one('wargs', MET);
         for (const l of [goblins, wargs]) {
           expect(l.z, `south of the Gate at ${t}`).toBeGreaterThan(gate.z);
           expect(l.z, `north of Dale's southern side at ${t}`).toBeLessThanOrEqual(dale.z);
@@ -104,7 +107,9 @@ describe('the Quest of Erebor, told over the map', () => {
       const near = (l: ReturnType<typeof hostLook>) => l.on && Math.hypot(l.x - dale.x, l.z - dale.z) < 1.5;
       const sally = first(THORIN, (l) => Math.hypot(l.x - gate.x, l.z - gate.z) > 0.05);
       const eagles = first(EAGLES, near), beorn = first('Beorn', near), thinning = first(GOBLINS, (l) => l.fade < 1);
-      const joined = arc.scenes.find((x) => x.event === 'battle-of-five-armies')!.t;
+      // Joined as the telling marks it: its `battle` beat. The sally set off earlier than the armies' last steps so
+      // that the company is surrounded before the Eagles come, who keep their time (#219).
+      const joined = arc.beats.find((b) => b.id === 'battle')!.t;
       expect(sally).toBeGreaterThan(joined);
       expect(eagles).toBeGreaterThan(sally);
       expect(beorn).toBeGreaterThan(eagles);
