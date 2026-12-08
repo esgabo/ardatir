@@ -109,4 +109,11 @@ describe('perfLine', () => {
     expect(line).toContain('cores ? · memory ? · pointer fine');
     expect(line).not.toContain('\n');
   });
+
+  it('says what a measured quality was measured at', () => {
+    const measured = { median: 61.25, frames: Array<number>(24).fill(61.25) };
+    expect(perfLine({ ...readout, why: 'measured', measured })).toContain('quality low (measured at 61.3 ms over 24 frames)');
+    // A level remembered from an earlier visit, not measured again yet, has no figure to give.
+    expect(perfLine({ ...readout, why: 'measured' })).toContain('quality low (measured) ·');
+  });
 });

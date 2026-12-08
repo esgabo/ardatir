@@ -39,3 +39,28 @@ export async function inSlices<T>(
     since = now();
   }
 }
+
+/**
+ * `inSlices`, shared: a second asker for the same `key` waits for the build under way instead of
+ * starting it again (a language changed while the world's terrain was being built). `cancelled` is
+ * the first asker's, and so must say that nobody wants the build any more, not only that its own
+ * load has been overtaken.
+ */
+export function onceInSlices<T>(
+  under: Map<string, Promise<T | undefined>>, key: string, steps: () => Generator<void, T, void>, options: SliceOptions = {},
+): Promise<T | undefined> {
+  let build = under.get(key);
+  if (!build) {
+    const { cancelled } = options;
+    build = inSlices(steps(), {
+      ...options,
+      // Forgotten at once when dropped: a later asker must never join a build that is already dead.
+      cancelled: cancelled && (() => { const drop = cancelled(); if (drop) under.delete(key); return drop; }),
+    }).then((built) => {
+      if (built !== undefined) under.delete(key);
+      return built;
+    }, (e) => { under.delete(key); throw e; });
+    under.set(key, build);
+  }
+  return build;
+}

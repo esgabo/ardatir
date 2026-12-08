@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MATRIX, PROFILES } from '../scripts/perf/profiles';
@@ -19,6 +20,15 @@ function result(over: Partial<Result> = {}): Result {
     ...over,
   };
 }
+
+describe('the command', () => {
+  // Node runs it as written, without a bundler: every module it reaches (the site's quality and
+  // frame figures among them) has to name its imports in full. Vitest and Vite would not notice.
+  it('loads under plain Node', () => {
+    const run = 'await import("./scripts/perf/report.ts"); await import("./scripts/perf/scenarios.ts"); await import("./src/perfStats.ts")';
+    expect(() => execFileSync(process.execPath, ['--input-type=module', '-e', run], { stdio: 'pipe' })).not.toThrow();
+  });
+});
 
 describe('the render budgets', () => {
   it('are the ones the goal decided', () => {

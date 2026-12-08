@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { QUALITIES, QUALITY, chooseQuality, detectQuality, isQuality, qualitySource } from '../src/scene/quality';
+import {
+  CHOSEN_KEY, MEASURED_KEY, QUALITIES, QUALITY, chooseQuality, detectQuality, isQuality, qualitySource,
+  rememberMeasured, settleQuality, shouldMeasure, stepDown,
+} from '../src/scene/quality';
 
 describe('QUALITY', () => {
   it('turns everything down together, never up', () => {
@@ -87,5 +90,93 @@ describe('qualitySource', () => {
     expect(qualitySource('auto', 'high')).toBe('guessed');
     expect(qualitySource('nonsense', null)).toBe('guessed');
     expect(qualitySource(null, null)).toBe('guessed');
+    expect(qualitySource(null, null, 'low')).toBe('measured');
+    expect(qualitySource('auto', null, 'low')).toBe('guessed');
+  });
+});
+
+const frames = (n: number, ms: number) => Array.from({ length: n }, () => ms);
+
+describe('stepDown', () => {
+  it('a median over 33 ms steps down one level', () => {
+    expect(stepDown('high', frames(24, 34))).toBe('medium');
+    expect(stepDown('medium', frames(24, 90))).toBe('low');
+    // The median, not the mean: a few stalls among quick frames change nothing.
+    expect(stepDown('high', [...frames(20, 12), ...frames(4, 500)])).toBe('high');
+    expect(stepDown('high', frames(24, 33))).toBe('high');
+  });
+
+  it('fewer than 20 frames change nothing', () => {
+    expect(stepDown('high', frames(19, 200))).toBe('high');
+    expect(stepDown('high', [])).toBe('high');
+    expect(stepDown('high', frames(20, 200))).toBe('medium');
+  });
+
+  it('low never steps down', () => {
+    expect(stepDown('low', frames(24, 900))).toBe('low');
+  });
+});
+
+/** localStorage as far as the quality is concerned. */
+function store(held: Record<string, string> = {}) {
+  const items = new Map(Object.entries(held));
+  return {
+    items,
+    getItem: (k: string) => items.get(k) ?? null,
+    setItem: (k: string, v: string) => { items.set(k, v); },
+    removeItem: (k: string) => { items.delete(k); },
+  };
+}
+
+describe('the quality a visit starts at', () => {
+  const device = { cores: 8, memory: 8 }; // guessed high
+
+  it('an asked quality is never measured over', () => {
+    const s = store({ [MEASURED_KEY]: 'low' });
+    expect(settleQuality('high', s, device)).toEqual({ quality: 'high', why: 'asked' });
+    expect(chooseQuality('high', null, device, 'low')).toBe('high');
+    expect(shouldMeasure('asked', 'high')).toBe(false);
+    // …and it is the visitor's own choice from then on, still never measured.
+    expect(settleQuality(null, s, device)).toEqual({ quality: 'high', why: 'remembered' });
+    expect(shouldMeasure('remembered', 'high')).toBe(false);
+  });
+
+  it("the visitor's own choice beats a measured level", () => {
+    expect(chooseQuality(null, 'high', device, 'low')).toBe('high');
+    expect(settleQuality(null, store({ [CHOSEN_KEY]: 'medium', [MEASURED_KEY]: 'low' }), device))
+      .toEqual({ quality: 'medium', why: 'remembered' });
+  });
+
+  it('takes a measured level over the guess, and measures it again', () => {
+    const s = store();
+    rememberMeasured(s, 'medium');
+    expect(s.items.get(MEASURED_KEY)).toBe('medium');
+    expect(s.items.has(CHOSEN_KEY)).toBe(false); // kept apart from the visitor's own choice
+    expect(settleQuality(null, s, device)).toEqual({ quality: 'medium', why: 'measured' });
+    expect(shouldMeasure('measured', 'medium')).toBe(true);
+    expect(shouldMeasure('guessed', 'high')).toBe(true);
+    // There is nothing under low to step to, so nothing to measure for.
+    expect(shouldMeasure('guessed', 'low')).toBe(false);
+  });
+
+  it('auto forgets the measured level', () => {
+    const s = store({ [MEASURED_KEY]: 'low' });
+    expect(chooseQuality('auto', null, device, 'low')).toBe('high');
+    expect(settleQuality('auto', s, device)).toEqual({ quality: 'high', why: 'guessed' });
+    expect(s.items.has(MEASURED_KEY)).toBe(false);
+  });
+
+  it("auto forgets the visitor's own choice too, or the next visit would never measure", () => {
+    const s = store({ [CHOSEN_KEY]: 'low' });
+    settleQuality('auto', s, device);
+    expect(settleQuality(null, s, device)).toEqual({ quality: 'high', why: 'guessed' });
+  });
+
+  it('works where storage is refused', () => {
+    const refused = () => { throw new Error('no storage'); };
+    const s = { getItem: refused, setItem: refused, removeItem: refused };
+    expect(settleQuality(null, s, device)).toEqual({ quality: 'high', why: 'guessed' });
+    expect(settleQuality('low', undefined, device)).toEqual({ quality: 'low', why: 'asked' });
+    expect(() => rememberMeasured(s, 'low')).not.toThrow();
   });
 });

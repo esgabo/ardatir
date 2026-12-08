@@ -8,8 +8,9 @@ import { h } from './dom';
 import { honestDate, momentLabel } from './format';
 import { foretoldBadge, foretoldParts, isForetold } from './foretold';
 import { ICONS } from './icons';
-import { chooseQuality, isQuality, QUALITY, qualitySource, type DeviceHints, type Quality, type QualitySource } from './scene/quality';
+import { QUALITY, rememberMeasured, settleQuality, shouldMeasure, stepDown, type DeviceHints, type QualityStore } from './scene/quality';
 import type { PerfHud } from './perfHud';
+import { frameStats, type Readout } from './perfStats';
 import { fillText, initialLang, isLang, rememberLang, t as ui, tr, type UiKey } from './i18n';
 import { renderReader } from './reader';
 import { sidesLine } from './sides';
@@ -38,9 +39,10 @@ import { framingWidth, zoomForShot } from './scene/framing';
 import { restOf, sweepLimits, tapSlop, turnedOffset, turnStep } from './scene/sweep';
 import { Opening, openingSeen } from './opening';
 import { renderLearn, sayHint } from './learn';
-import { eventCardText, mapCardText, mapSteps, tellingCardText, trackFiles } from './loading';
+import { eventCardText, FADE_IN_MS, mapCardText, mapSteps, tellingCardText, trackFiles } from './loading';
 import { openLoading, type Loading } from './loadingCard';
-import { Warmer } from './scene/warmUp';
+import { Warmer, type FirstShot } from './scene/warmUp';
+import { lowerRender, measureFrames } from './scene/measure';
 import './style.css';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -166,22 +168,19 @@ const audioLang = (of: Pick<EventDetail, 'audio'> | Pick<ArcDetail, 'audio'>) =>
 // ---------- Renderer ----------
 const viewport = $('viewport');
 // How much render this device gets (scene/quality.ts): the shadow map, the haze, the pixel ratio
-// and the counts of small moving things, turned down together. `?quality=low|medium|high|auto`
-// overrides the guess and is remembered, so a visitor who knows better only says so once.
+// and the counts of small moving things, turned down together. `?quality=low|medium|high` is the
+// visitor's own choice and is remembered, so a visitor who knows better only says so once. Otherwise
+// it is a guess, corrected by measuring behind the loading card (`measureDevice`); it only goes down.
 const device: DeviceHints = {
   cores: navigator.hardwareConcurrency,
   memory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
   coarsePointer: matchMedia?.('(pointer: coarse)').matches,
 };
-const [quality, qualityWhy]: [Quality, QualitySource] = (() => {
-  const asked = new URLSearchParams(location.hash.split('?')[1] ?? '').get('quality');
-  let remembered: string | null = null;
-  try { remembered = localStorage.getItem('ardatir.quality'); } catch { /* storage unavailable */ }
-  const chosen = chooseQuality(asked, remembered, device);
-  if (isQuality(asked)) { try { localStorage.setItem('ardatir.quality', asked); } catch { /* storage unavailable */ } }
-  return [chosen, qualitySource(asked, remembered)];
-})();
-const render = QUALITY[quality];
+const qualityStore: QualityStore | undefined = (() => { try { return localStorage; } catch { return undefined; } })();
+let { quality, why: qualityWhy } = settleQuality(new URLSearchParams(location.hash.split('?')[1] ?? '').get('quality'), qualityStore, device);
+let render = QUALITY[quality];
+/** The last measurement of this visit, for the ?perf readout. */
+let measured: Readout['measured'];
 // The names and marks on the map take their colours from the palette in use (scene/mapPalette.ts).
 for (const [k, v] of Object.entries(paletteStyle(PALETTES[MAP_PALETTE]))) document.documentElement.style.setProperty(k, v);
 
@@ -215,7 +214,7 @@ function checkPerf(): void {
   perfOn = wanted;
   if (!wanted) { perfHud?.remove(); perfHud = undefined; return; }
   void import('./perfHud').then(({ mountPerfHud }) => {
-    if (perfOn && !perfHud) perfHud = mountPerfHud({ renderer, quality, why: qualityWhy, device });
+    if (perfOn && !perfHud) perfHud = mountPerfHud({ renderer, quality: () => ({ quality, why: qualityWhy, measured }), device });
   }).catch((e) => console.warn('[ardatir] the perf readout did not load', e));
 }
 checkPerf();
@@ -304,13 +303,52 @@ let inFlight = -1; // none yet (0 would match the first generation, and a failed
 const onItsWay = () => inFlight === stageGeneration;
 
 // ---------- Loading (docs/DESIGN.md §3.7): the title card, and a stage shown only when whole ----------
-/** A stage is whole once what it fetches has arrived (or failed) and its shaders are compiled. */
-function warmed(gen: number, next: Stage, t: number, eventSeconds?: number): Promise<void> {
-  return (next.ready ?? Promise.resolve()).then(() => {
+/**
+ * A stage is whole once what it fetches has arrived (or failed), its shaders are compiled and, where
+ * the quality is nobody's choice, the device has been measured drawing it. `card` is what covers it.
+ */
+function warmed(gen: number, card: Loading | undefined, next: Stage, t: number, eventSeconds?: number): Promise<void> {
+  return (next.ready ?? Promise.resolve()).then(async () => {
     // Gone elsewhere meanwhile, or already on screen (the card gave up waiting): nothing to get ahead of.
-    if (gen !== stageGeneration || stage === next) return undefined;
-    return warmer.warm(next, { width: viewport.clientWidth || innerWidth, height: viewport.clientHeight || innerHeight, t, eventSeconds });
+    if (gen !== stageGeneration || stage === next) return;
+    const shot = { width: viewport.clientWidth || innerWidth, height: viewport.clientHeight || innerHeight, t, eventSeconds };
+    await warmer.warm(next, shot);
+    await measureDevice(gen, card, next, shot).catch((e) => console.warn('[ardatir] the device was not measured', e));
   });
+}
+
+/**
+ * Draw the stage about to be shown, behind the card (or the first paint, on the front door), and take
+ * a slow device one level down before it is seen (scene/measure.ts). A load that shows neither is not
+ * measured: nothing would hide it.
+ */
+async function measureDevice(gen: number, card: Loading | undefined, next: Stage, shot: FirstShot): Promise<void> {
+  if (!shouldMeasure(qualityWhy, quality) || document.hidden) return;
+  const shownFor = card?.shownFor();
+  if (shownFor !== undefined && shownFor < FADE_IN_MS) await new Promise((r) => setTimeout(r, FADE_IN_MS - shownFor));
+  const covered = () => gen === stageGeneration && stage !== next && (card ? card.shownFor() !== undefined : !!firstPaint);
+  if (!covered()) return;
+  renderer.setSize(shot.width, shot.height); // on the first load nothing has sized the canvas yet
+  const gl = renderer.getContext();
+  const pixel = new Uint8Array(4);
+  const frames = await measureFrames({
+    covered,
+    draw: () => {
+      renderer.render(next.scene, next.camera);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel); // waits for the drawing to be done
+    },
+  });
+  if (!frames) return;
+  const lower = stepDown(quality, frames);
+  measured = { median: frameStats(frames, Infinity).median, frames };
+  qualityWhy = 'measured';
+  rememberMeasured(qualityStore, lower);
+  if (lower === quality) return;
+  quality = lower;
+  render = QUALITY[lower];
+  // The stage under the card too: it is what comes back if the visitor turns round.
+  lowerRender(renderer, stage ? [next.scene, stage.scene] : [next.scene], render, devicePixelRatio);
+  await warmer.warm(next, shot); // without shadows the materials are other shaders: compiled here, not on screen
 }
 
 /** The newest load's hold on the card, from the moment it starts until the card has gone. */
@@ -478,7 +516,7 @@ async function loadStage(load?: StageLoad): Promise<void> {
   }
   if (gen !== stageGeneration) { warmer.discard(next); return; }
   const opensAt = load ? load.view().t : state.t;
-  const whole = warmed(gen, next, opensAt, event.durationSeconds);
+  const whole = warmed(gen, card, next, opensAt, event.durationSeconds);
   if (card) {
     incoming = { of: event, t: opensAt };
     card.built(trackFiles(event.payload, next.loads ?? new Map()), whole);
@@ -614,7 +652,8 @@ async function loadWorld(w: WorldView, startT?: number): Promise<void> {
     if (gen !== stageGeneration) return;
     steps.done('geography');
     const { createWorldStage, prepareTerrain } = await import('./scene/worldStage');
-    if (gen !== stageGeneration || !await prepareTerrain(geo, render, () => gen !== stageGeneration)) return;
+    // The land is kept while any load still wants this map: a language change does not start it again.
+    if (gen !== stageGeneration || !await prepareTerrain(geo, render, () => pendingWorld?.view.map !== w.map)) return;
     if (gen !== stageGeneration) return;
     steps.done('terrain');
     next = createWorldStage(geo, {
@@ -645,7 +684,7 @@ async function loadWorld(w: WorldView, startT?: number): Promise<void> {
     showLoadError(e);
     return;
   }
-  card.built(steps.files, warmed(gen, next, opensAt, arc?.durationSeconds));
+  card.built(steps.files, warmed(gen, card, next, opensAt, arc?.durationSeconds));
   await card.reveal;
   if (gen !== stageGeneration) { warmer.discard(next); return; }
   pendingWorld = undefined;

@@ -11,8 +11,13 @@
 // compiles, not a pass of its own, so switching it off would buy a device nothing and cost it
 // the depth of the scene. Every quality gets the same air.
 //
-// The guessing below is coarse on purpose. Measuring what a device can actually do is #30 (the
-// `?perf` readout, perfHud.ts, says what it is doing); until then a visitor who disagrees with the guess can say so with `?quality=`.
+// The guessing below is coarse on purpose: it is only where a visit starts. Behind the loading card,
+// where nobody sees it, the device is then measured on the scene it is about to show (measure.ts),
+// and a slow one is taken a level down (`stepDown`, #187). A measured level only ever goes down, and
+// is kept apart from the visitor's own choice, which they make with `?quality=` and which is never
+// measured over. `?quality=auto` forgets both. The `?perf` readout (perfHud.ts) says which it was.
+
+import { frameStats } from '../perfStats.ts';
 
 export type Quality = 'low' | 'medium' | 'high';
 
@@ -85,19 +90,69 @@ export function detectQuality(d: DeviceHints = {}): Quality {
   return 'high';
 }
 
-/** The quality to use: what was asked for, else what was remembered, else the guess. */
-export function chooseQuality(asked: string | null | undefined, remembered: string | null | undefined, device: DeviceHints = {}): Quality {
+/**
+ * The quality to use: what was asked for, else the visitor's own remembered choice, else the level
+ * this device was measured at, else the guess. `auto` goes straight to the guess.
+ */
+export function chooseQuality(asked: string | null | undefined, remembered: string | null | undefined, device: DeviceHints = {}, measured?: string | null): Quality {
   if (isQuality(asked)) return asked;
   if (asked === 'auto') return detectQuality(device);
   if (isQuality(remembered)) return remembered;
+  if (isQuality(measured)) return measured;
   return detectQuality(device);
 }
 
-/** Why the quality is what it is, for the ?perf readout. */
-export type QualitySource = 'asked' | 'remembered' | 'guessed';
+/** Why the quality is what it is, for the ?perf readout. `remembered` is the visitor's own choice. */
+export type QualitySource = 'asked' | 'remembered' | 'measured' | 'guessed';
 
-/** Which of the three `chooseQuality` went by. */
-export function qualitySource(asked: string | null | undefined, remembered: string | null | undefined): QualitySource {
+/** Which of the four `chooseQuality` went by. */
+export function qualitySource(asked: string | null | undefined, remembered: string | null | undefined, measured?: string | null): QualitySource {
   if (isQuality(asked)) return 'asked';
-  return asked !== 'auto' && isQuality(remembered) ? 'remembered' : 'guessed';
+  if (asked === 'auto') return 'guessed';
+  if (isQuality(remembered)) return 'remembered';
+  return isQuality(measured) ? 'measured' : 'guessed';
+}
+
+/** Where the visitor's own choice and the measured level are kept: apart, so one never passes for the other. */
+export const CHOSEN_KEY = 'ardatir.quality';
+export const MEASURED_KEY = 'ardatir.quality.measured';
+
+export type QualityStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+/** Storage may be refused, and then a visit simply remembers nothing. */
+function tryStore<T>(act: () => T): T | undefined {
+  try { return act(); } catch { return undefined; }
+}
+
+/** The quality a visit starts at, from `?quality=` and what is stored, keeping the storage in step. */
+export function settleQuality(asked: string | null | undefined, store: QualityStore | undefined, device: DeviceHints): { quality: Quality; why: QualitySource } {
+  if (asked === 'auto') {
+    // The choice goes too: left in place it would be back on the next visit and nothing would be measured.
+    tryStore(() => store?.removeItem(CHOSEN_KEY));
+    tryStore(() => store?.removeItem(MEASURED_KEY));
+  }
+  const chosen = tryStore(() => store?.getItem(CHOSEN_KEY));
+  const measured = tryStore(() => store?.getItem(MEASURED_KEY));
+  if (isQuality(asked)) tryStore(() => store?.setItem(CHOSEN_KEY, asked));
+  return { quality: chooseQuality(asked, chosen, device, measured), why: qualitySource(asked, chosen, measured) };
+}
+
+export function rememberMeasured(store: QualityStore | undefined, quality: Quality): void {
+  tryStore(() => store?.setItem(MEASURED_KEY, quality));
+}
+
+/** Only what nobody chose is measured, and only where there is a level to step down to. */
+export function shouldMeasure(why: QualitySource, quality: Quality): boolean {
+  return (why === 'guessed' || why === 'measured') && quality !== 'low';
+}
+
+/** Fewer frames than this say too little to act on. */
+const ENOUGH_FRAMES = 20;
+/** A median frame over this is under thirty a second (#30). */
+const SLOW_FRAME_MS = 33;
+
+/** One level down when the frames measured are slow, else the same. Never below `low`. */
+export function stepDown(q: Quality, frameMs: readonly number[]): Quality {
+  if (frameMs.length < ENOUGH_FRAMES || frameStats(frameMs, Infinity).median <= SLOW_FRAME_MS) return q;
+  return QUALITIES[Math.max(0, QUALITIES.indexOf(q) - 1)];
 }
