@@ -108,7 +108,7 @@ Open the site with `?perf=1` on the end of the address, for example `…/#/event
 ```sh
 npx playwright install chromium firefox webkit   # once; npm ci itself downloads no browser
 npm run build                       # the run looks at what is in dist/
-npm run perf                        # everything: about twenty-five minutes on a 4-core machine
+npm run perf                        # everything: about eighteen minutes on a 4-core machine
 npm run perf -- --only smoke        # the smoke checks alone, on all five profiles: about eight minutes
 npm run perf -- --only smoke --profile iphone
 npm run perf -- --only roast-mutton --profile android-mid
