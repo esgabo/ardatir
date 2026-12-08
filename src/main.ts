@@ -238,7 +238,7 @@ function syncSound(): void {
   // for as long as the recording runs, from its first passage on, because the narrators read an
   // event nearly end to end and a recording does not tell us where it pauses for breath. An event
   // with no recording has no voice to duck under and is heard in full.
-  const reading = state.playing && narration.available && !narration.muted && !!clock.segmentAt(playhead);
+  const reading = state.playing && narration.started && !narration.muted && !!clock.segmentAt(playhead);
   sound.set(heardNow.layers, reading ? DUCK : 1);
   if (state.playing) for (const cue of heardNow.cues) sound.play(cue);
   sound.tick();
@@ -302,6 +302,9 @@ async function loadStage(load?: StageLoad): Promise<void> {
   stageStale = false;
   leaveWorld();
 
+  // A rebuild of the same event (a language change) keeps the voice the visitor had started.
+  const listening = !load && !!narration?.started;
+
   // The previous stage keeps rendering until the new one is ready, then is swapped out.
   stage?.dispose();
   controls?.dispose();
@@ -345,6 +348,7 @@ async function loadStage(load?: StageLoad): Promise<void> {
   clock = new EventClock(event, audioLang(event));
   narration = new Narration(event, audioLang(event), clock);
   playhead = clock.secondsAt(state.t);
+  if (listening && state.playing) narration.start(playhead);
   stage.select?.(state.selected);
   resize();
   renderStatic();
@@ -801,14 +805,17 @@ const sidebar = new Sidebar($('sidebar'), {
 /**
  * Hear another recording (or none) without leaving the moment: a new clock for that
  * recording, the playhead moved to the same t. Text and animation stay as they are.
+ * `asked`: the visitor's own click asked to hear it.
  */
-function rebuildAudio(): void {
+function rebuildAudio(asked = false): void {
   const t = state.t;
+  const listening = asked || !!narration?.started;
   narration?.dispose();
   clock = new EventClock(told(), audioLang(told()));
   narration = new Narration(told(), audioLang(told()), clock);
   playhead = clock.secondsAt(t);
   state.t = t;
+  if (listening && state.playing) narration.start(playhead);
   if (telling) renderTelling(telling); else renderStatic();
   writeRoute();
 }
@@ -818,7 +825,7 @@ function nextAudio(): void {
   const recs = told().audio ?? [];
   const now = audioLang(told());
   state.audio = recs[(recs.indexOf(now as Lang) + 1) % recs.length];
-  rebuildAudio();
+  rebuildAudio(true);
 }
 
 function setLang(lang: Lang): void {
@@ -1121,10 +1128,12 @@ function seekTo(t: number): void {
   updateDynamic();
 }
 
+/** Play or pause because the visitor asked: playing is what fetches and starts the voice. */
 function setPlaying(on: boolean): void {
   if (on && playhead >= clock.duration) { playhead = 0; state.t = 0; }
   if (on && state.audio !== 'off' && !telling) startSound(); // a map has no sound of its own, so no engine is fetched
   state.playing = on;
+  if (on) narration.start(playhead);
   // The card says what the telling is before it starts; once it plays it only covers the map, so it folds
   // (once per telling: the visitor's own choice is theirs, and is not remembered for them).
   if (on && telling && foldedFor !== telling.id) { foldedFor = telling.id; eventCard.classList.add('folded'); paintFold(); }
@@ -1141,7 +1150,7 @@ muteBtn.addEventListener('click', () => {
   state.audio = state.audio === 'off' ? undefined : 'off';
   soundstage?.setMuted(state.audio === 'off');
   if (state.audio !== 'off' && state.playing && !telling) startSound();
-  rebuildAudio();
+  rebuildAudio(state.audio !== 'off');
   updateDynamic();
 });
 audioBtn.addEventListener('click', () => { nextAudio(); updateDynamic(); });
@@ -1252,7 +1261,7 @@ meanwhileBtn.addEventListener('click', closeLearn); // one panel at a time
 const storyStart = () => eventById('unexpected-party')?.id ?? index.events.find((e) => e.source?.book === 'the-hobbit')?.id ?? homeId() ?? '';
 const opening = new Opening($('opening'), {
   lang: () => state.lang,
-  seek: (t) => { if (!state.event) return; seekTo(t); if (!state.playing) setPlaying(true); },
+  seek: (t) => { if (!state.event) return; seekTo(t); setPlaying(true); }, // "Next": a click, so the voice starts
   toggleLang: () => setLang(LANGS[(LANGS.indexOf(state.lang) + 1) % LANGS.length]),
   storyHref: () => eventHref(storyStart(), state.lang),
   timeHref: () => timeHref(undefined, state.lang),
@@ -1261,6 +1270,7 @@ const opening = new Opening($('opening'), {
   closed: () => {
     writeRoute(); // back to the cosmos' own route
     if (!state.event) return;
+    if (state.playing) narration?.start(playhead); // staying with a playing Ainulindalë: its voice joins
     renderStatic();
     resize();
     const h1 = $('event-title');
@@ -1269,7 +1279,10 @@ const opening = new Opening($('opening'), {
   },
 });
 
-/** Open the opening over the cosmos, with the Ainulindalë playing from its first moment. */
+/**
+ * Open the opening over the cosmos, with the Ainulindalë playing from its first moment. It plays
+ * unasked, so this sets `state.playing` itself and never starts the recording (#193).
+ */
 function startOpening(): void {
   const id = homeId();
   if (!id) return;
@@ -1416,7 +1429,8 @@ let ambient = 0;
 let lastUi = 0;
 
 function frame(): void {
-  const dt = Math.min(frameClock.getDelta(), 0.1);
+  const elapsed = frameClock.getDelta();
+  const dt = Math.min(elapsed, 0.1);
   requestAnimationFrame(frame);
   if (page) { narration?.sync(playhead, false); syncSound(); return; } // hidden under a page: nothing to draw
   ambient += dt;
@@ -1430,7 +1444,9 @@ function frame(): void {
     labelRenderer.render(stage.scene, stage.camera);
     return;
   }
-  if (state.playing) {
+  // The scene waits a moment for its first words, counted in real time: dt is capped, and a slow
+  // device would wait many times longer.
+  if (state.playing && !narration.holds(elapsed)) {
     playhead = Math.min(playhead + dt, clock.duration);
     state.t = clock.tAt(playhead);
     if (playhead >= clock.duration) setPlaying(false);

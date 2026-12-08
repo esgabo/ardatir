@@ -7,6 +7,7 @@ import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { afterAll, describe, expect, it } from 'vitest';
 import { BUDGETS, measure, report } from '../scripts/budget.ts';
+import { Narration } from '../src/narration.ts';
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ardatir-budget-'));
 afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
@@ -20,7 +21,9 @@ const MANIFEST = {
   '_three.js': { file: 'assets/three.js', name: 'three' },
   '_shared.js': { file: 'assets/shared.js', name: 'shared' },
   '_util.js': { file: 'assets/util.js', name: 'util' },
-  'src/scene/cosmos.ts': { file: 'assets/cosmos.js', name: 'cosmos', imports: ['_three.js'] },
+  'src/scene/cosmos.ts': { file: 'assets/cosmos.js', name: 'cosmos', imports: ['_three.js'], dynamicImports: ['src/scene/cosmosTrees.ts'] },
+  'src/scene/cosmosTrees.ts': { file: 'assets/trees.js', name: 'cosmosTrees', imports: ['_three.js', '_lands.js', 'src/scene/cosmos.ts'] },
+  '_lands.js': { file: 'assets/lands.js', name: 'cosmosLands' },
   'src/scene/dioramaStage.ts': { file: 'assets/diorama.js', name: 'dioramaStage', imports: ['_three.js', '_util.js', 'index.html'] },
   'src/scene/models.ts': { file: 'assets/models.js', name: 'models', imports: ['_three.js'] },
   'src/scene/sets.ts': { file: 'assets/sets.js', name: 'sets', imports: ['src/scene/models.ts'] },
@@ -36,9 +39,9 @@ function dist(extra: Record<string, string | Uint8Array> = {}): string {
   const files: Record<string, string | Uint8Array> = {
     '.vite/manifest.json': JSON.stringify(MANIFEST),
     'index.html': `<link rel="preconnect" href="https://fonts.googleapis.com" /><link href="${FONTS}" rel="stylesheet" />${text('html')}`,
-    ...Object.fromEntries(['index', 'three', 'shared', 'util', 'cosmos', 'diorama', 'models', 'sets', 'world', 'kin'].map((f) => [`assets/${f}.js`, text(f)])),
+    ...Object.fromEntries(['index', 'three', 'shared', 'util', 'cosmos', 'diorama', 'models', 'sets', 'world', 'kin', 'trees', 'lands'].map((f) => [`assets/${f}.js`, text(f)])),
     'assets/index.css': text('css'),
-    'data/index.json': text('index'),
+    'data/index.json': JSON.stringify({ events: [{ id: 'unstaged' }, { id: 'mutton', stage: 'diorama' }, { id: 'music', stage: 'cosmos' }], pad: text('index') }),
     'data/maps/small.json': '{}',
     'data/maps/large.json': text('mountains'),
     'data/models/kit.glb': 'k'.repeat(4000),
@@ -47,7 +50,11 @@ function dist(extra: Record<string, string | Uint8Array> = {}): string {
     'data/audio/party/en.mp3': 'a'.repeat(9000),
     'data/events/party.json': JSON.stringify({ id: 'party', stage: 'diorama', payload: [model('kit', 4000), model('bilbo', 3000), { src: 'data/audio/party/en.mp3', bytes: 9000, kind: 'recording' }] }),
     'data/events/mutton.json': JSON.stringify({ id: 'mutton', stage: 'diorama', payload: [model('bilbo', 3000), model('troll', 2000)] }),
-    'data/events/music.json': JSON.stringify({ id: 'music', stage: 'cosmos', payload: [] }),
+    'data/events/music.json': JSON.stringify({ id: 'music', stage: 'cosmos', durationSeconds: 60, audioFiles: { en: { src: 'data/audio/music/en.mp3' }, es: { src: 'data/audio/music/es.mp3' } }, payload: [{ src: 'data/audio/music/en.mp3', bytes: 5000, kind: 'recording' }, { src: 'data/audio/music/es.mp3', bytes: 7000, kind: 'recording' }] }),
+    'data/audio/music/en.mp3': 'e'.repeat(5000),
+    'data/audio/music/es.mp3': 's'.repeat(7000),
+    'data/arcs/quest.json': JSON.stringify({ id: 'quest', map: 'small', audioFiles: { en: { src: 'data/audio/arc/quest/en.mp3' } } }),
+    'data/audio/arc/quest/en.mp3': 'q'.repeat(6000),
     ...extra,
   };
   for (const [f, content] of Object.entries(files)) {
@@ -62,9 +69,9 @@ const item = (dir: string, name: string) => measure(dir).items.find((i) => i.nam
 const paths = (i: { files: { path: string }[] }) => i.files.map((f) => f.path).sort();
 
 describe('download budgets', () => {
-  it('first load counts the entry chunk, its static imports, the CSS, three, the cosmos chunk and index.json, gzipped', () => {
+  it("first load counts the entry chunk, its static imports, the CSS, three, the cosmos chunk, index.json and the front door's event, gzipped", () => {
     const d = dist();
-    const wanted = ['index.html', 'assets/index.js', 'assets/shared.js', 'assets/index.css', 'assets/three.js', 'assets/cosmos.js', 'data/index.json'];
+    const wanted = ['index.html', 'assets/index.js', 'assets/shared.js', 'assets/index.css', 'assets/three.js', 'assets/cosmos.js', 'data/index.json', 'data/events/music.json'];
     const first = item(d, 'first load');
     expect(paths(first)).toEqual([...wanted].sort());
     expect(first.bytes).toBe(wanted.reduce((sum, f) => sum + gz(d, f), 0));
@@ -135,5 +142,51 @@ describe('download budgets', () => {
   it('refuses to measure a dist/ that has lost a chunk it counts', () => {
     const { 'src/scene/cosmos.ts': _, ...rest } = MANIFEST;
     expect(() => measure(dist({ '.vite/manifest.json': JSON.stringify(rest) }))).toThrow(/no "cosmos" chunk/);
+  });
+
+  it("the front door's recording is not in the first load: the player asks for none", () => {
+    expect(paths(item(dist(), 'first load')).filter((p) => p.endsWith('.mp3'))).toEqual([]);
+  });
+
+  it('counts in the first load any audio the front door does request, in the costlier language', () => {
+    /** The old bug: fetch the recording as soon as the event opens. */
+    class Eager extends Narration {
+      constructor(...[event, lang, clock, open]: ConstructorParameters<typeof Narration>) {
+        super(event, lang, clock, open);
+        if (lang) open!(event.audioFiles[lang]!.src);
+      }
+    }
+    const d = dist();
+    const first = measure(d, Eager).items.find((i) => i.name === 'first load')!;
+    expect(first.files).toContainEqual({ path: 'data/audio/music/es.mp3', bytes: 7000 });
+    expect(paths(first).filter((p) => p.endsWith('.mp3'))).toEqual(['data/audio/music/es.mp3']);
+    expect(first.bytes).toBe(item(d, 'first load').bytes + 7000);
+  });
+
+  it("measures an arc's telling: its JSON, its map and the world stage; its recording as a recording", () => {
+    expect(item(dist(), 'telling quest')).toMatchObject({ budget: 'telling' });
+    expect(paths(item(dist(), 'telling quest'))).toEqual(['assets/util.js', 'assets/world.js', 'data/arcs/quest.json', 'data/maps/small.json']);
+    expect(item(dist(), 'arc/quest (en)')).toMatchObject({ budget: 'recording', bytes: 6000 });
+  });
+
+  it("measures each cosmos animation's own chunks, beyond the front door", () => {
+    expect(item(dist(), 'cosmosTrees')).toMatchObject({ budget: 'cosmosAnimation' });
+    expect(paths(item(dist(), 'cosmosTrees'))).toEqual(['assets/lands.js', 'assets/trees.js']);
+  });
+
+  it('a cosmos animation or a telling over its budget fails', () => {
+    const d = dist({
+      'assets/trees.js': randomBytes(BUDGETS.cosmosAnimation + 1),
+      'data/arcs/quest.json': JSON.stringify({ id: 'quest', map: 'small', audioFiles: {}, pad: randomBytes(BUDGETS.telling).toString('base64') }),
+    });
+    const { ok, text: out } = report(measure(d));
+    expect(ok).toBe(false);
+    expect(out).toMatch(/over budget: cosmos animation "cosmosTrees"/);
+    expect(out).toMatch(/over budget: telling "telling quest"/);
+  });
+
+  it('refuses to choose between two chunks of one name', () => {
+    const twice = { ...MANIFEST, 'src/other/sets.ts': { file: 'assets/other.js', name: 'sets' } };
+    expect(() => measure(dist({ '.vite/manifest.json': JSON.stringify(twice) }))).toThrow(/2 chunks named "sets"/);
   });
 });
