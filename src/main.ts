@@ -16,7 +16,7 @@ import { sidesLine } from './sides';
 import { linkedEvents, sameTime } from './related';
 import { likelyParts, whyToggle } from './placement';
 import { MAX_LANES, PHONE_QUERY, renderLanes } from './lanes';
-import { arcHref, eventHref, kinHref, livesHref, parseRoute, perfWanted, startHref, timeHref, worldHref, type Route } from './routes';
+import { arcHref, eventHref, kinHref, livesHref, parseRoute, perfSearch, perfWanted, startHref, timeHref, worldHref, type Route } from './routes';
 import type { KinState } from './kin';
 import { DEFAULT_MOMENT, momentOfEvent, momentPath, momentSpan, parseMoment } from './moment';
 import { scopeAt, type Scope } from './worldScope';
@@ -32,6 +32,7 @@ import { Narration } from './narration';
 import type { Soundstage } from './sound/engine';
 import { DUCK, SILENCE } from './sound/scape';
 import type { Stage } from './scene/stage';
+import { whenShown } from './scene/ready';
 import { defaultWorld, worldLinkFor, yearOf, type WorldTarget } from './worldLink';
 import { framingWidth, zoomForShot } from './scene/framing';
 import { restOf, sweepLimits, tapSlop, turnedOffset, turnStep } from './scene/sweep';
@@ -201,6 +202,9 @@ function checkPerf(): void {
   try { remembered ||= sessionStorage.getItem(PERF_KEY) === '1'; } catch { /* storage unavailable */ }
   const wanted = perfWanted(location.search, location.hash, remembered);
   try { if (wanted) sessionStorage.setItem(PERF_KEY, '1'); else sessionStorage.removeItem(PERF_KEY); } catch { /* storage unavailable */ }
+  // A ?perf= before the hash outlives links and reloads: dropped once the tab has gone against it.
+  const search = perfSearch(location.search, wanted);
+  if (search !== location.search) history.replaceState(null, '', location.pathname + search + location.hash);
   if (wanted === perfOn) return;
   perfOn = wanted;
   if (!wanted) { perfHud?.remove(); perfHud = undefined; return; }
@@ -286,6 +290,9 @@ interface StageLoad { id: string; view: () => { t: number; selected: string | nu
 /** The newest loadStage's request while it is in flight, so a language change can redo it. */
 let pending: StageLoad | undefined;
 let looping = false;
+/** The generation of the load on its way in; a newer view (stage or page) outdates it. */
+let inFlight = -1; // none yet (0 would match the first generation, and a failed index never loads)
+const loading = () => inFlight === stageGeneration;
 
 // ---------- Loading (docs/DESIGN.md §3.7): the title card, and a stage shown only when whole ----------
 /** The newest load's hold on the card, from the moment it starts until the card has gone. */
@@ -381,6 +388,7 @@ function dropLoading(): void {
  */
 async function loadStage(load?: StageLoad): Promise<void> {
   const gen = ++stageGeneration;
+  inFlight = gen;
   pending = load;
   const summary = eventById(load?.id ?? state.event.id)!;
   // The front door's first load keeps the first paint, and the opening is a welcome of its own.
@@ -397,6 +405,7 @@ async function loadStage(load?: StageLoad): Promise<void> {
   } catch (e) {
     if (gen !== stageGeneration) return;
     pending = undefined;
+    inFlight = 0;
     dropLoading();
     // The bar turned to the scene that did not come: turn it back to what is still on screen.
     if (page) renderPage(); else if (world) renderWorld(); else if (stage) renderStatic(); else muteBtn.hidden = true;
@@ -411,6 +420,7 @@ async function loadStage(load?: StageLoad): Promise<void> {
   } else await next.ready;
   if (gen !== stageGeneration) { next.dispose(); return; }
   pending = undefined;
+  inFlight = 0;
   const asked = waiting;
   endWaiting();
 
@@ -510,6 +520,7 @@ function leaveWorld(): void {
  */
 async function loadWorld(w: WorldView, startT?: number): Promise<void> {
   const gen = ++stageGeneration;
+  inFlight = gen;
   pending = undefined;
   dropLoading(); // a map has no title card yet (#186)
   let next: Stage;
@@ -544,10 +555,11 @@ async function loadWorld(w: WorldView, startT?: number): Promise<void> {
       onOpen: arc && (() => { resumeAt.set(arc!.id, state.t); setPlaying(false); }),
     });
   } catch (e) {
-    if (gen === stageGeneration) showLoadError(e);
+    if (gen === stageGeneration) { inFlight = 0; showLoadError(e); }
     return;
   }
   if (gen !== stageGeneration) { next.dispose(); return; }
+  inFlight = 0;
   if (page) hidePage();
   leaveFirstPaint();
   loadError = false;
@@ -1642,6 +1654,24 @@ async function start(): Promise<void> {
 }
 start().catch(showLoadError);
 
-// Handy for debugging and automated screenshots. `ready()` is the current stage's (undefined until
-// there is one); `perf()` is what the ?perf readout says (undefined without it).
-Object.assign(window, { ardatir: { state, seek: seekTo, page: () => page, ready: () => stage?.ready, perf: () => perfHud?.read(), azimuth: () => Math.atan2(stage.camera.position.x - controls.target.x, stage.camera.position.z - controls.target.z) * 180 / Math.PI } });
+/** For `npm run perf`: draw the frame at `t` now and say what it cost, the shadow pass included. */
+function renderCounts(t: number): { drawCalls: number; triangles: number } {
+  const clocked = !world || !!telling; // an atlas map has no t
+  if (clocked) seekTo(t);
+  stage.update(clocked ? state.t : 0, 0, clocked ? clock.duration : undefined);
+  keepStaged();
+  const { autoReset } = renderer.info;
+  renderer.info.autoReset = false; // three.js clears its counts after the shadow pass
+  renderer.info.reset();
+  renderer.render(stage.scene, stage.camera);
+  const { calls, triangles } = renderer.info.render;
+  renderer.info.autoReset = autoReset;
+  return { drawCalls: calls, triangles };
+}
+
+// Handy for debugging, automated screenshots and the perf harness. `ready()` resolves when what the
+// URL names is on screen and whole (a page, or a failed load, is as whole as it gets); `perf()` is
+// what the ?perf readout says (undefined without it).
+const ready = () => whenShown(() => (page || loadError ? NOTHING_TO_LOAD : stage), loading);
+const NOTHING_TO_LOAD: { ready?: Promise<void> } = {};
+Object.assign(window, { ardatir: { state, seek: seekTo, page: () => page, ready, counts: renderCounts, perf: () => perfHud?.read(), azimuth: () => Math.atan2(stage.camera.position.x - controls.target.x, stage.camera.position.z - controls.target.z) * 180 / Math.PI } });

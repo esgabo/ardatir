@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { frameStats, perfLine, shortAgent, type Readout } from '../src/perfStats';
-import { perfWanted } from '../src/routes';
+import { perfSearch, perfWanted } from '../src/routes';
 
 describe('frameStats', () => {
   it('median and p95 of a known series', () => {
@@ -28,6 +28,12 @@ describe('frameStats', () => {
     expect(frameStats([...old, ...recent])).toEqual({ fps: 50, median: 20, p95: 20, longFrames: 0 });
   });
 
+  it('can look further back, as the perf harness does', () => {
+    const series = [...Array(100).fill(100), ...Array(250).fill(20)]; // 10 s slow, then 5 s fast
+    expect(frameStats(series).longFrames).toBe(0);
+    expect(frameStats(series, 15_000).longFrames).toBe(100);
+  });
+
   it('keeps a frame longer than the window while it is the newest one', () => {
     expect(frameStats([16, 6000])).toMatchObject({ median: 6000, longFrames: 1 });
   });
@@ -45,6 +51,23 @@ describe('perfWanted', () => {
     expect(perfWanted('', '#/lives?perf=0', true)).toBe(false);
     // The hash is the newer word: the query before it stays as typed through every in-site link.
     expect(perfWanted('?perf=1', '#/lives?perf=0', true)).toBe(false);
+  });
+});
+
+describe('perfSearch', () => {
+  it('drops a ?perf= that the tab has since gone against, so ?perf=0 sticks', () => {
+    expect(perfSearch('?perf=1', false)).toBe('');
+    expect(perfSearch('?perf=1&x=2', false)).toBe('?x=2');
+    expect(perfSearch('?perf=0', true)).toBe('');
+    // What is left asks for nothing, so the next link and a reload both stay off.
+    expect(perfWanted(perfSearch('?perf=1', false), '#/time/third-age/2941', false)).toBe(false);
+  });
+
+  it('leaves an address alone that agrees, or that does not say', () => {
+    expect(perfSearch('?perf=1', true)).toBe('?perf=1');
+    expect(perfSearch('?perf=0', false)).toBe('?perf=0');
+    expect(perfSearch('?x=2', false)).toBe('?x=2');
+    expect(perfSearch('', true)).toBe('');
   });
 });
 

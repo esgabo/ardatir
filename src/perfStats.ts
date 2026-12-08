@@ -15,11 +15,11 @@ export interface FrameStats {
   longFrames: number;
 }
 
-/** Figures over the last 5 s of a series of frame times in milliseconds, oldest first. */
-export function frameStats(frameMs: readonly number[]): FrameStats {
+/** Figures over the last 5 s (or `windowMs`) of a series of frame times in milliseconds, oldest first. */
+export function frameStats(frameMs: readonly number[], windowMs = WINDOW_MS): FrameStats {
   // Back from the newest frame, take every frame that ended inside the window.
   let from = frameMs.length, since = 0;
-  while (from > 0 && since < WINDOW_MS) since += frameMs[--from];
+  while (from > 0 && since < windowMs) since += frameMs[--from];
   const recent = frameMs.slice(from).sort((a, b) => a - b);
   const n = recent.length;
   if (!n) return { fps: null, median: 0, p95: 0, longFrames: 0 };

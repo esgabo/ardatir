@@ -42,6 +42,17 @@ export const QUALITY: Record<Quality, QualitySettings> = {
 
 export const QUALITIES: readonly Quality[] = ['low', 'medium', 'high'];
 
+/**
+ * What one frame of any view may cost at each quality, the shadow pass counted in the draw calls
+ * (#30). Bytes and render counts come out the same on every machine, so they are what gates:
+ * `npm run perf` fails a scenario over its quality's line (docs/ART.md, "Budgets").
+ */
+export const RENDER_BUDGETS: Record<Quality, { drawCalls: number; triangles: number }> = {
+  low: { drawCalls: 150, triangles: 300_000 },
+  medium: { drawCalls: 300, triangles: 500_000 },
+  high: { drawCalls: 400, triangles: 750_000 },
+};
+
 export function isQuality(v: string | null | undefined): v is Quality {
   return !!v && (QUALITIES as readonly string[]).includes(v);
 }
