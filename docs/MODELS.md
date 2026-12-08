@@ -106,7 +106,7 @@ A model is drawn once for each material it uses, and again into the shadow map. 
 
 - A **colour** costs nothing. A new **finish** costs a draw call (two with shadows) in every figure or node that uses it: reuse the roughness and metalness already there (most things are 0.85 and 0).
 - A new **node** costs its own draw calls. Join the static pieces of a kit into few objects, as the scripts do.
-- Left as exported, because the site drives them by name: `glow-*` materials, `cover-*` and `terrain` nodes; also anything textured or see-through.
+- Left as exported, because the site drives them by name: `glow-*` materials, `cover-*` and `terrain` nodes, and a mesh itself named `terrain`, `cover-*`, `door*` or `fx-*` (an object of one material comes out as such a mesh); also anything textured or see-through.
 
 What a frame may cost is in [`ART.md`](ART.md), "Budgets"; check an event with `npm run perf -- --only <event>`.
 
