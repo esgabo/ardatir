@@ -5,7 +5,7 @@ import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { boundsOf } from '../src/scene/mapTerrain.ts';
-import { PLACE_NAMES_BELOW, behindAny, regionNamed, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, spreadMarks, wholeMapFraming, placeNames, tagSpots, orderSpots, riverPx, coverOf, slideOntoMap, keyFolds, offRoads, ROAD_COLOURS, roadStyles, swatchStyle, ROAD_DASHES, clusterMarks, nameSpots, regionWeight, seaSpots, onWater, listPlace } from '../src/scene/mapView.ts';
+import { PLACE_NAMES_BELOW, behindAny, regionNamed, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, spreadMarks, wholeMapFraming, placeNames, tagSpots, orderSpots, riverPx, coverOf, slideOntoMap, keyFolds, offRoads, ROAD_COLOURS, roadStyles, swatchStyle, ROAD_DASHES, clusterMarks, nameSpots, regionWeight, seaSpots, onWater, listPlace, onScreenRuns, crossesRoad } from '../src/scene/mapView.ts';
 import { distanceToPolygon, insidePolygon } from '../src/data/geometry.ts';
 import { PALETTES } from '../src/scene/mapPalette.ts';
 import { MAP_ELEVATION, MAP_HALF_HEIGHT, MAP_HEADROOM, mapZoomFor } from '../src/scene/framing.ts';
@@ -425,6 +425,14 @@ describe('tagSpots: where a host\'s name may stand round its mark', () => {
     expect(orderSpots(near, size, own, others, [name])[0]).toEqual(spots[0]);
   });
 
+  it('keeps off a road or a tail where it can, and would rather cross one than lie on a place\'s name', () => {
+    const through = (s: { x: number; y: number }) => [{ x: s.x - 200, y: s.y }, { x: s.x + 200, y: s.y }];
+    expect(orderSpots(spots, size, own, [], [], [through(spots[0])])[0]).toEqual(spots[1]);
+    // A road under the first and a place's name under the second: the road is the lesser harm.
+    const name = { x: spots[1].x - 5, y: spots[1].y - 5, w: 10, h: 10 };
+    expect(orderSpots(spots.slice(0, 2), size, own, [], [name], [through(spots[0])])[0]).toEqual(spots[0]);
+  });
+
   it('when every spot is by another mark too, takes the one that hides least of them, and drops those that stray from its own', () => {
     // Marks all round: one on the spot below, two on the spot above.
     const others = [{ x: 100, y: 232, r: 4 }, { x: 90, y: 168, r: 4 }, { x: 110, y: 168, r: 4 }, { x: 143 + 40, y: 200, r: 4 }, { x: 57 - 40, y: 200, r: 4 }];
@@ -434,6 +442,13 @@ describe('tagSpots: where a host\'s name may stand round its mark', () => {
     const far = spots.find((s) => s.x === 100 && s.y > spots[0].y)!;
     expect(orderSpots([far], size, own, [{ x: far.x, y: far.y, r: 4 }], [])).toEqual([]);
     expect(orderSpots([far], size, own, [], [])).toEqual([far]);
+  });
+
+  it('among spots that hide as much of the other marks, takes one off the lines', () => {
+    // A mark on each side of the name, so every spot is by another mark too, and neither spot lies on one.
+    const others = [{ x: 100 - 44, y: 232, r: 4 }, { x: 100 - 44, y: 168, r: 4 }];
+    const through = [{ x: -100, y: spots[0].y }, { x: 300, y: spots[0].y }];
+    expect(orderSpots(spots.slice(0, 2), size, own, others, [], [through])).toEqual([spots[1], spots[0]]);
   });
 
   it('counts how much of the other marks a spot would hide, not only how many', () => {
@@ -779,5 +794,27 @@ describe('listPlace: how a mark\'s list of scenes opens (#179)', () => {
     expect(380 + right.dx + 110).toBe(view.w - 8);
     const left = listPlace({ x: 10, y: 200 }, 220, view);
     expect(10 + left.dx - 110).toBe(8);
+  });
+});
+
+describe('onScreenRuns: only the road a name could meet (#179)', () => {
+  const view = { w: 390, h: 844 };
+  const at = (x: number, y: number) => ({ x, y });
+
+  it('keeps every stretch that touches the screen, in unbroken runs, and drops the rest', () => {
+    const line = [at(-900, 100), at(-500, 100), at(200, 100), at(900, 100), at(900, 900), at(900, 2000), at(100, 2000), at(100, 400)];
+    expect(onScreenRuns([line], view, 20)).toEqual([[at(-500, 100), at(200, 100), at(900, 100)], [at(100, 2000), at(100, 400)]]);
+  });
+
+  it('keeps a stretch that crosses the screen with both its ends off it', () => {
+    expect(onScreenRuns([[at(-100, 400), at(500, 400)]], view, 0)).toEqual([[at(-100, 400), at(500, 400)]]);
+  });
+
+  it('changes nothing a name on the screen could tell: the same spots are crossed', () => {
+    const roads = [[at(-900, -900), at(-600, 2000), at(195, 400), at(1500, 410)]];
+    const runs = onScreenRuns(roads, view, 40);
+    for (let x = 60; x < 360; x += 30) {
+      for (let y = 20; y < 820; y += 40) expect(crossesRoad({ w: 100, h: 24 }, { x, y }, runs)).toBe(crossesRoad({ w: 100, h: 24 }, { x, y }, roads));
+    }
   });
 });

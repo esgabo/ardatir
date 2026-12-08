@@ -11,6 +11,7 @@ import { hostDraws, tellingScope } from '../../src/telling.ts';
 import { scopeAt } from '../../src/worldScope.ts';
 import { framingWidth, MAP_VIEW } from '../../src/scene/framing.ts';
 import { createWorldStage } from '../../src/scene/worldStage.ts';
+import { hostLook, hostTrail, markRadiusPx, trailLength } from '../../src/scene/hostMarks.ts';
 import { heightAt } from '../../src/scene/mapTerrain.ts';
 import { samplePath } from '../../src/scene/roads.ts';
 import type { Lang } from '../../src/data/types.ts';
@@ -18,7 +19,7 @@ import type { Lang } from '../../src/data/types.ts';
 const content = buildContent(path.resolve(import.meta.dirname, '..', '..', 'content'));
 export const PHONE = { w: 390, h: 844 };
 
-interface El { className: string; textContent: string; style: Record<string, string>; offsetWidth: number }
+interface El { className: string; textContent: string; style: Record<string, string>; offsetWidth: number; kids: El[] }
 export interface Box { text: string; l: number; r: number; t: number; b: number }
 
 /** A stand-in document whose elements have a width once their text is set. */
@@ -29,8 +30,8 @@ function stubDocument(): void {
       const el = {
         className: '', textContent: '', style: {} as Record<string, string>, hidden: false, title: '', href: '', type: '',
         get offsetWidth(): number { return Math.round(el.textContent.length * (el.className.includes('region') ? 13 : el.className.startsWith('world-label') ? 7 : 0)); },
-        setAttribute() {}, append(...k: unknown[]) { kids.push(...k); }, addEventListener() {}, contains: () => false, remove() {},
-        classList: { toggle() {} },
+        kids, setAttribute() {}, append(...k: unknown[]) { kids.push(...k); }, addEventListener() {}, contains: () => false, remove() {},
+        classList: { toggle() {} }, ownerDocument: { defaultView: { Element: class {} } },
       };
       return el;
     },
@@ -80,7 +81,23 @@ export function worldPage({ year, arc: arcId, t = 0, focus, lang = 'en', size = 
   const marks = boxes((c) => c.startsWith('world-diamond'), () => 18, () => 18);
   // Draped over the land, as the roads are drawn.
   const roads = (scope?.roads ?? []).flatMap((r) => r.legs.map((l) => samplePath(l.path, 2).map(({ x, z }) => onto(new THREE.Vector3(x, Math.max(0, heightAt(geo, x, z)), z)))));
-  return { names, marks, roads, name: (text: string) => names.find((n) => n.text === text), scope, stage };
+  // The hosts' names, as wide as the stage guesses them before the page has measured one, and the tails drawn
+  // behind the hosts that march in a column, a thread or a fleet.
+  const hosts = objects.filter((o) => o.visible && o.element?.className.startsWith('world-host')).map((o) => {
+    const el = o.element!, text = el.kids[1].textContent, at = onto(o.position), w = 14 + text.length * 5.4;
+    const x = at.x + parseFloat(el.style.marginLeft ?? '0'), y = at.y + parseFloat(el.style.marginTop ?? '0');
+    return { text, l: x - w / 2, r: x + w / 2, t: y - 9, b: y + 9 };
+  });
+  const placeXZ = (id: string) => { const p = index.places.find((x) => x.id === id)?.map; const on = Array.isArray(p) ? p.find((m) => m.on === map) : p; return typeof on === 'object' ? { x: on.x, z: on.z } : undefined; };
+  const pxPerUnit = (camera.zoom * size.h) / (2 * camera.top);
+  const trails = (arc?.hosts ?? []).flatMap((host) => {
+    const look = hostLook(host, t, placeXZ);
+    if (!look.on) return [];
+    const len = Math.max(0, ...look.marks.map((m) => trailLength(m.mark, markRadiusPx(look.weight, pxPerUnit) / pxPerUnit)));
+    const path = hostTrail(host, t, placeXZ, len);
+    return path.length > 1 ? [path.map(([x, z]) => onto(new THREE.Vector3(x, Math.max(0, heightAt(geo, x, z)), z)))] : [];
+  });
+  return { names, marks, roads, hosts, trails, name: (text: string) => names.find((n) => n.text === text), scope, stage };
 }
 
 export const overlap = (a: Box, b: Box): boolean => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;

@@ -33,7 +33,9 @@ beforeEach(() => {
         handlers: {}, setAttribute(k, v) { el.attrs[k] = v; }, append(...k) { el.kids.push(...k); }, addEventListener(type, fn) { el.handlers[type] = fn; },
         contains(n) { return n === el || el.kids.some((k) => k.contains(n)); },
         remove() { el.parentNode = null; },
-      };
+        // What three.js asks of a label's element when its object leaves the scene.
+        ownerDocument: { defaultView: { Element: class {} } },
+      } as FakeEl;
       made.push(el);
       return el;
     },
@@ -518,6 +520,18 @@ describe('createWorldStage: a crowd of diamonds becomes one (#179)', () => {
     button.handlers.click();
     expect(list.hidden).toBe(false);
     expect(list.kids.map((li) => (li.className === 'wd-head' ? li.textContent : li.kids[0].href))).toEqual(['city', '#/event/a', '#/event/b', 'ford', '#/event/c', 'hill', '#/event/d']);
+  });
+
+  it('keeps no mark it no longer shows: zooming and panning leave nothing behind', () => {
+    const stage = build();
+    const all = () => objects(stage).filter((o) => o.element?.className.startsWith('world-diamond cluster'));
+    drawn(stage, 2);
+    expect(all()).toHaveLength(1);
+    drawn(stage, 14); // parted into its diamonds
+    expect(all()).toHaveLength(0);
+    drawn(stage, 2);
+    expect(all()).toHaveLength(1);
+    expect(all()[0].visible).toBe(true);
   });
 
   it('opens its list upward from low on the screen', () => {
