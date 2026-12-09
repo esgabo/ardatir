@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import YAML from 'yaml';
 import { buildContent } from '../scripts/content/build.ts';
+import { passageHash, passageText, type Passage } from '../scripts/narration/text.ts';
 import { LANGS, type EventDetail, type Lang, type Track } from '../src/data/types.ts';
 import { EventClock } from '../src/eventClock.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
@@ -435,6 +436,8 @@ describe('supper and beds at Beorn\'s (#223)', () => {
 const METRES = 1.05 / 0.82;
 const SLOWEST = 0.97, FASTEST = 1.63;
 
+const SONG_WORDS_A_SECOND = 2.4;
+
 /**
  * The Unexpected Party's recordings are stale (its song is new: #122), so the build leaves them out.
  * Their four passages are unchanged, so their timing is what the new recording will have: the clock
@@ -445,9 +448,51 @@ function narratorsClock(e: EventDetail, lang: Lang) {
   const take = YAML.parse(fs.readFileSync(file, 'utf8')) as { duration: number; starts: Record<string, number> };
   const starts = e.narration.map((n) => take.starts[n.id] ?? take.duration);
   const words = e.narration.at(-1)!.text[lang]!.split(/\s+/).length;
-  const duration = take.starts.song === undefined ? take.duration + words / 2.4 : take.duration;
+  const duration = take.starts.song === undefined ? take.duration + words / SONG_WORDS_A_SECOND : take.duration;
   return new EventClock({ ...e, audioFiles: { [lang]: { src: '', starts, duration } } }, lang);
 }
+
+// The estimate above stands on the text as it is now: the take read these very words of every
+// passage before the song, the song is all it lacks, its guess of the reading pace is one the take
+// itself keeps, and nobody walks while the song's guessed length is on the clock (#227).
+describe('the narrator\'s clock for the Unexpected Party (#227)', () => {
+  const dir = path.join(root, 'content/events/third-age/2941-04-26-unexpected-party');
+  const passages: Passage[] = (YAML.parse(fs.readFileSync(path.join(dir, 'narration.yaml'), 'utf8')) as ({ id: string } & Passage['text'])[])
+    .map((p) => ({ id: p.id, text: p }));
+
+  it.each(LANGS)('%s: is estimated only for the song, from takes of the current words', (lang) => {
+    const e = event('unexpected-party');
+    if (e.audioFiles[lang]) return; // recorded (#122): nothing is estimated
+    const take = YAML.parse(fs.readFileSync(path.join(dir, 'audio', `${lang}.yaml`), 'utf8')) as {
+      duration: number; starts: Record<string, number>; passages: Record<string, string>;
+    };
+    const recorded = passages.filter((p) => take.starts[p.id] !== undefined);
+    expect(passages.filter((p) => take.starts[p.id] === undefined).map((p) => p.id)).toEqual(['song']);
+    expect(passages.at(-1)!.id).toBe('song');
+    for (const p of recorded) expect(take.passages[p.id], p.id).toBe(passageHash(p, lang));
+    const words = recorded.reduce((n, p) => n + passageText(p, lang).split(/\s+/).length, 0);
+    const read = words / (take.duration - take.starts[recorded[0].id]);
+    expect(Math.abs(read - SONG_WORDS_A_SECOND), `the take reads ${read.toFixed(2)} words a second`).toBeLessThan(0.4);
+    const song = e.narration.at(-1)!.t;
+    expect(e.tracks.filter((k) => SAMPLES.some((t) => t >= song && samplePose(k, t).moving)).map((k) => k.characterId)).toEqual([]);
+  });
+});
+
+// "…the wizard scratched a secret sign" and "el mago grabó…" begin at these seconds of the takes,
+// read off the pauses in the recordings.
+const MARK_SAID: Record<Lang, number> = { en: 18.9, es: 18.9 };
+
+describe('Gandalf\'s mark and its words (#227)', () => {
+  it.each(LANGS)('%s: he starts the mark within half a second of them', (lang) => {
+    const e = event('unexpected-party');
+    const gandalf = e.tracks.find((k) => k.characterId === 'gandalf')!;
+    const mark = gandalf.keyframes.find((k) => k.thought?.en.startsWith('A little mark'))!;
+    expect(mark.action).toBe('talk');
+    const clock = e.audioFiles[lang] ? new EventClock(e, lang) : narratorsClock(e, lang);
+    // A new take has its own pauses: measure MARK_SAID again when #122 records.
+    expect(Math.abs(clock.secondsAt(mark.t) - MARK_SAID[lang]), `at ${clock.secondsAt(mark.t).toFixed(2)} s`).toBeLessThanOrEqual(0.5);
+  });
+});
 
 /** Every walk of an event that is on the tile, with its speed on each clock the event has. */
 function walks(e: EventDetail) {
@@ -459,19 +504,29 @@ function walks(e: EventDetail) {
       ? LANGS.filter((l) => !e.audioFiles[l]).map((l) => ({ name: `${l}, as the narrator reads it`, clock: narratorsClock(e, l) }))
       : []),
   ];
+  // In the Unexpected Party nobody runs (the book has no run there): every move counts, whatever it
+  // calls itself (#227). Its moves are measured passage by passage, since the clock changes pace there.
+  const everyMove = e.id === 'unexpected-party';
   return e.tracks.flatMap((track) => track.keyframes.slice(1).flatMap((b, i) => {
     const a = track.keyframes[i];
     const mid = samplePose(track, (a.t + b.t) / 2);
-    if (!mid.moving || mid.action !== 'walk' || !(onTile(a) || onTile(b))) return [];
-    return clocks.map(({ name, clock }) => ({
+    if (!mid.moving || (!everyMove && mid.action !== 'walk') || !(onTile(a) || onTile(b))) return [];
+    const cuts = [a.t, ...(everyMove ? e.narration.map((n) => n.t).filter((t) => t > a.t && t < b.t) : []), b.t];
+    return cuts.slice(1).flatMap((to, c) => clocks.map(({ name, clock }) => ({
       key: `${track.characterId} ${a.t}-${b.t}`,
       name,
-      speed: (Math.hypot(b.x - a.x, b.z - a.z) * METRES) / (clock.secondsAt(b.t) - clock.secondsAt(a.t)),
-    }));
+      speed: (Math.hypot(b.x - a.x, b.z - a.z) * ((to - cuts[c]) / (b.t - a.t)) * METRES) / (clock.secondsAt(to) - clock.secondsAt(cuts[c])),
+    })));
   }));
 }
 
-describe('walking pace in every kit event (#216, #222, #223)', () => {
+describe('walking pace in every kit event (#216, #222, #223, #227)', () => {
+  it('nobody in the Unexpected Party runs', () => {
+    const runs = event('unexpected-party').tracks.filter((k) => k.keyframes.some((f) => f.action === 'run'));
+    expect(runs.map((k) => k.characterId)).toEqual([]);
+  });
+
+
   it.each(events.map((e) => e.id))('%s: everyone walks at 1.0 to 1.6 m/s, muted or heard', (id) => {
     const wrong = new Map<string, string>();
     const all = walks(event(id));

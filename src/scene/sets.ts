@@ -15,6 +15,12 @@ import { loadModel } from './models';
 import { QUALITY, type QualitySettings } from './quality';
 import { SHUT, type Reveal, liftOf } from './reveal';
 
+/** How far a door stands open, 0 shut → 1 wide, with the nearest figure this far from it. */
+export function doorOpen(near: number): number {
+  const open = 1 - Math.min(1, Math.max(0, (near - 0.55) / 0.6));
+  return open * open * (3 - 2 * open);
+}
+
 export interface SetInstance {
   object: THREE.Object3D;
   /**
@@ -192,8 +198,7 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
       for (const { d, centre, rest } of doors) {
         let near = Infinity;
         for (const f of figures) near = Math.min(near, Math.hypot(f.x - centre.x, f.z - centre.z));
-        const open = 1 - Math.min(1, Math.max(0, (near - 0.55) / 0.6));
-        d.rotation.y = rest + 1.7 * open * open * (3 - 2 * open);
+        d.rotation.y = rest + 1.7 * doorOpen(near);
       }
       const hearth = fireAt(light, room);
       for (const g of glows) {
