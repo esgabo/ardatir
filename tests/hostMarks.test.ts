@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Host } from '../src/data/types';
 import { HOST_MARKS } from '../src/data/types';
@@ -247,5 +248,54 @@ describe('buildMark', () => {
     const dark = f.shades.filter((s) => s < 0.4).length;
     expect(dark).toBeGreaterThan(0);
     expect(dark).toBeLessThan(f.shades.length);
+  });
+});
+
+// #237: the wolves' specks were little squares on their corners, which is what a scene's diamond is
+// (`.wd-mark span` in style.css, 13px turned 45 degrees): a hollow one and a pale speck read as one thing.
+// A square on its corner fills half of the box round it; a dot fills most of it, on the ground and on the screen
+// alike (the map's camera only scales north to south).
+describe('no mark of a host is a diamond (#237)', () => {
+  const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
+  type P = [number, number];
+  /** Each convex piece drawn as a fan: its corners, by the corner its triangles start from. */
+  const fans = (positions: number[]): P[][] => {
+    const out = new Map<string, Map<string, P>>();
+    for (let v = 0; v < positions.length / 3; v += 3) {
+      const tri = [0, 1, 2].map((k): P => [positions[3 * (v + k)], positions[3 * (v + k) + 2]]);
+      const apex = tri[0].join();
+      const corners = out.get(apex) ?? out.set(apex, new Map()).get(apex)!;
+      for (const p of tri) corners.set(p.join(), p);
+    }
+    return [...out.values()].map((m) => [...m.values()]);
+  };
+  /** How much of the box round a convex shape it fills. */
+  const fill = (corners: P[]): number => {
+    const cx = corners.reduce((s, p) => s + p[0], 0) / corners.length, cz = corners.reduce((s, p) => s + p[1], 0) / corners.length;
+    const round = [...corners].sort((a, b) => Math.atan2(a[1] - cz, a[0] - cx) - Math.atan2(b[1] - cz, b[0] - cx));
+    const area = Math.abs(round.reduce((s, p, i) => { const q = round[(i + 1) % round.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+    const xs = corners.map((p) => p[0]), zs = corners.map((p) => p[1]);
+    return area / ((Math.max(...xs) - Math.min(...xs)) * (Math.max(...zs) - Math.min(...zs)));
+  };
+
+  it('a scene\'s mark is a square turned on its corner, which fills half of its box', () => {
+    expect(css.slice(css.indexOf('.wd-mark span {'), css.indexOf('}', css.indexOf('.wd-mark span {')))).toMatch(/width: 13px; height: 13px;[\s\S]*rotate\(45deg\)/);
+    expect(fill([[0, -1], [1, 0], [0, 1], [-1, 0]])).toBeCloseTo(0.5);
+  });
+
+  it.each([1, 3, 5])('the swarm is round specks, halo and all (weight %i)', (weight) => {
+    const m = buildMark('swarm', place({ weight, trail: [] }));
+    const specks = fans(m.positions);
+    expect(specks.length).toBe(2 * (6 + 3 * weight)); // each speck and its halo
+    for (const speck of specks) {
+      expect(speck.length).toBeGreaterThanOrEqual(6);
+      expect(fill(speck)).toBeGreaterThan(0.7);
+    }
+  });
+
+  it('the bead at the head of a thread is round too', () => {
+    const beads = fans(buildMark('trickle', place({ weight: 1, trail: [] })).positions);
+    expect(beads.length).toBe(2);
+    for (const bead of beads) expect(fill(bead)).toBeGreaterThan(0.7);
   });
 });

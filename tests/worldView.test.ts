@@ -5,7 +5,7 @@ import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { boundsOf } from '../src/scene/mapTerrain.ts';
-import { PLACE_NAMES_BELOW, behindAny, regionNamed, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, spreadMarks, wholeMapFraming, placeNames, tagSpots, orderSpots, riverPx, coverOf, slideOntoMap, keyFolds, offRoads, ROAD_COLOURS, roadStyles, swatchStyle, ROAD_DASHES, clusterMarks, nameSpots, regionWeight, seaSpots, onWater, listPlace, onScreenRuns, crossesRoad, breakName } from '../src/scene/mapView.ts';
+import { PLACE_NAMES_BELOW, behindAny, regionNamed, courseOutline, focusFraming, isRegion, mapPoint, namesShown, onScreen, pinScale, scopeFraming, spreadMarks, wholeMapFraming, placeNames, tagSpots, orderSpots, riverPx, coverOf, slideOntoMap, keyFolds, offRoads, ROAD_COLOURS, roadStyles, swatchStyle, ROAD_DASHES, clusterMarks, nameSpots, regionWeight, seaSpots, onWater, listPlace, onScreenRuns, crossesRoad, breakName, clearSpots, furtherSpots } from '../src/scene/mapView.ts';
 import { distanceToPolygon, insidePolygon } from '../src/data/geometry.ts';
 import { PALETTES } from '../src/scene/mapPalette.ts';
 import { MAP_ELEVATION, MAP_HALF_HEIGHT, MAP_HEADROOM, mapZoomFor } from '../src/scene/framing.ts';
@@ -737,6 +737,27 @@ describe('nameSpots: where a name may stand (#179)', () => {
     expect(nameSpots({ ...point, mark: off, home: { x: 440, y: 374 } }).filter((s) => onScreen({ id: '', priority: 0, ...size, ...s }, view))).toEqual([]);
   });
 
+  // The stage asks for a few pixels to spare at the edges (`whole`), so a nudge to the very edge was never taken:
+  // the Bag End end of the road on a phone went unnamed (#237).
+  it('nudges it in as far as the room the stage keeps at the edges', () => {
+    for (const at of [{ x: 20, y: 400 }, { x: 372, y: 400 }]) {
+      const spots = nameSpots({ ...point, mark: at, home: { x: at.x, y: 374 }, spare: 4 }).filter((s) => onScreen({ id: '', priority: 0, ...size, ...s }, view, 4));
+      expect(spots[0]).toEqual({ x: at.x < 100 ? size.w / 2 + 4 : view.w - size.w / 2 - 4, y: 374 });
+    }
+  });
+
+  // A name nudged off the edge still lies over its own point: only another scene's mark can claim it. A plain stud
+  // beside it (Annúminas, half off a phone, by Bag End) does not (#237).
+  it('keeps the nudge by the edge beside a plain stud, but not beside another mark', () => {
+    const at = { x: 20, y: 400 }, by = { x: 0, y: 376 };
+    const edge = { ...point, mark: at, home: { x: 20, y: 374 } };
+    const nudged = { x: size.w / 2, y: 374 };
+    expect(nameSpots({ ...edge, studs: [by] })).toContainEqual(nudged);
+    expect(nameSpots({ ...edge, others: [by] })).not.toContainEqual(nudged);
+    // Anywhere else a moved name still keeps clear of studs too.
+    expect(nameSpots({ ...point, studs: [{ x: 230, y: 400 }] }).filter((s) => s.x > mark.x)).toEqual([]);
+  });
+
   it('never moves a name to where it would be nearer another place\'s mark than its own', () => {
     const neighbour = { x: 230, y: 400 };
     const spots = nameSpots({ ...point, others: [neighbour] });
@@ -852,5 +873,66 @@ describe('onScreenRuns: only the road a name could meet (#179)', () => {
     for (let x = 60; x < 360; x += 30) {
       for (let y = 20; y < 820; y += 40) expect(crossesRoad({ w: 100, h: 24 }, { x, y }, runs)).toBe(crossesRoad({ w: 100, h: 24 }, { x, y }, roads));
     }
+  });
+});
+
+describe('clearSpots: no spot a road is drawn through (#237)', () => {
+  const size = { w: 60, h: 18 };
+  const road = (y: number, half: number) => ({ a: { x: 0, y }, b: { x: 400, y }, half });
+
+  it('drops a spot the ribbon reaches, by its width and not only its middle line', () => {
+    const spots = [{ x: 100, y: 100 }, { x: 100, y: 130 }];
+    // The first name's foot is at 109: a line just below it, drawn 3 px to either side, is on the name.
+    expect(clearSpots(spots, size, [road(111, 3)])).toEqual([{ x: 100, y: 130 }]);
+    expect(clearSpots(spots, size, [road(113, 5)])).toEqual([{ x: 100, y: 130 }]);
+    expect(clearSpots(spots, size, [road(113, 3)])).toEqual(spots);
+  });
+
+  it('keeps every spot, in order, with no road near', () => {
+    const spots = [{ x: 100, y: 100 }, { x: 50, y: 60 }];
+    expect(clearSpots(spots, size, [road(400, 4)])).toEqual(spots);
+    expect(clearSpots(spots, size, [])).toEqual(spots);
+  });
+});
+
+describe('furtherSpots: where else to try when a road is through every usual spot (#237)', () => {
+  const mark = { x: 200, y: 400 }, size = { w: 90, h: 18 }, view = { w: 900, h: 800 };
+  const point = { kind: 'point' as const, mark, home: { x: 200, y: 383 }, size, view, others: [] };
+  const key = (s: { x: number; y: number }) => `${Math.round(s.x)} ${Math.round(s.y)}`;
+
+  it('offers a single place new spots, none of them far from its mark', () => {
+    const usual = new Set(nameSpots(point).map(key));
+    const further = furtherSpots(point);
+    expect(further.filter((s) => !usual.has(key(s))).length).toBeGreaterThan(8);
+    for (const s of further) {
+      expect(Math.max(Math.abs(s.x - mark.x) - size.w / 2, 0), key(s)).toBeLessThanOrEqual(24);
+      expect(Math.max(Math.abs(s.y - mark.y) - size.h / 2, 0), key(s)).toBeLessThanOrEqual(45);
+    }
+  });
+
+  it('never one that is nearer another place', () => {
+    const other = { x: 200, y: 345 };
+    const gap = (s: { x: number; y: number }, p: { x: number; y: number }) => Math.hypot(Math.max(Math.abs(s.x - p.x) - size.w / 2, 0), Math.max(Math.abs(s.y - p.y) - size.h / 2, 0));
+    for (const from of [{ others: [other] }, { others: [], studs: [other] }]) {
+      const further = furtherSpots({ ...point, ...from });
+      expect(further.length).toBeGreaterThan(0);
+      for (const s of further) expect(gap(s, mark), key(s)).toBeLessThan(gap(s, other));
+    }
+  });
+
+  it('looks a little wider for the place the view was framed on, still nearest its own mark', () => {
+    const region = { ...point, kind: 'region' as const, home: mark, reach: 150 };
+    expect(furtherSpots({ ...region, more: true }).some((s) => s.x !== mark.x)).toBe(true);   // its ring says which it is
+    const reachOf = (spots: { x: number; y: number }[]) => Math.max(...spots.map((s) => Math.hypot(s.x - mark.x, s.y - mark.y)));
+    expect(reachOf(furtherSpots({ ...point, more: true }))).toBeGreaterThan(reachOf(furtherSpots(point)));
+    const other = { x: 260, y: 400 };
+    for (const s of furtherSpots({ ...region, more: true, others: [other] })) expect(s.x, key(s)).toBeLessThan(231);
+  });
+
+  it('moves a region only up and down, within itself, and leaves a long place to its course', () => {
+    const region = furtherSpots({ ...point, kind: 'region', home: mark, reach: 150 });
+    expect(region.length).toBeGreaterThan(4);
+    expect(region.every((s) => s.x === mark.x && Math.abs(s.y - mark.y) <= 90)).toBe(true);
+    expect(furtherSpots({ ...point, kind: 'long' })).toEqual([]);
   });
 });

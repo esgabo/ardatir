@@ -21,7 +21,7 @@ import type { PlaceXZ } from './hosts';
 import { albedoFor, LIGHT, MAP_PALETTE, PALETTES, type PaletteId } from './mapPalette';
 import { boundsOf, buildTerrain, forestTrees, heightAt, terrainSteps, type Terrain } from './mapTerrain';
 import type { LinePoint } from '../data/geometry';
-import { alongCourse, behindAny, breakName, clusterMarks, courseOutline, crossesRoad, focusFraming, isRegion, listPlace, mapPoint, namesShown, nameSpots, offRoads, onScreen, onScreenRuns, onWater, orderSpots, placeNames, regionNamed, regionWeight, pinScale, riverPx, ROAD_DASHES, roadStyles, scopeFraming, seaSpots, slideOntoMap, spreadMarks, tagSpots, wholeMapFraming, type NameBox, type ScreenRect, type Stroke } from './mapView';
+import { alongCourse, behindAny, breakName, clusterMarks, courseOutline, clearSpots, crossesRoad, focusFraming, furtherSpots, isRegion, listPlace, mapPoint, namesShown, nameSpots, offRoads, onScreen, onScreenRuns, onWater, orderSpots, placeNames, regionNamed, regionWeight, pinScale, riverPx, ROAD_DASHES, roadStyles, scopeFraming, seaSpots, slideOntoMap, spreadMarks, tagSpots, wholeMapFraming, type NameBox, type ScreenRect, type Stroke } from './mapView';
 import { QUALITY, type QualitySettings } from './quality';
 import { roadStrip, samplePath, smoothPath, thinLine } from './roads';
 import { onceInSlices } from './slices';
@@ -93,6 +93,10 @@ const FOOT_PX = 40;
 const CARD_GAP = 56;
 /** How much taller than itself a name counts when kept off roads, in pixels: strands lie side by side beyond a road's own line. */
 const ROAD_ROOM = 14;
+/** When roads leave a place's name fewer usual spots than this, it is offered further ones (`furtherSpots`). */
+const FEW_SPOTS = 6;
+/** How much further than its drawn width a place's name keeps off a road's ribbon, in pixels: the view is fitted on a grid. */
+const NAME_SLACK = 2;
 /** Trees are drawn once a map unit is this many pixels across: any further out they are a shimmer, not a wood. */
 const TREES_FROM_PX = 6;
 /** How much a sea's name matters: less than a place the year is about, more than a place it only passes. */
@@ -126,7 +130,7 @@ const DIAMOND_LIFT = 17;
 const DIAMOND_UP = 0.5;
 /** Diamonds nearer than this (px) are parted: about the width of one, so a mouse can aim at either. */
 const DIAMOND_APART = 24;
-/** The most vertices one host's mark may have (a swarm of 21 specks is a hundred and thirty): a mark is cut off, never overruns its buffer. */
+/** The most vertices one host's mark may have (a swarm of 21 specks and their halos is some 760): a mark is cut off, never overruns its buffer. */
 const MARK_VERTICES = 1500;
 /** How high a flight floats above its shadow, in screen pixels, whatever the zoom. */
 const FLIGHT_LIFT_PX = 16;
@@ -417,13 +421,11 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     relay(casings.untold, under.untold);
   };
 
-  // Each leg as it lies over the land, for the names to keep off: a road over a range is drawn a long way
-  // up the screen from the straight line between its stops. Worked out once; only projected at each fit.
-  const draped = roads.flatMap((r) => r.legs.map((l) => thinLine(samplePath(l.path, 2).map(({ x, z }) => new THREE.Vector3(x, Math.max(0, heightAt(geo, x, z)), z)), ROAD_THIN)));
-  // For the hosts' names, each leg exactly where its ribbon runs (the same samples and lift: a close shot of a
-  // battle is a hundred pixels to the unit, where the coarser line above is a name's height out), with half the
-  // width it is drawn with, its casing and its strand's step aside. A map with no hosts has no use for them.
-  const laid = !opts.hosts?.length ? [] : roads.flatMap((r) => r.legs.map((l) => {
+  // Each leg exactly where its ribbon runs, for the names to keep off (the same samples and lift as the ribbon:
+  // a road over a range is drawn a long way up the screen from the straight line between its stops, and a close
+  // shot of a battle is a hundred pixels to the unit), with half the width it is drawn with, its casing and its
+  // strand's step aside: no name, a place's, a sea's or a host's, stands on that. Only projected at each fit.
+  const laid = roads.flatMap((r) => r.legs.map((l) => {
     const strand = shared.get(strandOf(l))!;
     const aside = Math.abs(strandSlot(strand.journeys.length, strand.journeys.indexOf(r.id))) * ROAD_PX.strand;
     return {
@@ -431,6 +433,20 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       half: aside + ROAD_PX[l.told ? 'told' : 'untold'] / 2 + ROAD_PX.casing,
     };
   }));
+  /** The ribbons that reach into a part of the screen, as `lens` sees them, each `slack` pixels wider to a side. */
+  const ribbonsIn = (x0: number, x1: number, y0: number, y1: number, slack: number): Stroke[] => {
+    const strokes: Stroke[] = [];
+    for (const { points, half } of laid) {
+      let a = onto(points[0]);
+      for (let k = 1; k < points.length; k++) {
+        const b = onto(points[k]);
+        const wide = half + slack;
+        if (!((a.x < x0 - wide && b.x < x0 - wide) || (a.x > x1 + wide && b.x > x1 + wide) || (a.y < y0 - wide && b.y < y0 - wide) || (a.y > y1 + wide && b.y > y1 + wide))) strokes.push({ a, b, half: wide });
+        a = b;
+      }
+    }
+    return strokes;
+  };
 
   // The scenes of the year: a diamond where they stand, filled when one can be watched and hollow
   // when it is only a page. Each is a real link (so Back comes home to the map, and a keyboard or a
@@ -757,7 +773,8 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
     // The roads as they fall on the screen, so a name can stand off them. A telling keeps off the whole of each
     // road from the start, painted or not: a name that moved when the pen reached it would hop as the story plays.
     // Only what is on the screen is looked at, here and below: a name is whole on the screen or not shown at all.
-    const lines = onScreenRuns(draped.map((leg) => leg.map((p) => onto(p))), px, NEAR_PX);
+    const lines = onScreenRuns(laid.map((leg) => leg.points.map((p) => onto(p))), px, NEAR_PX);
+    const ribbons = ribbonsIn(0, px.w, 0, px.h, NAME_SLACK);
     const studUp = 0.25 * (Math.round(pinScale(zoom) * 20) / 20);
     const studs = pins.map((p) => ({ id: p.id, ...onto(here.set(p.x, p.y + studUp, p.z)) }));
     const near = studs.filter((p) => p.x > -NEAR_PX && p.x < px.w + NEAR_PX && p.y > -NEAR_PX && p.y < px.h + NEAR_PX);
@@ -784,20 +801,37 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       // its course, any other stays by its mark.
       const slack = w + (n.course ? COURSE_REACH : NEAR_PX);
       if (mark.x < -slack || mark.x > px.w + slack || mark.y < -slack || mark.y > px.h + slack) continue;
-      // The first spot that is whole on the screen and clear of the page, one clear of the roads and of other
-      // pins before one that is not (nameSpots, offRoads). A name cut by the edge reads as a mistake, so with
-      // none it waits.
+      // The first spot that is whole on the screen, clear of the page and of every road's ribbon, one with room
+      // to the roads and other pins before one without (nameSpots, clearSpots, offRoads). A name cut by the
+      // edge reads as a mistake, so with none it waits.
       const elsewhere = near.filter((p) => p.id !== n.id);
-      const open = nameSpots({
-        kind: n.course ? 'long' : n.region ? 'region' : 'point', mark, home, size: box, view: px,
-        others: [...marks.filter((m) => m.place !== n.id), ...elsewhere],
+      const request = {
+        kind: n.course ? 'long' as const : n.region ? 'region' as const : 'point' as const, mark, home, size: box, view: px,
+        others: marks.filter((m) => m.place !== n.id), studs: elsewhere,
         more: n.id === opts.focus,
+        spare: FIT_STEP_PX,
         room: (marks.find((m) => m.place === n.id)?.w ?? 22) / 2,
         reach: n.reach * pxPerUnitNow * MAP_VIEW.y,
-        along: n.course ? alongCourse(n.course.map((p) => onto(p)), at, 12, COURSE_REACH) : undefined,
-      }).filter((spot) => whole({ ...box, ...spot }) && !behindAny({ ...box, ...spot }, clear));
-      // A place the year only happens to hold (no scene, no stop) is not worth a name across a road.
+      };
+      const along = (reach: number) => (n.course ? alongCourse(n.course.map((p) => onto(p)), at, 12, reach) : undefined);
+      const seen = (spot: { x: number; y: number }) => whole({ ...box, ...spot }) && !behindAny({ ...box, ...spot }, clear);
+      const usable = (spots: readonly { x: number; y: number }[]) => clearSpots(spots.filter(seen), box, ribbons);
+      // A place the year only happens to hold (no scene, no stop) is not worth looking far for, nor a name close
+      // by a road.
       const incidental = !n.region && !n.marked && n.id !== opts.focus;
+      const usual = nameSpots({ ...request, along: along(COURSE_REACH) }).filter(seen);
+      // No road may run through a name, so when roads take all but a few of its usual spots it is tried further
+      // off too (the few may be taken by weightier names), and with none anywhere it waits.
+      let open = clearSpots(usual, box, ribbons);
+      if (!incidental && open.length < usual.length && open.length < FEW_SPOTS) open = [...open, ...usable(n.course ? along(2 * COURSE_REACH)! : furtherSpots(request))];
+      // But the place the view was framed on is what the view is for: with nowhere clear it stands where it
+      // would, on a plate of the map's paper, and the road passes under it.
+      const plated = n.id === opts.focus && !open.length;
+      if (plated) open = usual;
+      if (n.id === opts.focus) {
+        const cls = `world-label${n.region ? ' region' : ''} focus${plated ? ' plated' : ''}`;
+        if (el.className !== cls) el.className = cls;
+      }
       const room = { w: box.w, h: box.h + ROAD_ROOM };
       const spots = incidental
         ? offRoads(room, open.filter((spot) => !crossesRoad(room, spot, lines)), [], elsewhere, box)
@@ -830,9 +864,9 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
         if (!wet) continue;
         found.push(at);
         grounds.set(`${at.x} ${at.y}`, [x, z]);
-        if (found.length === 6) break;
+        if (found.length === 12) break;
       }
-      const spots = offRoads({ w, h: box.h + ROAD_ROOM }, found, lines, near, box);
+      const spots = offRoads({ w, h: box.h + ROAD_ROOM }, clearSpots(found, box, ribbons), lines, near, box);
       if (!spots.length) continue;
       seaAt.set(sea.id, grounds);
       boxes.push({ ...box, ...spots[0], elsewhere: spots.slice(1) });
@@ -863,15 +897,7 @@ export function createWorldStage(geo: MapGeography, opts: WorldOptions): Stage {
       const xs = naming.map(([, p]) => p.x), ys = naming.map(([, p]) => p.y);
       const x0 = Math.max(0, Math.min(...xs) - TAG_REACH_PX), x1 = Math.min(px.w, Math.max(...xs) + TAG_REACH_PX);
       const y0 = Math.max(0, Math.min(...ys) - TAG_REACH_PX), y1 = Math.min(px.h, Math.max(...ys) + TAG_REACH_PX);
-      for (const { points, half } of laid) {
-        let a = onto(points[0]);
-        for (let k = 1; k < points.length; k++) {
-          const b = onto(points[k]);
-          const wide = half + TAG_SLACK;
-          if (!((a.x < x0 - wide && b.x < x0 - wide) || (a.x > x1 + wide && b.x > x1 + wide) || (a.y < y0 - wide && b.y < y0 - wide) || (a.y > y1 + wide && b.y > y1 + wide))) strokes.push({ a, b, half: wide });
-          a = b;
-        }
-      }
+      strokes.push(...ribbonsIn(x0, x1, y0, y1, TAG_SLACK));
       for (const rig of rigs) {
         if (!rig.look || rig.look.tail.length < 2) continue;
         const { tail, tailed, radiusPx } = rig.look;

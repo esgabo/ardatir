@@ -39,18 +39,24 @@ beats:
 camera:
   - { t: 0, x: -2, z: -2, width: 26 }
   - { t: 0.09, x: -11, z: -2, width: 14 }
+  # What a passage is about stays in view and above the caption while it is told (#237,
+  # tests/passageSubjects.real.test.ts): so the view holds Bag End before it follows the road,
+  - { t: 0.138, x: -11, z: -2, width: 14 }
   - { t: 0.185, x: 18, z: -5, width: 56 }
   - { t: 0.292, x: 40, z: -6, width: 22 }
   - { t: 0.411, x: 50, z: -3, width: 26 }
   - { t: 0.502, x: 62, z: -4, width: 34 }
   - { t: 0.595, x: 73, z: -11, width: 16 }
-  - { t: 0.697, x: 66, z: -18, width: 62 }
+  # keeps Lake-town above the words that tell of its burning as it draws out to the north,
+  - { t: 0.697, x: 66, z: -16, width: 62 }
   # Held on the field from before the battle is joined until Beorn has come, so the hosts are seen at their size and
   # not mid-way out; a phone gets a closer width of its own, so the marks and their names have room (#141, #160).
   # The shot looks a little north of the valley, so the whole field sits below the card on a desktop and the Eagles,
   # who come in at the west of it, are not under it when the telling is paused there (#219).
   - { t: 0.824, x: 74.6, z: -12.55, width: 6.5, portrait: 3.9 }
   - { t: 0.872, x: 74.6, z: -12.55, width: 6.5, portrait: 3.9 }
+  # and still has the Mountain on screen when the last passage begins, on the way out to the whole road home.
+  - { t: 0.884, x: 70, z: -11, width: 32 }
   - { t: 0.892, x: 32, z: -5, width: 100 }
   - { t: 1, x: 32, z: -5, width: 100 }
 
@@ -141,15 +147,17 @@ hosts:
   # Dáin's dwarves: no place for the Iron Hills either. They lie east of the Mountain, further than
   # a day's march; the sources give a forced march of some days and no distance, so the first
   # keyframe is a point about a hundred and fifty miles east, judged, the loosest number in this
-  # telling. They come in from the east and take the eastern spur beside the men.
+  # telling. They come in from the east and take the eastern spur beside the men, and are standing there before the
+  # camera closes on the field (ch. 17 has Dáin come first): a column still closing up would trail off a phone's
+  # right edge (#237).
   - faction: dwarves-of-the-iron-hills
     mark: column
     weight: 2
     keyframes:
       - { t: 0.709, x: 90, z: -16, action: hold }
       - { t: 0.768, x: 80, z: -15, action: march }
-      - { t: 0.804, x: 76.4, z: -12.6, action: march }
-      - { t: 0.8253, x: 76.2, z: -12.75, action: march }
+      - { t: 0.783, x: 76.2, z: -12.75, action: march }
+      - { t: 0.8253, x: 76.2, z: -12.75, action: hold }
       - { t: 0.884, x: 76.2, z: -12.75, action: fight }
 
   # The Elvenking's host: out of the halls, down to Lake-town to help the homeless (on the shore
@@ -187,17 +195,20 @@ hosts:
       - { t: 0.884, x: 74.84, z: -12.78, action: fight }
 
   # The eagles of the Misty Mountains, who had long hated goblins, saw them gather and come. They sweep in from the west
-  # and are on a phone's screen, with room for their name, from 0.842: further west their flight is cut by the edge (#212).
+  # and are on a phone's screen, with room for their name, from 0.842 (#212). Their last stretch runs all but due north onto a
+  # station a little east of the goblins' flank, which keeps the whole flight on that screen (#237).
+  # The two points are fine-tuned against the names and the desktop's card (tests/fiveArmies.test.ts,
+  # tests/worldNames.real.test.ts): move them only with those tests run.
   - faction: eagles-of-the-misty-mountains
     mark: flight
     weight: 2
     keyframes:
       - { t: 0.768, at: eagles-eyrie, action: hold }
       - { t: 0.812, at: eagles-eyrie, action: hold }
-      - { t: 0.8409, x: 73.08, z: -12.46, action: fly }
-      - { t: 0.848, x: 73.19, z: -12.7, action: fly }
-      - { t: 0.876, x: 73.19, z: -12.7, action: fight }
-      - { t: 0.892, x: 73.19, z: -12.7, action: fade }
+      - { t: 0.8409, x: 73.35, z: -12.253, action: fly }
+      - { t: 0.848, x: 73.33, z: -12.595, action: fly }
+      - { t: 0.876, x: 73.33, z: -12.595, action: fight }
+      - { t: 0.892, x: 73.33, z: -12.595, action: fade }
 
   # Beorn came alone, as a bear, and a lone being is a character, not a faction (CLAUDE.md,
   # Decisions): so he is a plain `label` here, a body of one, and not a side.

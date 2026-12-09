@@ -60,7 +60,10 @@ export function distanceToPolygon(px: number, pz: number, poly: readonly LinePoi
   return best;
 }
 
-/** Whether (px, pz) lies inside a polygon (even-odd rule; a point exactly on the outline may go either way). */
+/**
+ * Whether (px, pz) lies inside a polygon (even-odd rule). A point exactly on a straight west or north edge is in and
+ * one on an east or south edge is out, so of two polygons sharing an edge exactly one holds each point of it.
+ */
 export function insidePolygon(px: number, pz: number, poly: readonly LinePoint[]): boolean {
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {

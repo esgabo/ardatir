@@ -422,6 +422,9 @@ body.world-open .disclaimer { bottom: 0; padding-top: 16px; padding-bottom: 5px;
   color: var(--map-focus);
   text-shadow: 0 0 2px var(--map-halo), 0 0 2px var(--map-halo), 0 0 3px var(--map-halo), 0 0 3px var(--map-halo), 0 0 4px var(--map-halo), 0 0 5px var(--map-halo), 0 0 8px var(--map-halo);
 }
+/* With a road through every spot it could take, the framed place's name stands on a plate of the map's paper, so
+   the road passes under it and not through its letters (#237). A spread of shadow, so the name's size is the same. */
+.world-label.plated { background: var(--map-halo); box-shadow: 0 0 0 3px var(--map-halo); border-radius: 2px; text-shadow: none; }
 /* A host's name under its mark, with a chip in the host's own colour, its faction's banner (#141). */
 .world-host {
   display: flex; align-items: center; gap: 5px; font-family: var(--serif); font-size: 12.5px; font-weight: 700; color: var(--map-name);

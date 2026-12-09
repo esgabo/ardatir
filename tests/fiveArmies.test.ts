@@ -73,7 +73,8 @@ describe('the order of ch. 17: the sally, the company surrounded, then the Eagle
     const FIVE = [GOBLINS, WOLVES, 'elves-of-mirkwood', 'men-of-lake-town', 'dwarves-of-the-iron-hills'];
     const closes = Math.max(...FIVE.map((id) => {
       const stands = at(id, sallies);
-      return times(0.8, sallies).filter((t) => length(from(stands, at(id, t))) > 0.001).at(-1)! + STEP;
+      const marching = times(0.8, sallies).filter((t) => length(from(stands, at(id, t))) > 0.001);
+      return marching.length ? marching.at(-1)! + STEP : 0.8; // one already standing there has closed (Dáin's, #237)
     }));
     expect(sallies - closes).toBeGreaterThanOrEqual(0.001);
     // Where they stopped is where they fight (the wolves leave theirs later, to close the ring).
@@ -263,5 +264,27 @@ describe("a desktop paused on the battle: the Eagles' name is clear of the card 
     }
     expect(unnamed).toEqual([]);
     expect(close).toEqual([]);
+  }, 60_000);
+});
+
+// #237: the held shot on a phone cut the Eagles at its left edge and Dáin's dwarves at its right.
+describe("a phone's held battle shot holds the Eagles' and the Dwarves' marks whole (#237)", () => {
+  it.each([
+    ['the Eagles, from their coming', EAGLES, 'flight', 0.842],
+    ['the Dwarves, from where they stand to fight', 'dwarves-of-the-iron-hills', 'column', 0.8253],
+  ] as const)('%s until the camera leaves', (_name, id, mark, since) => {
+    const page = worldPage({ arc: arc.id, t: since, size: PHONE });
+    const camera = page.stage.camera as THREE.OrthographicCamera;
+    const mesh = page.stage.scene.getObjectByName(`host:${arc.hosts.indexOf(host(id))}:${mark}`) as THREE.Mesh;
+    const cut: string[] = [];
+    for (const t of between(since, 0.872)) {
+      page.seek(t);
+      expect(mesh.visible, `t = ${t}`).toBe(true);
+      const position = mesh.geometry.getAttribute('position');
+      const xs = Array.from({ length: mesh.geometry.drawRange.count }, (_, v) => (new THREE.Vector3().fromBufferAttribute(position, v).project(camera).x * 0.5 + 0.5) * PHONE.w);
+      const out = Math.max(-Math.min(...xs), Math.max(...xs) - PHONE.w);
+      if (out > -2) cut.push(`${t.toFixed(4)}: ${out.toFixed(1)} px`); // two pixels to spare at either side
+    }
+    expect(cut).toEqual([]);
   }, 60_000);
 });

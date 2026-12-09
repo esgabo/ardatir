@@ -146,7 +146,8 @@ describe('the names of a playing telling are fitted again only when something mo
   });
 });
 
-// The review of PR 211: the finer lines are only for hosts' names, so a view without hosts is spared them.
+// The review of PR 211: a road's line over the land is costly to build. One for each leg serves every name
+// (since #237 places' names keep off the ribbons too, where before a coarser line of their own did).
 describe('the road lines names keep off (#212)', () => {
   const built = (view: View) => {
     seen.lines = 0;
@@ -154,14 +155,14 @@ describe('the road lines names keep off (#212)', () => {
     return { lines: seen.lines, legs: scope!.roads.reduce((n, r) => n + r.legs.length, 0) };
   };
 
-  it('are built once for each leg on a map with no hosts, for the places\' names', () => {
+  it('are built once for each leg on a map with no hosts', () => {
     const { lines, legs } = built({ year: 'third-age/3019' });
     expect(legs).toBeGreaterThan(0);
     expect(lines).toBe(legs);
   });
 
-  it('and a second, finer one where there are hosts to name', () => {
+  it('and no more where there are hosts to name', () => {
     const { lines, legs } = built(VIEW);
-    expect(lines).toBe(2 * legs);
+    expect(lines).toBe(legs);
   });
 });
