@@ -126,10 +126,10 @@ tracks:
       - { t: 0.479, x: -0.65, z: -0.95, action: talk, look: { x: -1.1, z: 0.05 } }
       - { t: 0.4835, x: -0.65, z: -0.95, action: talk, look: { x: -1.1, z: 0.05 } }
       - { t: 0.4878, x: -0.5858, z: -1.2354, action: walk }
-      - { t: 0.492, x: -0.65, z: -0.95, action: talk, look: { x: -1.1, z: 0.05 } }
+      - { t: 0.4921, x: -0.65, z: -0.95, action: talk, look: { x: -1.1, z: 0.05 } }
       - { t: 0.4965, x: -0.65, z: -0.95, action: talk, look: { x: -1.1, z: 0.05 } }
       - { t: 0.5008, x: -0.5858, z: -1.2354, action: walk }
-      - { t: 0.505, x: -0.65, z: -0.95, action: talk, look: { x: -1.1, z: 0.05 }, thought: { en: "Who are all these dwarves, and why are they eating my cakes?", es: "¿Quiénes son todos estos enanos y por qué se comen mis pasteles?" } }
+      - { t: 0.5051, x: -0.65, z: -0.95, action: talk, look: { x: -1.1, z: 0.05 }, thought: { en: "Who are all these dwarves, and why are they eating my cakes?", es: "¿Quiénes son todos estos enanos y por qué se comen mis pasteles?" } }
       - { t: 0.5095, x: -0.65, z: -0.95, action: talk, look: { x: -1.1, z: 0.05 } }
       - { t: 0.5155, x: -0.56, z: -1.35, action: walk }
       - { t: 0.5175, x: -0.56, z: -1.35, action: idle, look: { x: -0.65, z: -0.95 } }
@@ -150,8 +150,8 @@ tracks:
   - characterId: gandalf
     keyframes:
       - { t: 0, x: 6.4, z: 6.9, action: walk, thought: { en: "This one has more in him than he knows.", es: "Este tiene más dentro de lo que él mismo sabe." } }
-      - { t: 0.0304, x: 4.8, z: 5.9, action: walk }
-      - { t: 0.0555, x: 3.6, z: 4.9, action: walk }
+      - { t: 0.0299, x: 4.8, z: 5.9, action: walk }
+      - { t: 0.0554, x: 3.6, z: 4.9, action: walk }
       - { t: 0.0815, x: 2.2, z: 4.1, action: walk }
       - { t: 0.1249, x: -0.45, z: 3.6, action: walk }
       - { t: 0.1356, x: -0.6, z: 2.95, action: walk }
@@ -163,10 +163,10 @@ tracks:
       - { t: 0.239, x: -2, z: 0.25, action: idle, look: { x: -1.1, z: -0.7 } }
       - { t: 0.2892, x: -2, z: 0.25, action: idle, look: { x: -1.1, z: -0.7 } }
       - { t: 0.2978, x: -1.55, z: -0.2, action: talk, look: { x: -1.1, z: -0.7 }, thought: { en: "A little mark on the door should settle it.", es: "Una pequeña marca en la puerta lo resolverá." } }
-      - { t: 0.3, x: -1.55, z: -0.2, action: idle, look: { x: -1.1, z: -0.7 } }
-      - { t: 0.316, x: -2.8, z: 0.5, action: walk }
-      - { t: 0.3374, x: -3.45, z: 2.3, action: walk }
-      - { t: 0.36, x: -5.472, z: 2.435, action: walk }
+      - { t: 0.2989, x: -1.55, z: -0.2, action: idle, look: { x: -1.1, z: -0.7 } }
+      - { t: 0.3152, x: -2.8, z: 0.5, action: walk }
+      - { t: 0.3369, x: -3.45, z: 2.3, action: walk }
+      - { t: 0.3599, x: -5.472, z: 2.435, action: walk }
       - { t: 0.3633, x: -5.7, z: 2.45, action: walk }
       - { t: 0.3873, x: -7.35, z: 2.45, action: walk }
       - { t: 0.4428, x: -7.35, z: 2.45, action: idle }
@@ -190,8 +190,8 @@ tracks:
     keyframes:
       - { t: 0, x: 1.88, z: 7.25, action: idle }
       - { t: 0.4381, x: 1.88, z: 7.25, action: idle }
-      - { t: 0.5092, x: -0.55, z: 3, action: walk, thought: { en: "Late, but I will not apologise to a hobbit.", es: "Llego tarde, pero no pienso disculparme ante un hobbit." } }
-      - { t: 0.5195, x: -0.65, z: 2.3, action: walk }
+      - { t: 0.5091, x: -0.55, z: 3, action: walk, thought: { en: "Late, but I will not apologise to a hobbit.", es: "Llego tarde, pero no pienso disculparme ante un hobbit." } }
+      - { t: 0.5194, x: -0.65, z: 2.3, action: walk }
       - { t: 0.5326, x: -0.55, z: 1.4, action: walk }
       - { t: 0.5497, x: -1.5, z: 0.7, action: idle }
       - { t: 0.5842, x: -1.5, z: 0.7, action: idle }
@@ -242,7 +242,7 @@ tracks:
     keyframes:
       - { t: 0, x: 1.82, z: 7.25, action: idle }
       - { t: 0.3801, x: 1.82, z: 7.25, action: idle }
-      - { t: 0.4508, x: -0.55, z: 3, action: walk }
+      - { t: 0.4507, x: -0.55, z: 3, action: walk }
       - { t: 0.461, x: -0.65, z: 2.3, action: walk }
       - { t: 0.4779, x: -1.38, z: 1.4, action: walk }
       - { t: 0.4975, x: -1.45, z: 0.05, action: idle }
@@ -311,7 +311,7 @@ tracks:
     keyframes:
       - { t: 0, x: 2.77, z: 7.25, action: idle }
       - { t: 0.3913, x: 2.77, z: 7.25, action: idle }
-      - { t: 0.4697, x: -0.55, z: 3, action: walk }
+      - { t: 0.4696, x: -0.55, z: 3, action: walk }
       - { t: 0.4799, x: -0.65, z: 2.3, action: walk }
       - { t: 0.4933, x: -0.85, z: 1.4, action: walk }
       - { t: 0.514, x: -0.4, z: 0.05, action: idle }
@@ -331,7 +331,7 @@ tracks:
       - { t: 0.4133, x: 1.86, z: 7.25, action: idle }
       - { t: 0.4843, x: -0.55, z: 3, action: walk }
       - { t: 0.4946, x: -0.65, z: 2.3, action: walk }
-      - { t: 0.5077, x: -0.55, z: 1.4, action: walk }
+      - { t: 0.5078, x: -0.55, z: 1.4, action: walk }
       - { t: 0.5248, x: -1.45, z: 0.65, action: idle }
       - { t: 0.5277, x: -1.45, z: 0.65, action: idle }
       - { t: 0.5433, x: -1.1, z: -0.3, action: walk }
@@ -365,7 +365,7 @@ tracks:
     keyframes:
       - { t: 0, x: 2.19, z: 7.25, action: idle }
       - { t: 0.4216, x: 2.19, z: 7.25, action: idle }
-      - { t: 0.495, x: -0.55, z: 3, action: walk }
+      - { t: 0.4949, x: -0.55, z: 3, action: walk }
       - { t: 0.5053, x: -0.65, z: 2.3, action: walk }
       - { t: 0.5212, x: -1.275, z: 1.4, action: walk }
       - { t: 0.5423, x: -1.8, z: 0.05, action: idle }
@@ -382,7 +382,7 @@ tracks:
     keyframes:
       - { t: 0, x: 2.41, z: 7.25, action: idle }
       - { t: 0.4245, x: 2.41, z: 7.25, action: idle }
-      - { t: 0.4998, x: -0.55, z: 3, action: walk }
+      - { t: 0.4997, x: -0.55, z: 3, action: walk }
       - { t: 0.51, x: -0.65, z: 2.3, action: walk }
       - { t: 0.5275, x: -1.45, z: 1.4, action: walk }
       - { t: 0.5475, x: -1.1, z: 0.075, action: idle }
@@ -399,7 +399,7 @@ tracks:
     keyframes:
       - { t: 0, x: 2.48, z: 7.25, action: idle }
       - { t: 0.4287, x: 2.48, z: 7.25, action: idle }
-      - { t: 0.5045, x: -0.55, z: 3, action: walk, thought: { en: "Last in, and the door was never built for me.", es: "El último en entrar, y la puerta no se hizo para mí." } }
+      - { t: 0.5044, x: -0.55, z: 3, action: walk, thought: { en: "Last in, and the door was never built for me.", es: "El último en entrar, y la puerta no se hizo para mí." } }
       - { t: 0.5148, x: -0.65, z: 2.3, action: walk }
       - { t: 0.5287, x: -0.975, z: 1.4, action: walk }
       - { t: 0.55, x: -0.4, z: 0.05, action: idle }

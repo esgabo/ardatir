@@ -46,7 +46,7 @@ tracks:
       - { t: 0.5, x: 1.30, z: 2.75, action: talk }
       - { t: 0.72, x: 1.30, z: 2.75, action: idle }
       - { t: 0.86, x: 1.30, z: 2.75, action: idle }
-      - { t: 0.94, x: 1.30, z: 2.75, action: walk }
+      - { t: 0.9418, x: 1.30, z: 2.75, action: walk }
       - { t: 1, x: 4.90, z: 2.75, action: walk }
   - characterId: balin
     keyframes:
@@ -54,7 +54,7 @@ tracks:
       - { t: 0.5, x: 2.05, z: 2.78, action: talk }
       - { t: 0.72, x: 2.05, z: 2.78, action: idle }
       - { t: 0.86, x: 2.05, z: 2.78, action: idle, thought: { en: "There he is, out of breath. He came.", es: "Ahí está, sin aliento. Vino." } }
-      - { t: 0.94, x: 2.05, z: 2.78, action: walk }
+      - { t: 0.9413, x: 2.05, z: 2.78, action: walk }
       - { t: 1, x: 5.68, z: 2.75, action: walk }
   - characterId: dwalin
     keyframes:
@@ -62,7 +62,7 @@ tracks:
       - { t: 0.5, x: 2.80, z: 2.80, action: talk }
       - { t: 0.72, x: 2.80, z: 2.80, action: idle }
       - { t: 0.86, x: 2.80, z: 2.80, action: idle }
-      - { t: 0.94, x: 2.80, z: 2.80, action: walk }
+      - { t: 0.9408, x: 2.80, z: 2.80, action: walk }
       - { t: 1, x: 6.46, z: 2.75, action: walk }
   - characterId: fili
     keyframes:
@@ -70,7 +70,7 @@ tracks:
       - { t: 0.5, x: 3.55, z: 2.80, action: talk }
       - { t: 0.72, x: 3.55, z: 2.80, action: idle }
       - { t: 0.86, x: 3.55, z: 2.80, action: idle }
-      - { t: 0.94, x: 3.55, z: 2.80, action: walk }
+      - { t: 0.9404, x: 3.55, z: 2.80, action: walk }
       - { t: 1, x: 7.24, z: 2.75, action: walk }
   - characterId: kili
     keyframes:
@@ -87,21 +87,20 @@ tracks:
       - { t: 0, x: 1.28, z: 1.45, action: idle }
       - { t: 0.5, x: 1.28, z: 1.45, action: talk }
       - { t: 0.72, x: 1.28, z: 1.45, action: idle }
-      - { t: 0.86, x: 1.28, z: 1.45, action: idle }
       - { t: 0.86, x: 1.28, z: 1.45, action: walk }
       - { t: 0.873, x: 1.28, z: 0.42, action: walk }
-      - { t: 0.908, x: 4.05, z: 0.42, action: walk }
-      - { t: 0.9393, x: 4.05, z: 2.30, action: walk }
+      - { t: 0.9108, x: 4.05, z: 0.42, action: walk }
+      - { t: 0.9412, x: 4.05, z: 2.30, action: walk }
       - { t: 1, x: 7.69, z: 2.30, action: walk }
   - characterId: nori
     keyframes:
       - { t: 0, x: 1.92, z: 0.45, action: idle }
       - { t: 0.5, x: 1.92, z: 0.45, action: talk }
       - { t: 0.72, x: 1.92, z: 0.45, action: idle }
-      - { t: 0.86, x: 1.92, z: 0.45, action: idle }
-      - { t: 0.8635, x: 1.92, z: 0.45, action: walk }
-      - { t: 0.899, x: 4.05, z: 0.42, action: walk }
-      - { t: 0.9303, x: 4.05, z: 2.30, action: walk }
+      - { t: 0.8601, x: 1.92, z: 0.45, action: idle }
+      - { t: 0.8677, x: 1.92, z: 0.45, action: walk }
+      - { t: 0.9021, x: 4.05, z: 0.42, action: walk }
+      - { t: 0.9324, x: 4.05, z: 2.30, action: walk }
       - { t: 1, x: 8.23, z: 2.30, action: walk }
   - characterId: ori
     keyframes:
@@ -109,9 +108,9 @@ tracks:
       - { t: 0.5, x: 2.95, z: 0.40, action: talk }
       - { t: 0.72, x: 2.95, z: 0.40, action: idle }
       - { t: 0.86, x: 2.95, z: 0.40, action: idle }
-      - { t: 0.8657, x: 2.95, z: 0.40, action: walk }
-      - { t: 0.884, x: 4.05, z: 0.42, action: walk }
-      - { t: 0.9153, x: 4.05, z: 2.30, action: walk }
+      - { t: 0.8698, x: 2.95, z: 0.40, action: walk }
+      - { t: 0.8875, x: 4.05, z: 0.42, action: walk }
+      - { t: 0.9179, x: 4.05, z: 2.30, action: walk }
       - { t: 1, x: 9.13, z: 2.30, action: walk }
   - characterId: oin
     keyframes:
@@ -119,9 +118,9 @@ tracks:
       - { t: 0.5, x: 3.60, z: 0.45, action: talk }
       - { t: 0.72, x: 3.60, z: 0.45, action: idle }
       - { t: 0.86, x: 3.60, z: 0.45, action: idle }
-      - { t: 0.8605, x: 3.60, z: 0.45, action: walk }
-      - { t: 0.868, x: 4.05, z: 0.42, action: walk }
-      - { t: 0.8993, x: 4.05, z: 2.30, action: walk }
+      - { t: 0.8647, x: 3.60, z: 0.45, action: walk }
+      - { t: 0.8719, x: 4.05, z: 0.42, action: walk }
+      - { t: 0.9023, x: 4.05, z: 2.30, action: walk }
       - { t: 1, x: 10.09, z: 2.30, action: walk }
   - characterId: gloin
     keyframes:
@@ -129,10 +128,10 @@ tracks:
       - { t: 0.5, x: 4.40, z: -0.15, action: talk }
       - { t: 0.72, x: 4.40, z: -0.15, action: idle }
       - { t: 0.86, x: 4.40, z: -0.15, action: idle }
-      - { t: 0.8607, x: 4.40, z: -0.15, action: walk }
-      - { t: 0.8702, x: 4.40, z: 0.42, action: walk }
-      - { t: 0.876, x: 4.05, z: 0.42, action: walk }
-      - { t: 0.9073, x: 4.05, z: 2.30, action: walk }
+      - { t: 0.8649, x: 4.40, z: -0.15, action: walk }
+      - { t: 0.8741, x: 4.40, z: 0.42, action: walk }
+      - { t: 0.8797, x: 4.05, z: 0.42, action: walk }
+      - { t: 0.9101, x: 4.05, z: 2.30, action: walk }
       - { t: 1, x: 9.61, z: 2.30, action: walk }
   - characterId: bifur
     keyframes:
@@ -140,29 +139,28 @@ tracks:
       - { t: 0.5, x: 5.14, z: 1.00, action: talk }
       - { t: 0.72, x: 5.14, z: 1.00, action: idle }
       - { t: 0.86, x: 5.14, z: 1.00, action: idle }
-      - { t: 0.8636, x: 5.14, z: 1.00, action: walk }
-      - { t: 0.8755, x: 5.00, z: 0.30, action: walk }
-      - { t: 0.8915, x: 4.05, z: 0.42, action: walk }
-      - { t: 0.9228, x: 4.05, z: 2.30, action: walk }
+      - { t: 0.8679, x: 5.14, z: 1.00, action: walk }
+      - { t: 0.8794, x: 5.00, z: 0.30, action: walk }
+      - { t: 0.8948, x: 4.05, z: 0.42, action: walk }
+      - { t: 0.9252, x: 4.05, z: 2.30, action: walk }
       - { t: 1, x: 8.68, z: 2.30, action: walk }
   - characterId: bofur
     keyframes:
       - { t: 0, x: 5.70, z: 2.05, action: idle }
       - { t: 0.5, x: 5.70, z: 2.05, action: talk }
       - { t: 0.72, x: 5.70, z: 2.05, action: idle }
-      - { t: 0.86, x: 5.70, z: 2.05, action: idle }
-      - { t: 0.875, x: 6.60, z: 2.30, action: walk }
+      - { t: 0.862, x: 5.70, z: 2.05, action: idle }
+      - { t: 0.8771, x: 6.60, z: 2.30, action: walk }
       - { t: 1, x: 14.20, z: 2.30, action: walk }
   - characterId: bombur
     keyframes:
       - { t: 0, x: 0.47, z: 1.00, action: idle, thought: { en: "Eleven o'clock, and he is not here.", es: "Las once, y no ha llegado." } }
       - { t: 0.5, x: 0.47, z: 1.00, action: talk }
       - { t: 0.72, x: 0.47, z: 1.00, action: idle }
-      - { t: 0.86, x: 0.47, z: 1.00, action: idle }
       - { t: 0.86, x: 0.47, z: 1.00, action: walk }
       - { t: 0.8686, x: 0.47, z: 0.42, action: walk }
-      - { t: 0.922, x: 4.05, z: 0.42, action: walk }
-      - { t: 0.9533, x: 4.05, z: 2.30, action: walk }
+      - { t: 0.9234, x: 4.05, z: 0.42, action: walk }
+      - { t: 0.9538, x: 4.05, z: 2.30, action: walk }
       - { t: 1, x: 6.91, z: 2.30, action: walk }
   - characterId: bilbo
     keyframes:
@@ -174,7 +172,7 @@ tracks:
       - { t: 0.33, x: -5.32, z: -1.05, action: talk }
       - { t: 0.5, x: -5.32, z: -1.05, action: idle, thought: { en: "A contract! And I said yes?", es: "¡Un contrato! ¿Y yo dije que sí?" } }
       - { t: 0.5973, x: -5.32, z: -1.05, action: idle }
-      - { t: 0.6, x: -5.26, z: -0.86, action: idle }
+      - { t: 0.5999, x: -5.26, z: -0.86, action: idle }
       - { t: 0.645, x: -5.26, z: -0.86, action: idle, thought: { en: "No hat, no handkerchief. No time!", es: "Sin sombrero, sin pañuelo. ¡No hay tiempo!" } }
       - { t: 0.652, x: -5.15, z: -0.10, action: run }
       # Over the little bridge on its deck (`y`), between the parapets (bywater.py, `bridge`).

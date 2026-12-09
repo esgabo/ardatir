@@ -95,7 +95,7 @@ tracks:
       - { t: 0.62, x: -0.50, z: 2.86, action: hide, thought: { en: "A sack, and the dark, and the three of them arguing.", es: "Un saco, la oscuridad, y los tres discutiendo." } }
       - { t: 0.88, x: -0.50, z: 2.86, action: hide }
       - { t: 0.92, x: -0.50, z: 2.86, action: hide }
-      - { t: 0.94, x: -1.10, z: 2.25, action: idle, thought: { en: "Stone. They are all stone.", es: "Piedra. Son todos de piedra." } }
+      - { t: 0.9397, x: -1.10, z: 2.25, action: idle, thought: { en: "Stone. They are all stone.", es: "Piedra. Son todos de piedra." } }
       - { t: 1, x: -1.10, z: 2.25, action: idle }
   - characterId: gandalf
     keyframes:
