@@ -434,7 +434,7 @@ describe('supper and beds at Beorn\'s (#223)', () => {
 
 // A hobbit is 0.82 tall on the tile and 1.05 m in the books (docs/MODELS.md).
 const METRES = 1.05 / 0.82;
-const SLOWEST = 0.97, FASTEST = 1.63;
+const SLOWEST = 1.0, FASTEST = 1.6;
 
 const SONG_WORDS_A_SECOND = 2.4;
 
@@ -494,6 +494,16 @@ describe('Gandalf\'s mark and its words (#227)', () => {
   });
 });
 
+/** The stretches of an event's walks that are not at a walking pace, in words. */
+function offPace(e: EventDetail): string[] {
+  const wrong = new Map<string, string>();
+  for (const { key, name, passage, speed } of walks(e)) {
+    const of = `${key}, ${passage} (${name})`;
+    if (!(speed >= SLOWEST && speed <= FASTEST)) wrong.set(of, `${of}: ${speed.toFixed(2)} m/s`);
+  }
+  return [...wrong.values()];
+}
+
 /** Every walk of an event that is on the tile, with its speed on each clock the event has. */
 function walks(e: EventDetail) {
   // A recording that no longer reads the words on screen is left out of the build.
@@ -509,8 +519,12 @@ function walks(e: EventDetail) {
   const everyMove = e.id === 'unexpected-party';
   return e.tracks.flatMap((track) => track.keyframes.slice(1).flatMap((b, i) => {
     const a = track.keyframes[i];
+    if (!(onTile(a) || onTile(b))) return [];
+    // Two keyframes at one t are a jump, or nothing: no time to walk it in. `samplePose` never
+    // lands inside such a stretch, so it has to be caught before asking what happens there (#234).
+    const instant = b.t === a.t;
     const mid = samplePose(track, (a.t + b.t) / 2);
-    if (!mid.moving || (!everyMove && mid.action !== 'walk') || !(onTile(a) || onTile(b))) return [];
+    if (!instant && (!mid.moving || (!everyMove && mid.action !== 'walk'))) return [];
     // Passage by passage: a narrator's clock changes pace at each one, and an average over the whole
     // walk can hide a stretch that runs or dawdles (#229).
     const cuts = [a.t, ...e.narration.map((n) => n.t).filter((t) => t > a.t && t < b.t), b.t];
@@ -518,7 +532,8 @@ function walks(e: EventDetail) {
       key: `${track.characterId} ${a.t}-${b.t}`,
       name,
       passage: e.narration.filter((n) => n.t <= cuts[c]).at(-1)?.id ?? 'before the first words',
-      speed: (Math.hypot(b.x - a.x, b.z - a.z) * ((to - cuts[c]) / (b.t - a.t)) * METRES) / (clock.secondsAt(to) - clock.secondsAt(cuts[c])),
+      // An instant stretch has the whole distance and no seconds: Infinity, or NaN in one place.
+      speed: (Math.hypot(b.x - a.x, b.z - a.z) * (instant ? 1 : (to - cuts[c]) / (b.t - a.t)) * METRES) / (clock.secondsAt(to) - clock.secondsAt(cuts[c])),
     })));
   }));
 }
@@ -531,13 +546,41 @@ describe('walking pace in every kit event (#216, #222, #223, #227, #229)', () =>
 
 
   it.each(events.map((e) => e.id))('%s: everyone walks at 1.0 to 1.6 m/s in every passage, muted or heard', (id) => {
-    const wrong = new Map<string, string>();
-    const all = walks(event(id));
-    for (const { key, name, passage, speed } of all) {
-      const of = `${key}, ${passage} (${name})`;
-      if (speed < SLOWEST || speed > FASTEST) wrong.set(of, `${of}: ${speed.toFixed(2)} m/s`);
-    }
-    expect(all.length).toBeGreaterThan(0);
-    expect([...wrong.values()]).toEqual([]);
+    expect(walks(event(id)).length).toBeGreaterThan(0);
+    expect(offPace(event(id))).toEqual([]);
+  });
+});
+
+// The check itself, on made-up tracks: what it must not let past (#234).
+describe('the walking pace check (#234)', () => {
+  /** An event of 100 s, one passage, one walker; `x` is in tile units, `t` a hundredth a second. */
+  const staged = (keyframes: Track['keyframes']): EventDetail => ({
+    ...event('guests-of-beorn'),
+    durationSeconds: 100,
+    audioFiles: {},
+    narration: [{ id: 'only', t: 0, text: { en: 'Words.' } }],
+    tracks: [{ characterId: 'bilbo', keyframes }],
+  });
+  /** A walk from x = 0 that takes ten seconds, at a speed in metres a second. */
+  const at = (speed: number) => staged([{ t: 0, x: 0, z: 0 }, { t: 0.1, x: (speed * 10) / METRES, z: 0 }]);
+
+  it.each([1.001, 1.3, 1.599])('lets %s m/s pass', (speed) => expect(offPace(at(speed))).toEqual([]));
+
+  it.each([0.99, 1.61])('says %s m/s is not a walk', (speed) => {
+    expect(offPace(at(speed))).toEqual([`bilbo 0-0.1, only (muted): ${speed.toFixed(2)} m/s`]);
+  });
+
+  it('fails a jump between two keyframes at the same t', () => {
+    const jump = staged([{ t: 0.5, x: 0, z: 0 }, { t: 0.5, x: 2, z: 0 }]);
+    expect(offPace(jump)).toEqual(['bilbo 0.5-0.5, only (muted): Infinity m/s']);
+  });
+
+  it('fails two keyframes at the same t in one place, which have no speed at all', () => {
+    const twice = staged([{ t: 0.5, x: 1, z: 1 }, { t: 0.5, x: 1, z: 1 }]);
+    expect(offPace(twice)).toEqual(['bilbo 0.5-0.5, only (muted): NaN m/s']);
+  });
+
+  it('leaves alone what happens off the tile', () => {
+    expect(offPace(staged([{ t: 0.5, x: 9, z: 0 }, { t: 0.5, x: 20, z: 0 }]))).toEqual([]);
   });
 });
