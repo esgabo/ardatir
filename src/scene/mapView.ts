@@ -199,6 +199,8 @@ export interface NameRequest {
   view: { w: number; h: number };
   /** The other places' marks: a name that has been moved stays nearer its own than any of them. */
   others: readonly Spot[];
+  /** Plain studs of other places: as `others`, except that a name nudged in from the edge may stand by one. */
+  studs?: readonly Spot[];
   /** A second row above and below (the place the view was framed on). */
   more?: boolean;
   /** Half the width of the room the mark takes, which a name beside it clears; a diamond's when absent. */
@@ -207,6 +209,8 @@ export interface NameRequest {
   reach?: number;
   /** Further spots along a long place's course (`alongCourse`). */
   along?: readonly Spot[];
+  /** How much room the caller keeps between a name and the edge of the screen, in pixels. */
+  spare?: number;
 }
 
 /** A row of names, in pixels. */
@@ -219,7 +223,7 @@ const MARK_ROOM = 11;
 /**
  * The places a name may stand, best first. A single place's name goes above its mark, else below it, else
  * either of those moved aside by less than half its own width, so it still spans the point it names; by the edge
- * of the screen it is nudged inward the same way. Last, it stands beside the mark and hard against it, right
+ * of the screen it is first nudged inward the same way. Last, it stands beside the mark and hard against it, right
  * before left, for the mark with a road over and under it. A region's name moves only up and down, within the
  * region, and a long place's along its own course: aside, either could stand on other ground and say something false.
  */
@@ -235,19 +239,65 @@ export function nameSpots(r: NameRequest): Spot[] {
   }
   const aside = size.w / 2 - SPAN;
   const shifted = (row: Spot, dx: number) => ({ x: row.x + dx, y: row.y });
-  const inward = (row: Spot) => ({ x: Math.min(view.w - size.w / 2, Math.max(size.w / 2, row.x)), y: row.y });
+  const edge = size.w / 2 + (r.spare ?? 0);
+  const inward = (row: Spot) => ({ x: Math.min(view.w - edge, Math.max(edge, row.x)), y: row.y });
   const second = r.more && rows.length > 1 ? [{ x: home.x, y: rows[0].y - ROW }, { x: home.x, y: below.y + ROW }] : [];
+  const nudged = rows.map(inward).filter((s) => s.x !== home.x && Math.abs(s.x - mark.x) <= aside);
   const moved = [
-    ...rows.map(inward).filter((s) => s.x !== home.x && Math.abs(s.x - mark.x) <= aside),
     ...[aside / 2, aside].flatMap((d) => rows.flatMap((row) => [shifted(row, -d), shifted(row, d)])),
     ...second.flatMap((row) => [row, shifted(row, -aside / 2), shifted(row, aside / 2)]),
     ...[1, -1].map((side) => ({ x: mark.x + side * ((r.room ?? MARK_ROOM) + PAD + size.w / 2), y: mark.y })),
   ];
-  // How far a name drawn at `s` is from a point: a name reads as naming what it is nearest to.
-  // (Squared, and its own mark measured once: this runs for every name of every frame the view moves in.)
-  const gap = (s: Spot, p: Spot) => Math.max(Math.abs(s.x - p.x) - size.w / 2, 0) ** 2 + Math.max(Math.abs(s.y - p.y) - size.h / 2, 0) ** 2;
-  return [...rows, ...moved.filter((s) => { const own = gap(s, mark); return r.others.every((p) => gap(s, p) > own); })];
+  return [...rows, ...nudged.filter(nearest(r, r.others)), ...moved.filter(nearest(r, r.studs ? [...r.others, ...r.studs] : r.others))];
 }
+
+/**
+ * Whether a name drawn at a spot is nearer its own mark than any of these: a name reads as naming what it is
+ * nearest to. (Squared, and its own mark measured once: this runs for every name of every frame the view moves in.)
+ */
+function nearest({ mark, size }: Pick<NameRequest, 'mark' | 'size'>, against: readonly Spot[]): (s: Spot) => boolean {
+  const gap = (s: Spot, p: Spot) => Math.max(Math.abs(s.x - p.x) - size.w / 2, 0) ** 2 + Math.max(Math.abs(s.y - p.y) - size.h / 2, 0) ** 2;
+  return (s) => { const own = gap(s, mark); return against.every((p) => gap(s, p) > own); };
+}
+
+/**
+ * More places for a name with a road through all or most of `nameSpots`, nearest first: for a single place, rows
+ * further above and below and the corners and sides of its mark, still nearer it than any other; for a region,
+ * more rows within it. A long place has only its course (`alongCourse`, asked further along).
+ */
+export function furtherSpots(r: NameRequest): Spot[] {
+  const { kind, mark, home, size } = r;
+  if (kind === 'long') return [];
+  const mine = nearest(r, r.studs ? [...r.others, ...r.studs] : r.others);
+  if (kind === 'region') {
+    const rows = [0.5, 1.5, 2.5, 3, 3.5, 4].flatMap((k) => [{ x: home.x, y: home.y - k * ROW }, { x: home.x, y: home.y + k * ROW }])
+      .filter((s) => Math.abs(s.y - mark.y) <= 0.6 * (r.reach ?? 0));
+    if (!r.more) return rows;
+    // The framed one has a ring or an outline to say which it is, so its name may stand a little aside too.
+    const aside = [home, ...rows].flatMap((row) => [size.w / 4, size.w / 2, size.w / 2 + FAR_X].flatMap((d) => [{ x: row.x - d, y: row.y }, { x: row.x + d, y: row.y }]));
+    return [...rows, ...aside.filter(mine).filter((s) => Math.abs(s.y - mark.y) <= FAR_Y + size.h)];
+  }
+  const [farX, farY] = r.more ? [FOCUS_FAR_X, FOCUS_FAR_Y] : [FAR_X, FAR_Y];
+  const aside = size.w / 2 - SPAN;
+  const clear = (r.room ?? MARK_ROOM) + PAD + size.w / 2;
+  const up = Math.min(home.y, mark.y - size.h / 2 - 2), down = mark.y + (mark.y - up);
+  const spots: Spot[] = [];
+  // Hard by the mark first: its sides a little up or down, then its corners, then a row or so further out.
+  for (const dy of [-8, 8, -ROW / 2 - 4, ROW / 2 + 4]) spots.push({ x: mark.x + clear, y: mark.y + dy }, { x: mark.x - clear, y: mark.y + dy });
+  for (const [y, away] of [[up, -1], [down, 1]] as const) {
+    for (const out of r.more ? [0, ROW / 2, ROW, 1.5 * ROW, 2 * ROW, 2.5 * ROW] : [0, ROW / 2, ROW, 1.5 * ROW]) {
+      for (const dx of [0, aside / 2, -aside / 2, aside, -aside, clear, -clear]) spots.push({ x: mark.x + dx, y: y + away * out });
+    }
+  }
+  const gapX = (s: Spot) => Math.max(Math.abs(s.x - mark.x) - size.w / 2, 0), gapY = (s: Spot) => Math.max(Math.abs(s.y - mark.y) - size.h / 2, 0);
+  return spots.filter(mine)
+    .filter((s) => gapX(s) <= farX && gapY(s) <= farY)
+    .sort((a, b) => Math.hypot(gapX(a), gapY(a)) - Math.hypot(gapX(b), gapY(b)));
+}
+/** How far from its mark a name may be sent to get off a road, in pixels, aside and up or down. */
+const FAR_X = 24, FAR_Y = 45;
+/** And the name of the place the view was framed on, which has a ring round it. */
+const FOCUS_FAR_X = 40, FOCUS_FAR_Y = 64;
 
 /**
  * Where a host's name may stand, in screen pixels: below its mark, else above, else to either side, else off a
@@ -412,6 +462,25 @@ export interface Disc { x: number; y: number; r: number }
 /** A stretch of road or of a host's tail on the screen, and half the width it is drawn with there. */
 export interface Stroke { a: Spot; b: Spot; half: number }
 
+/** Whether any of these strokes is drawn on a name of `size` standing at `s`. */
+const struck = (s: Spot, size: { w: number; h: number }, strokes: readonly Stroke[]): boolean =>
+  strokes.some(({ a, b, half }) => crosses(a, b, s, size.w + 2 * half, size.h + 2 * half));
+
+/** Only the strokes that reach the ground these spots cover: most of a road is elsewhere. */
+function nearStrokes(spots: readonly Spot[], size: { w: number; h: number }, strokes: readonly Stroke[]): readonly Stroke[] {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const s of spots) { x0 = Math.min(x0, s.x); x1 = Math.max(x1, s.x); y0 = Math.min(y0, s.y); y1 = Math.max(y1, s.y); }
+  x0 -= size.w / 2; x1 += size.w / 2; y0 -= size.h / 2; y1 += size.h / 2;
+  return strokes.filter(({ a, b, half }) =>
+    Math.max(a.x, b.x) + half >= x0 && Math.min(a.x, b.x) - half <= x1 && Math.max(a.y, b.y) + half >= y0 && Math.min(a.y, b.y) - half <= y1);
+}
+
+/** The spots where no road is drawn through the name: a place's name stands on none, or waits (#237). */
+export function clearSpots(spots: readonly Spot[], size: { w: number; h: number }, strokes: readonly Stroke[]): Spot[] {
+  const near = nearStrokes(spots, size, strokes);
+  return spots.filter((s) => !struck(s, size, near));
+}
+
 /**
  * A host's name spots in the order to try them. A spot a road or a tail crosses is never one of them: with none
  * left the name waits, as a name across the story's own lines cannot be read. A name reads as naming the mark it
@@ -428,13 +497,8 @@ export function orderSpots(spots: readonly Spot[], size: { w: number; h: number 
   const hidden = (s: Spot, d: Disc) =>
     Math.max(0, Math.min(s.x + size.w / 2, d.x + d.r) - Math.max(s.x - size.w / 2, d.x - d.r))
     * Math.max(0, Math.min(s.y + size.h / 2, d.y + d.r) - Math.max(s.y - size.h / 2, d.y - d.r));
-  // Only the strokes that reach the ground the spots cover are asked about, spot by spot: most of a road is elsewhere.
-  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (const s of spots) { x0 = Math.min(x0, s.x); x1 = Math.max(x1, s.x); y0 = Math.min(y0, s.y); y1 = Math.max(y1, s.y); }
-  x0 -= size.w / 2; x1 += size.w / 2; y0 -= size.h / 2; y1 += size.h / 2;
-  const near = strokes.filter(({ a, b, half }) =>
-    Math.max(a.x, b.x) + half >= x0 && Math.min(a.x, b.x) - half <= x1 && Math.max(a.y, b.y) + half >= y0 && Math.min(a.y, b.y) - half <= y1);
-  const crossed = (s: Spot) => near.some(({ a, b, half }) => crosses(a, b, s, size.w + 2 * half, size.h + 2 * half));
+  const near = nearStrokes(spots, size, strokes);
+  const crossed = (s: Spot) => struck(s, size, near);
   const box = { id: '', priority: 0, w: size.w, h: size.h, x: 0, y: 0 };
   const ranked: { s: Spot; rank: number; area: number; then: number }[] = [];
   let good = 0;

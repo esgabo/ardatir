@@ -14,7 +14,7 @@ import { createWorldStage } from '../../src/scene/worldStage.ts';
 import { hostLook, hostTrail, markRadiusPx, trailLength, trailWidth } from '../../src/scene/hostMarks.ts';
 import { heightAt } from '../../src/scene/mapTerrain.ts';
 import { samplePath } from '../../src/scene/roads.ts';
-import type { Lang } from '../../src/data/types.ts';
+import type { Lang, MapId } from '../../src/data/types.ts';
 
 export const content = buildContent(path.resolve(import.meta.dirname, '..', '..', 'content'));
 export const PHONE = { w: 390, h: 844 };
@@ -24,7 +24,7 @@ export const DESKTOP = { w: 900, h: 800 };
 export const DESKTOP_CARD = { x: 20, y: 68, w: 320, h: 216 };
 
 interface El { className: string; textContent: string; style: Record<string, string>; offsetWidth: number; kids: El[] }
-export interface Box { text: string; l: number; r: number; t: number; b: number }
+export interface Box { text: string; l: number; r: number; t: number; b: number; plated?: boolean }
 
 /** Names' widths as a page measured them, in pixels, by the name as one line; a name not in it is guessed. */
 export type Widths = Readonly<Record<string, number>>;
@@ -77,22 +77,24 @@ export interface View {
   year?: string; arc?: string; t?: number; focus?: string; lang?: Lang; size?: { w: number; h: number }; widths?: Widths;
   /** The page's web fonts, and whether its names are on the page yet (the renderer puts them there after a first update). */
   fonts?: Fonts; onPage?: () => boolean;
+  /** The map drawn, and the page's chrome over it, when it is not what is worked out here (a measured one). */
+  map?: MapId; chrome?: { card: number; clear: readonly { x: number; y: number; w: number; h: number; marks?: boolean }[] };
 }
 
 /** What shows on the screen: names, the marks over them, and the roads as lines of screen points. */
-export function worldPage({ year, arc: arcId, t = 0, focus, lang = 'en', size = PHONE, widths, fonts, onPage }: View) {
+export function worldPage({ year, arc: arcId, t = 0, focus, lang = 'en', size = PHONE, widths, fonts, onPage, map: asked, chrome }: View) {
   stubDocument(widths, fonts, onPage);
   const { index } = content;
   const arc = arcId ? content.arcDetails.find((a) => a.id === arcId)! : undefined;
-  const map = arc?.map ?? 'middle-earth';
+  const map = arc?.map ?? asked ?? 'middle-earth';
   const geo = content.geographies.find((m) => m.id === map)!;
   const scope = arc ? tellingScope(arc, index) : year ? scopeAt(index, map, momentSpan(parseMoment(year, index.ages)!, index.ages)!) : undefined;
   // A phone's chrome: the title bar and card at the top, the small print at the foot, and a telling's caption and transport.
   // The card's foot as measured in a browser: a telling's (in Spanish its key takes a third line), a crowded
   // year's (its key folded), any other year's.
-  const card = arc ? (lang === 'es' ? 159 : 141) : year?.endsWith('3019') ? 122 : 159;
+  const card = chrome?.card ?? (arc ? (lang === 'es' ? 159 : 141) : year?.endsWith('3019') ? 122 : 159);
   const desktopTelling = !!arc && size.w === DESKTOP.w;
-  const clear = desktopTelling ? [{ x: 0, y: 0, w: size.w, h: 54, marks: true }, DESKTOP_CARD, { x: 0, y: 553, w: size.w, h: 247 }] : [{ x: 0, y: 0, w: size.w, h: 64, marks: true }, { x: 8, y: 64, w: size.w - 16, h: card - 64 }, { x: 0, y: size.h - (arc ? 303 : 40), w: size.w, h: arc ? 303 : 40 }];
+  const clear = chrome ? chrome.clear : desktopTelling ? [{ x: 0, y: 0, w: size.w, h: 54, marks: true }, DESKTOP_CARD, { x: 0, y: 553, w: size.w, h: 247 }] : [{ x: 0, y: 0, w: size.w, h: 64, marks: true }, { x: 8, y: 64, w: size.w - 16, h: card - 64 }, { x: 0, y: size.h - (arc ? 303 : 40), w: size.w, h: arc ? 303 : 40 }];
   const stage = createWorldStage(geo, {
     places: index.places, lang, focus, scope, events: index.events, cardBottom: () => card, keepClear: () => clear,
     telling: arc && { roads: arc.roads, scenes: arc.scenes, camera: arc.camera },
@@ -118,7 +120,7 @@ export function worldPage({ year, arc: arcId, t = 0, focus, lang = 'en', size = 
     objects.filter((o) => o.visible && o.element && match(o.element.className)).map((o) => {
       const el = o.element!, at = onto(o.position);
       const x = at.x + parseFloat(el.style.marginLeft ?? '0'), y = at.y + parseFloat(el.style.marginTop ?? '0');
-      return { text: el.textContent, l: x - w(el) / 2, r: x + w(el) / 2, t: y - h(el) / 2, b: y + h(el) / 2 };
+      return { text: el.textContent, l: x - w(el) / 2, r: x + w(el) / 2, t: y - h(el) / 2, b: y + h(el) / 2, ...(/\bplated\b/.test(el.className) ? { plated: true } : {}) };
     });
   const names = boxes((c) => c.startsWith('world-label'), (el) => el.offsetWidth, (el) => (el.className.includes('region') ? 20 : 16));
   const marks = boxes((c) => c.startsWith('world-diamond'), () => 18, () => 18);

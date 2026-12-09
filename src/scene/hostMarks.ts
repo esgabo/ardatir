@@ -274,6 +274,17 @@ const mass = (p: MarkPlacement): Shape => (c, grow) => {
   for (let i = 1; i + 1 < n; i++) for (const q of [edge[0], edge[i], edge[i + 1]]) c.vertex(q[0], q[1], i % 2 ? 1 : 0.94, top);
 };
 
+/**
+ * A dot of radius `r`: eight sides, flat at the top. Never a square on its corner, which is what a scene's
+ * diamond is, and a hollow one read as a speck of the swarm and a speck as a scene (#237).
+ */
+const dot = (x: number, z: number, r: number): V[] => Array.from({ length: 8 }, (_, i) => {
+  const a = ((i + 0.5) * Math.PI) / 4;
+  return [x + Math.cos(a) * r, z + Math.sin(a) * r] as V;
+});
+/** A dot's radius for a half-width: wide enough that a dot weighs on the eye as the square it replaced. */
+const DOT = 0.9;
+
 /** How far past a mark's radius a swarm's specks are scattered, and how far past it they reach as drawn. */
 const SCATTER = 1.35;
 export const SWARM_REACH = SCATTER + 0.16 + 0.07;
@@ -289,7 +300,7 @@ const swarm = (p: MarkPlacement): Shape => (c, grow) => {
     const z = p.z + Math.sin(a) * d + Math.cos(p.ambient * 1.1 + i * 2.3) * wob;
     // Every speck at the height of the swarm's own place: each at its own ground's, a mountainside strings them
     // out up the screen on a map read from above (#225). Nothing hides them, as marks are drawn over the land.
-    c.level([[x, z - speck], [x + speck, z], [x, z + speck], [x - speck, z]], 0.75 + 0.25 * hash(p.seed, i + 40), [p.x, p.z]);
+    c.level(dot(x, z, DOT * speck), 0.75 + 0.25 * hash(p.seed, i + 40), [p.x, p.z]);
   }
 };
 
@@ -297,7 +308,7 @@ const trickle = (p: MarkPlacement): Shape => (c, grow) => {
   // A thread, with a small bead at its head.
   band(c, p.trail, (s) => trailWidth('trickle', p.radius, p.px, s) + 2 * grow, 0.85);
   const bead = Math.max(0.32 * p.radius, 2.4 * p.px) + grow;
-  c.poly([[p.x, p.z - bead], [p.x + bead, p.z], [p.x, p.z + bead], [p.x - bead, p.z]], 1);
+  c.poly(dot(p.x, p.z, DOT * bead), 1);
 };
 
 const fleet = (p: MarkPlacement): Shape => (c, grow) => {

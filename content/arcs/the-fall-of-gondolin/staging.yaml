@@ -42,8 +42,12 @@ camera:
   - { t: 0.041, x: 8, z: 24, width: 12 }
   - { t: 0.081, x: -6, z: 21, width: 38 }
   - { t: 0.144, x: 8, z: 24, width: 12 }
-  - { t: 0.192, x: 4, z: 10, width: 30 }
-  - { t: 0.29, x: 7, z: 18, width: 16 }
+  # Wide enough for Angband and the city below it, above the caption, and held while the treason is told
+  # there; then in on the mountains with the city already above the words that tell of its attack (#237,
+  # tests/passageSubjects.real.test.ts).
+  - { t: 0.192, x: 4, z: 17, width: 46 }
+  - { t: 0.241, x: 4, z: 17, width: 46 }
+  - { t: 0.29, x: 7, z: 22, width: 16 }
   - { t: 0.395, x: 8, z: 24, width: 6 }
   - { t: 0.587, x: 8, z: 23, width: 8 }
   # The cleft passage holds Cirith Thoronath (8, 19) and the city (8, 24) together, below the title bar

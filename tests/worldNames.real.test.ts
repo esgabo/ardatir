@@ -37,6 +37,18 @@ describe('the map on a phone, from the real content (#179)', () => {
     expect(name.r).toBeLessThan(391); // a margin is set to a whole pixel
   });
 
+  // #237: the road's western end was against the edge of a phone, with no name.
+  it.each([['en', 'Bag End', 141], ['es', 'Bolsón Cerrado', 159]] as const)('T.A. 2941 (%s): the Bag End end of the road is on the screen and named', (lang, home, card) => {
+    const page = worldPage({ year: 'third-age/2941', lang, widths: { 'Bag End': 46, 'Bolsón Cerrado': 83 }, chrome: { card, clear: [{ x: 0, y: 0, w: PHONE.w, h: 57, marks: true }, { x: 12, y: 64, w: 366, h: card - 64 }, { x: 0, y: 799, w: PHONE.w, h: 45 }] } });
+    const name = page.name(home)!;
+    expect(name, `named: ${page.names.map((n) => n.text)}`).toBeDefined();
+    expect(name.l).toBeGreaterThanOrEqual(0);
+    // Its own diamond, whole on the screen: the westernmost mark there is.
+    const west = page.diamonds().reduce((a, b) => (b.l < a.l ? b : a));
+    expect(west.l).toBeGreaterThanOrEqual(0);
+    expect(Math.hypot((name.l + name.r) / 2 - (west.l + west.r) / 2, (name.t + name.b) / 2 - (west.t + west.b) / 2), 'the name is by that mark').toBeLessThan(50);
+  });
+
   it('the whole map names the Shire, and a sea', () => {
     const names = worldPage({}).names.map((n) => n.text);
     expect(names).toContain('The Shire');
@@ -51,9 +63,10 @@ describe('the map on a phone, from the real content (#179)', () => {
   });
 
   // The review of PR 196: hosts' names lay across roads and across other hosts' tails.
-  // (At 0.83 of the Quest of Erebor the wolves run unnamed, so five of the six hosts there are named, #225.)
+  // (At 0.83 of the Quest of Erebor the wolves run unnamed, so five of the six hosts there are named, #225. At 0.79
+  // Dáin's dwarves already stand at their place, so there are four to name, #237.)
   it.each([
-    ['the-quest-of-erebor', 0.83, { w: 1280, h: 800 }, 5], ['the-quest-of-erebor', 0.79, PHONE, 3], ['the-fall-of-gondolin', 0.69, PHONE, 3],
+    ['the-quest-of-erebor', 0.83, { w: 1280, h: 800 }, 5], ['the-quest-of-erebor', 0.79, PHONE, 4], ['the-fall-of-gondolin', 0.69, PHONE, 3],
   ] as const)('%s at %f: no host\'s name lies across a road or a tail', (arc, t, size, named) => {
     const page = worldPage({ arc, t, size });
     expect(page.hosts.length).toBe(named);

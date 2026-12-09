@@ -43,6 +43,18 @@ describe('map geometry', () => {
     expect(distanceToPolygon(13, 14, square)).toBeCloseTo(5);   // outside: to the corner
   });
 
+  // #133: a point on the outline has one answer, and between two polygons that share an edge it belongs to
+  // exactly one: no ground is claimed by two seas, and none falls between them.
+  it('insidePolygon on an edge: the west and north edges are in, the east and south out, so a shared edge is one side\'s', () => {
+    const square: [number, number][] = [[0, 0], [10, 0], [10, 10], [0, 10]];
+    expect([insidePolygon(0, 5, square), insidePolygon(5, 0, square)]).toEqual([true, true]);
+    expect([insidePolygon(10, 5, square), insidePolygon(5, 10, square)]).toEqual([false, false]);
+    const east: [number, number][] = [[10, 0], [20, 0], [20, 10], [10, 10]];
+    const south: [number, number][] = [[0, 10], [10, 10], [10, 20], [0, 20]];
+    expect([square, east].filter((p) => insidePolygon(10, 5, p))).toEqual([east]);
+    expect([square, south].filter((p) => insidePolygon(5, 10, p))).toEqual([south]);
+  });
+
   it('reads a concave outline right: a bay is outside the land it cuts into', () => {
     const c: [number, number][] = [[0, 0], [10, 0], [10, 10], [6, 10], [6, 4], [4, 4], [4, 10], [0, 10]]; // a U
     expect(insidePolygon(5, 7, c)).toBe(false);
