@@ -920,13 +920,14 @@ describe('furtherSpots: where else to try when a road is through every usual spo
     }
   });
 
-  it('looks a little wider for the place the view was framed on, still nearest its own mark', () => {
-    const region = { ...point, kind: 'region' as const, home: mark, reach: 150 };
-    expect(furtherSpots({ ...region, more: true }).some((s) => s.x !== mark.x)).toBe(true);   // its ring says which it is
+  it('looks a little wider for a single place the view was framed on', () => {
     const reachOf = (spots: { x: number; y: number }[]) => Math.max(...spots.map((s) => Math.hypot(s.x - mark.x, s.y - mark.y)));
     expect(reachOf(furtherSpots({ ...point, more: true }))).toBeGreaterThan(reachOf(furtherSpots(point)));
-    const other = { x: 260, y: 400 };
-    for (const s of furtherSpots({ ...region, more: true, others: [other] })) expect(s.x, key(s)).toBeLessThan(231);
+  });
+
+  it('never moves a region aside, framed on or not: it stays on its own ground, and takes the plate instead', () => {
+    const region = { ...point, kind: 'region' as const, home: mark, reach: 150 };
+    expect(furtherSpots({ ...region, more: true })).toEqual(furtherSpots(region));
   });
 
   it('moves a region only up and down, within itself, and leaves a long place to its course', () => {
