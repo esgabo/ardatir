@@ -5,7 +5,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { content, DESKTOP, PHONE, triangleOn, worldPage, type View } from './helpers/worldPage.ts';
 import { momentSpan, parseMoment } from '../src/moment.ts';
 import { isRegion, mapPoint } from '../src/scene/mapView.ts';
@@ -15,6 +15,10 @@ import type { Lang, MapId } from '../src/data/types.ts';
 
 const MEASURED = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, 'fixtures', 'worldNameWidths.json'), 'utf8')) as Record<string, Record<string, [number, number]>>;
 const { index } = content;
+
+// These tests are long and never wait for anything, and Vitest's worker gives up on its own call to the runner
+// after a minute without a turn of the event loop: the run fails with every test passing. So each gives it one.
+afterEach(() => new Promise<void>((done) => setTimeout(done, 10)));
 
 type Screen = 'desktop' | 'closed' | 'phone';
 const SIZES = { desktop: DESKTOP, closed: { w: 1204, h: 800 }, phone: PHONE };
