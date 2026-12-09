@@ -109,7 +109,7 @@ describe('no road runs through a name on any year of any map (#237)', () => {
 // every spot it could stand in, its name is set on a plate of the map's paper, and the road passes under it.
 describe('nor on a view framed on a place, its own name included (#237)', () => {
   const focused = everyFocus();
-  it.each(SCREENS.filter(([s]) => s !== 'closed'))('%s, %s', (screen, lang) => {
+  it.each(SCREENS)('%s, %s', (screen, lang) => {
     const found: string[] = [], unnamed: string[] = [];
     let plated = 0;
     for (const a of focused) {

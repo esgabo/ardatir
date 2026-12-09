@@ -195,8 +195,9 @@ hosts:
       - { t: 0.884, x: 74.84, z: -12.78, action: fight }
 
   # The eagles of the Misty Mountains, who had long hated goblins, saw them gather and come. They sweep in from the west
-  # and are on a phone's screen, with room for their name, from 0.842 (#212). Their last stretch runs all but due north onto a
-  # station a little east of the goblins' flank, which keeps the whole flight on that screen (#237).
+  # and are on a phone's screen, with room for their name, from 0.842 (#212). Only over the last short stretch do they swing in
+  # from the south, to a station a little east of the goblins' flank, which keeps the whole flight on that screen (#237).
+  # That turn is ours for the screen's sake: the book gives no way in.
   # The two points are fine-tuned against the names and the desktop's card (tests/fiveArmies.test.ts,
   # tests/worldNames.real.test.ts): move them only with those tests run.
   - faction: eagles-of-the-misty-mountains

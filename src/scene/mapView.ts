@@ -268,15 +268,12 @@ function nearest({ mark, size }: Pick<NameRequest, 'mark' | 'size'>, against: re
 export function furtherSpots(r: NameRequest): Spot[] {
   const { kind, mark, home, size } = r;
   if (kind === 'long') return [];
-  const mine = nearest(r, r.studs ? [...r.others, ...r.studs] : r.others);
+  // A region's name never moves aside: off its own ground it would name somebody else's.
   if (kind === 'region') {
-    const rows = [0.5, 1.5, 2.5, 3, 3.5, 4].flatMap((k) => [{ x: home.x, y: home.y - k * ROW }, { x: home.x, y: home.y + k * ROW }])
+    return [0.5, 1.5, 2.5, 3, 3.5, 4].flatMap((k) => [{ x: home.x, y: home.y - k * ROW }, { x: home.x, y: home.y + k * ROW }])
       .filter((s) => Math.abs(s.y - mark.y) <= 0.6 * (r.reach ?? 0));
-    if (!r.more) return rows;
-    // The framed one has a ring or an outline to say which it is, so its name may stand a little aside too.
-    const aside = [home, ...rows].flatMap((row) => [size.w / 4, size.w / 2, size.w / 2 + FAR_X].flatMap((d) => [{ x: row.x - d, y: row.y }, { x: row.x + d, y: row.y }]));
-    return [...rows, ...aside.filter(mine).filter((s) => Math.abs(s.y - mark.y) <= FAR_Y + size.h)];
   }
+  const mine = nearest(r, r.studs ? [...r.others, ...r.studs] : r.others);
   const [farX, farY] = r.more ? [FOCUS_FAR_X, FOCUS_FAR_Y] : [FAR_X, FAR_Y];
   const aside = size.w / 2 - SPAN;
   const clear = (r.room ?? MARK_ROOM) + PAD + size.w / 2;
