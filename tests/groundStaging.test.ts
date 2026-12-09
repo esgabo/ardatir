@@ -505,33 +505,37 @@ function walks(e: EventDetail) {
       : []),
   ];
   // In the Unexpected Party nobody runs (the book has no run there): every move counts, whatever it
-  // calls itself (#227). Its moves are measured passage by passage, since the clock changes pace there.
+  // calls itself (#227).
   const everyMove = e.id === 'unexpected-party';
   return e.tracks.flatMap((track) => track.keyframes.slice(1).flatMap((b, i) => {
     const a = track.keyframes[i];
     const mid = samplePose(track, (a.t + b.t) / 2);
     if (!mid.moving || (!everyMove && mid.action !== 'walk') || !(onTile(a) || onTile(b))) return [];
-    const cuts = [a.t, ...(everyMove ? e.narration.map((n) => n.t).filter((t) => t > a.t && t < b.t) : []), b.t];
+    // Passage by passage: a narrator's clock changes pace at each one, and an average over the whole
+    // walk can hide a stretch that runs or dawdles (#229).
+    const cuts = [a.t, ...e.narration.map((n) => n.t).filter((t) => t > a.t && t < b.t), b.t];
     return cuts.slice(1).flatMap((to, c) => clocks.map(({ name, clock }) => ({
       key: `${track.characterId} ${a.t}-${b.t}`,
       name,
+      passage: e.narration.filter((n) => n.t <= cuts[c]).at(-1)?.id ?? 'before the first words',
       speed: (Math.hypot(b.x - a.x, b.z - a.z) * ((to - cuts[c]) / (b.t - a.t)) * METRES) / (clock.secondsAt(to) - clock.secondsAt(cuts[c])),
     })));
   }));
 }
 
-describe('walking pace in every kit event (#216, #222, #223, #227)', () => {
+describe('walking pace in every kit event (#216, #222, #223, #227, #229)', () => {
   it('nobody in the Unexpected Party runs', () => {
     const runs = event('unexpected-party').tracks.filter((k) => k.keyframes.some((f) => f.action === 'run'));
     expect(runs.map((k) => k.characterId)).toEqual([]);
   });
 
 
-  it.each(events.map((e) => e.id))('%s: everyone walks at 1.0 to 1.6 m/s, muted or heard', (id) => {
+  it.each(events.map((e) => e.id))('%s: everyone walks at 1.0 to 1.6 m/s in every passage, muted or heard', (id) => {
     const wrong = new Map<string, string>();
     const all = walks(event(id));
-    for (const { key, name, speed } of all) {
-      if ((speed < SLOWEST || speed > FASTEST) && !wrong.has(key)) wrong.set(key, `${key} (${name}): ${speed.toFixed(2)} m/s`);
+    for (const { key, name, passage, speed } of all) {
+      const of = `${key}, ${passage} (${name})`;
+      if (speed < SLOWEST || speed > FASTEST) wrong.set(of, `${of}: ${speed.toFixed(2)} m/s`);
     }
     expect(all.length).toBeGreaterThan(0);
     expect([...wrong.values()]).toEqual([]);

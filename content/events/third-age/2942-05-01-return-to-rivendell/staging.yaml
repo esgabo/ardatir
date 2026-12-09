@@ -55,7 +55,7 @@ tracks:
       - { t: 0.052, x: 6.2, z: 4.9, action: idle }
       - { t: 0.15, x: 1.7, z: 2, action: idle, thought: { en: "Rivendell again. A good place to rest.", es: "Rivendel otra vez. Un buen lugar para descansar." } }
       - { t: 0.2, x: 1.7, z: 2, action: idle }
-      - { t: 0.364, x: 1.7, z: 2, action: idle }
+      - { t: 0.3688, x: 1.7, z: 2, action: idle }
       - { t: 0.46, x: 1.1, z: -1.8, action: talk, thought: { en: "We drove him out of Dol Guldur. Now we must watch.", es: "Lo expulsamos de Dol Guldur. Ahora hay que vigilar." } }
       - { t: 0.8, x: 1.1, z: -1.8, action: talk }
   - characterId: elrond
@@ -63,6 +63,6 @@ tracks:
       - { t: 0, x: -2.2, z: -1.4, action: idle, thought: { en: "The travellers are back, and the valley is the merrier.", es: "Los viajeros han vuelto, y el valle está más alegre." } }
       - { t: 0.158, x: -2.2, z: -1.4, action: idle }
       - { t: 0.2, x: -1, z: 0.3, action: talk, thought: { en: "A long tale. Let us hear all of it.", es: "Una larga historia. Escuchémosla entera." } }
-      - { t: 0.361, x: -1, z: 0.3, action: idle }
+      - { t: 0.3659, x: -1, z: 0.3, action: idle }
       - { t: 0.46, x: 2.3, z: -1.9, action: talk, thought: { en: "The Wise did well, but the Shadow has not ended.", es: "Los Sabios hicieron bien, pero la Sombra no ha terminado." } }
       - { t: 0.8, x: 2.3, z: -1.9, action: talk }
