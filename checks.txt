@@ -1,0 +1,23 @@
+Goal #88 verification on main ef3482a (local build + vite preview, headless Chromium, swiftshader)
+
+npm run content   : content is valid, 0 warnings, 2 notes (Unexpected Party recordings stale, #122)
+npx vitest run    : 71 files, 1688 tests passed
+npm run build     : passed; worldStage chunk 32.29 kB (13.89 kB gzip)
+npm run budget    : all within budget; first load 422.2/500 kB, world 15.9/100 kB,
+                    quest telling 21.1/100 kB, gondolin telling 18.6/100 kB
+npm run graph     : 151 findings
+npm run map       : 155 journey legs measured, none over 150 mi/day
+narration:export  : arc/the-quest-of-erebor, 10 passages EN and ES (not recorded)
+screenshots       : 56 views, no console or page errors
+
+Browser flows (1280x800)
+roast-mutton, World button          -> #/world/middle-earth/third-age/2941?focus=trollshaws
+ainulindale (cold), World button    -> #/world/middle-earth/third-age/2941
+2941 map, Roast Mutton diamond      -> #/event/roast-mutton, Back -> #/world/middle-earth/third-age/2941
+#/world/middle-earth/third-age/1000 -> "Nothing of this year is told on the map yet"
+event page (death-of-boromir) link  -> #/world/middle-earth/third-age/3019?focus=parth-galen
+time cursor 2941 link               -> #/world/middle-earth/third-age/2941
+Places view, Rivendell link         -> #/world/middle-earth/second-age/1697?focus=rivendell
+Stories, Quest of Erebor link       -> #/arc/the-quest-of-erebor
+telling playing at t=0.414, diamond -> #/event/meeting-in-bree?from=the-quest-of-erebor
+  breadcrumb and browser Back       -> #/arc/the-quest-of-erebor?t=0.414
