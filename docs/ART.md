@@ -248,7 +248,7 @@ The world view is judged on its own list: it is read, not watched. Its colours a
 
 ## Loading review
 
-The wait is the opening of a scene (DESIGN §3.7), and it is judged on its own list. Run it when the first paint, the loading card, what a card says or when it comes and goes changes. As for a scene, each line is **pass** or **fail** with its evidence, and a fail is fixed, or filed as an issue and linked, before sign-off.
+The wait is the opening of a scene (DESIGN §3.7), and it is judged on its own list. Its look is **A**, the title card with the place, the date and a first line, picked by Gabriel ([#190](https://github.com/esgabo/ardatir/issues/190)) over a quieter B, the title and the thread alone. Run it when the first paint, the loading card, what a card says or when it comes and goes changes. As for a scene, each line is **pass** or **fail** with its evidence, and a fail is fixed, or filed as an issue and linked, before sign-off.
 
 1. **Nothing turns forever.** No spinner, no percentage, nothing that loops or creeps on its own: every animation on the first paint and the card runs once, the thread moves only when something has arrived, and the card is gone after 20 s whatever is still missing.
 2. **Nothing shows half-built.** Until the card has gone there is no grey placeholder figure, empty tile or half-made map to be seen, and no clock moves (a file that failed, or is still missing at 20 s, excepted). A cached revisit shows no card at all.
@@ -257,6 +257,17 @@ The wait is the opening of a scene (DESIGN §3.7), and it is judged on its own l
 5. **Reduced motion respected.** With `prefers-reduced-motion: reduce` nothing rises or lifts and the thread jumps to its length; the card only crossfades.
 
 **Evidence.** Screenshots at 1280×800 and 390×844, sidebar closed, in EN and ES: the first paint (JavaScript blocked), an event's card just up, half loaded and leaving, a map's card (`#/world/middle-earth/third-age/2941?focus=erebor`) and a telling's (`#/arc/the-quest-of-erebor`), each with `quality=` in the URL. Hold a card still by holding its requests back (Playwright `page.route`): the models for an event, the world stage's chunk for a map or a telling. The leaving frame lasts half a second, so freeze a copy of the card half faded. For item 3, open every staged event with its models held and measure the card's box in the page; for items 1 and 5, read the computed animations and transitions; `tests/loading.test.ts` covers the timing rules.
+
+## Lessons from the loading review
+
+What reviewing the wait ([#190](https://github.com/esgabo/ardatir/issues/190)) taught, as rules for the next change to it.
+
+1. **The card keeps its words.** The quieter B was built and compared, and A was picked. Before taking a line off a card, check what else on the screen says it: without B's lines a map's year was said nowhere while it loaded, and a prophecy no longer said who foretold it.
+2. **Nothing can be read in a half-second fade.** Words meant to be read go on the card, which stays at least 700 ms, or into the scene's own caption. Never add a wait to make room for them.
+3. **Hold each state still to look at it.** Hold the requests back with `page.route`; keep a half-faded copy of the card for the leaving frame; once the paused scene is drawn, stop the page's frame loop, or software rendering can starve the screenshot.
+4. **Wait for the web font before a shot, and remember a visitor may not have it.** One map card was shot in the fallback serif, heavier than the title was designed. The card's fallback is only `Georgia, serif`; the first paint names a serif per platform.
+5. **Measure only what is on screen.** A hidden element reports its top as 0, which made every card in the first sweep seem to overlap the footer. The front door's own event has no card on a first load, so a sweep of cards leaves it out.
+6. **Put the two looks side by side, large enough to read.** The first sheet shrank the desktop frames until the card's line could not be read, which is the very thing being compared.
 
 ## Lessons from the Unexpected Party
 
