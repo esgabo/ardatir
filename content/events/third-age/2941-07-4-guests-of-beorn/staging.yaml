@@ -83,13 +83,15 @@ tracks:
       - { t: 0, x: 3.17, z: -4.05, action: idle, thought: { en: "Visitors again. I like them better as stories.", es: "Otra vez visitas. Me gustan más como cuentos." } }
       - { t: 0.33, x: 3.17, z: -4.05, action: talk, thought: { en: "Tell me more. What came after the goblins?", es: "Cuéntame más. ¿Qué pasó tras los trasgos?" } }
       - { t: 0.535, x: 3.17, z: -4.05, action: talk }
-      - { t: 0.5536, x: 3.35, z: -2.85, action: walk }
-      - { t: 0.6049, x: 0, z: -2.85, action: walk }
-      - { t: 0.624, x: 0, z: -1.6, action: walk, thought: { en: "Goblins and wargs, they said. I will see for myself.", es: "Trasgos y huargos, dijeron. Lo veré con mis propios ojos." } }
-      - { t: 0.6565, x: -0.3, z: 0.5, action: walk }
-      - { t: 0.7066, x: -1.35, z: 4.15, action: walk }
-      - { t: 0.7235, x: -1.35, z: 5.5, action: walk }
-      - { t: 0.7486, x: -1.35, z: 7.5, action: idle }
+      - { t: 0.5539, x: 3.35, z: -2.85, action: walk }
+      - { t: 0.6063, x: 0, z: -2.85, action: walk }
+      - { t: 0.6258, x: 0, z: -1.6, action: walk, thought: { en: "Goblins and wargs, they said. I will see for myself.", es: "Trasgos y huargos, dijeron. Lo veré con mis propios ojos." } }
+      - { t: 0.6589, x: -0.3, z: 0.5, action: walk }
+      # Where `night` begins: the voice slows there, so he steps out a little quicker (#229).
+      - { t: 0.67, x: -0.5, z: 1.18, action: walk }
+      - { t: 0.7096, x: -1.35, z: 4.15, action: walk }
+      - { t: 0.7269, x: -1.35, z: 5.5, action: walk }
+      - { t: 0.7525, x: -1.35, z: 7.5, action: idle }
       - { t: 0.85, x: -1.35, z: 7.5, action: idle }
       - { t: 0.8794, x: -1.35, z: 5.5, action: walk }
       - { t: 0.8993, x: -1.35, z: 4.15, action: walk }
@@ -214,10 +216,10 @@ tracks:
       - { t: 0.603, x: 1.6, z: -3.3, y: 0.093, action: sit, look: { x: 1.6, z: -4 } }
       - { t: 0.6097, x: 1.42, z: -2.9, y: 0.04, action: sleep, look: { x: 0.42, z: -2.9 } }
       - { t: 0.822, x: 1.42, z: -2.9, y: 0.04, action: sleep, look: { x: 0.42, z: -2.9 } }
-      - { t: 0.8377, x: 0.4, z: -2.86, action: walk }
-      - { t: 0.8471, x: 0, z: -2.4, action: walk }
-      - { t: 0.8685, x: -0.7, z: -1.2, action: walk }
-      - { t: 0.9131, x: -0.82, z: 1.7, action: idle }
+      - { t: 0.8372, x: 0.4, z: -2.86, action: walk }
+      - { t: 0.8466, x: 0, z: -2.4, action: walk }
+      - { t: 0.868, x: -0.7, z: -1.2, action: walk }
+      - { t: 0.9126, x: -0.82, z: 1.7, action: idle }
   - characterId: oin
     keyframes:
       - { t: 0, x: -1.65, z: 7.4, action: idle }
@@ -335,10 +337,10 @@ tracks:
       - { t: 0.627, x: -1.9, z: -3.3, action: idle }
       - { t: 0.6386, x: -1.42, z: -2.76, y: 0.04, action: sleep, look: { x: -2.42, z: -2.76 } }
       - { t: 0.831, x: -1.42, z: -2.76, y: 0.04, action: sleep, look: { x: -2.42, z: -2.76 } }
-      - { t: 0.8403, x: -0.9, z: -2.7, action: walk }
-      - { t: 0.8549, x: 0, z: -2.4, action: walk }
-      - { t: 0.8726, x: 0.1, z: -1.2, action: walk }
-      - { t: 0.9082, x: -0.4, z: 1.17, action: idle }
+      - { t: 0.84, x: -0.9, z: -2.7, action: walk }
+      - { t: 0.8546, x: 0, z: -2.4, action: walk }
+      - { t: 0.8723, x: 0.1, z: -1.2, action: walk }
+      - { t: 0.9079, x: -0.4, z: 1.17, action: idle }
   - characterId: balin
     keyframes:
       - { t: 0, x: -1.05, z: 7.4, action: idle }
