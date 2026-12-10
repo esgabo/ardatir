@@ -1,3 +1,30 @@
+# Scene brief (#245). The Hobbit ch. 10.
+#
+# Tile: Esgaroth on its great wooden piles in the Long Lake, joined to the shore by one long bridge
+#   with a guard-house at its shore end; the shingle where the raft's barrels lie; a quay and the
+#   town's water-market; streets of wooden houses; the Master's great hall with its feasting tables.
+#
+# Off the tile: the drift down the lake is told over the raft already moored. The Lonely Mountain
+#   stands far off beyond the tile's north edge, as backdrop or told only. The two weeks of rest and
+#   the stores and boats given them are told.
+#
+# Order: passage by passage.
+#   barrels: Bilbo, with a heavy cold, breaks open the barrels on the shore; the dwarves crawl out.
+#   town: the camera looks to the town and the bridge.
+#   king: Thorin, with Fíli, Kíli and Bilbo, goes to the guards at the bridge and has them bring him
+#     into the Master's hall, where he names himself. The other dwarves wait on the shore and are
+#     fetched.
+#   songs: townsfolk crowd the streets and quays singing; Thorin walks among them.
+#   feast: all fourteen sit at table in the hall.
+#   master: the Master stands apart, uneasy, then sees them down to the boats.
+#
+# Hour: barrels and town evening; king dusk; songs and feast night, lamps and fires (`firelight` in
+#   the hall); master morning.
+#
+# Cast: bilbo (characters/bilbo/bilbo-travel.glb) and the thirteen dwarves (characters/<id>/<id>.glb,
+#   existing); the-master (to make, characters/the-master/the-master.glb, #259). Crowds: townsfolk
+#   and guards (men-of-lake-town) as armies (#253). Props: barrels (#268), tables and food, lamps,
+#   boats.
 stage: diorama
 duration: 32
 narration:
@@ -24,7 +51,7 @@ tracks:
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
     keyframes:
-      - { t: 0, x: -3.44, z: 5.06, action: idle, thought: { en: "Out of the barrels at last. I think it is my birthday, but never mind.", es: "Fuera de los barriles por fin. Creo que es mi cumpleaños, pero da igual." } }
+      - { t: 0, x: -3.44, z: 5.06, action: idle, thought: { en: "Out of the barrels at last. And what a cold I have caught.", es: "Fuera de los barriles por fin. ¡Y menudo resfriado he cogido!" } }
       - { t: 0.16, x: -2.53, z: 1.9, action: idle, thought: { en: "A whole town on stilts, and the Mountain beyond.", es: "Una ciudad entera sobre pilotes, y la Montaña al fondo." } }
       - { t: 0.5, x: -1.1, z: 2.08, action: walk }
       - { t: 0.76, x: 3.96, z: 3.86, action: idle, thought: { en: "Dry clothes, a fire, and a full plate. Marvellous.", es: "Ropa seca, lumbre y un plato lleno. Maravilloso." } }
