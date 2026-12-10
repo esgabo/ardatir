@@ -1,3 +1,30 @@
+# Scene brief (#246). The Hobbit ch. 17.
+#
+# Tile: the valley before the Front Gate between the Mountain's southern spurs, toward the ruins of
+#   Dale: the Gate and its wall, the river, the southern spur (Ravenhill, where Bilbo stands) and
+#   the eastern spur, and open ground for the hosts.
+#
+# Off the tile: the goblins and wolves come in from the north end of the valley; the eagles from the
+#   western sky; Beorn from outside the field. The Arkenstone at the Gate and Dáin's arrival belong
+#   to the-parley-at-the-gate (#248), not to this scene.
+#
+# Order: passage by passage. (`wrath` moves to the parley, #248.)
+#   brink: Dáin's dwarves face elves and men; the sky darkens (bats), Gandalf cries out, and the
+#     goblins and wolves under Bolg come on.
+#   alliance: the three peoples draw up together: elves on the southern spur, men and Dáin's dwarves
+#     on the eastern.
+#   charge: the goblins press them; Thorin throws down the wall and comes out with his company.
+#   eagles: from Ravenhill Bilbo sees the eagles in the west; a stone strikes him down.
+#   beorn: Beorn as a bear carries Thorin out, then returns to crush Bolg; the enemy flees.
+#   cost: Thorin lies hurt; Fíli and Kíli lie where they fell.
+#
+# Hour: morning at brink, under a darkened sky; day through charge; evening from eagles on.
+#
+# Cast: thorin, balin, dwalin, fili, kili, dori, nori, ori, oin, gloin, bifur, bofur, bombur,
+#   gandalf, bilbo (characters/bilbo/bilbo-travel.glb) (existing); dain (to make, #262), bard (to
+#   make, #259), thranduil (to make, #258), bolg (to make, #263), beorn as a bear (to make,
+#   characters/beorn/beorn-bear.glb, #261), lord-of-the-eagles (to make, #265). Crowd: armies of the
+#   iron-hills dwarves, elves, lake-men, goblins, wargs and eagles (#253). Props: the wall, banners.
 stage: diorama
 duration: 40
 narration:

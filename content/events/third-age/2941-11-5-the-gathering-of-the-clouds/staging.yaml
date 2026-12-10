@@ -1,3 +1,27 @@
+# Scene brief (#246). The Hobbit ch. 15.
+#
+# Tile: the Front Gate of the Mountain with the river running out of it, the wall of stones the
+#   dwarves raise across it, the old guard post up on the southern spur, and the valley floor
+#   before the gate.
+#
+# Off the tile: the Iron Hills are far away (the ravens fly off east); the camp of the hosts is down
+#   the valley, beyond the near edge, and Bard and the herald come up from it.
+#
+# Order: passage by passage.
+#   thrush: on the spur the thrush chatters at the company; none understands, and it flies off.
+#   roac: it comes back with Roäc, who lights on a stone and gives his news.
+#   warning: Roäc warns them of the hosts and counsels peace.
+#   wall: Thorin refuses; ravens fly off to Dáin; the dwarves go down and build the wall.
+#   parley: Bard comes up to the wall and asks; Thorin, on the wall, refuses.
+#   arrow: the herald comes with his trumpet; Thorin shoots into the shield; Bilbo watches from the
+#     wall.
+#
+# Hour: day through warning; evening at wall; morning at parley and arrow.
+#
+# Cast: thorin, bilbo (characters/bilbo/bilbo-travel.glb), balin, dwalin, fili, kili, dori, nori,
+#   ori, oin, gloin, bifur, bofur, bombur (existing); bard (to make, characters/bard/bard.glb,
+#   #259); roac and the old thrush (to make, #267). Crowd: the herald and the hosts as armies of
+#   men-of-lake-town and elves-of-mirkwood (#253). Props: the wall, the trumpet, bow and shield.
 stage: diorama
 duration: 36
 narration:
@@ -26,8 +50,8 @@ tracks:
   - characterId: thorin
     keyframes:
       - { t: 0, x: 3.4, z: -3.2, action: idle, thought: { en: "A bird, chattering. If only we knew its speech.", es: Un pájaro que parlotea. Si entendiéramos su lengua... } }
-      - { t: 0.14, x: 3.4, z: -3.2, action: idle, thought: { en: Dead! The Mountain is ours., es: ¡Muerto! La Montaña es nuestra. } }
-      - { t: 0.3, x: 3.4, z: -3.2, action: idle, thought: { en: Peace? With those who come to rob us?, es: ¿Paz? ¿Con quienes vienen a robarnos? } }
+      - { t: 0.14, x: 3.4, z: -3.2, action: idle, thought: { en: "A raven! Speak, old friend. What news?", es: "¡Un cuervo! Habla, viejo amigo. ¿Qué noticias traes?" } }
+      - { t: 0.3, x: 3.4, z: -3.2, action: idle, thought: { en: "Dead! Then not one coin of it goes to anyone.", es: "¡Muerto! Pues ni una moneda será para nadie." } }
       - { t: 0.46, x: 4, z: -4, action: talk, thought: { en: Send for Dáin. Build the wall., es: Que venga Dáin. Levantad el muro. } }
       - { t: 0.62, x: 3.6, z: -3.4, action: talk, thought: { en: Not one coin while you stand armed at my gate., es: Ni una moneda mientras estéis armados ante mi puerta. } }
       - { t: 0.8, x: 3.6, z: -3.4, action: fight, thought: { en: There is my answer., es: Ahí tenéis mi respuesta. } }
