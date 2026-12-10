@@ -1,3 +1,25 @@
+# Scene brief (#247). The Hobbit ch. 18.
+#
+# Tile: the camp among the ruins of Dale after the battle: broken walls, a few tents, Thorin's tent
+#   open toward the view with a pallet in it, his dented armour and notched axe on the floor
+#   (ch. 18), a campfire, a stone outside where Bilbo sits alone wrapped in a blanket.
+#
+# Off the tile: Ravenhill, where Bilbo wakes, and the valley of the battle are told only; Bilbo
+#   arrives at the west edge, carried down by the man who found him.
+#
+# Order: passage by passage.
+#   wake: Bilbo is not yet in the camp; Gandalf waits, Thorin lies in the tent.
+#   camp: Bilbo is carried in by the searcher, who leaves; Gandalf, arm in a sling, leads him to the
+#     tent.
+#   words: Bilbo kneels by the pallet; Thorin takes back his words and deeds at the Gate.
+#   wisdom: Thorin praises Bilbo's courage and good sense.
+#   grief: Thorin dies; Gandalf stays; Bilbo goes out alone to sit and weep.
+#
+# Hour: morning at wake, a cold clear day through camp; day in the tent; evening at grief.
+#
+# Cast: thorin (existing dwarf model, lying, `lie` #255), bilbo (characters/bilbo/bilbo-travel.glb),
+#   gandalf (existing). Crowd: the man who carries Bilbo (a lake-man block figure) and a few
+#   wounded. Props: the armour and axe, the blanket. Kit: Dale camp (#281).
 stage: diorama
 duration: 30
 narration:
@@ -14,9 +36,9 @@ beats:
 tracks:
   - characterId: thorin
     keyframes:
-      - { t: 0, x: 4.5, z: -2.7, action: hide, thought: { en: "My gold made me blind. I was a fool at the gate.", es: "El oro me cegó. Fui un necio en la puerta." } }
-      - { t: 0.42, x: 4.5, z: -2.7, action: hide, thought: { en: "I do not want to part as enemies. Forgive me.", es: "No quiero separarme como enemigos. Perdóname." } }
-      - { t: 0.62, x: 4.5, z: -2.7, action: hide, thought: { en: "The homely ways of your Shire hold more wisdom than all my gold.", es: "Las costumbres sencillas de tu Comarca guardan más sabiduría que todo mi oro." } }
+      - { t: 0, x: 4.5, z: -2.7, action: hide, thought: { en: "Where is the burglar? I would see him before I go.", es: "¿Dónde está el saqueador? Quiero verlo antes de partir." } }
+      - { t: 0.42, x: 4.5, z: -2.7, action: hide, thought: { en: "Not as enemies. Forgive me, old friend.", es: "Como enemigos, no. Perdóname, viejo amigo." } }
+      - { t: 0.62, x: 4.5, z: -2.7, action: hide, thought: { en: "A good meal and a song. You had the right of it, burglar.", es: "Una buena comida y una canción. Tenías razón, saqueador." } }
       - { t: 0.8, x: 4.5, z: -2.7, action: hide }
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
@@ -26,7 +48,7 @@ tracks:
       - { t: 0.3, x: 0, z: 1.8, action: walk, thought: { en: "Carried down to the camp. At least I am alive.", es: "Me han bajado al campamento. Al menos estoy vivo." } }
       - { t: 0.42, x: 3.3, z: -2.1, action: walk }
       - { t: 0.44, x: 3.3, z: -2.1, action: talk, thought: { en: "Thorin, I am here.", es: "Thorin, estoy aquí." } }
-      - { t: 0.62, x: 3.3, z: -2.1, action: idle, thought: { en: "Home, good food, laughter... he is right.", es: "El hogar, la buena mesa, la risa... tiene razón." } }
+      - { t: 0.62, x: 3.3, z: -2.1, action: idle, thought: { en: "I am listening, Thorin.", es: "Te escucho, Thorin." } }
       - { t: 0.8, x: 3.3, z: -2.1, action: idle }
       - { t: 0.82, x: 3.3, z: -2.1, action: hide, thought: { en: "I will miss him. And I am glad I was here to say goodbye.", es: "Lo echaré de menos. Y me alegro de haber estado aquí para despedirme." } }
   - characterId: gandalf

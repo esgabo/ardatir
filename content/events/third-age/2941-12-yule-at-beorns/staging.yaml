@@ -1,3 +1,22 @@
+# Scene brief (#247). The Hobbit ch. 18.
+#
+# Tile: Beorn's house in its courtyard, as the kit of the summer visit, in winter and then in
+#   spring: the gate, the lane, the hall with its long table and hearth.
+#
+# Off the tile: the long road round the north of Mirkwood and the goblins of the Misty Mountains are
+#   told only; the road home comes in at the south gate and leaves by it.
+#
+# Order: passage by passage.
+#   road: Bilbo and Gandalf come up the lane with Beorn walking beside them, a man again.
+#   winter: they stand at the gate as snow comes, then go in.
+#   yule: guests come and the hall opens; Bilbo sits, Beorn plays the host.
+#   peace: the feast goes on, talk of safer roads.
+#   chief: Beorn's later greatness is told; in spring the two say goodbye and walk west.
+#
+# Hour: day at road, evening at winter, dusk at the feast, night, then morning in spring.
+#
+# Cast: bilbo (characters/bilbo/bilbo-travel.glb), gandalf (existing), beorn (to make as a man,
+#   #260). Crowd: Yule guests. Props: the two small chests on a pony (ch. 18).
 stage: diorama
 # About as long as its recordings (51 and 56 s), so the walks are a walking pace muted too (#216).
 duration: 53
@@ -59,7 +78,7 @@ tracks:
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
     keyframes:
-      - { t: 0, x: -1.6, z: 8.4, action: walk, thought: { en: "Two small chests and a head full of memories. Home, at last.", es: "Dos cofrecillos y la cabeza llena de recuerdos. A casa, por fin." } }
+      - { t: 0, x: -1.6, z: 8.4, action: walk, thought: { en: "Two small chests and a head full of memories. Homeward!", es: "Dos cofrecillos y la cabeza llena de recuerdos. ¡Rumbo a casa!" } }
       - { t: 0.085, x: -1.55, z: 4.15, action: walk }
       - { t: 0.1223, x: -0.9, z: 2.4, action: walk }
       - { t: 0.1502, x: -0.4, z: 1.1, action: idle }
@@ -71,11 +90,11 @@ tracks:
       - { t: 0.3676, x: 1.12, z: -2.86, action: walk }
       - { t: 0.3764, x: 1.12, z: -3.3, y: 0.136, action: sit, look: { x: 1.12, z: -4 }, thought: { en: "Songs, bread and honey. This is better than any dragon.", es: "Canciones, pan y miel. Esto es mejor que cualquier dragón." } }
       - { t: 0.62, x: 1.12, z: -3.3, y: 0.136, action: sit, thought: { en: "Warm and well fed, and nothing to fear.", es: "Caliente, bien comido y sin nada que temer." } }
-      - { t: 0.78, x: 1.12, z: -3.3, y: 0.136, action: sit, thought: { en: "Spring. Time to go.", es: "Primavera. Hora de marcharse." } }
+      - { t: 0.78, x: 1.12, z: -3.3, y: 0.136, action: sit }
       - { t: 0.805, x: 1.12, z: -3.3, y: 0.136, action: sit }
       - { t: 0.8138, x: 1.12, z: -2.86, action: walk }
       - { t: 0.8342, x: 0.1, z: -2.86, action: walk }
-      - { t: 0.8595, x: 0, z: -1.6, action: walk }
+      - { t: 0.8595, x: 0, z: -1.6, action: walk, thought: { en: "Spring already! Time to go home.", es: "¡Ya es primavera! Hora de volver a casa." } }
       - { t: 0.9101, x: -0.4, z: 0.9, action: walk }
       - { t: 0.9417, x: -0.9, z: 2.4, action: walk }
       - { t: 0.9791, x: -1.55, z: 4.15, action: walk }
@@ -91,7 +110,7 @@ tracks:
       - { t: 0.35, x: 0.4, z: -2.2, action: walk }
       - { t: 0.3685, x: -0.2, z: -2.9, action: walk }
       - { t: 0.3841, x: -0.8, z: -3.4, action: talk, thought: { en: "Guests from every side of the mountains. What a Yule.", es: "Invitados de todas partes de las montañas. Vaya Yule." } }
-      - { t: 0.62, x: -0.8, z: -3.4, action: idle, thought: { en: "The goblins are few and frightened now. The lands breathe easier.", es: "Los trasgos son pocos y viven asustados. Las tierras respiran mejor." } }
+      - { t: 0.62, x: -0.8, z: -3.4, action: idle, thought: { en: "Fewer goblins in the mountains. The wild breathes easier.", es: "Quedan pocos trasgos en las montañas. Estas tierras respiran." } }
       - { t: 0.79, x: -0.8, z: -3.4, action: idle }
       - { t: 0.8034, x: -0.5, z: -2.8, action: walk }
       - { t: 0.819, x: 0, z: -2.2, action: walk }
@@ -102,7 +121,7 @@ tracks:
       - { t: 0.9657, x: -0.7, z: 5, action: walk }
   - characterId: beorn
     keyframes:
-      - { t: 0, x: -1.35, z: 9.8, action: walk, thought: { en: "I will ride with them as far as my own door.", es: "Los acompañaré hasta mi propia puerta." } }
+      - { t: 0, x: -1.35, z: 9.8, action: walk, thought: { en: "I will walk with them as far as my own door.", es: "Caminaré con ellos hasta mi propia puerta." } }
       - { t: 0.078, x: -1.35, z: 5.9, action: walk }
       - { t: 0.128, x: -1.35, z: 3.4, action: idle }
       - { t: 0.2, x: -1.35, z: 3.4, action: idle, thought: { en: "Stay the winter. My house is wide.", es: "Quedaos el invierno. Mi casa es grande." } }
@@ -114,9 +133,9 @@ tracks:
       - { t: 0.4497, x: 3.35, z: -2.85, action: walk }
       - { t: 0.474, x: 3.17, z: -4.05, action: talk, thought: { en: "Eat, drink, sing. It is Yule!", es: "¡Comed, bebed, cantad! ¡Es Yule!" } }
       - { t: 0.62, x: 3.17, z: -4.05, action: idle, thought: { en: "No goblin dares come near my land now.", es: "Ningún trasgo se atreve ya a acercarse a mis tierras." } }
-      - { t: 0.79, x: 3.17, z: -4.05, action: idle, thought: { en: "My lands run from the mountains to the forest.", es: "Mis tierras van desde las montañas hasta el bosque." } }
+      - { t: 0.79, x: 3.17, z: -4.05, action: idle }
       - { t: 0.81, x: 3.17, z: -4.05, action: idle }
       - { t: 0.8343, x: 3.35, z: -2.85, action: walk }
       - { t: 0.8977, x: 0.2, z: -2.5, action: walk }
       - { t: 0.9161, x: 0, z: -1.6, action: walk }
-      - { t: 0.9684, x: -0.3, z: 1, action: talk }
+      - { t: 0.9684, x: -0.3, z: 1, action: talk, thought: { en: "Come back some day. There will be honey.", es: "Volved algún día. Habrá miel." } }
