@@ -259,11 +259,16 @@ export interface Crowding {
  *
  * Figures off the tile are ignored: they are not drawn, and staging parks them all together
  * offstage on purpose.
+ *
+ * Each pair is reported once, at its deepest moment, and `still` speaks for that moment alone: a
+ * deeper brush on the move hides a shallower overlap standing. `stillOnly` looks at the moments
+ * when both stand, so that one is found (tests/helpers/scene.ts; the build does not ask yet).
  */
 export function crowding(
   tracks: readonly Track[],
   scaleOf: (characterId: string) => number = () => 1,
   steps = 200,
+  stillOnly = false,
 ): Crowding[] {
   const worst = new Map<string, Crowding>();
   // What a figure takes of the ground: a disc where it stands, a strip as long as it where it lies.
@@ -283,6 +288,7 @@ export function crowding(
       for (let j = i + 1; j < at.length; j++) {
         const p = at[i], q = at[j];
         if (!onTile(p.pose) || !onTile(q.pose)) continue;
+        if (stillOnly && (p.pose.moving || q.pose.moving)) continue;
         // Figures on different levels (one on a bench, one beside it) do not collide.
         if (Math.abs(p.pose.y - q.pose.y) > 0.4) continue;
         const apart = Math.hypot(p.pose.x - q.pose.x, p.pose.z - q.pose.z);

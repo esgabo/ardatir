@@ -96,6 +96,14 @@ describe('expectNoCrowding', () => {
     expectNoCrowding(run, 100);
     expect(() => expectNoCrowding(run)).toThrow(/bilbo and dwalin/);
   });
+  it('sees figures standing in each other when they brush deeper while moving', () => {
+    // two hobbits need 0.492: they stand at 0.9 of it, and once step in to 0.6 of it and back
+    const run = detail({ tracks: [
+      track('bilbo', at(0, 0)),
+      track('frodo', at(0.443, 0), { t: 0.5, x: 0.443, z: 0 }, { t: 0.6, x: 0.295, z: 0 }, { t: 0.7, x: 0.443, z: 0 }),
+    ] });
+    expect(() => expectNoCrowding(run)).toThrow(/bilbo and frodo at t = 0: 0\.443/);
+  });
   it('fails a character it does not know, rather than taking it for one of scale 1', () => {
     expect(() => expectNoCrowding(detail({ tracks: [track('nobody-at-all', at(0, 0))] }))).toThrow(/nobody-at-all/);
   });
