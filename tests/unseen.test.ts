@@ -15,7 +15,12 @@ const bilbo = async () => {
 };
 const meshes = (root: THREE.Object3D) => {
   const out: THREE.Mesh[] = [];
-  root.traverse((o) => { if ((o as THREE.Mesh).isMesh) out.push(o as THREE.Mesh); });
+  root.traverse((o) => { if ((o as THREE.Mesh).isMesh && o.name !== 'veil-depth') out.push(o as THREE.Mesh); });
+  return out;
+};
+const depths = (root: THREE.Object3D) => {
+  const out: THREE.SkinnedMesh[] = [];
+  root.traverse((o) => { if (o.name === 'veil-depth') out.push(o as THREE.SkinnedMesh); });
   return out;
 };
 const material = (m: THREE.Mesh) => m.material as THREE.MeshStandardMaterial;
@@ -91,5 +96,40 @@ describe('the veil of the Ring', () => {
     createVeil(placeholder).set(1);
     expect(meshes(placeholder).every((m) => material(m).opacity < 1)).toBe(true);
     expect(((fig.getObjectByName('selection') as THREE.Mesh).material as THREE.Material).opacity).toBe(0.9);
+  });
+
+  // Without it an arm or a leg behind the body is blended first and shows through it.
+  it('writes the whole figure\'s depth, in one draw, before any of its colour', async () => {
+    const a = instantiate(await bilbo(), 0.82);
+    const veil = createVeil(a.object);
+    veil.set(1);
+    const [depth, ...more] = depths(a.object);
+    expect(more).toEqual([]);
+    const m = depth.material as THREE.MeshBasicMaterial;
+    // In the transparent list, after the contact disc (1), so the ground and the disc are not hidden.
+    expect([m.colorWrite, m.depthWrite, m.transparent, depth.castShadow, depth.visible]).toEqual([false, true, true, false, true]);
+    expect(depth.renderOrder).toBeGreaterThan(1);
+    for (const mesh of meshes(a.object)) expect(mesh.renderOrder).toBeGreaterThan(depth.renderOrder);
+  });
+
+  it('keeps that depth on the figure as it moves, and puts it away when seen', async () => {
+    const a = instantiate(await bilbo(), 0.82);
+    const veil = createVeil(a.object);
+    veil.set(1);
+    a.pose('walk', 0.37, 10);
+    a.object.updateMatrixWorld(true);
+    const corners = (list: THREE.Mesh[]) => list.flatMap((mesh) => {
+      const v = new THREE.Vector3();
+      return Array.from({ length: mesh.geometry.getAttribute('position').count }, (_, i) =>
+        mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld).toArray().map((n) => n.toFixed(4)).join());
+    }).sort();
+    expect(corners(depths(a.object))).toEqual(corners(meshes(a.object)));
+    veil.set(0);
+    expect(depths(a.object).map((d) => d.visible)).toEqual([false]);
+    let freed = 0;
+    depths(a.object)[0].geometry.addEventListener('dispose', () => { freed++; });
+    veil.dispose();
+    expect(depths(a.object)).toEqual([]);
+    expect(freed).toBe(1);
   });
 });

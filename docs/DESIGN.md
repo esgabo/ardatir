@@ -1392,7 +1392,9 @@ ground cannot say is that a character is standing **on** something the kit built
   keyframes alone. The figure is drawn **faint, not hidden**: a visitor watching muted must see
   that it can't be seen and still follow where it goes. `src/scene/unseen.ts` holds the look
   (about a third of its opacity, a cool tint, a little cool light so it is not lost at night) on
-  copies of the figure's materials, since a model's are shared by every figure that uses it. It
+  copies of the figure's materials, since a model's are shared by every figure that uses it. Its
+  depth is written first (one mesh a figure, one draw call), so only the nearest surface is blended
+  and no arm or leg shows through the body. It
   casts no sun shadow past half way (a full shadow under a faint figure reads wrong) and keeps a
   fainter contact shadow, so `high` and `low` look alike. A short gold glint shines at the left
   hand as it goes, not as it comes back. Thoughts, footsteps and the crowding check are as for
