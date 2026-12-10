@@ -1,3 +1,27 @@
+# Scene brief (#244). The Hobbit ch. 3.
+#
+# Tile: the Last Homely House in the hidden valley of Rivendell.
+#   The house and its veranda, the lawn with the stone stand where the map is read, the bench, the
+#   brazier, the falls, the river and its bridge.
+#
+# Off the tile: the wild lands, the trolls' cave and Gondolin are told only. The company arrives
+#   along the path from the tile's edge; the twelve other dwarves are not in the event and are
+#   not staged.
+#
+# Order: passage by passage.
+#   valley: Thorin, Bilbo and Gandalf walk in down the path; Elrond comes to meet them.
+#   swords: at the stand, Thorin and Gandalf show the two swords; Elrond names Glamdring
+#     (Gandalf's) and Orcrist (Thorin's).
+#   map: Thorin hands Elrond Thrór's map; Elrond holds it up to the crescent moon.
+#   letters: the runes shine out; all four lean in to look, Bilbo among them.
+#   message: Elrond reads them aloud, and Gandalf and Thorin take in the words.
+#   durin: Thorin explains Durin's Day; nobody can say when it falls.
+#
+# Hour: valley dusk; swords, map, letters, message and durin night, under a crescent moon
+#   (Midsummer's Eve).
+#
+# Cast: elrond (characters/elrond/elrond.glb), thorin, bilbo (characters/bilbo/bilbo-travel.glb)
+#   and gandalf, all existing. Props: Glamdring, Orcrist, Thrór's map.
 stage: diorama
 # As long as its recordings, so that muted or heard the walkers walk (#222).
 duration: 78
@@ -55,7 +79,7 @@ tracks:
       - { t: 0.189, x: 0.8, z: 0.8, action: idle }
       - { t: 0.2, x: 0.2, z: 0.2, action: idle, thought: { en: "We found these blades in the trolls' cave.", es: "Encontramos estas hojas en la cueva de los trolls." } }
       - { t: 0.317, x: 0.2, z: 0.2, action: idle }
-      - { t: 0.33, x: -0.6, z: -0.4, action: talk, thought: { en: "Thrór's map. Can you read what is hidden in it?", es: "El mapa de Thrór. ¿Puedes leer lo que oculta?" } }
+      - { t: 0.33, x: -0.6, z: -0.4, action: talk, thought: { en: "My grandfather's map. What can you tell us of it?", es: "El mapa de mi abuelo. ¿Qué puedes decirnos de él?" } }
       - { t: 0.5, x: -0.6, z: -0.4, action: idle, thought: { en: "Letters I never saw. The moon shows them.", es: "Letras que nunca vi. La luna las muestra." } }
       - { t: 0.84, x: -0.6, z: -0.4, action: talk, thought: { en: "Durin's Day. But which one?", es: "El Día de Durin. ¿Pero cuál?" } }
       - { t: 1, x: -0.6, z: -0.4, action: idle }

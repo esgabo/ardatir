@@ -1,6 +1,7 @@
 id: elrond
 name: { en: Elrond, es: Elrond }
 kind: elf
+pronounce: { en: EL-rond, es: EL-rond }
 summary:
   en: "Master of Rivendell, wise in lore and in old letters."
   es: "Señor de Rivendel, sabio en tradiciones y en antiguas escrituras."

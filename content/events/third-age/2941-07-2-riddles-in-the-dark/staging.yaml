@@ -1,3 +1,29 @@
+# Scene brief (#244). The Hobbit ch. 5.
+#
+# Tile: the black lake at the roots of the mountains.
+#   The end of the tunnel with the spot where the ring lies, the shore, the water, Gollum's rocky
+#   islet in it, and the passage up towards the back door.
+#
+# Off the tile: the goblins at the back door and the daylight beyond it are past the tile's edge:
+#   a pale gap there, and Gollum's cry after Bilbo.
+#
+# Order: passage by passage.
+#   alone: Bilbo wakes alone on the tunnel floor, crawls, finds the ring and pockets it.
+#   lake: Sting glows faintly; he walks down until his feet touch water.
+#   gollum: Gollum paddles over from his islet in his boat, watching.
+#   game: the riddles, Bilbo on the shore and Gollum facing him.
+#   pocket: Bilbo asks what is in his pocket; Gollum guesses three times and loses.
+#   ring: Gollum paddles back to his islet, searches, finds it gone and turns on Bilbo; Bilbo flees,
+#     the ring slips onto his finger and he is unseen (#251); Gollum runs past him.
+#   pity: Gollum crouches in the passage near the back door; Bilbo stands with his sword, does not
+#     strike, leaps over him and goes out at the tile's edge.
+#
+# Hour: underground and dark throughout (night preset), with the sword's faint light and Gollum's
+#   eyes; a touch of daylight at the back door during pity.
+#
+# Cast: bilbo (characters/bilbo/bilbo-travel.glb, existing); gollum (to make,
+#   characters/gollum/gollum.glb, and gollum-boat.glb for the boat, #264). No crowd.
+#   Props: the ring, Sting.
 stage: diorama
 duration: 40
 narration:
@@ -23,7 +49,7 @@ tracks:
       - { t: 0.14, x: 3, z: -2, action: walk, thought: { en: "Water, as black as ink.", es: "Agua, negra como la tinta." } }
       - { t: 0.28, x: 0.5, z: 0.5, action: walk, thought: { en: "Someone is out there on the water, whispering.", es: "Hay alguien ahí en el agua, susurrando." } }
       - { t: 0.43, x: -1.5, z: 1.5, action: talk, thought: { en: "Riddles. I know a few. Surely.", es: "Acertijos. Conozco unos cuantos. Seguro." } }
-      - { t: 0.57, x: -1.5, z: 1.5, action: talk, thought: { en: "What have I got in my pocket? Why, it is nothing!", es: "¿Qué llevo en el bolsillo? ¡Si no es nada!" } }
+      - { t: 0.57, x: -1.5, z: 1.5, action: talk, thought: { en: "What have I got in my pocket? Well, why not ask that?", es: "¿Qué llevo en el bolsillo? Pues, ¿por qué no preguntar eso?" } }
       - { t: 0.71, x: -0.5, z: -0.5, action: run, thought: { en: "It makes me vanish! Quick, away!", es: "¡Me hace desaparecer! ¡Rápido, fuera!" } }
       - { t: 0.86, x: 2.6, z: -3, action: run }
       - { t: 0.95, x: 6, z: -6, action: run, thought: { en: "I could not have done it. Poor wretch.", es: "No habría podido hacerlo. Pobre desdichado." } }
@@ -34,7 +60,7 @@ tracks:
       - { t: 0.28, x: -4, z: 3.5, action: talk, thought: { en: "Who walks into my dark? A tasty visitor.", es: "¿Quién entra en mi oscuridad? Una visita sabrosa." } }
       - { t: 0.43, x: -3, z: 2.5, action: talk, thought: { en: "If I win, we eat it. If it wins, a door.", es: "Si gano, nos lo comemos. Si gana, una puerta." } }
       - { t: 0.57, x: -3, z: 2.5, action: talk, thought: { en: "What does it have in its pocket? Not fair!", es: "¿Qué tiene en el bolsillo? ¡No vale!" } }
-      - { t: 0.65, x: -4.5, z: 4.5, action: walk, thought: { en: "Gone! My precious is gone!", es: "¡Se fue! ¡Mi tesoro se fue!" } }
+      - { t: 0.65, x: -4.5, z: 4.5, action: walk, thought: { en: "Now for my precious. Then we shall see.", es: "Ahora, mi tesoro. Y entonces veremos." } }
       - { t: 0.78, x: -0.5, z: 0, action: run }
       - { t: 0.86, x: 4.2, z: -4, action: run }
       - { t: 0.9, x: 4.6, z: -4.4, action: hide, thought: { en: "Thief! Gollum will never forget!", es: "¡Ladrón! ¡Gollum no lo olvidará nunca!" } }

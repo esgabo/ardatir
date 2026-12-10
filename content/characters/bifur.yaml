@@ -1,6 +1,7 @@
 id: bifur
 name: { en: Bifur, es: Bifur }
 kind: dwarf
+pronounce: { en: BEE-foor, es: BI-fur }
 summary:
   en: "A dwarf of Moria descent, cousin of Bofur and Bombur."
   es: "Un enano de linaje de Moria, primo de Bofur y Bombur."

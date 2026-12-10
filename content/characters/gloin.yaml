@@ -1,6 +1,7 @@
 id: gloin
 name: { en: Glóin, es: Glóin }
 kind: dwarf
+pronounce: { en: GLOH-in, es: GLO-in }
 summary:
   en: "Óin's brother, quick to doubt the burglar at first."
   es: "Hermano de Óin, al principio rápido para dudar del saqueador."

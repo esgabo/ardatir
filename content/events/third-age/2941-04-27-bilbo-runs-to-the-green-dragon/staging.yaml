@@ -1,3 +1,32 @@
+# Scene brief (#244). The Hobbit ch. 2.
+#
+# Tile: the lane from Bag End's round green door down to the Green Dragon at Bywater.
+#   The hole in its bank, the bridge over the brook, the Water and its mill, the inn with its door
+#   and sign, the hitching rail and ponies in the yard, and the lane running on out of the Shire.
+#
+# Off the tile: the inside of Bag End (the dirty dishes, the second breakfast, the mantelpiece and
+#   its clock) is not built: the washing-up and the clock are told, and heard, at the door.
+#   The company rides off the tile's east edge along the road.
+#
+# Order: passage by passage.
+#   morning: Bilbo wakes late and looks out on a silent house; the dwarves are gone from it.
+#   relief: he stands at his door, relieved and a little sorry.
+#   note: Gandalf comes up to the door and points him in to the mantelpiece.
+#   eleven: Bilbo reads Thorin's note; ten minutes are left.
+#   run: Bilbo runs down the lane and over the bridge with no hat and no pocket-handkerchief.
+#     Gandalf stays behind and does not go with him (ch. 2).
+#   away: Balin is watching at the inn door as Bilbo arrives; the others come round the corner from
+#     the village on ponies, one pony small and empty; Bilbo mounts it, borrows Dwalin's spare
+#     hood and cloak, and they ride out together. Gandalf rides up after they have started, on a
+#     white horse, with handkerchiefs and Bilbo's pipe (ch. 2); the kit has no horse, so #283
+#     adds one or lets him come up on foot at the tile's edge.
+#
+# Hour: morning, relief, note, eleven and run morning; away day.
+#
+# Cast: bilbo (characters/bilbo/bilbo.glb, then bilbo-travel.glb once Dwalin's hood is on),
+#   gandalf, thorin, balin, dwalin, fili, kili, dori, nori, ori, oin, gloin, bifur, bofur, bombur
+#   (characters/<id>/<id>.glb, all existing). The ponies are kit statics.
+#   Props: Thorin's note, the clock.
 stage: diorama
 # As long as its recordings, so that muted or heard the walkers walk (#222).
 duration: 70
@@ -164,10 +193,10 @@ tracks:
       - { t: 1, x: 6.91, z: 2.30, action: walk }
   - characterId: bilbo
     keyframes:
-      - { t: 0, x: -5.50, z: -2.15, action: hide, thought: { en: "That was a strange dream. Dwarves in my pantry!", es: "Qué sueño tan raro. ¡Enanos en mi despensa!" } }
+      - { t: 0, x: -5.50, z: -2.15, action: hide, thought: { en: "Goodness, is it as late as that?", es: "Vaya, ¿tan tarde es ya?" } }
       - { t: 0.12, x: -5.50, z: -2.10, action: hide }
       - { t: 0.19, x: -5.50, z: -2.10, action: hide }
-      - { t: 0.2, x: -5.48, z: -1.45, action: idle, thought: { en: "Quiet and tidy. Did I only dream it?", es: "Todo en silencio. ¿Lo habré soñado?" } }
+      - { t: 0.2, x: -5.48, z: -1.45, action: idle, thought: { en: "So quiet. Did I only dream them?", es: "Qué silencio. ¿Los habré soñado?" } }
       - { t: 0.3234, x: -5.48, z: -1.45, action: idle }
       - { t: 0.33, x: -5.32, z: -1.05, action: talk }
       - { t: 0.5, x: -5.32, z: -1.05, action: idle, thought: { en: "A contract! And I said yes?", es: "¡Un contrato! ¿Y yo dije que sí?" } }

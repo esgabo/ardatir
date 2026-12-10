@@ -1,6 +1,7 @@
 id: dwalin
 name: { en: Dwalin, es: Dwalin }
 kind: dwarf
+pronounce: { en: DWAH-lin, es: DUA-lin }
 summary:
   en: "Balin's brother, the first dwarf to ring at Bag End."
   es: "Hermano de Balin, el primer enano que llama a la puerta de Bolsón Cerrado."

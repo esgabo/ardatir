@@ -1,6 +1,7 @@
 id: bofur
 name: { en: Bofur, es: Bofur }
 kind: dwarf
+pronounce: { en: BOH-foor, es: BO-fur }
 summary:
   en: "Bombur's brother, cousin of Bifur."
   es: "Hermano de Bombur, primo de Bifur."
