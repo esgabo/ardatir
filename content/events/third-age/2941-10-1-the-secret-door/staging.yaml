@@ -1,3 +1,27 @@
+# Scene brief (#245). The Hobbit ch. 11.
+#
+# Tile: a hidden bay high on the western side of the Lonely Mountain: a floor of grass, walls of
+#   rock all round, a narrow ledge-path leading in, a flat smooth wall at the back with no sign of a
+#   door, a large grey stone in the grass, and the dark tunnel behind the door once it opens (ch. 11).
+#
+# Off the tile: the journey from Lake-town and the camp below are told. The burned land and the
+#   ruins of Dale are told as the camera looks out over the edge.
+#
+# Order: passage by passage.
+#   desolation: the company comes in along the ledge-path.
+#   bay: they find the bay and the grey stone.
+#   waiting: Thorin and others try the wall with picks and give up; Bilbo sits on the step looking
+#     west. Bofur and Bombur are not here: they stay at the camp below, off the tile.
+#   thrush: the thrush lands on the grey stone and cracks a snail on it; Bilbo watches.
+#   keyhole: the low sun breaks through, a red ray strikes the wall, a flake falls, the keyhole shows.
+#   door: Bilbo calls; Thorin runs with the key, turns it, and the dwarves push the door inward.
+#
+# Hour: desolation and bay day; waiting day to evening; thrush evening; keyhole and door dusk, with
+#   the one red ray.
+#
+# Cast: bilbo (characters/bilbo/bilbo-travel.glb) and the dwarves (characters/<id>/<id>.glb,
+#   existing; bofur and bombur off the tile). Crowds: none. Props: the old thrush (to make, #267),
+#   its snail, picks, Thrór's key, the door and keyhole (kit).
 stage: diorama
 duration: 32
 narration:
@@ -124,7 +148,7 @@ tracks:
     keyframes:
       - { t: 0, x: 6.9, z: 6.54, action: idle }
       - { t: 0.16, x: 2.68, z: -0.33, action: idle }
-      - { t: 0.34, x: 3.03, z: -4.68, action: fight, thought: { en: "Picks do nothing. Solid rock, solid disappointment.", es: "Los picos no hacen nada. Roca maciza, decepción maciza." } }
+      - { t: 0.34, x: 3.03, z: -4.68, action: fight, thought: { en: "Up that goat path? Not me. Somebody must mind the ponies.", es: "¿Por esa senda de cabras? Yo no. Alguien tiene que cuidar los poneys." } }
       - { t: 0.54, x: 2.1, z: -1, action: hide }
       - { t: 0.7, x: 2.17, z: -0.99, action: idle }
       - { t: 0.84, x: 3.35, z: -4.63, action: fight }

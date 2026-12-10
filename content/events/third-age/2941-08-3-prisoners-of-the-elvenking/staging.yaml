@@ -1,3 +1,30 @@
+# Scene brief (#245). The Hobbit ch. 8.
+#
+# Tile: the Elvenking's cave-palace cut open: the bridge over the rushing river and the great stone
+#   doors in the hillside; a long hall of pillars with the king on a carved wooden chair; passages
+#   and a row of separate cells, Thorin's deeper than the rest.
+#
+# Off the tile: Thorin's capture at the feast and the spiders are told over the company being found
+#   in the wood by the bridge. The weeks of Bilbo's wandering are told as he moves about the halls.
+#   The king's questioning of Thorin, which came first and alone, is told only.
+#
+# Order: passage by passage.
+#   thorin: Thorin is already in his cell; elf guards surround the other twelve and march them,
+#     bound together in a line, toward the bridge. Bilbo, wearing the ring (#251), follows.
+#   gates: the line crosses the bridge and goes in at the doors; Bilbo is the last through before
+#     they shut.
+#   king: the twelve stand unbound before the king's chair. Thorin is not among them.
+#   cells: guards lead them off one by one, each to his own cell.
+#   wander: Bilbo, unseen, creeps the passages and takes food.
+#   hope: he finds Thorin's door and whispers through it; Thorin stands close on the other side.
+#
+# Hour: thorin dusk in the wood; gates dusk at the doors; king, cells, wander and hope underground,
+#   lit by torches and fire (`firelight`).
+#
+# Cast: bilbo (characters/bilbo/bilbo-travel.glb) and the thirteen dwarves (characters/<id>/<id>.glb,
+#   existing); thranduil (to make, characters/thranduil/thranduil.glb, #258). Crowds: wood-elf
+#   guards (elves-of-mirkwood) as armies (#253). Props: the king's crown of autumn leaves and
+#   berries and his carved staff of oak (ch. 8, on the model), cell doors, torches, stolen food.
 stage: diorama
 duration: 32
 narration:
