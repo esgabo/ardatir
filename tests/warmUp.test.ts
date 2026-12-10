@@ -78,3 +78,18 @@ describe('warming a stage up', () => {
     expect(warn).toHaveBeenCalled();
   });
 });
+
+describe('warming what only a later moment shows', () => {
+  it('compiles again with it on, takes it off at once, and waits for both', async () => {
+    const s = setup();
+    s.stage.rehearse = () => { s.log.push('on'); return () => s.log.push('off'); };
+    let done = false;
+    void s.warmer.warm(s.stage, shot).then(() => { done = true; });
+    expect(s.log).toEqual(['resize 800x600', 'update 0.45', 'compile', 'on', 'compile', 'off']);
+    await tick();
+    expect(done).toBe(false);
+    s.compiled();
+    await tick();
+    expect(done).toBe(true);
+  });
+});

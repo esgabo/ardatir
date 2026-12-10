@@ -28,7 +28,18 @@ export class Warmer {
       // Sized and set to its moment first: what is lit and hazed decides which shaders it needs.
       stage.resize(width, height);
       stage.update(t, 0, eventSeconds);
-      compiled = this.compiler.compileAsync(stage.scene, stage.camera);
+      const compile = () => this.compiler.compileAsync(stage.scene, stage.camera);
+      const all = [compile()];
+      // And what only a later moment shows. three.js takes the materials as it is called, so they
+      // can come off again at once; nothing is drawn in between.
+      const offAgain = stage.rehearse?.();
+      if (offAgain) {
+        try { all.push(compile()); } catch (e) { all.push(Promise.reject(e)); } finally { offAgain(); }
+      }
+      // Every one settled before the stage may be disposed (`discard`).
+      compiled = Promise.allSettled(all).then((results) => {
+        for (const r of results) if (r.status === 'rejected') throw r.reason;
+      });
     } catch (e) {
       console.warn('[ardatir] the shaders were not warmed up', e);
       return Promise.resolve();
