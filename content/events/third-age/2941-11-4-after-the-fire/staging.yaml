@@ -1,3 +1,25 @@
+# Scene brief (#246). The Hobbit ch. 14.
+#
+# Tile: the western shore of the Long Lake the morning after: the survivors' camp on the stones with
+#   small fires and rough shelters, boats drawn up, and out on the water the burnt piles of the town.
+#
+# Off the tile: the Elvenking's march through the forest is told; his host arrives at the western
+#   edge. The Mountain lies to the north: the two hosts leave by the north edge.
+#
+# Order: passage by passage.
+#   shore: the people huddle by the water; Bard among them, the Master apart.
+#   king: voices call for Bard to be king, against the Master.
+#   master: the Master speaks and turns them on the dwarves; Bard keeps to the people.
+#   treasure: Bard looks north to the Mountain.
+#   elves: Thranduil arrives with his host.
+#   march: elves and men put up shelters; then both hosts set out north, leaving the others.
+#
+# Hour: dawn at shore, morning through master; day from treasure on (the days until the march).
+#
+# Cast: bard (characters/bard/bard.glb, to make, #259), the-master
+#   (characters/the-master/the-master.glb, to make, #259), thranduil (to make,
+#   characters/thranduil/thranduil.glb, #258). Crowd: armies of men-of-lake-town and
+#   elves-of-mirkwood (#253). Props: shelters, fires, boats.
 stage: diorama
 duration: 32
 narration:
@@ -26,7 +48,7 @@ tracks:
       - { t: 1, x: -5.8, z: -4.8, action: walk, thought: { en: "North, then, to the Mountain.", es: "Al norte, pues, a la Montaña." } }
   - characterId: the-master
     keyframes:
-      - { t: 0, x: 3.4, z: 3.4, action: idle, thought: { en: My town in ashes. And they want the Bowman for king., es: Mi ciudad en cenizas. Y quieren al Arquero por rey. } }
+      - { t: 0, x: 3.4, z: 3.4, action: idle, thought: { en: "My town in ashes. And look how they glare at me.", es: "Mi ciudad en cenizas. Y hay que ver cómo me miran." } }
       - { t: 0.32, x: 2.2, z: 2.6, action: talk, thought: { en: "Blame the dwarves, not me. They woke the dragon.", es: "Culpad a los enanos, no a mí. Ellos despertaron al dragón." } }
       - { t: 0.5, x: 2.6, z: 3, action: idle }
       - { t: 0.82, x: 3.4, z: 3.6, action: idle, thought: { en: Let them go. I will stay and see to the town., es: Que se vayan. Yo me quedaré a cuidar de la ciudad. } }

@@ -1,6 +1,7 @@
 id: azog
 name: { en: Azog, es: Azog }
 kind: orc
+pronounce: { en: AH-zog, es: A-zog }
 summary:
   en: "The orc-lord of Moria, slayer of Thrór."
   es: "El señor orco de Moria, asesino de Thrór."

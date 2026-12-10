@@ -1,3 +1,27 @@
+# Scene brief (#246). The Hobbit ch. 14.
+#
+# Tile: Lake-town on its piles in the Long Lake: wooden houses and quays, the Master's great house,
+#   boats (the Master's gilded one among them), the bridge to the shore with its end that is thrown
+#   down, and room in the air over the roofs for the dragon.
+#
+# Off the tile: the Mountain is far to the north; its glow and Smaug's coming are at the north edge
+#   of the tile. The shore the people swim for lies off the near edge.
+#
+# Order: passage by passage.
+#   flight: Smaug comes out of the north in the night.
+#   warning: people point at the glow; Bard calls them to arms and the bridge is cut.
+#   fire: Smaug swoops, roofs catch, arrows glance off; the Master makes for his boat and townsfolk
+#     take to the water.
+#   bard: Bard holds on with the last archers; the thrush settles on his shoulder.
+#   arrow: Smaug wheels low and Bard looses the black arrow at the left of his chest.
+#   fall: Smaug rears, falls on the town into the lake, and steam goes up.
+#
+# Hour: night, moonlit; the town's own fires from fire on.
+#
+# Cast: bard (to make, characters/bard/bard.glb, #259), the-master (to make,
+#   characters/the-master/the-master.glb, #259), smaug (to make, characters/smaug/smaug.glb, #266),
+#   the old thrush (to make, #267). Crowd: townsfolk and archers as armies of men-of-lake-town
+#   (#253). Props: the black arrow, Bard's bow, the boats.
 stage: diorama
 duration: 32
 narration:

@@ -1,3 +1,31 @@
+# Scene brief (#246). The Hobbit ch. 12.
+#
+# Tile: the lower end of the secret tunnel and the great hall it opens on, deep under the Mountain:
+#   Smaug stretched on a mound of gold and jewels, wisps of smoke at his nostrils and a red glow
+#   about him; great two-handled cups, helms, axes, spears and coats of mail among the heaps and on
+#   the walls; the dragon's belly crusted with gems and gold; the stair toward the Front Gate at the
+#   far side.
+#
+# Off the tile: the secret door, the doorstep and the dwarves are far up the tunnel, so what happens
+#   there is told only; Bilbo leaves and comes back by the tunnel's edge. The old thrush is on the
+#   doorstep and not on this tile. Smaug's rampage over the mountainside is told: he rears up and
+#   leaves by the far side, and comes back.
+#
+# Order: passage by passage.
+#   tunnel: Bilbo comes down the tunnel alone, wearing his ring, toward the glow.
+#   courage: he stops, shaking, and goes on.
+#   hoard: he reaches the mouth of the hall, sees Smaug asleep, takes one cup and slips back.
+#   rage: Smaug wakes, misses the cup, rears and storms out; Bilbo keeps to the tunnel.
+#   talk: Bilbo comes down again, invisible; Smaug, back on his gold, only feigns sleep and speaks.
+#   patch: flattered, Smaug rolls over to show his belly, and the bare patch shows on the left of
+#     his chest.
+#   thrush: Smaug sends flame after Bilbo, who flees up the tunnel and out of the tile.
+#
+# Hour: underground throughout, lit by the red glow of the dragon and the hoard (firelight); the
+#   tunnel dark above it.
+#
+# Cast: bilbo (characters/bilbo/bilbo-travel.glb, existing; unseen while he wears the Ring, #251);
+#   smaug (to make, characters/smaug/smaug.glb, #266). No crowd. Props: the hoard and the cup.
 stage: diorama
 duration: 34
 narration:
@@ -24,7 +52,7 @@ tracks:
       - { t: 0.38, x: 4, z: -4, action: run }
       - { t: 0.46, x: 4.2, z: -4.2, action: hide, thought: { en: "Stay down. Let the dragon storm about.", es: "Agáchate. Deja que el dragón se desahogue." } }
       - { t: 0.55, x: 4.2, z: -4.2, action: hide }
-      - { t: 0.62, x: 0.9, z: 1.4, action: talk, thought: { en: "Bilbo Baggins? No. Let us say a friend of luck and barrels.", es: "¿Bilbo Bolsón? No. Digamos que un amigo de la suerte y los barriles." } }
+      - { t: 0.62, x: 0.9, z: 1.4, action: talk, thought: { en: "Careful. Never give a dragon your real name.", es: "Cuidado. A un dragón nunca se le dice el nombre verdadero." } }
       - { t: 0.8, x: 0.8, z: 1.5, action: idle, thought: { en: "There. A gap in his armour, on the left side.", es: "Ahí. Un hueco en su coraza, en el lado izquierdo." } }
       - { t: 0.92, x: 0.8, z: 1.5, action: idle }
       - { t: 0.98, x: 5.7, z: -5.7, action: run, thought: { en: "I saw it, I tell you. Where the dragon is bare.", es: "Lo vi, os lo digo. Donde el dragón no tiene coraza." } }

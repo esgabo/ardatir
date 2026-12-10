@@ -1,3 +1,28 @@
+# Scene brief (#246). The Hobbit ch. 13.
+#
+# Tile: the same hall and tunnel as `bilbo-meets-smaug`, now dark and without the dragon: the heaped
+#   treasure to climb, the Arkenstone shining white on top of it, mail and weapons to arm from, and
+#   the stair up toward the Front Gate at the far side.
+#
+# Off the tile: Smaug striking the mountainside and the fall of rock at the secret door are heard of
+#   from the tunnel, not shown. The deep halls beyond the stair and the Front Gate run off the far
+#   edge: the company leaves that way, toward daylight.
+#
+# Order: passage by passage.
+#   shut: the company crouches in the tunnel in the dark as the rocks come down.
+#   silence: nothing stirs below; Bilbo goes down first into the dark hall.
+#   stone: he climbs the heaps, sees the white light, takes the Arkenstone and pockets it.
+#   hoard: the dwarves come down together with torches, run their hands through the gold and arm
+#     themselves; Bilbo keeps quiet.
+#   mithril: Thorin puts the coat of mail on Bilbo.
+#   gate: Thorin leads them all in file up the stair and off the tile.
+#
+# Hour: underground: dark at shut and silence; at stone only the Arkenstone and Bilbo's small light;
+#   torchlight from hoard on, and a pale touch of daylight at the head of the stair at gate.
+#
+# Cast: bilbo (characters/bilbo/bilbo-travel.glb) and thorin, balin, dwalin, fili, kili, dori, nori,
+#   ori, oin, gloin, bifur, bofur, bombur (characters/<id>/<id>.glb), all existing. No crowd.
+#   Props: torches, the hoard, the Arkenstone, the coat of mail.
 stage: diorama
 duration: 34
 narration:
@@ -30,7 +55,7 @@ tracks:
       - { t: 0.4, x: 5.76, z: -3.67, action: idle }
       - { t: 0.5, x: 1.19, z: -0.36, action: walk, thought: { en: The gold of my fathers. All of it ours again., es: El oro de mis padres. Todo nuestro otra vez. } }
       - { t: 0.66, x: -0.02, z: 1.14, action: walk }
-      - { t: 0.7, x: -0.15, z: 1.61, action: talk, thought: { en: "Take this coat, burglar. The first payment of your share.", es: "Toma esta cota, saqueador. El primer pago de tu parte." } }
+      - { t: 0.7, x: -0.15, z: 1.61, action: talk, thought: { en: "Put this on, burglar. You have earned it.", es: "Ponte esto, saqueador. Te lo has ganado." } }
       - { t: 0.85, x: -2.11, z: 2.51, action: walk, thought: { en: I know the way to the Front Gate., es: Conozco el camino hasta la Puerta Principal. } }
       - { t: 1, x: -5.05, z: 5.6, action: walk }
   - characterId: balin
