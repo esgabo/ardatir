@@ -1,3 +1,32 @@
+# Scene brief (#245). The Hobbit ch. 9.
+#
+# Tile: the cellars under the Elvenking's halls: the cells' end of a passage, racks of wine and a
+#   table where the butler and the chief of the guards sit with a jug, a ring of keys, rows of
+#   barrels and straw, the great trapdoor, the dark stream below it, and the water-gate with its
+#   portcullis out to the forest river (ch. 9).
+#
+# Off the tile: the elves' feast upstairs is told. The raft's drift down to the Long Lake is told as
+#   the barrels leave the tile; the raft is shown made at a shallow bank by the gate's mouth.
+#
+# Order: passage by passage.
+#   cellars: Bilbo, wearing the ring (#251), watches the empty barrels rolled to the trapdoor.
+#   wine: the butler and the chief of the guards drink and fall asleep at the table; Bilbo takes the
+#     keys.
+#   barrels: he lets the dwarves out of their cells, Balin first and Thorin last, and packs them in
+#     barrels with straw, shutting each lid.
+#   last: the elves come, singing, and roll the barrels through the trapdoor; Bilbo seizes the
+#     last one and goes with it, nobody being left to shut him in.
+#   river: the barrels bump under the portcullis, which is raised, and out into the dark river,
+#     Bilbo riding one.
+#   raft: elves at the bank pole the barrels together and rope them into a raft.
+#
+# Hour: cellars to last underground, torchlit (`firelight`); river night; raft dawn.
+#
+# Cast: bilbo (characters/bilbo/bilbo-travel.glb) and the thirteen dwarves (characters/<id>/<id>.glb,
+#   existing), the dwarves becoming barrels (assets/props/barrel/barrel.glb) and Bilbo
+#   characters/bilbo/bilbo-barrel.glb when he rides (#256, #268, to make). Crowds: the butler,
+#   guards and raft-elves (elves-of-mirkwood) as armies (#253). Props: barrels, straw, jug and
+#   cups, the keys, the trapdoor and portcullis (kit).
 stage: diorama
 duration: 32
 narration:
@@ -34,7 +63,7 @@ tracks:
       - { t: 0.6, x: 1.96, z: 1.95, action: hide }
       - { t: 0.66, x: 2, z: 2, action: hide }
       - { t: 0.78, x: 4.6, z: 2.94, action: hide }
-      - { t: 0.9, x: 5.23, z: 2.84, action: hide, thought: { en: "The Lake is close. We are on our way.", es: "El Lago está cerca. Seguimos el camino." } }
+      - { t: 0.9, x: 5.23, z: 2.84, action: hide, thought: { en: "Are we nearly there? I cannot feel my legs.", es: "¿Falta mucho? No siento las piernas." } }
   - characterId: balin
     keyframes:
       - { t: 0, x: 4.53, z: 2.31, action: idle }

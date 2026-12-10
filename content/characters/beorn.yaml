@@ -1,6 +1,7 @@
 id: beorn
 name: { en: Beorn, es: Beorn }
 kind: skin-changer
+pronounce: { en: BAY-orn, es: BE-orn }
 summary:
   en: A huge skin-changer who is sometimes a man and sometimes a great black bear.
   es: Un enorme cambiapieles que a veces es hombre y a veces un gran oso negro.
