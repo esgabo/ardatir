@@ -207,7 +207,7 @@ tracks:
       - { t: 0.5, x: -2, z: -1.5, action: idle }
       - { t: 0.7, x: -2.2, z: -1.44, action: idle }
       - { t: 0.8, x: -1.09, z: 0.57, action: run }
-      - { t: 0.83, x: -1.7, z: 0.57, action: hide, thought: { en: "Where is everyone? It is so dark.", es: "¿Dónde están todos? Está tan oscuro." } }
+      - { t: 0.83, x: -1.7, z: 0.57, action: hide, thought: { en: "Ow! My head...", es: "¡Ay! Mi cabeza..." } }
       - { t: 1, x: -1.5, z: 0.5, action: hide }
   - characterId: gandalf
     keyframes:
