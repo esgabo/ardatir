@@ -114,8 +114,7 @@ tracks:
       - { t: 0.27, x: -2.75, z: 2.35, action: hide, thought: { en: "Three of them. Big as houses, and the fire is theirs.", es: "Tres. Grandes como casas, y la fogata es suya." } }
       - { t: 0.34, x: -2.20, z: 1.35, action: hide }
       - { t: 0.4, x: -1.60, z: 0.45, action: hide, thought: { en: "That purse is right there. One quiet hand.", es: "Esa bolsa está justo ahí. Una mano en silencio." } }
-      - { t: 0.45, x: -1.50, z: 0.20, action: run, thought: { en: "It talked! The purse talked!", es: "¡Habló! ¡La bolsa habló!" } }
-      - { t: 0.4505, x: -1.50, z: 0.20, action: hide }
+      - { t: 0.45, x: -1.50, z: 0.20, action: hide, thought: { en: "It talked! The purse talked!", es: "¡Habló! ¡La bolsa habló!" } }
       - { t: 0.481, x: -1.50, z: 0.20, action: idle }
       - { t: 0.5, x: -2.20, z: 0.75, action: hide }
       - { t: 0.62, x: -0.50, z: 2.86, action: hide, thought: { en: "Into the thorns, and not a sound. Those poor dwarves.", es: "Entre las zarzas, y ni un ruido. Pobres enanos." } }

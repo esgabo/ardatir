@@ -503,7 +503,11 @@ export interface Keyframe {
    * It is interpolated like `x` and `z`, so a figure can step up onto something and down again.
    */
   y?: number;
-  /** What the figure does from here (a figure moving between keyframes walks or runs). */
+  /**
+   * What the figure does from here. A figure moving between keyframes walks, or runs or flies if
+   * the keyframe it is going to says `run` or `fly`; seated at both ends it is carried, and stays
+   * seated (a dwarf on an eagle's back).
+   */
   action?: (typeof TRACK_ACTIONS)[number];
   thought?: LocalizedText;
   /**
@@ -520,7 +524,7 @@ export interface Keyframe {
 }
 
 /** Every action a character's keyframe may name; the build rejects any other. */
-export const TRACK_ACTIONS = ['idle', 'walk', 'run', 'fight', 'talk', 'hide', 'sit', 'play', 'sleep'] as const;
+export const TRACK_ACTIONS = ['idle', 'walk', 'run', 'fly', 'fight', 'talk', 'hide', 'sit', 'play', 'sleep'] as const;
 
 export interface Track {
   characterId: string;

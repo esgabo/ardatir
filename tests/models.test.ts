@@ -20,6 +20,8 @@ describe('clips', () => {
     expect(clipFor('run', all)).toBe('run');
     expect(clipFor('run', new Set(['idle', 'walk']))).toBe('walk');
     expect(clipFor('hide', new Set(['idle', 'walk']))).toBe('idle');
+    expect(clipFor('fly', new Set(['idle', 'fly']))).toBe('fly');
+    expect(clipFor('fly', new Set(['idle', 'walk']))).toBe('idle'); // never legs walking in the air
     expect(clipFor('talk', new Set(['walk']))).toBeUndefined();
     expect(clipFor('idle', new Set())).toBeUndefined();
   });

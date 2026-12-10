@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Character, EventDetail, Faction, Lang } from '../data/types';
 import { createArmies } from './armies';
 import { t as ui, tr, type UiKey } from '../i18n';
-import { actionMix, glintAt, headingAt, onTile, samplePose, strideSeconds, unseenAt } from '../timeline';
+import { actionMix, glintAt, headingAt, onTile, poseHeight, samplePose, strideSeconds, unseenAt } from '../timeline';
 import { createGlint, createVeil, UNSEEN, type Veil } from './unseen';
 import { clipLayers, GAIT_PACE, lowered } from './modelClips';
 import { createDiorama, groundHeight } from './diorama';
@@ -74,6 +74,8 @@ export function createDioramaStage(
   const contact = quality.contactShadows ? createContactShadows() : undefined;
   if (contact) scene.add(contact.group);
   const spots: Spot[] = [];
+  /** Where the figures at ground level are, for the set's doors. */
+  const atGround: THREE.Vector3[] = [];
 
   const seed = [...event.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;
   // The place: its own set when the event has one (built for it, docs/MODELS.md), else the
@@ -208,6 +210,8 @@ export function createDioramaStage(
       [fog.near, fog.far] = fogRange(light.fogDepth);
       armies?.update(t, ambient);
       spots.length = 0;
+      atGround.length = 0;
+      const ground = (x: number, z: number) => groundHeight(diorama, x, z);
       for (const track of event.tracks) {
         const fig = figures.get(track.characterId);
         if (!fig) continue;
@@ -232,12 +236,14 @@ export function createDioramaStage(
           const strides = strideSeconds(track, t, eventSeconds, (a) => (GAIT_PACE[a] ?? 0) * height);
           clip = model.play(clipLayers(actionMix(track, t, eventSeconds), eventSeconds, t, strides));
         }
-        const bob = pose.moving && !clip ? Math.abs(Math.sin(ambient * (pose.action === 'run' ? 14 : 8))) * 0.05 : 0;
+        const afoot = pose.action === 'walk' || pose.action === 'run';
+        const bob = pose.moving && afoot && !clip ? Math.abs(Math.sin(ambient * (pose.action === 'run' ? 14 : 8))) * 0.05 : 0;
         // The ground under the figure, plus whatever the staging says they are standing on: a log
         // by the fire, a bench, a doorstep (`Keyframe.y`). The terrain runs under those, so
-        // without it a seated troll is buried in his log to the waist.
-        const ground = groundHeight(diorama, pose.x, pose.z) + pose.y;
-        fig.position.set(pose.x, ground + bob, pose.z);
+        // without it a seated troll is buried in his log to the waist. In the air it is a
+        // straight line instead (`poseHeight`).
+        const feet = poseHeight(pose, ground);
+        fig.position.set(pose.x, feet + bob, pose.z);
         fig.rotation.y = headingAt(track, t, eventSeconds);
         fig.scale.y = lowered(pose.action, model?.clips) ? 0.75 : 1;
         // Whatever stands for the figure lies down to sleep, unless a model's own clip does it.
@@ -254,15 +260,26 @@ export function createDioramaStage(
           sprite.visible = glint > 0; // costs a draw only while it shines
           if (glint > 0 && body) sprite.userData.shine(glint, body, FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1));
         }
+        // Flying, or carried by one who is: nothing of theirs touches the ground or a door.
+        const aloft = pose.action === 'fly' || !!pose.flight;
         if (fig.visible) {
+          const strength = 1 - (1 - UNSEEN.contact) * unseen;
           const height = FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1);
-          spots.push({ x: pose.x, y: ground, z: pose.z, radius: height * 0.38, strength: 1 - (1 - UNSEEN.contact) * unseen });
+          if (!aloft) {
+            atGround.push(fig.position);
+            spots.push({ x: pose.x, y: feet, z: pose.z, radius: height * 0.38, strength });
+          } else if (pose.action === 'fly') {
+            // A flier's dark stays on the ground and shrinks to nothing a figure's height up:
+            // higher than that the sun's shadow alone says where it is.
+            const below = ground(pose.x, pose.z);
+            const near = 1 - Math.max(0, feet - below) / height;
+            if (near > 0) spots.push({ x: pose.x, y: below, z: pose.z, radius: height * 0.38 * near, strength });
+          }
         }
       }
       // Dark under the feet whatever the hour: strongest in full sun, never gone at night.
       contact?.update(spots, 0.3 + 0.32 * Math.min(1, light.sunIntensity / 2.3));
-      set?.update(light, ambient, [...figures.values()].filter((f) => f.visible).map((f) => f.position),
-        revealAt(event.reveal, t));
+      set?.update(light, ambient, atGround, revealAt(event.reveal, t));
     },
 
     sound(from, to, eventSeconds) {
