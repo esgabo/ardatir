@@ -1,3 +1,22 @@
+# Scene brief (#247). The Hobbit ch. 19.
+#
+# Tile: the Last Homely House above the Bruinen, as the kit of the first visit: the house with its
+#   lit door, the path down through the trees, a quiet corner where Bilbo can doze.
+#
+# Off the tile: the Necromancer's fortress in southern Mirkwood and the White Council's work there
+#   are told only.
+#
+# Order: passage by passage.
+#   arrive: Bilbo and Gandalf come down into the valley; the elves sing from the trees.
+#   tales: at the house Bilbo tells his story to Elrond and the elves.
+#   drowsy: Bilbo settles half asleep while Gandalf and Elrond talk apart.
+#   news: Bilbo overhears that the Necromancer has been driven out.
+#   home: Bilbo wakes to the thought of home and sets off toward the west edge.
+#
+# Hour: evening at arrive, dusk at tales and drowsy, night from news on.
+#
+# Cast: bilbo (characters/bilbo/bilbo-travel.glb), gandalf, elrond (existing). Crowd: elves among
+#   the trees. Props: cups and a table.
 stage: diorama
 # As long as its recordings, so that muted or heard the walkers walk (#222).
 duration: 49
@@ -56,13 +75,13 @@ tracks:
       - { t: 0.15, x: 1.7, z: 2, action: idle, thought: { en: "Rivendell again. A good place to rest.", es: "Rivendel otra vez. Un buen lugar para descansar." } }
       - { t: 0.2, x: 1.7, z: 2, action: idle }
       - { t: 0.3688, x: 1.7, z: 2, action: idle }
-      - { t: 0.46, x: 1.1, z: -1.8, action: talk, thought: { en: "We drove him out of Dol Guldur. Now we must watch.", es: "Lo expulsamos de Dol Guldur. Ahora hay que vigilar." } }
-      - { t: 0.8, x: 1.1, z: -1.8, action: talk }
+      - { t: 0.46, x: 1.1, z: -1.8, action: talk, thought: { en: "Much has happened in the south, Elrond.", es: "Han pasado muchas cosas en el sur, Elrond." } }
+      - { t: 0.8, x: 1.1, z: -1.8, action: talk, thought: { en: "For a while the forest will be the better for it.", es: "Por un tiempo, el bosque estará mejor." } }
   - characterId: elrond
     keyframes:
       - { t: 0, x: -2.2, z: -1.4, action: idle, thought: { en: "The travellers are back, and the valley is the merrier.", es: "Los viajeros han vuelto, y el valle está más alegre." } }
       - { t: 0.158, x: -2.2, z: -1.4, action: idle }
       - { t: 0.2, x: -1, z: 0.3, action: talk, thought: { en: "A long tale. Let us hear all of it.", es: "Una larga historia. Escuchémosla entera." } }
       - { t: 0.3659, x: -1, z: 0.3, action: idle }
-      - { t: 0.46, x: 2.3, z: -1.9, action: talk, thought: { en: "The Wise did well, but the Shadow has not ended.", es: "Los Sabios hicieron bien, pero la Sombra no ha terminado." } }
-      - { t: 0.8, x: 2.3, z: -1.9, action: talk }
+      - { t: 0.46, x: 2.3, z: -1.9, action: talk, thought: { en: "Speak softly. Our guest is nearly asleep.", es: "Habla bajo. Nuestro huésped casi duerme." } }
+      - { t: 0.8, x: 2.3, z: -1.9, action: talk, thought: { en: "Good news, though the Shadow is not ended.", es: "Buenas noticias, aunque la Sombra no ha terminado." } }

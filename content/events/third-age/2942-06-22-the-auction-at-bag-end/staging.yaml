@@ -1,3 +1,24 @@
+# Scene brief (#247). The Hobbit ch. 19.
+#
+# Tile: Bag End from outside: the Hill, the lane and gate with the auction notice, the round door,
+#   chairs, tables and boxes set out for sale, the auctioneer's stand, and the parlour with its
+#   mantelpiece, where Bilbo's sword will hang (ch. 19), under a cover that lifts.
+#
+# Off the tile: the long road home, and the later visits of elves and wizards, are told only.
+#
+# Order: passage by passage.
+#   hill: Bilbo and Gandalf come up the lane in sight of the Hill; Gandalf looks at him.
+#   auction: they find the crowd and the notice at the gate.
+#   buy: Bilbo buys back his chairs and tables; spoons are carried off.
+#   cousins: the Sackville-Bagginses, measuring the rooms, are put out to see him.
+#   reputation: the neighbours whisper that he is odd.
+#   content: the cover lifts on the parlour: the sword over the fireplace, Bilbo at ease.
+#
+# Hour: day from hill to reputation, `firelight` in the parlour at content.
+#
+# Cast: bilbo (characters/bilbo/bilbo-travel.glb, in the clothes he comes home in), gandalf
+#   (existing). Crowd: hobbit neighbours, the auctioneer, Otho and Lobelia Sackville-Baggins.
+#   Props: furniture, boxes, spoons, the notice, the sword. Kit: Bag End for the auction (#282).
 stage: diorama
 duration: 26
 narration:
