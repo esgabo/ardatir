@@ -115,7 +115,7 @@ tracks:
       - { t: 0, x: -4, z: 3, action: walk, thought: { en: ..., es: ... } }
 ```
 
-A keyframe's `action` is one of `idle` (the default), `walk`, `run`, `fight`, `talk`, `hide`, `sit`, `play` (an instrument, seated), `sleep` (lying down: the keyframe is the middle of the body and the head lies away from `look`); the build rejects any other. A figure moving between keyframes walks or runs. A model without a clip for the action falls back (`docs/MODELS.md`, "Clips").
+A keyframe's `action` is one of `idle` (the default), `walk`, `run`, `fly`, `fight`, `talk`, `hide`, `sit`, `play` (an instrument, seated), `sleep` (lying down: the keyframe is the middle of the body and the head lies away from `look`); the build rejects any other. A figure moving between keyframes walks; it runs or flies if the keyframe it is going to says `run` or `fly`. A model without a clip for the action falls back (`docs/MODELS.md`, "Clips").
 
 An event may be staged in a place built for it, and say how its light changes:
 
@@ -152,7 +152,28 @@ Facing, `look`:
 
 A figure faces the way it last walked, which is wrong for one who has sat down to face the fire. `look` is a point on the ground (a point, so nobody has to know which way the compass runs): from that keyframe the figure turns to face it, standing or not, over the same third of a second a turn on the move takes. A move from the same keyframe takes the heading back. Give every `sit` and `play` a `look`.
 
-A figure that `sit`s or `play`s (an instrument, seated) is put on its seat with `y` = **the seat's height above the ground − the pose's hip height** (how high the hips are in that figure's seated clip, in tile units), so `y` is often negative for a low seat. A figure moving between two keyframes still walks or runs, so give it a `sit` keyframe where it arrives and another where it gets up. The build warns when two figures end up in the same spot (`stand inside each other`), since nothing pushes them apart at render time — where everyone stands is the staging's composition, and has to stay a pure function of `t`.
+A figure that `sit`s or `play`s (an instrument, seated) is put on its seat with `y` = **the seat's height above the ground − the pose's hip height** (how high the hips are in that figure's seated clip, in tile units), so `y` is often negative for a low seat. A figure moving to a seat walks there, so give it a `sit` keyframe where it arrives and another where it gets up: seated at both ends of a move it is carried (below), not walking. The build warns when two figures end up in the same spot (`stand inside each other`), since nothing pushes them apart at render time — where everyone stands is the staging's composition, and has to stay a pure function of `t`.
+
+### Flying, and riding a flier
+
+```yaml
+  - characterId: eagle
+    keyframes:
+      - { t: 0,   x: -9, z: 2, y: 3,   action: fly }   # offstage, already up
+      - { t: 0.3, x: -1, z: 1,         action: fly }   # comes down in the glade
+      - { t: 0.4, x: -1, z: 1,         action: fly }   # waits, wings going
+      - { t: 0.7, x: 4,  z: -3, y: 3,  action: fly }   # away
+  - characterId: bilbo
+    keyframes:
+      - { t: 0.4, x: -1, z: 1, y: 0.6, action: sit }   # on its back
+      - { t: 0.7, x: 4,  z: -3, y: 3.6, action: sit }  # as far above it as before
+```
+
+- **A move whose next keyframe says `fly` plays `fly`**, up, down or straight up. The figure goes in a straight line through the air from the ground it left (plus `y`) to the ground it comes to (plus `y`): it does not rise and dip with the country below.
+- **To land, say `fly` on the keyframe where it comes down**, then give what it does there in a keyframe a moment later at the same spot. A move that leaves a `fly` keyframe above the ground for anything but `fly` would walk down through the air, so the build refuses it.
+- **A rider sits at both ends of the move** and is carried in a straight line too. Give rider and carrier the same `t`, `x` and `z`, and the same difference in `y` at each end: the rider's `y` is the flier's `y` plus the height of its back, less the seated hip height. The straight line is for fliers: a rider on a *walking* carrier over uneven ground would not follow it.
+
+Fliers and riders make no footsteps, open no doors, and keep no walking pace; a flier's contact shadow fades as it rises.
 
 Out of sight, `unseen`:
 
@@ -245,7 +266,7 @@ The tile runs about -7 to 7 on both axes. A figure whose position is off the til
 
 - no `set`, `light` or `camera` in `staging.yaml`;
 - a track with no model, neither its own `model` nor the character's;
-- an action with no clip of its own in the model (no fallback to `idle` or `walk`): every keyframe `action`, the `walk` or `run` a figure plays while it moves between keyframes, and, after `becomes`, whatever it does as the second model;
+- an action with no clip of its own in the model (no fallback to `idle` or `walk`): every keyframe `action`, the `walk`, `run` or `fly` a figure plays while it moves between keyframes, and, after `becomes`, whatever it does as the second model;
 - no recording in `en` or in `es`, or one that is not current: no `textHash`, or any of the stale warnings below.
 
 A cosmos event has no set or models, so it cannot be `animated` yet. Arcs are not held to these rules.

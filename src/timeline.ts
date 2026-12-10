@@ -3,8 +3,17 @@ import type { Keyframe, LocalizedText, Track } from './data/types';
 export interface Pose {
   x: number;
   z: number;
-  /** How high above the ground the figure stands here (Keyframe.y): 0 on the ground itself. */
+  /**
+   * How high above the ground the figure stands here (Keyframe.y): 0 on the ground itself. In
+   * the air (`flight`) it is not the height above the ground under it: `poseHeight` says where
+   * the figure is.
+   */
   y: number;
+  /**
+   * Set while flying, or carried by a flier: the two ends of the move and how far along it is
+   * (0 → 1). The figure goes straight from one to the other, whatever the ground does below.
+   */
+  flight?: { ax: number; ay: number; az: number; bx: number; by: number; bz: number; u: number };
   /** Heading in radians, facing the direction of travel. */
   heading: number;
   action: NonNullable<Keyframe['action']>;
@@ -37,18 +46,37 @@ export function samplePose(track: Track, t: number): Pose {
   const ay = a.y ?? 0, by = b.y ?? 0;
   const y = ay + (by - ay) * u;
   const dx = b.x - a.x, dz = b.z - a.z;
-  const moving = span > 0 && u < 1 && Math.hypot(dx, dz) > 1e-3;
+  // A move flies if the keyframe it is going to says so. Nobody walks seated, so one who sits at
+  // both ends is carried. Either leaves the ground, and can go straight up.
+  const flies = b !== a && b.action === 'fly';
+  const carried = b !== a && a.action === 'sit' && b.action === 'sit';
+  const moving = span > 0 && u < 1 && (Math.hypot(dx, dz) > 1e-3 || ((flies || carried) && Math.abs(by - ay) > 1e-3));
 
   let thought: LocalizedText | undefined;
   for (let k = 0; k <= i; k++) if (ks[k].thought) thought = ks[k].thought;
 
+  const gait = flies ? 'fly' : carried ? 'sit' : a.action === 'hide' && b.action === 'hide' ? 'hide' : b.action === 'run' ? 'run' : 'walk';
+
   return {
     x, z, y,
     heading: Math.atan2(dx, dz),
-    action: moving ? (a.action === 'hide' && b.action === 'hide' ? 'hide' : b.action === 'run' ? 'run' : 'walk') : (a.action ?? 'idle'),
+    action: moving ? gait : (a.action ?? 'idle'),
     thought,
     moving,
+    ...moving && (flies || carried) ? { flight: { ax: a.x, ay, az: a.z, bx: b.x, by, bz: b.z, u } } : {},
   };
+}
+
+/**
+ * The height of a figure's feet, given the height of the ground under any (x, z): the ground
+ * under it plus its `y`, or in the air a straight line between the two ends of the move, so a
+ * flier does not dip and rise with the country below, and a rider goes with it.
+ */
+export function poseHeight(pose: Pose, ground: (x: number, z: number) => number): number {
+  const f = pose.flight;
+  if (!f) return ground(pose.x, pose.z) + pose.y;
+  const from = ground(f.ax, f.az) + f.ay, to = ground(f.bx, f.bz) + f.by;
+  return from + (to - from) * f.u;
 }
 
 // ---- Motion between poses (docs/MODELS.md, "Playback"): all pure functions of t ----

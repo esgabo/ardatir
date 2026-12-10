@@ -365,7 +365,7 @@ The build checks each event has what its status claims. For `animated`, on top o
 
 - `staging.yaml` has a `set`, a `light` and a `camera`;
 - every track has a model, its own (`model`) or the character's;
-- every action a figure does has its own clip in that model, with none of the playback's fallbacks (§9.2): each keyframe's `action`, the walk or run it plays between keyframes, and after `becomes` the second model's clips;
+- every action a figure does has its own clip in that model, with none of the playback's fallbacks (§9.2): each keyframe's `action`, the walk, run or flight it plays between keyframes, and after `becomes` the second model's clips;
 - there is a recording in English and one in Spanish, both current: with a `textHash`, and nothing the build would call stale.
 
 The sound is the place's and the staging's own (§9.5), so there is no separate check for it. These are the rules for a diorama; a cosmos event has no set or models, so it cannot claim `animated` until somebody says what finished means there. An arc that tells its own story runs through the same four words, with its own files (§4.10), and its status is independent of its events'.
@@ -1370,6 +1370,17 @@ ground cannot say is that a character is standing **on** something the kit built
   crowding is a **build warning** (`crowding` in `src/timeline.ts`): two figures within a
   figure-width of each other at the same `t`, standing still or walking through each other,
   with figures offstage and figures on different levels left alone.
+- **In the air** (#252): `fly` is an action, and a move whose next keyframe says it plays it.
+  A flown move goes in a straight line from ground + `y` at one end to ground + `y` at the other
+  (`poseHeight` in `src/timeline.ts`), so a flier does not dip with the terrain it crosses. A
+  figure seated at both ends of a move is carried: it stays seated and takes the same kind of
+  line, so one sharing its carrier's keyframes stays on its back. Nothing in the air makes a
+  footstep or opens a door, and a flier's contact shadow stays on the ground and fades out a
+  figure's height up (the sun's shadow still says where it is). The build refuses a move that
+  leaves the air without saying `fly`, which would walk down through nothing. A rider on a
+  *walking* carrier would not follow the ground; no scene has one.
+- **Pace** (#222, #252): in the kit events walks are 1.0 to 1.6 m/s and runs 1.6 to 4.5, on the
+  muted clock and on each recording (`tests/groundStaging.test.ts`). Flights have no band.
 - **Facing is `look`** (#108): a keyframe may name a point on the ground to face from then on.
   Without it a figure keeps the heading of its last step, and a dwarf who walked in from the
   door sat down looking at the door. `headingAt` turns to it from that keyframe over `TURN_SECONDS`,

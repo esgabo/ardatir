@@ -142,6 +142,17 @@ describe('footsteps', () => {
     })])).toEqual([]);
   });
 
+  it('gives a flier, or one carried by it, no feet either', () => {
+    expect(sweep(undefined, [walker({
+      characterId: 'bilbo',
+      keyframes: [{ t: 0, x: -4, z: 0, action: 'fly' }, { t: 1, x: 4, z: 0, action: 'fly' }],
+    })])).toEqual([]);
+    expect(sweep(undefined, [walker({
+      characterId: 'bilbo',
+      keyframes: [{ t: 0, x: -4, z: 0, y: 1, action: 'sit' }, { t: 1, x: 4, z: 0, y: 1, action: 'sit' }],
+    })])).toEqual([]);
+  });
+
   it('steps faster when the ground is covered faster, because the legs do too', () => {
     const slow = sweep(undefined, [walker(crossing)]).length;
     const fast = sweep(undefined, [walker({

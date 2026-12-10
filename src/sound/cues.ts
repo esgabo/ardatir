@@ -68,7 +68,7 @@ export function stepGain(height: number, running: boolean): number {
  *
  * A figure makes a step every half cycle of its gait clip; `strideSeconds` says how far into that
  * clip it is, counting the ground covered, so the rate follows the speed the staging asks for.
- * Figures standing still, hiding or offstage make none.
+ * Figures standing still, hiding, flying, carried or offstage make none.
  */
 export function footsteps(
   walkers: readonly Walker[], from: number, to: number, eventSeconds: number, pace: Pace,
@@ -77,7 +77,8 @@ export function footsteps(
   if (!(to > from) || (to - from) * eventSeconds > MAX_SPAN) return out;
   walkers.forEach(({ track, height }, i) => {
     const pose = samplePose(track, to);
-    if (!pose.moving || pose.action === 'hide' || !onTile(pose)) return;
+    // Only feet on the ground are heard: not one who hides, flies or is carried.
+    if (!pose.moving || (pose.action !== 'walk' && pose.action !== 'run') || !onTile(pose)) return;
     const running = pose.action === 'run';
     const half = (running ? RUN_CYCLE : WALK_CYCLE) / 2;
     const strides = (t: number) => strideSeconds(track, t, eventSeconds, (a) => pace(a, height));
