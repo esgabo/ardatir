@@ -9,13 +9,14 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { EventDetail } from '../src/data/types.ts';
-import { HALF_HEIGHT, PHONE_ASPECT, PHONE_CHROME, framingAt, inFrame, onScreen, zoomForShot } from '../src/scene/framing.ts';
+import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable, expectSeated } from './helpers/scene.ts';
+import { HALF_HEIGHT, PHONE_ASPECT, framingAt, zoomForShot } from '../src/scene/framing.ts';
 import { LIGHTS, fireAt, lightAt } from '../src/scene/lighting.ts';
 import { parseModel } from '../src/scene/models.ts';
 import { liftOf, revealAt } from '../src/scene/reveal.ts';
 import { sitY } from '../src/scene/seats.ts';
 import { doorOpen } from '../src/scene/sets.ts';
-import { crowding, headingAt, onTile, samplePose } from '../src/timeline.ts';
+import { headingAt, onTile, samplePose } from '../src/timeline.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const built = buildContent(path.join(root, 'content'));
@@ -33,8 +34,6 @@ const KNOTS = [
   ['dwalin'], ['balin'], ['fili', 'kili'], ['dori', 'nori', 'ori', 'oin', 'gloin'], ['bifur', 'bofur', 'bombur', 'thorin', 'gandalf'],
 ];
 const DWARVES = KNOTS.flat().filter((id) => id !== 'gandalf');
-/** Half a figure's width on the ground: a figure at the edge of the shot is whole, not cut. */
-const MARGIN = 0.3;
 /** The round door, and where the bell is. */
 const DOOR = { x: -1.1, z: -0.7 };
 
@@ -111,13 +110,11 @@ describe('the arrivals', () => {
       const w = waiting(k);
       for (const id of knot) {
         const t = w.get(id)!;
-        const p = at(id, t);
-        expect(inFrame(frame(t), p.x, p.z, MARGIN), `${id} on the step at t = ${t.toFixed(3)} (${p.x.toFixed(2)}, ${p.z.toFixed(2)})`).toBe(true);
+        expectInFrame(party, t, [id]);
         // the first moment it is past the door, inside the hall
         let inside = t;
         while (at(id, inside).z > -1.2 && inside < 1) inside += 0.001;
-        const q = at(id, inside);
-        expect(inFrame(frame(inside), q.x, q.z, MARGIN), `${id} inside at t = ${inside.toFixed(3)} (${q.x.toFixed(2)}, ${q.z.toFixed(2)})`).toBe(true);
+        expectInFrame(party, inside, [id]);
       }
     });
   });
@@ -208,12 +205,7 @@ describe('the song', () => {
 
   it('has all fifteen in frame the whole way through, with room to spare', () => {
     expect(party.tracks).toHaveLength(15);
-    for (const t of during) {
-      for (const tr of party.tracks!) {
-        const p = samplePose(tr, t);
-        expect(inFrame(frame(t), p.x, p.z, MARGIN), `${tr.characterId} at t = ${t.toFixed(3)} (${p.x}, ${p.z})`).toBe(true);
-      }
-    }
+    for (const t of during) expectInFrame(party, t, party.tracks.map((tr) => tr.characterId));
   });
 
   it('has the company round the hearth in the parlour, all of them in the light of the fire', () => {
@@ -272,7 +264,6 @@ describe('the song', () => {
  * below (PHONE_CHROME), which is what `onScreen` asks.
  */
 describe('on a phone', () => {
-  const phone = (t: number, p: { x: number; z: number }) => onScreen(frame(t), p.x, p.z, PHONE_ASPECT, MARGIN, PHONE_CHROME);
   /** How many screen pixels a unit of ground draws on 390×844: the figures' size is proportional. */
   const pixelsPerUnit = (t: number) => zoomForShot(frame(t)!, PHONE_ASPECT) * (844 / (2 * HALF_HEIGHT));
   // At the shot the review of #109 measured, a unit drew 51 px and a dwarf was 25 px tall.
@@ -291,12 +282,10 @@ describe('on a phone', () => {
       const w = waiting(k);
       for (const id of knot) {
         const t = w.get(id)!;
-        const p = at(id, t);
-        expect(phone(t, p), `${id} on the step at t = ${t.toFixed(3)} (${p.x.toFixed(2)}, ${p.z.toFixed(2)})`).toBe(true);
+        expectOnPhone(party, t, [id]);
         let inside = t;
         while (at(id, inside).z > -1.2 && inside < 1) inside += 0.001;
-        const q = at(id, inside);
-        expect(phone(inside, q), `${id} inside at t = ${inside.toFixed(3)} (${q.x.toFixed(2)}, ${q.z.toFixed(2)})`).toBe(true);
+        expectOnPhone(party, inside, [id]);
       }
     });
   });
@@ -304,11 +293,7 @@ describe('on a phone', () => {
   it('has all fifteen on the screen the whole way through the song', () => {
     const song = party.narration.find((n) => n.id === 'song')!.t;
     for (let i = 0; i <= 28; i++) {
-      const t = song + (i * (1 - song)) / 28;
-      for (const tr of party.tracks!) {
-        const p = samplePose(tr, t);
-        expect(phone(t, p), `${tr.characterId} at t = ${t.toFixed(3)} (${p.x}, ${p.z})`).toBe(true);
-      }
+      expectOnPhone(party, song + (i * (1 - song)) / 28, party.tracks.map((tr) => tr.characterId));
     }
   });
 
@@ -322,19 +307,12 @@ describe('the seats', () => {
   const seated = (id: string) => track(id).keyframes.filter((k) => k.action === 'sit' || k.action === 'play');
 
   it('put every dwarf on the seat the kit gives, with feet on the floor', () => {
-    for (const id of DWARVES) {
-      expect(seated(id).length, `${id} sits`).toBeGreaterThan(0);
-      for (const k of seated(id)) {
-        // 0.21 for a stool or a chair, 0.23 for the hall's bench: y is within a hair of zero for dwarves
-        expect(k.y ?? 0, `${id} at ${k.t}`).toBeGreaterThan(sitY(0.21, 'dwarf', scale.get(id)!) - 0.005);
-        expect(k.y ?? 0, `${id} at ${k.t}`).toBeLessThan(sitY(0.23, 'dwarf', scale.get(id)!) + 0.005);
-      }
-    }
+    // 0.21 for a stool or a chair, 0.23 for the hall's bench: y is within a hair of zero for dwarves
+    expectSeated(party, DWARVES, 0, 1, { body: 'dwarf', height: [0.21, 0.23] });
   });
 
   it('put Bilbo in an armchair low enough for him: his feet are on the floor, not 0.056 above it', () => {
-    expect(seated('bilbo').length).toBeGreaterThan(0);
-    for (const k of seated('bilbo')) expect(k.y ?? 0).toBeCloseTo(sitY(0.164, 'hobbit', 1), 2);
+    expectSeated(party, ['bilbo'], 0, 1, { body: 'hobbit', height: 0.164 });
     expect(sitY(0.164, 'hobbit', 1)).toBeCloseTo(0, 2);
   });
 
@@ -351,18 +329,12 @@ describe('the seats', () => {
     }
   });
 
-  it('never stand two figures in one spot', () => {
-    const crowded = crowding(party.tracks!, (id) => scale.get(id) ?? 1).filter((c) => c.still || c.gap < c.needs * 0.5);
-    expect(crowded).toEqual([]);
-  });
+  it('never stand two figures in one spot', () => expectNoCrowding(party, 200));
 
-  // The build samples the staging 200 times (about 0.4 s apart), and a pair that runs through each
-  // other in less than that gets past it: the knock of #161 had three figures running through two
-  // on the step and the build said nothing. 4000 steps catch an overlap of 0.02 s.
-  it('never run one figure through another, sampled finely (the build samples 200 times)', () => {
-    const crowded = crowding(party.tracks!, (id) => scale.get(id) ?? 1, 4000).filter((c) => c.still || c.gap < c.needs * 0.5);
-    expect(crowded.map((c) => `${c.a} and ${c.b} at t = ${c.t}: ${c.gap} apart, needs ${c.needs}`)).toEqual([]);
-  });
+  // A pair that runs through each other between two coarse samples gets past them: the knock of
+  // #161 had three figures running through two on the step and the build, then sampling 200 times,
+  // said nothing. 4000 steps (what the build samples now) catch an overlap of 0.02 s.
+  it('never run one figure through another, sampled finely', () => expectNoCrowding(party));
 
   it('keeps the knock\'s knot in file on the step: at least the 0.63 the rest of the staging keeps apart', () => {
     // Everyone of the knock is on the step, still, at the moment of the knock, and none overlaps another
@@ -392,16 +364,7 @@ describe('the beats', () => {
   });
 
   it('give each passage time to be read muted: no faster than a calm reader, in either language', () => {
-    const order = party.narration.map((n) => n);
-    order.forEach((n, i) => {
-      const end = order[i + 1]?.t ?? 1;
-      const seconds = (end - n.t) * party.durationSeconds;
-      for (const lang of ['en', 'es'] as const) {
-        const words = (n.text[lang] ?? n.text.en).split(/\s+/).length;
-        const wpm = (words * 60) / seconds;
-        expect(wpm, `${n.id} (${lang}) is ${Math.round(wpm)} words a minute`).toBeLessThan(lang === 'en' ? 160 : 165);
-      }
-    });
+    expectReadable(party);
     expect(party.durationSeconds).toBeGreaterThanOrEqual(75);
     expect(party.durationSeconds).toBeLessThanOrEqual(80);
   });
