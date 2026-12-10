@@ -814,7 +814,7 @@ export function buildContent(contentDir: string): BuildResult {
         if (!isObj(k) || typeof k.t !== 'number' || typeof k.x !== 'number' || typeof k.z !== 'number') { R.error(sf, `${what}: needs t, x, z`); return; }
         if (k.t < lt || k.t < 0 || k.t > 1) R.error(sf, `${what}: t must rise from 0 to 1`);
         lt = k.t;
-        keys(sf, k, ['t', 'x', 'z', 'y', 'action', 'thought', 'look'], what);
+        keys(sf, k, ['t', 'x', 'z', 'y', 'action', 'thought', 'look', 'unseen'], what);
         // How high above the ground they stand here: on a log, a bench, a doorstep (types.ts).
         // A tile is 14 units across and a hobbit about one tall, so anything past a few units is
         // a typo, not a balcony.
@@ -831,10 +831,12 @@ export function buildContent(contentDir: string): BuildResult {
           if (!isObj(l) || typeof l.x !== 'number' || typeof l.z !== 'number' || Math.abs(l.x) > 7 || Math.abs(l.z) > 7) R.error(sf, `${what}.look: expected a point on the ground, { x, z }, on the tile (-7 to 7)`);
           else look = { x: l.x, z: l.z };
         }
+        // The Ring: holds from here until a keyframe says otherwise.
+        if (k.unseen !== undefined && typeof k.unseen !== 'boolean') R.error(sf, `${what}.unseen: expected true or false`);
         if (k.action !== undefined && !(TRACK_ACTIONS as readonly unknown[]).includes(k.action)) {
           R.error(sf, `${what}.action: unknown action ${JSON.stringify(k.action)}; one of ${TRACK_ACTIONS.join(', ')}`);
         }
-        kfs.push({ t: k.t, x: k.x, z: k.z, ...y !== undefined ? { y } : {}, ...k.action ? { action: k.action as Keyframe['action'] } : {}, ...look ? { look } : {}, ...k.thought ? { thought: text(sf, k.thought, `${what}.thought`) } : {} });
+        kfs.push({ t: k.t, x: k.x, z: k.z, ...y !== undefined ? { y } : {}, ...k.action ? { action: k.action as Keyframe['action'] } : {}, ...look ? { look } : {}, ...typeof k.unseen === 'boolean' ? { unseen: k.unseen } : {}, ...k.thought ? { thought: text(sf, k.thought, `${what}.thought`) } : {} });
       });
       tracks.push({ characterId: tr.characterId, keyframes: kfs, ...model ? { model } : {}, ...becomes ? { becomes } : {} });
     });

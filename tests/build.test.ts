@@ -534,6 +534,19 @@ describe('the valid fixture', () => {
     expect(ok.details.find((d) => d.id === 'the-party')!.tracks[1].keyframes[0].look).toEqual({ x: -2, z: 0.5 });
   });
 
+  it('reads when a figure goes unseen and comes back, and keeps it on the compiled track', () => {
+    const ok = buildWith([{ file: `${PARTY}/staging.yaml`, replace: ['x: 1.5, z: -1.5, action: talk }', 'x: 1.5, z: -1.5, action: talk, unseen: true }'] }]);
+    expect(ok.errors).toEqual([]);
+    expect(ok.details.find((d) => d.id === 'the-party')!.tracks[1].keyframes[0].unseen).toBe(true);
+    const off = buildWith([{ file: `${PARTY}/staging.yaml`, replace: ['x: 1.5, z: -1.5, action: talk }', 'x: 1.5, z: -1.5, action: talk, unseen: false }'] }]);
+    expect(off.details.find((d) => d.id === 'the-party')!.tracks[1].keyframes[0].unseen).toBe(false);
+  });
+
+  it('rejects an unseen that is not true or false', () => {
+    const bad = buildWith([{ file: `${PARTY}/staging.yaml`, replace: ['x: 1.5, z: -1.5, action: talk }', 'x: 1.5, z: -1.5, action: talk, unseen: yes please }'] }]);
+    expect(bad.errors.join('\n')).toMatch(/keyframes\[0\]\.unseen: expected true or false/);
+  });
+
   it('reads factions, a battle\'s sides and its armies, and finds a faction\'s battles', () => {
     expect(r.index.factions.map((f) => f.id)).toEqual(['bagginses', 'sackville-bagginses']);
     expect(r.index.factions[0]).toEqual({ id: 'bagginses', name: { en: 'The Bagginses', es: 'Los Bolsón' }, color: '#6a8a3a', kind: 'hobbit', summary: { en: 'Respectable hobbits.', es: 'Hobbits respetables.' }, leaders: ['bilbo'] });

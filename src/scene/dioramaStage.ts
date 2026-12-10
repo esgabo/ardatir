@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import type { Character, EventDetail, Faction, Lang } from '../data/types';
 import { createArmies } from './armies';
 import { t as ui, tr, type UiKey } from '../i18n';
-import { actionMix, headingAt, onTile, samplePose, strideSeconds } from '../timeline';
+import { actionMix, glintAt, headingAt, onTile, samplePose, strideSeconds, unseenAt } from '../timeline';
+import { createGlint, createVeil, UNSEEN, type Veil } from './unseen';
 import { clipLayers, GAIT_PACE, lowered } from './modelClips';
 import { createDiorama, groundHeight } from './diorama';
 import { framingAt } from './framing';
@@ -107,6 +108,10 @@ export function createDioramaStage(
   // Keyed by character, and by `<id>#becomes` for a track's second model (the trolls' stone).
   const models = new Map<string, ModelInstance>();
   let disposed = false;
+  // The Ring (#251): a veil for each body that has worn it, and a glint for each who puts it on.
+  // Made when first needed, so a scene without it makes nothing.
+  const veils = new Map<THREE.Object3D, Veil>();
+  const glints = new Map<string, THREE.Sprite>();
   const wanted = event.tracks
     .flatMap((tr) => [
       { ch: characters.get(tr.characterId), key: tr.characterId, url: tr.model ?? characters.get(tr.characterId)?.model },
@@ -208,9 +213,26 @@ export function createDioramaStage(
           const lying = shown?.clips.has('sleep') ? 0 : lyingAt(track, t, eventSeconds);
           lieDown(body, lying, FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1));
         }
+        const unseen = unseenAt(track, t, eventSeconds);
+        if (body && (unseen > 0 || veils.has(body))) {
+          let veil = veils.get(body);
+          if (!veil) veils.set(body, veil = createVeil(body));
+          veil.set(unseen);
+        }
+        const glint = fig.visible ? glintAt(track, t, eventSeconds) : 0;
+        let sprite = glints.get(track.characterId);
+        if (glint > 0 && !sprite) {
+          sprite = createGlint();
+          glints.set(track.characterId, sprite);
+          scene.add(sprite);
+        }
+        if (sprite) {
+          sprite.visible = glint > 0; // costs a draw only while it shines
+          if (glint > 0 && body) sprite.userData.shine(glint, body, FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1));
+        }
         if (fig.visible) {
           const height = FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1);
-          spots.push({ x: pose.x, y: ground, z: pose.z, radius: height * 0.38 });
+          spots.push({ x: pose.x, y: ground, z: pose.z, radius: height * 0.38, strength: 1 - (1 - UNSEEN.contact) * unseen });
         }
       }
       // Dark under the feet whatever the hour: strongest in full sun, never gone at night.
@@ -270,6 +292,8 @@ export function createDioramaStage(
       disposed = true;
       contact?.dispose();
       set?.dispose(); // shares geometry with the loader's cache: out before the scene is freed
+      for (const veil of veils.values()) veil.dispose();
+      for (const glint of glints.values()) glint.material.map?.dispose();
       // Models share geometry with the loader's cache: take them out so the next visit reuses it.
       for (const m of models.values()) { m.dispose(); m.object.removeFromParent(); }
       disposeTree(scene);

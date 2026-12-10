@@ -512,6 +512,11 @@ export interface Keyframe {
    * way it last walked, which is wrong for one who has sat down to face the fire.
    */
   look?: { x: number; z: number };
+  /**
+   * From this keyframe on the figure can't be seen (Bilbo with the Ring on), until one says
+   * `false`: drawn faint, so a visitor can still follow where it goes (src/scene/unseen.ts).
+   */
+  unseen?: boolean;
 }
 
 /** Every action a character's keyframe may name; the build rejects any other. */

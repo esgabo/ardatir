@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { footsteps } from '../src/sound/cues.ts';
-import { actionMix, crowding, headingAt, onTile, samplePose, strideSeconds } from '../src/timeline';
+import { actionMix, crowding, glintAt, headingAt, onTile, samplePose, strideSeconds, unseenAt } from '../src/timeline';
 
 const at = (x: number, z: number, action: 'hide' | 'walk' | 'run' | 'idle', t: number) => ({ t, x, z, action });
 
@@ -187,5 +187,50 @@ describe('crowding', () => {
     const pair = [standing('troll', 0, 0), standing('hobbit', 0.7, 0)];
     expect(crowding(pair)).toEqual([]);
     expect(crowding(pair, (id) => (id === 'troll' ? 2.2 : 1))).toHaveLength(1);
+  });
+});
+
+describe('unseen (the Ring, #251)', () => {
+  const S = 10; // event seconds, so 0.4 s of fading is 0.04 of t
+  const k = (t: number, unseen?: boolean) => ({ t, x: 0, z: 0, ...unseen === undefined ? {} : { unseen } });
+  // Puts the Ring on at 0.3, takes it off at 0.7; keyframes that say nothing change nothing.
+  const track = { characterId: 'bilbo', keyframes: [k(0), k(0.3, true), k(0.5), k(0.7, false), k(1)] };
+
+  it('is seen before the change, fades over 0.4 s, and holds from that keyframe on', () => {
+    expect(unseenAt(track, 0, S)).toBe(0);
+    expect(unseenAt(track, 0.3, S)).toBe(0);
+    expect(unseenAt(track, 0.32, S)).toBeCloseTo(0.5);
+    expect(unseenAt(track, 0.34, S)).toBeCloseTo(1);
+    expect(unseenAt(track, 0.6, S)).toBe(1); // past a keyframe that doesn't say
+    expect(unseenAt(track, 0.72, S)).toBeCloseTo(0.5);
+    expect(unseenAt(track, 0.9, S)).toBe(0);
+  });
+
+  it('is the same after a scrub backwards', () => {
+    const before = unseenAt(track, 0.31, S);
+    unseenAt(track, 0.95, S);
+    expect(unseenAt(track, 0.31, S)).toBe(before);
+    expect(unseenAt(track, 0.1, S)).toBe(0);
+  });
+
+  it('starts unseen without fading when the first keyframe says so', () => {
+    expect(unseenAt({ characterId: 'b', keyframes: [k(0, true), k(1)] }, 0, S)).toBe(1);
+  });
+
+  it('turns back from where it had got to when the Ring comes off mid-fade', () => {
+    const quick = { characterId: 'b', keyframes: [k(0), k(0.3, true), k(0.32, false)] };
+    expect(unseenAt(quick, 0.32, S)).toBeCloseTo(0.5);
+    expect(unseenAt(quick, 0.34, S)).toBeCloseTo(0.25);
+    expect(unseenAt(quick, 0.5, S)).toBe(0);
+  });
+
+  it('glints only while going unseen, brightest early in the fade', () => {
+    expect(glintAt(track, 0.3, S)).toBe(0);
+    expect(glintAt(track, 0.312, S)).toBeCloseTo(1);
+    expect(glintAt(track, 0.33, S)).toBeGreaterThan(0);
+    expect(glintAt(track, 0.34, S)).toBe(0);
+    expect(glintAt(track, 0.712, S)).toBe(0); // coming back
+    expect(glintAt({ characterId: 'b', keyframes: [k(0, true), k(1)] }, 0.012, S)).toBe(0);
+    expect(glintAt({ characterId: 'b', keyframes: [k(0), k(0.3, true), k(0.5, true)] }, 0.512, S)).toBe(0); // said again
   });
 });
