@@ -68,7 +68,8 @@ describe('warming an event where the Ring is worn', () => {
     const { stage } = await warmedStage(WEARS);
     const model = stage.scene.getObjectByName('model')!;
     model.traverse((o) => {
-      const m = drawn(o);
+      const m = o.name === 'veil-depth' ? undefined : drawn(o);
+      if (o.name === 'veil-depth') expect(o.visible).toBe(false);
       if (m) expect([m.transparent, o.castShadow, o.renderOrder]).toEqual([false, true, 0]);
     });
   });
