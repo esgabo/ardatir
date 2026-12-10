@@ -1396,7 +1396,8 @@ ground cannot say is that a character is standing **on** something the kit built
   casts no sun shadow past half way (a full shadow under a faint figure reads wrong) and keeps a
   fainter contact shadow, so `high` and `low` look alike. A short gold glint shines at the left
   hand as it goes, not as it comes back. Thoughts, footsteps and the crowding check are as for
-  anyone. Instead of `hide`, which says crouching.
+  anyone. Instead of `hide`, which says crouching. An event that uses it has the faded figure's and the
+  glint's shaders compiled behind the loading card (§3.7), so the first fade doesn't stutter.
 - **The kit events are held to their ground** (`tests/groundStaging.test.ts`, #208): nobody at
   rest has anything the kit built through their middle (plants apart), whoever sits is on the
   seat, Beorn's table is walked round and the bridge at Bywater is crossed on its deck. Nothing

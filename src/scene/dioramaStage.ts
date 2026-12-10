@@ -112,6 +112,38 @@ export function createDioramaStage(
   // Made when first needed, so a scene without it makes nothing.
   const veils = new Map<THREE.Object3D, Veil>();
   const glints = new Map<string, THREE.Sprite>();
+  const veilOf = (body: THREE.Object3D): Veil => {
+    let veil = veils.get(body);
+    if (!veil) veils.set(body, veil = createVeil(body));
+    return veil;
+  };
+  const glintOf = (id: string): THREE.Sprite => {
+    let sprite = glints.get(id);
+    if (!sprite) {
+      sprite = createGlint();
+      glints.set(id, sprite);
+      scene.add(sprite);
+    }
+    return sprite;
+  };
+  // Whose veil and glint are compiled behind the loading card, so the first fade doesn't hitch.
+  const wearers = event.tracks.filter((tr) => figures.has(tr.characterId) && tr.keyframes.some((k) => k.unseen));
+  const rehearse = (): (() => void) => {
+    const worn = wearers.flatMap((tr) => {
+      glintOf(tr.characterId).visible = false;
+      const mine = [models.get(tr.characterId), models.get(`${tr.characterId}#becomes`)]
+        .flatMap((m) => (m ? [m.object] : []));
+      // No model: the placeholder is what will fade.
+      const bodies = mine.length ? mine : [figures.get(tr.characterId)!.getObjectByName('placeholder')!];
+      return bodies.map((body) => {
+        const veil = veilOf(body);
+        const was = veil.amount;
+        veil.set(1);
+        return { veil, was };
+      });
+    });
+    return () => { for (const { veil, was } of worn) veil.set(was); };
+  };
   const wanted = event.tracks
     .flatMap((tr) => [
       { ch: characters.get(tr.characterId), key: tr.characterId, url: tr.model ?? characters.get(tr.characterId)?.model },
@@ -159,6 +191,7 @@ export function createDioramaStage(
     scene, camera, target,
     ready: whenSettled(pending),
     loads,
+    ...wearers.length ? { rehearse } : {},
 
     update(t, ambient, eventSeconds = event.durationSeconds) {
       const light = graded(lightAt(event.light, t), grade);
@@ -214,18 +247,9 @@ export function createDioramaStage(
           lieDown(body, lying, FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1));
         }
         const unseen = unseenAt(track, t, eventSeconds);
-        if (body && (unseen > 0 || veils.has(body))) {
-          let veil = veils.get(body);
-          if (!veil) veils.set(body, veil = createVeil(body));
-          veil.set(unseen);
-        }
+        if (body && (unseen > 0 || veils.has(body))) veilOf(body).set(unseen);
         const glint = fig.visible ? glintAt(track, t, eventSeconds) : 0;
-        let sprite = glints.get(track.characterId);
-        if (glint > 0 && !sprite) {
-          sprite = createGlint();
-          glints.set(track.characterId, sprite);
-          scene.add(sprite);
-        }
+        const sprite = glint > 0 ? glintOf(track.characterId) : glints.get(track.characterId);
         if (sprite) {
           sprite.visible = glint > 0; // costs a draw only while it shines
           if (glint > 0 && body) sprite.userData.shine(glint, body, FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1));

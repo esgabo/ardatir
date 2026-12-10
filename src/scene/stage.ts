@@ -31,6 +31,12 @@ export interface Stage {
    * can draw how much has arrived (loading.ts `trackFiles`). Each settles whether it worked or not.
    */
   loads?: ReadonlyMap<string, Promise<void>>;
+  /**
+   * Put on every look a later moment will need that this one doesn't show (a figure unseen), so
+   * its shaders are compiled with the rest (warmUp.ts); returns what takes them off again. A stage
+   * with none has no `rehearse`.
+   */
+  rehearse?(): () => void;
   /** `eventSeconds`: the event clock's length (the recording's, when there is one), for motion keyed to seconds. */
   update(t: number, ambient: number, eventSeconds?: number): void;
   resize(width: number, height: number): void;
