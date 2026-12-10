@@ -4,10 +4,12 @@
 #   spring: the gate, the lane, the hall with its long table and hearth.
 #
 # Off the tile: the long road round the north of Mirkwood and the goblins of the Misty Mountains are
-#   told only; the road home comes in at the south gate and leaves by it.
+#   told only; the road home comes in at the south gate and leaves by it. Bilbo and Gandalf rode
+#   (ch. 18); on the tile they lead their ponies.
 #
 # Order: passage by passage.
-#   road: Bilbo and Gandalf come up the lane with Beorn walking beside them, a man again.
+#   road: Bilbo and Gandalf come up the lane leading their ponies, Beorn walking beside them, a man
+#     again.
 #   winter: they stand at the gate as snow comes, then go in.
 #   yule: guests come and the hall opens; Bilbo sits, Beorn plays the host.
 #   peace: the feast goes on, talk of safer roads.
@@ -16,7 +18,8 @@
 # Hour: day at road, evening at winter, dusk at the feast, night, then morning in spring.
 #
 # Cast: bilbo (characters/bilbo/bilbo-travel.glb), gandalf (existing), beorn (to make as a man,
-#   #260). Crowd: Yule guests. Props: the two small chests on a pony (ch. 18).
+#   #260). Crowd: Yule guests. Props: Bilbo's and Gandalf's ponies, and a baggage pony with the two
+#   small chests (ch. 18).
 stage: diorama
 # About as long as its recordings (51 and 56 s), so the walks are a walking pace muted too (#216).
 duration: 53
@@ -110,7 +113,7 @@ tracks:
       - { t: 0.35, x: 0.4, z: -2.2, action: walk }
       - { t: 0.3685, x: -0.2, z: -2.9, action: walk }
       - { t: 0.3841, x: -0.8, z: -3.4, action: talk, thought: { en: "Guests from every side of the mountains. What a Yule.", es: "Invitados de todas partes de las montañas. Vaya Yule." } }
-      - { t: 0.62, x: -0.8, z: -3.4, action: idle, thought: { en: "Fewer goblins in the mountains. The wild breathes easier.", es: "Quedan pocos trasgos en las montañas. Estas tierras respiran." } }
+      - { t: 0.62, x: -0.8, z: -3.4, action: idle, thought: { en: "Fewer goblins in the mountains. The wild breathes easier.", es: "Quedan pocos trasgos en las montañas. Estas tierras respiran mejor." } }
       - { t: 0.79, x: -0.8, z: -3.4, action: idle }
       - { t: 0.8034, x: -0.5, z: -2.8, action: walk }
       - { t: 0.819, x: 0, z: -2.2, action: walk }

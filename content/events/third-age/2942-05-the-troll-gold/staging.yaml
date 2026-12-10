@@ -2,22 +2,23 @@
 #
 # Tile: the clearing in the Trollshaws where the trolls were caught (ch. 2): the three stone trolls
 #   with birds perched on them, the ashes of their old fire, and the spot where the gold lies
-#   buried under stones, with room to dig and two ponies.
+#   buried under stones, with room to dig and three ponies.
 #
 # Off the tile: Rivendell behind them and the Shire ahead are told only; they come in at the east
 #   edge and leave by the west.
 #
 # Order: passage by passage.
-#   west: Bilbo and Gandalf come along the road with their ponies.
+#   west: Bilbo and Gandalf come along the road leading their ponies.
 #   trolls: they stop before the stone trolls.
 #   dig: both dig up the gold at the hiding place.
 #   share: Bilbo offers it all; Gandalf takes half.
-#   on: they load the ponies and leave westward.
+#   on: they load the gold on the baggage pony and leave westward.
 #
 # Hour: day throughout, a dry May day.
 #
 # Cast: bilbo (characters/bilbo/bilbo-travel.glb), gandalf, bert, tom, william (stone, existing).
-#   Props: two ponies, bags of gold, a dug hole. Kit: the Trollshaws tile as it is.
+#   Props: two riding ponies and a baggage pony, bags of gold, a dug hole. Kit: the Trollshaws tile
+#   as it is.
 stage: diorama
 duration: 26
 narration:
@@ -54,8 +55,8 @@ tracks:
   - characterId: tom
     model: characters/tom/tom-stone.glb   # turned to stone at the dawn in roast-mutton
     keyframes:
-      - { t: 0, x: 2, z: -3, action: idle, thought: { en: "There is a bird on my head. I do not mind.", es: "Tengo un pájaro en la cabeza. No me importa." } }
+      - { t: 0, x: 2, z: -3, action: idle }
   - characterId: william
     model: characters/william/william-stone.glb   # turned to stone at the dawn in roast-mutton
     keyframes:
-      - { t: 0, x: -1.2, z: -3, action: idle, thought: { en: "Stone. Quite comfortable, really.", es: "Piedra. Bastante cómodo, la verdad." } }
+      - { t: 0, x: -1.2, z: -3, action: idle }
