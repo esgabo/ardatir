@@ -1,3 +1,26 @@
+# Scene brief (#246). The Hobbit ch. 16.
+#
+# Tile: the camp of men and elves among the ruins of Dale at night: broken walls, watch fires,
+#   Bard's and the Elvenking's tents, a seat or low stone where the Arkenstone is set down, and the
+#   path in from the Mountain at the far edge.
+#
+# Off the tile: the Gate, the wall and the rope are at the Mountain, off the far edge: Bilbo arrives
+#   from it and goes back to it. Dáin's army is told only.
+#
+# Order: passage by passage.
+#   siege: the camp keeps watch; Bard and Thranduil by the fire.
+#   stone: Bilbo, still off in the Mountain, thinks of the stone (he waits at the far edge).
+#   night: he comes through the dark into the camp, past the sentries.
+#   gift: before Bard and the Elvenking he sets down the Arkenstone.
+#   gandalf: as Bilbo turns to go, Gandalf gets up from beside a tent and speaks to him.
+#   back: the Elvenking asks him to stay; Bilbo leaves by the far edge.
+#
+# Hour: dusk at siege and stone; night from night on, by the camp fires (firelight at gift).
+#
+# Cast: bilbo (characters/bilbo/bilbo-travel.glb; unseen while he wears the Ring, #251) and gandalf
+#   (existing); bard (to make, characters/bard/bard.glb, #259); thranduil (to make,
+#   characters/thranduil/thranduil.glb, #258). Crowd: sentries as armies of men-of-lake-town and
+#   elves-of-mirkwood (#253). Props: the Arkenstone, tents, fires.
 stage: diorama
 duration: 32
 narration:
@@ -17,14 +40,14 @@ tracks:
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
     keyframes:
-      - { t: 0, x: 3.8, z: -5.6, action: idle, thought: { en: "Thorin will give them nothing. And I have a secret in my pocket.", es: "Thorin no les dará nada. Y yo llevo un secreto en el bolsillo." } }
+      - { t: 0, x: 3.8, z: -5.6, action: idle, thought: { en: "Thorin will give them nothing. And I am keeping a secret.", es: "Thorin no les dará nada. Y yo guardo un secreto." } }
       - { t: 0.16, x: 3.8, z: -5.6, action: idle, thought: { en: "The Heart of the Mountain. It could stop a war.", es: "El Corazón de la Montaña. Podría evitar una guerra." } }
       - { t: 0.3, x: 3.8, z: -5.6, action: hide }
       - { t: 0.34, x: 3.8, z: -5.2, action: hide, thought: { en: "Ring on, rope down, and not a sound.", es: "Anillo puesto, cuerda abajo, y ni un ruido." } }
       - { t: 0.45, x: 0.8, z: -2.5, action: hide }
       - { t: 0.52, x: -1.6, z: 1.8, action: talk, thought: { en: "Take it. Perhaps with this there will be no battle.", es: "Tomadla. Quizá con esto no haya batalla." } }
-      - { t: 0.7, x: -1.6, z: 1.8, action: idle, thought: { en: "Gandalf! It is him!", es: "¡Gandalf! ¡Es él!" } }
-      - { t: 0.86, x: -1.6, z: 1.8, action: talk, thought: { en: "I gave my word. I have to go back.", es: "Di mi palabra. Tengo que volver." } }
+      - { t: 0.7, x: -1.6, z: 1.8, action: idle, thought: { en: "Who is that, getting up by the tent?", es: "¿Quién es ese que se levanta junto a la tienda?" } }
+      - { t: 0.86, x: -1.6, z: 1.8, action: talk, thought: { en: "Bombur is waiting. I have to go back.", es: "Bombur me espera. Tengo que volver." } }
       - { t: 1, x: 3.8, z: -5.6, action: run }
   - characterId: bard
     keyframes:
@@ -41,6 +64,6 @@ tracks:
       - { t: 0.7, x: -3.2, z: 2.8, action: idle }
   - characterId: gandalf
     keyframes:
-      - { t: 0, x: -5.5, z: 3.9, action: hide, thought: { en: "Quiet, in the shadow of the camp. Let the hobbit act first.", es: "En silencio, a la sombra del campamento. Que el hobbit actúe primero." } }
+      - { t: 0, x: -5.5, z: 3.9, action: hide, thought: { en: "Better to watch a while before I show myself.", es: "Mejor observar un rato antes de dejarme ver." } }
       - { t: 0.66, x: -5.5, z: 3.9, action: hide }
       - { t: 0.72, x: -4.3, z: 3.9, action: talk, thought: { en: "Well done, Bilbo. I knew there was more to you.", es: "Bien hecho, Bilbo. Sabía que había más en ti." } }
