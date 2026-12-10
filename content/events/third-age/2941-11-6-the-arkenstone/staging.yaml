@@ -11,9 +11,11 @@
 #   siege: the camp keeps watch; Bard and Thranduil by the fire.
 #   stone: Bilbo, still off in the Mountain, thinks of the stone (he waits at the far edge).
 #   night: he comes through the dark into the camp, past the sentries.
-#   gift: before Bard and the Elvenking he sets down the Arkenstone.
-#   gandalf: as Bilbo turns to go, Gandalf gets up from beside a tent and speaks to him.
-#   back: the Elvenking asks him to stay; Bilbo leaves by the far edge.
+#   gift: before Bard and the Elvenking he sets down the Arkenstone; the Elvenking praises him and
+#     asks him to stay; he refuses and turns to go.
+#   gandalf: as an escort leads him through the camp, Gandalf gets up from beside a tent and speaks
+#     to him.
+#   back: the escort takes him to the far edge; he leaves.
 #
 # Hour: dusk at siege and stone; night from night on, by the camp fires (firelight at gift).
 #
@@ -66,4 +68,4 @@ tracks:
     keyframes:
       - { t: 0, x: -5.5, z: 3.9, action: hide, thought: { en: "Better to watch a while before I show myself.", es: "Mejor observar un rato antes de dejarme ver." } }
       - { t: 0.66, x: -5.5, z: 3.9, action: hide }
-      - { t: 0.72, x: -4.3, z: 3.9, action: talk, thought: { en: "Well done, Bilbo. I knew there was more to you.", es: "Bien hecho, Bilbo. Sabía que había más en ti." } }
+      - { t: 0.72, x: -4.3, z: 3.9, action: talk, thought: { en: "Well done, Bilbo. You surprise everyone, even me.", es: "Bien hecho, Bilbo. Sorprendes a todos, hasta a mí." } }
