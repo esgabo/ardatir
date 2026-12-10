@@ -14,8 +14,8 @@ status: staged
 source: { book: the-hobbit, chapter: 2 }
 title: { en: Bilbo Runs to the Green Dragon, es: Bilbo corre hacia el Dragón Verde }
 summary:
-  en: "Bilbo wakes to an empty, untidy house and thinks it was all a dream, until Gandalf points him to Thorin's note. He runs to Bywater without hat or pocket-handkerchief, and the adventure begins."
-  es: "Bilbo despierta en una casa vacía y desordenada y cree que todo fue un sueño, hasta que Gandalf le señala la nota de Thorin. Corre hasta Delagua sin sombrero ni pañuelo, y la aventura comienza."
+  en: "Bilbo wakes to find the dwarves gone and their washing-up left behind, so it was no dream. Gandalf points him to Thorin's note, and he runs to Bywater without hat or pocket-handkerchief, and the adventure begins."
+  es: "Bilbo despierta y descubre que los enanos se han ido dejando los platos sucios: no fue un sueño. Gandalf le señala la nota de Thorin, y él corre hasta Delagua sin sombrero ni pañuelo, y la aventura comienza."
 beats:
   - { id: quiet, label: { en: "An empty house", es: "Una casa vacía" } }
   - { id: note, label: { en: "The note", es: "La nota" } }

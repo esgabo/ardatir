@@ -12,7 +12,8 @@
 #   lake: Sting glows faintly; he walks down until his feet touch water.
 #   gollum: Gollum paddles over from his islet in his boat, watching.
 #   game: the riddles, Bilbo on the shore and Gollum facing him.
-#   pocket: Bilbo asks what is in his pocket; Gollum guesses three times and loses.
+#   pocket: Bilbo wonders aloud what is in his pocket; Gollum takes it for a riddle, guesses
+#     three times and loses.
 #   ring: Gollum paddles back to his islet, searches, finds it gone and turns on Bilbo; Bilbo flees,
 #     the ring slips onto his finger and he is unseen (#251); Gollum runs past him.
 #   pity: Gollum crouches in the passage near the back door; Bilbo stands with his sword, does not
@@ -49,7 +50,7 @@ tracks:
       - { t: 0.14, x: 3, z: -2, action: walk, thought: { en: "Water, as black as ink.", es: "Agua, negra como la tinta." } }
       - { t: 0.28, x: 0.5, z: 0.5, action: walk, thought: { en: "Someone is out there on the water, whispering.", es: "Hay alguien ahí en el agua, susurrando." } }
       - { t: 0.43, x: -1.5, z: 1.5, action: talk, thought: { en: "Riddles. I know a few. Surely.", es: "Acertijos. Conozco unos cuantos. Seguro." } }
-      - { t: 0.57, x: -1.5, z: 1.5, action: talk, thought: { en: "What have I got in my pocket? Well, why not ask that?", es: "¿Qué llevo en el bolsillo? Pues, ¿por qué no preguntar eso?" } }
+      - { t: 0.57, x: -1.5, z: 1.5, action: talk, thought: { en: "What have I got in my pocket? Oh! He thinks that is a riddle.", es: "¿Qué llevo en el bolsillo? ¡Oh! Cree que es un acertijo." } }
       - { t: 0.71, x: -0.5, z: -0.5, action: run, thought: { en: "It makes me vanish! Quick, away!", es: "¡Me hace desaparecer! ¡Rápido, fuera!" } }
       - { t: 0.86, x: 2.6, z: -3, action: run }
       - { t: 0.95, x: 6, z: -6, action: run, thought: { en: "I could not have done it. Poor wretch.", es: "No habría podido hacerlo. Pobre desdichado." } }
