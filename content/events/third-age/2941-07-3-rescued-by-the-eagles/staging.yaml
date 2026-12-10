@@ -1,3 +1,32 @@
+# Scene brief (#244). The Hobbit ch. 6.
+#
+# Tile: a glade of tall fir-trees on the eastern slopes of the Misty Mountains.
+#   The ring of firs the company climbs, which catch fire, open ground for the wolves and goblins,
+#   the slope the company comes down, and a high rock edge where the eagles come in.
+#
+# Off the tile: the eyrie and the Carrock are told as the eagles rise and the camera lifts; neither
+#   is built. The company comes onto the tile from the uphill edge.
+#
+# Order: passage by passage.
+#   reunion: at the uphill edge Gandalf and the dwarves are arguing; Bilbo, unseen (#251), walks
+#     in among them and takes off the ring.
+#   wargs: they hurry down into the glade as night falls; wolves howl and gather; all climb, Dori
+#     coming down to take Bilbo up on his back.
+#   fire: Gandalf throws burning pine-cones among the wargs; goblins arrive, pile wood round the
+#     firs and light it.
+#   eagles: the Lord of the Eagles sweeps in and takes Gandalf from his treetop; the eagles pluck up
+#     the rest, Bilbo hanging from Dori's legs.
+#   eyrie: the eagles rise with their riders; the night on a high ledge is told only.
+#   carrock: the eagles fly east and out of the tile, as the morning comes up.
+#
+# Hour: reunion evening; wargs dusk; fire and eagles night, lit by the burning firs;
+#   eyrie night; carrock morning.
+#
+# Cast: bilbo (characters/bilbo/bilbo-travel.glb), gandalf and the thirteen dwarves
+#   (characters/<id>/<id>.glb, existing); lord-of-the-eagles (to make,
+#   characters/lord-of-the-eagles/lord-of-the-eagles.glb, #265). Crowds: wargs (wargs) and goblins
+#   (goblins-of-the-misty-mountains) as armies on the ground, eagles (eagles-of-the-misty-mountains)
+#   flying, carrying the company (#252, #253). Props: the burning pine-cones and the piled wood.
 stage: diorama
 duration: 36
 narration:
@@ -216,7 +245,7 @@ tracks:
       - { t: 0.12, x: -2.53, z: 1.58, action: walk, thought: { en: "Still invisible. Let me see how they take it.", es: "Aún invisible. A ver cómo lo toman." } }
       - { t: 0.17, x: -2.67, z: 2.1, action: idle }
       - { t: 0.3, x: 0.22, z: -0.36, action: run }
-      - { t: 0.33, x: 0.31, z: -1.12, action: hide, thought: { en: "Wolves! I am hanging on to Dori.", es: "¡Lobos! Me agarro a Dori." } }
+      - { t: 0.33, x: 0.31, z: -1.12, action: hide, thought: { en: "Wolves! Thank goodness Dori hauled me up.", es: "¡Lobos! Menos mal que Dori me subió." } }
       - { t: 0.5, x: 0.91, z: -1.27, action: hide }
       - { t: 0.62, x: -4.48, z: -3.05, action: walk }
       - { t: 0.67, x: -4.24, z: -3.76, action: idle, thought: { en: "A real high ledge. And I am alive.", es: "Una cornisa altísima. Y estoy vivo." } }
@@ -225,7 +254,7 @@ tracks:
   - characterId: lord-of-the-eagles
     keyframes:
       - { t: 0, x: 6, z: -6, action: idle }
-      - { t: 0.4, x: 6, z: -6, action: idle, thought: { en: "Fire in the forest. Gandalf is down there.", es: "Fuego en el bosque. Gandalf está allí." } }
+      - { t: 0.4, x: 6, z: -6, action: idle, thought: { en: "Wolves and fire below. What are those goblins about?", es: "Lobos y fuego allá abajo. ¿Qué traman esos trasgos?" } }
       - { t: 0.48, x: 2.07, z: -2.06, action: run }
       - { t: 0.55, x: 1.8, z: -1.14, action: fight, thought: { en: "I have not forgotten who healed me.", es: "No he olvidado quién me curó." } }
       - { t: 0.62, x: -3.27, z: -3.37, action: run }

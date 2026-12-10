@@ -1,3 +1,24 @@
+# Scene brief (#244). Unfinished Tales, "The Quest of Erebor".
+#
+# Tile: the Prancing Pony at Bree and the stretch of the Road that runs past it.
+#   The inn's front with its door and sign, the yard, and the common room under a roof that lifts,
+#   with a fire and a table apart from the rest where two can talk long.
+#
+# Off the tile: Sauron, Dol Guldur, Smaug, the Lonely Mountain and the Shire are told only.
+#   Gandalf walks in along the Road from one edge; Thorin comes along it behind him.
+#
+# Order: passage by passage.
+#   worry: Gandalf alone on the Road, walking slowly towards Bree, troubled.
+#   road: Thorin, coming the same way, catches him up and greets him; they stop together.
+#   inn: both go to the inn together, through the door, and sit at the table by the fire.
+#   plan: still at the table, Thorin speaks of war and Gandalf of stealth.
+#   burglar: Gandalf names Bilbo; Thorin listens, doubtful; neither leaves.
+#
+# Hour: worry evening; road evening, going to dusk; inn, plan and burglar firelight (late night).
+#
+# Cast: gandalf (characters/gandalf/gandalf.glb), thorin (characters/thorin/thorin.glb).
+#   No crowd the story needs: Bree-folk in the common room are optional kit dressing, none named.
+#   Props: mugs and a pipe on the table.
 stage: diorama
 duration: 24
 narration:

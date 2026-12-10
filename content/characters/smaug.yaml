@@ -1,6 +1,7 @@
 id: smaug
 name: { en: Smaug, es: Smaug }
 kind: dragon
+pronounce: { en: SMOWG, es: SMAUG }
 summary:
   en: The great fire-drake who took the Lonely Mountain and lies upon its treasure.
   es: El gran dragón de fuego que tomó la Montaña Solitaria y yace sobre su tesoro.

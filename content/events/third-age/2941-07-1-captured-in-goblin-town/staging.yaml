@@ -1,3 +1,31 @@
+# Scene brief (#244). The Hobbit ch. 4.
+#
+# Tile: the cave on the High Pass above, and below it the goblins' tunnels and the great cavern.
+#   The cave mouth with the storm outside, the dry floor, the crack in the back wall, the way down,
+#   and the cavern with its red fires and the flat stone the Great Goblin sits on.
+#
+# Off the tile: the thunder-battle and the stone-giants across the valleys are told, and heard at the
+#   cave mouth. The tunnels beyond the cavern run off the tile's edge.
+#
+# Order: passage by passage.
+#   storm: the company and their ponies crowd in out of the storm and lie down to sleep.
+#   crack: the crack opens; Bilbo wakes and cries out; goblins pour from it and drag off the
+#     ponies, then the dwarves and Bilbo.
+#   flash: a flash of light, goblins fall, the crack snaps shut and Gandalf is left behind in the
+#     cave, then gone.
+#   hall: the dwarves, chained in a line with Bilbo at its end, are driven down before the Great
+#     Goblin; Thorin's sword is shown, and the Great Goblin leaps up in a rage.
+#   gandalf: all the fires go out, Glamdring blazes, the Great Goblin falls; Gandalf breaks the chains.
+#   lost: Gandalf leads them running up the tunnel with goblins behind; Dori carries Bilbo at the
+#     back, is seized by the legs, and Bilbo falls and lies still. The others run on out of the tile.
+#
+# Hour: storm night (storm outside); crack and flash night; hall underground, by the goblins' fires
+#   (firelight); gandalf and lost underground and dark, lit only by the sword and the goblins' torches.
+#
+# Cast: bilbo (characters/bilbo/bilbo-travel.glb), gandalf and the thirteen dwarves
+#   (characters/<id>/<id>.glb, existing); great-goblin (to make,
+#   characters/great-goblin/great-goblin.glb, #263). Crowd: goblins as an army of
+#   goblins-of-the-misty-mountains (#253). Props: the ponies, Orcrist, Glamdring, the chains.
 stage: diorama
 duration: 36
 narration:
@@ -19,7 +47,7 @@ tracks:
       - { t: 0.15, x: 1.91, z: 1.65, action: hide }
       - { t: 0.2, x: 2.22, z: 1.8, action: hide }
       - { t: 0.3, x: -1.12, z: -1.12, action: run }
-      - { t: 0.5, x: -4.12, z: -4.12, action: idle, thought: { en: "They will not take Orcrist from me.", es: "No me quitarán Orcrist." } }
+      - { t: 0.5, x: -4.12, z: -4.12, action: idle, thought: { en: "He knows my sword. This will go badly.", es: "Conoce mi espada. Esto acabará mal." } }
       - { t: 0.62, x: -4.28, z: -4.12, action: idle }
       - { t: 0.7, x: -4.63, z: -3.61, action: idle }
       - { t: 0.8, x: -2.23, z: -1.14, action: run }
@@ -82,7 +110,7 @@ tracks:
       - { t: 0.5, x: -3.38, z: -3.38, action: idle }
       - { t: 0.62, x: -3.32, z: -3.19, action: idle }
       - { t: 0.7, x: -3.23, z: -2.66, action: idle }
-      - { t: 0.8, x: -1.32, z: -0.38, action: run, thought: { en: "Hold on, Bilbo... where is he?", es: "Aguanta, Bilbo... ¿dónde está?" } }
+      - { t: 0.8, x: -1.32, z: -0.38, action: run, thought: { en: "Up on my back, Bilbo, and hold tight.", es: "Súbete a mi espalda, Bilbo, y agárrate bien." } }
       - { t: 0.9, x: 2.6, z: 2.82, action: run }
       - { t: 1, x: 4.74, z: 5, action: run }
   - characterId: nori
@@ -197,7 +225,7 @@ tracks:
   - characterId: great-goblin
     keyframes:
       - { t: 0, x: -5.5, z: -5.5, action: idle }
-      - { t: 0.5, x: -5.5, z: -5.5, action: idle, thought: { en: "Orcrist! The Goblin-cleaver. Take them!", es: "¡Orcrist! ¡La Hendedora de Trasgos! ¡Apresadlos!" } }
+      - { t: 0.5, x: -5.5, z: -5.5, action: idle, thought: { en: "That blade has slain goblins by the hundred. Kill them!", es: "Esa espada ha matado trasgos a centenares. ¡Matadlos!" } }
       - { t: 0.6, x: -5.2, z: -5.2, action: talk }
       - { t: 0.67, x: -5, z: -5, action: fight }
       - { t: 0.72, x: -5, z: -5, action: hide }

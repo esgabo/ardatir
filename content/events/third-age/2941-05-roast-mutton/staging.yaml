@@ -1,3 +1,29 @@
+# Scene brief (#244). The Hobbit ch. 2.
+#
+# Tile: the trolls' clearing in a wet wood in the hills, with the road below it.
+#   The great fire, the mutton on its spit, the cask and mugs, the sacks, the fallen trunk, a thorn
+#   bush at the clearing's edge, and the door of the trolls' cave in the rock behind.
+#
+# Off the tile: the company's camp, the river and the lost pony are told only. Bilbo and the
+#   dwarves come up from the road at the tile's edge.
+#
+# Order: passage by passage.
+#   fire: the company halts at the road, cold and wet; Bilbo is sent up alone towards the light.
+#   trolls: William, Bert and Tom sit at the fire grumbling about mutton; Bilbo creeps up and tries
+#     William's pocket, and the purse squeaks.
+#   caught: William holds him up and the three quarrel; Bilbo drops and hides in the thorn bush.
+#     The dwarves come one at a time and are each popped into a sack, Thorin last, fighting with a
+#     burning branch from the fire.
+#   voices: Gandalf, hidden among the trees, calls out in the trolls' own voices; they quarrel over
+#     how to cook the dwarves in their sacks.
+#   dawn: Gandalf shows himself; the sun comes over the trees and the three trolls turn to stone
+#     where they are. Gandalf and Bilbo (down from his bush) untie the sacks.
+#
+# Hour: fire, trolls, caught and voices night; dawn from dawn into morning.
+#
+# Cast: william, bert, tom (characters/<id>/<id>.glb, becoming <id>-stone.glb), bilbo
+#   (characters/bilbo/bilbo-travel.glb), gandalf and the thirteen dwarves (characters/<id>/<id>.glb),
+#   all existing. No crowd. Props: the sacks, the purse, the burning branch.
 stage: diorama
 # As long as its recordings, so that muted or heard the walkers walk (#222).
 duration: 46
@@ -81,7 +107,7 @@ tracks:
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
     keyframes:
-      - { t: 0, x: -6.75, z: 4.45, action: idle, thought: { en: "A light, in all this wet. A burglar should go and look.", es: "Una luz, con todo este agua. Un saqueador debería ir a mirar." } }
+      - { t: 0, x: -6.75, z: 4.45, action: idle, thought: { en: "A light, in all this wet. A burglar should go and look.", es: "Una luz, con tanta agua. Un saqueador debería ir a mirar." } }
       - { t: 0.162, x: -6.75, z: 4.45, action: idle }
       - { t: 0.22, x: -4.30, z: 4.05, action: walk }
       - { t: 0.258, x: -3.10, z: 2.75, action: walk }
@@ -92,7 +118,7 @@ tracks:
       - { t: 0.4505, x: -1.50, z: 0.20, action: hide }
       - { t: 0.481, x: -1.50, z: 0.20, action: idle }
       - { t: 0.5, x: -2.20, z: 0.75, action: hide }
-      - { t: 0.62, x: -0.50, z: 2.86, action: hide, thought: { en: "A sack, and the dark, and the three of them arguing.", es: "Un saco, la oscuridad, y los tres discutiendo." } }
+      - { t: 0.62, x: -0.50, z: 2.86, action: hide, thought: { en: "Into the thorns, and not a sound. Those poor dwarves.", es: "Entre las zarzas, y ni un ruido. Pobres enanos." } }
       - { t: 0.88, x: -0.50, z: 2.86, action: hide }
       - { t: 0.92, x: -0.50, z: 2.86, action: hide }
       - { t: 0.9397, x: -1.10, z: 2.25, action: idle, thought: { en: "Stone. They are all stone.", es: "Piedra. Son todos de piedra." } }
@@ -103,7 +129,7 @@ tracks:
       - { t: 0.46, x: -8.60, z: 5.00, action: idle }
       - { t: 0.515, x: -7.40, z: 1.80, action: idle }
       - { t: 0.579, x: -4.40, z: 1.60, action: walk }
-      - { t: 0.6, x: -3.70, z: 0.90, action: hide, thought: { en: "Keep them quarrelling. The dawn is doing the rest.", es: "Que sigan discutiendo. El amanecer hace lo demás." } }
+      - { t: 0.6, x: -3.70, z: 0.90, action: hide, thought: { en: "Keep them quarrelling. The dawn will do the rest.", es: "Que sigan discutiendo. El amanecer hará lo demás." } }
       - { t: 0.78, x: -3.50, z: 0.75, action: hide }
       - { t: 0.873, x: -3.50, z: 0.75, action: hide }
       - { t: 0.9, x: -2.40, z: 1.50, action: idle }
@@ -117,7 +143,7 @@ tracks:
       - { t: 0.5793, x: -6.40, z: 4.38, action: walk }
       - { t: 0.6598, x: -2.70, z: 3.60, action: hide }
       - { t: 0.93, x: -2.70, z: 3.60, action: hide }
-      - { t: 1, x: -2.70, z: 3.60, action: hide, thought: { en: "One by one, into their sacks. I should have come first.", es: "Uno a uno, a sus sacos. Debí haber venido yo primero." } }
+      - { t: 1, x: -2.70, z: 3.60, action: hide, thought: { en: "Stone, all three. Now get us out of these sacks.", es: "Piedra, los tres. Ahora sacadnos de estos sacos." } }
   - characterId: balin
     keyframes:
       - { t: 0, x: -7.40, z: 3.42, action: idle }
@@ -213,4 +239,4 @@ tracks:
       - { t: 0.5663, x: -6.40, z: 3.42, action: walk }
       - { t: 0.6621, x: -1.90, z: 3.60, action: hide }
       - { t: 0.93, x: -1.90, z: 3.60, action: hide }
-      - { t: 1, x: -1.90, z: 3.60, action: hide, thought: { en: "They are still arguing. Let them argue all night.", es: "Siguen discutiendo. Que discutan toda la noche." } }
+      - { t: 1, x: -1.90, z: 3.60, action: hide, thought: { en: "Daylight at last. Will somebody untie this sack?", es: "Por fin es de día. ¿Alguien me desata este saco?" } }
