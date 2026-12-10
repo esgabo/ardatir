@@ -105,10 +105,14 @@ export function expectReadable(detail: EventDetail): void {
   });
 }
 
-/** No figure stands in another or runs through one: the build's own check (`crowding`), at `steps` samples. */
+/**
+ * No figure stands in another or runs through one: the build's own rule (`crowding`) at `steps`
+ * samples, asked also of the moments when both stand, which a deeper brush on the move would hide.
+ */
 export function expectNoCrowding(detail: EventDetail, steps = CROWDING_STEPS): void {
   expect(detail.tracks.length, `${detail.id} has tracks`).toBeGreaterThan(0);
-  const crowded = crowding(detail.tracks, scaleOf, steps).filter((c) => c.still || c.gap < c.needs * 0.5);
-  const pairs = crowded.map((c) => `${c.a} and ${c.b} at t = ${c.t}: ${c.gap} apart, needs ${c.needs}`);
+  const through = crowding(detail.tracks, scaleOf, steps).filter((c) => !c.still && c.gap < c.needs * 0.5);
+  const standing = crowding(detail.tracks, scaleOf, steps, true);
+  const pairs = [...standing, ...through].map((c) => `${c.a} and ${c.b} at t = ${c.t}: ${c.gap} apart, needs ${c.needs}`);
   expect(pairs, `figures in each other: ${pairs.join('; ')}`).toEqual([]);
 }
