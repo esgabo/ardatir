@@ -1,3 +1,24 @@
+# Scene brief (#247). The Hobbit ch. 18.
+#
+# Tile: a tomb chamber deep under the Mountain: carved pillars, torches, a stone tomb on a low dais
+#   with room for the Arkenstone on Thorin's breast and Orcrist on the lid (ch. 18).
+#
+# Off the tile: Dale, rebuilt with Bard's share, and the peace around the Mountain, are told only.
+#   Fíli and Kíli are mourned but have no tomb shown, since the chapter tells none.
+#
+# Order: passage by passage.
+#   tomb: the bearers carry Thorin in, Dáin walking with them; he is laid in the tomb.
+#   stone: Bard steps up and lays the Arkenstone on his breast.
+#   sword: the Elvenking steps up and lays Orcrist on the tomb.
+#   mourning: all stand still.
+#   dain: Dáin turns to the company as king; Bard receives his share.
+#   peace: the Elvenking, Bard and Dáin stand together; Bilbo looks homeward.
+#
+# Hour: underground throughout, torchlight (`firelight`).
+#
+# Cast: thorin (existing, lying, #255), bilbo (characters/bilbo/bilbo-travel.glb), bard (to make,
+#   #259), thranduil (to make, #258), dain (to make, #262). Crowd: the rest of the company and
+#   mourners. Props: the Arkenstone, Orcrist, torches, treasure. Kit: Thorin's tomb (#279).
 stage: diorama
 duration: 32
 narration:
@@ -46,7 +67,7 @@ tracks:
     keyframes:
       - { t: 0, x: 4.11, z: 2.42, action: walk, thought: { en: "We carry him home, my cousin and my king.", es: "Lo llevamos a casa, mi primo y mi rey." } }
       - { t: 0.12, x: 1.18, z: -4.5, action: walk }
-      - { t: 0.55, x: 1.2, z: -4.3, action: idle, thought: { en: "Fíli and Kíli beside him. A heavy day.", es: "Fíli y Kíli a su lado. Un día muy pesado." } }
+      - { t: 0.55, x: 1.2, z: -4.3, action: idle, thought: { en: "Fíli and Kíli gone too. A heavy day.", es: "Fíli y Kíli, caídos también. Qué día tan duro." } }
       - { t: 0.58, x: 1.7, z: -4.6, action: idle }
       - { t: 0.72, x: 3.2, z: -0.8, action: talk, thought: { en: "Share the treasure fairly. Bard has earned his part.", es: "Repartamos el tesoro con justicia. Bardo se ha ganado su parte." } }
       - { t: 0.88, x: 2.8, z: 0.2, action: idle, thought: { en: "A king again under the Mountain, and friends around it.", es: "De nuevo un rey bajo la Montaña, y amigos a su alrededor." } }
