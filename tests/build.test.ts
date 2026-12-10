@@ -875,7 +875,7 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'army with an unknown action', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['action: walk }\n', 'action: talk }\n'] }], error: 'armies[0].keyframes[1].action: one of idle, walk, run, fight' },
 
   // Staging and recordings
-  { name: 'unknown action is an error', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['x: 0, z: 0, action: idle }', 'x: 0, z: 0, action: dance }'] }], error: 'tracks[0].keyframes[0].action: unknown action "dance"; one of idle, walk, run, fight, talk, hide, sit, play' },
+  { name: 'unknown action is an error', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['x: 0, z: 0, action: idle }', 'x: 0, z: 0, action: dance }'] }], error: 'tracks[0].keyframes[0].action: unknown action "dance"; one of idle, walk, run, fly, fight, talk, hide, sit, play' },
   { name: 'unknown stage', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['stage: diorama', 'stage: film'] }], error: 'stage: one of cosmos, diorama' },
   { name: 'narration not rising', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['{ door: 0, tea: 0.5 }', '{ door: 0.6, tea: 0.5 }'] }], error: 'narration.tea: starts before the passage before it' },
   { name: 'narration passage without a time', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['{ door: 0, tea: 0.5 }', '{ door: 0 }'] }], error: 'narration.tea: needs a time 0–1' },
@@ -959,6 +959,8 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'animated with a figure that has no model', changes: animatedBut({ file: BILBO, replace: [`model: ${TEST_MODEL}\n`, ''] }), error: 'status "animated" needs a model for "bilbo"' },
   { name: 'animated with a keyframe action the model has no clip for', changes: animatedBut({ file: STAGING, replace: ['action: talk }', 'action: fight }'] }), error: `status "animated": "gandalf" does fight, and assets/${TEST_MODEL} has no "fight" clip` },
   { name: 'animated with a move the model has no clip for', changes: animatedBut({ file: STAGING, replace: ['x: -0.5, z: 0.5, action: walk', 'x: -0.5, z: 0.5, action: run'] }), error: '"gandalf" does run' },
+  { name: 'animated with a flight the model has no clip for', changes: animatedBut({ file: STAGING, replace: ['x: -0.5, z: 0.5, action: walk', 'x: -0.5, z: 0.5, action: fly'] }), error: `status "animated": "gandalf" does fly, and assets/${TEST_MODEL} has no "fly" clip` },
+  { name: 'a flier setting down with a walk', changes: [{ file: STAGING, replace: ['z: -1.5, action: talk }\n      - { t: 0.8', 'z: -1.5, y: 1, action: fly }\n      - { t: 0.8'] }], error: 'tracks[1].keyframes[2]: walks or runs down from the air' },
   { name: 'animated with a second model missing a clip', changes: animatedBut(...turnsToStone('idle')), error: `"bilbo" does walk, and assets/${STONE} has no "walk" clip` },
   { name: 'animated without an English recording', changes: animatedBut({ file: `${PARTY}/audio/en.yaml`, remove: true }, { file: `${PARTY}/audio/en.mp3`, remove: true }), error: 'status "animated" needs a recording in en' },
   { name: 'animated without a Spanish recording', changes: animatedBut({ file: `${PARTY}/audio/es.yaml`, remove: true }, { file: `${PARTY}/audio/es.mp3`, remove: true }), error: 'status "animated" needs a recording in es' },
@@ -979,6 +981,16 @@ describe('status animated', () => {
     const changes = turnsToStone('idle', 'walk');
     changes[1] = { file: STAGING, replace: ['  - characterId: gandalf\n', `  - characterId: gandalf\n    becomes: { t: 0.8, model: ${STONE} }\n`] };
     expect(buildWith(animatedBut(...changes)).errors).toEqual([]);
+  });
+
+  it('is accepted with a flight, up and down, once the model has a fly clip', () => {
+    const r = buildWith(animatedBut(
+      { file: `../assets/${TEST_MODEL}`, write: glb({ scenes: [{}], animations: ['idle', 'walk', 'talk', 'fly'].map((name) => ({ name })), extensionsUsed: ['EXT_meshopt_compression'] }) },
+      { file: STAGING, replace: ['z: -1.5, action: talk }\n      - { t: 0.8', 'z: -1.5, y: 1, action: fly }\n      - { t: 0.8'] },
+      { file: STAGING, replace: ['x: -0.5, z: 0.5, action: walk', 'x: -0.5, z: 0.5, action: fly'] },
+    ));
+    expect(r.errors).toEqual([]);
+    expect(r.warnings.filter((w) => w.includes('test-figure.glb'))).toEqual([]);
   });
 
   it('asks none of this of a staged event', () => {

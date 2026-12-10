@@ -10,6 +10,7 @@ const FALLBACK: Record<Action, Action[]> = {
   idle: [],
   walk: ['idle'],
   run: ['walk', 'idle'],
+  fly: ['idle'], // never a walk: no legs going in the air
   talk: ['idle'],
   hide: ['idle'],
   fight: ['idle'],

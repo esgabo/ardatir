@@ -1,7 +1,8 @@
 // The kit events, staged on the kits' real ground (#208, #216): nobody at rest is inside what the
 // kit built, whoever sits is on the seat, the supper table, the ponies and the hedges are gone
 // round, feet are on the paths, at Beorn's the company sleeps at night
-// while Beorn is out, and in every kit event walkers keep a walking pace (#222).
+// while Beorn is out, and in every kit event walkers keep a walking pace (#222) and runners a
+// running one (#252).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,7 +18,7 @@ import { framingAt, inFrame } from '../src/scene/framing.ts';
 import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
 import { parseModel } from '../src/scene/models.ts';
 import { SIT_HIP } from '../src/scene/seats.ts';
-import { headingAt, onTile, samplePose } from '../src/timeline.ts';
+import { headingAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
 
 // The kits with their materials as authored: the bake (#188) joins the same triangles under one
 // name, and this has to tell bracken from a bench.
@@ -118,7 +119,7 @@ beforeAll(async () => {
 function at(e: EventDetail, track: Track, t: number) {
   const kit = kits.get(e.set!)!;
   const pose = samplePose(track, t);
-  const feet = groundHeight(kit.tile, pose.x, pose.z) + pose.y;
+  const feet = poseHeight(pose, (x, z) => groundHeight(kit.tile, x, z));
   const built = kit.under(pose.x, pose.z, feet + 0.55 * height(track));
   return { pose, feet, built };
 }
@@ -141,7 +142,7 @@ describe('the kit events on their ground', () => {
           // Bilbo looks out of his own round door, with the bank of the hole in front of him.
           if (e.id === 'bilbo-runs-to-the-green-dragon' && track.characterId === 'bilbo' && t < 0.2) continue;
           const kit = kits.get(e.set!)!;
-          const feet = groundHeight(kit.tile, p.x, p.z) + p.y;
+          const feet = poseHeight(p, (x, z) => groundHeight(kit.tile, x, z));
           // The figure's own middle, from over its shins to its chest: standing against a rail or
           // beside a stump is fine, standing in one is not.
           const half = 0.05 * height(track);
@@ -240,7 +241,7 @@ describe('feet on the paths (#216)', () => {
         for (const t of SAMPLES) {
           const p = samplePose(track, t);
           if (!onTile(p) || p.action === 'sit' || p.action === 'play' || p.action === 'sleep') continue;
-          const feet = groundHeight(kit.tile, p.x, p.z) + p.y;
+          const feet = poseHeight(p, (x, z) => groundHeight(kit.tile, x, z));
           ray.origin.set(p.x, feet + 0.16, p.z);
           for (const f of cells.get(`${Math.floor(p.x)},${Math.floor(p.z)}`) ?? []) {
             if (!ray.intersectTriangle(f.triangle.a, f.triangle.b, f.triangle.c, false, hit) || hit.y <= feet + 0.015) continue;
@@ -266,7 +267,7 @@ describe('walkers go round the ponies and the hedges (#216)', () => {
         for (const t of SAMPLES) {
           const p = samplePose(track, t);
           if (!p.moving || !onTile(p)) continue;
-          const feet = groundHeight(kit.tile, p.x, p.z) + p.y;
+          const feet = poseHeight(p, (x, z) => groundHeight(kit.tile, x, z));
           const half = 0.12 * height(track);
           const body = new THREE.Box3(
             new THREE.Vector3(p.x - half, feet + SKIN, p.z - half),
@@ -320,7 +321,7 @@ describe('the night at Beorn\'s (#216)', () => {
     for (const k of [...dwarves(), gandalf()]) {
       const p = samplePose(k, 0.75);
       const h = headingAt(k, 0.75, guests().durationSeconds);
-      const feet = groundHeight(kit().tile, p.x, p.z) + p.y;
+      const feet = poseHeight(p, (x, z) => groundHeight(kit().tile, x, z));
       for (const along of [-0.4, -0.2, 0, 0.2, 0.4]) {
         const x = p.x + Math.sin(h) * along * height(k), z = p.z + Math.cos(h) * along * height(k);
         const of = kit().crossing(new THREE.Box3(
@@ -434,7 +435,8 @@ describe('supper and beds at Beorn\'s (#223)', () => {
 
 // A hobbit is 0.82 tall on the tile and 1.05 m in the books (docs/MODELS.md).
 const METRES = 1.05 / 0.82;
-const SLOWEST = 1.0, FASTEST = 1.6;
+/** Metres a second, both limits included. */
+const WALK = [1.0, 1.6] as const, RUN = [1.6, 4.5] as const;
 
 const SONG_WORDS_A_SECOND = 2.4;
 
@@ -494,17 +496,17 @@ describe('Gandalf\'s mark and its words (#227)', () => {
   });
 });
 
-/** The stretches of an event's walks that are not at a walking pace, in words. */
+/** The stretches of an event's walks and runs that are not at that gait's pace, in words. */
 function offPace(e: EventDetail): string[] {
   const wrong = new Map<string, string>();
-  for (const { key, name, passage, speed } of walks(e)) {
+  for (const { key, name, passage, speed, band: [slowest, fastest] } of walks(e)) {
     const of = `${key}, ${passage} (${name})`;
-    if (!(speed >= SLOWEST && speed <= FASTEST)) wrong.set(of, `${of}: ${speed.toFixed(2)} m/s`);
+    if (!(speed >= slowest && speed <= fastest)) wrong.set(of, `${of}: ${speed.toFixed(2)} m/s`);
   }
   return [...wrong.values()];
 }
 
-/** Every walk of an event that is on the tile, with its speed on each clock the event has. */
+/** Every walk and run of an event that is on the tile, with its speed on each clock the event has. */
 function walks(e: EventDetail) {
   // A recording that no longer reads the words on screen is left out of the build.
   const clocks = [
@@ -524,13 +526,18 @@ function walks(e: EventDetail) {
     // lands inside such a stretch, so it has to be caught before asking what happens there (#234).
     const instant = b.t === a.t;
     const mid = samplePose(track, (a.t + b.t) / 2);
-    if (!instant && (!mid.moving || (!everyMove && mid.action !== 'walk'))) return [];
+    // A flight, and a rider carried on one, keep no pace on the ground (#252).
+    const aloft = mid.action === 'fly' || (mid.action === 'sit' && mid.moving);
+    if (!instant && (!mid.moving || aloft || (!everyMove && mid.action !== 'walk' && mid.action !== 'run'))) return [];
+    // In the Unexpected Party a run is a walk gone wrong, and is held to the walk's pace.
+    const band = !everyMove && mid.action === 'run' ? RUN : WALK;
     // Passage by passage: a narrator's clock changes pace at each one, and an average over the whole
     // walk can hide a stretch that runs or dawdles (#229).
     const cuts = [a.t, ...e.narration.map((n) => n.t).filter((t) => t > a.t && t < b.t), b.t];
     return cuts.slice(1).flatMap((to, c) => clocks.map(({ name, clock }) => ({
       key: `${track.characterId} ${a.t}-${b.t}`,
       name,
+      band,
       passage: e.narration.filter((n) => n.t <= cuts[c]).at(-1)?.id ?? 'before the first words',
       // An instant stretch has the whole distance and no seconds: Infinity, or NaN in one place.
       speed: (Math.hypot(b.x - a.x, b.z - a.z) * (instant ? 1 : (to - cuts[c]) / (b.t - a.t)) * METRES) / (clock.secondsAt(to) - clock.secondsAt(cuts[c])),
@@ -538,21 +545,21 @@ function walks(e: EventDetail) {
   }));
 }
 
-describe('walking pace in every kit event (#216, #222, #223, #227, #229)', () => {
+describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
   it('nobody in the Unexpected Party runs', () => {
     const runs = event('unexpected-party').tracks.filter((k) => k.keyframes.some((f) => f.action === 'run'));
     expect(runs.map((k) => k.characterId)).toEqual([]);
   });
 
 
-  it.each(events.map((e) => e.id))('%s: everyone walks at 1.0 to 1.6 m/s in every passage, muted or heard', (id) => {
+  it.each(events.map((e) => e.id))('%s: walks are 1.0 to 1.6 m/s and runs 1.6 to 4.5, in every passage, muted or heard', (id) => {
     expect(walks(event(id)).length).toBeGreaterThan(0);
     expect(offPace(event(id))).toEqual([]);
   });
 });
 
 // The check itself, on made-up tracks: what it must not let past (#234).
-describe('the walking pace check (#234)', () => {
+describe('the pace check (#234, #252)', () => {
   /** An event of 100 s, one passage, one walker; `x` is in tile units, `t` a hundredth a second. */
   const staged = (keyframes: Track['keyframes']): EventDetail => ({
     ...event('guests-of-beorn'),
@@ -578,6 +585,20 @@ describe('the walking pace check (#234)', () => {
   it('fails two keyframes at the same t in one place, which have no speed at all', () => {
     const twice = staged([{ t: 0.5, x: 1, z: 1 }, { t: 0.5, x: 1, z: 1 }]);
     expect(offPace(twice)).toEqual(['bilbo 0.5-0.5, only (muted): NaN m/s']);
+  });
+
+  /** The same stretch, run or flown (the move plays what the keyframe it goes to says). */
+  const as = (action: 'run' | 'fly', speed: number) => staged([{ t: 0, x: 0, z: 0 }, { t: 0.1, x: (speed * 10) / METRES, z: 0, action }]);
+
+  it.each([1.601, 3, 4.499])('lets a run at %s m/s pass', (speed) => expect(offPace(as('run', speed))).toEqual([]));
+
+  it.each([1.59, 4.51])('says %s m/s is not a run', (speed) => {
+    expect(offPace(as('run', speed))).toEqual([`bilbo 0-0.1, only (muted): ${speed.toFixed(2)} m/s`]);
+  });
+
+  it.each([0.2, 3, 30])('has no band for a flight, nor for one it carries, at %s m/s', (speed) => {
+    expect(offPace(as('fly', speed))).toEqual([]);
+    expect(offPace(staged([{ t: 0, x: 0, z: 0, action: 'sit' }, { t: 0.1, x: (speed * 10) / METRES, z: 0, action: 'sit' }]))).toEqual([]);
   });
 
   it('leaves alone what happens off the tile', () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { footsteps } from '../src/sound/cues.ts';
-import { actionMix, crowding, glintAt, headingAt, onTile, samplePose, strideSeconds, unseenAt } from '../src/timeline';
+import { actionMix, crowding, glintAt, headingAt, onTile, poseHeight, samplePose, strideSeconds, unseenAt } from '../src/timeline';
+import type { Keyframe, Track } from '../src/data/types';
 
 const at = (x: number, z: number, action: 'hide' | 'walk' | 'run' | 'idle', t: number) => ({ t, x, z, action });
 
@@ -14,6 +15,66 @@ describe('samplePose', () => {
     const r = { characterId: 'a', keyframes: [at(0, 0, 'hide', 0), at(2, 2, 'run', 1)] };
     expect(samplePose(w, 0.5).action).toBe('walk');
     expect(samplePose(r, 0.5).action).toBe('run');
+  });
+});
+
+describe('flying (#252)', () => {
+  const key = (t: number, x: number, y: number, action?: Keyframe['action']): Keyframe => ({ t, x, z: 0, ...y ? { y } : {}, ...action ? { action } : {} });
+  const of = (...keyframes: Keyframe[]): Track => ({ characterId: 'eagle', keyframes });
+  /** Level ground but for a bump half a unit wide at x = 0, two units high. */
+  const bump = (x: number) => (Math.abs(x) < 0.25 ? 2 : 0);
+  const heightAt = (track: Track, t: number) => poseHeight(samplePose(track, t), bump);
+
+  it('plays fly between keyframes, on a move whose next keyframe says so', () => {
+    const takeoff = of(key(0, -2, 0, 'idle'), key(0.5, 0, 1, 'fly'), key(1, 2, 1, 'fly'));
+    expect(samplePose(takeoff, 0.25)).toMatchObject({ action: 'fly', moving: true });
+    expect(samplePose(takeoff, 0.75)).toMatchObject({ action: 'fly', moving: true });
+  });
+
+  it('plays fly rising straight up, and keeps the way it faced', () => {
+    const up = of(key(0, -2, 0, 'idle'), key(0.25, 0, 0, 'walk'), key(0.5, 0, 0, 'idle'), key(1, 0, 2, 'fly'));
+    expect(samplePose(up, 0.75)).toMatchObject({ action: 'fly', moving: true });
+    expect(headingAt(up, 0.75, 10)).toBeCloseTo(Math.PI / 2);
+  });
+
+  it('flies straight over a bump between two fly keyframes, not up and over it', () => {
+    const flight = of(key(0, -2, 1, 'fly'), key(1, 2, 3, 'fly'));
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) expect(heightAt(flight, t)).toBeCloseTo(1 + 2 * t, 6);
+  });
+
+  it('takes off and lands in a straight line from the ground it stands on to the air', () => {
+    const takeoff = of(key(0, -2, 0, 'idle'), key(1, 2, 3, 'fly'));
+    expect(heightAt(takeoff, 0.5)).toBeCloseTo(1.5, 6);
+    const landing = of(key(0, -2, 3, 'fly'), key(1, 0, 0, 'fly'));
+    expect(heightAt(landing, 0.5)).toBeCloseTo(2.5, 6); // down to the top of the bump, 2
+    expect(heightAt(landing, 1)).toBe(2);
+  });
+
+  it('walks over the ground as before when nobody flies', () => {
+    const walk = of(key(0, -2, 0.5), key(1, 2, 0.5, 'walk'));
+    expect(heightAt(walk, 0.5)).toBe(2.5);
+    expect(heightAt(walk, 0.25)).toBe(0.5);
+  });
+
+  it('keeps a carried rider seated, and as far above its carrier all the way', () => {
+    const eagle = of(key(0, -2, 1, 'fly'), key(1, 2, 3, 'fly'));
+    const dwarf = of(key(0, -2, 1.6, 'sit'), key(1, 2, 3.6, 'sit'));
+    for (const t of [0.1, 0.5, 0.9]) {
+      const rider = samplePose(dwarf, t), carrier = samplePose(eagle, t);
+      expect(rider).toMatchObject({ action: 'sit', moving: true, x: carrier.x, z: carrier.z });
+      expect(heightAt(dwarf, t) - heightAt(eagle, t)).toBeCloseTo(0.6, 6);
+    }
+  });
+
+  it('gets a rider up with its carrier from where it stands, still seated', () => {
+    const dwarf = of(key(0, 0, 0.6, 'sit'), key(1, 0, 2.6, 'sit'));
+    expect(samplePose(dwarf, 0.5)).toMatchObject({ action: 'sit', moving: true });
+    expect(heightAt(dwarf, 0.5)).toBeCloseTo(3.6, 6);
+  });
+
+  it('walks a rider who gets down: only sit at both ends is carried', () => {
+    const down = of(key(0, -2, 1, 'sit'), key(1, 2, 0, 'idle'));
+    expect(samplePose(down, 0.5)).toMatchObject({ action: 'walk', moving: true });
   });
 });
 

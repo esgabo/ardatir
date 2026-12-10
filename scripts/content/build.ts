@@ -837,6 +837,12 @@ export function buildContent(contentDir: string): BuildResult {
           R.error(sf, `${what}.action: unknown action ${JSON.stringify(k.action)}; one of ${TRACK_ACTIONS.join(', ')}`);
         }
         kfs.push({ t: k.t, x: k.x, z: k.z, ...y !== undefined ? { y } : {}, ...k.action ? { action: k.action as Keyframe['action'] } : {}, ...look ? { look } : {}, ...typeof k.unseen === 'boolean' ? { unseen: k.unseen } : {}, ...k.thought ? { thought: text(sf, k.thought, `${what}.thought`) } : {} });
+        // Only the keyframe a move goes to says it flies, so one that leaves the air without
+        // saying so would walk, or run, down through it.
+        const from = kfs.at(-2), to = kfs.at(-1)!;
+        if (from?.action === 'fly' && (from.y ?? 0) > 0 && to.action !== 'fly' && Math.hypot(to.x - from.x, to.z - from.z) > 1e-3) {
+          R.error(sf, `${what}: walks or runs down from the air; a move leaving a "fly" keyframe above the ground ends on "fly" (land with a "fly" keyframe where it comes down)`);
+        }
       });
       tracks.push({ characterId: tr.characterId, keyframes: kfs, ...model ? { model } : {}, ...becomes ? { becomes } : {} });
     });
