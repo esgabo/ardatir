@@ -154,6 +154,15 @@ A figure faces the way it last walked, which is wrong for one who has sat down t
 
 A figure that `sit`s or `play`s (an instrument, seated) is put on its seat with `y` = **the seat's height above the ground − the pose's hip height** (how high the hips are in that figure's seated clip, in tile units), so `y` is often negative for a low seat. A figure moving between two keyframes still walks or runs, so give it a `sit` keyframe where it arrives and another where it gets up. The build warns when two figures end up in the same spot (`stand inside each other`), since nothing pushes them apart at render time — where everyone stands is the staging's composition, and has to stay a pure function of `t`.
 
+Out of sight, `unseen`:
+
+```yaml
+      - { t: 0.4, x: 1.2, z: -0.6, unseen: true }    # Bilbo slips on the Ring
+      - { t: 0.7, x: 3.0, z: -1.4, unseen: false }   # and takes it off
+```
+
+From a keyframe with `unseen: true` the figure can't be seen, until one says `unseen: false`; keyframes that say neither change nothing. It is drawn faint and cool so a visitor can still follow it, fading over 0.4 s, with a gold glint at the hand as it goes (`docs/DESIGN.md` §9.2). It walks, thinks and is heard as before, so give it the action it is really doing: use `unseen` for the Ring, not `hide`.
+
 ### `camera`: how the scene is framed
 
 Without it the whole tile is always in frame, which is right outdoors and much too far away for

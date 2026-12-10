@@ -1387,6 +1387,16 @@ ground cannot say is that a character is standing **on** something the kit built
   over 0.8 s, holding still. The keyframe is the **middle of the body**, and the head lies away
   from `look`. The crowding check counts a sleeper as the strip of floor it covers, not a spot.
   A model with its own `sleep` clip is left to it.
+- **Unseen is a keyframe's `unseen`** (#251): Bilbo with the Ring on. It holds from that keyframe
+  until one says `false`, and `unseenAt` (`src/timeline.ts`) eases it over 0.4 s, from the
+  keyframes alone. The figure is drawn **faint, not hidden**: a visitor watching muted must see
+  that it can't be seen and still follow where it goes. `src/scene/unseen.ts` holds the look
+  (about a third of its opacity, a cool tint, a little cool light so it is not lost at night) on
+  copies of the figure's materials, since a model's are shared by every figure that uses it. It
+  casts no sun shadow past half way (a full shadow under a faint figure reads wrong) and keeps a
+  fainter contact shadow, so `high` and `low` look alike. A short gold glint shines at the left
+  hand as it goes, not as it comes back. Thoughts, footsteps and the crowding check are as for
+  anyone. Instead of `hide`, which says crouching.
 - **The kit events are held to their ground** (`tests/groundStaging.test.ts`, #208): nobody at
   rest has anything the kit built through their middle (plants apart), whoever sits is on the
   seat, Beorn's table is walked round and the bridge at Bywater is crossed on its deck. Nothing
