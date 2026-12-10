@@ -1779,7 +1779,7 @@ function frame(): void {
   // The scene waits a moment for its first words, counted in real time: dt is capped, and a slow
   // device would wait many times longer.
   if (running() && !narration.holds(elapsed)) {
-    playhead = Math.min(playhead + dt, clock.duration);
+    playhead = narration.advance(playhead, dt, elapsed); // a playing voice leads it (#239)
     state.t = clock.tAt(playhead);
     if (playhead >= clock.duration) setPlaying(false);
   }

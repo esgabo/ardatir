@@ -59,7 +59,7 @@ function frontDoorAudio(event: EventDetail, lang: Lang, Player: typeof Narration
   const asked: string[] = [];
   const player = new Player(event, pickAudio(Object.keys(event.audioFiles ?? {}) as Lang[], lang), { duration: event.durationSeconds }, (src) => {
     asked.push(src);
-    return { paused: true, seeking: false, readyState: 0, currentTime: 0, play: async () => {}, pause: () => {}, load: () => {}, removeAttribute: () => {}, addEventListener: () => {} };
+    return { paused: true, seeking: false, ended: false, readyState: 0, currentTime: 0, play: async () => {}, pause: () => {}, load: () => {}, removeAttribute: () => {}, addEventListener: () => {} };
   });
   for (const playing of [false, true]) {
     player.holds(0);
