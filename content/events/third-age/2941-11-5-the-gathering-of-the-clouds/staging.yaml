@@ -20,8 +20,9 @@
 #
 # Cast: thorin, bilbo (characters/bilbo/bilbo-travel.glb), balin, dwalin, fili, kili, dori, nori,
 #   ori, oin, gloin, bifur, bofur, bombur (existing); bard (to make, characters/bard/bard.glb,
-#   #259); roac and the old thrush (to make, #267). Crowd: the herald and the hosts as armies of
-#   men-of-lake-town and elves-of-mirkwood (#253). Props: the wall, the trumpet, bow and shield.
+#   #259); roac and the old thrush (to make, #267). The herald is one figure with his own track, in
+#   the look of a man of Lake-town (no character file yet), not part of a crowd. Crowd: the hosts as
+#   armies of men-of-lake-town and elves-of-mirkwood (#253). Props: the wall, the trumpet, bow and shield.
 stage: diorama
 duration: 36
 narration:
@@ -51,7 +52,7 @@ tracks:
     keyframes:
       - { t: 0, x: 3.4, z: -3.2, action: idle, thought: { en: "A bird, chattering. If only we knew its speech.", es: Un pájaro que parlotea. Si entendiéramos su lengua... } }
       - { t: 0.14, x: 3.4, z: -3.2, action: idle, thought: { en: "A raven! Speak, old friend. What news?", es: "¡Un cuervo! Habla, viejo amigo. ¿Qué noticias traes?" } }
-      - { t: 0.3, x: 3.4, z: -3.2, action: idle, thought: { en: "Dead! Then not one coin of it goes to anyone.", es: "¡Muerto! Pues ni una moneda será para nadie." } }
+      - { t: 0.3, x: 3.4, z: -3.2, action: idle, thought: { en: "Peace? With an army marching on my gate?", es: "¿Paz? ¿Con un ejército marchando hacia mi puerta?" } }
       - { t: 0.46, x: 4, z: -4, action: talk, thought: { en: Send for Dáin. Build the wall., es: Que venga Dáin. Levantad el muro. } }
       - { t: 0.62, x: 3.6, z: -3.4, action: talk, thought: { en: Not one coin while you stand armed at my gate., es: Ni una moneda mientras estéis armados ante mi puerta. } }
       - { t: 0.8, x: 3.6, z: -3.4, action: fight, thought: { en: There is my answer., es: Ahí tenéis mi respuesta. } }
