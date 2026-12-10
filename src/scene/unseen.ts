@@ -21,6 +21,8 @@ export const UNSEEN = {
 };
 
 export interface Veil {
+  /** What was last set. */
+  readonly amount: number;
   /** 0 as the figure is, 1 unseen. */
   set(amount: number): void;
   /** Puts the figure's own materials back and frees the copies. */
@@ -47,8 +49,11 @@ export function createVeil(body: THREE.Object3D): Veil {
   }));
   const white = new THREE.Color(1, 1, 1);
   const tint = new THREE.Color(UNSEEN.tint);
+  let on = 0;
   return {
+    get amount() { return on; },
     set(amount) {
+      on = amount;
       for (const [own, copy] of copies) {
         copy.opacity = own.opacity * (1 - (1 - UNSEEN.opacity) * amount);
         copy.color.copy(own.color).multiply(white.clone().lerp(tint, amount));
