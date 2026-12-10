@@ -18,6 +18,8 @@ export interface Spot {
   z: number;
   /** Roughly how wide the figure is on the ground. */
   radius: number;
+  /** This disc's share of the others' darkness: under 1 for a figure that can't be seen. */
+  strength?: number;
 }
 
 export interface ContactShadows {
@@ -72,7 +74,7 @@ export function createContactShadows(): ContactShadows {
       material.opacity = Math.min(1, Math.max(0, strength));
       group.visible = material.opacity > 0.01;
       while (discs.length < spots.length) {
-        const disc = new THREE.Mesh(geometry, material);
+        const disc = new THREE.Mesh(geometry, material.clone()); // its own, to be fainter than the rest
         disc.rotation.x = -Math.PI / 2;
         disc.renderOrder = 1; // after the ground, so it blends onto what is already there
         discs.push(disc);
@@ -84,12 +86,14 @@ export function createContactShadows(): ContactShadows {
         if (!spot) return;
         disc.position.set(spot.x, spot.y + LIFT, spot.z);
         disc.scale.setScalar(spot.radius * 2);
+        (disc.material as THREE.MeshBasicMaterial).opacity = material.opacity * (spot.strength ?? 1);
       });
     },
     dispose() {
       group.removeFromParent();
       geometry.dispose();
       material.dispose();
+      for (const disc of discs) (disc.material as THREE.Material).dispose();
       texture.dispose();
     },
   };

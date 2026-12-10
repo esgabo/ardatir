@@ -164,6 +164,45 @@ export function strideSeconds(
   return s;
 }
 
+// ---- Unseen: the Ring (#251) ----
+
+/** Seconds of event time a figure takes to fade out of sight, or back. */
+export const UNSEEN_SECONDS = 0.4;
+/** How far into that fade the gold glint at the hand is brightest: while there is still a hand to see. */
+const GLINT_PEAK = 0.3;
+
+/** The fade under way at t: from what, towards what (0 seen, 1 unseen), and how far through (0 → 1). */
+function unseenFade(track: Track, t: number, eventSeconds: number): { from: number; to: number; u: number } {
+  let from = 0, to = 0, since = -Infinity;
+  const through = (time: number) => (eventSeconds > 0 ? ((time - since) * eventSeconds) / UNSEEN_SECONDS : 1);
+  const at = (time: number) => from + (to - from) * smooth(through(time));
+  for (const k of track.keyframes) {
+    if (k.t > t) break;
+    if (k.unseen === undefined || Number(k.unseen) === to) continue;
+    from = k.t <= 0 ? Number(k.unseen) : at(k.t); // unseen from the start: nothing to fade from
+    to = Number(k.unseen);
+    since = k.t;
+  }
+  return { from, to, u: Math.min(1, Math.max(0, through(t))) };
+}
+
+/**
+ * How unseen a figure is at t: 0 seen, 1 unseen, eased after each change a keyframe's `unseen`
+ * makes (it holds until another says otherwise). From the keyframes alone, so a scrub or a deep
+ * link finds the same.
+ */
+export function unseenAt(track: Track, t: number, eventSeconds: number): number {
+  const { from, to, u } = unseenFade(track, t, eventSeconds);
+  return from + (to - from) * smooth(u);
+}
+
+/** How bright the glint at the hand is at t (0 → 1): only while the figure is going unseen. */
+export function glintAt(track: Track, t: number, eventSeconds: number): number {
+  const { from, to, u } = unseenFade(track, t, eventSeconds);
+  if (to !== 1 || from === 1) return 0;
+  return u < GLINT_PEAK ? smooth(u / GLINT_PEAK) : 1 - smooth((u - GLINT_PEAK) / (1 - GLINT_PEAK));
+}
+
 // ---- Crowding: two figures in the same spot (#81) ----
 
 /**
