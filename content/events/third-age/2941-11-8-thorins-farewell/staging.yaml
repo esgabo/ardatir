@@ -11,7 +11,7 @@
 #   wake: Bilbo is not yet in the camp; Gandalf waits, Thorin lies in the tent.
 #   camp: Bilbo is carried in by the searcher, who leaves; Gandalf, arm in a sling, leads him to the
 #     tent.
-#   words: Bilbo kneels by the pallet; Thorin takes back his words and deeds at the Gate.
+#   words: Bilbo kneels by the pallet; Thorin unsays what he said and did at the Gate.
 #   wisdom: Thorin praises Bilbo's courage and good sense.
 #   grief: Thorin dies; Gandalf stays; Bilbo goes out alone to sit and weep.
 #
@@ -38,7 +38,7 @@ tracks:
     keyframes:
       - { t: 0, x: 4.5, z: -2.7, action: hide, thought: { en: "Where is the burglar? I would see him before I go.", es: "¿Dónde está el saqueador? Quiero verlo antes de partir." } }
       - { t: 0.42, x: 4.5, z: -2.7, action: hide, thought: { en: "Not as enemies. Forgive me, old friend.", es: "Como enemigos, no. Perdóname, viejo amigo." } }
-      - { t: 0.62, x: 4.5, z: -2.7, action: hide, thought: { en: "A good meal and a song. You had the right of it, burglar.", es: "Una buena comida y una canción. Tenías razón, saqueador." } }
+      - { t: 0.62, x: 4.5, z: -2.7, action: hide, thought: { en: "A full table and a song. Your Shire knew best, burglar.", es: "Una mesa llena y una canción. Tu Comarca sabía más, saqueador." } }
       - { t: 0.8, x: 4.5, z: -2.7, action: hide }
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)

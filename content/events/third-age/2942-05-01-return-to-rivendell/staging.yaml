@@ -7,7 +7,8 @@
 #   are told only.
 #
 # Order: passage by passage.
-#   arrive: Bilbo and Gandalf come down into the valley; the elves sing from the trees.
+#   arrive: Bilbo and Gandalf come down into the valley leading their tired ponies; the elves sing
+#     from the trees.
 #   tales: at the house Bilbo tells his story to Elrond and the elves.
 #   drowsy: Bilbo settles half asleep while Gandalf and Elrond talk apart.
 #   news: Bilbo overhears that the Necromancer has been driven out.
@@ -16,7 +17,7 @@
 # Hour: evening at arrive, dusk at tales and drowsy, night from news on.
 #
 # Cast: bilbo (characters/bilbo/bilbo-travel.glb), gandalf, elrond (existing). Crowd: elves among
-#   the trees. Props: cups and a table.
+#   the trees. Props: Bilbo's and Gandalf's ponies and a baggage pony (ch. 19), cups and a table.
 stage: diorama
 # As long as its recordings, so that muted or heard the walkers walk (#222).
 duration: 49
