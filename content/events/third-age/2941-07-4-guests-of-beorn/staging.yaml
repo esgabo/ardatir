@@ -26,7 +26,8 @@
 #   gifts morning.
 #
 # Cast: bilbo (characters/bilbo/bilbo-travel.glb), gandalf and the thirteen dwarves
-#   (characters/<id>/<id>.glb, existing); beorn (to make, characters/beorn/beorn.glb, #260).
+#   (characters/<id>/<id>.glb, existing); beorn (characters/beorn/beorn.glb, #260; at the meeting,
+#   leaning on his axe, characters/beorn/beorn-axe.glb).
 #   Sleepers need the `sleep` clip (#257). Props: Beorn's axe, bowls of honey and cream, mead,
 #   packs; ponies as kit dressing only.
 stage: diorama
