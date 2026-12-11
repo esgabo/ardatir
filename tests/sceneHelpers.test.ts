@@ -104,6 +104,12 @@ describe('expectNoCrowding', () => {
     ] });
     expect(() => expectNoCrowding(run)).toThrow(/bilbo and frodo at t = 0: 0\.443/);
   });
+  it('compares levels as drawn on the ground it is given: a hoverer over a hollow is not in one on a mound', () => {
+    const mound = (x: number) => (x < 0.2 ? 1.5 : 0);
+    const scene = detail({ tracks: [track('bilbo', at(0, 0)), track('dwalin', { ...at(0.4, 0), action: 'fly' })] });
+    expect(() => expectNoCrowding(scene)).toThrow(/bilbo and dwalin/);
+    expectNoCrowding(scene, 100, mound);
+  });
   it('fails a character it does not know, rather than taking it for one of scale 1', () => {
     expect(() => expectNoCrowding(detail({ tracks: [track('nobody-at-all', at(0, 0))] }))).toThrow(/nobody-at-all/);
   });
