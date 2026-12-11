@@ -9,7 +9,8 @@ import { buildContent } from '../scripts/content/build.ts';
 import type { Beast, EventDetail, Lang } from '../src/data/types.ts';
 import { LANGS } from '../src/data/types.ts';
 import { EventClock } from '../src/eventClock.ts';
-import { sitY } from '../src/scene/seats.ts';
+import { framingAt, HALF_HEIGHT, PHONE_ASPECT, zoomForShot } from '../src/scene/framing.ts';
+import { FIGURE_HEIGHT, sitY } from '../src/scene/seats.ts';
 import { doorOpen } from '../src/scene/sets.ts';
 import { onTile, samplePose } from '../src/timeline.ts';
 import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable } from './helpers/scene.ts';
@@ -144,10 +145,13 @@ describe('the order of the scene', () => {
     expect(apart(at('dwalin', mounts('bilbo')), at('bilbo', mounts('bilbo')))).toBeLessThan(1.3);
   });
 
-  it('away: Gandalf comes up only after they have started', () => {
-    for (const t of between(0, setsOff())) expect(at('gandalf', t).x, `${t}`).toBeLessThan(0);
-    expect(at('gandalf', 1).x).toBeGreaterThan(0);
-    expect(onTile(at('gandalf', 1))).toBe(true);
+  // Ch. 2: he catches up with them on the road, on a white horse, once they have been riding a
+  // while, which is past the end of this scene.
+  it('away: Gandalf stays at Bag End, and they set out without him', () => {
+    for (const t of between(passage('away'), 1)) {
+      expect(apart(at('gandalf', t), BAG_END), `${t}`).toBeLessThan(1.2);
+      expect(at('gandalf', t).moving, `${t}`).toBe(false);
+    }
   });
 
   it('away: they ride out east, together', () => {
@@ -156,6 +160,14 @@ describe('the order of the scene', () => {
     expect(onTile(at('bilbo', 1))).toBe(true);
   });
 });
+
+/**
+ * What shows of a rider above their pony, about three fifths of their standing height, in tile
+ * units; and the pixels a height draws as on a 390×844 phone.
+ */
+const riding = (id: string) => 0.6 * FIGURE_HEIGHT * scaleOf(id);
+const phonePixels = (t: number, height: number) =>
+  (844 / (2 * HALF_HEIGHT)) * zoomForShot(framingAt(scene.camera, t)!, PHONE_ASPECT) * height * Math.sqrt(2 / 3);
 
 describe('what is seen', () => {
   const NAMED: Record<string, string[]> = {
@@ -176,9 +188,15 @@ describe('what is seen', () => {
     }
   });
 
+  it('draws the riders well over 20 px tall on a phone, as they halt, mount and end', () => {
+    for (const t of [halted(), mounts('balin'), mounts('bilbo'), 1]) for (const id of ['thorin', 'bilbo']) {
+      expect(phonePixels(t, riding(id)), `${id} at ${t}`).toBeGreaterThanOrEqual(26);
+    }
+  });
+
   it('Bilbo is followed down the lane, and out along it', () => {
     for (const t of [...between(passage('run'), passage('away')), ...between(setsOff(), 1)]) {
-      expectInFrame(scene, t, ['bilbo'], 0);
+      expectInFrame(scene, t, ['bilbo']);
       expectOnPhone(scene, t, ['bilbo']);
     }
   });
@@ -246,7 +264,6 @@ describe('what is heard and thought', () => {
     expect(thought('balin', /came/i)).toBeGreaterThanOrEqual(passage('away'));
     expect(thought('bilbo', /handkerchief/i)).toBeLessThan(first((t) => at('bilbo', t).action === 'run'));
     expect(thought('bilbo', /I came/)).toBeGreaterThanOrEqual(passage('away'));
-    expect(thought('gandalf', /handkerchiefs/i)).toBeGreaterThan(setsOff());
   });
 
   it('can be read muted', () => expectReadable(scene));

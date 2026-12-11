@@ -1388,8 +1388,9 @@ ground cannot say is that a character is standing **on** something the kit built
   writes their keyframes from the beast's (`mounted`: seated, `y` = the saddle less their
   seated hip height, above the ground under the beast), so the stage, the tests and the
   crowding check see an ordinary track. A beast takes a strip of ground, as a sleeper does,
-  and casts the rider's contact shadow. There is no mounting animation: the rider is up in one
-  moment, standing beside the beast just before. Horses with riders elsewhere (the
+  and casts the rider's contact shadow. Mounting is a cut, with no
+  glide, turn or cross-fade: the rider stands at the beast's flank until `from`, and in that
+  instant is on its back, facing as it does. Horses with riders elsewhere (the
   Elvenking's hunt, Gandalf's) can use the same list.
 - **Pace** (#222, #252): in the kit events walks are 1.0 to 1.6 m/s and runs 1.6 to 4.5, on the
   muted clock and on each recording (`tests/groundStaging.test.ts`). Flights have no band.

@@ -18,8 +18,9 @@
 #     the inn's door, where Balin keeps watch. Gandalf stays behind (ch. 2).
 #   away: the others ride round the corner from the village, one pony small and empty beside
 #     Bilbo's door. Balin and Bilbo get up on theirs, Bilbo in Dwalin's spare hood and cloak, and
-#     they ride out together. Gandalf comes down after them, on foot: we have no horse for him,
-#     and his white one, his handkerchiefs and Bilbo's pipe are a thought at the end (ch. 2).
+#     they ride out together. Gandalf is not with them: in ch. 2 he catches them up on the road,
+#     on a white horse, with handkerchiefs and Bilbo's pipe, once they have ridden a while, which
+#     is past this scene's end.
 #
 # Hour: morning, relief, note, eleven and run morning; away day.
 #
@@ -48,9 +49,9 @@ camera:
   - { t: 0.685, x: -4.8, z: -0.7, width: 5.5, portrait: 4.0 }
   - { t: 0.725, x: -2.2, z: 0.7, width: 6.5, portrait: 4.6 }
   - { t: 0.7743, x: 0.9, z: 0.9, width: 6.0, portrait: 4.6 }
-  - { t: 0.88, x: 2.5, z: 1.7, width: 7.2, portrait: 6.0 }
-  - { t: 0.93, x: 2.7, z: 1.8, width: 7.2, portrait: 6.0 }
-  - { t: 1, x: 4.4, z: 2.3, width: 7.4, portrait: 6.0 }
+  - { t: 0.88, x: 2.5, z: 1.7, width: 7.2, portrait: 3.7 }
+  - { t: 0.93, x: 2.7, z: 1.8, width: 7.2, portrait: 3.7 }
+  - { t: 1, x: 4.4, z: 2.3, width: 7.4, portrait: 4.0 }
 # What is heard, only where it is seen: Bag End's own door.
 sound:
   - { t: 0.033, cue: door }
@@ -70,7 +71,7 @@ beats:
 # Each rider but Bilbo and Balin is up from the start: their way is their pony's (`beasts`).
 tracks:
   - characterId: bilbo
-    becomes: [{ t: 0.9032, model: characters/bilbo/bilbo-travel.glb }]
+    becomes: [{ t: 0.8951, model: characters/bilbo/bilbo-travel.glb }]
     keyframes:
       - { t: 0, x: -5.5, z: -2.1, action: idle, thought: { en: "Goodness, is it as late as that?", es: "Vaya, ¿tan tarde es ya?" } }
       - { t: 0.03, x: -5.5, z: -2.1, action: idle }
@@ -96,14 +97,14 @@ tracks:
       - { t: 0.766, x: 1.45, z: 0.75, action: idle, look: { x: 2.05, z: 0.62 } }
       - { t: 0.805, x: 1.45, z: 0.75, action: idle, look: { x: 1.2, z: 3 }, thought: { en: "I came. I really came.", es: "He venido. De verdad he venido." } }
       - { t: 0.8887, x: 1.45, z: 0.75, action: idle }
-      - { t: 0.8979, x: 1.32, z: 1.4, action: idle, look: { x: 1.7, z: 1.4 } }
+      - { t: 0.8945, x: 1.742, z: 1.043, action: idle }
   - characterId: balin
     keyframes:
       - { t: 0, x: 2.05, z: 0.62, action: idle, look: { x: -0.4, z: 1.6 } }
       - { t: 0.778, x: 2.05, z: 0.62, action: talk, look: { x: 1.45, z: 0.75 }, thought: { en: "There he is, out of breath. He came.", es: "Ahí está, sin aliento. Vino." } }
       - { t: 0.82, x: 2.05, z: 0.62, action: idle, look: { x: 0.2, z: 1.4 } }
       - { t: 0.8887, x: 2.05, z: 0.62, action: idle }
-      - { t: 0.9004, x: 2.37, z: 1.4, action: idle, look: { x: 2.75, z: 1.4 } }
+      - { t: 0.8983, x: 2.55, z: 1.101, action: idle }
   - characterId: gandalf
     keyframes:
       - { t: 0, x: -7.6, z: -0.9, action: idle }
@@ -115,18 +116,6 @@ tracks:
       - { t: 0.33, x: -4.75, z: -1.55, action: talk, look: { x: -5.48, z: -1.45 }, thought: { en: "Late as ever. The note is on the mantelpiece.", es: "Siempre tarde. La nota está en la repisa." } }
       - { t: 0.4, x: -4.75, z: -1.55, action: idle, look: { x: -5.48, z: -1.45 } }
       - { t: 0.685, x: -4.75, z: -1.55, action: idle, look: { x: -3, z: 0.8 } }
-      - { t: 0.8554, x: -4.75, z: -1.55, action: walk }
-      - { t: 0.8641, x: -5.05, z: -1, action: walk }
-      - { t: 0.8769, x: -5.15, z: -0.08, action: walk }
-      - { t: 0.8904, x: -4.2, z: 0.15, action: walk }
-      - { t: 0.9124, x: -2.75, z: 0.8, action: walk }
-      - { t: 0.9153, x: -2.55, z: 0.87, y: 0.141, action: walk }
-      - { t: 0.9239, x: -1.94, z: 0.97, y: 0.097, action: walk }
-      - { t: 0.9322, x: -1.35, z: 1.1, y: 0.113, action: walk }
-      - { t: 0.9353, x: -1.15, z: 1.2, action: walk }
-      - { t: 0.9474, x: -0.4, z: 1.65, action: walk }
-      - { t: 0.9605, x: 0.4, z: 2.15, action: walk }
-      - { t: 0.9698, x: 1, z: 2.45, action: idle, look: { x: 7, z: 2.4 }, thought: { en: "Handkerchiefs, and your pipe!", es: "¡Pañuelos, y tu pipa!" } }
 # Pairs, first to last: thorin fili, kili dori, nori ori, balin's and gloin, dwalin oin, the little
 # one and bifur, bofur bombur.
 beasts:
@@ -256,7 +245,7 @@ beasts:
     model: props/pony/pony-bay.glb
     rider: balin
     saddle: 0.69
-    from: 0.9057
+    from: 0.899
     keyframes:
       - { t: 0, x: 0.24, z: -10.34 }
       - { t: 0.68096, x: 0.24, z: -10.34 }
@@ -333,7 +322,7 @@ beasts:
     scale: 0.82
     rider: bilbo
     saddle: 0.566
-    from: 0.9032
+    from: 0.8951
     keyframes:
       - { t: 0, x: 0.24, z: -12.3 }
       - { t: 0.68096, x: 0.24, z: -12.3 }
