@@ -246,11 +246,11 @@ export function createDioramaStage(
         fig.position.set(pose.x, feet + bob, pose.z);
         fig.rotation.y = headingAt(track, t, eventSeconds);
         fig.scale.y = lowered(pose.action, model?.clips) ? 0.75 : 1;
-        // Whatever stands for the figure lies down to sleep, unless a model's own clip does it.
+        // Whatever stands for the figure lies down (asleep, or laid out), unless a model's own clip does it.
         const body = shown?.object ?? fig.getObjectByName('placeholder');
         if (body) {
-          const lying = shown?.clips.has('sleep') ? 0 : lyingAt(track, t, eventSeconds);
-          lieDown(body, lying, FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1));
+          const { amount, back } = lyingAt(track, t, eventSeconds, shown?.clips);
+          lieDown(body, amount, FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1), back);
         }
         const unseen = unseenAt(track, t, eventSeconds);
         if (body && (unseen > 0 || veils.has(body))) veilOf(body).set(unseen);
