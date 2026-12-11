@@ -9,11 +9,12 @@ Our own design, from The Hobbit, chapter 4, and the scene brief at the top of th
 `staging.yaml`. The tile is a cut-away of the mountain: solid rock with three hollows in it.
 
   * The cave on the pass, at the south-east (the camera's corner), where the company shelters.
-    It is dry and bare; it opens to the storm over a low lip at the corner, and in its north wall
-    is the crack the goblins come through (`sink-crack`, a plug of rock a staging takes out and puts
-    back).
-  * The way down: a wide gallery running north-west from the cave, the floor falling as it goes,
-    and a second, narrower tunnel round the north of the rock between them (Gandalf's way).
+    It is dry, empty and closed all round but its mouth (it opens to the storm over a low lip at the
+    corner) and one narrow gap in its back wall: the crack the goblins come through, filled by
+    `sink-crack`, a plug of rock a staging takes out and puts back. The gap is the only way on.
+  * The way down: the gap opens onto a wide gallery running north-west, the floor falling as it
+    goes, and a second, narrower tunnel round the north of the rock from the east edge (Gandalf's
+    way), which does not meet the cave.
   * The Great Goblin's cavern at the north-west, the lowest ground in the tile, with three fires
     in stone bowls, the flat stone he sits on, tunnel mouths in its walls and the rubbish of a
     town of goblins.
@@ -23,9 +24,10 @@ the height climbs), so nobody can stand in it by accident. Over each hollow lies
 `cover-cavern` and `cover-cave`, which the staging lifts away like the lid of a doll's house: the
 walls at the back stay, the front is low, and the camera looks in from the south-east.
 
-Underground, the light is the preset's and the fires': `glow-fire*` is the three fires and
-`fx-fire` the one hearth light that comes up in `firelight`; `fx-lamp-*` are torches on the
-gallery walls.
+Underground, the light is the preset's and the fires': each fire's flame is a `burn-fire-<k>`
+part with an `fx-fire-<k>` marker under it, so the staging lights it (amount 1) and puts it out
+(0) and the one fire light follows; there is no plain hearth marker. `fx-lamp-*` are torches on
+the gallery walls.
 
 Everything shared with the other tiles is in `kit.py`.
 """
@@ -77,13 +79,14 @@ SEAT_TOP = 0.46
 # The hollows, as (kind, ...) in the site's x, z. A point's `sd` is its signed distance to the
 # nearest of them: negative inside, positive in the rock.
 CAVERN = ('ellipse', -3.5, -3.9, 3.3, 3.2)
-GALLERY = ('band', [(-2.6, -2.8), (0.0, 0.0), (2.4, 2.4)], 2.7)
-CAVE = ('ellipse', 3.9, 2.9, 3.0, 2.8)
-MOUTH = ('band', [(4.8, 3.8), (7.8, 6.8)], 2.6)
-NORTH_UP = ('band', [(5.6, 0.5), (6.1, -2.2), (6.0, -4.8)], 1.05)
+GALLERY = ('band', [(-2.6, -2.8), (-1.4, -1.4)], 2.8)       # the way down ends short of the cave
+CAVE = ('ellipse', 4.2, 3.1, 2.8, 2.7)                      # closed all round but the mouth and one gap
+MOUTH = ('band', [(5.0, 4.0), (7.8, 6.8)], 2.6)
+PASS = ('band', [(-0.6, -0.6), (1.0, 0.7), (2.4, 1.6)], 0.8)  # the gap in the cave's back wall: the crack
+NORTH_UP = ('band', [(7.6, -1.2), (6.3, -1.9), (6.0, -4.8)], 1.05)
 NORTH_END = ('ellipse', 5.7, -4.9, 1.5, 1.4)
 NORTH_WEST = ('band', [(5.5, -4.5), (2.5, -4.15), (0.0, -3.9), (-1.8, -3.7)], 1.05)
-HOLLOWS = [CAVERN, GALLERY, CAVE, MOUTH, NORTH_UP, NORTH_END, NORTH_WEST]
+HOLLOWS = [CAVERN, GALLERY, CAVE, MOUTH, PASS, NORTH_UP, NORTH_END, NORTH_WEST]
 
 
 def _sd(shape, x, z):
@@ -141,6 +144,11 @@ KEEP = staged_points()
 
 def clear(x, z, r=0.8):
     return all(math.dist((x, z), p) > r for p in KEEP)
+
+
+def in_cave_side(x, z):
+    """On the cave's side of the plug, or in the gap itself: kept bare, a dry empty cave."""
+    return x + z > 0.9 and _sd(CAVERN, x, z) > 0.5 and _sd(GALLERY, x, z) > -0.2 or min(_sd(CAVE, x, z), _sd(MOUTH, x, z), _sd(PASS, x, z)) < 0.6
 
 
 def on_floor(x, z, margin=0.5):
@@ -258,42 +266,48 @@ def in_cave(x, z):
 
 # --- the cave on the pass -----------------------------------------------------------------------
 
-CRACK = (3.3, 0.15)       # in the cave's north wall: the slit the goblins come through
+CRACK = (1.0, 0.7)        # in the gap in the cave's back wall: the plug the goblins come through
 crack_parts = []
 
 
 def crack():
-    """The slit in the back wall, dark inside, with a plug of rock a staging can take out and put back."""
+    """The gap in the cave's back wall, shut by a plug of rock a staging can take out and put back.
+    The cave's own wall faces the camera; the plug fills the gap across it, a dark seam down its face."""
     x, z = CRACK
-    y = base_height(x, z + 0.55)
-    # the recess: a tall dark wedge cut into the face, with ragged lips
-    bx((x, y + 0.85, z - 0.1), (0.62, 1.7, 0.5), OPENING, taper=0.7)
-    for side in (-1, 1):
-        for k in range(4):
-            bx((x + side * (0.38 + 0.02 * k), y + 0.25 + 0.42 * k, z + 0.08), (0.26, 0.4, 0.4),
-               GRANITE_DARK if k % 2 else GRANITE, rot=0.3 * side * (k % 3 - 1))
-    # the plug: what the crack is when it is shut (`sink-crack`)
+    y = base_height(x, z)
+    ang = math.atan2(1.6 - -0.6, 2.4 - -0.6)                 # the gap runs this way, to the cave
+    across = -(ang + math.pi / 2)
     into(crack_parts)
-    bx((x, y + 0.85, z + 0.22), (0.62, 1.75, 0.34), GRANITE_WARM, taper=0.75)
-    for k in range(4):
-        bx((x + (k % 2 - 0.5) * 0.2, y + 0.3 + 0.4 * k, z + 0.34), (0.3, 0.3, 0.12), GRANITE_DARK)
+    bx((x, y + 0.95, z), (2.0, 1.9, 0.55), GRANITE_WARM, taper=0.85, rot=across)
+    for k in range(5):                                       # ragged top and face blocks
+        off = (k - 2) * 0.38
+        ox, oz = math.cos(ang + math.pi / 2) * off, math.sin(ang + math.pi / 2) * off
+        bx((x + ox, y + 1.7 + 0.12 * (k % 2), z + oz), (0.5, 0.45, 0.6), GRANITE_DARK if k % 2 else GRANITE,
+           rot=across + 0.2 * (k - 2))
+    # the seam: a thin dark line down the cave-side face, which is what the eye reads as a crack
+    fx_, fz_ = x + math.cos(ang) * 0.3, z + math.sin(ang) * 0.3
+    bx((fx_, y + 0.9, fz_), (0.1, 1.7, 0.05), OPENING, rot=across)
+    bx((fx_ + math.cos(ang + math.pi / 2) * 0.12, y + 1.4, fz_ + math.sin(ang + math.pi / 2) * 0.12),
+       (0.08, 0.7, 0.05), OPENING, rot=across + 0.4)
     out_of()
 
 
 def cave_things():
     """Fallen rock, dust and the wet at the mouth."""
     rnd = lp.seeded(61)
+    placed_rocks = 0
     for k in range(34):
-        x, z = rnd.uniform(0.6, 7.0), rnd.uniform(-0.5, 7.0)
-        if sd(x, z) > -0.45 or not clear(x, z, 0.7) or math.dist((x, z), CRACK) < 1.2:
+        x, z = rnd.uniform(1.6, 7.0), rnd.uniform(0.6, 7.0)
+        if sd(x, z) > -0.45 or not clear(x, z, 0.7) or math.dist((x, z), CRACK) < 1.6 or placed_rocks >= 9:
             continue
         r = rnd.uniform(0.07, 0.17)
         rock((x, base_height(x, z) + r * 0.2, z), r, 200 + k, mat=GRANITE_DARK if k % 2 else GRANITE, moss=False)
-    for k, (x, z, rx, rz) in enumerate(((5.1, 5.4, 0.55, 0.3), (6.3, 5.9, 0.5, 0.28), (4.6, 6.2, 0.4, 0.22))):
+        placed_rocks += 1
+    for k, (x, z, rx, rz) in enumerate(((6.6, 6.2, 0.5, 0.28), (7.1, 6.8, 0.4, 0.22))):   # wet only outside, on the lip
         y = base_height(x, z)
         bl((x, y - 0.012, z), (rx, 0.03, rz), PUDDLE, subdiv=1)
     # the jambs of the mouth, boulders each side of it
-    for k, (x, z, r) in enumerate(((6.7, 2.4, 0.5), (6.9, 3.3, 0.38), (2.9, 6.5, 0.5), (3.7, 6.9, 0.38))):
+    for k, (x, z, r) in enumerate(((7.0, 3.0, 0.5), (7.1, 4.0, 0.38), (3.4, 6.9, 0.5), (4.2, 7.0, 0.38))):
         rock((x, base_height(x, z) + r * 0.3, z), r, 300 + k, mat=GRANITE_DARK, moss=False)
     # a pine bent by the storm, on the lip outside
     px, pz = 6.5, 6.3
@@ -330,21 +344,29 @@ def tunnel_mouths():
 
 
 def fires():
-    """Three fires in stone bowls, red in the dark. Returns where the hearth light stands."""
-    for x, z in FIRES:
+    """Three fires in stone bowls. The bowls and embers are built; each flame is a `burn-fire-<k>` part
+    of its own with an `fx-fire-<k>` marker under it, so the staging puts the fire out (and its light)
+    by taking the part's amount down. Returns the parts and the markers' places."""
+    flames, marks = [], []
+    for n, (x, z) in enumerate(FIRES):
         y = base_height(x, z)
         cyl((x, y, z), 0.46, 0.5, GRANITE_DARK, sides=8)
         bl((x, y + 0.5, z), (0.44, 0.07, 0.44), EMBER, subdiv=0)
+        for k in range(3):                                   # the cairn the bowl stands on
+            a = 2.1 * k
+            rock((x + math.cos(a) * 0.55, y + 0.1, z + math.sin(a) * 0.55), 0.2, 400 + k, mat=GRANITE, moss=False)
+        bucket = []
+        into(bucket)
         for k in range(6):
             a = 6.283 * k / 6 + 0.3
             add(lp.cone(P(x + math.cos(a) * 0.2, y + 0.5, z + math.sin(a) * 0.2),
                         P(x + math.cos(a) * 0.06, y + 1.0 + 0.2 * (k % 3), z + math.sin(a) * 0.06), 0.15, sides=4),
                 GLOW_FIRE)
-        add(lp.cone(P(x, y + 0.5, z), P(x, y + 1.35, z), 0.13, sides=5), GLOW_FIRE_CORE)
-        for k in range(3):                                   # the cairn the bowl stands on
-            a = 2.1 * k
-            rock((x + math.cos(a) * 0.55, y + 0.1, z + math.sin(a) * 0.55), 0.2, 400 + k, mat=GRANITE, moss=False)
-    return (-3.6, base_height(-3.6, -4.4) + 1.4, -4.4)
+        add(lp.cone(P(x, y + 0.5, z), P(x, y + 1.35, z), 0.13, sides=5), GLOW_FIRE)
+        out_of()
+        flames.append((f'burn-fire-{"abc"[n]}', bucket))
+        marks.append((f'fx-fire-{"abc"[n]}', (x, y + 1.0, z)))
+    return flames, marks
 
 
 def seat_and_dais():
@@ -370,7 +392,7 @@ def stalagmites():
         x, z = rnd.uniform(-HALF + 0.5, HALF - 0.5), rnd.uniform(-HALF + 0.5, HALF - 0.5)
         if not (-0.9 < sd(x, z) < -0.2) or not clear(x, z, 0.9):
             continue
-        if any(math.dist((x, z), f) < 1.0 for f in FIRES):
+        if any(math.dist((x, z), f) < 1.0 for f in FIRES) or in_cave_side(x, z):
             continue
         h = rnd.uniform(0.25, 0.7)
         y = base_height(x, z)
@@ -387,7 +409,7 @@ def rubbish():
         if bones >= 14:
             break
         x, z = rnd.uniform(-HALF + 0.5, 3.0), rnd.uniform(-HALF + 0.5, 1.0)
-        if not on_floor(x, z, 0.35) or not clear(x, z, 0.7) or any(math.dist((x, z), f) < 1.0 for f in FIRES):
+        if not on_floor(x, z, 0.35) or not clear(x, z, 0.7) or any(math.dist((x, z), f) < 1.0 for f in FIRES) or in_cave_side(x, z):
             continue
         y = base_height(x, z)
         a = rnd.uniform(0, 3.14)
@@ -434,7 +456,7 @@ def rubbish():
 def torches():
     """Torches on the gallery's walls: a post, a wrapped head, a flame the site lights at dusk. Returns light spots."""
     spots = []
-    for deg, cx, cz in ((135, 0.4, 0.4), (-45, -0.6, -0.6), (-60, 3.6, 2.5), (200, -0.4, -3.9)):
+    for deg, cx, cz in ((135, -1.6, -1.6), (-45, -1.6, -1.6), (100, -3.5, -3.9), (200, -0.4, -3.9)):
         a = math.radians(deg)
         x, z = wall_point(cx, cz, a)
         x, z = x - math.cos(a) * 0.12, z - math.sin(a) * 0.12
@@ -489,7 +511,7 @@ def main():
     crack()
     cave_things()
     tunnel_mouths()
-    fire = fires()
+    flames, fire_marks = fires()
     seat_and_dais()
     stalagmites()
     rubbish()
@@ -504,7 +526,14 @@ def main():
     objs += [walk_object(), decor, plug, cavern_lid, cave_lid]
     tris = triangles(objs)
 
-    empties = [empty('fx-fire', fire), empty('fx-fire-reach', (-6.7, floor(-6.7, -6.7) + 1.0, -6.7))]
+    burn_objs = [lp.finish(name, bucket) for name, bucket in flames]
+    objs += burn_objs
+    empties = []
+    for o, (name, at) in zip(burn_objs, fire_marks):
+        m = empty(name, at)
+        m.parent = o                       # a fire marker under a burn part is that part's own fire
+        m.matrix_parent_inverse = o.matrix_world.inverted()
+        empties.append(m)
     empties += [empty(f'fx-lamp-{k}', at) for k, at in enumerate(lamp_spots)]
 
     print(f'goblin-town: {tris} triangles, {len(kit.parts)} parts, {len(empties)} markers')

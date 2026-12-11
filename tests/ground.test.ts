@@ -112,9 +112,16 @@ describe('the ground of every shipped kit', () => {
     const underMarker = (o: THREE.Object3D): boolean => o.name.startsWith('fx-') || (!!o.parent && underMarker(o.parent));
     const kitMeshes = meshesUnder(set.object).filter((m) => !underMarker(m));
     expect(ground.size).toBeGreaterThan(0);
+    // a flame of a `burn-` part is the fire itself, and is lit, not shadowed (sets.ts)
+    const flame = (m: THREE.Mesh): boolean => {
+      const mats = Array.isArray(m.material) ? m.material : [m.material];
+      let burn = false;
+      for (let p: THREE.Object3D | null = m; p; p = p.parent) burn ||= p.name.startsWith('burn-');
+      return burn && mats.every((x) => x.name.startsWith('glow-fire'));
+    };
     for (const mesh of kitMeshes) {
       const raycast = mesh.raycast === THREE.Mesh.prototype.raycast;
-      expect([mesh.name, raycast, mesh.castShadow]).toEqual([mesh.name, ground.has(mesh), !ground.has(mesh)]);
+      expect([mesh.name, raycast, mesh.castShadow]).toEqual([mesh.name, ground.has(mesh), !ground.has(mesh) && !flame(mesh)]);
     }
     set.dispose();
   });
