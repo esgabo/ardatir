@@ -1,7 +1,8 @@
 // The Elvenking (#258): what content links and what the packed models hold. The Hobbit ch. 8 gives
 // him a crown of berries and red leaves, for it was autumn, and a carved staff of oak in his hand.
 // The staff is a carried thing, so it is a second model of him (#256). Without it he fights with a
-// sword, seen only in `fight`. His hair is dark: gold under that crown is the films' figure.
+// sword, seen only in `fight`. The chapter gives him golden hair too; what keeps him clear of the
+// films' figure is the book's crown, a low wreath of leaves and berries and no tall spikes.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -77,7 +78,7 @@ describe('the Elvenking', () => {
   });
 
   // The crown is how he is told from the other elves at the default framing.
-  it('wears a crown of red leaves and berries above his head', async () => {
+  it('wears a crown of red leaves and berries about his head', async () => {
     const m = await load('thranduil');
     const height = m.box.max.y - m.box.min.y;
     let red = 0;
@@ -94,10 +95,31 @@ describe('the Elvenking', () => {
     });
     expect(red).toBeGreaterThan(40);
   });
+
+  it.each(MODELS)('%s wears it low: nothing of it stands tall over his head', async (id) => {
+    const m = await load(id);
+    let crown = -Infinity;
+    let hair = -Infinity;
+    m.scene.traverse((o) => {
+      const mesh = o as THREE.SkinnedMesh;
+      if (!mesh.isSkinnedMesh) return;
+      const index = mesh.geometry.getAttribute('skinIndex');
+      const colour = mesh.geometry.getAttribute('color');
+      for (let i = 0; i < colour.count; i++) {
+        if (mesh.skeleton.bones[index.getX(i)].name !== 'head') continue;
+        const p = mesh.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(mesh.matrixWorld);
+        const [r, g, b] = [colour.getX(i), colour.getY(i), colour.getZ(i)];
+        if (r > 2.5 * g && r > 2.5 * b) crown = Math.max(crown, p.y);
+        else if (r > 0.5 && g > 0.3 && b < 0.25) hair = Math.max(hair, p.y);
+      }
+    });
+    // no further than 2 cm over the top of his hair
+    expect(crown - hair).toBeLessThan(0.02);
+  });
 });
 
-describe('his looks beside the films and Elrond', () => {
-  it.each(MODELS)('%s has dark hair, not gold', async (id) => {
+describe('his looks beside the book and Elrond', () => {
+  it.each(MODELS)('%s has the golden hair the book gives him', async (id) => {
     const m = await load(id);
     let hair = 0;
     m.scene.traverse((o) => {
@@ -108,9 +130,10 @@ describe('his looks beside the films and Elrond', () => {
       for (let i = 0; i < colour.count; i++) {
         if (!mesh.skeleton.bones[index.getX(i)].name.startsWith('hair')) continue;
         hair++;
-        // linear colour: dark, and warm enough to read apart from Elrond's black
-        expect(colour.getX(i)).toBeLessThan(0.15);
-        expect(colour.getX(i)).toBeGreaterThan(1.5 * colour.getZ(i));
+        // linear colour
+        expect(colour.getX(i)).toBeGreaterThan(0.5);
+        expect(colour.getY(i)).toBeGreaterThan(0.3);
+        expect(colour.getZ(i)).toBeLessThan(0.25);
       }
     });
     expect(hair).toBeGreaterThan(0);
