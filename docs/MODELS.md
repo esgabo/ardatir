@@ -38,7 +38,7 @@ A character can also be built entirely in code, in headless Blender: low-poly pa
 
 - `lowpoly.py`: faceted parts (lofted tubes, ellipsoids, boxes, cones, open shells), flat-colour materials, and joining them into one flat-shaded mesh with each part's bone weights.
 - `hobbit_rig.py`: the hobbit rig (#21): sixteen bones placed from a character's joints, and the base clips (`idle`, `walk`, `run`, `talk`, `hide`, `fight`, `sit`, and `sleep` and `lie`, #257, posed upright, tipped over at the hips and settled onto the ground by `settle`), each a pose function of the cycle's phase, keyed on every frame so it loops exactly. Walk and run are timed for `GAIT_PACE`. `reach`, `hold` and `seat` work a pose backwards from where a hand or foot should be. `CLOAK_BONES` and `with_cloak` add two cloak bones down the back and bake the cloak's swing into every clip (Bilbo travelling).
-- `wizard_rig.py`: the wizard rig (#21): the hobbit's bones at a man's proportions, plus two for the cloak and two for the beard, whose swing is baked into the clips. The staff hand's rest pose is bent forward with the staff upright; its clips turn the hand so the staff keeps the lean they ask for. Asleep or laid out, the staff lies along him.
+- `wizard_rig.py`: the wizard rig (#21): the hobbit's bones at a man's proportions, plus two for the cloak and two for the beard, whose swing is baked into the clips. The staff hand's rest pose is bent forward with the staff upright; its clips turn the hand so the staff keeps the lean they ask for. Seated (`sit`, #286), the staff is planted beside him and the cloak falls behind the seat. Asleep or laid out, the staff lies along him.
 - `dwarf_rig.py`: the dwarf rig (#21): the hobbit's bones at a dwarf's build (`width` broadens it), plus two beard bones and two for the back of the tunic's hem (they go with the thighs on his feet and spread behind him on a seat), with a short heavy stride and an overhand blow for `fight`. Also `sit`, `play` (seated at his instrument, or singing), `sleep` and `lie`.
 - `tallfolk_rig.py`: the tall-folk rig (#21): the hobbit's bones at an elf's or man's proportions (the legs are 49% of the height), plus two for a cloak and two for long hair, whose swing is baked into the clips. A character with short hair or no cloak simply weighs nothing on those bones. Its bearing is what makes the body type its own: a long level stride, little arm swing, a still `idle`, and a sword stroke for `fight` rather than the hobbit's jab. Serves the elves, the Men of Lake-town and Beorn in his man shape. `sit`, `sleep` and `lie` are a second table, `rest_clips` (#260), which a character asks for: it takes how far below the hip joint it is sat on (the thigh, or the clothes under it).
 - `dwarves.py`: Thorin and the twelve from one dwarf body, a table of variants (hood, tunic, belt, beard colour and style, width, belly); `--only thorin,balin` builds some of them. Each carries their instrument from *The Hobbit*, chapter 1.
@@ -120,9 +120,10 @@ A seated figure (`sit`, `play`) is put on a bench or chair with the keyframe's `
 |---|---|---|
 | Bilbo (scale 1) | 0.16 | `y: 0.06` |
 | a dwarf (scale 1.24 to 1.32) | 0.20 to 0.22 | `y: 0.00` to `0.02` |
+| Gandalf (scale 1.7) | 0.35 | `y: -0.01` on a bench 0.34 high |
 | Beorn (scale 2.2) | 0.45 | `y: 0.15` on his own seat, 0.6 high |
 
-The rigs make that height (`SIT_HIP`, in metres, in `hobbit_rig.py`, `dwarf_rig.py` and `tallfolk_rig.py`), and `tests/seats.test.ts` measures the packed models against the site's number, so change both together. Hobbits, dwarves and Beorn have the clip.
+The rigs make that height (`SIT_HIP`, in metres, in `hobbit_rig.py`, `dwarf_rig.py`, `tallfolk_rig.py` and `wizard_rig.py`), and `tests/seats.test.ts` measures the packed models against the site's number, so change both together. Hobbits, dwarves, Beorn and Gandalf have the clip. Gandalf's robe and cloak fall past the seat as cloth does, so his test measures the hip joint (a thigh above the seat) and what is above his waist.
 
 ## Budgets
 
