@@ -1382,6 +1382,16 @@ ground cannot say is that a character is standing **on** something the kit built
   that carried them is not down under them. The crowding check compares heights as drawn; the build
   has no kit's ground and takes it for level, so the kit tests run it again on the kit's own. A
   rider on a *walking* carrier would not follow the ground; no scene has one.
+- **Ponies are `beasts`** (#283): not characters and not parts of a kit, but a list in the
+  staging with keyframes of their own, so they can ride up, wait in a yard and carry someone
+  off. A rider's way is written once, on the beast: from the `from` they mount at, the build
+  writes their keyframes from the beast's (`mounted`: seated, `y` = the saddle less their
+  seated hip height, above the ground under the beast), so the stage, the tests and the
+  crowding check see an ordinary track. A beast takes a strip of ground, as a sleeper does,
+  and casts the rider's contact shadow. Mounting is a cut, with no
+  glide, turn or cross-fade: the rider stands at the beast's flank until `from`, and in that
+  instant is on its back, facing as it does. Horses with riders elsewhere (the
+  Elvenking's hunt, Gandalf's) can use the same list.
 - **Pace** (#222, #252): in the kit events walks are 1.0 to 1.6 m/s and runs 1.6 to 4.5, on the
   muted clock and on each recording (`tests/groundStaging.test.ts`). Flights have no band.
 - **Facing is `look`** (#108): a keyframe may name a point on the ground to face from then on.
@@ -1399,7 +1409,7 @@ ground cannot say is that a character is standing **on** something the kit built
   benches, while Gandalf, who has no such clip, stands off them.
 - **Sleeping is `sleep`** (#216): curled on the right side, breathing once every two seconds
   of the event's clock. The keyframe is the **middle of the body**, and the head lies away from
-  `look`. The dwarf, wizard and hobbit rigs have the clip (#257); a model without one the site
+  `look`. The dwarf, wizard and hobbit rigs have the clip (#257), and Beorn (#260); a model without one the site
   lays down itself (`src/scene/sleep.ts`), tipped onto its back and rolled most of the way onto
   its side, holding still. Either way it takes 0.8 s to get down or up, and the crowding check
   counts a sleeper as the strip of floor it covers, not a spot.
@@ -1432,8 +1442,8 @@ ground cannot say is that a character is standing **on** something the kit built
 - **The kit events are held to their ground** (`tests/groundStaging.test.ts`, #208): nobody at
   rest has anything the kit built through their middle (plants apart), whoever sits is on the
   seat, Beorn's table is walked round and the bridge at Bywater is crossed on its deck. Nothing
-  walked on stands over anybody's feet, walkers go round the ponies and the thorn hedges, all
-  thirteen lie asleep through Beorn's night, and the walks at Beorn's are 1.0 to 1.6 m/s on the
+  walked on stands over anybody's feet, walkers go round the ponies and the thorn hedges, no
+  pony (below) stands or walks in what a kit built, all thirteen lie asleep through Beorn's night, and the walks at Beorn's are 1.0 to 1.6 m/s on the
   muted clock and on both recordings (#216).
 
 ### 9.3 How a scene is framed (#28)
@@ -1710,6 +1720,7 @@ scrubbing back raises the town again. The build checks every name against the ki
 | 2026-12-07 | **Loading** (#185): the first paint is static HTML on the cosmos' own field; a staged event shows a title card from `index.json` with a gold thread drawn by the bytes arrived, and its stage is swapped in only when whole, the clock waiting until the card has gone (§3.7). The card covers the stage only, with the top bar and the transport's play and mute left usable (advised by claude-opus-5-5). |
 | 2026-12-07 | **Loading a map and a telling** (#186): the same card, its thread counting steps; the terrain is built in slices so the card can draw; every stage's shaders are compiled before its card leaves (§3.7; the slicing advised by claude-opus-5-5). |
 | 2026-12-07 | **The device's quality is measured** (#187): behind the loading card, after the warm-up, 24 drawings of the scene about to be shown; two loads in a row with a median over 33 ms go one level down, never up within a visit. Only where nobody chose the quality; a step down is remembered for 7 days, apart from the visitor's own choice, then measured again; `?quality=auto` forgets everything (§9.1). |
+| 2026-12-10 | **Ponies and riders** (#283): staging `beasts` (props with `idle` and `walk` clips) with their own keyframes; the build writes each rider's from the beast's, so a rider is an ordinary track and nothing at run time makes one figure's place depend on another's (§9.2). Advised by claude-opus-5-5 over a model variant per rider and prop (each a character-sized download, and the pony would vanish under whoever got off) and a mount key on tracks (the way would be written on the rider, so an empty pony would need a second mechanism). |
 
 ## 12. Open questions
 

@@ -108,12 +108,13 @@ export function expectReadable(detail: EventDetail): void {
 /**
  * No figure stands in another or runs through one: the build's own rule (`crowding`) at `steps`
  * samples, asked also of the moments when both stand, which a deeper brush on the move would hide.
- * A scene with fliers passes its kit's `ground`, so levels are compared as drawn.
+ * A scene with fliers passes its kit's `ground`, so levels are compared as drawn. Its ponies are
+ * counted too.
  */
 export function expectNoCrowding(detail: EventDetail, steps = CROWDING_STEPS, ground?: (x: number, z: number) => number): void {
   expect(detail.tracks.length, `${detail.id} has tracks`).toBeGreaterThan(0);
-  const through = crowding(detail.tracks, scaleOf, steps, false, ground).filter((c) => !c.still && c.gap < c.needs * 0.5);
-  const standing = crowding(detail.tracks, scaleOf, steps, true, ground);
+  const through = crowding(detail.tracks, scaleOf, steps, false, ground, detail.beasts).filter((c) => !c.still && c.gap < c.needs * 0.5);
+  const standing = crowding(detail.tracks, scaleOf, steps, true, ground, detail.beasts);
   const pairs = [...standing, ...through].map((c) => `${c.a} and ${c.b} at t = ${c.t}: ${c.gap} apart, needs ${c.needs}`);
   expect(pairs, `figures in each other: ${pairs.join('; ')}`).toEqual([]);
 }

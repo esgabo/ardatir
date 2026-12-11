@@ -1,5 +1,6 @@
 // A figure lying down (docs/DESIGN.md §9.2): asleep (`sleep`, #216), or wounded or dead (`lie`,
-// #255). A model with the clip is posed by it (the dwarf, wizard and hobbit rigs, #257); one
+// #255). A model with the clip is posed by it (the dwarf, wizard and hobbit rigs, #257, and
+// Beorn, #260); one
 // without, the diorama lays down itself: a sleeper tipped back and rolled onto its side, one laid
 // out flat on its back; the keyframe at the middle of the body, resting on its `y`. Which way the
 // head lies is settled with the heading (`facingAt`): away from `look` for a sleeper, toward it

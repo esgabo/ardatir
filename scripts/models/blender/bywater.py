@@ -9,8 +9,10 @@ Our own design, from The Hobbit, chapter 2 and The Lord of the Rings: the lane c
 the Hill past the last hobbit-holes — Bag End's own round green door at its head — and runs east
 to the inn at Bywater, a timbered hobbit-sized house under thatch with a painted sign hanging
 over the road. Below the lane the Water spreads into Bywater Pool, with the mill and its wheel
-on the near bank. The tile is a plinth with cut earth sides, the stream falling off its east
-edge. Bilbo's dash from his own door to the waiting ponies crosses it corner to corner.
+on the near bank. A road comes down from the village round the inn's west corner. The tile is a
+plinth with cut earth sides, the stream falling off its east edge. Bilbo's dash from his own door
+to the inn crosses it corner to corner. The company's ponies are not part of the tile: they are
+the staging's `beasts` (#283), built by `ponies.py`.
 
 Everything shared with the other tiles — the coordinate map, the palette, the terrain, the
 plinth, the decor helpers — is in `kit.py`; what the site reads by name is listed there.
@@ -46,6 +48,9 @@ door_parts = []      # Bag End's door: its own object, so the site can swing it 
 # The lane: in at the north-west corner off the Hill, east past the inn, out at the east edge.
 LANE = [(-7.6, -0.9), (-5.9, -0.35), (-4.2, 0.15), (-2.3, 0.8), (-0.4, 1.7),
         (1.5, 2.6), (3.7, 2.95), (5.6, 2.8), (7.6, 2.35)]
+# The road from the village: down from the north, round the inn's west corner onto the lane. The
+# company rides in along it (#283).
+VILLAGE = [(0.0, -7.0), (0.0, 0.2), (0.12, 1.0), (0.45, 1.7), (0.9, 2.2), (1.5, 2.6)]
 # Bag End's garden path, from its doorstep down to the gate on the lane.
 PATH = [(-5.5, -1.75), (-5.42, -1.2), (-5.3, -0.6), (-5.18, -0.1)]
 # The Water: in from the west, spread into the Pool, out over the east edge.
@@ -56,7 +61,7 @@ POOL = (0.1, 5.35, 3.5, 1.3)      # the Pool itself: an ellipse (x, z, rx, rz)
 BROOK = [(-2.9, -7.6), (-2.6, -4.6), (-2.3, -2.4), (-2.05, -0.2), (-1.85, 1.9), (-1.6, 3.6), (-1.4, 4.9)]
 BRIDGE = (0.0, 0.0)               # where the lane crosses the brook: found below
 HEDGES = ([(-7.4, 1.35), (-5.2, 1.8), (-3.2, 2.4)],
-          [(-0.3, 3.0), (1.9, 3.3), (4.0, 3.35)],
+          [(-0.3, 3.35), (1.9, 3.65), (4.0, 3.7)],
           [(0.9, -3.8), (3.2, -4.1), (5.5, -3.9)])
 
 # The banks the hobbit-holes are dug into: (x from, x to, z of the front, how high).
@@ -95,7 +100,7 @@ def crossing(a, b, step=0.03):
 
 
 def lane_d(x, z):
-    return polyline_dist(LANE, x, z)[0]
+    return min(polyline_dist(LANE, x, z)[0], polyline_dist(VILLAGE, x, z)[0])
 
 
 def path_d(x, z):
@@ -512,84 +517,33 @@ def green_dragon():
     bl(lan, (0.055, 0.07, 0.055), GLOW_LAMP, subdiv=0)
     lamps.append(lan)
 
-    sign = dragon_sign(0.05, 1.55, 1.95)
+    sign = dragon_sign(3.35, 0.7, 1.95)
     return {'smokes': smokes, 'lamps': lamps, 'sign': sign,
             'fire': (big_win[0], y0 + 0.42, z1 - 0.55)}
 
 
-def pony(x, z, facing=0.0, coat=PONY, seed=0, grazing=False):
-    """A shaggy little pony, about 0.72 at the withers; a hobbit stands 0.82."""
-    rnd = lp.seeded(seed)
-    y = base_height(x, z)
-    ca, sa = math.cos(facing), math.sin(facing)
-    turn = Euler((0, 0, -facing)).to_matrix()     # site heading -> Blender's z rotation
-
-    def at(fx, fz):
-        return (x + fx * ca - fz * sa, z + fx * sa + fz * ca)
-
-    back = y + 0.5
-    bl((x, back, z), (0.36, 0.2, 0.21), coat, rot=turn)
-    rx, rz = at(-0.2, 0)
-    bl((rx, back + 0.02, rz), (0.2, 0.19, 0.2), coat, subdiv=0, rot=turn)    # the quarters
-    for fx, fz in ((0.22, 0.13), (0.22, -0.13), (-0.2, 0.13), (-0.2, -0.13)):
-        lx, lz = at(fx, fz)
-        cyl((lx, y, lz), 0.038, 0.42, coat, sides=5)
-        cyl((lx, y, lz), 0.044, 0.07, PONY_DARK, sides=5)      # a dark hoof
-    # the neck and the head: up and watching, or down in the grass
-    nx_, nz_ = at(0.26, 0)
-    if grazing:
-        hx, hz = at(0.46, 0)
-        hy = y + 0.19
-        add(lp.cone(P(nx_, back + 0.08, nz_), P(hx, hy + 0.08, hz), 0.11, sides=5), coat)
-    else:
-        hx, hz = at(0.4, 0)
-        hy = back + 0.26
-        add(lp.cone(P(nx_, back + 0.04, nz_), P(hx, hy, hz), 0.11, sides=5), coat)
-    bl((hx, hy, hz), (0.15, 0.11, 0.1), coat, subdiv=0, rot=turn)
-    mx, mz = at(0.55, 0) if not grazing else at(0.59, 0)
-    bl((mx, hy - 0.02, mz), (0.08, 0.07, 0.07), PONY_DARK, subdiv=0, rot=turn)
-    for s_ in (-1, 1):
-        ax_, az_ = at(0.34, 0.05 * s_)
-        add(lp.cone(P(ax_, hy + 0.06, az_), P(ax_, hy + 0.15, az_), 0.024, sides=3), coat)
-    for k in range(4):          # the mane, down the crest
-        t = k / 3
-        mnx, mnz = (nx_ + (hx - nx_) * t, nz_ + (hz - nz_) * t)
-        bl((mnx, (back + 0.12) + (hy + 0.06 - back - 0.12) * t, mnz), (0.05, 0.06, 0.05), PONY_DARK, subdiv=0)
-    tx, tz = at(-0.36, 0)
-    add(lp.cone(P(tx, back + 0.1, tz), P(tx - 0.07 * ca, y + 0.14, tz - 0.07 * sa), 0.055, sides=4), PONY_DARK)
-    if rnd.random() < 0.7:      # a blanket and a pack on most of them: they are going on a journey
-        bl((x, back + 0.17, z), (0.21, 0.05, 0.19), RUG if seed % 2 else CHAIR, subdiv=0, rot=turn)
-        px_, pz_ = at(-0.08, 0)
-        bl((px_, back + 0.25, pz_), (0.14, 0.09, 0.12), CAKE if seed % 3 else BREAD, subdiv=0, rot=turn)
-
-
 def yard():
-    """The inn's yard: the ponies waiting at the rail, a trough, barrels, tables and benches."""
-    # the hitching rail: the ponies stand north of it, heads over the bar, looking down the lane
-    rail_z = 1.8
-    for k in range(5):
-        px_ = 0.8 + k * 0.72
+    """The inn's yard: a hitching rail, a trough, barrels, tables and benches. The company's ponies
+    are not part of the tile: they ride in, and are the staging's `beasts` (#283)."""
+    # the hitching rail, east of the way from the door to the lane
+    rail_z = 1.45
+    for k in range(4):
+        px_ = 3.7 + k * 0.55
         cyl((px_, base_height(px_, rail_z), rail_z), 0.055, 0.6, WOOD, sides=6)
-    bx((0.8 + 2 * 0.72, base_height(2.24, rail_z) + 0.55, rail_z), (3.0, 0.07, 0.07), WOOD)
-    coats = [PONY, PONY_BAY, PONY_GREY, PONY_DARK, PONY, PONY_BAY, PONY_GREY, PONY_BAY]
-    for k in range(5):
-        px_ = 0.95 + k * 0.66
-        pony(px_, rail_z - 0.5, facing=math.pi / 2, coat=coats[k], seed=50 + k, grazing=k % 3 == 1)
-    # a water trough at the rail's east end, with two more ponies drinking
-    tx, tz = 4.8, 1.6
+    bx((4.525, base_height(4.525, rail_z) + 0.55, rail_z), (1.8, 0.07, 0.07), WOOD)
+    # a water trough past the rail's east end
+    tx, tz = 5.95, 1.45
     bx((tx, base_height(tx, tz) + 0.13, tz), (0.8, 0.26, 0.3), WOOD)
     bx((tx, base_height(tx, tz) + 0.22, tz), (0.72, 0.08, 0.22), WATER_DEEP)
     for sx in (-0.36, 0.36):
         bx((tx + sx, base_height(tx, tz) + 0.1, tz), (0.07, 0.2, 0.32), WOOD_DARK)
-    for k, (px_, pz_, f) in enumerate(((4.5, 0.95, 1.9), (5.5, 1.1, 1.3))):
-        pony(px_, pz_, facing=f, coat=coats[5 + k], seed=70 + k, grazing=True)
-    # barrels and a crate against the inn's west gable, out of the way
-    for k, (px_, pz_) in enumerate(((0.55, -1.1), (0.55, -0.68), (0.8, -0.9))):
+    # barrels and a crate against the inn's west gable, out of the road's way
+    for k, (px_, pz_) in enumerate(((0.72, -1.1), (0.72, -0.68), (0.74, -0.89))):
         y = base_height(px_, pz_) + (0.34 if k == 2 else 0.0)
-        cyl((px_, y, pz_), 0.17, 0.4, WOOD, sides=10)
+        cyl((px_, y, pz_), 0.15, 0.4, WOOD, sides=10)
         for by in (0.07, 0.33):
-            cyl((px_, y + by, pz_), 0.175, 0.03, IRON, sides=10)
-    bx((0.62, base_height(0.62, -0.2) + 0.12, -0.2), (0.4, 0.24, 0.3), WOOD_LIGHT)
+            cyl((px_, y + by, pz_), 0.155, 0.03, IRON, sides=10)
+    bx((0.72, base_height(0.72, -0.25) + 0.12, -0.25), (0.34, 0.24, 0.3), WOOD_LIGHT)
     # two trestle tables with benches at the east gable, mugs left standing on them: the yard
     # between the inn and the ponies is the way out (#216)
     for k, (tx_, tz_, rot) in enumerate(((6.4, -1.45, 0.0), (6.45, -0.2, 0.0))):
@@ -607,9 +561,9 @@ def yard():
             mz = tz_ + rnd.uniform(-0.12, 0.12)
             cyl((mx, y + 0.43, mz), 0.045, 0.11, POT if m % 2 else BRASS, sides=6)
             cyl((mx, y + 0.52, mz), 0.04, 0.012, ALE, sides=6)
-    # a mounting block by the rail, for short legs and tall ponies
+    # a mounting block by the rail's west end, for short legs and tall ponies
     for k in range(3):
-        bx((0.45, base_height(0.45, 1.3) + 0.06 + k * 0.11, 1.3 + k * 0.1),
+        bx((3.55, base_height(3.55, 1.0) + 0.06 + k * 0.11, 1.0 + k * 0.1),
            (0.5 - k * 0.08, 0.12, 0.3 - k * 0.07), STONE)
 
 
@@ -711,7 +665,7 @@ def the_green():
     for x, z, s, k in ((-6.2, 3.3, 1.05, 'willow'), (-1.1, 3.9, 0.95, 'willow'), (3.0, 4.2, 1.0, 'willow'),
                        (6.3, 3.6, 0.85, 'willow')):
         tree(x, z, s, k, seed=int(x * 7) + 30)
-    for x, z, s, k in ((-6.6, -4.4, 1.2, 'oak'), (-0.2, -5.6, 1.0, 'oak'), (3.6, -5.2, 0.9, 'gold'),
+    for x, z, s, k in ((-6.6, -4.4, 1.2, 'oak'), (-1.4, -6.1, 1.0, 'oak'), (3.6, -5.2, 0.9, 'gold'),
                        (6.6, -6.2, 1.05, 'oak'), (-4.0, -6.4, 0.9, 'poplar'), (-3.3, -5.3, 0.8, 'poplar'),
                        (7.0, -0.3, 0.8, 'apple'), (-7.0, -2.9, 0.75, 'apple')):
         tree(x, z, s, k, seed=int(x * 11) + 60)
@@ -792,7 +746,7 @@ def village_green():
                                       (-6.2, 2.5, 2.8, True))):
         sheep(x, z, facing=f, seed=k, grazing=g)
     # the village well, by the lane
-    wx, wz = -0.9, 0.55
+    wx, wz = -1.02, 0.55
     y = base_height(wx, wz)
     for k in range(10):
         a = 2 * math.pi * k / 10
@@ -834,7 +788,7 @@ def village_green():
     # a stack of firewood against the neighbour's bank
     for r in range(3):
         for k in range(6):
-            bx((-0.75 + k * 0.1, base_height(-0.75, -1.9) + 0.07 + r * 0.13, -1.9),
+            bx((-1.9 + k * 0.1, base_height(-1.9, -2.1) + 0.07 + r * 0.13, -2.1),
                (0.09, 0.12, 0.44), BARK if (k + r) % 2 else WOOD_DARK)
 
 
@@ -855,16 +809,16 @@ def fields():
         pz_ = -6.4 + rnd.uniform(0, 2.2)
         bl((px_, base_height(px_, pz_) + 0.08, pz_), (0.12, 0.1, 0.12), CABBAGE if k % 2 else LEAF_LIGHT, subdiv=0)
     # a haystack
-    hx, hz = -0.3, -4.6
+    hx, hz = -1.35, -4.4
     y = base_height(hx, hz)
     bl((hx, y + 0.42, hz), (0.78, 0.45, 0.72), THATCH)
     add(lp.cone(P(hx, y + 0.72, hz), P(hx, y + 1.42, hz), 0.6, sides=7), THATCH_DARK)
-    bl((hx + 0.9, y + 0.2, hz + 0.3), (0.3, 0.22, 0.28), THATCH, subdiv=0)
-    add(lp.cone(P(hx + 1.0, y, hz + 0.6), P(hx + 1.15, y + 0.9, hz + 0.75), 0.03, sides=4), WOOD)   # a pitchfork
+    bl((hx + 0.3, y + 0.2, hz + 0.85), (0.3, 0.22, 0.28), THATCH, subdiv=0)
+    add(lp.cone(P(hx + 0.55, y, hz + 0.6), P(hx + 0.68, y + 0.9, hz + 0.72), 0.03, sides=4), WOOD)   # a pitchfork
     for s in (-1, 0, 1):
-        add(lp.cone(P(hx + 1.15, y + 0.85, hz + 0.75), P(hx + 1.15 + s * 0.06, y + 1.05, hz + 0.75), 0.015, sides=3), IRON)
+        add(lp.cone(P(hx + 0.68, y + 0.85, hz + 0.72), P(hx + 0.68 + s * 0.06, y + 1.05, hz + 0.72), 0.015, sides=3), IRON)
     # a cart by the field gate
-    cx, cz = 0.4, -4.6
+    cx, cz = 4.2, -4.9
     y = base_height(cx, cz)
     bx((cx, y + 0.38, cz), (1.1, 0.14, 0.58), PLANK_A)
     for sz in (-0.3, 0.3):
@@ -899,7 +853,8 @@ def ground_cover():
     """The lane itself, the garden path, flowers, tufts and rocks."""
     into(walk_parts)
     for width, colour, lift in ((0.42, '#b89a6a', 0.012), (0.24, '#c9ae7f', 0.02)):
-        strip(resample(LANE, 0.25), width, lp.material(f'lane_{int(width * 100)}', colour), lift=lift)
+        for line, up in ((LANE, 0.0), (VILLAGE, 0.001)):     # the village road lies a hair over the lane
+            strip(resample(line, 0.25), width, lp.material(f'lane_{int(width * 100)}', colour), lift=lift + up)
     # Bag End's garden path: flat stones to the gate
     rnd = lp.seeded(5)
     t = 0.0
@@ -940,7 +895,7 @@ def ground_cover():
         return True
 
     tufts(90, 77, open_ground)
-    for k, (x, z, r) in enumerate(((-6.9, 1.9, 0.4), (-0.6, -1.9, 0.3), (2.4, -1.6, 0.26), (6.8, -4.3, 0.45),
+    for k, (x, z, r) in enumerate(((-6.9, 1.9, 0.4), (-1.05, -1.9, 0.3), (2.4, -1.6, 0.26), (6.8, -4.3, 0.45),
                                    (-5.0, 2.6, 0.32), (4.6, 6.4, 0.38), (-2.4, 6.5, 0.3), (6.9, 6.3, 0.42))):
         rock((x, top_height(x, z) + r * 0.25, z), r, 100 + k, ROCK if k % 3 else ROCK_DARK)
     # boulders and roots in the cut sides the camera sees

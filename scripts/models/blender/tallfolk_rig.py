@@ -173,6 +173,65 @@ def pose_fight(p, j):
     return _hangs(pose, p, cloak_back=4 + 8 * stroke, cloak_sway=1.5, hair_back=5 * stroke, hair_sway=2)
 
 
+# --- sitting and lying: asked for apart from the base six (#260) ------------------------------
+#
+# A table of its own (`rest_clips`) rather than more rows in `clips`, so that a character built
+# before it (Elrond) still comes out of its script as the file we ship.
+
+# Sitting (docs/MODELS.md, "Seats"): the height of the underside of the seated hips and thighs
+# above the soles, in metres at 1.85 m: what touches the seat. The site's copy, as a fraction of
+# the figure's height, is SIT_HIP.tallfolk in src/scene/seats.ts (tests/seats.test.ts).
+SIT_HIP = 0.462
+
+
+def _sitting(seat_radius):
+    def pose_sit(p, j):
+        """Sitting upright, a hand on each thigh, breathing, looking about."""
+        s = math.sin(base._tau(p))
+        k = j['head_top'].z / 1.85
+        pose = {
+            'spine': (-2, 0, 0), 'chest': (1.2 * s, 0, 0),
+            'neck': (0, 0, 0), 'head': (1.5 * math.sin(base._tau(p) + 1), 0, 6 * s),
+        }
+        base.seat(pose, j, SIT_HIP * k, seat_radius, spread=1.35, bones=BONES)
+        for side, sgn in (('L', 1), ('R', -1)):
+            base.reach(pose, j, f'upper_arm.{side}', f'forearm.{side}',
+                       Vector((0.15 * sgn, -0.22, SIT_HIP + 0.17)) * k, (sgn, 0.5, -0.2), BONES)
+        return _hangs(pose, p, cloak_sway=0.3, hair_sway=0.4)
+    return pose_sit
+
+
+def pose_sleep(p, j):
+    """Curled on the right side, both hands drawn up before the face."""
+    pose = base.curled(p)
+    k = j['head_top'].z / 1.85
+    for side, sgn, at in (('L', 1, (0.04, -0.34, 1.40)), ('R', -1, (-0.10, -0.30, 1.55))):
+        base.reach(pose, j, f'upper_arm.{side}', f'forearm.{side}', Vector(at) * k, (sgn, 0.2, -0.6), BONES)
+    pose['hips'] = base.ON_SIDE
+    return pose
+
+
+def pose_lie(p, j):
+    """On the back, hands folded on the breast."""
+    pose = base.straight()
+    k = j['head_top'].z / 1.85
+    for side, sgn in (('L', 1), ('R', -1)):
+        base.reach(pose, j, f'upper_arm.{side}', f'forearm.{side}',
+                   Vector((0.06 * sgn, -0.24, 1.30 + 0.02 * sgn)) * k, (sgn, 0.1, -0.5), BONES)
+    pose['hips'] = base.ON_BACK
+    return pose
+
+
+def rest_clips(seat_radius):
+    """`sit`, `sleep` and `lie`. `seat_radius` (metres) is from the character's hip joint down to
+    what he sits on (the thigh, or the clothes under it), which is what lands at SIT_HIP."""
+    return {
+        'sit': (3.2, _sitting(seat_radius)),
+        'sleep': (base.SLEEP_SECONDS, pose_sleep),
+        'lie': (base.LIE_SECONDS, pose_lie),
+    }
+
+
 def clips(height, joints):
     """Clip name -> (seconds, pose function)."""
     return {

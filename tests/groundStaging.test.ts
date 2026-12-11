@@ -159,6 +159,42 @@ describe('the kit events on their ground', () => {
     expect([...wrong.values()]).toEqual([]);
   });
 
+  it('no pony stands or walks in what the kit built (#283)', () => {
+    const wrong = new Map<string, string>();
+    let looked = 0;
+    for (const e of events) {
+      const kit = kits.get(e.set!)!;
+      for (const beast of e.beasts ?? []) {
+        for (const t of SAMPLES) {
+          const p = samplePose({ characterId: beast.id, keyframes: beast.keyframes }, t);
+          // Not at the very rim, where the tile's cut edge is all there is to be in.
+          if (!onTile(p) || Math.max(Math.abs(p.x), Math.abs(p.z)) > 6.85) continue;
+          looked++;
+          const size = beast.scale ?? 1;
+          const h = headingAt({ characterId: beast.id, keyframes: beast.keyframes }, t, e.durationSeconds);
+          const feet = groundHeight(kit.tile, p.x, p.z) + p.y;
+          // As the model is built (scripts/models/blender/ponies.py): how far ahead of its middle
+          // each part is, how wide, and from how high to how low.
+          for (const [part, ahead, half, low, high] of [
+            ['barrel', 0, 0.14, 0.2, 0.55], // over what it can step across, under its neck
+            ['head', 0.46, 0.08, 0.55, 0.8],
+            ['rump', -0.28, 0.11, 0.3, 0.6],
+          ] as const) {
+            const x = p.x + Math.sin(h) * ahead * size, z = p.z + Math.cos(h) * ahead * size;
+            const of = kit.crossing(new THREE.Box3(
+              new THREE.Vector3(x - half * size, feet + low * size, z - half * size),
+              new THREE.Vector3(x + half * size, feet + high * size, z + half * size),
+            ));
+            const key = `${beast.id} ${part}`;
+            if (of && !wrong.has(key)) wrong.set(key, `${e.id}: ${key} at t=${t} (${x.toFixed(2)}, ${z.toFixed(2)}) in ${of}`);
+          }
+        }
+      }
+    }
+    expect(looked).toBeGreaterThan(0);
+    expect([...wrong.values()]).toEqual([]);
+  });
+
   it('whoever sits is on the seat', () => {
     const wrong = new Map<string, string>();
     let sat = 0;
@@ -168,7 +204,8 @@ describe('the kit events on their ground', () => {
         if (body !== 'dwarf' && body !== 'hobbit') continue;
         for (const t of SAMPLES) {
           const p = samplePose(track, t);
-          if (p.moving || (p.action !== 'sit' && p.action !== 'play')) continue;
+          // A mounted rider's seat is a pony's back, which no kit holds: its event's test has it (#283).
+          if (p.moving || p.mounted || (p.action !== 'sit' && p.action !== 'play')) continue;
           const { feet, built } = at(e, track, t);
           sat++;
           const gap = (built?.y ?? -Infinity) - (feet + SIT_HIP[body] * height(track));
@@ -200,19 +237,17 @@ describe('the kit events on their ground', () => {
   it('the bridge at Bywater is crossed on its deck, between the parapets', () => {
     const e = event('bilbo-runs-to-the-green-dragon');
     const BRIDGE = { x: -1.94, z: 0.97 };
-    for (const id of ['bilbo', 'gandalf']) {
-      const track = e.tracks.find((k) => k.characterId === id)!;
-      let crossed = 0;
-      for (const t of SAMPLES) {
-        const p = samplePose(track, t);
-        if (Math.abs(p.x - BRIDGE.x) > 0.55 || Math.abs(p.z - BRIDGE.z) > 0.55) continue;
-        const { feet, built } = at(e, track, t);
-        expect(built, where(e, track, t)).toBeDefined();
-        expect(Math.abs(built!.y - feet), where(e, track, t, built!.of)).toBeLessThan(0.05);
-        crossed++;
-      }
-      expect(crossed, `${id} crosses`).toBeGreaterThan(5);
+    const track = e.tracks.find((k) => k.characterId === 'bilbo')!;
+    let crossed = 0;
+    for (const t of SAMPLES) {
+      const p = samplePose(track, t);
+      if (Math.abs(p.x - BRIDGE.x) > 0.55 || Math.abs(p.z - BRIDGE.z) > 0.55) continue;
+      const { feet, built } = at(e, track, t);
+      expect(built, where(e, track, t)).toBeDefined();
+      expect(Math.abs(built!.y - feet), where(e, track, t, built!.of)).toBeLessThan(0.05);
+      crossed++;
     }
+    expect(crossed, 'bilbo crosses').toBeGreaterThan(5);
   });
 });
 

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Character, EventDetail, Faction, Lang } from '../data/types';
 import { createArmies } from './armies';
+import { createBeasts } from './beastFigures';
 import { t as ui, tr, type UiKey } from '../i18n';
 import { glintAt, headingAt, modelAt, onTile, poseHeight, samplePose, strideSeconds, unseenAt } from '../timeline';
 import { createGlint, createVeil, UNSEEN, type Veil } from './unseen';
@@ -91,6 +92,10 @@ export function createDioramaStage(
   const armies = event.armies?.length ? createArmies(event.armies, factions, diorama, seed, { banners: !!event.sides }) : undefined;
   if (armies) scene.add(armies.group);
 
+  // Ponies and horses (staging `beasts`).
+  const beasts = event.beasts?.length ? createBeasts(event.beasts, import.meta.env.BASE_URL) : undefined;
+  if (beasts) scene.add(beasts.group);
+
   const figures = new Map<string, THREE.Group>();
   for (const track of event.tracks) {
     const ch = characters.get(track.characterId);
@@ -163,6 +168,10 @@ export function createDioramaStage(
   // names each file for the loading card.
   const pending: Promise<unknown>[] = [];
   const loads = new Map<string, Promise<void>>();
+  for (const [src, loaded] of beasts?.loads ?? []) {
+    pending.push(loaded);
+    loads.set(src, loaded);
+  }
   if (event.set) {
     const url = import.meta.env.BASE_URL + event.set;
     const loaded = import('./sets').then((S) => S.loadSet(url, quality)).then((inst) => {
@@ -282,6 +291,7 @@ export function createDioramaStage(
           }
         }
       }
+      beasts?.update(t, eventSeconds, ground, spots, atGround);
       // Dark under the feet whatever the hour: strongest in full sun, never gone at night.
       contact?.update(spots, 0.3 + 0.32 * Math.min(1, light.sunIntensity / 2.3));
       set?.update(light, ambient, atGround, revealAt(event.reveal, t), kitAt(event.kit, t));
@@ -337,6 +347,7 @@ export function createDioramaStage(
     dispose() {
       disposed = true;
       contact?.dispose();
+      beasts?.dispose();
       set?.dispose(); // shares geometry with the loader's cache: out before the scene is freed
       for (const veil of veils.values()) veil.dispose();
       for (const glint of glints.values()) glint.material.map?.dispose();

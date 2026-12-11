@@ -1,4 +1,4 @@
-import type { Keyframe, LocalizedText, Track } from './data/types';
+import type { Beast, Keyframe, LocalizedText, Track } from './data/types';
 
 export interface Pose {
   x: number;
@@ -17,6 +17,8 @@ export interface Pose {
   /** Flying, or riding a flier: set for the whole of it, hovering too, so nothing of theirs
    * touches the ground or a door. */
   aloft?: boolean;
+  /** On a beast's back: `y` is above the ground under the beast, and the beast casts the shadow. */
+  mounted?: boolean;
   /** Heading in radians, facing the direction of travel. */
   heading: number;
   action: NonNullable<Keyframe['action']>;
@@ -59,6 +61,12 @@ export function modelAt(track: Track, t: number): string | undefined {
   return model;
 }
 
+/**
+ * Does the figure get onto a beast between these two keyframes? Nobody climbs: they stay as they
+ * are until the first `mounted` keyframe, and from that instant are on its back, facing its way.
+ */
+const mounts = (a: Keyframe | undefined, b: Keyframe | undefined) => !a?.mounted && !!b?.mounted;
+
 export function samplePose(track: Track, t: number): Pose {
   const ks = track.keyframes;
   if (ks.length === 0) return { x: 0, z: 0, y: 0, heading: 0, action: 'idle', moving: false };
@@ -66,7 +74,8 @@ export function samplePose(track: Track, t: number): Pose {
   let i = 0;
   while (i < ks.length - 1 && ks[i + 1].t <= t) i++;
   const a = ks[i];
-  const b = ks[Math.min(i + 1, ks.length - 1)];
+  const next = ks[Math.min(i + 1, ks.length - 1)];
+  const b = mounts(a, next) ? a : next;
 
   const span = b.t - a.t;
   const u = span > 0 ? Math.min(Math.max((t - a.t) / span, 0), 1) : 0;
@@ -79,13 +88,14 @@ export function samplePose(track: Track, t: number): Pose {
   // who sits, or lies (a body borne to its tomb), at both ends is carried. Either leaves the
   // ground, and can go straight up.
   const flies = b !== a && b.action === 'fly';
-  const carried = b !== a && (a.action === 'sit' || a.action === 'lie') && b.action === a.action;
+  const mounted = !!a.mounted;
+  const carried = b !== a && (a.action === 'sit' || a.action === 'lie') && b.action === a.action && !mounted;
   const moving = span > 0 && u < 1 && (Math.hypot(dx, dz) > 1e-3 || ((flies || carried) && Math.abs(by - ay) > 1e-3));
 
   let thought: LocalizedText | undefined;
   for (let k = 0; k <= i; k++) if (ks[k].thought) thought = ks[k].thought;
 
-  const gait = flies ? 'fly' : carried ? a.action! : a.action === 'hide' && b.action === 'hide' ? 'hide' : b.action === 'run' ? 'run' : 'walk';
+  const gait = flies ? 'fly' : mounted ? 'sit' : carried ? a.action! : a.action === 'hide' && b.action === 'hide' ? 'hide' : b.action === 'run' ? 'run' : 'walk';
 
   const action = moving ? gait : (a.action ?? 'idle');
 
@@ -93,7 +103,8 @@ export function samplePose(track: Track, t: number): Pose {
     x, z, y,
     heading: Math.atan2(dx, dz),
     action,
-    ...action === 'fly' || (action === 'sit' && riding(ks, i)) || (action === 'lie' && moving) ? { aloft: true } : {},
+    // (One spread for both: the build samples this millions of times.)
+    ...mounted ? { aloft: true, mounted } : action === 'fly' || (action === 'sit' && riding(ks, i)) || (action === 'lie' && moving) ? { aloft: true } : {},
     thought,
     moving,
     ...moving && (flies || carried) ? { flight: { ax: a.x, ay, az: a.z, bx: b.x, by, bz: b.z, u } } : {},
@@ -191,7 +202,7 @@ function segmentAt(track: Track, t: number): number {
 /** Does the segment from keyframe k to k + 1 move the figure? */
 function moves(track: Track, k: number): boolean {
   const a = track.keyframes[k], b = track.keyframes[k + 1];
-  return !!b && b.t > a.t && Math.hypot(b.x - a.x, b.z - a.z) > 1e-3;
+  return !!b && b.t > a.t && !mounts(a, b) && Math.hypot(b.x - a.x, b.z - a.z) > 1e-3;
 }
 
 export interface ActionMix {
@@ -213,6 +224,8 @@ export function actionMix(track: Track, t: number, eventSeconds: number, fade = 
   if (ks.length < 2 || !(fade > 0) || !(eventSeconds > 0)) return { action, w: 1 };
   const start = ks[segmentAt(track, t)].t;
   if (start <= 0 || t < start) return { action, w: 1 };
+  const i = segmentAt(track, t);
+  if (mounts(ks[i - 1], ks[i])) return { action, w: 1 }; // on its back at once, sitting
   const previous = samplePose(track, start - 1e-9).action;
   const u = ((t - start) * eventSeconds) / fade;
   if (previous === action || u >= 1) return { action, w: 1 };
@@ -260,7 +273,8 @@ export function facingAt(track: Track, t: number, eventSeconds: number, turn = T
     // not; a move from the same keyframe then takes the heading back.
     if (look && Math.hypot(look.x - x, look.z - z) > 1e-3) {
       const toward = Math.atan2(look.x - x, look.z - z);
-      if (action !== 'lie') turnTo(toward, now);
+      if (mounts(ks[k - 1], ks[k])) { from = to = toward; since = -Infinity; } // up, facing the beast's way
+      else if (action !== 'lie') turnTo(toward, now);
       else if (now <= 0) { to = from = toward + Math.PI; since = -Infinity; } // laid out from the start
       else {
         if (!down) ahead = Math.abs(turnBetween(at(now), toward)) < Math.PI / 2 - 1e-6;
@@ -357,6 +371,13 @@ const GROUND_RADIUS = 0.82 * 0.3;
 /** The same for a figure lying down, across its body. */
 const LYING_RADIUS = 0.82 * 0.15;
 
+/**
+ * A pony is longer than it is wide: a strip, like a figure lying down. Half its width, and half
+ * its length from the middle (to the nose and the tail), at `Beast.scale` 1, in tile units.
+ */
+const BEAST_RADIUS = 0.17;
+const BEAST_HALF = 0.28;
+
 type Strip = { pose: { x: number; z: number }; ax: number; az: number };
 
 /** The distance from (x, z) to the strip `s` (a point, if it has no length). */
@@ -407,6 +428,9 @@ export interface Crowding {
  *
  * `ground` is the height of the ground under (x, z), which a flier's level is read against
  * (`poseHeight`). The build has no kit's ground and takes it for level; the kit tests pass it.
+ *
+ * `beasts` are looked at too, under their ids. A rider on one is not (the beast stands for them),
+ * and nobody crowds their own mount, getting on included.
  */
 export function crowding(
   tracks: readonly Track[],
@@ -414,6 +438,7 @@ export function crowding(
   steps = 200,
   stillOnly = false,
   ground: (x: number, z: number) => number = () => 0,
+  beasts: readonly Beast[] = [],
 ): Crowding[] {
   const worst = new Map<string, Crowding>();
   // What a figure takes of the ground: a disc where it stands, a strip as long as it where it lies.
@@ -425,13 +450,24 @@ export function crowding(
     const r = LYING_RADIUS * scale, half = (0.82 * scale) / 2 - r;
     return { pose, r, half, ax: Math.sin(h) * half, az: Math.cos(h) * half };
   };
+  const asTracks = beasts.map((b) => ({ characterId: b.id, keyframes: b.keyframes }));
+  const beastRoom = (b: Beast, i: number, t: number) => {
+    const pose = samplePose(asTracks[i], t);
+    const h = headingAt(asTracks[i], t, 1, 0);
+    const r = BEAST_RADIUS * (b.scale ?? 1), half = BEAST_HALF * (b.scale ?? 1);
+    return { pose, r, half, ax: Math.sin(h) * half, az: Math.cos(h) * half };
+  };
+  const mounts = new Set(beasts.flatMap((b) => (b.rider ? [`${b.id}|${b.rider}`, `${b.rider}|${b.id}`] : [])));
   const seen = new Map<string, number>();
   for (let s = 0; s <= steps; s++) {
     const t = s / steps;
-    const at = tracks.map((tr) => {
-      const taken = room(tr, t);
-      return { id: tr.characterId, ...taken, height: poseHeight(taken.pose, ground) };
-    });
+    // Built field by field: a copy of an object per figure per moment is a third of the build.
+    const at: (ReturnType<typeof room> & { id: string; height: number })[] = [];
+    const stand = (id: string, { pose, r, half, ax, az }: ReturnType<typeof room>) => {
+      if (!pose.mounted) at.push({ id, pose, r, half, ax, az, height: poseHeight(pose, ground) });
+    };
+    for (const tr of tracks) stand(tr.characterId, room(tr, t));
+    beasts.forEach((b, i) => stand(b.id, beastRoom(b, i, t)));
     for (let i = 0; i < at.length; i++) {
       for (let j = i + 1; j < at.length; j++) {
         const p = at[i], q = at[j];
@@ -446,7 +482,9 @@ export function crowding(
         if (apart - p.half - q.half >= needs) continue;
         const gap = p.half || q.half ? between(p, q) : apart;
         if (gap >= needs) continue;
+        // (Asked only of two that touch: a string for every pair at every moment is dear.)
         const key = p.id < q.id ? `${p.id}|${q.id}` : `${q.id}|${p.id}`;
+        if (mounts.has(key)) continue;
         seen.set(key, (seen.get(key) ?? 0) + 1);
         const prev = worst.get(key);
         if (!prev || gap < prev.gap) {

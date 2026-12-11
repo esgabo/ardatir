@@ -17,8 +17,8 @@
 #
 # Hour: day at road, evening at winter, dusk at the feast, night, then morning in spring.
 #
-# Cast: bilbo (characters/bilbo/bilbo-travel.glb), gandalf (existing), beorn (to make as a man,
-#   #260). Crowd: Yule guests. Props: Bilbo's and Gandalf's ponies, and a baggage pony with the two
+# Cast: bilbo (characters/bilbo/bilbo-travel.glb), gandalf (existing), beorn (as a man, #260,
+#   bare-handed). Crowd: Yule guests. Props: Bilbo's and Gandalf's ponies, and a baggage pony with the two
 #   small chests (ch. 18).
 stage: diorama
 # About as long as its recordings (51 and 56 s), so the walks are a walking pace muted too (#216).

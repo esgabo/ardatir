@@ -522,6 +522,12 @@ export interface Keyframe {
    * `false`: drawn faint, so a visitor can still follow where it goes (src/scene/unseen.ts).
    */
   unseen?: boolean;
+  /**
+   * On a beast's back from here (`EventDetail.beasts`): written by the build into a rider's
+   * track from the beast's, never authored. The rider sits, goes where the beast goes, and its
+   * `y` is how high that back is above the ground under it.
+   */
+  mounted?: boolean;
 }
 
 /** Every action a character's keyframe may name; the build rejects any other. */
@@ -530,7 +536,10 @@ export const TRACK_ACTIONS = ['idle', 'walk', 'run', 'fly', 'fight', 'talk', 'hi
 export interface Track {
   characterId: string;
   keyframes: Keyframe[];
-  /** This event's model for the character, overriding `Character.model` (same URL form). */
+  /**
+   * This event's model for the character, overriding `Character.model` (same URL form). Empty
+   * (staging's `model: placeholder`) draws the placeholder figure even where they have one.
+   */
   model?: string;
   /**
    * Other models the character takes on partway through the event, with rising `t`: each holds
@@ -539,6 +548,22 @@ export interface Track {
    * back shows the earlier model.
    */
   becomes?: { t: number; model?: string }[];
+}
+
+/**
+ * A pony or a horse on a diorama (staging `beasts`): it stands, walks and may carry a rider,
+ * whose track the build then writes from this one. Not a character: it has no page and no name.
+ * It walks while its keyframes take it somewhere and stands otherwise, so they carry no action.
+ */
+export interface Beast {
+  id: string;
+  /** A model under data/models/props/, with `idle` and `walk` clips. */
+  model: string;
+  /** Its height against the model's own (1 by default). */
+  scale?: number;
+  /** The character on its back, from the first `mounted` keyframe of their track on. */
+  rider?: string;
+  keyframes: Keyframe[];
 }
 
 export const ARMY_SIZES = ['small', 'medium', 'large'] as const;
@@ -782,6 +807,7 @@ export interface EventDetail extends EventSummary {
   tracks: Track[];
   /** A battle's armies, or another event's crowds (staging.yaml `armies`), when it has any. */
   armies?: Army[];
+  beasts?: Beast[];
   /** The place built for this event (staging.yaml `set`: a kit model's URL), instead of the generic tile. */
   set?: string;
   /** How the light changes through the event (staging.yaml `light`); without it, a fixed day. */

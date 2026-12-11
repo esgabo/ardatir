@@ -1,10 +1,13 @@
 """Render a character's turnaround and clip poses for review, run inside Blender.
 
-    blender --background assets/characters/bilbo/bilbo.blend --python scripts/models/blender/turnaround.py -- <out dir> [clip:frame ...]
+    blender --background assets/characters/bilbo/bilbo.blend --python scripts/models/blender/turnaround.py -- <out dir> [--views=idle] [--room=1.5] [clip:frame ...]
 
 Writes <out dir>/view-<angle>.png at rest (front, three-quarter, side, back, and from above
 like the diorama camera), then <out dir>/<clip>-<frame>.png for each clip:frame asked for
-(a `sleep` or `lie` frame from higher up, where a lying figure can be read).
+(a `sleep` or `lie` frame from higher up, where a lying figure can be read). `--views=<clip>`
+takes the five views in that clip's first frame instead of at rest: for a model whose rest pose is
+not how it is ever seen (a figure holding something). `--room=<factor>` widens every view, for
+a clip that lifts something above the figure's head.
 """
 
 import math
@@ -17,7 +20,9 @@ from mathutils import Vector
 args = sys.argv[sys.argv.index('--') + 1:]
 out = Path(args[0])
 out.mkdir(parents=True, exist_ok=True)
-poses = args[1:]
+poses = [a for a in args[1:] if not a.startswith('--')]
+views = next((a.split('=')[1] for a in args if a.startswith('--views=')), None)
+room = next((float(a.split('=')[1]) for a in args if a.startswith('--room=')), 1.0)
 
 scene = bpy.context.scene
 arm = next(o for o in scene.objects if o.type == 'ARMATURE')
@@ -54,7 +59,7 @@ scene.collection.objects.link(g)
 
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
 cam.data.type = 'ORTHO'
-cam.data.ortho_scale = height * 1.25
+cam.data.ortho_scale = height * 1.25 * room
 scene.collection.objects.link(cam)
 scene.camera = cam
 
@@ -79,6 +84,9 @@ arm.animation_data.action = None
 for pb in arm.pose.bones:
     if pb.name.startswith('instrument'):
         pb.scale = (0, 0, 0)
+if views:
+    arm.animation_data.action = bpy.data.actions[views]
+    scene.frame_set(0)
 for name, az, el in [('front', 0, 5), ('three-quarter', 35, 12), ('side', 90, 5), ('back', 180, 8), ('diorama', 40, 35)]:
     look(az, el)
     render(out / f'view-{name}.png')
