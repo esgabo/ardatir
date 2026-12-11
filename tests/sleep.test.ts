@@ -8,7 +8,8 @@ import { describe, expect, it } from 'vitest';
 import { clipFor, clipLayers, lowered } from '../src/scene/modelClips.ts';
 import { instantiate, parseModel } from '../src/scene/models.ts';
 import { lieDown, lyingAt } from '../src/scene/sleep.ts';
-import { crowding, headingAt, samplePose } from '../src/timeline.ts';
+import { footsteps } from '../src/sound/cues.ts';
+import { crowding, headingAt, poseHeight, samplePose } from '../src/timeline.ts';
 import type { Track } from '../src/data/types.ts';
 
 const model = async (id: string) => {
@@ -39,7 +40,7 @@ const track: Track = { characterId: 'a', keyframes: [
 describe('lying down', () => {
   it('is nothing awake, everything asleep, and eased between', () => {
     expect(lyingAt(track, 0.3, 60).amount).toBe(0);
-    expect(lyingAt(track, 0.65, 60)).toEqual({ amount: 1, back: 0 });
+    expect(lyingAt(track, 0.65, 60)).toMatchObject({ amount: 1, back: 0 });
     expect(lyingAt(track, 0.9, 60).amount).toBe(0);
     const going = lyingAt(track, 0.5 + 0.4 / 60, 60).amount, rising = lyingAt(track, 0.8 + 0.4 / 60, 60).amount;
     expect(going).toBeGreaterThan(0);
@@ -58,14 +59,14 @@ describe('lying down', () => {
     const inst = instantiate(await model(id), height);
     inst.pose('sleep', 0, 60);
     const standing = corners(inst.object);
-    lieDown(inst.object, 1, height);
+    lieDown(inst.object, { amount: 1, back: 0 }, height);
     const lying = corners(inst.object);
     expect(lying.min.y).toBeGreaterThan(-0.07);
     expect(lying.min.y).toBeLessThan(0.07);
     expect(lying.max.y, 'low enough to be lying').toBeLessThan(0.55 * height);
     expect(lying.max.z - lying.min.z, 'as long as it was tall').toBeCloseTo(standing.max.y - standing.min.y, 0);
     expect(Math.abs(lying.max.z + lying.min.z) / 2, 'middle on the spot').toBeLessThan(0.15);
-    lieDown(inst.object, 0, height);
+    lieDown(inst.object, { amount: 0, back: 0 }, height);
     expect(corners(inst.object).max.y).toBeCloseTo(standing.max.y, 5);
   });
 });
@@ -100,7 +101,7 @@ describe('laid out', () => {
   ]);
 
   it('is on the back, still, with no crouch', () => {
-    expect(lyingAt(bier, 0.5, 60)).toEqual({ amount: 1, back: 1 });
+    expect(lyingAt(bier, 0.5, 60)).toMatchObject({ amount: 1, back: 1 });
     expect(clipFor('lie', new Set(['idle', 'walk']))).toBe('idle');
     expect(clipLayers({ action: 'lie', w: 1 }, 60, 0.7, 3)).toEqual([{ action: 'lie', seconds: 0, w: 1 }]);
     expect(lowered('lie', new Set(['idle']))).toBe(false);
@@ -131,8 +132,7 @@ describe('laid out', () => {
     const pose = samplePose(bier, 0.5);
     fig.position.set(pose.x, pose.y, pose.z);
     fig.rotation.y = headingAt(bier, 0.5, 60);
-    const { amount, back } = lyingAt(bier, 0.5, 60);
-    lieDown(inst.object, amount, height, back);
+    lieDown(inst.object, lyingAt(bier, 0.5, 60), height);
     const lying = corners(fig);
     expect(lying.min.y, 'resting on y').toBeGreaterThan(pose.y - 0.06);
     expect(lying.min.y, 'resting on y').toBeLessThan(pose.y + 0.06);
@@ -155,5 +155,113 @@ describe('laid out', () => {
     expect(crowding([dead('a', 0, 0), dead('b', 0, 0.6)])).toHaveLength(1);
     expect(crowding([dead('a', 0, 0), dead('b', 0.3, 0)])).toEqual([]);
     expect(crowding([dead('a', 0, 0), dead('b', 0, 1)])).toEqual([]);
+  });
+});
+
+const S = 60;
+const laidOut = (...keyframes: Track['keyframes']): Track => ({ characterId: 'thorin', keyframes });
+const east = { x: 20, z: 0 };
+
+/** The way the head and the face point in the world at t, as the diorama composes them. */
+function pointing(k: Track, t: number, clips?: ReadonlySet<string>) {
+  const fig = new THREE.Group(), body = new THREE.Group();
+  fig.add(body);
+  fig.rotation.y = headingAt(k, t, S);
+  const lying = lyingAt(k, t, S, clips);
+  lieDown(body, lying, 1);
+  fig.updateMatrixWorld(true);
+  const turn = body.getWorldQuaternion(new THREE.Quaternion());
+  const axis = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyQuaternion(turn);
+  return { head: axis(0, 1, 0), face: axis(0, 0, 1), turn, lying };
+}
+
+// A body borne to its tomb (#255): a move between two `lie` keyframes.
+describe('carried', () => {
+  const borne = laidOut(
+    { t: 0, x: 0, z: 0, y: 0.4, action: 'lie', look: { x: 0, z: 5 } },
+    { t: 0.5, x: 0, z: 0, y: 0.4, action: 'lie' },
+    { t: 1, x: 3, z: 0, y: 0.6, action: 'lie' },
+  );
+
+  it('stays lying all the way, and does not walk', () => {
+    for (const t of [0.5, 0.6, 0.75, 0.9, 1]) {
+      expect(samplePose(borne, t).action).toBe('lie');
+      expect(lyingAt(borne, t, S)).toMatchObject({ amount: 1, back: 1 });
+    }
+    expect(samplePose(borne, 0.75)).toMatchObject({ moving: true, aloft: true });
+    expect(footsteps([{ track: borne, height: 0.82 }], 0.6, 0.61, S, () => 0.5)).toEqual([]);
+  });
+
+  it('goes in a straight line, held the way it lay', () => {
+    expect(poseHeight(samplePose(borne, 0.75), () => 0)).toBeCloseTo(0.5, 5);
+    expect(headingAt(borne, 0.9, S)).toBeCloseTo(headingAt(borne, 0.4, S), 5);
+  });
+
+  it('may be raised or lowered where it is', () => {
+    const lowered = laidOut({ t: 0, x: 0, z: 0, y: 0.8, action: 'lie' }, { t: 1, x: 0, z: 0, y: 0, action: 'lie' });
+    expect(samplePose(lowered, 0.5)).toMatchObject({ action: 'lie', moving: true, y: 0.4 });
+  });
+});
+
+describe('falling toward what it faces', () => {
+  // Facing east from the start; falls at t = 0.5, and later gets up.
+  const dies = (look = east) => laidOut(
+    { t: 0, x: 0, z: 0, action: 'idle', look: east },
+    { t: 0.5, x: 0, z: 0, action: 'lie', look },
+    { t: 0.8, x: 0, z: 0, action: 'idle' },
+  );
+  const moments = (from: number, to: number) => Array.from({ length: 121 }, (_, i) => from + ((to - from) * i) / 120);
+
+  it.each([['its own legs', undefined], ['a model with a lie clip', new Set(['lie'])]])('does not turn round first (%s)', (_, clips) => {
+    for (const t of moments(0.48, 0.55)) expect(headingAt(dies(), t, S)).toBeCloseTo(Math.PI / 2, 5);
+    const down = pointing(dies(), 0.7, clips);
+    expect(down.lying.ahead).toBe(true);
+    if (!clips) {
+      expect(down.face.y).toBeCloseTo(1, 5);
+      expect(down.head.x).toBeCloseTo(1, 5);
+      // The head goes straight down toward the east, never swinging round by another way.
+      for (const t of moments(0.5, 0.52)) {
+        const { head } = pointing(dies(), t);
+        expect(head.x).toBeGreaterThan(-1e-6);
+        expect(head.z).toBeCloseTo(0, 5);
+      }
+    } else {
+      // The clip lies head behind its own origin: turned round by the time it is shown whole.
+      expect(new THREE.Vector3(0, 0, -1).applyQuaternion(down.turn).x).toBeCloseTo(1, 5);
+    }
+  });
+
+  it('gets up again with no jump anywhere', () => {
+    let last = pointing(dies(), 0.45).turn;
+    for (let t = 0.45; t <= 0.85; t += 0.01 / S) {
+      const { turn } = pointing(dies(), t);
+      expect(turn.angleTo(last)).toBeLessThan(0.07); // a hundredth of a second at its fastest
+      last = turn;
+    }
+    expect(last.angleTo(pointing(dies(), 0.45).turn)).toBeLessThan(1e-3);
+  });
+
+  it('turns at most a quarter, whichever way the look is', () => {
+    for (let deg = 0; deg < 360; deg += 15) {
+      const look = { x: 10 * Math.cos((deg * Math.PI) / 180), z: 10 * Math.sin((deg * Math.PI) / 180) };
+      const turned = new THREE.Vector3(Math.sin(headingAt(dies(look), 0.7, S)), 0, Math.cos(headingAt(dies(look), 0.7, S)));
+      expect(turned.x, `${deg}°`).toBeGreaterThan(-1e-6);
+      const { head, face } = pointing(dies(look), 0.7);
+      expect(face.y).toBeCloseTo(1, 5);
+      expect(head.x).toBeCloseTo(look.x / 10, 5);
+      expect(head.z).toBeCloseTo(look.z / 10, 5);
+    }
+  });
+
+  it('a track that starts laid out is already so', () => {
+    const dead = laidOut({ t: 0, x: 0, z: 0, action: 'lie', look: east });
+    const { head, face } = pointing(dead, 0);
+    expect(head.x).toBeCloseTo(1, 5);
+    expect(face.y).toBeCloseTo(1, 5);
+  });
+
+  it('falls back, head behind, when only an earlier keyframe says where to look', () => {
+    const struck = laidOut({ t: 0, x: 0, z: 0, action: 'fight', look: east }, { t: 0.5, x: 0, z: 0, action: 'lie' });
+    expect(pointing(struck, 0.7).head.x).toBeCloseTo(-1, 5);
   });
 });
