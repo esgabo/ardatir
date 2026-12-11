@@ -1,88 +1,129 @@
-# Scene brief (#247). The Hobbit ch. 19.
+# Scene brief (#247), kept to what is staged (#285). The Hobbit ch. 19.
 #
 # Tile: the Last Homely House above the Bruinen, as the kit of the first visit: the house with its
-#   lit door, the path down through the trees, a quiet corner where Bilbo can doze.
+#   lit door, the paved path up the lawn, the bench where Bilbo dozes with the little table beside
+#   it (a jug and cups), the brazier where the two talk, and the crescent moon beyond the stand.
 #
 # Off the tile: the Necromancer's fortress in southern Mirkwood and the White Council's work there
 #   are told only.
 #
 # Order: passage by passage.
-#   arrive: Bilbo and Gandalf come down into the valley leading their tired ponies; the elves sing
-#     from the trees.
-#   tales: at the house Bilbo tells his story to Elrond and the elves.
-#   drowsy: Bilbo settles half asleep while Gandalf and Elrond talk apart.
+#   arrive: Bilbo and Gandalf come up the path leading their tired ponies, Bilbo's small one,
+#     Gandalf's tall one and a baggage pony (ch. 19). Elrond comes to meet them, and the elves
+#     watch from among the trees.
+#   tales: Bilbo sits on the bench and tells his story; Elrond stands by to hear it.
+#   drowsy: Gandalf and Elrond walk apart to the brazier, and Bilbo sits on, half asleep.
 #   news: Bilbo overhears that the Necromancer has been driven out.
-#   home: Bilbo wakes to the thought of home and sets off toward the west edge.
+#   home: Bilbo gets up with the thought of home and sets off toward the west edge.
 #
 # Hour: evening at arrive, dusk at tales and drowsy, night from news on.
 #
-# Cast: bilbo (characters/bilbo/bilbo-travel.glb), gandalf, elrond (existing). Crowd: elves among
-#   the trees. Props: Bilbo's and Gandalf's ponies and a baggage pony (ch. 19), cups and a table.
+# Cast: bilbo (characters/bilbo/bilbo-travel.glb), gandalf, elrond. Ponies: `beasts`
+#   (props/pony), led and not ridden. Crowd: elves-of-rivendell (block figures).
+#
+# Heard: nothing of the story's own, since nobody is seen to pour or to set down a cup.
+#
+# Pace: muted, walks at 1.25 m/s; its recordings are stale since #247 reworded a passage.
 stage: diorama
-# As long as its recordings, so that muted or heard the walkers walk (#222).
-duration: 49
+# Long enough to read each passage muted, and for everyone to walk.
+duration: 56
 set: kits/rivendell/last-homely-house.glb
 # The first of May: they come in at evening, and it is night by the time the talk turns serious.
 light:
   - { t: 0, preset: evening }
-  - { t: 0.4, preset: dusk }
-  - { t: 0.75, preset: night }
+  - { t: 0.39, preset: dusk }
+  - { t: 0.6, preset: night }
   - { t: 1, preset: night }
-# The shot (#28): in from the valley as they arrive, close for the talk that turns serious, then
-# back out, because this is the last quiet evening of the journey.
+# The shot (#28): in from the valley with them, close on the bench for the telling, wide enough for
+# the dozer and the two who talk, since the point is that he overhears, then after him as he goes.
 camera:
-  - { t: 0, x: 2.00, z: 1.90, width: 11.4 }
-  - { t: 0.2, x: 0.35, z: 1.15, width: 5.8 }
-  # On the two who are talking, with Bilbo dozing at the near edge of the frame: the point of the
-  # scene is that he overhears it, so he has to be in shot without the shot being about him.
-  - { t: 0.42, x: 1.00, z: -0.40, width: 6.4 }
-  - { t: 0.6, x: 1.00, z: -0.40, width: 6.4 }
-  - { t: 0.82, x: 0.80, z: 0.10, width: 6.8 }
-  - { t: 1, x: -1.10, z: 0.65, width: 9.8 }
-# What the scene does, at the beat it does it (DESIGN §9.5).
-sound:
-  # The company fed and listened to, a year and a road later.
-  - { t: 0.22, cue: pour }
-  - { t: 0.25, cue: clatter, gain: 0.8 }
+  - { t: 0, x: 4.4, z: 3.6, width: 8.4, portrait: 4.8 }
+  - { t: 0.13, x: 1.4, z: 1.8, width: 6.8, portrait: 4.4 }
+  - { t: 0.27, x: -0.4, z: 2.6, width: 4.8, portrait: 3.2 }
+  - { t: 0.39, x: -0.4, z: 2.6, width: 4.8, portrait: 3.2 }
+  - { t: 0.47, x: 0.35, z: 1.5, width: 6.2, portrait: 3.6 }
+  - { t: 0.79, x: 0.35, z: 1.5, width: 6.2, portrait: 3.6 }
+  - { t: 0.84, x: -0.7, z: 2.9, width: 5.4, portrait: 3.6 }
+  - { t: 0.916, x: -3.4, z: 2.9, width: 5.6, portrait: 3.6 }
+  - { t: 1, x: -3.6, z: 2.9, width: 6.0, portrait: 3.6 }
 narration:
   arrive: 0
-  tales: 0.2
-  drowsy: 0.42
-  news: 0.6
-  home: 0.82
+  tales: 0.2321
+  drowsy: 0.3929
+  news: 0.5714
+  home: 0.8036
 beats:
   arrive: 0
-  tales: 0.2
-  news: 0.6
-  home: 0.82
+  tales: 0.2321
+  news: 0.5714
+  home: 0.8036
+# The elves in the trees, who only watch.
+armies:
+  - faction: elves-of-rivendell
+    size: small
+    keyframes: [{ t: 0, x: 3.75, z: 0.75 }]
+  - faction: elves-of-rivendell
+    size: small
+    keyframes: [{ t: 0, x: -2, z: 1.1 }]
+# Led, not ridden: each stands where it was brought to a halt.
+beasts:
+  - id: pony-bilbo
+    model: props/pony/pony-bay.glb
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: 6.6, z: 5.5 }
+      - { t: 0.1, x: 2.8, z: 2.8 }
+  - id: pony-gandalf
+    model: props/pony/pony-grey.glb
+    scale: 1.2
+    keyframes:
+      - { t: 0, x: 6.2, z: 6.4 }
+      - { t: 0.08, x: 3.5, z: 3.9 }
+  - id: pony-baggage
+    model: props/pony/pony-dun.glb
+    keyframes:
+      - { t: 0, x: 6.4, z: 4.6 }
+      - { t: 0.025, x: 6.4, z: 4.6 }
+      - { t: 0.095, x: 4.3, z: 2.2 }
 tracks:
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
     keyframes:
-      - { t: 0, x: 6, z: 5.2, action: walk, thought: { en: "The elves are singing. They are laughing at me, kindly.", es: "Los elfos cantan. Se ríen de mí, pero con cariño." } }
-      - { t: 0.12, x: 0.5, z: 1.6, action: idle }
-      - { t: 0.2, x: 0.5, z: 1.6, action: talk, thought: { en: "And then the dragon said... and I said...", es: "Y entonces el dragón dijo... y yo dije..." } }
-      - { t: 0.39, x: 0.5, z: 1.6, action: talk }
-      - { t: 0.42, x: -0.2, z: 2.6, action: hide, thought: { en: "So warm. So comfortable. I could close my eyes just a little.", es: "Qué calor. Qué comodidad. Podría cerrar los ojos un momentito." } }
-      - { t: 0.6, x: -0.2, z: 2.6, action: hide, thought: { en: "The Necromancer driven out? So that is where Gandalf went!", es: "¿El Nigromante expulsado? ¡Así que ahí estaba Gandalf!" } }
-      - { t: 0.8, x: -0.2, z: 2.6, action: hide }
-      - { t: 0.82, x: -0.2, z: 2.6, action: idle, thought: { en: "Good news, truly. But all I want now is my own chair.", es: "Buenas noticias, de verdad. Pero ahora solo quiero mi propio sillón." } }
-      - { t: 0.89, x: -0.2, z: 2.6, action: idle }
-      - { t: 1, x: -4.5, z: 3.2, action: walk }
+      - { t: 0, x: 5.6, z: 4.6, action: walk, thought: { en: "The elves are singing. They are laughing at me, kindly.", es: "Los elfos cantan. Se ríen de mí, pero con cariño." } }
+      - { t: 0.096, x: 1.2, z: 1.7, action: idle, look: { x: -0.1, z: 0.9 } }
+      - { t: 0.2, x: 1.2, z: 1.7, action: idle }
+      - { t: 0.238, x: 0.05, z: 3.45, action: idle }
+      - { t: 0.2445, x: 0.05, z: 3.1, y: 0.181, action: sit, look: { x: 0.05, z: 6 } }
+      - { t: 0.26, x: 0.05, z: 3.1, y: 0.181, action: sit, look: { x: -1.3, z: 2.4 }, thought: { en: "And then the dragon said... and I said...", es: "Y entonces el dragón dijo... y yo dije..." } }
+      - { t: 0.39, x: 0.05, z: 3.1, y: 0.181, action: sit, look: { x: 0.05, z: 6 }, thought: { en: "So warm. So comfortable. I could close my eyes just a little.", es: "Qué calor. Qué comodidad. Podría cerrar los ojos un momentito." } }
+      - { t: 0.68, x: 0.05, z: 3.1, y: 0.181, action: sit, look: { x: 2.5, z: 5 }, thought: { en: "The Necromancer driven out? So that is where Gandalf went!", es: "¿El Nigromante expulsado? ¡Así que ahí estaba Gandalf!" } }
+      - { t: 0.81, x: 0.05, z: 3.1, y: 0.181, action: sit, look: { x: -3, z: 5 }, thought: { en: "Good news, truly. But all I want now is my own chair.", es: "Buenas noticias, de verdad. Pero ahora solo quiero mi propio sillón." } }
+      - { t: 0.825, x: 0.05, z: 3.1, y: 0.181, action: sit, look: { x: -3, z: 5 } }
+      - { t: 0.8315, x: 0.05, z: 3.5, action: idle }
+      - { t: 0.8561, x: -1.3, z: 3.45, action: walk }
+      - { t: 0.896, x: -3.4, z: 2.8, action: walk }
+      - { t: 0.916, x: -4.5, z: 2.9, action: walk }
   - characterId: gandalf
     keyframes:
-      - { t: 0, x: 6.2, z: 4.9, action: walk }
-      - { t: 0.052, x: 6.2, z: 4.9, action: idle }
-      - { t: 0.15, x: 1.7, z: 2, action: idle, thought: { en: "Rivendell again. A good place to rest.", es: "Rivendel otra vez. Un buen lugar para descansar." } }
-      - { t: 0.2, x: 1.7, z: 2, action: idle }
-      - { t: 0.3688, x: 1.7, z: 2, action: idle }
-      - { t: 0.46, x: 1.1, z: -1.8, action: talk, thought: { en: "Much has happened in the south, Elrond.", es: "Han pasado muchas cosas en el sur, Elrond." } }
-      - { t: 0.8, x: 1.1, z: -1.8, action: talk, thought: { en: "For a while the forest will be the better for it.", es: "Por un tiempo, el bosque estará mejor." } }
+      - { t: 0, x: 5.0, z: 6.0, action: walk }
+      - { t: 0.105, x: 2.2, z: 1, action: idle, look: { x: -0.1, z: 0.9 }, thought: { en: "Rivendell again. A good place to rest.", es: "Rivendel otra vez. Un buen lugar para descansar." } }
+      - { t: 0.21, x: 2.2, z: 1, action: idle }
+      - { t: 0.236, x: 1.6, z: 2.3, action: idle, look: { x: 0.05, z: 3.1 } }
+      - { t: 0.4, x: 1.6, z: 2.3, action: idle }
+      - { t: 0.442, x: 1.1, z: 0.1, action: talk, look: { x: -0.1, z: 0 }, thought: { en: "Much has happened in the south, Elrond.", es: "Han pasado muchas cosas en el sur, Elrond." } }
+      - { t: 0.59, x: 1.1, z: 0.1, action: talk, look: { x: -0.1, z: 0 }, thought: { en: "The Necromancer has fled from Mirkwood.", es: "El Nigromante ha huido del Bosque Negro." } }
+      - { t: 0.74, x: 1.1, z: 0.1, action: talk, look: { x: -0.1, z: 0 }, thought: { en: "For a while the forest will be the better for it.", es: "Por un tiempo, el bosque estará mejor." } }
+      - { t: 0.82, x: 1.1, z: 0.1, action: idle, look: { x: -0.1, z: 0 } }
   - characterId: elrond
     keyframes:
-      - { t: 0, x: -2.2, z: -1.4, action: idle, thought: { en: "The travellers are back, and the valley is the merrier.", es: "Los viajeros han vuelto, y el valle está más alegre." } }
-      - { t: 0.158, x: -2.2, z: -1.4, action: idle }
-      - { t: 0.2, x: -1, z: 0.3, action: talk, thought: { en: "A long tale. Let us hear all of it.", es: "Una larga historia. Escuchémosla entera." } }
-      - { t: 0.3659, x: -1, z: 0.3, action: idle }
-      - { t: 0.46, x: 2.3, z: -1.9, action: talk, thought: { en: "Speak softly. Our guest is nearly asleep.", es: "Habla bajo. Nuestro huésped casi duerme." } }
-      - { t: 0.8, x: 2.3, z: -1.9, action: talk, thought: { en: "Good news, though the Shadow is not ended.", es: "Buenas noticias, aunque la Sombra no ha terminado." } }
+      - { t: 0, x: -2.2, z: -0.8, action: idle, thought: { en: "The travellers are back, and the valley is the merrier.", es: "Los viajeros han vuelto, y el valle está más alegre." } }
+      - { t: 0.05, x: -2.2, z: -0.8, action: idle }
+      - { t: 0.1, x: -0.1, z: 0.9, action: idle, look: { x: 1.4, z: 1.6 } }
+      - { t: 0.21, x: -0.1, z: 0.9, action: idle }
+      - { t: 0.245, x: -1.3, z: 2.4, action: idle, look: { x: 0.05, z: 3.1 } }
+      - { t: 0.32, x: -1.3, z: 2.4, action: talk, look: { x: 0.05, z: 3.1 }, thought: { en: "A long tale. Let us hear all of it.", es: "Una larga historia. Escuchémosla entera." } }
+      - { t: 0.4, x: -1.3, z: 2.4, action: idle }
+      - { t: 0.449, x: -0.1, z: 0, action: idle, look: { x: 1.1, z: 0.1 } }
+      - { t: 0.52, x: -0.1, z: 0, action: talk, look: { x: 1.1, z: 0.1 }, thought: { en: "Speak softly. Our guest is nearly asleep.", es: "Habla bajo. Nuestro huésped casi duerme." } }
+      - { t: 0.77, x: -0.1, z: 0, action: talk, look: { x: 1.1, z: 0.1 }, thought: { en: "Good news, though the Shadow is not ended.", es: "Buenas noticias, aunque la Sombra no ha terminado." } }
+      - { t: 0.82, x: -0.1, z: 0, action: idle, look: { x: 1.1, z: 0.1 } }
