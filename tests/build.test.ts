@@ -1476,9 +1476,21 @@ describe('broken content', () => {
     expect(r.errors).toEqual([]);
     expect(r.details.find((d) => d.id === 'the-party')!.armies?.map((a) => a.faction)).toEqual(['bagginses']);
     expect(r.index.byFaction.bagginses).toEqual([]);
+    // Not *only* a crowd: they also march in the ride's telling (`hosts`).
+    expect(r.index.crowds).toEqual([]);
     // Its crowd is a reason for the faction to exist, as a battle or a telling would be.
     expect(r.warnings.filter((w) => w.includes('factions/bagginses.yaml'))).toEqual([]);
     expect(r.warnings.some((w) => w.includes('factions/sackville-bagginses.yaml: fights in no battle yet'))).toBe(true);
+  });
+
+  it('names a faction that is only ever a crowd', () => {
+    const r = buildWith([
+      { file: 'factions/proudfoots.yaml', write: PROUDFOOTS },
+      { file: `${PARTY}/event.yaml`, replace: ['sides: [ [ bagginses ], [ sackville-bagginses ] ]', ''] },
+      { file: `${PARTY}/staging.yaml`, replace: ['faction: bagginses', 'faction: proudfoots'] },
+    ]);
+    expect(r.errors).toEqual([]);
+    expect(r.index.crowds).toEqual(['proudfoots']);
   });
 
   it('has an army look for spiders', () => {

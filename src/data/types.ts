@@ -830,6 +830,8 @@ export interface ContentIndex {
   factions: Faction[];
   /** Derived: each faction's battles (events whose `sides` name it), in story order. */
   byFaction: Record<string, string[]>;
+  /** Derived: factions that are only ever a crowd: an event's `armies` draws them, and no battle or telling has them. */
+  crowds: string[];
   /**
    * Each character's family (docs/DESIGN.md §3.6, §4.11), derived from the authored `parents`,
    * `spouse`, `betrothed` and `twin` with the reverses marked — exactly as byCharacter and lanes
