@@ -57,7 +57,7 @@ async function seated(id: string, clip: string, f: number) {
 describe('sitting', () => {
   const cases: [string, keyof typeof SIT_HIP, string[]][] = [['bilbo', 'hobbit', ['sit']], ...DWARVES.map(
     (d) => [d, 'dwarf', ['sit', 'play']] as [string, keyof typeof SIT_HIP, string[]]),
-    ['beorn', 'tallfolk', ['sit']], ['gollum', 'gollum', ['sit']],
+    ['beorn', 'tallfolk', ['sit']], ['gollum', 'gollum', ['sit']], ['great-goblin', 'goblin', ['sit']],
   ...TROLLS.map((d) => [d, 'troll', ['sit']] as [string, keyof typeof SIT_HIP, string[]])];
 
   it.each(cases)('%s sits with feet on the floor and the thighs at SIT_HIP', async (id, body, clips) => {
@@ -182,6 +182,9 @@ describe('the clips', () => {
   });
   it('Gandalf has the base six, sit, sleep and lie (#286)', async () => {
     expect((await load('gandalf')).clips.map((c) => c.name).sort()).toEqual([...OLD, 'lie', 'sit', 'sleep'].sort());
+  });
+  it('the Great Goblin has the base six and sit (#263)', async () => {
+    expect((await load('great-goblin')).clips.map((c) => c.name).sort()).toEqual([...OLD, 'sit'].sort());
   });
   it('Bilbo at home has his old clips and sit', async () => {
     expect((await load('bilbo')).clips.map((c) => c.name).sort()).toEqual([...OLD, 'lie', 'sit', 'sleep'].sort());

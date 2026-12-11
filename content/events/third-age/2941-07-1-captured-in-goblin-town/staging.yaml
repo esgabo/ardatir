@@ -23,8 +23,8 @@
 #   (firelight); gandalf and lost underground and dark, lit only by the sword and the goblins' torches.
 #
 # Cast: bilbo (characters/bilbo/bilbo-travel.glb), gandalf and the thirteen dwarves
-#   (characters/<id>/<id>.glb, existing); great-goblin (to make,
-#   characters/great-goblin/great-goblin.glb, #263). Crowd: goblins as an army of
+#   (characters/<id>/<id>.glb, existing); great-goblin
+#   (characters/great-goblin/great-goblin.glb, existing, #263; his flat stone is the kit's). Crowd: goblins as an army of
 #   goblins-of-the-misty-mountains (#253). Props: the ponies, Orcrist, Glamdring, the chains.
 stage: diorama
 duration: 76
