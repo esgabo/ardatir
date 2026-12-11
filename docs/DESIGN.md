@@ -1409,7 +1409,7 @@ ground cannot say is that a character is standing **on** something the kit built
   benches, while Gandalf, who has no such clip, stands off them.
 - **Sleeping is `sleep`** (#216): curled on the right side, breathing once every two seconds
   of the event's clock. The keyframe is the **middle of the body**, and the head lies away from
-  `look`. The dwarf, wizard and hobbit rigs have the clip (#257); a model without one the site
+  `look`. The dwarf, wizard and hobbit rigs have the clip (#257), and Beorn (#260); a model without one the site
   lays down itself (`src/scene/sleep.ts`), tipped onto its back and rolled most of the way onto
   its side, holding still. Either way it takes 0.8 s to get down or up, and the crowding check
   counts a sleeper as the strip of floor it covers, not a spot.

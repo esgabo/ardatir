@@ -6,7 +6,9 @@
 figures lying down (`--clip=sleep:0`, `lie:0`), which are all but edge-on from the front.
 
 Imports each export in a row, at its own size (so set heights with content `scale` in mind),
-and renders the row from the front, a little above, in the diorama's light.
+and renders the row from the front, a little above, in the diorama's light. With
+`--scales=2.2,1,…` (one `scale` from content a file) each is drawn as tall as the site draws it:
+the model's rest height made `scale` times the first's `1.05 m` hobbit.
 """
 
 import math
@@ -22,6 +24,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 spacing = float(next((a.split('=')[1] for a in args if a.startswith('--spacing=')), 0.62))
 clip = next((a.split('=')[1] for a in args if a.startswith('--clip=')), None)
+scales = next((a.split('=')[1].split(',') for a in args if a.startswith('--scales=')), None)
 files = [f for f in files if not f.startswith('--')]
 for i, f in enumerate(files):
     before = set(scene.objects)
@@ -39,9 +42,16 @@ for i, f in enumerate(files):
                 o.animation_data.action = action
                 if hasattr(o.animation_data, 'action_slot') and action.slots:
                     o.animation_data.action_slot = action.slots[0]
-    for o in set(scene.objects) - before:
+    new = set(scene.objects) - before
+    k = 1.0
+    if scales:
+        # the rest pose's height, as the site measures it, before any clip is on the armature
+        zs = [(o.matrix_world @ v.co).z for o in new if o.type == 'MESH' for v in o.data.vertices]
+        k = float(scales[i]) * 1.05 / (max(zs) - min(zs))
+    for o in new:
         if o.parent is None:
             o.location.x += (i - (len(files) - 1) / 2) * spacing
+            o.scale *= k
 # the rest pose, not whichever clip the importer left playing (unless --pose: a model's own first frame)
 for o in ([] if '--pose' in args or clip else scene.objects):
     if o.type == 'ARMATURE':

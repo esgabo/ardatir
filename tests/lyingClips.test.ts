@@ -15,9 +15,9 @@ import type { Track } from '../src/data/types.ts';
 import { loadCharacter, vertices } from './helpers/model.ts';
 
 const DWARVES = ['thorin', 'balin', 'dwalin', 'fili', 'kili', 'dori', 'nori', 'ori', 'oin', 'gloin', 'bifur', 'bofur', 'bombur'];
-/** id and the file of the model: every one on the dwarf, wizard and hobbit rigs. */
+/** id and the file of the model: every one with the clips, on the dwarf, wizard, hobbit and tall-folk rigs. */
 const MODELS: [string, string][] = [...DWARVES.map((d) => [d, d] as [string, string]),
-  ['gandalf', 'gandalf'], ['bilbo', 'bilbo'], ['bilbo', 'bilbo-travel']];
+  ['gandalf', 'gandalf'], ['bilbo', 'bilbo'], ['bilbo', 'bilbo-travel'], ['beorn', 'beorn']];
 const CASES = MODELS.map(([id, file]) => [file, id] as const);
 const HEIGHT = 1.07;
 
@@ -140,7 +140,7 @@ describe('getting down and up with a clip', () => {
   const falls = [['lie', east], ['lie', west], ['sleep', east], ['sleep', west]] as const;
 
   // Some part of a falling or rising body is always on what it lies on (#257, PR 334).
-  it.each([['thorin', 'thorin'], ['bombur', 'bombur'], ['gandalf', 'gandalf'], ['bilbo', 'bilbo-travel'], ['bilbo', 'bilbo']])(
+  it.each([['thorin', 'thorin'], ['bombur', 'bombur'], ['gandalf', 'gandalf'], ['bilbo', 'bilbo-travel'], ['bilbo', 'bilbo'], ['beorn', 'beorn']])(
     '%s (%s) neither sinks nor hovers, tipping back or falling forward, down or up', async (id, file) => {
       const m = await loadCharacter(id, file);
       for (const [action, look] of falls) {
