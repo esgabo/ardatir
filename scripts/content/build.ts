@@ -1038,6 +1038,8 @@ export function buildContent(contentDir: string): BuildResult {
     if (byFaction[x.id].length || inArcs.has(x.id) || inArmies.has(x.id)) continue;
     R.warn(path.join(contentDir, 'factions', `${x.id}.yaml`), 'fights in no battle yet (no event lists it in `sides` or draws it in `armies`, and no arc\'s telling names it in `hosts`)');
   }
+  // Only ever a crowd: the search doesn't offer them as sides.
+  const crowds = factions.map((x) => x.id).filter((id) => inArmies.has(id) && !byFaction[id].length && !inArcs.has(id));
 
   for (const [k, n] of R.missingByFile) {
     const [file, lang] = k.split('|');
@@ -1054,7 +1056,7 @@ export function buildContent(contentDir: string): BuildResult {
   const lanes = characterLanes(characters.map((c) => c.id), events, journeys, new Set(ages.filter((a) => a.foretold).map((a) => a.id)));
 
   return {
-    index: { ages, characters, places, arcs, journeys, events, byCharacter, byPlace, lanes, factions, byFaction, family, houses, maps: geographies.map((g) => g.id) },
+    index: { ages, characters, places, arcs, journeys, events, byCharacter, byPlace, lanes, factions, byFaction, crowds, family, houses, maps: geographies.map((g) => g.id) },
     details, scripts, narrators, pronunciation, eventDirs: Object.fromEntries(raws.map((r) => [r.summary.id, r.dir])),
     arcDetails, arcDirs: Object.fromEntries(arcRaws.filter((a) => a.dir).map((a) => [a.arc.id, a.dir!])), geographies,
     copies, errors: R.errors, warnings: R.warnings, notes: R.notes, missing: R.missing,

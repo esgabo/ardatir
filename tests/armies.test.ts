@@ -7,13 +7,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { buildContent } from '../scripts/content/build.ts';
 import type { Army, EventDetail, Faction } from '../src/data/types';
 import { armyHeadings, createArmies, sampleArmy } from '../src/scene/armies';
 import { groundHeight } from '../src/scene/diorama';
 import { createDioramaStage } from '../src/scene/dioramaStage';
 import { parseModel } from '../src/scene/models';
 import { QUALITY } from '../src/scene/quality';
-import { foughtBattles } from '../src/sides';
+import { sideFactions } from '../src/sides';
 
 const army: Army = {
   faction: 'goblins', size: 'large', keyframes: [
@@ -154,9 +155,13 @@ describe("an army on a kit", () => {
 });
 
 // The sidebar's search lists factions under "Sides in battles".
-describe('foughtBattles', () => {
-  it('leaves out a faction that is only ever a crowd', () => {
-    const all = [...factions.values()];
-    expect(foughtBattles(all, { goblins: ['five-armies'], spiders: [] }).map((f) => f.id)).toEqual(['goblins']);
+describe("the search's sides", () => {
+  it('leave out a faction that is only ever a crowd, and keep a side that only a telling has', () => {
+    const { index } = buildContent(path.join(import.meta.dirname, '../content'));
+    const listed = sideFactions(index.factions, index.crowds).map((f) => f.id);
+    expect(listed).not.toContain('spiders-of-mirkwood');
+    // Marches on Gondolin in the telling's `hosts`; has no battle of its own yet.
+    expect(listed).toContain('host-of-angband');
+    expect(listed).toContain('goblins-of-the-misty-mountains');
   });
 });
