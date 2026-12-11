@@ -120,13 +120,47 @@ describe('a crowd that bears no arms (#286)', () => {
     expect(body.geometry.boundingBox!.min.y).toBeCloseTo(0, 5);
   });
 
-  it('stands loose and uneven, no two the same height or facing', () => {
+  it('stands uneven in height, and each its own way when still', () => {
     const made = createArmies([{ ...still('woodmen'), unarmed: true }], factions, new THREE.Group(), 1, { banners: false });
     made.update(0, 0);
     const [body] = meshesOf(made.group).figures;
-    const m = new THREE.Matrix4(), s = new THREE.Vector3(), sizes = new Set<string>();
-    for (let k = 0; k < body.count; k++) { body.getMatrixAt(k, m); m.decompose(new THREE.Vector3(), new THREE.Quaternion(), s); sizes.add(s.y.toFixed(3)); }
+    const m = new THREE.Matrix4(), s = new THREE.Vector3(), q = new THREE.Quaternion(), sizes = new Set<string>(), yaws = new Set<string>();
+    for (let k = 0; k < body.count; k++) {
+      body.getMatrixAt(k, m); m.decompose(new THREE.Vector3(), q, s);
+      sizes.add(s.y.toFixed(3)); yaws.add((2 * Math.atan2(q.y, q.w)).toFixed(2));
+    }
     expect(sizes.size).toBeGreaterThan(body.count / 2);
+    expect(yaws.size).toBeGreaterThan(body.count / 2);
+  });
+
+  it('keeps every guest clear of the next: no two cloaks and shoulders overlap', () => {
+    for (const size of ['small', 'medium', 'large'] as const) {
+      const made = createArmies([{ ...still('woodmen', 0, 0, size), unarmed: true }], factions, new THREE.Group(), 41, { banners: false });
+      made.update(0, 0);
+      const [, headMesh] = meshesOf(made.group).figures;
+      const at: THREE.Vector3[] = [], m = new THREE.Matrix4();
+      for (let k = 0; k < headMesh.count; k++) { headMesh.getMatrixAt(k, m); at.push(new THREE.Vector3().setFromMatrixPosition(m)); }
+      let near = Infinity;
+      for (let a = 0; a < at.length; a++) for (let b = a + 1; b < at.length; b++) near = Math.min(near, Math.hypot(at[a].x - at[b].x, at[a].z - at[b].z));
+      // A man's shoulders reach 1.82 × 0.09 each side at the tallest size (1.08).
+      expect(near, size).toBeGreaterThanOrEqual(2 * 1.82 * 0.09 * 1.08);
+    }
+  });
+
+  it('turns each guest to their own way gradually after a stop, and back before the march', () => {
+    const walk: Army = { faction: 'woodmen', size: 'small', unarmed: true, keyframes: [
+      { t: 0, x: 0, z: -3, action: 'idle' }, { t: 0.2, x: 0, z: -3, action: 'idle' }, { t: 0.4, x: 0, z: 0, action: 'walk' },
+      { t: 0.7, x: 0, z: 0, action: 'idle' }, { t: 0.9, x: 0, z: -3, action: 'walk' }] };
+    const made = createArmies([walk], factions, new THREE.Group(), 1, { banners: false });
+    const [body] = meshesOf(made.group).figures;
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion();
+    const yawOf = (t: number) => { made.update(t, 0); body.getMatrixAt(0, m); m.decompose(new THREE.Vector3(), q, new THREE.Vector3()); return 2 * Math.atan2(q.y, q.w); };
+    const wrap = (d: number) => Math.atan2(Math.sin(d), Math.cos(d));
+    let worst = 0, prev = yawOf(0.38);
+    for (let t = 0.381; t <= 0.7; t += 0.001) { const y = yawOf(t); worst = Math.max(worst, Math.abs(wrap(y - prev))); prev = y; }
+    // Over a stop the heading is still, so any step is the guest turning: a snap would be up to 0.65 rad at once.
+    expect(worst).toBeLessThan(0.05);
+    expect(Math.abs(wrap(yawOf(0.6) - yawOf(0.4)))).toBeGreaterThan(0); // and they do turn
   });
 });
 
