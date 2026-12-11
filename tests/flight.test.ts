@@ -73,6 +73,24 @@ describe('flight on the diorama', () => {
     expect(atDoors.map((p) => p.x)).toEqual([4]);
   });
 
+  it('keeps a rider without a shadow or a door while its flier hovers, as while it flies', async () => {
+    const waits = (id: string, y: number, action: Keyframe['action']) =>
+      track(id, key(0, -3, y, action), key(0.5, -3, y, action), key(1, 3, y, action));
+    await stageOf(waits('eagle', 3.5, 'fly'), waits('dwarf', 4, 'sit')); // well clear of the bump
+    for (const t of [0.25, 0.75]) {
+      stage.update(t, AMBIENT, 20);
+      expect(shadows(), `t ${t}`).toEqual([]);
+      expect(atDoors, `t ${t}`).toEqual([]);
+      expect(figure('dwarf').position.y).toBeCloseTo(4, 6);
+    }
+  });
+
+  it('still bobs a figure without a model as it creeps', async () => {
+    await stageOf(track('bilbo', key(0, 3, 0, 'hide'), key(1, 5, 0, 'hide')));
+    stage.update(0.5, AMBIENT, 20);
+    expect(figure('bilbo').position.y).toBeGreaterThan(0.04);
+  });
+
   it('shrinks the dark under a flier as it leaves the ground, and keeps it on the ground', async () => {
     await stageOf(track('eagle', key(0, 3, 0, 'fly'), key(1, 3, 2, 'fly')));
     stage.update(0, AMBIENT, 20);

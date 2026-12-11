@@ -20,7 +20,7 @@ import {
 import { narrationHash, passageHash, TEXT_HASH } from '../narration/text.ts';
 import type { Lexicon } from '../narration/pronounce.ts';
 import { pronounceProblem } from '../../src/data/pronounce.ts';
-import { crowding } from '../../src/timeline.ts';
+import { aloftDismounts, crowding } from '../../src/timeline.ts';
 import { factionsInArcs, readArcs, resolveArcTellings, type ArcContext } from './arcs.ts';
 import { battlesByFaction, factionsInArmies, readArmies, readFactions, readSides } from './factions.ts';
 import { deriveFamily, FAMILY_KEYS, type LifeDeclaration, readFamily, readLifeEvents, standsInParentage } from './kin.ts';
@@ -846,6 +846,10 @@ export function buildContent(contentDir: string): BuildResult {
       });
       tracks.push({ characterId: tr.characterId, keyframes: kfs, ...model ? { model } : {}, ...becomes ? { becomes } : {} });
     });
+
+    for (const d of aloftDismounts(tracks)) {
+      R.error(sf, `${d.rider} gets down in mid-air at keyframes[${d.keyframe}]: "${d.carrier}", which carries them, is not down under them; land the flier first and keep it there until they are off`);
+    }
 
     // Two figures standing inside each other. A warning, not an error: nothing pushes them apart
     // at render time (that would make a figure's place depend on the others instead of on `t`),
