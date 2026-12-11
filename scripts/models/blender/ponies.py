@@ -6,7 +6,8 @@ Writes `pony-<coat>.glb` for each coat into `--out` (default `out/models/`); `np
 compresses one into `assets/props/pony/pony-<coat>.glb`, which a staging's `beasts` names.
 
 A shaggy little pony with its baggage, from The Hobbit ch. 2 (each slung about with bundles and
-parcels); the coats, the pack and the blanket are ours. Everything is one finish, so the site
+parcels); the coats, the pack and the blanket are ours.
+`pony-dun-chests` carries Bilbo's two small chests home instead of bundles (ch. 18). Everything is one finish, so the site
 draws a pony in one call (src/scene/bake.ts), and a coat is its own file rather than a tint.
 
 In Blender it faces -Y and stands on z = 0, 1.2 to the tips of its ears; the site scales it
@@ -33,7 +34,10 @@ COATS = {
     'bay': ('#7c4a2a', '#2e1f16', '#3a2a20', '#3f6b3a'),
     'grey': ('#b4aea3', '#6f6a62', '#4a443e', '#a8402f'),
     'dun': ('#b08a56', '#5e4228', '#453222', '#3a5f8a'),
+    # the pony that carries Bilbo's two small chests home (ch. 18)
+    'dun-chests': ('#b08a56', '#5e4228', '#453222', '#3a5f8a'),
 }
+CHESTS = {'dun-chests'}
 
 # bone: (head, tail, parent). Legs hang from the body; l/r by x, f/h fore and hind (-Y is forward).
 LEGS = {'fl': (0.11, -0.25), 'fr': (-0.11, -0.25), 'hl': (0.11, 0.25), 'hr': (-0.11, 0.25)}
@@ -63,6 +67,18 @@ def build_armature():
             bone.parent = data.edit_bones[parent]
     bpy.ops.object.mode_set(mode='OBJECT')
     return arm
+
+
+def chest(add, side):
+    """A small chest slung at the flank: oak, banded with brass, under a rounded lid."""
+    wood = lp.material('chest', '#8a5a33')
+    lid = lp.material('chest_lid', '#6b4326')
+    brass = lp.material('chest_brass', '#d4a640')
+    x = 0.255 * side
+    add(f'chest{side}', lp.box((x, 0.17, 0.57), (0.13, 0.24, 0.13)), wood, 'body')
+    add(f'lid{side}', lp.box((x, 0.17, 0.66), (0.14, 0.25, 0.06), taper=0.75), lid, 'body')
+    for k, y in enumerate((0.09, 0.25)):
+        add(f'band{side}-{k}', lp.box((x, y, 0.59), (0.145, 0.025, 0.17)), brass, 'body')
 
 
 def build_mesh(coat):
@@ -110,8 +126,11 @@ def build_mesh(coat):
                          u=Vector((1, 0, 0)), v=Vector((0, 0, 1)), cap_start=False, cap_end=False), strap, 'body')
     add('bedroll', lp.limb((-0.17, 0.26, 0.76), (0.17, 0.26, 0.76), [0.058, 0.066, 0.058], sides=7), roll, 'body')
     for side in (1, -1):
-        add(f'bag{side}', lp.blob((0.22 * side, 0.2, 0.57), (0.064, 0.105, 0.1)), pack, 'body')
-        add(f'flap{side}', lp.blob((0.23 * side, 0.2, 0.625), (0.066, 0.1, 0.032)), strap, 'body')
+        if coat in CHESTS:
+            chest(add, side)
+        else:
+            add(f'bag{side}', lp.blob((0.22 * side, 0.2, 0.57), (0.064, 0.105, 0.1)), pack, 'body')
+            add(f'flap{side}', lp.blob((0.23 * side, 0.2, 0.625), (0.066, 0.1, 0.032)), strap, 'body')
     return lp.finish('pony', parts)
 
 
