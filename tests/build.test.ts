@@ -39,6 +39,8 @@ const FORETOLD: Change[] = [
 
 /** The fixture's arc that tells its own story over the map (docs/DESIGN.md §4.10). */
 const RIDE = 'arcs/the-ride/arc.yaml';
+// A third faction, on no side of the party's.
+const PROUDFOOTS = 'id: proudfoots\nname: { en: The Proudfoots, es: Los Ganapié }\ncolor: "#444444"\nkind: hobbit\nsummary: { en: Big feet., es: Pies grandes. }\n';
 const RIDE_STAGING = 'arcs/the-ride/staging.yaml';
 
 /**
@@ -866,7 +868,8 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'sides with an unknown faction', changes: [{ file: `${PARTY}/event.yaml`, replace: ['[ sackville-bagginses ]', '[ sackville-bagginses, proudfoots ]'] }], error: 'sides: unknown faction "proudfoots"' },
   { name: 'a faction on two sides', changes: [{ file: `${PARTY}/event.yaml`, replace: ['[ sackville-bagginses ]', '[ sackville-bagginses, bagginses ]'] }], error: 'sides: "bagginses" is listed twice' },
   { name: 'only one side', changes: [{ file: `${PARTY}/event.yaml`, replace: ['sides: [ [ bagginses ], [ sackville-bagginses ] ]', 'sides: [ [ bagginses, sackville-bagginses ] ]'] }], error: 'sides: a list of at least two sides' },
-  { name: 'army of a faction not on the sides', changes: [{ file: `${PARTY}/event.yaml`, replace: ['sides: [ [ bagginses ], [ sackville-bagginses ] ]', ''] }], error: 'armies[0]: "bagginses" is not on the event\'s sides' },
+  { name: 'army of a faction not on a battle\'s sides', changes: [{ file: 'factions/proudfoots.yaml', write: PROUDFOOTS }, { file: `${PARTY}/staging.yaml`, replace: ['faction: bagginses', 'faction: proudfoots'] }], error: 'armies[0]: "proudfoots" is not on the event\'s sides' },
+  { name: 'army of an unknown faction outside a battle', changes: [{ file: `${PARTY}/event.yaml`, replace: ['sides: [ [ bagginses ], [ sackville-bagginses ] ]', ''] }, { file: `${PARTY}/staging.yaml`, replace: ['faction: bagginses', 'faction: proudfoots'] }], error: 'armies[0]: unknown faction "proudfoots"' },
   { name: 'army of an unknown size', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: huge'] }], error: 'armies[0].size: one of small, medium, large' },
   { name: 'army keyframes not rising', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['{ t: 0.5, x: -1', '{ t: -0.2, x: -1'] }], error: 'armies[0].keyframes[1]: t must rise from 0 to 1' },
   { name: 'army with an unknown action', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['action: walk }\n', 'action: talk }\n'] }], error: 'armies[0].keyframes[1].action: one of idle, walk, run, fight' },
@@ -1465,6 +1468,23 @@ describe('broken content', () => {
     const r = buildWith([{ file: 'factions/proudfoots.yaml', write: 'id: proudfoots\nname: { en: The Proudfoots, es: Los Ganapié }\ncolor: "#444444"\nkind: hobbit\nsummary: { en: Big feet., es: Pies grandes. }\n' }]);
     expect(r.errors).toEqual([]);
     expect(r.warnings.some((w) => w.includes('factions/proudfoots.yaml: fights in no battle yet'))).toBe(true);
+  });
+
+  // #253: `armies` outside battles are crowds (spiders in Mirkwood, guards in a hall).
+  it('draws a crowd of any known faction in an event that is no battle, and calls it no battle of theirs', () => {
+    const r = buildWith([{ file: `${PARTY}/event.yaml`, replace: ['sides: [ [ bagginses ], [ sackville-bagginses ] ]', ''] }]);
+    expect(r.errors).toEqual([]);
+    expect(r.details.find((d) => d.id === 'the-party')!.armies?.map((a) => a.faction)).toEqual(['bagginses']);
+    expect(r.index.byFaction.bagginses).toEqual([]);
+    // Its crowd is a reason for the faction to exist, as a battle or a telling would be.
+    expect(r.warnings.filter((w) => w.includes('factions/bagginses.yaml'))).toEqual([]);
+    expect(r.warnings.some((w) => w.includes('factions/sackville-bagginses.yaml: fights in no battle yet'))).toBe(true);
+  });
+
+  it('has an army look for spiders', () => {
+    const r = buildWith([{ file: 'factions/bagginses.yaml', replace: ['kind: hobbit', 'kind: spider'] }]);
+    expect(r.errors).toEqual([]);
+    expect(r.warnings.some((w) => w.includes('has no army look'))).toBe(false);
   });
 
   it('warns about a faction kind with no army look', () => {

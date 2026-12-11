@@ -11,6 +11,10 @@ import { t as ui, tr } from './i18n';
 
 export const factionById = (id: string): Faction | undefined => index.factions?.find((f) => f.id === id);
 
+/** The factions that have fought a battle: a crowd that never has (the spiders) is no side of one. */
+export const foughtBattles = (factions: Faction[], byFaction: Record<string, string[]>): Faction[] =>
+  factions.filter((f) => byFaction[f.id]?.length);
+
 /** A faction's name with its banner colour; its summary on hover. `name` overrides the text (mid-sentence). */
 export function factionChip(f: Faction, L: Lang, name = tr(f.name, L)): HTMLElement {
   return h('span', { class: 'fx', title: tr(f.summary, L) },

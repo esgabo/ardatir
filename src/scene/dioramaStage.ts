@@ -83,8 +83,9 @@ export function createDioramaStage(
   scene.add(diorama);
   let set: SetInstance | undefined;
 
-  // A battle's armies: blocks of small figures in their factions' colours (named characters keep their tracks).
-  const armies = event.armies?.length ? createArmies(event.armies, factions, diorama, seed) : undefined;
+  // Armies and crowds: blocks of small figures in their factions' colours (named characters keep
+  // their tracks). Only a battle's fly banners.
+  const armies = event.armies?.length ? createArmies(event.armies, factions, diorama, seed, { banners: !!event.sides }) : undefined;
   if (armies) scene.add(armies.group);
 
   const figures = new Map<string, THREE.Group>();
