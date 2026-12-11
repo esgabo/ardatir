@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { gradeFor, graded } from '../src/scene/grade';
 import { LIGHTS, desaturate, fireAt, fogRange, lightAt, mixLights } from '../src/scene/lighting';
 
 describe('lightAt', () => {
@@ -29,6 +30,25 @@ describe('lightAt', () => {
   it('mixes colours channel by channel', () => {
     const m = mixLights({ ...LIGHTS.day, sun: '#000000' }, { ...LIGHTS.day, sun: '#ff8000' }, 0.5);
     expect(m.sun).toBe('#804000');
+  });
+});
+
+describe('flash', () => {
+  const total = (l: typeof LIGHTS.night) => l.sunIntensity + l.hemiIntensity + l.fillIntensity;
+  it('is night with the light far up: the same air, lamps and fire, and several times the light', () => {
+    const f = LIGHTS.flash, n = LIGHTS.night;
+    expect([f.fog, f.fogDepth, f.lamps, f.hearth, f.fireflies]).toEqual([n.fog, n.fogDepth, n.lamps, n.hearth, n.fireflies]);
+    expect(fireAt(f)).toEqual(fireAt(n));
+    expect(total(f)).toBeGreaterThan(3 * total(n));
+  });
+  it('is still a flash where the place takes light away: brighter than night under the underground grade', () => {
+    const g = gradeFor('goblin-town');
+    expect(g.sun).toBeLessThan(1);
+    expect(total(graded(LIGHTS.flash, g))).toBeGreaterThan(2 * total(graded(LIGHTS.night, g)));
+    // and no other hour is brighter than night there, which is why it needs a preset of its own
+    for (const name of ['dawn', 'morning', 'day', 'evening', 'dusk', 'firelight'] as const) {
+      expect(total(graded(LIGHTS[name], g)), name).toBeLessThan(1.1 * total(graded(LIGHTS.night, g)));
+    }
   });
 });
 
