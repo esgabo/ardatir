@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { Track } from '../src/data/types.ts';
 import { LIE_SECONDS } from '../src/scene/sleep.ts';
-import { modelAt, onTile, samplePose } from '../src/timeline.ts';
+import { framingAt } from '../src/scene/framing.ts';
+import { headingAt, modelAt, onTile, samplePose } from '../src/timeline.ts';
 import { loadCharacter, vertices } from './helpers/model.ts';
 import { expectInFrame, expectOnPhone, expectSeated } from './helpers/scene.ts';
 
@@ -34,6 +35,16 @@ const sacked = (id: string, t: number) => modelAt(track(id), t)?.endsWith('-sack
 const caughtAt = (id: string) => first((t) => sacked(id, t))!;
 const freedAt = (id: string) => first((t) => t > caughtAt(id) && !sacked(id, t))!;
 const stoneAt = (id: string) => first((t) => modelAt(track(id), t)?.endsWith('-stone.glb') === true)!;
+
+/** Is `who` turned toward `at` at t (within 30°)? */
+const faces = (who: string, at: { x: number; z: number }, t: number) => {
+  const p = pose(who, t);
+  const off = headingAt(track(who), t, detail.durationSeconds) - Math.atan2(at.x - p.x, at.z - p.z);
+  return Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) < Math.PI / 6;
+};
+/** The trolls close enough to pop a sack over `id` at t, turned to it and at work. */
+const catchers = (id: string, t: number) => TROLLS.filter((tr) =>
+  near(pose(tr, t), pose(id, t)) <= 1.3 && pose(tr, t).action === 'fight' && faces(tr, pose(id, t), t));
 
 const company = (t: number, ids: readonly string[]) => {
   expectInFrame(detail, t, ids);
@@ -125,12 +136,18 @@ describe('roast mutton', () => {
       company(t, ['thorin']);
     });
 
-    it('has a troll standing over each as the sack goes on', () => {
-      for (const id of DWARVES) {
-        const t = caughtAt(id);
-        const trolls = TROLLS.map((tr) => pose(tr, t));
-        expect(trolls.some((p) => p.action === 'fight'), `${id}: a troll at work`).toBe(true);
-      }
+    it.each(DWARVES)('%s is sacked by a troll within reach, turned to them and at work', (id) => {
+      const t = caughtAt(id);
+      const by = catchers(id, t);
+      expect(by, `a catcher for ${id} at ${t}`).not.toEqual([]);
+      company(t, [id, by[0]]);
+    });
+
+    it('shows Thorin’s fight close enough to read on a phone, Bilbo by the thorns with it', () => {
+      const t = caughtAt('thorin') - 0.012;
+      const by = catchers('thorin', caughtAt('thorin'));
+      expect(framingAt(detail.camera, t)!.portrait).toBeLessThanOrEqual(4);
+      company(t, ['thorin', 'bilbo', ...by]);
     });
   });
 
@@ -144,6 +161,14 @@ describe('roast mutton', () => {
       }
       for (const id of TROLLS) expect(pose(id, t()).action, id).not.toBe('sit');
       company(t(), [...TROLLS, ...DWARVES]);
+    });
+
+    it('turns the trolls on each other to quarrel', () => {
+      for (let q = passage('voices') + 0.03; q < passage('dawn') - 0.01; q += 0.02) {
+        expect(faces('bert', pose('tom', q), q), `Bert at ${q}`).toBe(true);
+        expect(faces('tom', pose('bert', q), q), `Tom at ${q}`).toBe(true);
+        expect(faces('william', pose('bert', q), q) || faces('william', pose('tom', q), q), `William at ${q}`).toBe(true);
+      }
     });
 
     it('hides Gandalf among the trees, away from the fire, where we can see him', () => {
@@ -200,6 +225,19 @@ describe('what is thought and heard goes with what is seen (docs/ART.md, lessons
     const stone = Math.max(...TROLLS.map(stoneAt));
     expect(thought('gandalf', passage('voices') + 0.05)).toMatch(/quarrel/i);
     expect(thought('gandalf', stone + 0.02)).not.toMatch(/Keep them/);
+  });
+
+  it('a troll turned to stone thinks nothing more', () => {
+    for (const id of TROLLS) {
+      for (const t of [stoneAt(id) + 0.005, 1]) expect(thought(id, t), `${id} at ${t}`).toBe('…');
+      expect(thought(id, passage('voices') + 0.1), id).not.toMatch(/little thing|mutton again/i);
+    }
+  });
+
+  it('nobody with a sack over their head tells what they see', () => {
+    for (const id of DWARVES) {
+      for (const t of SAMPLES.filter((s) => sacked(id, s))) expect(thought(id, t), `${id} at ${t}`).not.toMatch(/\blook\b|\bsee\b/i);
+    }
   });
 
   // A sack is heard as it lands: its dwarf has just gone down, in the shot.
