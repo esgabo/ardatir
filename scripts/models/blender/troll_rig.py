@@ -83,6 +83,28 @@ def pose_talk(p, j):
     return pose
 
 
+# How high the underside of a seated troll's thighs is above his soles, as a fraction of his
+# height: low for his size, so his feet reach the ground. The site's copy is SIT_HIP in
+# src/scene/seats.ts (tests/seats.test.ts holds them together).
+SIT_HIP = 0.15
+THIGH_RADIUS = 0.2
+
+
+def pose_sit(p, j):
+    """On a stump, elbows towards his knees, grumbling: one hand going, the head wagging."""
+    s = math.sin(base._tau(p))
+    s2 = math.sin(base._tau(2 * p) + 0.5)
+    k = j['hips'].z / 1.12
+    pose = {
+        'spine': (12, 0, 4 * s), 'chest': (6 + 1.5 * s, 0, 3 * s),
+        'neck': (3 * s2, 0, 0), 'head': (-10 + 4 * s2, 2 * s, 8 * s),
+    }
+    base.seat(pose, j, SIT_HIP * 2.8 * k, THIGH_RADIUS * k, spread=1.2)
+    base._arm(pose, 'R', 34 + 14 * max(0.0, s), 62 + 14 * s2, out=16 + 6 * s, twist=-16 * s, wrist=-8)
+    base._arm(pose, 'L', 30, 40, out=20, twist=-10)
+    return pose
+
+
 def pose_hide(p, j):
     """Squatting low (as low as a troll gets), peering."""
     pose = base.pose_hide(p, j)
@@ -115,6 +137,7 @@ def clips(height, joints):
         'talk': (2.6, pose_talk),
         'hide': (2.4, pose_hide),
         'fight': (1.6, pose_fight),
+        'sit': (3.2, pose_sit),
     }
 
 

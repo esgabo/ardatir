@@ -7,9 +7,10 @@ import { FIGURE_HEIGHT } from './figure.ts';
 /**
  * How high the underside of a seated figure's hips and thighs is above its feet, as a fraction
  * of its height, per body type. The surface that touches the seat, not the hip joint above it.
- * Made by `SIT_HIP` in scripts/models/blender/hobbit_rig.py and dwarf_rig.py (metres).
+ * Made by `SIT_HIP` in scripts/models/blender/hobbit_rig.py and dwarf_rig.py (metres), and
+ * troll_rig.py (a fraction: a troll sits low for his size, on a stump).
  */
-export const SIT_HIP = { hobbit: 0.2, dwarf: 0.2 } as const;
+export const SIT_HIP = { hobbit: 0.2, dwarf: 0.2, troll: 0.14 } as const;
 
 /**
  * The `y` that seats a figure: the seat's height above the walkable ground, less its seated hip
