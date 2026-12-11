@@ -63,14 +63,14 @@ BED = -0.85                                   # the bottom of it
 SHORE_H = 0.2                                 # the bank, at the water's edge
 LAKE_AT = (-4.0, 3.5)                         # its middle, and how far it reaches
 LAKE_R = (2.8, 3.0)
-ISLET = (-5.2, 5.0, 0.95)                     # Gollum's islet: x, z, radius
+ISLET = (-4.6, 4.0, 0.75)                     # Gollum's islet: x, z, radius
 ISLET_TOP = 0.42                              # how far it rises out of the water
 SHORE = ('ellipse', 0.5, -0.5, 3.2, 3.0)      # the bank where Bilbo sits
 PASSAGE = [(6.95, -6.95), (4.2, -4.0), (2.0, -1.8), (0.4, 0.0)]       # up to the back door
 PASSAGE_W = 1.3
 BOAT_S = 0.779                                # the model's rig is 1.0 tall; the site makes him 0.82 * 0.95
-LANDING_BOAT = (-2.55, 2.25, 2.37)          # the boat's mooring by the shore: x, z, heading (where its bow points)
-ISLET_BOAT = (-4.35, 4.1, -0.77)           # the boat's mooring by the islet
+LANDING_BOAT = (-2.55, 2.25, 2.28)          # the boat's mooring by the shore: x, z, heading (where its bow points)
+ISLET_BOAT = (-3.6, 3.15, -0.86)           # the boat's mooring by the islet
 
 
 def lake_radius(x, z):
@@ -183,8 +183,6 @@ def ground_colour(x, z, seed):
     c = mix(GRAVEL, GRAVEL_B, n)
     c = mix(c, WET, 0.7 * (1 - smooth(0.0, 1.2, -lake_sd(x, z))))   # the bank is wet at the water
     c = mix(c, ROCK_A, smooth(-0.35, 0.25, s))                        # the foot of the walls
-    # the daylight that gets in at the back door, on the floor in the corner
-    c = mix(c, DAY, 0.55 * (1 - smooth(0.4, 2.6, math.dist((x, z), PASSAGE[0]))))
     return clamp_colour(c, j)
 
 
@@ -295,6 +293,26 @@ def tunnel_mouth():
         rock((px, base_height(px, pz) + r * 0.3, pz), r, 700 + k, mat=PEBBLE, moss=False)
 
 
+def daylight():
+    """The daylight that gets in at the back door, lying on the floor of the passage's end: a painted
+    part (`sink-daylight`) the staging shows for the last passage only. Cells of the floor, lifted a hair."""
+    p = Painted()
+    n = round(2 * HALF / STEP)
+    for i in range(n):
+        for j in range(n):
+            x0, z0 = -HALF + 2 * HALF * i / n, -HALF + 2 * HALF * j / n
+            cx, cz = x0 + HALF / n, z0 + HALF / n
+            d = math.dist((cx, cz), PASSAGE[0])
+            if d > 2.6 or open_sd(cx, cz) > -0.15:
+                continue
+            f = 1 - smooth(0.6, 2.6, d)
+            x1, z1 = x0 + 2 * HALF / n, z0 + 2 * HALF / n
+            quad = [P(x, base_height(x, z) + 0.02, z) for x, z in ((x0, z0), (x0, z1), (x1, z1), (x1, z0))]
+            c = mix(GRAVEL, DAY, 0.35 + 0.45 * f)
+            p.face(quad[::-1], c)
+    return finish_painted('sink-daylight', p)
+
+
 def stalagmites():
     rnd = lp.seeded(71)
     placed = 0
@@ -350,7 +368,7 @@ def islet_things():
         if not clear(x, z, 0.4):
             continue
         bx((x, base_height(x, z) + 0.025, z), (rnd.uniform(0.12, 0.24), 0.025, 0.035), BONE, rot=rnd.uniform(0, 3.14))
-    bl((x0 + 0.35, base_height(x0 + 0.35, z0 - 0.3) + 0.06, z0 - 0.3), (0.08, 0.07, 0.08), BONE, subdiv=0)
+    bl((x0 - 0.35, base_height(x0 - 0.35, z0 + 0.3) + 0.06, z0 + 0.3), (0.08, 0.07, 0.08), BONE, subdiv=0)
 
 
 def crest():
@@ -377,6 +395,12 @@ def main():
         if open_sd(x, z) > -0.3:
             print(f'warning: a figure is staged at ({x}, {z}), {open_sd(x, z):+.2f} from the open floor')
 
+    for k in range(24):         # a true island: open water all round it, 0.5 beyond its slope
+        a = 6.283 * k / 24
+        for dd in (ISLET[2] * 1.15 + 0.5, ISLET[2] * 1.15 + 0.7):
+            x, z = ISLET[0] + math.cos(a) * dd, ISLET[1] + math.sin(a) * dd
+            if base_height(x, z) > WATER - 0.1:
+                print(f'warning: the islet is joined to the shore at ({x:.2f}, {z:.2f})')
     objs = [terrain(ground_colour), plinth()]
     tunnel_mouth()
     stalagmites()
@@ -386,7 +410,7 @@ def main():
     water()
 
     decor = lp.finish('gollums-lake', kit.parts)
-    objs += [walk_object(), decor, boat_part('sink-boat-landing', LANDING_BOAT), boat_part('sink-boat-islet', ISLET_BOAT)]
+    objs += [walk_object(), decor, boat_part('sink-boat-landing', LANDING_BOAT), boat_part('sink-boat-islet', ISLET_BOAT), daylight()]
     tris = triangles(objs)
     print(f'gollums-lake: {tris} triangles, {len(kit.parts)} parts')
     blend = Path(ARGS[ARGS.index('--blend') + 1]) if '--blend' in ARGS else None
