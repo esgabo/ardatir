@@ -96,8 +96,8 @@ export function samplePose(track: Track, t: number): Pose {
     x, z, y,
     heading: Math.atan2(dx, dz),
     action,
-    ...mounted || action === 'fly' || (action === 'sit' && riding(ks, i)) || (action === 'lie' && moving) ? { aloft: true } : {},
-    ...mounted ? { mounted } : {},
+    // (One spread for both: the build samples this millions of times.)
+    ...mounted ? { aloft: true, mounted } : action === 'fly' || (action === 'sit' && riding(ks, i)) || (action === 'lie' && moving) ? { aloft: true } : {},
     thought,
     moving,
     ...moving && (flies || carried) ? { flight: { ax: a.x, ay, az: a.z, bx: b.x, by, bz: b.z, u } } : {},
@@ -451,14 +451,17 @@ export function crowding(
   const seen = new Map<string, number>();
   for (let s = 0; s <= steps; s++) {
     const t = s / steps;
-    const at = [
-      ...tracks.map((tr) => ({ id: tr.characterId, ...room(tr, t) })),
-      ...beasts.map((b, i) => ({ id: b.id, ...beastRoom(b, i, t) })),
-    ].filter((f) => !f.pose.mounted).map((f) => ({ ...f, height: poseHeight(f.pose, ground) }));
+    // Built field by field: a copy of an object per figure per moment is a third of the build.
+    const at: (ReturnType<typeof room> & { id: string; height: number })[] = [];
+    const stand = (id: string, { pose, r, half, ax, az }: ReturnType<typeof room>) => {
+      if (!pose.mounted) at.push({ id, pose, r, half, ax, az, height: poseHeight(pose, ground) });
+    };
+    for (const tr of tracks) stand(tr.characterId, room(tr, t));
+    beasts.forEach((b, i) => stand(b.id, beastRoom(b, i, t)));
     for (let i = 0; i < at.length; i++) {
       for (let j = i + 1; j < at.length; j++) {
         const p = at[i], q = at[j];
-        if (!onTile(p.pose) || !onTile(q.pose) || mounts.has(`${p.id}|${q.id}`)) continue;
+        if (!onTile(p.pose) || !onTile(q.pose)) continue;
         if (stillOnly && (p.pose.moving || q.pose.moving)) continue;
         // Figures on different levels (one on a bench, one beside it) do not collide.
         if (Math.abs(p.height - q.height) > 0.4) continue;
@@ -469,7 +472,9 @@ export function crowding(
         if (apart - p.half - q.half >= needs) continue;
         const gap = p.half || q.half ? between(p, q) : apart;
         if (gap >= needs) continue;
+        // (Asked only of two that touch: a string for every pair at every moment is dear.)
         const key = p.id < q.id ? `${p.id}|${q.id}` : `${q.id}|${p.id}`;
+        if (mounts.has(key)) continue;
         seen.set(key, (seen.get(key) ?? 0) + 1);
         const prev = worst.get(key);
         if (!prev || gap < prev.gap) {
