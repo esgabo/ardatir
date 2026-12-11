@@ -202,7 +202,7 @@ One kit per issue; the Events column lists the events set in each place. Terrain
 | `lake-town` | Lake-town (Esgaroth) on piles | kit | `welcome-at-lake-town`, `death-of-smaug` | P4 | brief | local | [#49](https://github.com/esgabo/ardatir/issues/49) | Feast hall, burning houses. |
 | `dale` | Dale (ruins, camp, battle valley) | kit | `the-arkenstone`, `thorins-farewell` | P4 | brief | local | [#49](https://github.com/esgabo/ardatir/issues/49) | Also the camp tent for Thorin's farewell. |
 | `erebor` | The Lonely Mountain: gate, secret door ledge, treasure hall, tomb | kit | `smaug-comes-to-erebor`, `the-secret-door`, `bilbo-meets-smaug`, `battle-of-five-armies`, `thorin-is-laid-to-rest` | P4 | brief | local | [#49](https://github.com/esgabo/ardatir/issues/49) | Battle event is placed at erebor in content. |
-| `prancing-pony` | The Prancing Pony (Bree inn) | kit | `meeting-in-bree` | P6 | brief | local (no issue yet) | **none** | Could reuse Green Dragon inn pieces. |
+| `prancing-pony` | The Prancing Pony (Bree inn) | kit | `meeting-in-bree` | P6 | model | local | [#269](https://github.com/esgabo/ardatir/issues/269) | Built by `scripts/models/blender/bree.py`, `kits/bree/prancing-pony.glb` (253 kB): the brick inn with a jettied upper storey under shingle (`cover-roof`: the storey, beams, roof and chimney; `cover-front`: the front and east walls with the door's leaf), the common room (hearth in the north wall with `fx-fire` and `fx-fire-reach`, a table apart by it with a high chair at the west end, seat 0.44, and a stool at the east end, seat 0.36, a bar, a second table, a settle), the flagged yard and its fence, the stable shed, a well and a cart, the Road along the near edge (`walk`: road earth, flags, doorstep), the pony sign, lamps and smoke. **Given up** (ART.md, lesson 5; the brief did not need them): the archway through the inn into the stable-yard, the inn's upper rooms (the storey is a lid), the rest of Bree, its hedge and gates, Bree-hill. The Green Dragon's `timber_panel` is reused; nothing else of it (a brick-and-shingle inn on a road, not a timber-and-thatch one at a lane's end). The grade is `shire` (`prancing-pony` in `PLACE_GRADES`). |
 | `gladden-fields` | Gladden Fields (river, reeds) | kit | `smeagol-takes-the-ring` | P6 | brief | local (no issue yet) | **none** | Small river-bank diorama. |
 | `azanulbizar` | Azanulbizar (Dimrill Dale before the gates of Moria) | kit | `battle-of-azanulbizar` | P6 | brief | local (no issue yet) | **none** | Battle valley with the gates. |
 | `dol-guldur` | Dol Guldur (fortress, dungeon) | kit | `gandalf-finds-thrain`, `white-council-drives-out-sauron` | P6 | brief | local (no issue yet) | **none** | Two events: Thráin in the dungeon and the White Council attack. |
@@ -223,7 +223,7 @@ Not assets, but the assets depend on them.
 
 ## Gaps
 
-Assets the content needs that no issue covers yet. Natural homes: extra dwarves with [#23](https://github.com/esgabo/ardatir/issues/23), Shire props with [#24](https://github.com/esgabo/ardatir/issues/24), Bree, Gladden Fields, Azanulbizar and Dol Guldur in a new environment issue.
+Assets the content needs that no issue covers yet. Natural homes: extra dwarves with [#23](https://github.com/esgabo/ardatir/issues/23), Shire props with [#24](https://github.com/esgabo/ardatir/issues/24), Gladden Fields, Azanulbizar and Dol Guldur in a new environment issue.
 
 - `thror` (Thrór): smaug-comes-to-erebor
 - `thrain` (Thráin): smaug-comes-to-erebor, battle-of-azanulbizar, gandalf-finds-thrain
@@ -240,7 +240,6 @@ Assets the content needs that no issue covers yet. Natural homes: extra dwarves 
 - `thorins-note` (Thorin's note): bilbo-runs-to-the-green-dragon
 - `smaugs-cup` (Smaug's cup): bilbo-meets-smaug
 - `auction-lots` (Auction lots (furniture, notice, spoons)): the-auction-at-bag-end
-- `prancing-pony` (The Prancing Pony (Bree inn)): meeting-in-bree
 - `gladden-fields` (Gladden Fields (river, reeds)): smeagol-takes-the-ring
 - `azanulbizar` (Azanulbizar (Dimrill Dale before the gates of Moria)): battle-of-azanulbizar
 - `dol-guldur` (Dol Guldur (fortress, dungeon)): gandalf-finds-thrain, white-council-drives-out-sauron

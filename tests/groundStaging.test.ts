@@ -46,6 +46,7 @@ const WALKED: Record<string, RegExp> = {
   'trolls-camp': /^mud$/,
   'last-homely-house': /^(pale_stone_dark|stone)$/,
   'beorns-house': /^(stone_warm|wood_dark)$/,
+  'prancing-pony': /^(road_earth|flag|stone)$/,
 };
 const PROPS = /^(pony|hedge|thorn)/;
 
