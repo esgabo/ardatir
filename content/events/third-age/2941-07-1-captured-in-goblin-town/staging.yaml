@@ -40,6 +40,26 @@ beats:
   seized: 0.211
   great: 0.507
   flee: 0.805
+set: kits/goblin-town/goblin-town.glb
+# Underground the whole way: the storm is outside the cave mouth, the hall is lit by the goblins'
+# fires, and the rest is dark but for torches (the brief's hours).
+light:
+  - { t: 0, preset: night }
+  - { t: 0.46, preset: night }
+  - { t: 0.5, preset: firelight }
+  - { t: 0.675, preset: firelight }
+  - { t: 0.69, preset: night }
+# The kit is a cut-away of the mountain; both lids stay lifted so the whole tile can be watched.
+reveal:
+  - { t: 0, cover: cavern, amount: 1 }
+  - { t: 0, cover: cave, amount: 1 }
+# The crack in the cave's north wall: shut, open as the goblins come, shut again after the flash.
+kit:
+  - { t: 0, part: sink-crack, amount: 0 }
+  - { t: 0.2, part: sink-crack, amount: 0 }
+  - { t: 0.211, part: sink-crack, amount: 1 }
+  - { t: 0.39, part: sink-crack, amount: 1 }
+  - { t: 0.406, part: sink-crack, amount: 0 }
 tracks:
   - characterId: thorin
     keyframes:
