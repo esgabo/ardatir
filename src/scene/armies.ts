@@ -31,6 +31,9 @@ interface Look {
   spear: boolean;
   /** Distance between neighbours in the block. */
   spacing: number;
+  /** A gathering of people, not a host: drawn with a cloak, shoulders and a hood, standing in a
+   * loose, uneven cluster, each a little different in height and facing (#360). */
+  guests?: boolean;
 }
 
 const LOOKS: Record<ArmyKind, Look> = {
@@ -118,10 +121,17 @@ export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)
 }
 
 /** Slots of a block, centred, in the army's own frame (x across the front, z towards the front). Pure. */
-function formation(n: number, look: Look, seed: number): { x: number; z: number; phase: number }[] {
-  const out: { x: number; z: number; phase: number }[] = [];
+function formation(n: number, look: Look, seed: number): { x: number; z: number; phase: number; size: number; turn: number }[] {
+  const out: { x: number; z: number; phase: number; size: number; turn: number }[] = [];
+  const vary = (k: number) => ({ size: look.guests ? 0.92 + hash(k, 6, seed) * 0.16 : 1, turn: look.guests ? (hash(k, 8, seed) - 0.5) * 1.3 : 0 });
   const s = look.spacing;
-  if (look.body === 'foot') {
+  if (look.guests) {
+    // A gathering: a loose cluster, denser at the heart, nobody in a rank.
+    for (let k = 0; k < n; k++) {
+      const r = s * 0.78 * Math.sqrt(k + 0.5), a = k * 2.39996 + hash(k, 4, seed);
+      out.push({ x: Math.cos(a) * r, z: Math.sin(a) * r * 0.85, phase: hash(k, 5, seed) * Math.PI * 2, ...vary(k) });
+    }
+  } else if (look.body === 'foot') {
     // Ranks wider than deep, a little ragged.
     const cols = Math.ceil(Math.sqrt(n * 2.2));
     const rows = Math.ceil(n / cols);
@@ -131,17 +141,43 @@ function formation(n: number, look: Look, seed: number): { x: number; z: number;
       out.push({
         x: (c - (inRow - 1) / 2) * s + (hash(k, 1, seed) - 0.5) * s * 0.35,
         z: ((rows - 1) / 2 - r) * s * 0.95 + (hash(k, 2, seed) - 0.5) * s * 0.35,
-        phase: hash(k, 3, seed) * Math.PI * 2,
+        phase: hash(k, 3, seed) * Math.PI * 2, ...vary(k),
       });
     }
   } else {
     // Packs and flights: a loose cloud, denser at the heart (sunflower spiral, jittered).
     for (let k = 0; k < n; k++) {
       const r = s * 0.62 * Math.sqrt(k + 0.5), a = k * 2.39996 + hash(k, 4, seed);
-      out.push({ x: Math.cos(a) * r, z: Math.sin(a) * r * 0.8, phase: hash(k, 5, seed) * Math.PI * 2 });
+      out.push({ x: Math.cos(a) * r, z: Math.sin(a) * r * 0.8, phase: hash(k, 5, seed) * Math.PI * 2, ...vary(k) });
     }
   }
   return out;
+}
+
+/** One flat tone on every corner of a part, for the body's vertex colours. */
+function toned(g: THREE.BufferGeometry, tone: number): THREE.BufferGeometry {
+  const n = g.toNonIndexed();
+  for (const a of Object.keys(n.attributes)) if (a !== 'position' && a !== 'normal') n.deleteAttribute(a);
+  n.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n.attributes.position.count * 3).fill(tone), 3));
+  return n;
+}
+
+/**
+ * A guest: legs below a long cloak that flares to the hem, a flat pair of shoulders, a hood
+ * round the neck and a face standing forward of it. The tones (legs dark, hood a shade under
+ * the cloak) are in the corners and multiply the faction's colour per instance, so a person
+ * has the outline of one in the same two draw calls, body and head, as a post had.
+ */
+function guestGeometry(look: Look): { body: THREE.BufferGeometry; head: THREE.BufferGeometry } {
+  const h = look.height, g = look.girth;
+  const legs = [-1, 1].map((sx) => toned(new THREE.BoxGeometry(g * 0.5, h * 0.3, g * 0.55).translate(sx * g * 0.38, h * 0.15, 0), 0.28));
+  const cloak = toned(new THREE.CylinderGeometry(g * 0.85, g * 1.55, h * 0.52, 6).translate(0, h * 0.26 + h * 0.2, 0), 1);
+  const shoulders = toned(new THREE.CylinderGeometry(g * 1.25, g * 1.05, h * 0.1, 6).scale(1.35, 1, 0.8).translate(0, h * 0.71, 0), 1);
+  const hood = toned(new THREE.IcosahedronGeometry(g * 1.15, 0).scale(1, 0.85, 1.1).translate(0, h * 0.8, -g * 0.1), 0.55);
+  const body = mergeGeometries([...legs, cloak, shoulders, hood])!;
+  const head = new THREE.IcosahedronGeometry(h * 0.1, 0);
+  head.translate(0, h * 0.89, g * 0.45);
+  return { body, head };
 }
 
 function footGeometry(look: Look): { body: THREE.BufferGeometry; head: THREE.BufferGeometry; spear?: THREE.BufferGeometry } {
@@ -257,7 +293,7 @@ export function createArmies(
     /** Precomputed once: the army's headings, and how far its front rank stands ahead of its centre. */
     headings: ArmyHeadings;
     front: number;
-    slots: { x: number; z: number; phase: number }[];
+    slots: { x: number; z: number; phase: number; size: number; turn: number }[];
     meshes: THREE.InstancedMesh[];
     banner?: THREE.Mesh;
   }
@@ -265,7 +301,7 @@ export function createArmies(
   // Counts by size and body, scaled down together if the event would draw too many.
   const looks = armies.map((a) => {
     const look = LOOKS[(factions.get(a.faction)?.kind ?? '') as ArmyKind] ?? DEFAULT_LOOK;
-    return a.unarmed ? { ...look, spear: false, head: look.bare ?? look.head } : look;
+    return a.unarmed && look.body === 'foot' ? { ...look, spear: false, head: look.bare ?? look.head, guests: true } : a.unarmed ? { ...look, spear: false, head: look.bare ?? look.head } : look;
   });
   const wanted = armies.map((a, n) => COUNT[looks[n].body][a.size]);
   const total = wanted.reduce((s, x) => s + x, 0);
@@ -280,9 +316,9 @@ export function createArmies(
     const color = new THREE.Color(f?.color ?? '#888888');
     const geo: { body: THREE.BufferGeometry; head: THREE.BufferGeometry; spear?: THREE.BufferGeometry } =
       look.body === 'wolf' ? wolfGeometry(look) : look.body === 'eagle' ? eagleGeometry()
-        : look.body === 'spider' ? spiderGeometry(look) : footGeometry(look);
+        : look.body === 'spider' ? spiderGeometry(look) : look.guests ? guestGeometry(look) : footGeometry(look);
     // The body takes the faction's colour per instance (a little varied); heads and helms their own.
-    const bodyMat = new THREE.MeshStandardMaterial({ color: '#ffffff', flatShading: true, roughness: 0.85, side: look.body === 'eagle' ? THREE.DoubleSide : THREE.FrontSide });
+    const bodyMat = new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: look.guests === true, flatShading: true, roughness: 0.85, side: look.body === 'eagle' ? THREE.DoubleSide : THREE.FrontSide });
     const headMat = new THREE.MeshStandardMaterial({ color: look.head, flatShading: true, roughness: 0.7 });
     if (look.body === 'spider') { headMat.emissive.set(look.head); headMat.emissiveIntensity = 0.5; }
     const meshes = [new THREE.InstancedMesh(geo.body, bodyMat, count), new THREE.InstancedMesh(geo.head, headMat, count)];
@@ -358,8 +394,9 @@ export function createArmies(
           }
           const ground = sampleGround(diorama, x, z);
           pos.set(x, ground + y, z);
+          if (b.look.guests && !s.moving) yaw += slot.turn;
           q.setFromEuler(e.set(0, yaw, 0));
-          scl.set(1, 1, 1);
+          scl.set(slot.size, slot.size, slot.size);
           m4.compose(pos, q, scl);
           b.meshes[1].setMatrixAt(k, m4);
           if (b.meshes[2]) b.meshes[2].setMatrixAt(k, m4);
