@@ -37,7 +37,8 @@ export function revealAt(keys: readonly CoverKey[] | undefined, t: number): Reve
   return out;
 }
 
-function amountAt(track: readonly CoverKey[], t: number): number {
+/** One track of `{ t, amount }` keys at `t`: held before the first and after the last, eased between. */
+export function amountAt(track: readonly { t: number; amount: number }[], t: number): number {
   if (t <= track[0].t) return track[0].amount;
   for (let i = 0; i < track.length - 1; i++) {
     const a = track[i], b = track[i + 1];
