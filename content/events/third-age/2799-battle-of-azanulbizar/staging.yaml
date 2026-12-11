@@ -59,7 +59,9 @@ tracks:
       - { t: 0.57, x: -2.04, z: -2.19, action: fight }
       - { t: 0.62, x: -2.36, z: -2.19, action: hide }
       - { t: 1, x: -2.24, z: -2.28, action: hide }
+  # A stripling here (Appendix A); his model is the old lord of the Iron Hills (#262).
   - characterId: dain
+    model: placeholder
     keyframes:
       - { t: 0, x: 4.5, z: -1.5, action: idle }
       - { t: 0.14, x: 3.5, z: -1.5, action: walk }

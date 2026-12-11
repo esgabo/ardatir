@@ -16,7 +16,7 @@ Style and budgets are in `docs/DESIGN.md` §9; designs come from Tolkien's descr
 | Environments (kits) | 17 |
 | **Total** | **80** |
 
-20 of them have no issue yet (see "Gaps" at the end).
+19 of them have no issue yet (see "Gaps" at the end).
 
 ## How to read the tables
 
@@ -128,7 +128,7 @@ Clips needed beyond the base set, from the events: `sit` and `eat` (the party, B
 | `thranduil` | Thranduil, the Elvenking | tall-folk (elf) | `prisoners-of-the-elvenking`, `after-the-fire`, `the-arkenstone`, `battle-of-five-armies`, `thorin-is-laid-to-rest` | P3 | brief | local | [#37](https://github.com/esgabo/ardatir/issues/37) | Crown of leaves and berries (autumn), per the book. |
 | `wood-elf-guard` | Wood-elf guard (and elf host) | tall-folk (elf) | `prisoners-of-the-elvenking`, `barrels-out-of-bond`, `battle-of-five-armies`, `the-arkenstone` (?) | P3 | brief | local | [#37](https://github.com/esgabo/ardatir/issues/37) | Generic guard with bow, a few variants; reused as the elven host in the battle. Not a content character. |
 | `beorn-man` | Beorn (man) | tall-folk (man, scaled up) | `guests-of-beorn`, `yule-at-beorns` | P3 | animated | local | [#40](https://github.com/esgabo/ardatir/issues/40), [#260](https://github.com/esgabo/ardatir/issues/260) | Huge, black hair and beard, bare arms and legs, a wool tunic to the knees (ch. 7); content scale 2.2. Built by `scripts/models/blender/beorn_man.py` on the tall-folk rig, with the six base clips, `sit`, `sleep` and `lie`. A second model, `beorn-axe.glb`, has him leaning on his axe (six base clips), for the meeting. |
-| `dain` | Dáin | dwarf | `battle-of-azanulbizar`, `battle-of-five-armies`, `thorin-is-laid-to-rest` | P4 | brief | local (no issue yet) | **none** | Iron Hills lord, armoured; young Dáin at Azanulbizar. |
+| `dain` | Dáin | dwarf | `battle-of-azanulbizar`, `battle-of-five-armies`, `thorin-is-laid-to-rest` | P4 | animated | local | [#262](https://github.com/esgabo/ardatir/issues/262) | The old lord of the Iron Hills: mail to the knees, iron cap, round shield, short sword, a mattock, a forked beard thrust into his belt (ch. 17); the red-brown, the grey brows and moustache and the gilding are ours. Built by `scripts/models/blender/dain.py` on the dwarf rig, with the six base clips. Young Dáin at Azanulbizar stays the placeholder (no model yet). |
 | `bard` | Bard | tall-folk (man) | `death-of-smaug`, `after-the-fire`, `the-gathering-of-the-clouds`, `the-arkenstone`, `battle-of-five-armies`, `thorin-is-laid-to-rest` | P4 | brief | local | [#38](https://github.com/esgabo/ardatir/issues/38) | Grim-faced archer; his bow comes with him (arrow is a separate prop). |
 | `the-master` | The Master of Lake-town | tall-folk (man) | `welcome-at-lake-town`, `death-of-smaug`, `after-the-fire` | P4 | brief | local | [#38](https://github.com/esgabo/ardatir/issues/38) | Comfortable, well-fed official. |
 | `lake-townsfolk` | Lake-town townsfolk (2-3 variants) | tall-folk (man) | `welcome-at-lake-town`, `death-of-smaug`, `battle-of-five-armies` | P4 | brief | local | [#38](https://github.com/esgabo/ardatir/issues/38) | Feasting crowd, fleeing crowd, men of the host. Not content characters. |
@@ -225,7 +225,6 @@ Not assets, but the assets depend on them.
 
 Assets the content needs that no issue covers yet. Natural homes: extra dwarves with [#23](https://github.com/esgabo/ardatir/issues/23), Shire props with [#24](https://github.com/esgabo/ardatir/issues/24), Bree, Gladden Fields, Azanulbizar and Dol Guldur in a new environment issue.
 
-- `dain` (Dáin): battle-of-azanulbizar, battle-of-five-armies, thorin-is-laid-to-rest
 - `thror` (Thrór): smaug-comes-to-erebor
 - `thrain` (Thráin): smaug-comes-to-erebor, battle-of-azanulbizar, gandalf-finds-thrain
 - `frerin` (Frerin): battle-of-azanulbizar
