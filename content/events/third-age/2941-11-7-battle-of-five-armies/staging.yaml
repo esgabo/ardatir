@@ -105,6 +105,7 @@ tracks:
       - { t: 0.7, x: -2.77, z: -3.24, action: fight }
       - { t: 0.78, x: -3.04, z: -3.37, action: hide, thought: { en: "A bear... a huge bear...", es: "Un oso... un oso enorme..." } }
   - characterId: beorn
+    model: placeholder   # he comes as a bear: not the man's model; #261's beorn-bear.glb goes here
     keyframes:
       - { t: 0, x: 12, z: -12, action: idle }
       - { t: 0.66, x: 12, z: -12, action: idle }
