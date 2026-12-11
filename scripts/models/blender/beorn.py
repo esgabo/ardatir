@@ -15,8 +15,13 @@ Two events play here, both indoors as much as out: the company arrives in pairs 
 Beorn's table (ch. 7), and comes back for Yule on the way home. So the hall's roof is its own
 object, `cover-roof`, which the staging lifts away like the lid off a doll's house (DESIGN §9.4)
 to show the long table, the benches, the hearth in the middle of the floor and the straw beds
-along the west end. The hearth is the one fire in the tile (`fx-fire`), with its smoke going up
-through the smoke-hole in the ridge.
+round them. The ridge posts and the whole porch go up with it, and the south and east
+walls with `cover-front`, so nothing stands between the camera and the company (#286). The hearth
+is the one fire in the tile (`fx-fire`), with its smoke going up through the smoke-hole in the ridge.
+
+The Yule visit's snow is two parts the staging sinks out of sight in summer (`sink-snow` on the
+ground, hedge, hives and oaks; `sink-roofsnow` on the roofs, lifting with them), and the axe
+Beorn leans on is `sink-axe`, standing where his model holds it, for the moment he lets go of it.
 
 Everything shared with the other tiles — the coordinate map, the palette, the terrain, the
 plinth, the decor helpers — is in `kit.py`; what the site reads by name is listed there.
@@ -26,6 +31,7 @@ import math
 import sys
 from pathlib import Path
 
+import bmesh
 import bpy
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -54,6 +60,7 @@ EARTH_FLOOR = lp.material('earth_floor', '#8d7450')
 HORN = lp.material('horn', '#e0d2a8', roughness=0.3)   # Beorn's cups and bowls are horn and wood
 MILK = lp.material('milk', '#f6f3e6')
 MEAD = lp.material('mead', '#c88a2e', roughness=0.3)
+SNOW = lp.material('snow', '#eef1f5', roughness=0.9)
 
 # --- the plan ------------------------------------------------------------------------------------
 
@@ -74,17 +81,29 @@ PORCH_OUT = 0.95                         # how far the porch roof reaches into t
 HEARTH = (-2.3, -4.0)
 SMOKE_HOLE = (HEARTH[0] - 0.55, HEARTH[0] + 0.55)
 # The long table down the hall, east of the hearth; Beorn's own seat at its head.
-TABLE = (-0.5, 3.0, -4.3, -3.75)         # x from, x to, z from, z to
-BENCH_Z = (TABLE[2] - 0.5, TABLE[3] + 0.5)
+TABLE = (-1.05, 3.0, -4.3, -3.75)        # x from, x to, z from, z to
+# The benches down each side (x from, x to, z): the south one runs further west, so eight can sit.
+BENCHES = ((-1.2, 3.1, TABLE[2] - 0.5), (-1.85, 3.1, TABLE[3] + 0.5))
+BENCH_TOP = 0.34
+HEAD_SEAT = (3.34, 0.45)                 # Beorn's own, at the table's east end: its x and its height
+# Out in the court, where the tale is told (#286): his log by the west wing, and a lower bench
+# beside it (x, z) and (x, z from, z to), with their heights.
+LOG_SEAT, LOG_TOP = (-1.95, -1.85), 0.46
+COURT_BENCH, COURT_BENCH_TOP = (-1.95, -1.35, 0.3), 0.34
+CHOPPING_BLOCK = (1.06, -0.4)
+# Where Beorn stands leaning on his axe, and how he faces (radians from +z towards +x): the axe he
+# leaves standing there is built to match `beorn-axe.glb` in idle (guests-of-beorn's first beat).
+LEANING_AT, LEANING_HEADING = (1.6, -0.5), math.atan2(-1.35 - 1.6, 4.15 + 0.5)
 # Where the guests sleep: (x, z, along) of each straw pallet's middle, lying `along` x or z.
 # Thirteen dwarves and a hobbit, round the table and the hearth (#216); the staging of
 # guests-of-beorn lays them there.
-BEDS = ((0.15, -5.12, 'x'), (1.25, -5.12, 'x'), (2.35, -5.12, 'x'),          # behind the north bench
-        (0.15, -2.9, 'x'), (1.42, -2.9, 'x'), (2.52, -2.9, 'x'),             # before the south bench
-        (-1.17, -4.62, 'z'), (-0.79, -4.62, 'z'), (-1.17, -3.52, 'z'), (-0.79, -3.52, 'z'),
-        (-3.13, -4.0, 'z'), (-1.42, -2.76, 'x'),                               # west and south of it
-        (-2.75, -5.12, 'x'), (-1.75, -5.12, 'x'))                            # north of it
-LONG_BED = (-2.72, -2.9)                  # Gandalf's, along x: half as long again (#222)
+BEDS = ((-2.4, -5.12, 'x'), (-1.25, -5.12, 'x'), (-0.1, -5.12, 'x'), (1.05, -5.12, 'x'),
+        (2.2, -5.12, 'x'),                                                  # behind the north bench
+        (3.2, -4.8, 'z'),                                                   # in the north-east corner
+        (-0.65, -2.9, 'x'), (0.45, -2.9, 'x'), (1.55, -2.9, 'x'), (2.65, -2.9, 'x'),  # before the south bench
+        (-3.18, -4.7, 'z'), (-3.18, -3.5, 'z'),                             # along the west wall
+        (-1.2, -4.45, 'z'), (-1.2, -3.4, 'z'))                              # between hearth and table
+LONG_BED = (-2.07, -2.9)                  # Gandalf's, along x: half as long again (#222)
 # The gate in the thorn hedge, and the lane of flowers in from it.
 GATE = (-1.35, 4.15)
 LANE = [(-1.35, 4.6), (-1.25, 3.5), (-0.95, 2.4), (-0.6, 1.4), (-0.25, 0.5), (0.0, -0.6), (0.0, -2.1)]
@@ -98,7 +117,10 @@ PADDOCK = (-6.1, -4.3, -1.9, 3.3)        # x from, x to, z from, z to
 FLOOR = 0.62                             # the level the whole holding is built on
 
 roof_parts = []        # the hall's roof: its own object, which the staging lifts away
-front_parts = []       # and its south wall, which is the one between the scene and the camera
+front_parts = []       # and its south and east walls, which are between the scene and the camera
+snow_parts = []        # winter on the ground, hedge, hives and oaks: sunk away in summer
+roofsnow_parts = []    # and on the roofs, which lifts with them
+axe_parts = []         # Beorn's axe standing by the chopping block, until it is sunk away
 gate_leaf = []         # the gate in the hedge: hinged, so the site can swing it open
 
 
@@ -202,18 +224,6 @@ def log_wall(x0, x1, z0, z1, height, courses=5, door=None, window=None):
             bx((cx, y, cz), (0.3, height / courses * 0.9, 0.3), OAK_CUT if k % 2 else OAK_LOG_DARK)
 
 
-def gable(x0, x1, z0, z1, wall, ridge, mat):
-    """The triangle of boards between a wall's top and the ridge above it, at each end."""
-    for zc in (z0, z1):
-        for k in range(4):
-            f0, f1 = k / 4, (k + 1) / 4
-            y0 = FLOOR + wall + (ridge - wall) * f0
-            y1 = FLOOR + wall + (ridge - wall) * f1
-            w0 = (x1 - x0) * (1 - f0)
-            w1 = (x1 - x0) * (1 - f1)
-            bx(((x0 + x1) / 2, (y0 + y1) / 2, zc), ((w0 + w1) / 2, y1 - y0, 0.14), mat)
-
-
 def smoke_hole():
     """A louvre of boards over the hole in the ridge, so the rain stays out and the smoke gets out."""
     zm = (HALL[2] + HALL[3]) / 2
@@ -230,13 +240,12 @@ def hall():
     """The long house: log walls, the great thatch roof as its own liftable object, the porch."""
     x0, x1, z0, z1 = HALL
     log_wall(x0, x1, z0, z0, WALL_H)                                   # the north wall, blind
-    into(front_parts)                                                  # the south wall: its own
-    log_wall(x0, x1, z1, z1, WALL_H, door=(PORCH[0] - x0, 1.15),       # cover, because it stands
-             window=(x1 - x0 - 1.1, 0.75))                             # between the hall and the eye
-    out_of()
     log_wall(x0, x0, z0, z1, WALL_H, window=(1.35, 0.7))               # the west end, over the beds
-    log_wall(x1, x1, z0, z1, WALL_H, window=(1.5, 0.7))                # the east end, over the table
-    gable(x0, x1, z0, z1, WALL_H, RIDGE_H, OAK_LOG_DARK)
+    into(front_parts)                                                  # the south and east walls: a
+    log_wall(x0, x1, z1, z1, WALL_H, door=(PORCH[0] - x0, 1.15),       # cover of their own, because
+             window=(x1 - x0 - 1.1, 0.75))                             # they stand between the hall
+    log_wall(x1, x1, z0, z1, WALL_H, window=(1.5, 0.7))                # and the eye
+    out_of()
 
     into(roof_parts)
     gable_roof(x0, x1, z0, z1, FLOOR + WALL_H, FLOOR + RIDGE_H, THATCH, THATCH_DARK,
@@ -252,11 +261,11 @@ def porch():
     """The wide porch: four oak posts and a low roof, the way in from the court."""
     px, pz = PORCH
     y = FLOOR
+    into(roof_parts)        # the whole porch goes up with the hall's roof: it stands before the table
     for sx in (-1.5, -0.62, 0.62, 1.5):
         cyl((px + sx, y, pz + PORCH_OUT - 0.12), 0.11, 1.42, OAK_LOG, sides=7)
         bl((px + sx, y + 1.44, pz + PORCH_OUT - 0.12), (0.16, 0.08, 0.16), OAK_CUT, subdiv=0)
     bx((px, y + 1.5, pz + PORCH_OUT - 0.12), (3.4, 0.16, 0.2), OAK_LOG_DARK)      # the beam
-    into(roof_parts)        # the hood goes up with the hall's roof: it is over the way in
     gable_roof(px - 1.75, px + 1.75, pz - 0.1, pz + PORCH_OUT, y + 1.52, y + 1.92,
                THATCH, THATCH_DARK, over=0.2, gable_mat=THATCH_DARK)
     out_of()
@@ -264,42 +273,47 @@ def porch():
     bx((px, y + 0.045, pz + 0.5), (1.7, 0.09, 1.0), WOOD_DARK)                     # the doorstep
     out_of()
     # the door itself: two leaves of oak, standing open against the wall, as they are all summer
+    into(front_parts)
     for side in (-1, 1):
         bx((px + side * 0.84, y + 0.62, pz - 0.1), (0.1, 1.2, 0.56), WOOD)
         bx((px + side * 0.84, y + 0.62, pz - 0.1), (0.12, 0.1, 0.5), IRON)
-    # a bench by the door, where Beorn sits with his pipe
-    bx((px - 2.35, y + 0.22, pz + 0.55), (1.1, 0.12, 0.3), WOOD)
-    for sx in (-2.75, -1.95):
-        bx((px + sx, y + 0.09, pz + 0.55), (0.1, 0.18, 0.26), WOOD_DARK)
+    out_of()
+
+
+def court_seats():
+    """His log by the west wing, where Beorn sits to hear a tale, and the bench beside it."""
+    x, z = LOG_SEAT
+    y = base_height(x, z)
+    cyl((x, y, z), 0.27, LOG_TOP, OAK_LOG, sides=10)
+    bl((x, y + LOG_TOP - 0.01, z), (0.26, 0.02, 0.26), OAK_CUT, subdiv=0)
+    x, z0, z1 = COURT_BENCH
+    zm = (z0 + z1) / 2
+    y = base_height(x, zm)
+    bx((x, y + COURT_BENCH_TOP - 0.04, zm), (0.34, 0.08, z1 - z0), WOOD)
+    for z in (z0 + 0.2, z1 - 0.2):
+        bx((x, y + (COURT_BENCH_TOP - 0.08) / 2, z), (0.3, COURT_BENCH_TOP - 0.08, 0.12), WOOD_DARK)
 
 
 def hall_inside():
-    """What the roof hides: the table, the benches, the hearth, the beds and the gear on the walls."""
+    """What the roof hides: the table, the benches, the hearth, the beds and the gear."""
     y = FLOOR
-    # the two rows of posts that carry the ridge, down the length of the hall
+    # the two rows of posts that carry the ridge, down the length of the hall: up with the roof
+    into(roof_parts)
     for sx in (-2.3, 2.3):
         for sz in (HALL[2] + 0.75, HALL[3] - 0.75):
             cyl((sx, y, sz), 0.14, RIDGE_H - 0.5, OAK_LOG, sides=7)
     bx((0, y + RIDGE_H - 0.42, HALL[2] + 0.75), (5.0, 0.18, 0.22), OAK_LOG_DARK)
     bx((0, y + RIDGE_H - 0.42, HALL[3] - 0.75), (5.0, 0.18, 0.22), OAK_LOG_DARK)
+    out_of()
 
     hearth()
     table()
     beds()
 
-    # Beorn's gear in the corners and on the walls, clear of where his guests lie: the great axe
-    # on the west gable, honey jars and a churn by the east one, a basket of bread in the north-west
-    wx, ex = HALL[0] + 0.22, HALL[1] - 0.22
-    bx((wx, y + 0.78, -3.4), (0.12, 1.55, 0.14), WOOD_DARK)                    # the axe's haft
-    bx((wx + 0.08, y + 1.5, -3.4), (0.1, 0.3, 0.46), IRON)
-    for k in range(4):
-        jz = -5.15 + k * 0.2
-        cyl((ex, y, jz), 0.1, 0.3, JAR, sides=8)
-        bl((ex, y + 0.31, jz), (0.09, 0.05, 0.09), HONEY, subdiv=0)
-    cyl((ex, y, -3.3), 0.15, 0.6, WOOD, sides=9)                               # the churn
-    cyl((ex, y + 0.6, -3.3), 0.06, 0.5, WOOD_DARK, sides=6)
-    cyl((wx + 0.02, y, -4.75), 0.16, 0.2, STRAW_DARK, sides=9)
-    bl((wx + 0.02, y + 0.22, -4.75), (0.14, 0.09, 0.14), BREAD, subdiv=0)
+    # honey jars by the south-west corner, clear of where his guests lie
+    for jx in (-3.25, -3.05):
+        cyl((jx, y, -2.75), 0.1, 0.3, JAR, sides=8)
+        bl((jx, y + 0.31, -2.75), (0.09, 0.05, 0.09), HONEY, subdiv=0)
 
 
 def hearth():
@@ -338,13 +352,13 @@ def table():
     for sx in (x0 + 0.4, 0.0, x1 - 0.4):                   # trestles
         bx((sx, y + 0.25, (z0 + z1) / 2), (0.16, 0.5, 0.2), WOOD_DARK)
         bx((sx, y + 0.04, (z0 + z1) / 2), (0.3, 0.08, 0.9), WOOD_DARK)
-    for bz in BENCH_Z:                                     # a bench down each side
-        bx(((x0 + x1) / 2, y + 0.26, bz), (x1 - x0 - 0.3, 0.08, 0.34), PLANK_B)
-        for sx in (x0 + 0.5, x1 - 0.5):
-            bx((sx, y + 0.11, bz), (0.12, 0.3, 0.3), WOOD_DARK)
+    for from_x, to_x, bz in BENCHES:                       # a bench down each side
+        bx(((from_x + to_x) / 2, y + BENCH_TOP - 0.04, bz), (to_x - from_x, 0.08, 0.34), PLANK_B)
+        for sx in (from_x + 0.35, to_x - 0.35):
+            bx((sx, y + (BENCH_TOP - 0.08) / 2, bz), (0.12, BENCH_TOP - 0.08, 0.3), WOOD_DARK)
     # Beorn's own seat at the head: a block of oak, taller than the benches
-    bx((x1 + 0.52, y + 0.3, (z0 + z1) / 2), (0.5, 0.6, 0.6), OAK_LOG)
-    bx((x1 + 0.52, y + 0.95, (z0 + z1) / 2 - 0.26), (0.5, 0.7, 0.12), OAK_LOG_DARK)
+    hx, high = HEAD_SEAT
+    bx((hx, y + high / 2, (z0 + z1) / 2), (0.36, high, 0.5), OAK_LOG)
     # what is on the board: cream, honey, bread, cheese and a great deal of mead
     rnd = lp.seeded(3)
     for k in range(9):
@@ -412,18 +426,37 @@ def wings():
 # --- the holding: hedge, gate, hives, paddock, oaks ----------------------------------------------
 
 def woodpile():
-    """Beorn's chopping block and a stack of split logs in the corner of the court."""
-    bxx, bzz = COURT[0] + 0.45, COURT[3] - 0.5
-    y = base_height(bxx, bzz)
-    cyl((bxx, y, bzz), 0.3, 0.52, OAK_LOG, sides=10)
-    bl((bxx, y + 0.53, bzz), (0.29, 0.03, 0.29), OAK_CUT, subdiv=0)
-    bx((bxx + 0.02, y + 0.72, bzz), (0.07, 0.42, 0.06), WOOD_DARK, rot=0.25)     # the axe left in it
-    bx((bxx + 0.06, y + 0.95, bzz), (0.3, 0.16, 0.07), IRON, rot=0.25)
+    """Beorn's chopping block in the court, and a stack of split logs against the house."""
+    x, z = CHOPPING_BLOCK
+    y = base_height(x, z)
+    cyl((x, y, z), 0.24, 0.42, OAK_LOG, sides=10)
+    bl((x, y + 0.43, z), (0.23, 0.03, 0.23), OAK_CUT, subdiv=0)
+    y = base_height(1.9, -2.2)
     for row in range(3):
         for k in range(4):
-            lx = bxx + 0.75 + k * 0.17
-            cyl((lx, y + row * 0.18, bzz + 0.1), 0.085, 0.8, WOOD if (k + row) % 2 else WOOD_DARK,
-                sides=6, axis='z')
+            cyl((1.62 + k * 0.17, y + 0.08 + row * 0.18, -2.2), 0.085, 0.8,
+                WOOD if (k + row) % 2 else WOOD_DARK, sides=6, axis='z')
+
+
+def leaning_axe():
+    """The axe Beorn leans on, standing on its head by the block when he lets it go (`sink-axe`).
+
+    Measured off `beorn-axe.glb` in idle, in tile units from his feet, facing +z: the head 0.34
+    wide at (-0.17, 0.07, 0.335) and the haft up from it to (-0.055, 1.11, 0.335).
+    """
+    ax, az = LEANING_AT
+    cos, sin = math.cos(LEANING_HEADING), math.sin(LEANING_HEADING)
+
+    def at(lx, ly, lz):
+        return (ax + lx * cos + lz * sin, ly, az - lx * sin + lz * cos)
+
+    hx, _, hz = at(-0.17, 0, 0.335)
+    y = base_height(hx, hz)
+    into(axe_parts)
+    top = at(-0.055, y + 1.11, 0.335)
+    add(lp.limb(P(hx, y + 0.07, hz), P(*top), [0.03, 0.025, 0.025, 0.028], sides=6), WOOD)
+    bx((hx, y + 0.07, hz), (0.34, 0.14, 0.05), IRON, rot=LEANING_HEADING)
+    out_of()
 
 
 def thorn_hedge():
@@ -559,7 +592,7 @@ def flower_lane():
 def oaks():
     """The oaks round the holding: thick behind and at the sides, open where the camera looks in."""
     rnd = lp.seeded(13)
-    placed = []
+    placed, sizes = [], []
     for _ in range(500):
         if len(placed) >= 30:
             break
@@ -580,9 +613,10 @@ def oaks():
         if any(math.dist((x, z), p) < 1.7 for p in placed):
             continue
         placed.append((x, z))
-        tree(x, z, size=rnd.uniform(1.1, 1.65), kind='oak' if len(placed) % 4 else 'gold',
-             seed=400 + len(placed))
-    return placed
+        size = rnd.uniform(1.1, 1.65)
+        sizes.append((x, z, size))
+        tree(x, z, size=size, kind='oak' if len(placed) % 4 else 'gold', seed=400 + len(placed))
+    return sizes
 
 
 def meadow(trees):
@@ -591,6 +625,95 @@ def meadow(trees):
     clover_patch(2.6, 5.7, 2.2, 0.9, 45, 93)
     tufts(320, 7, lambda x, z: (platform_f(x, z) < 0.25 and lane_d(x, z) > 0.55
                                 and not any(math.dist((x, z), p) < 0.6 for p in trees)))
+
+
+# --- winter ---------------------------------------------------------------------------------------
+
+def ground_snow():
+    """A skin of snow just over the grass: not on the trodden lane or indoors, thin in the court."""
+    p = 0.35
+    n = round(2 * HALF / p)
+    for i in range(n):
+        for j in range(n):
+            x0, z0 = -HALF + i * p, -HALF + j * p
+            x, z = x0 + p / 2, z0 + p / 2
+            if house_f(x, z) > 0.5 or lane_d(x, z) < 0.45:
+                continue
+            if any(wx0 - 0.1 < x < wx1 + 0.1 and WING_Z[0] < z < WING_Z[1] + 0.1 for wx0, wx1 in WINGS):
+                continue
+            if court_f(x, z) > 0.5 and noise(x * 1.7, z * 1.7, 41) < 0.62:
+                continue
+            corners = ((x0, z0), (x0, z0 + p), (x0 + p, z0 + p), (x0 + p, z0))
+            mesh = bmesh.new()
+            vs = [mesh.verts.new(P(cx, base_height(cx, cz) + 0.018, cz)) for cx, cz in corners]
+            mesh.faces.new((vs[0], vs[1], vs[2]))
+            mesh.faces.new((vs[0], vs[2], vs[3]))
+            add(mesh, SNOW)
+
+
+def hedge_snow():
+    for pts in (HEDGE_S, HEDGE_W, HEDGE_E):
+        for (ax, az), (bx_, bz) in zip(pts, pts[1:]):
+            n = max(1, round(math.dist((ax, az), (bx_, bz)) / 0.46))
+            for k in range(0, n):
+                t = (k + 0.5) / n
+                x, z = ax + (bx_ - ax) * t, az + (bz - az) * t
+                if math.dist((x, z), GATE) >= 0.95:
+                    bl((x, base_height(x, z) + 0.9, z), (0.27, 0.1, 0.24), SNOW, subdiv=0)
+
+
+def winter(trees):
+    """Snow on all that stands out of doors."""
+    into(snow_parts)
+    ground_snow()
+    hedge_snow()
+    for x, z in HIVES:
+        bl((x, base_height(x, z) + 1.78, z), (0.22, 0.12, 0.22), SNOW, subdiv=0)
+    for x, z, size in trees:
+        bl((x, base_height(x, z) + size * 1.86, z), (size * 0.46, size * 0.16, size * 0.46), SNOW, subdiv=0)
+    for sx in (-0.95, 0.95):                                  # the gateposts
+        bl((GATE[0] + sx, base_height(*GATE) + 1.56, GATE[1]), (0.19, 0.09, 0.19), SNOW, subdiv=0)
+    out_of()
+
+
+def snow_on_roof(x0, x1, z0, z1, eave, ridge, over, axis='x', hole=None):
+    """Snow lying on a gable roof's two slopes, from the ridge most of the way to the eaves."""
+    a0, a1, b0, b1 = (x0, x1, z0, z1) if axis == 'x' else (z0, z1, x0, x1)
+
+    def pt(a, y, b):
+        return P(a, y, b) if axis == 'x' else P(b, y, a)
+
+    bm_ = (b0 + b1) / 2
+    aa, ab = a0 - over * 0.7, a1 + over * 0.7
+    spans = [(aa, ab)] if not hole else [(aa, hole[0] - 0.1), (hole[1] + 0.1, ab)]
+    if hole:
+        spans.append((hole[0] - 0.1, hole[1] + 0.1))          # under the louvre only to its edge
+    for k, (p0, p1) in enumerate(spans):
+        top_f = 0.5 if hole and k == 2 else 1.0
+        for be in (b0 - over, b1 + over):
+            def on(f):                                        # f: 0 at the eave, 1 at the ridge
+                return be + (bm_ - be) * f, eave + (ridge - eave) * f + 0.15
+            lo, hi = on(0.2), on(top_f)
+            mesh = bmesh.new()
+            vs = [mesh.verts.new(pt(p0, lo[1], lo[0])), mesh.verts.new(pt(p1, lo[1], lo[0])),
+                  mesh.verts.new(pt(p1, hi[1], hi[0])), mesh.verts.new(pt(p0, hi[1], hi[0]))]
+            mesh.faces.new(vs)
+            bmesh.ops.recalc_face_normals(mesh, faces=mesh.faces)
+            for f in mesh.faces:
+                if f.normal.z < 0:
+                    f.normal_flip()
+            add(mesh, SNOW)
+
+
+def roof_snow():
+    x0, x1, z0, z1 = HALL
+    into(roofsnow_parts)
+    snow_on_roof(x0, x1, z0, z1, FLOOR + WALL_H, FLOOR + RIDGE_H, 0.34, hole=SMOKE_HOLE)
+    for wx0, wx1 in WINGS:
+        snow_on_roof(wx0 - 0.05, wx1 + 0.05, *WING_Z, FLOOR + WALL_H - 0.18, FLOOR + WING_RIDGE, 0.22, axis='z')
+    px, pz = PORCH
+    snow_on_roof(px - 1.75, px + 1.75, pz - 0.1, pz + PORCH_OUT, FLOOR + 1.52, FLOOR + 1.92, 0.2)
+    out_of()
 
 
 # --- export ---------------------------------------------------------------------------------------
@@ -610,7 +733,11 @@ def main():
     paddock()
     flower_lane()
     trees = oaks()
-    meadow(trees)
+    meadow([(x, z) for x, z, _ in trees])
+    court_seats()
+    leaning_axe()
+    winter(trees)
+    roof_snow()
 
     fire = (HEARTH[0], FLOOR + 0.42, HEARTH[1])
     decor = lp.finish('beorns-house', kit.parts)
@@ -618,7 +745,11 @@ def main():
     roof = lp.finish('cover-roof', roof_parts)
     front = lp.finish('cover-front', front_parts)
     leaf = hinge_object('door-gate', gate_leaf, (GATE[0] - 0.95, base_height(*GATE), GATE[1]))
-    objs += [decor, roof, front, leaf]
+    snow = lp.finish('sink-snow', snow_parts)
+    roofsnow = lp.finish('sink-roofsnow', roofsnow_parts)
+    roofsnow.parent = roof
+    axe = lp.finish('sink-axe', axe_parts)
+    objs += [decor, roof, front, leaf, snow, roofsnow, axe]
     tris = triangles(objs)
 
     empties = [
