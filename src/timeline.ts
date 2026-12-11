@@ -61,6 +61,12 @@ export function modelAt(track: Track, t: number): string | undefined {
   return model;
 }
 
+/**
+ * Does the figure get onto a beast between these two keyframes? Nobody climbs: they stay as they
+ * are until the first `mounted` keyframe, and from that instant are on its back, facing its way.
+ */
+const mounts = (a: Keyframe | undefined, b: Keyframe | undefined) => !a?.mounted && !!b?.mounted;
+
 export function samplePose(track: Track, t: number): Pose {
   const ks = track.keyframes;
   if (ks.length === 0) return { x: 0, z: 0, y: 0, heading: 0, action: 'idle', moving: false };
@@ -68,7 +74,8 @@ export function samplePose(track: Track, t: number): Pose {
   let i = 0;
   while (i < ks.length - 1 && ks[i + 1].t <= t) i++;
   const a = ks[i];
-  const b = ks[Math.min(i + 1, ks.length - 1)];
+  const next = ks[Math.min(i + 1, ks.length - 1)];
+  const b = mounts(a, next) ? a : next;
 
   const span = b.t - a.t;
   const u = span > 0 ? Math.min(Math.max((t - a.t) / span, 0), 1) : 0;
@@ -195,7 +202,7 @@ function segmentAt(track: Track, t: number): number {
 /** Does the segment from keyframe k to k + 1 move the figure? */
 function moves(track: Track, k: number): boolean {
   const a = track.keyframes[k], b = track.keyframes[k + 1];
-  return !!b && b.t > a.t && Math.hypot(b.x - a.x, b.z - a.z) > 1e-3;
+  return !!b && b.t > a.t && !mounts(a, b) && Math.hypot(b.x - a.x, b.z - a.z) > 1e-3;
 }
 
 export interface ActionMix {
@@ -217,6 +224,8 @@ export function actionMix(track: Track, t: number, eventSeconds: number, fade = 
   if (ks.length < 2 || !(fade > 0) || !(eventSeconds > 0)) return { action, w: 1 };
   const start = ks[segmentAt(track, t)].t;
   if (start <= 0 || t < start) return { action, w: 1 };
+  const i = segmentAt(track, t);
+  if (mounts(ks[i - 1], ks[i])) return { action, w: 1 }; // on its back at once, sitting
   const previous = samplePose(track, start - 1e-9).action;
   const u = ((t - start) * eventSeconds) / fade;
   if (previous === action || u >= 1) return { action, w: 1 };
@@ -264,7 +273,8 @@ export function facingAt(track: Track, t: number, eventSeconds: number, turn = T
     // not; a move from the same keyframe then takes the heading back.
     if (look && Math.hypot(look.x - x, look.z - z) > 1e-3) {
       const toward = Math.atan2(look.x - x, look.z - z);
-      if (action !== 'lie') turnTo(toward, now);
+      if (mounts(ks[k - 1], ks[k])) { from = to = toward; since = -Infinity; } // up, facing the beast's way
+      else if (action !== 'lie') turnTo(toward, now);
       else if (now <= 0) { to = from = toward + Math.PI; since = -Infinity; } // laid out from the start
       else {
         if (!down) ahead = Math.abs(turnBetween(at(now), toward)) < Math.PI / 2 - 1e-6;
