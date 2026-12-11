@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { MODEL_BUDGETS } from '../scripts/content/models.ts';
+import { headingAt, onTile, samplePose } from '../src/timeline.ts';
 import { loadCharacter, vertices } from './helpers/model.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -16,16 +17,6 @@ describe('Beorn', () => {
   it('is drawn from his own model', () => {
     const beorn = buildContent(path.join(root, 'content')).index.characters.find((c) => c.id === 'beorn')!;
     expect(beorn.model).toBe('data/models/characters/beorn/beorn.glb');
-  });
-
-  // The battle's words say he comes as a bear (ch. 17), and the bear is #261: until then he is not
-  // drawn there as the man.
-  it('is not drawn as the man in the battle, where he is a bear', () => {
-    const built = buildContent(path.join(root, 'content'));
-    const usual = built.index.characters.find((c) => c.id === 'beorn')!.model;
-    const battle = built.details.find((x) => x.id === 'battle-of-five-armies')!;
-    expect(battle.tracks.find((t) => t.characterId === 'beorn')!.model ?? usual).not.toBe(usual);
-    expect(battle.payload.map((f) => f.src)).not.toContain(usual);
   });
 
   // A huge man: broader across the shoulders and arms for his height than the other tall figure.
@@ -96,5 +87,162 @@ describe('Beorn with his axe', () => {
 
   it('never puts it through the ground, the blow included', async () => {
     for (let i = 0; i < 12; i++) expect((await posed('fight', i / 12)).axe.min.y, `${i}/12`).toBeGreaterThan(0);
+  });
+});
+
+// "In the shape of a huge bear" (ch. 17): a second model of him on the quadruped rig (#261), picked
+// by the battle's track. The site makes every model of his as tall as the man at rest, so the bear
+// stands with its head up and its hump a little under that.
+describe('Beorn as a bear', () => {
+  const PAWS = ['fl', 'fr', 'hl', 'hr'] as const;
+  const bear = loadCharacter('beorn', 'beorn-bear');
+
+  /** The bear posed by `clip` at `seconds`: each vertex in fractions of its rest height, from the ground. */
+  async function at(clip: string, seconds: number) {
+    const m = await bear;
+    const mixer = new THREE.AnimationMixer(m.scene);
+    mixer.clipAction(m.clips.find((x) => x.name === clip)!).play();
+    mixer.setTime(seconds);
+    const height = m.box.max.y - m.box.min.y;
+    const all = vertices(m.scene).map((v) => ({ ...v, p: v.p.clone().setY(v.p.y - m.box.min.y).divideScalar(height) }));
+    mixer.stopAllAction();
+    const of = (bones: RegExp) => new THREE.Box3().setFromPoints(all.filter((v) => bones.test(v.bone)).map((v) => v.p));
+    return { all, of };
+  }
+  const duration = async (clip: string) => (await bear).clips.find((x) => x.name === clip)!.duration;
+  /** `n` moments of a clip, short of its end (setTime wraps the end to the start). */
+  const moments = async (clip: string, n: number) => {
+    const d = await duration(clip);
+    return Array.from({ length: n }, (_, i) => (i / n) * d);
+  };
+
+  it('is drawn in the battle, and the man is not downloaded for it', () => {
+    const built = buildContent(path.join(root, 'content'));
+    const battle = built.details.find((x) => x.id === 'battle-of-five-armies')!;
+    expect(battle.tracks.find((t) => t.characterId === 'beorn')!.model).toBe('data/models/characters/beorn/beorn-bear.glb');
+    const srcs = battle.payload.map((f) => f.src);
+    expect(srcs).toContain('data/models/characters/beorn/beorn-bear.glb');
+    expect(srcs).not.toContain('data/models/characters/beorn/beorn.glb');
+  });
+
+  it('is a small download with its four clips', async () => {
+    expect((await bear).clips.map((c) => c.name).sort()).toEqual(['fight', 'idle', 'run', 'walk']);
+    expect(fs.statSync(path.join(root, 'assets/characters/beorn/beorn-bear.glb')).size).toBeLessThanOrEqual(MODEL_BUDGETS.characters);
+  });
+
+  it('stands on four paws, longer than it is tall, its hump under its raised head', async () => {
+    const { all, of } = await at('idle', 0);
+    for (const paw of PAWS) expect(Math.abs(of(new RegExp(`^paw${paw}$`)).min.y), paw).toBeLessThan(0.02);
+    const middle = (bones: RegExp) => of(bones).getCenter(new THREE.Vector3()).z;
+    expect(middle(/^pawf/) - middle(/^pawh/), 'fore paws well ahead of the hind').toBeGreaterThan(0.5);
+    const whole = new THREE.Box3().setFromPoints(all.map((v) => v.p));
+    expect(whole.max.z - whole.min.z).toBeGreaterThan(1.25);
+    const hump = of(/^(spine|chest)$/).max.y;
+    expect(hump).toBeGreaterThan(0.76);
+    expect(hump).toBeLessThan(0.88);
+    expect(of(/^head$/).max.y).toBeGreaterThan(hump);
+  });
+
+  // So that the change reads: the russet of the man's tunic on its chest, his skin on its muzzle.
+  it('shares the man\'s colours', async () => {
+    const colours = async (m: Awaited<typeof bear>) => {
+      const out = new Set<string>();
+      m.scene.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        const c = mesh.geometry.getAttribute('color'), tint = (mesh.material as THREE.MeshStandardMaterial).color;
+        if (!c) out.add(tint.getHexString());
+        else for (let i = 0; i < c.count; i++) out.add(new THREE.Color(c.getX(i), c.getY(i), c.getZ(i)).multiply(tint).getHexString());
+      });
+      return out;
+    };
+    const [man, beast] = [await colours(await loadCharacter('beorn')), await colours(await bear)];
+    const shared = [...beast].filter((c) => man.has(c));
+    expect(shared, 'tunic').toContain('8a4a30');
+    expect(shared, 'skin').toContain('c8946c');
+  });
+
+  it.each(['idle', 'walk', 'run', 'fight'])('%s loops, and never goes through the ground', async (clip) => {
+    const d = await duration(clip);
+    const [first, last] = [await at(clip, 0), await at(clip, d - 1e-4)];
+    expect(Math.max(...first.all.map((v, i) => v.p.distanceTo(last.all[i].p)))).toBeLessThan(0.01);
+    for (const s of await moments(clip, 24)) {
+      const { all } = await at(clip, s);
+      expect(Math.min(...all.map((v) => v.p.y)), `${s.toFixed(2)} s`).toBeGreaterThan(-0.03);
+    }
+  });
+
+  // The site moves the figure and plays the cycle at GAIT_PACE heights a second: a paw on the
+  // ground has to go back under the body at that pace, or it skates.
+  it.each([['walk', 0.8, 2], ['run', 2.0, 0]] as const)('%s: each paw in turn, planted without skating', async (clip, pace, down) => {
+    const n = 60, d = await duration(clip);
+    const frames: THREE.Box3[][] = [];
+    for (const s of await moments(clip, n)) {
+      const { of } = await at(clip, s);
+      frames.push(PAWS.map((p) => of(new RegExp(`^paw${p}$`))));
+    }
+    PAWS.forEach((paw, k) => {
+      const planted = (i: number) => frames[i][k].min.y < 0.012;
+      const speeds = [];
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        if (!planted(i) || !planted(j)) continue;
+        speeds.push((frames[i][k].getCenter(new THREE.Vector3()).z - frames[j][k].getCenter(new THREE.Vector3()).z) / (d / n));
+      }
+      expect(speeds.length, `${paw} is down for part of the cycle`).toBeGreaterThan(n * 0.15);
+      const mean = speeds.reduce((a, b) => a + b, 0) / speeds.length;
+      expect(mean, `${paw} ground speed`).toBeGreaterThan(0.85 * pace);
+      expect(mean, `${paw} ground speed`).toBeLessThan(1.15 * pace);
+      expect(Math.max(...frames.map((f) => f[k].min.y)), `${paw} is picked up`).toBeGreaterThan(0.05);
+    });
+    for (const f of frames) expect(f.filter((paw) => paw.min.y < 0.02).length).toBeGreaterThanOrEqual(down);
+  });
+
+  it('rears up to strike in fight, on its hind paws', async () => {
+    let fore = 0, head = 0;
+    for (const s of await moments('fight', 24)) {
+      const { of } = await at('fight', s);
+      fore = Math.max(fore, of(/^pawf/).min.y);
+      head = Math.max(head, of(/^head$/).max.y);
+      for (const paw of ['hl', 'hr']) expect(Math.abs(of(new RegExp(`^paw${paw}$`)).min.y), `${paw} at ${s.toFixed(2)}`).toBeLessThan(0.03);
+    }
+    expect(fore, 'both fore paws off the ground').toBeGreaterThan(0.4);
+    expect(head, 'taller than he stands').toBeGreaterThan(1.2);
+  });
+
+  // The build counts a figure as a disc, but a bear is two and a half units long: from the moment
+  // he has landed and turned to fight, his whole length keeps off the other named figures.
+  it('stands in the battle with nobody inside its length', async () => {
+    const built = buildContent(path.join(root, 'content'));
+    const battle = built.details.find((x) => x.id === 'battle-of-five-armies')!;
+    const scale = (id: string) => built.index.characters.find((c) => c.id === id)!.scale ?? 1;
+    const m = await bear;
+    const k = (0.82 * scale('beorn')) / (m.box.max.y - m.box.min.y);
+    const [back, front, half] = [m.box.min.z * k, m.box.max.z * k, m.box.max.x * k];
+    const me = battle.tracks.find((t) => t.characterId === 'beorn')!;
+    const others = battle.tracks.filter((t) => t !== me);
+    for (let i = 0; i <= 200; i++) {
+      const t = 0.735 + (0.265 * i) / 200;
+      const pose = samplePose(me, t), h = headingAt(me, t, battle.durationSeconds!);
+      for (const o of others) {
+        const q = samplePose(o, t);
+        if (!onTile(q)) continue;
+        const dx = q.x - pose.x, dz = q.z - pose.z;
+        const u = Math.min(front, Math.max(back, dx * Math.sin(h) + dz * Math.cos(h)));
+        const gap = Math.hypot(dx - u * Math.sin(h), dz - u * Math.cos(h));
+        // his half-width, and the other's body
+        expect(gap, `${o.characterId} at ${t.toFixed(3)}`).toBeGreaterThan(half + 0.2 * scale(o.characterId));
+      }
+    }
+  });
+
+  // A move plays `walk` unless it is to a `run`, so a bear that drifts while he fights never rears.
+  it('runs into the battle, and fights standing', () => {
+    const battle = buildContent(path.join(root, 'content')).details.find((x) => x.id === 'battle-of-five-armies')!;
+    const me = battle.tracks.find((t) => t.characterId === 'beorn')!;
+    expect(samplePose(me, 0.67)).toMatchObject({ action: 'run', moving: true });
+    for (const t of [0.735, 0.75, 0.8, 0.88]) {
+      expect(samplePose(me, t), `${t}`).toMatchObject({ action: 'fight', moving: false });
+    }
   });
 });
