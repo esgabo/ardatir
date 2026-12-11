@@ -871,8 +871,9 @@ def ground_cover():
     for sx in (-0.38, 0.38):
         bx((gx + sx, base_height(gx + sx, gz) + 0.3, gz), (0.09, 0.6, 0.09), WOOD_LIGHT)
         bl((gx + sx, base_height(gx + sx, gz) + 0.63, gz), (0.055, 0.045, 0.055), WOOD_LIGHT, subdiv=0)
+    # its leaf swung right back along the garden: half open it left less than a figure's width
     for k in range(4):
-        bx((gx - 0.3 + k * 0.1, base_height(gx, gz) + 0.28, gz - 0.1 - k * 0.06), (0.03, 0.38, 0.03), WOOD_LIGHT)
+        bx((gx - 0.38, base_height(gx, gz) + 0.28, gz - 0.1 - k * 0.1), (0.03, 0.38, 0.03), WOOD_LIGHT)
     # Bag End's little garden, in front of its door
     for k, (cx, cz, rx, rz) in enumerate(((-6.3, -1.3, 0.7, 0.32), (-4.5, -1.25, 0.6, 0.3),
                                           (-6.0, -0.5, 0.55, 0.28), (-4.2, -0.45, 0.5, 0.26))):

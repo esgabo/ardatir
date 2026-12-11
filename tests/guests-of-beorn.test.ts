@@ -12,6 +12,7 @@ import { kitAt } from '../src/scene/kitState.ts';
 import { LIE_SECONDS } from '../src/scene/sleep.ts';
 import { doorOpen } from '../src/scene/sets.ts';
 import { headingAt, modelAt, onTile, samplePose } from '../src/timeline.ts';
+import { halfWidth } from './helpers/width.ts';
 import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable, expectSeated } from './helpers/scene.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -39,8 +40,8 @@ const HEAD_SEAT = { x: 3.34, z: -4.0 };
 const HALL = { x0: -3.5, x1: 3.5, z0: -5.4, z1: -2.6 };
 const inHall = (p: { x: number; z: number }) => p.x > HALL.x0 && p.x < HALL.x1 && p.z > HALL.z0 && p.z < HALL.z1;
 
-/** The chopping block's radius is 0.24: a walker's middle stays outside it, with a hand to spare. */
-const BLOCK_CLEAR = 0.3;
+/** The chopping block, as the kit builds it (`woodpile`): its radius and height. */
+const BLOCK_RADIUS = 0.24, BLOCK_HEIGHT = 0.45;
 
 /** When Beorn leaves his axe standing: the first moment he is drawn without it. */
 const putDown = () => first((t) => modelAt(track('beorn'), t) === undefined);
@@ -48,12 +49,20 @@ const putDown = () => first((t) => modelAt(track('beorn'), t) === undefined);
 describe('the courtyard', () => {
   // No figure walks through what stands in the court (docs/ART.md, item 2; #309): a straight leg
   // from the gate ran Kíli through Beorn's chopping block.
-  it('nobody walks through the chopping block', () => {
-    for (const tr of scene.tracks) for (const t of between(0, 1)) {
-      const p = samplePose(tr, t);
-      if (!onTile(p) || !p.moving) continue;
-      expect(apart(p, BLOCK), `${tr.characterId} at ${t}`).toBeGreaterThanOrEqual(BLOCK_CLEAR);
+  it('nobody walks through the chopping block', async () => {
+    let passing = 0;
+    for (const tr of scene.tracks) {
+      const scale = built.index.characters.find((c) => c.id === tr.characterId)!.scale ?? 1;
+      const half = await halfWidth(tr.characterId, scale, BLOCK_HEIGHT);
+      for (const t of between(0, 1)) {
+        const p = samplePose(tr, t);
+        if (!onTile(p) || !p.moving) continue;
+        const gap = apart(p, BLOCK) - BLOCK_RADIUS;
+        if (gap < 1) passing++;
+        expect(gap, `${tr.characterId}, ${half.toFixed(2)} to a side, at ${t}`).toBeGreaterThan(half);
+      }
     }
+    expect(passing, 'walkers pass near it').toBeGreaterThan(0);
   });
 });
 

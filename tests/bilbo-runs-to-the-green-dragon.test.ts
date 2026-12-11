@@ -3,17 +3,25 @@
 // company in and take it out, and what is heard and thought only once there is something to hear
 // or answer. Pure samplers on the real staging.
 
+import fs from 'node:fs';
 import path from 'node:path';
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { Beast, EventDetail, Lang } from '../src/data/types.ts';
 import { LANGS } from '../src/data/types.ts';
 import { EventClock } from '../src/eventClock.ts';
+import { distanceToSegment } from '../src/data/geometry.ts';
+import { groundHeight } from '../src/scene/diorama.ts';
+import { parseModel } from '../src/scene/models.ts';
 import { framingAt, HALF_HEIGHT, PHONE_ASPECT, zoomForShot } from '../src/scene/framing.ts';
 import { FIGURE_HEIGHT, sitY } from '../src/scene/seats.ts';
 import { doorOpen } from '../src/scene/sets.ts';
 import { onTile, samplePose } from '../src/timeline.ts';
 import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable } from './helpers/scene.ts';
+import { halfWidth } from './helpers/width.ts';
+
+type Segment = [{ x: number; z: number }, { x: number; z: number }];
 
 const root = path.resolve(import.meta.dirname, '..');
 const built = buildContent(path.join(root, 'content'));
@@ -203,22 +211,58 @@ describe('what is seen', () => {
 });
 
 describe('the garden gate', () => {
-  // The gate at the foot of Bag End's path (bywater.py): two posts, and the leaf swung open from
-  // the west one. Nobody walks through either (docs/ART.md, item 2; #309): Bilbo ran into the east
-  // post on his way to the inn.
-  const POSTS = [{ x: -5.53, z: -0.05 }, { x: -4.77, z: -0.05 }];
-  const LEAF = [0, 1, 2, 3].map((k) => ({ x: -5.45 + 0.1 * k, z: -0.15 - 0.06 * k }));
-  /** A walker's middle to a post's middle, or to a picket. */
-  const CLEAR = 0.15;
+  // The gate at the foot of Bag End's path, read from the kit: its posts and the leaf swung open.
+  // Nobody walks through either with any of their width (docs/ART.md, item 2; #309): Bilbo ran
+  // into the east post on his way to the inn, and then Gandalf's robe went through both.
+  const GATE_BOX = { x0: -5.7, x1: -4.6, z0: -0.6, z1: 0.15 };
+  /** Higher than the flowers and the stones, no higher than the posts. */
+  const RAIL = { from: 0.2, to: 0.6 };
 
-  it('nobody walks through a post or the open leaf', () => {
-    for (const tr of scene.tracks) for (let i = 0; i <= 8000; i++) {
-      const p = samplePose(tr, i / 8000);
-      if (!onTile(p) || !p.moving) continue;
-      for (const solid of [...POSTS, ...LEAF]) {
-        expect(apart(p, solid), `${tr.characterId} at ${i / 8000}`).toBeGreaterThanOrEqual(CLEAR);
+  async function gate(): Promise<Segment[]> {
+    const b = fs.readFileSync(path.join(root, 'assets/kits/shire/green-dragon.glb'));
+    const tile = (await parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer)).scene;
+    tile.updateMatrixWorld(true);
+    const edges: Segment[] = [];
+    tile.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      const position = mesh.geometry.getAttribute('position'), index = mesh.geometry.index!;
+      for (let i = 0; i < index.count; i += 3) {
+        const v = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(position, index.getX(i + k)).applyMatrix4(mesh.matrixWorld));
+        const inBox = v.every((p) => p.x > GATE_BOX.x0 && p.x < GATE_BOX.x1 && p.z > GATE_BOX.z0 && p.z < GATE_BOX.z1);
+        const ground = groundHeight(tile, v[0].x, v[0].z);
+        if (inBox && v.some((p) => p.y - ground > RAIL.from && p.y - ground < RAIL.to)) {
+          for (let k = 0; k < 3; k++) edges.push([v[k], v[(k + 1) % 3]]);
+        }
+      }
+    });
+    return edges;
+  }
+
+  it('nobody walks through a post or the open leaf', async () => {
+    const edges = await gate();
+    expect(edges.length).toBeGreaterThan(0);
+    let through = 0;
+    for (const tr of scene.tracks) {
+      const near = Array.from({ length: 8001 }, (_, i) => ({ t: i / 8000, p: samplePose(tr, i / 8000) })).filter(({ p }) =>
+        onTile(p) && p.moving && p.x > GATE_BOX.x0 && p.x < GATE_BOX.x1 && p.z > GATE_BOX.z0 && p.z < GATE_BOX.z1);
+      if (!near.length) continue;
+      through++;
+      const half = await halfWidth(tr.characterId, scaleOf(tr.characterId), RAIL.to);
+      for (const { t, p } of near) {
+        const gap = Math.min(...edges.map(([a, b]) => distanceToSegment(p.x, p.z, [a.x, a.z], [b.x, b.z])));
+        expect(gap, `${tr.characterId}, ${half.toFixed(2)} to a side, at ${t}`).toBeGreaterThan(half);
       }
     }
+    expect(through, 'Bilbo and Gandalf use the gate').toBe(2);
+  });
+
+  it("Bilbo's run holds its stride through the gate", () => {
+    const clock = new EventClock(scene, null);
+    const keys = track('bilbo').keyframes.filter((k) => k.t >= 0.685 && k.t <= 0.7221);
+    const speeds = keys.slice(1).map((to, i) => apart(keys[i], to) / (clock.secondsAt(to.t) - clock.secondsAt(keys[i].t)));
+    expect(speeds.length).toBeGreaterThan(0);
+    expect(Math.max(...speeds) / Math.min(...speeds)).toBeLessThan(1.1);
   });
 });
 
