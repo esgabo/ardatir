@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Beast, Character, EventDetail, Track } from '../src/data/types';
 import { createDioramaStage } from '../src/scene/dioramaStage';
 import { QUALITY } from '../src/scene/quality';
-import { crowding, poseHeight, samplePose } from '../src/timeline';
+import { actionMix, crowding, headingAt, poseHeight, samplePose } from '../src/timeline';
 
 const played = new Map<THREE.Object3D, string>();
 vi.mock('../src/scene/models', () => ({
@@ -18,7 +18,7 @@ vi.mock('../src/scene/models', () => ({
   },
 }));
 
-/** Walks up to the pony, is on it from t = 0.4, and rides east on it from t = 0.6. */
+/** Stands beside the pony, is on it from t = 0.4, and rides east on it from t = 0.6. */
 const rider: Track = {
   characterId: 'bilbo',
   keyframes: [
@@ -31,11 +31,27 @@ const rider: Track = {
 const bumpy = (x: number) => (x > 1 && x < 3 ? 0.3 : 0);
 
 describe('a rider on a beast', () => {
-  it('clambers up on the move to the first mounted keyframe', () => {
-    const p = samplePose(rider, 0.3);
-    expect(p).toMatchObject({ action: 'walk', moving: true });
-    expect(p.y).toBeCloseTo(0.2);
-    expect(p.mounted).toBeFalsy();
+  it('is on its back in one instant: beside it until then, with no glide up through its flank', () => {
+    for (const t of [0.3, 0.399]) {
+      const p = samplePose(rider, t);
+      expect(p, `t=${t}`).toMatchObject({ x: -1, y: 0, action: 'idle', moving: false });
+      expect(p.mounted).toBeFalsy();
+    }
+    expect(samplePose(rider, 0.4)).toMatchObject({ x: 0, y: 0.4, action: 'sit', mounted: true });
+  });
+
+  it('faces as the pony does from that instant, and sits at once', () => {
+    const up: Track = {
+      characterId: 'balin',
+      keyframes: [
+        { t: 0, x: -1, z: 0, look: { x: -1, z: 1 } },
+        { t: 0.5, x: 0, z: 0, y: 0.4, action: 'sit', mounted: true, look: { x: 1, z: 0 } },
+      ],
+    };
+    // Standing, they never set off toward the pony: no step of theirs turns them.
+    expect(headingAt(up, 0.499, 10)).toBeCloseTo(0);
+    expect(headingAt(up, 0.5, 10)).toBeCloseTo(Math.PI / 2);
+    expect(actionMix(up, 0.501, 10)).toEqual({ action: 'sit', w: 1 });
   });
 
   it('sits while the beast walks, as high above the ground under it as its back', () => {
@@ -96,6 +112,17 @@ describe('the diorama stage', () => {
     expect(played.get(model())).toBe('walk');
     stage.update(0.9, 0, 20);
     expect(played.get(model())).toBe('idle');
+  });
+
+  it('frees the stand-in it drew while the pony was coming', async () => {
+    const freed: string[] = [];
+    const characters = new Map([['bilbo', { id: 'bilbo', color: '#888' }]] as [string, Character][]);
+    const stage = createDioramaStage({ id: 'x', place: 'green-dragon', durationSeconds: 20, tracks: [rider], beasts } as unknown as EventDetail, characters, 'en', new Map(), { ...QUALITY.low, contactShadows: false });
+    const block = stage.scene.getObjectByName('beast-bilbos-pony')!.getObjectByName('placeholder') as THREE.Mesh;
+    block.geometry.addEventListener('dispose', () => freed.push('geometry'));
+    (block.material as THREE.Material).addEventListener('dispose', () => freed.push('material'));
+    await stage.ready;
+    expect(freed.sort()).toEqual(['geometry', 'material']);
   });
 
   it('is not whole until the pony has come, and names its file for the loading card', async () => {

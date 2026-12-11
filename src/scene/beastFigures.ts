@@ -26,7 +26,7 @@ export interface Beasts {
 }
 
 /** A brown block of the right size, for the pony that hasn't come (or never will). */
-function standIn(height: number): THREE.Object3D {
+function standIn(height: number): THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial> {
   const block = new THREE.Mesh(
     new THREE.BoxGeometry(height * 0.3, height * 0.35, height * 0.75),
     new THREE.MeshStandardMaterial({ color: '#8a6a48', roughness: 0.9, flatShading: true }),
@@ -56,6 +56,8 @@ export function createBeasts(beasts: readonly Beast[], base: string): Beasts {
       if (disposed) return;
       one.model = M.instantiate(model, height);
       object.remove(placeholder);
+      placeholder.geometry.dispose();
+      placeholder.material.dispose();
       object.add(one.model.object);
     })).catch((e) => { console.warn(`model for beast ${beast.id} (${beast.model}) did not load; keeping the stand-in`, e); });
     const before = loads.get(beast.model);
