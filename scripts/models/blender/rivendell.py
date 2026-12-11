@@ -11,7 +11,8 @@ stone, with a long veranda and windows that warm as the light goes. North of the
 breaks away into the gorge of the Bruinen; beyond the water the valley wall rises, with two falls
 coming down a cleft in it, and a slender bridge crossing to a path on the far side. A low carved
 balustrade keeps the lawn's edge, a brazier burns where the company stands, and a carved stand
-holds the map Elrond reads by moonlight.
+stands where Elrond reads the map by moonlight, under a thin crescent hung
+beyond the stand. By the bench is a small table laid with a jug and cups.
 
 The two events on this tile are a midsummer night (the moon-letters) and a May evening (back in
 Rivendell), so it is built to be seen in low light: the windows, the lanterns along the veranda
@@ -28,6 +29,7 @@ from pathlib import Path
 
 import bmesh
 import bpy
+from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
 import kit  # noqa: E402
@@ -51,7 +53,7 @@ BIRCH_MARK = lp.material('birch_mark', '#6f6a60')
 BIRCH_LEAF = lp.material('birch_leaf', '#8fb455')
 COAL = lp.material('coal', '#b8441f')
 LINEN = lp.material('linen', '#efe7d4')
-PARCHMENT = lp.material('parchment', '#e3d3a8')
+WINE = lp.material('wine', '#8c3340', roughness=0.5)
 FIR = lp.material('fir', '#3b5c3a')
 FIR_DARK = lp.material('fir_dark', '#2d4a30')
 
@@ -71,6 +73,8 @@ PATH = [(7.2, 5.7), (5.2, 4.4), (3.3, 3.1), (1.5, 1.9), (0.2, 0.7), (-1.5, -0.3)
 STAND = (-0.55, -1.55)                # the carved stand the map is read on
 BENCH = (-0.2, 3.1)                   # the bench Bilbo dozes in front of
 BRAZIER = (2.4, 0.4)                  # the fire the company stands round
+TABLE = (0.85, 3.2)                   # the little table with the cups, beside the bench
+MOON = (-0.4, 2.45, -3.5)             # the crescent, beyond the stand where the close shot holds it
 
 front_door = []                       # the door's pieces: its own object, so the site swings it
 
@@ -487,9 +491,7 @@ def map_stand():
     cyl((x, y, z), 0.17, 0.15, PALE_DARK, sides=9)
     cyl((x, y + 0.14, z), 0.1, 0.52, PALE, sides=8)
     bl((x, y + 0.68, z), (0.3, 0.06, 0.26), PALE_DARK)
-    bx((x, y + 0.74, z), (0.46, 0.04, 0.34), PARCHMENT, rot=0.25)
-    for k in range(3):                                   # runes, as a few flecks of gold
-        bx((x - 0.1 + k * 0.1, y + 0.77, z - 0.04 + 0.03 * k), (0.07, 0.01, 0.015), CARVE, rot=0.25)
+    bx((x, y + 0.74, z), (0.42, 0.03, 0.3), PALE_DARK, rot=0.25)   # its top, bare until the map is out
 
 
 def bench():
@@ -504,6 +506,45 @@ def bench():
     for k in range(4):                                            # a low open back
         bx((x - 0.45 + k * 0.3, y + 0.46, z - 0.19), (0.07, 0.3, 0.06), TIMBER_DARK)
     bx((x, y + 0.6, z - 0.19), (1.15, 0.07, 0.08), TIMBER)
+
+
+def cups_table():
+    """A little round table by the bench, with a jug and three cups on it."""
+    x, z = TABLE
+    y = base_height(x, z)
+    cyl((x, y, z), 0.05, 0.3, TIMBER_DARK, sides=6)
+    cyl((x, y + 0.29, z), 0.26, 0.05, TIMBER, sides=11)
+    cyl((x - 0.07, y + 0.34, z - 0.05), 0.055, 0.13, CARVE, sides=8)   # the jug
+    for dx, dz in ((0.11, -0.04), (0.02, 0.12), (-0.13, 0.08)):
+        cyl((x + dx, y + 0.34, z + dz), 0.032, 0.06, LINEN, sides=7)
+        cyl((x + dx, y + 0.395, z + dz), 0.027, 0.008, WINE, sides=7)
+
+
+def moon():
+    """A thin crescent in the air above the gorge, facing the camera: the moon of Midsummer's Eve."""
+    mat = lp.material('glow-moon', '#e9f1ff')
+    bsdf = mat.node_tree.nodes.get('Principled BSDF')
+    bsdf.inputs['Emission Color'].default_value = (*lp.srgb('#dfe9ff'), 1.0)
+    bsdf.inputs['Emission Strength'].default_value = 1.6
+    x, y, z = MOON
+    r, n = 0.34, 14
+    across = Vector((1, 0, -1)).normalized()          # the screen's right, on the ground
+    toward = Vector((1, 0, 1)).normalized() * 0.05    # its thickness, towards the camera
+    points = []
+    for i in range(n + 1):
+        a = math.pi * (0.5 + i / n)                    # the outer rim, bulging to the left
+        points.append((math.cos(a) * r, math.sin(a) * r))
+    for i in range(n - 1, 0, -1):
+        a = math.pi * (0.5 + i / n)                    # the inner rim, flatter
+        points.append((math.cos(a) * r * 0.55, math.sin(a) * r))
+    front = [Vector((x, y, z)) + across * u + Vector((0, v, 0)) for u, v in points]
+    bm = bmesh.new()
+    face = bm.faces.new([bm.verts.new(P(*(p + toward))) for p in front])
+    top = bmesh.ops.extrude_face_region(bm, geom=[face])
+    bmesh.ops.translate(bm, vec=Vector(P(*(-2 * toward))) - Vector(P(0, 0, 0)),
+                        verts=[v for v in top['geom'] if isinstance(v, bmesh.types.BMVert)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    add(bm, mat)
 
 
 def brazier():
@@ -556,6 +597,17 @@ def open_ground(x, z):
     return True
 
 
+def screens(x, z):
+    """True where a tree would stand between the camera (down the +x +z diagonal) and somebody the
+    scenes watch: the bench, the table, and Bilbo's way west from them."""
+    for px, pz in (BENCH, (-1.4, 3.4), (-2.8, 3.0), (-4.2, 2.9)):
+        dx, dz = x - px, z - pz
+        nearer, across = (dx + dz) / math.sqrt(2), (dx - dz) / math.sqrt(2)
+        if 0 < nearer < 4.2 and abs(across) < 1.1:
+            return True
+    return False
+
+
 def birch(x, z, size, seed):
     """A birch: a pale bole marked with dark, the crown light and open."""
     rnd = lp.seeded(seed)
@@ -591,6 +643,9 @@ def garden():
         placed.append((x, z))
         k = len(placed)
         size = rnd.uniform(0.85, 1.2)
+        if screens(x, z):                  # its place is still taken, so the others stand as before
+            print(f'rivendell: no tree at ({x:.1f}, {z:.1f}), it would hide the bench')
+            continue
         if k % 3:
             birch(x, z, size, 200 + k)
         else:
@@ -649,6 +704,8 @@ def main():
     bridge()
     map_stand()
     bench()
+    cups_table()
+    moon()
     fire = brazier()
     garden()
     paving()

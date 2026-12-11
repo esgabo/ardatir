@@ -31,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import dwarf_rig as rig  # noqa: E402
 import hobbit_rig as base  # noqa: E402
 import instruments  # noqa: E402
+import carried  # noqa: E402
 import lowpoly as lp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -87,6 +88,7 @@ class Dwarf:
         self.branch = branch
         # the variant with the branch carries no instrument: it is played in no scene that has it
         self.instrument = None if branch else rig.INSTRUMENTS.get(did)
+        self.held = []
         self.j = rig.instrument_joints(rig.joints_for(HEIGHT, spec['width']), self.instrument)
         self.bones = rig.bones_for(self.instrument)
         if branch:
@@ -320,6 +322,7 @@ class Dwarf:
         parts.append(lp.Part('neck', lp.limb((0, 0.015, 1.05), (0, 0.01, 1.16), [0.06, 0.058], sides=8), self.skin,
                              lp.blend_weights([(1.08, 'neck'), (1.13, 'head')])))
         parts += self.face(hc) + self.hood_parts(hc) + self.beard_parts(hc) + self.legs() + self.arms()
+        parts += self.held
         if self.instrument:
             parts += instruments.parts_for(self.instrument, self.j, self.bones)
         if self.branch:
@@ -327,21 +330,40 @@ class Dwarf:
         return lp.finish(self.id, parts)
 
 
-def make(did, spec):
+# Thrór's map in a dwarf's hands: its size, and where it is held out, in arm lengths from the shoulders.
+MAP = (0.46, 0.34)
+OFFERED = (0.82, -0.12)
+
+
+def make(did, spec, holds=None):
+    """One dwarf; `holds` makes the variant with a sword or Thrór's map in his hands (carried.py)."""
     lp.reset_scene()
     d = Dwarf(did, spec)
+    name = did
+    if holds:
+        name = f'{did}-{"orcrist" if holds == "sword" else "map"}'
+        d.instrument = None
+        d.j = carried.joints(rig.joints_for(HEIGHT, spec['width']))
+        d.bones = carried.bones(rig.bones_for(None))
+        d.held = carried.sword(d.j, 0.78) if holds == 'sword' else carried.parchment(d.j, *MAP)
     arm = base.build_armature(did, d.j, d.bones)
     mesh = d.build()
     base.bind(mesh, arm)
-    made = base.make_clips(arm, rig.clips(HEIGHT, d.j, d.instrument), d.j)
+    table = rig.clips(HEIGHT, d.j, d.instrument)
+    if holds == 'sword':
+        table = carried.clips(table, lambda fn: carried.showing(fn, d.j, d.bones))
+    elif holds == 'map':
+        table = carried.clips(table, lambda fn: carried.holding(fn, d.j, d.bones, MAP[0], *OFFERED))
+    made = base.make_clips(arm, table, d.j)
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
     blend = ROOT / 'assets' / 'characters' / did / f'{did}.blend'
-    out = ROOT / 'out' / 'models' / f'{did}.glb'
+    out = ROOT / 'out' / 'models' / f'{name}.glb'
     blend.parent.mkdir(parents=True, exist_ok=True)
     out.parent.mkdir(parents=True, exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
+    if not holds:
+        bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
     base.export_glb(out, [arm, mesh])
-    print(f'{did}: {tris} triangles, {len(arm.data.bones)} bones, clips: ' + ', '.join(f'{n} ({f})' for n, f in made))
+    print(f'{name}: {tris} triangles, {len(arm.data.bones)} bones, clips: ' + ', '.join(f'{n} ({f})' for n, f in made))
 
 
 # Thorin with the branch, for Roast Mutton (#284): only the clips that scene plays, so that it
@@ -370,8 +392,9 @@ def main():
         make_branch()
         return
     only = args[args.index('--only') + 1].split(',') if '--only' in args else list(DWARVES)
+    holds = args[args.index('--holds') + 1] if '--holds' in args else None
     for did in only:
-        make(did, DWARVES[did])
+        make(did, DWARVES[did], holds)
 
 
 if __name__ == '__main__':
