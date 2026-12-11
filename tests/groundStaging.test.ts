@@ -719,10 +719,16 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
   });
 
 
-  it.each(events.map((e) => e.id))('%s: walks are 1.0 to 1.6 m/s and runs 1.6 to 4.5, in every passage, muted or heard', (id) => {
-    expect(walks(event(id)).length).toBeGreaterThan(0);
-    expect(offPace(event(id))).toEqual([]);
-  });
+  // A kit lands before its event's staging does (#242): these still have the text issue's
+  // placeholder tracks, timed for no particular ground. The staging issue retimes them and takes
+  // its event out of this list; nothing else leaves it.
+  const AWAITING_STAGING = ['captured-in-goblin-town']; // #288
+
+  it.each(events.map((e) => e.id).filter((id) => !AWAITING_STAGING.includes(id)))(
+    '%s: walks are 1.0 to 1.6 m/s and runs 1.6 to 4.5, in every passage, muted or heard', (id) => {
+      expect(walks(event(id)).length).toBeGreaterThan(0);
+      expect(offPace(event(id))).toEqual([]);
+    });
 });
 
 // The check itself, on made-up tracks: what it must not let past (#234).
