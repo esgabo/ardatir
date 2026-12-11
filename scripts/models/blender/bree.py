@@ -221,10 +221,11 @@ def ground_floor():
     bx((dx, FLOOR + 0.035, z1 + 0.22), (dw + 0.7, 0.07, 0.44), STONE)          # the top step
     bx((dx, FLOOR + 0.017, z1 + 0.62), (dw + 1.0, 0.034, 0.36), STONE_DARK)     # the lower
     out_of()
-    # a lantern over the door
+    into(front_parts)                                       # a lantern over the door, on the wall that lifts
     bx((dx + 0.7, FLOOR + 1.35, z1 + 0.14), (0.13, 0.16, 0.13), WOOD_DARK)
     bl((dx + 0.7, FLOOR + 1.35, z1 + 0.14), (0.055, 0.07, 0.055), GLOW_LAMP, subdiv=0)
     bx((dx + 0.7, FLOOR + 1.5, z1 + 0.05), (0.05, 0.05, 0.2), IRON)
+    out_of()
     bx(((x0 + x1) / 2, FLOOR - 0.04, (z0 + z1) / 2), (x1 - x0 + 0.12, 0.12, z1 - z0 + 0.12), STONE_DARK)   # the plinth course
 
 
@@ -410,16 +411,18 @@ def rest_of_the_room():
     bx((x0 + 0.2, y + 0.55, -2.7), (0.07, 0.6, 1.4), WOOD)                         # and its back
     for zz in (-3.3, -2.1):
         bx((x0 + 0.4, y + 0.12, zz), (0.36, 0.24, 0.07), WOOD_DARK)
-    # pegs by the door for cloaks, with a cloak on one
+    # pegs by the door for cloaks, with a cloak on one: hung on the front wall, so they lift with it
+    into(front_parts)
     for k in range(3):
         bx((-0.7 + k * 0.22, y + 1.25, z1 - 0.2), (0.05, 0.05, 0.12), WOOD_DARK)
     bx((-0.26, y + 1.0, z1 - 0.2), (0.2, 0.5, 0.05), lp.material('cloak_green', '#4a6a4a'))
+    out_of()
 
 
 def sign():
     """The sign: a white pony rearing up, painted on a board that hangs on two iron arms over the
-    Road from the gatehouse above the arch."""
-    sx = ARCH_AT[0]
+    Road from the gatehouse, over the arch's east pier."""
+    sx = BAY[1] - 0.3                         # off the arch's line, over its east pier, so the way in is seen
     pz = BAY[3] + 0.5
     y = FLOOR
     board_y = y + EAVE - 0.38
@@ -452,7 +455,7 @@ def court_wall(x0, x1, z, height=0.75):
 
 
 def court():
-    """The Road along the front, the hedge across it, the court behind the arch and what stands in it."""
+    """The Road along the front, its hedge on the far side, the court behind the arch and what stands in it."""
     # the way from the Road up to the door and under the arch, and the Road itself
     into(walk_parts)
     strip(resample([(-1.5, 0.2), (-1.5, -1.0)], 0.4), 0.55, FLAG, lift=0.02, wobble=0.02)
@@ -555,7 +558,9 @@ def main():
     hearth()
     table_and_seats()
     rest_of_the_room()
+    into(roof_parts)                          # hung from the gatehouse, so it lifts with it
     pony = sign()
+    out_of()
     court()
     stable()
     trees()
