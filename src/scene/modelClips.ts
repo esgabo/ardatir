@@ -16,7 +16,7 @@ const FALLBACK: Record<Action, Action[]> = {
   fight: ['idle'],
   sit: ['idle'],
   play: ['sit', 'idle'],
-  sleep: ['idle'], // laid down by the diorama (sleep.ts)
+  sleep: ['idle'], // held still and laid down by the diorama (sleep.ts)
   lie: ['idle'], // as sleep
 };
 
@@ -73,8 +73,8 @@ const GAITS: ReadonlySet<Action> = new Set(['walk', 'run']);
 export function clipLayers(
   mix: { action: Action; previous?: Action; w: number }, eventSeconds: number, t: number, strides: number,
 ): ClipLayer[] {
-  // One asleep or laid out holds still: the first frame of its clip, not an idler shifting its weight.
-  const seconds = (a: Action) => (a === 'sleep' || a === 'lie' ? 0 : GAITS.has(a) ? strides : t * eventSeconds);
+  // One laid out holds still; a sleeper's own clip breathes with the event's clock.
+  const seconds = (a: Action) => (a === 'lie' ? 0 : GAITS.has(a) ? strides : t * eventSeconds);
   const layers: ClipLayer[] = [{ action: mix.action, seconds: seconds(mix.action), w: mix.w }];
   if (mix.previous && mix.w < 1) layers.push({ action: mix.previous, seconds: seconds(mix.previous), w: 1 - mix.w });
   return layers.sort((a, b) => b.w - a.w);

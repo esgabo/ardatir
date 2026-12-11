@@ -163,6 +163,32 @@ def pose_fight(p, j):
     return _hangs(pose, p, cloak_back=3 + 5 * strike, cloak_sway=1.5, beard_back=6 * strike, beard_sway=2)
 
 
+def _reach(pose, j, side, at, pole):
+    """Put the wrist at `at` (metres at 1.75 m), elbow towards `pole`."""
+    k = j['hips'].z / 0.96
+    base.reach(pose, j, f'upper_arm.{side}', f'forearm.{side}', Vector(at) * k, pole, BONES)
+
+
+def pose_sleep(p, j):
+    """Curled on his side, one hand under his cheek, the staff laid along him."""
+    pose = base.curled(p)
+    _reach(pose, j, 'L', (0.04, -0.3, 1.16), (1, 0.2, -0.6))
+    _reach(pose, j, 'R', (-0.2, -0.3, 1.3), (-1, 0.2, -0.6))
+    base.hold(pose, j, 'hand.R', bones=BONES)  # the staff upright to him: lying as he lies
+    pose['hips'] = base.ON_SIDE
+    return _hangs(pose, p, cloak_back=-28)  # drawn round the curled legs
+
+
+def pose_lie(p, j):
+    """On his back, the left hand on his breast, the staff in the right beside him."""
+    pose = base.straight()
+    _reach(pose, j, 'L', (0.0, -0.2, 1.16), (1, 0.1, -0.5))
+    _reach(pose, j, 'R', (-0.3, 0.07, 0.98), (-1, 0.6, 0.0))
+    base.hold(pose, j, 'hand.R', bones=BONES)
+    pose['hips'] = base.ON_BACK
+    return _hangs(pose, p, cloak_back=-4)  # flat under him
+
+
 def clips(height, joints):
     """Clip name -> (seconds, pose function)."""
     return {
@@ -172,4 +198,6 @@ def clips(height, joints):
         'talk': (2.4, pose_talk),
         'hide': (2.0, pose_hide),
         'fight': (1.4, pose_fight),
+        'sleep': (base.SLEEP_SECONDS, pose_sleep),
+        'lie': (base.LIE_SECONDS, pose_lie),
     }

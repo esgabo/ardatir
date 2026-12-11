@@ -1,5 +1,6 @@
-// A figure asleep (#216): no model has a `sleep` clip yet, so the diorama lays it down itself,
-// on its side, with the keyframe at the middle of the body. Measured on the dwarves the site loads.
+// A figure asleep (#216) or laid out (#255) whose model has no clip for it: the diorama lays it
+// down itself, with the keyframe at the middle of the body. Measured on the shapes of the models
+// the site loads, standing idle. The models' own clips are in lyingClips.test.ts.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -48,16 +49,15 @@ describe('lying down', () => {
     expect(rising).toBeCloseTo(1 - going, 5);
   });
 
-  it('a sleeper holds still, and is not also crouched', () => {
+  it('a sleeper with no clip idles, and is not also crouched', () => {
     expect(clipFor('sleep', new Set(['idle', 'walk']))).toBe('idle');
-    expect(clipLayers({ action: 'sleep', w: 1 }, 60, 0.7, 3)).toEqual([{ action: 'sleep', seconds: 0, w: 1 }]);
     expect(lowered('sleep', new Set(['idle']))).toBe(false);
   });
 
   it.each(['thorin', 'bombur', 'ori'])('%s lies on the ground, middle on the spot, head behind', async (id) => {
     const height = 1.07;
     const inst = instantiate(await model(id), height);
-    inst.pose('sleep', 0, 60);
+    inst.pose('idle', 0, 60);
     const standing = corners(inst.object);
     lieDown(inst.object, { amount: 1, back: 0 }, height);
     const lying = corners(inst.object);
@@ -124,7 +124,7 @@ describe('laid out', () => {
   it.each(['thorin', 'bilbo', 'gandalf'])('%s lies on its back at y, middle on the spot, head toward look', async (id) => {
     const height = 1.07;
     const inst = instantiate(await model(id), height);
-    inst.pose('lie', 0, 60);
+    inst.pose('idle', 0, 60);
     const standing = corners(inst.object);
     // As the diorama has it: the figure placed at its keyframe and turned, the body laid down in it.
     const fig = new THREE.Group();

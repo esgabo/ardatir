@@ -1397,15 +1397,20 @@ ground cannot say is that a character is standing **on** something the kit built
   `hide`). The `sit` and `play` clips themselves are #107; until a model has them, a seat is
   still better as a place to stand beside: at Beorn's the dwarves and Bilbo sit on the
   benches, while Gandalf, who has no such clip, stands off them.
-- **Sleeping is `sleep`** (#216): no model has a clip for it yet, so the site lays the figure
-  down (`src/scene/sleep.ts`): tipped onto its back and rolled most of the way onto its side,
-  over 0.8 s, holding still. The keyframe is the **middle of the body**, and the head lies away
-  from `look`. The crowding check counts a sleeper as the strip of floor it covers, not a spot.
-  A model with its own `sleep` clip is left to it.
+- **Sleeping is `sleep`** (#216): curled on the right side, breathing once every two seconds
+  of the event's clock. The keyframe is the **middle of the body**, and the head lies away from
+  `look`. The dwarf, wizard and hobbit rigs have the clip (#257); a model without one the site
+  lays down itself (`src/scene/sleep.ts`), tipped onto its back and rolled most of the way onto
+  its side, holding still. Either way it takes 0.8 s to get down or up, and the crowding check
+  counts a sleeper as the strip of floor it covers, not a spot.
+- **Getting down into a clip** (#257): the clip fades in over those 0.8 s, and meanwhile the
+  site moves the figure, which a blend alone would drag through the floor: its hips go round its
+  feet as a falling body's do, and the height is set so its lowest point stays on what it lies on
+  (`src/scene/lowest.ts`). Both end poses are shown exactly as authored.
 - **The wounded and the dead `lie`** (#255): flat on the back and still, the **middle of the
   body** on the keyframe and the head **toward** the `look` of that `lie` keyframe (without one
   the figure falls straight back; an earlier `look` does not count), laid down by the same module, with the
-  same strip in the crowding check and a model's own `lie` clip left to it. `y` is the top of
+  same strip in the crowding check, and the same clips and laying down (one pose, still). `y` is the top of
   what they lie on (a bed, a bier): the back rests there, so nothing is taken off as `SIT_HIP`
   is for a seat. `sleep` on its side would read as rest, and `talk` would stand a dying figure up.
   Nobody turns round to lie down (`facingAt`): facing away from the look it tips back, facing
