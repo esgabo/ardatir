@@ -172,8 +172,9 @@ A figure that `sit`s or `play`s (an instrument, seated) is put on its seat with 
 - **A move whose next keyframe says `fly` plays `fly`**, up, down or straight up. The figure goes in a straight line through the air from the ground it left (plus `y`) to the ground it comes to (plus `y`): it does not rise and dip with the country below.
 - **To land, say `fly` on the keyframe where it comes down**, then give what it does there in a keyframe a moment later at the same spot. A move that leaves a `fly` keyframe above the ground for anything but `fly` would walk down through the air, so the build refuses it.
 - **A rider sits at both ends of the move** and is carried in a straight line too. Give rider and carrier the same `t`, `x` and `z`, and the same difference in `y` at each end: the rider's `y` is the flier's `y` plus the height of its back, less the seated hip height. The straight line is for fliers: a rider on a *walking* carrier over uneven ground would not follow it.
+- **To get down, land the flier first** and keep it there until the rider is off: a rider who leaves a ride while the flier that carried them is still in the air, or already gone, is a build error.
 
-Fliers and riders make no footsteps, open no doors, and keep no walking pace; a flier's contact shadow fades as it rises.
+Fliers and riders make no footsteps, open no doors, and keep no walking pace; a flier's contact shadow fades as it rises, and a rider has none for the whole ride, hovering included.
 
 Out of sight, `unseen`:
 

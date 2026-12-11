@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { footsteps } from '../src/sound/cues.ts';
-import { actionMix, crowding, glintAt, headingAt, onTile, poseHeight, samplePose, strideSeconds, unseenAt } from '../src/timeline';
+import { actionMix, aloftDismounts, crowding, glintAt, headingAt, onTile, poseHeight, samplePose, strideSeconds, unseenAt } from '../src/timeline';
 import type { Keyframe, Track } from '../src/data/types';
 
 const at = (x: number, z: number, action: 'hide' | 'walk' | 'run' | 'idle', t: number) => ({ t, x, z, action });
@@ -70,6 +70,15 @@ describe('flying (#252)', () => {
     const dwarf = of(key(0, 0, 0.6, 'sit'), key(1, 0, 2.6, 'sit'));
     expect(samplePose(dwarf, 0.5)).toMatchObject({ action: 'sit', moving: true });
     expect(heightAt(dwarf, 0.5)).toBeCloseTo(3.6, 6);
+  });
+
+  it('is aloft for the whole of a ride, hovering too, and not on a bench', () => {
+    const rider = of(key(0, 0, 1, 'sit'), key(0.2, 0, 1, 'sit'), key(0.6, 2, 3, 'sit'), key(1, 2, 3, 'sit'));
+    for (const t of [0.1, 0.2, 0.4, 0.8, 1]) expect(samplePose(rider, t).aloft, `t ${t}`).toBe(true);
+    const bench = of(key(0, 0, 0.3, 'sit'), key(0.5, 0, 0.3, 'sit'), key(0.8, 2, 0, 'walk'), key(1, 2, 0, 'idle'));
+    for (const t of [0.25, 0.5, 0.65, 0.9]) expect(samplePose(bench, t).aloft, `t ${t}`).toBeUndefined();
+    const flier = of(key(0, 0, 1, 'fly'), key(0.5, 0, 1, 'fly'), key(1, 0, 1, 'idle'));
+    expect(samplePose(flier, 0.25).aloft).toBe(true);
   });
 
   it('walks a rider who gets down: only sit at both ends is carried', () => {
@@ -200,6 +209,62 @@ describe('sitting', () => {
     for (let i = 0; i < 100; i++) {
       expect(footsteps([{ track: seated, height: 1 }], i / 100, (i + 1) / 100, 10, () => 0.8)).toEqual([]);
     }
+  });
+});
+
+describe('getting down from a flier (#252)', () => {
+  const key = (t: number, x: number, y: number, action: Keyframe['action']): Keyframe => ({ t, x, z: 0, y, action });
+  const of = (characterId: string, ...keyframes: Keyframe[]): Track => ({ characterId, keyframes });
+  /** Flies from x = 0 to x = 2, three up, and either comes down there or stays up. */
+  const eagle = (end: number) => of('eagle', key(0, 0, 3, 'fly'), key(0.4, 2, 3, 'fly'), key(0.6, 2, end, 'fly'));
+  /** Rides to x = 2, then walks off it at `down`. */
+  const bilbo = (...down: Keyframe[]) => of('bilbo', key(0, 0, 3.6, 'sit'), key(0.4, 2, 3.6, 'sit'), ...down);
+
+  it('lets a rider walk off a flier that has come down', () => {
+    expect(aloftDismounts([eagle(0), bilbo(key(0.6, 2, 0.6, 'sit'), key(0.8, 3, 0, 'walk'))])).toEqual([]);
+  });
+
+  it('catches one who walks off while it is still in the air', () => {
+    expect(aloftDismounts([eagle(3), bilbo(key(0.6, 2, 3.6, 'sit'), key(0.8, 3, 0, 'walk'))]))
+      .toEqual([{ rider: 'bilbo', carrier: 'eagle', keyframe: 3 }]);
+  });
+
+  it('catches one who stands up on its back and then walks off, still in the air', () => {
+    expect(aloftDismounts([eagle(3), bilbo(key(0.5, 2, 3.6, 'sit'), key(0.55, 2, 3.6, 'idle'), key(0.8, 3, 0, 'walk'))]))
+      .toEqual([{ rider: 'bilbo', carrier: 'eagle', keyframe: 4 }]);
+  });
+
+  it('catches one set down before it lands, one who drops straight down and one left behind', () => {
+    expect(aloftDismounts([eagle(0), bilbo(key(0.5, 2, 0, 'idle'))])).toHaveLength(1);
+    expect(aloftDismounts([eagle(3), bilbo(key(0.6, 2, 3.6, 'sit'), key(0.8, 2, 0, 'idle'))])).toHaveLength(1);
+    const gone = of('eagle', ...eagle(3).keyframes, key(0.65, 6, 0, 'fly'));
+    expect(aloftDismounts([gone, bilbo(key(0.7, 2, 3.6, 'sit'), key(0.9, 3, 0, 'walk'))])).toHaveLength(1);
+  });
+
+  it('says nothing of one who leaves a bench, or a rider no flier carries', () => {
+    const bench = of('bilbo', key(0, 0, 0.3, 'sit'), key(0.5, 0, 0.3, 'sit'), key(0.8, 2, 0, 'walk'));
+    expect(aloftDismounts([eagle(3), bench])).toEqual([]);
+    expect(aloftDismounts([bilbo(key(0.6, 2, 0.6, 'sit'), key(0.8, 3, 0, 'walk'))])).toEqual([]);
+  });
+});
+
+describe('crowding in the air (#252)', () => {
+  const key = (t: number, x: number, y: number, action: Keyframe['action']): Keyframe => ({ t, x, z: 0, y, action });
+  /** A mound a unit and a half high in the middle of level ground. */
+  const mound = (x: number) => (Math.abs(x) < 0.5 ? 1.5 : 0);
+  const onMound: Track = { characterId: 'a', keyframes: [key(0, 0, 0, 'idle'), key(1, 0, 0, 'idle')] };
+  const over = (y: number): Track => ({ characterId: 'b', keyframes: [key(0, -3, y, 'fly'), key(1, 3, y, 'fly')] });
+
+  it('catches a flier going through one who stands on a mound', () => {
+    expect(crowding([onMound, over(1.5)], undefined, 200, mound)).toHaveLength(1);
+  });
+
+  it('leaves alone a flier that only seems level, because the ground there is far below', () => {
+    expect(crowding([onMound, over(0)], undefined, 200, mound)).toEqual([]);
+  });
+
+  it('takes the ground for level when it is not told of it', () => {
+    expect(crowding([onMound, over(0)])).toHaveLength(1);
   });
 });
 

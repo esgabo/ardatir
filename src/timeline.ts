@@ -14,6 +14,9 @@ export interface Pose {
    * (0 → 1). The figure goes straight from one to the other, whatever the ground does below.
    */
   flight?: { ax: number; ay: number; az: number; bx: number; by: number; bz: number; u: number };
+  /** Flying, or riding a flier: set for the whole of it, hovering too, so nothing of theirs
+   * touches the ground or a door. */
+  aloft?: boolean;
   /** Heading in radians, facing the direction of travel. */
   heading: number;
   action: NonNullable<Keyframe['action']>;
@@ -27,6 +30,22 @@ export const TILE_LIMIT = 7.2;
 
 export function onTile(pose: { x: number; z: number }): boolean {
   return Math.abs(pose.x) <= TILE_LIMIT && Math.abs(pose.z) <= TILE_LIMIT;
+}
+
+/** Does a figure go anywhere, across the ground or up and down, between these two keyframes? */
+const goes = (a: Keyframe, b: Keyframe) => Math.hypot(b.x - a.x, b.z - a.z) > 1e-3 || Math.abs((b.y ?? 0) - (a.y ?? 0)) > 1e-3;
+
+/**
+ * Is keyframe i part of a ride: seated keyframes one after another, with the figure going
+ * somewhere between two of them? One on a bench stays where it is; a rider is taken along.
+ */
+function riding(ks: readonly Keyframe[], i: number): boolean {
+  if (ks[i].action !== 'sit') return false;
+  let lo = i, hi = i;
+  while (lo > 0 && ks[lo - 1].action === 'sit') lo--;
+  while (hi < ks.length - 1 && ks[hi + 1].action === 'sit') hi++;
+  for (let k = lo; k < hi; k++) if (goes(ks[k], ks[k + 1])) return true;
+  return false;
 }
 
 /** Sample a character's track at normalised time t (0 → 1). Pure, so the scrubber can jump anywhere. */
@@ -57,10 +76,13 @@ export function samplePose(track: Track, t: number): Pose {
 
   const gait = flies ? 'fly' : carried ? 'sit' : a.action === 'hide' && b.action === 'hide' ? 'hide' : b.action === 'run' ? 'run' : 'walk';
 
+  const action = moving ? gait : (a.action ?? 'idle');
+
   return {
     x, z, y,
     heading: Math.atan2(dx, dz),
-    action: moving ? gait : (a.action ?? 'idle'),
+    action,
+    ...action === 'fly' || (action === 'sit' && riding(ks, i)) ? { aloft: true } : {},
     thought,
     moving,
     ...moving && (flies || carried) ? { flight: { ax: a.x, ay, az: a.z, bx: b.x, by, bz: b.z, u } } : {},
@@ -77,6 +99,63 @@ export function poseHeight(pose: Pose, ground: (x: number, z: number) => number)
   if (!f) return ground(pose.x, pose.z) + pose.y;
   const from = ground(f.ax, f.az) + f.ay, to = ground(f.bx, f.bz) + f.by;
   return from + (to - from) * f.u;
+}
+
+// ---- Getting down from a flier (#252) ----
+
+/** How near, across the ground, a rider and the flier carrying it are staged. */
+const SAME_SPOT = 0.25;
+const near = (p: { x: number; z: number }, q: { x: number; z: number }) => Math.hypot(p.x - q.x, p.z - q.z) <= SAME_SPOT;
+
+/** The flier under a rider on the ride that ends at its keyframe `seat`, if a flier carried it. */
+function carrierOf(rider: Track, tracks: readonly Track[], seat: number): Track | undefined {
+  const ks = rider.keyframes;
+  for (let k = seat - 1; k >= 0 && ks[k].action === 'sit'; k--) {
+    if (!goes(ks[k], ks[k + 1])) continue;
+    const t = (ks[k].t + ks[k + 1].t) / 2;
+    const me = samplePose(rider, t);
+    const under = tracks.find((other) => {
+      if (other === rider) return false;
+      const p = samplePose(other, t);
+      return p.action === 'fly' && near(p, me);
+    });
+    if (under) return under;
+  }
+  return undefined;
+}
+
+export interface AloftDismount {
+  rider: string;
+  carrier: string;
+  /** The keyframe the rider is getting down to. */
+  keyframe: number;
+}
+
+/**
+ * Riders who get down while the flier that carried them is not down under them, and so would walk
+ * or sink through the air. A rider's own `y` can't say it (a back is above the ground too), so the
+ * flier is asked. A check on the staging, run by the build.
+ */
+export function aloftDismounts(tracks: readonly Track[]): AloftDismount[] {
+  const found: AloftDismount[] = [];
+  for (const rider of tracks) {
+    const ks = rider.keyframes;
+    for (let k = 0; k < ks.length - 1; k++) {
+      const from = ks[k], to = ks[k + 1];
+      // A way down: it goes somewhere from above the ground, neither flying nor still riding.
+      if (!goes(from, to) || !((from.y ?? 0) > 0) || to.action === 'fly' || (from.action === 'sit' && to.action === 'sit')) continue;
+      // The seat they got up from: this keyframe, or an earlier one if they have only stood since.
+      let seat = k;
+      while (seat > 0 && ks[seat].action !== 'sit' && !goes(ks[seat - 1], ks[seat])) seat--;
+      if (ks[seat].action !== 'sit') continue;
+      const carrier = carrierOf(rider, tracks, seat);
+      if (!carrier) continue;
+      const p = samplePose(carrier, from.t);
+      if (near(p, from) && !(p.action === 'fly' && p.y > 0)) continue;
+      found.push({ rider: rider.characterId, carrier: carrier.characterId, keyframe: k + 1 });
+    }
+  }
+  return found;
 }
 
 // ---- Motion between poses (docs/MODELS.md, "Playback"): all pure functions of t ----
@@ -287,11 +366,15 @@ export interface Crowding {
  *
  * Figures off the tile are ignored: they are not drawn, and staging parks them all together
  * offstage on purpose.
+ *
+ * `ground` is the height of the ground under (x, z), which a flier's level is read against
+ * (`poseHeight`). The build has no kit's ground and takes it for level; the kit tests pass it.
  */
 export function crowding(
   tracks: readonly Track[],
   scaleOf: (characterId: string) => number = () => 1,
   steps = 200,
+  ground: (x: number, z: number) => number = () => 0,
 ): Crowding[] {
   const worst = new Map<string, Crowding>();
   // What a figure takes of the ground: a disc where it stands, a strip as long as it where it lies.
@@ -306,13 +389,16 @@ export function crowding(
   const seen = new Map<string, number>();
   for (let s = 0; s <= steps; s++) {
     const t = s / steps;
-    const at = tracks.map((tr) => ({ id: tr.characterId, ...room(tr, t) }));
+    const at = tracks.map((tr) => {
+      const taken = room(tr, t);
+      return { id: tr.characterId, ...taken, height: poseHeight(taken.pose, ground) };
+    });
     for (let i = 0; i < at.length; i++) {
       for (let j = i + 1; j < at.length; j++) {
         const p = at[i], q = at[j];
         if (!onTile(p.pose) || !onTile(q.pose)) continue;
         // Figures on different levels (one on a bench, one beside it) do not collide.
-        if (Math.abs(p.pose.y - q.pose.y) > 0.4) continue;
+        if (Math.abs(p.height - q.height) > 0.4) continue;
         const apart = Math.hypot(p.pose.x - q.pose.x, p.pose.z - q.pose.z);
         const needs = p.r + q.r;
         // Strips are only measured for sleepers near enough to touch: this runs for every pair

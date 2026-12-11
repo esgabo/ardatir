@@ -18,7 +18,7 @@ import { framingAt, inFrame } from '../src/scene/framing.ts';
 import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
 import { parseModel } from '../src/scene/models.ts';
 import { SIT_HIP } from '../src/scene/seats.ts';
-import { headingAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
+import { crowding, headingAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
 
 // The kits with their materials as authored: the bake (#188) joins the same triangles under one
 // name, and this has to tell bracken from a bench.
@@ -544,6 +544,18 @@ function walks(e: EventDetail) {
     })));
   }));
 }
+
+// The build takes the ground for level; a flier's level is only true against the kit's own (#252).
+describe('fliers on the kit\'s own ground (#252)', () => {
+  it.each(events.map((e) => e.id))('%s: nobody in the air passes through anybody', (id) => {
+    const e = event(id);
+    const kit = kits.get(e.set!)!;
+    const fliers = new Set(e.tracks.filter((k) => k.keyframes.some((f) => f.action === 'fly')).map((k) => k.characterId));
+    const through = crowding(e.tracks, (c) => characters.get(c)!.scale ?? 1, 1000, (x, z) => groundHeight(kit.tile, x, z))
+      .filter((c) => (fliers.has(c.a) || fliers.has(c.b)) && (c.still || c.gap < c.needs * 0.5));
+    expect(through).toEqual([]);
+  });
+});
 
 describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
   it('nobody in the Unexpected Party runs', () => {

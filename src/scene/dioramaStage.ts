@@ -236,8 +236,7 @@ export function createDioramaStage(
           const strides = strideSeconds(track, t, eventSeconds, (a) => (GAIT_PACE[a] ?? 0) * height);
           clip = model.play(clipLayers(actionMix(track, t, eventSeconds), eventSeconds, t, strides));
         }
-        const afoot = pose.action === 'walk' || pose.action === 'run';
-        const bob = pose.moving && afoot && !clip ? Math.abs(Math.sin(ambient * (pose.action === 'run' ? 14 : 8))) * 0.05 : 0;
+        const bob = pose.moving && !pose.aloft && !clip ? Math.abs(Math.sin(ambient * (pose.action === 'run' ? 14 : 8))) * 0.05 : 0;
         // The ground under the figure, plus whatever the staging says they are standing on: a log
         // by the fire, a bench, a doorstep (`Keyframe.y`). The terrain runs under those, so
         // without it a seated troll is buried in his log to the waist. In the air it is a
@@ -260,12 +259,11 @@ export function createDioramaStage(
           sprite.visible = glint > 0; // costs a draw only while it shines
           if (glint > 0 && body) sprite.userData.shine(glint, body, FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1));
         }
-        // Flying, or carried by one who is: nothing of theirs touches the ground or a door.
-        const aloft = pose.action === 'fly' || !!pose.flight;
+        // Flying, or riding one who is: nothing of theirs touches the ground or a door.
         if (fig.visible) {
           const strength = 1 - (1 - UNSEEN.contact) * unseen;
           const height = FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1);
-          if (!aloft) {
+          if (!pose.aloft) {
             atGround.push(fig.position);
             spots.push({ x: pose.x, y: feet, z: pose.z, radius: height * 0.38, strength });
           } else if (pose.action === 'fly') {
