@@ -1,0 +1,128 @@
+// The scene-review helper (tests/helpers/scene.ts, #249): each of its checks passes a fixture that
+// holds and fails one that breaks it, so a staging test that leans on it is leaning on something.
+// Also `checkAnimated`'s `recordings: false`, which the Quest of Erebor's own test uses.
+
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { checkAnimated } from '../scripts/content/animated.ts';
+import type { CameraKey, EventDetail, Keyframe, Track } from '../src/data/types.ts';
+import { sitY } from '../src/scene/seats.ts';
+import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable, expectSeated } from './helpers/scene.ts';
+
+const track = (characterId: string, ...keyframes: Keyframe[]): Track => ({ characterId, keyframes });
+const at = (x: number, z: number): Keyframe => ({ t: 0, x, z });
+/** Only what the helper reads; the rest of an EventDetail is nothing to it. */
+const detail = (over: Partial<EventDetail>): EventDetail => ({ id: 'fixture', durationSeconds: 60, narration: [], tracks: [], ...over }) as EventDetail;
+const camera: CameraKey[] = [{ t: 0, x: 0, z: 0, width: 4, portrait: 2 }];
+
+describe('expectInFrame', () => {
+  const d = detail({ camera, tracks: [track('bilbo', at(0, 0)), track('dwalin', at(1.9, 0))] });
+
+  it('passes a figure inside the shot', () => expectInFrame(d, 0, ['bilbo']));
+  it('fails a figure within the margin of the edge', () => {
+    expect(() => expectInFrame(d, 0, ['bilbo', 'dwalin'])).toThrow(/dwalin/);
+    expectInFrame(d, 0, ['dwalin'], 0);
+  });
+  it('fails a figure with no track, an empty list, and an event with no camera', () => {
+    expect(() => expectInFrame(d, 0, ['thorin'])).toThrow(/thorin/);
+    expect(() => expectInFrame(d, 0, [])).toThrow();
+    expect(() => expectInFrame(detail({ tracks: d.tracks }), 0, ['bilbo'])).toThrow();
+  });
+});
+
+describe('expectOnPhone', () => {
+  // inside the 4-wide square of a monitor, but off the side of the 2-wide column of a phone
+  const d = detail({ camera, tracks: [track('bilbo', at(0, 0)), track('dwalin', at(1.5, -1.5))] });
+
+  it('passes a figure whole on the phone', () => expectOnPhone(d, 0, ['bilbo']));
+  it('fails a figure a monitor shows and a phone does not', () => {
+    expectInFrame(d, 0, ['dwalin']);
+    expect(() => expectOnPhone(d, 0, ['dwalin'])).toThrow(/dwalin/);
+  });
+});
+
+describe('expectSeated', () => {
+  const seat = { body: 'dwarf', height: 0.21 } as const;
+  const y = sitY(0.21, 'dwarf', 1.32); // Dwalin's own scale, which the helper has to look up
+  const sit: Keyframe = { t: 0.5, x: 0, z: 0, y, action: 'sit', look: { x: 0, z: 1 } };
+  const seated = (k: Partial<Keyframe>) => detail({ tracks: [track('dwalin', at(0, 0), { ...sit, ...k })] });
+
+  it('passes a figure on its seat, looking', () => expectSeated(seated({}), ['dwalin'], 0.6, 1, seat));
+  it('takes a range of seat heights', () => {
+    expectSeated(seated({ y: sitY(0.22, 'dwarf', 1.32) }), ['dwalin'], 0, 1, { body: 'dwarf', height: [0.21, 0.23] });
+  });
+  it('fails a y that is not the seat\'s', () => {
+    expect(() => expectSeated(seated({ y: y + 0.02 }), ['dwalin'], 0, 1, seat)).toThrow(/dwalin/);
+    expect(() => expectSeated(seated({ y: undefined, action: 'play' }), ['dwalin'], 0, 1, { body: 'dwarf', height: 0.4 })).toThrow(/dwalin/);
+  });
+  it('fails a seated figure with no look', () => {
+    expect(() => expectSeated(seated({ look: undefined }), ['dwalin'], 0, 1, seat)).toThrow(/look/);
+  });
+  it('fails a figure that never sits in the window', () => {
+    expect(() => expectSeated(seated({}), ['dwalin'], 0, 0.4, seat)).toThrow(/dwalin/);
+  });
+  it('checks a seat taken before the window and held into it', () => {
+    expect(() => expectSeated(seated({ y: y + 0.02 }), ['dwalin'], 0.8, 0.9, seat)).toThrow(/dwalin/);
+  });
+});
+
+describe('expectReadable', () => {
+  const words = (n: number) => Array.from({ length: n }, () => 'word').join(' ');
+  // 60 s: one passage of the whole event, so its words are its words a minute
+  const passage = (en: number, es?: number) => detail({ narration: [{ id: 'p', t: 0, text: { en: words(en), ...es ? { es: words(es) } : {} } }] });
+
+  it('passes a calm pace in both languages', () => expectReadable(passage(159, 164)));
+  it('fails English at 160 words a minute', () => expect(() => expectReadable(passage(160, 100))).toThrow(/en/));
+  it('fails Spanish at 165', () => expect(() => expectReadable(passage(100, 165))).toThrow(/es/));
+  it('times a passage up to the next one', () => {
+    const two = detail({ narration: [{ id: 'a', t: 0, text: { en: words(80) } }, { id: 'b', t: 0.25, text: { en: 'word' } }] });
+    expect(() => expectReadable(two)).toThrow(/a \(en\)/);
+  });
+  it('fails an event with no narration', () => expect(() => expectReadable(detail({}))).toThrow());
+});
+
+describe('expectNoCrowding', () => {
+  it('passes figures standing apart', () => expectNoCrowding(detail({ tracks: [track('bilbo', at(0, 0)), track('dwalin', at(2, 0))] })));
+  it('fails two figures in one spot', () => {
+    expect(() => expectNoCrowding(detail({ tracks: [track('bilbo', at(0, 0)), track('dwalin', at(0.1, 0))] }))).toThrow(/bilbo and dwalin/);
+  });
+  it('measures each figure at its own scale: trolls need more room than hobbits', () => {
+    const pair = (a: string, b: string) => detail({ tracks: [track(a, at(0, 0)), track(b, at(0.7, 0))] });
+    expectNoCrowding(pair('bilbo', 'frodo'));
+    expect(() => expectNoCrowding(pair('bert', 'tom'))).toThrow(/bert and tom/);
+  });
+  it('sees a run through one another that falls between coarse samples', () => {
+    const run = detail({ tracks: [track('bilbo', at(0, 0)), track('dwalin', at(-6, 0), { t: 0.5025, x: -6, z: 0 }, { t: 0.5075, x: 6, z: 0 })] });
+    expectNoCrowding(run, 100);
+    expect(() => expectNoCrowding(run)).toThrow(/bilbo and dwalin/);
+  });
+  it('sees figures standing in each other when they brush deeper while moving', () => {
+    // two hobbits need 0.492: they stand at 0.9 of it, and once step in to 0.6 of it and back
+    const run = detail({ tracks: [
+      track('bilbo', at(0, 0)),
+      track('frodo', at(0.443, 0), { t: 0.5, x: 0.443, z: 0 }, { t: 0.6, x: 0.295, z: 0 }, { t: 0.7, x: 0.443, z: 0 }),
+    ] });
+    expect(() => expectNoCrowding(run)).toThrow(/bilbo and frodo at t = 0: 0\.443/);
+  });
+  it('fails a character it does not know, rather than taking it for one of scale 1', () => {
+    expect(() => expectNoCrowding(detail({ tracks: [track('nobody-at-all', at(0, 0))] }))).toThrow(/nobody-at-all/);
+  });
+});
+
+describe('checkAnimated without recordings', () => {
+  const problems = (options?: { recordings?: boolean }) => {
+    const found: string[] = [];
+    const bare = detail({ audioFiles: {}, tracks: [] });
+    checkAnimated((m) => found.push(m), bare, () => undefined, new Set(['en']), path.resolve(import.meta.dirname, '../assets'), options);
+    return found;
+  };
+
+  it('asks for both recordings unless told not to', () => {
+    expect(problems().filter((m) => /recording/.test(m))).toHaveLength(2);
+    expect(problems({ recordings: true })).toEqual(problems());
+  });
+  it('skips the recordings and nothing else', () => {
+    expect(problems({ recordings: false })).toEqual(problems().filter((m) => !/recording/.test(m)));
+    expect(problems({ recordings: false })).toHaveLength(3); // set, light, camera
+  });
+});

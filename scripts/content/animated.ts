@@ -33,10 +33,12 @@ function actionsByModel(track: Track): [Set<string>, Set<string>] {
 /**
  * Report everything that keeps `event` from being `animated`. `modelOf` is a character's usual
  * model; `stale` the languages whose recording no longer matches (or can't be shown to).
+ * `recordings: false` leaves the recordings unasked, for a scene finished before they are made
+ * (tests/questOfErebor.finished.test.ts); the build always asks.
  */
 export function checkAnimated(
   error: (msg: string) => void, event: EventDetail, modelOf: (characterId: string) => string | undefined,
-  stale: ReadonlySet<Lang>, assetsDir: string,
+  stale: ReadonlySet<Lang>, assetsDir: string, options: { recordings?: boolean } = {},
 ): void {
   const needs = (what: string) => error(`status "animated" needs ${what}`);
   if (!event.set) needs('a `set`');
@@ -57,6 +59,7 @@ export function checkAnimated(
     });
   }
 
+  if (options.recordings === false) return;
   for (const lang of RECORDED) {
     if (stale.has(lang)) needs(`a current recording in ${lang} (see the warnings or notes on audio/${lang}.yaml)`);
     else if (!event.audioFiles[lang]) needs(`a recording in ${lang}`);
