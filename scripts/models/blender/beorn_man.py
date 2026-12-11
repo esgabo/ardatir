@@ -9,9 +9,9 @@ then compresses each into assets/ (docs/MODELS.md). `beorn.py` beside this is hi
 
 From The Hobbit, chapter 7: a very large man with a thick black beard and hair, great bare arms
 and legs knotted with muscle, in a tunic of wool down to his knees, leaning on a large axe when
-Gandalf and Bilbo come upon him. Everything else is our own: his height (`scale: 2.2` in
-content, over twice a hobbit's), the russet-brown of the tunic and its darker hem and belt,
-the heavy black brows, bare feet, and the shape of the axe. Nothing from the films or series.
+Gandalf and Bilbo come upon him; the tunic is brown. Everything else is our own: his height
+(`scale: 2.2` in content, over twice a hobbit's), the russet shade of that brown and the darker
+hem and belt, the heavy black brows, bare feet, and the shape of the axe. Nothing from the films or series.
 
 The axe is a carried thing, so it is a variant of the model (#256) and not a part of his usual
 one: a staging picks it for the meeting and swaps it away when he has put it down. In the variant
@@ -270,7 +270,8 @@ def axe():
 
 
 DOWN = (90, 0, 0)        # the axe's turn: standing on its head
-SHOULDERED = (-124, 0, 0)  # up and back, the haft lying on the shoulder
+SHOULDERED = (-163, 0, 0)  # back and a little up, the haft lying on the shoulder
+RAISED = (-124, 0, 0)    # up and back, before the blow
 STRUCK = (35, 0, 0)      # driven forward and down
 
 # Where the standing axe is held: in front of his middle, a little to its own side.
@@ -311,7 +312,7 @@ def shouldering(fn, bones):
         pose = fn(p, j)
         # held in front of the shoulder, going with the chest as it turns and leans
         at, turn = base.placed(pose, j, 'chest', bones)
-        grip = at + turn @ (Vector((-0.36, -0.34, 1.62)) - j['chest'])
+        grip = at + turn @ (Vector((-0.36, -0.40, 1.84)) - j['chest'])
         _arm_to(pose, 'R', _wrist_for(grip), (-1, 0.1, -0.6), bones)
         base.hold(pose, j, 'axe', SHOULDERED, bones)
         return pose
@@ -326,7 +327,7 @@ def felling(fn, bones):
         grip = Vector((-0.34, -0.20, 1.86)).lerp(Vector((-0.10, -0.62, 1.34)), stroke)
         _arm_to(pose, 'R', _wrist_for(grip), (-1, 0.2, -0.4), bones)
         _arm_to(pose, 'L', _wrist_for(grip + Vector((0.07, 0, 0.0)), 'L'), (1, 0.2, -0.4), bones)
-        base.hold(pose, j, 'axe', (SHOULDERED[0] + (STRUCK[0] - SHOULDERED[0]) * stroke, 0, 0), bones)
+        base.hold(pose, j, 'axe', (RAISED[0] + (STRUCK[0] - RAISED[0]) * stroke, 0, 0), bones)
         return pose
     return pose_fn
 
