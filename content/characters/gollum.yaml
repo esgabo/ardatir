@@ -2,8 +2,8 @@ id: gollum
 name: { en: Gollum, es: Gollum }
 kind: creature
 summary:
-  en: "One character in two forms. Sméagol was a river-hobbit of the Stoor kind, living by the Gladden Fields, who killed his friend Déagol for the Ring. Long possession twisted him into Gollum, the grey, hungry creature, dark but for two big pale eyes, who lurks in the dark under the Misty Mountains."
-  es: "Un solo personaje en dos formas. Sméagol era un hobbit de río de la raza de los Fuertes, que vivía junto a los Campos Gladios y mató a su amigo Déagol por el Anillo. Poseerlo tanto tiempo lo retorció hasta volverlo Gollum, la criatura gris y hambrienta, oscura salvo por dos grandes ojos pálidos, que acecha en la oscuridad bajo las Montañas Nubladas."
+  en: "One character in two forms. Sméagol was a river-hobbit of the Stoor kind, living by the Gladden Fields, who killed his friend Déagol for the Ring. Long possession twisted him into Gollum, a thin grey creature with huge pale eyes, always hungry, who lurks in the dark under the Misty Mountains."
+  es: "Un solo personaje en dos formas. Sméagol era un hobbit de río de la raza de los Fuertes, que vivía junto a los Campos Gladios y mató a su amigo Déagol por el Anillo. Poseerlo tanto tiempo lo retorció hasta volverlo Gollum, una criatura gris y flaca de enormes ojos pálidos, siempre hambrienta, que acecha en la oscuridad bajo las Montañas Nubladas."
 color: "#9a9a7a"
 scale: 0.95
 model: characters/gollum/gollum.glb

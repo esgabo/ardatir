@@ -3,11 +3,15 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
+import { describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { MODEL_BUDGETS } from '../scripts/content/models.ts';
 import { kitAt } from '../src/scene/kitState.ts';
+import { parseModel } from '../src/scene/models.ts';
 import { modelAt } from '../src/timeline.ts';
+
+vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
 
 const root = path.resolve(import.meta.dirname, '..');
 const riddles = buildContent(path.join(root, 'content')).details.find((d) => d.id === 'riddles-in-the-dark')!;
@@ -38,5 +42,33 @@ describe("Gollum's lake kit", () => {
     const shown = (part: string) => SAMPLES.some((t) => modelAt(gollum, t) !== BOAT && (kitAt(riddles.kit, t).get(part) ?? 0) < 0.5);
     expect(shown('sink-boat-islet')).toBe(true);
     expect(shown('sink-boat-landing')).toBe(true);
+  });
+
+  it('has Gollum\'s islet in the middle of the lake: water below the sheet on every side of it (ch. 5)', async () => {
+    const bytes = fs.readFileSync(path.join(root, 'assets/kits/gollums-lake/gollums-lake.glb'));
+    const tile = (await parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer)).scene;
+    tile.updateMatrixWorld(true);
+    const terrain: THREE.Object3D[] = [];
+    tile.traverse((o) => { if (o.name === 'terrain') terrain.push(o); });
+    const ray = new THREE.Raycaster();
+    const ground = (x: number, z: number) => {
+      ray.set(new THREE.Vector3(x, 10, z), new THREE.Vector3(0, -1, 0));
+      return ray.intersectObjects(terrain, true)[0]?.point.y ?? NaN;
+    };
+    const [cx, cz] = [-4.6, 4.0];                      // ISLET in gollums_lake.py
+    expect(ground(cx, cz)).toBeGreaterThan(0.2);       // it stands out of the water
+    for (const r of [1.4, 1.5]) {
+      for (let k = 0; k < 72; k++) {
+        const a = (2 * Math.PI * k) / 72;
+        const y = ground(cx + Math.cos(a) * r, cz + Math.sin(a) * r);
+        expect([r, k, y < -0.1]).toEqual([r, k, true]);
+      }
+    }
+  });
+
+  it('shows the daylight at the back door for the last passage only', () => {
+    const shown = (t: number) => (kitAt(riddles.kit, t).get('sink-daylight') ?? 0) < 0.5;
+    expect(SAMPLES.filter((t) => t < 0.833).some(shown)).toBe(false);
+    expect(SAMPLES.filter((t) => t >= 0.833).every(shown)).toBe(true);
   });
 });
