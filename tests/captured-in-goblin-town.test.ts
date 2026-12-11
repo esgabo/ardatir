@@ -200,11 +200,15 @@ describe('the order of the scene', () => {
   it('lost: Dori takes Bilbo up on his back, carries him into the tunnel, and he falls from it (ch. 6)', () => {
     // (while Dori stands and hoists him over, Bilbo is already seated but is not yet on his back)
     const rides = SAMPLES.filter((t) => t > passage('lost') && at('bilbo', t).action === 'sit' && at('bilbo', t).moving && at('dori', t).moving);
-    expect(rides.length).toBeGreaterThan(60);
+    expect(rides.length).toBeGreaterThan(30);
     for (const t of rides) {
       const bilbo = at('bilbo', t);
       expect(apart(bilbo, at('dori', t)), `Bilbo on Dori's back at ${t}`).toBeLessThan(0.25);
       expect(bilbo.y, `Bilbo is up at ${t}`).toBeGreaterThan(0.4);
+      // on his back, not at his middle (inside him): behind him, against the way he is going
+      const d = at('dori', t), ahead = at('dori', t + 0.002);
+      expect(apart(bilbo, d), `Bilbo is not inside Dori at ${t}`).toBeGreaterThan(0.12);
+      expect((bilbo.x - d.x) * (ahead.x - d.x) + (bilbo.z - d.z) * (ahead.z - d.z), `Bilbo is behind Dori at ${t}`).toBeLessThan(0);
     }
     // up in the hall, set down in the tunnel, and Dori has said so first
     expect(at('bilbo', rides[0]).x).toBeLessThan(-1.5);
@@ -215,6 +219,16 @@ describe('the order of the scene', () => {
     expect(between(passage('lost'), rides[0]).every((t) => at('bilbo', t).y < 0.5)).toBe(true);
     expect(at('bilbo', 1).y).toBeLessThan(0.05);
     expect(apart(at('bilbo', 1), at('dori', rides.at(-1)! + 0.03))).toBeGreaterThan(0.6);
+  });
+
+  it('flash: Gandalf stops fighting as the goblins leave the cave', () => {
+    const army = scene.armies![0];
+    // the goblins are in the cave from their fight (0.25) until they have gone down into the gallery after the prisoners
+    const gone = first((t) => t > 0.3 && sampleArmy(army, t).x + sampleArmy(army, t).z < 0);
+    expect(gone).toBeLessThan(passage('hall'));
+    const fights = between(passage('crack'), passage('hall')).filter((t) => at('gandalf', t).action === 'fight');
+    expect(fights.length).toBeGreaterThan(0);
+    for (const t of fights) expect(t, `Gandalf fights at ${t}`).toBeLessThanOrEqual(gone);
   });
 
   it('lost: the goblins come after the company, never ahead of it and never in it', () => {

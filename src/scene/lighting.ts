@@ -52,13 +52,13 @@ export const LIGHTS: Record<LightPreset, Light> = {
   evening: { sun: '#ffc283', sunIntensity: 1.9, sunFrom: [-5, 7, 10], sky: '#ffd6a8', ground: '#3a2c3a', hemiIntensity: 0.8, background: '#231d26', fill: '#cfae92', fillIntensity: 0.34, lamps: 0.55, hearth: 0.55, fireflies: 0.2, fog: '#33262f', fogDepth: 0.34 },
   dusk: { sun: '#ff9468', sunIntensity: 1.0, sunFrom: [-9, 3.5, 7], sky: '#9a90c8', ground: '#2e2638', hemiIntensity: 0.75, background: '#17151f', fill: '#a9aee0', fillIntensity: 0.68, lamps: 1, hearth: 1, fireflies: 1, fog: '#232030', fogDepth: 0.46 },
   night: { sun: '#a8bcff', sunIntensity: 0.4, sunFrom: [-4, 12, -6], sky: '#5a6aa0', ground: '#141420', hemiIntensity: 0.38, background: '#0c0e16', fill: '#9db3e6', fillIntensity: 1.0, lamps: 1, hearth: 1, fireflies: 0.7, fog: '#151827', fogDepth: 0.5 },
-  // Dark but for the fire: no sun or moon, the lamps nearly out, and a low warm second light
-  // where night has its blue one, so faces away from the hearth can still be read.
   // One bright instant (lightning, a wizard's staff): night's air and lamps with the sun, sky and fill pushed
   // far up and gone white. Under a place's grade (the underground halves the sun and ambient) it is still
   // several times night's light, which the other hours, being dimmer by design, never are. Keyed between two
   // keys of the hour it falls in, so it reads as a flash and is gone; `hearth == lamps`, so the fire is as night.
   flash: { sun: '#f4f6ff', sunIntensity: 3.4, sunFrom: [6, 12, 8], sky: '#ffffff', ground: '#4a4a62', hemiIntensity: 1.6, background: '#14172a', fill: '#ffffff', fillIntensity: 2.6, lamps: 1, hearth: 1, fireflies: 0.7, fog: '#151827', fogDepth: 0.5 },
+  // Dark but for the fire: no sun or moon, the lamps nearly out, and a low warm second light
+  // where night has its blue one, so faces away from the hearth can still be read.
   firelight: { sun: '#ff9a52', sunIntensity: 0, sunFrom: [-4, 12, -6], sky: '#8a5236', ground: '#1c1210', hemiIntensity: 0.3, background: '#0f0b0d', fill: '#e09a6a', fillIntensity: 0.5, lamps: 0.15, hearth: 1, fireflies: 0, fog: '#1d1416', fogDepth: 0.42 },
 };
 
