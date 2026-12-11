@@ -17,6 +17,10 @@ const BOWED = ['fili', 'kili', 'dwalin', 'balin'];
 /** They sit on stumps round their fire (Roast Mutton, ch. 2). */
 const TROLLS = ['william', 'bert', 'tom'];
 
+const loadFile = (id: string, file: string): Promise<Model> => {
+  const b = fs.readFileSync(path.join(import.meta.dirname, `../assets/characters/${id}/${file}.glb`));
+  return parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
+};
 const load = (id: string): Promise<Model> => {
   const b = fs.readFileSync(path.join(import.meta.dirname, `../assets/characters/${id}/${id}.glb`));
   return parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
@@ -169,11 +173,35 @@ describe('the instruments', () => {
     for (const clip of (await load('bard')).clips.map((c) => c.name)) {
       for (const f of [0, 0.5]) {
         const s = await bows('bard', clip, f);
-        expect(Object.keys(s).sort(), clip).toEqual(['bow', 'bow_string']);
+        expect(Object.keys(s).sort(), clip).toEqual(['bow', 'bow_arrow', 'bow_string']);
         for (const [bone, scale] of Object.entries(s)) expect(scale, `${clip} ${f}: ${bone}`).toBeCloseTo(clip === 'fight' ? 1 : 0, 2);
       }
     }
     expect(await bows('the-master')).toEqual({});
+  });
+
+  // The arrow is nocked on the string, flies at the loose and is nocked again before the next draw
+  // (#259); the black arrow's variant does the same.
+  it.each(['bard', 'bard-black-arrow'])('%s: the arrow is on the string while he draws and gone from the loose', async (file) => {
+    const arrow = async (f: number) => {
+      let k = -1;
+      posed(await loadFile('bard', file), 'fight', f).traverse((o) => { if ((o as THREE.Bone).isBone && o.name === 'bow_arrow') k = o.getWorldScale(new THREE.Vector3()).length() / Math.sqrt(3); });
+      return k;
+    };
+    for (const f of [0.02, 0.3, 0.6, 0.77, 0.95]) expect(await arrow(f), `nocked at ${f}`).toBeCloseTo(1, 2);
+    for (const f of [0.82, 0.86]) expect(await arrow(f), `loosed at ${f}`).toBeCloseTo(0, 2);
+  });
+
+  // At full draw the drawing elbow is behind the shoulder at its height, not up beside his head (review of PR 371).
+  it('Bard\'s drawing elbow stays near the height of his shoulder at full draw', async () => {
+    const m = await load('bard');
+    for (const f of [0.55, 0.65, 0.75]) {
+      const scene = posed(m, 'fight', f);
+      const at = (name: string) => { let y = NaN; scene.traverse((o) => { if (o.name === name) y = o.getWorldPosition(new THREE.Vector3()).y; }); return y; };
+      const { height } = stature(m);
+      expect(Math.abs(at('forearmR') - at('upper_armR')) / height, `elbow vs shoulder at ${f}`).toBeLessThan(0.07);
+      expect(at('head') - at('forearmR'), `elbow below the head at ${f}`).toBeGreaterThan(0.05);
+    }
   });
 
   it.each(SINGERS)('%s sings: no instrument', async (id) => {
