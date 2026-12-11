@@ -309,8 +309,8 @@ def cave_things():
     # the jambs of the mouth, boulders each side of it
     for k, (x, z, r) in enumerate(((7.0, 3.0, 0.5), (7.1, 4.0, 0.38), (3.4, 6.9, 0.5), (4.2, 7.0, 0.38))):
         rock((x, base_height(x, z) + r * 0.3, z), r, 300 + k, mat=GRANITE_DARK, moss=False)
-    # a pine bent by the storm, on the lip outside
-    px, pz = 6.5, 6.3
+    # a pine bent by the storm, on the south rim of the lip (clear of the way in from the corner)
+    px, pz = 5.3, 6.8
     py = base_height(px, pz)
     add(lp.cone(P(px, py - 0.05, pz), P(px - 0.35, py + 1.3, pz - 0.2), 0.1, sides=5), TIMBER_DARK)
     for k in range(4):
@@ -491,8 +491,11 @@ def crest():
 def trodden_way():
     """The way worn down the gallery to the cavern, what the goblins' feet have beaten: it is walked on."""
     into(walk_parts)
-    way = [(4.2, 3.4), (3.0, 2.2), (1.6, 0.9), (0.2, -0.4), (-1.2, -1.7), (-2.6, -3.0), (-4.0, -4.1)]
-    strip(resample(way, 0.45), 1.4, TRODDEN, lift=0.02)
+    # Down the middle of the gap in the back wall (`PASS`), not beside it: a strip (its width is a half-width) wider than the gap
+    # reached into the rock on either side and stood up to 0.85 above the cave floor in the middle of
+    # the way, where a figure would have had to climb it (the review of PR 373, #288).
+    way = [(4.2, 3.4), (3.2, 2.3), (2.4, 1.6), (1.0, 0.7), (-0.6, -0.6), (-1.4, -1.5), (-2.6, -2.9), (-4.0, -4.1)]
+    strip(resample(way, 0.45), 0.55, TRODDEN, lift=0.02)
     out_of()
 
 
