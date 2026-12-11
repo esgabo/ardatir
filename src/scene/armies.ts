@@ -63,6 +63,10 @@ const MAX_FIGURES = 240;
 /** How long (in t) a formation takes to wheel round when its heading changes. */
 const WHEEL = 0.025;
 const EAGLE_HEIGHT = 2.6;
+/** How long (in t) a stopped crowd takes to turn each guest to their own way, and to turn back before it sets off. */
+const SETTLE = 0.02;
+/** Nearest two guests' centres, in girths: two half-widths of shoulder at the tallest size, and a little air. */
+const GUEST_APART = 4;
 
 export interface Armies {
   group: THREE.Group;
@@ -91,7 +95,7 @@ export function armyHeadings(a: Army): ArmyHeadings {
  * Before its first keyframe it stands there, idle. `h` is `armyHeadings(a)`, passed in by the
  * frame loop so nothing is rebuilt every frame.
  */
-export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)): { x: number; z: number; action: ArmyAction; moving: boolean; heading: number } {
+export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)): { x: number; z: number; action: ArmyAction; moving: boolean; heading: number; settle: number } {
   const ks = a.keyframes;
   let i = 0;
   while (i < ks.length - 1 && ks[i + 1].t <= t) i++;
@@ -117,7 +121,17 @@ export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)
   // or fight where it stands. After the last keyframe, it keeps doing what that one says.
   const action: ArmyAction = moving ? (k1.action === 'run' ? 'run' : 'walk')
     : !before && k1.action === 'fight' ? 'fight' : 'idle';
-  return { x, z, action, moving, heading };
+  // How far a halted crowd has settled into standing about: eased in after it arrives (not at a
+  // start that was never a march) and out before it sets off again, so nobody snaps.
+  const ease = (p: number) => { const c = Math.min(Math.max(p, 0), 1); return c * c * (3 - 2 * c); };
+  const marched = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(b.x - a.x, b.z - a.z) > 1e-3;
+  let settle = moving ? 0 : 1;
+  if (!moving && !before) {
+    if (i > 0 && marched(ks[i - 1], k0)) settle *= ease((t - k0.t) / SETTLE);
+    const k2 = ks[i + 2];
+    if (i + 1 < ks.length && k2 && marched(k1, k2)) settle *= ease((k1.t - t) / SETTLE);
+  }
+  return { x, z, action, moving, heading, settle };
 }
 
 /** Slots of a block, centred, in the army's own frame (x across the front, z towards the front). Pure. */
@@ -131,6 +145,12 @@ function formation(n: number, look: Look, seed: number): { x: number; z: number;
       const r = s * 0.78 * Math.sqrt(k + 0.5), a = k * 2.39996 + hash(k, 4, seed);
       out.push({ x: Math.cos(a) * r, z: Math.sin(a) * r * 0.85, phase: hash(k, 5, seed) * Math.PI * 2, ...vary(k) });
     }
+    // Shoulders are the widest part (half-width 1.82 girth at the tallest size), so no two
+    // centres may stand nearer than their sum: the cluster is opened out until none do.
+    let near = Infinity;
+    for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) near = Math.min(near, Math.hypot(out[a].x - out[b].x, out[a].z - out[b].z));
+    const need = GUEST_APART * look.girth;
+    if (near < need) for (const o of out) { o.x *= need / near; o.z *= need / near; }
   } else if (look.body === 'foot') {
     // Ranks wider than deep, a little ragged.
     const cols = Math.ceil(Math.sqrt(n * 2.2));
@@ -394,7 +414,7 @@ export function createArmies(
           }
           const ground = sampleGround(diorama, x, z);
           pos.set(x, ground + y, z);
-          if (b.look.guests && !s.moving) yaw += slot.turn;
+          if (b.look.guests) yaw += slot.turn * s.settle;
           q.setFromEuler(e.set(0, yaw, 0));
           scl.set(slot.size, slot.size, slot.size);
           m4.compose(pos, q, scl);
