@@ -256,8 +256,7 @@ export function createDioramaStage(
         // Whatever stands for the figure lies down (asleep, or laid out), unless a model's own clip does it.
         const body = shown?.object ?? placeholder;
         if (body) {
-          const { amount, back } = lyingAt(track, t, eventSeconds, shown?.clips);
-          lieDown(body, amount, FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1), back);
+          lieDown(body, lyingAt(track, t, eventSeconds, shown?.clips), FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1));
         }
         const unseen = unseenAt(track, t, eventSeconds);
         if (body && (unseen > 0 || veils.has(body))) veilOf(body).set(unseen);

@@ -1403,10 +1403,14 @@ ground cannot say is that a character is standing **on** something the kit built
   from `look`. The crowding check counts a sleeper as the strip of floor it covers, not a spot.
   A model with its own `sleep` clip is left to it.
 - **The wounded and the dead `lie`** (#255): flat on the back and still, the **middle of the
-  body** on the keyframe and the head **toward** `look`, laid down by the same module, with the
+  body** on the keyframe and the head **toward** the `look` of that `lie` keyframe (without one
+  the figure falls straight back; an earlier `look` does not count), laid down by the same module, with the
   same strip in the crowding check and a model's own `lie` clip left to it. `y` is the top of
   what they lie on (a bed, a bier): the back rests there, so nothing is taken off as `SIT_HIP`
   is for a seat. `sleep` on its side would read as rest, and `talk` would stand a dying figure up.
+  Nobody turns round to lie down (`facingAt`): facing away from the look it tips back, facing
+  toward it it falls forward and rolls onto its back. A move between two `lie` keyframes is a body
+  carried, as `sit` to `sit` is a rider: still lying, held the way it lay, in a straight line.
 - **Unseen is a keyframe's `unseen`** (#251): Bilbo with the Ring on. It holds from that keyframe
   until one says `false`, and `unseenAt` (`src/timeline.ts`) eases it over 0.4 s, from the
   keyframes alone. The figure is drawn **faint, not hidden**: a visitor watching muted must see
