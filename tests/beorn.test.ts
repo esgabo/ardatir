@@ -18,6 +18,16 @@ describe('Beorn', () => {
     expect(beorn.model).toBe('data/models/characters/beorn/beorn.glb');
   });
 
+  // The battle's words say he comes as a bear (ch. 17), and the bear is #261: until then he is not
+  // drawn there as the man.
+  it('is not drawn as the man in the battle, where he is a bear', () => {
+    const built = buildContent(path.join(root, 'content'));
+    const usual = built.index.characters.find((c) => c.id === 'beorn')!.model;
+    const battle = built.details.find((x) => x.id === 'battle-of-five-armies')!;
+    expect(battle.tracks.find((t) => t.characterId === 'beorn')!.model ?? usual).not.toBe(usual);
+    expect(battle.payload.map((f) => f.src)).not.toContain(usual);
+  });
+
   // A huge man: broader across the shoulders and arms for his height than the other tall figure.
   it('is broader for his height than Elrond', async () => {
     const build = async (id: string) => {
@@ -46,7 +56,7 @@ describe('Beorn with his axe', () => {
     const all = vertices(m.scene).map((v) => ({ ...v, p: v.p.clone().setY(v.p.y - m.box.min.y).divideScalar(height) }));
     mixer.stopAllAction();
     const of = (bone: string) => new THREE.Box3().setFromPoints(all.filter((v) => v.bone === bone).map((v) => v.p));
-    return { axe: of('axe'), handR: of('handR'), handL: of('handL') };
+    return { axe: of('axe'), handR: of('handR'), head: of('head'), chest: of('chest') };
   }
 
   it('is a small download with the base six clips, and as tall as he is without it', async () => {
@@ -71,6 +81,16 @@ describe('Beorn with his axe', () => {
       const { axe, handR } = await posed(clip, f);
       expect(axe.min.y, `${f}`).toBeGreaterThan(0.2);
       expect(handR.intersectsBox(axe), `${f}: in the hand`).toBe(true);
+    }
+  });
+
+  // Over the shoulder, not held up: a raised blade walking toward guests reads as a threat. The
+  // models face +z.
+  it.each(CARRIED)('has it over his shoulder in %s: the head behind him, no higher than his own', async (clip) => {
+    for (const f of [0, 0.25, 0.5, 0.75]) {
+      const { axe, head, chest } = await posed(clip, f);
+      expect(axe.max.y, `${f}: not raised`).toBeLessThan(head.max.y + 0.03);
+      expect(axe.min.z, `${f}: behind his back`).toBeLessThan(chest.min.z - 0.05);
     }
   });
 
