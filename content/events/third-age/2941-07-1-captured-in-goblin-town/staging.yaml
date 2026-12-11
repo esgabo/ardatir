@@ -58,7 +58,7 @@ beats:
 set: kits/goblin-town/goblin-town.glb
 # Underground the whole way: the storm is outside the cave mouth, the hall is lit by the goblins'
 # fires, and the rest is dark but for Glamdring (the brief's hours). The flash of Gandalf's staff is
-# one bright instant (`flash`) between two keys of night.
+# one bright instant between two keys of night.
 light:
   - { t: 0, preset: night }
   - { t: 0.402, preset: night }
@@ -157,9 +157,9 @@ armies:
       - { t: 0.4314, x: -2.4, z: -0.6, action: run }
       - { t: 0.4437, x: -4.5, z: -1.2, action: run }
       - { t: 0.458, x: -5.6, z: -3.5, action: run }
-      - { t: 0.917, x: -5.6, z: -3.5, action: idle }
-      - { t: 0.9474, x: -0.2, z: -3.9, action: run }
-      - { t: 0.9541, x: 1, z: -3.9, action: run }
+      - { t: 0.9223, x: -5.6, z: -3.5, action: idle }
+      - { t: 0.9527, x: -0.2, z: -3.9, action: run }
+      - { t: 0.9594, x: 1, z: -3.9, action: run }
       - { t: 1, x: 1, z: -3.9, action: idle }
 tracks:
   - characterId: thorin
@@ -476,9 +476,9 @@ tracks:
       - { t: 0.4122, x: -1.9, z: -1.3, action: idle, look: { x: -5.6, z: -5.6 } }
       - { t: 0.9028, x: -1.9, z: -1.3, action: idle, look: { x: -1.9, z: -2 } }
       - { t: 0.9081, x: -1.9, z: -1.3, action: sit, y: 0.46, look: { x: -1.9, z: -2 } }
-      - { t: 0.9147, x: -1.9, z: -2, action: sit, y: 0.46, look: { x: -0.2, z: -3.9 } }
-      - { t: 0.929, x: -0.2, z: -3.9, action: sit, y: 0.46 }
-      - { t: 0.9391, x: 1.6, z: -4, action: sit, y: 0.46 }
+      - { t: 0.9147, x: -2.05, z: -1.84, action: sit, y: 0.46, look: { x: -0.2, z: -3.9 } }
+      - { t: 0.929, x: -0.35, z: -3.74, action: sit, y: 0.46 }
+      - { t: 0.9391, x: 1.38, z: -3.99, action: sit, y: 0.46 }
       - { t: 0.9523, x: 2.5, z: -3.6, action: lie, look: { x: 4, z: -3.8 }, thought: { en: "Ow! My head...", es: "¡Ay! Mi cabeza..." } }
       - { t: 1, x: 2.5, z: -3.6, action: lie, look: { x: 4, z: -3.8 } }
   - characterId: gandalf
@@ -494,11 +494,11 @@ tracks:
       - { t: 0.31, x: 6.36, z: 5.56, action: fight, look: { x: 1.4, z: 0.9 } }
       - { t: 0.395, x: 6.36, z: 5.56, action: idle, look: { x: 1, z: 0.7 } }
       - { t: 0.404, x: 6.36, z: 5.56, action: fight, look: { x: 1, z: 0.7 } }
-      - { t: 0.428, x: 6.36, z: 5.56, action: fight, look: { x: 1, z: 0.7 } }
-      - { t: 0.43, x: 6.36, z: 5.56, action: idle, look: { x: 2.4, z: 1.6 }, thought: { en: "Time to follow them down, unseen.", es: "Es hora de seguirlos hacia abajo sin que me vean." } }
-      - { t: 0.4614, x: 2.4, z: 1.6, action: run }
-      - { t: 0.4707, x: 1, z: 0.7, action: run }
-      - { t: 0.4823, x: -0.6, z: -0.6, action: run }
+      - { t: 0.411, x: 6.36, z: 5.56, action: fight, look: { x: 1, z: 0.7 } }
+      - { t: 0.4155, x: 6.36, z: 5.56, action: idle, look: { x: 2.4, z: 1.6 }, thought: { en: "Time to follow them down, unseen.", es: "Es hora de seguirlos hacia abajo sin que me vean." } }
+      - { t: 0.4469, x: 2.4, z: 1.6, action: run }
+      - { t: 0.4562, x: 1, z: 0.7, action: run }
+      - { t: 0.4678, x: -0.6, z: -0.6, action: run }
       - { t: 0.5, x: -0.6, z: -0.6, action: hide, look: { x: -3.6, z: -3.6 } }
       - { t: 0.585, x: -0.6, z: -0.6, action: hide, look: { x: -0.7, z: -2 } }
       - { t: 0.6032, x: -0.7, z: -2, action: hide }
