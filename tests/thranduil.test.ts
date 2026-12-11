@@ -1,6 +1,7 @@
 // The Elvenking (#258): what content links and what the packed models hold. The Hobbit ch. 8 gives
 // him a crown of berries and red leaves, for it was autumn, and a carved staff of oak in his hand.
-// The staff is a carried thing, so it is a second model of him (#256).
+// The staff is a carried thing, so it is a second model of him (#256). Without it he fights with a
+// sword, seen only in `fight`. His hair is dark: gold under that crown is the films' figure.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -92,6 +93,66 @@ describe('the Elvenking', () => {
       }
     });
     expect(red).toBeGreaterThan(40);
+  });
+});
+
+describe('his looks beside the films and Elrond', () => {
+  it.each(MODELS)('%s has dark hair, not gold', async (id) => {
+    const m = await load(id);
+    let hair = 0;
+    m.scene.traverse((o) => {
+      const mesh = o as THREE.SkinnedMesh;
+      if (!mesh.isSkinnedMesh) return;
+      const index = mesh.geometry.getAttribute('skinIndex');
+      const colour = mesh.geometry.getAttribute('color');
+      for (let i = 0; i < colour.count; i++) {
+        if (!mesh.skeleton.bones[index.getX(i)].name.startsWith('hair')) continue;
+        hair++;
+        // linear colour: dark, and warm enough to read apart from Elrond's black
+        expect(colour.getX(i)).toBeLessThan(0.15);
+        expect(colour.getX(i)).toBeGreaterThan(1.5 * colour.getZ(i));
+      }
+    });
+    expect(hair).toBeGreaterThan(0);
+  });
+
+  // Both are built on the same joints, and the crown counts in the height the site scales.
+  it('holds his head as high as Elrond, crown or no crown', async () => {
+    const built = buildContent(path.join(root, 'content'));
+    const head = async (id: string) => {
+      const b = fs.readFileSync(path.join(root, `assets/characters/${id}/${id}.glb`));
+      const m = await parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
+      m.scene.updateMatrixWorld(true);
+      const at = m.scene.getObjectByName('head')!.getWorldPosition(new THREE.Vector3()).y;
+      const scale = built.index.characters.find((c) => c.id === id)!.scale!;
+      return ((at - m.box.min.y) / (m.box.max.y - m.box.min.y)) * scale;
+    };
+    expect(Math.abs((await head('thranduil')) / (await head('elrond')) - 1)).toBeLessThan(0.01);
+  });
+});
+
+describe('the sword', () => {
+  const scale = async (clip: string, f: number) => {
+    const m = await load('thranduil');
+    const mixer = new THREE.AnimationMixer(m.scene);
+    mixer.clipAction(m.clips.find((c) => c.name === clip)!).play();
+    mixer.setTime(m.clips.find((c) => c.name === clip)!.duration * f);
+    m.scene.updateMatrixWorld(true);
+    return m.scene.getObjectByName('sword')!.getWorldScale(new THREE.Vector3()).x;
+  };
+
+  it.each(CLIPS)('is seen only in fight: %s', async (clip) => {
+    for (const f of [0, 0.5]) expect(await scale(clip, f)).toBeCloseTo(clip === 'fight' ? 1 : 0, 2);
+  });
+
+  it('is in his hand through the stroke, and out of the ground', async () => {
+    for (const f of [0, 0.125, 0.25, 0.4, 0.6, 0.8]) {
+      const { box } = await posed('thranduil', 'fight', f);
+      const sword = box(/^sword$/);
+      expect(sword.getSize(new THREE.Vector3()).length(), `${f}: a blade`).toBeGreaterThan(0.3);
+      expect(sword.min.y, `${f}`).toBeGreaterThan(0);
+      expect(box(/^handR$/).expandByScalar(0.03).intersectsBox(sword), `${f}: in his hand`).toBe(true);
+    }
   });
 });
 
