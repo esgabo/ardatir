@@ -11,23 +11,26 @@ import { clipNames, MODELS_URL } from './models.ts';
 const RECORDED: readonly Lang[] = ['en', 'es'];
 
 /**
- * The actions a figure needs clips for, split between its model and the one it `becomes`:
- * what each keyframe says, and what the figure plays between keyframes (a move is a walk or a
- * run whatever the keyframe it sets off from says).
+ * The actions a figure needs clips for, under each model it wears (`usual`, and its `becomes`
+ * list): what each keyframe says, and what the figure plays between keyframes (a move is a walk
+ * or a run whatever the keyframe it sets off from says).
  */
-function actionsByModel(track: Track): [Set<string>, Set<string>] {
-  const first = new Set<string>(), second = new Set<string>();
-  const turn = track.becomes?.t ?? Infinity;
+function actionsByModel(track: Track, usual: string): Map<string, Set<string>> {
+  const segments = [{ t: -Infinity, model: usual }, ...(track.becomes ?? []).map((b) => ({ t: b.t, model: b.model ?? usual }))];
+  const byModel = new Map<string, Set<string>>();
   const ks = track.keyframes;
   ks.forEach((k, i) => {
     const from = i === 0 ? 0 : k.t, to = ks[i + 1]?.t ?? 1;
     const actions = [samplePose(track, (from + to) / 2).action as string, ...k.action ? [k.action] : []];
-    for (const a of actions) {
-      if (from < turn) first.add(a);
-      if (to > turn || from >= turn) second.add(a);
-    }
+    segments.forEach((s, j) => {
+      const end = segments[j + 1]?.t ?? Infinity;
+      if (from >= end || !(to > s.t || from >= s.t)) return;
+      const set = byModel.get(s.model) ?? new Set<string>();
+      byModel.set(s.model, set);
+      for (const a of actions) set.add(a);
+    });
   });
-  return [first, second];
+  return byModel;
 }
 
 /**
@@ -48,15 +51,13 @@ export function checkAnimated(
   for (const track of event.tracks) {
     const model = track.model ?? modelOf(track.characterId);
     if (!model) { needs(`a model for "${track.characterId}" (the track's or the character's)`); continue; }
-    actionsByModel(track).forEach((actions, i) => {
-      const url = i === 0 ? model : track.becomes?.model;
-      if (!url) return;
+    for (const [url, actions] of actionsByModel(track, model)) {
       const asset = url.slice(MODELS_URL.length);
       const clips = clipNames(path.join(assetsDir, asset));
       for (const a of actions) {
         if (!clips.has(a)) error(`status "animated": "${track.characterId}" does ${a}, and assets/${asset} has no "${a}" clip`);
       }
-    });
+    }
   }
 
   if (options.recordings === false) return;

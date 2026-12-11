@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Character, EventDetail, Faction, Lang } from '../data/types';
 import { createArmies } from './armies';
 import { t as ui, tr, type UiKey } from '../i18n';
-import { actionMix, glintAt, headingAt, onTile, poseHeight, samplePose, strideSeconds, unseenAt } from '../timeline';
+import { actionMix, glintAt, headingAt, modelAt, onTile, poseHeight, samplePose, strideSeconds, unseenAt } from '../timeline';
 import { createGlint, createVeil, UNSEEN, type Veil } from './unseen';
 import { clipLayers, GAIT_PACE, lowered } from './modelClips';
 import { createDiorama, groundHeight } from './diorama';
@@ -109,8 +109,11 @@ export function createDioramaStage(
 
   // glTF models (docs/MODELS.md): the placeholder stands until a character's model has loaded,
   // and stays if it can't load. The loader is its own chunk, fetched only when a model is used.
-  // Keyed by character, and by `<id>#becomes` for a track's second model (the trolls' stone).
+  // Keyed by character for their usual model, and by `<id>#<url>` for each model of a `becomes`
+  // list (the trolls' stone). All of a figure's models hang on it; update shows the one t calls for.
   const models = new Map<string, ModelInstance>();
+  const variant = (id: string, url: string) => `${id}#${url}`;
+  const modelsOf = (id: string) => [...models].filter(([key]) => key === id || key.startsWith(`${id}#`)).map(([, m]) => m);
   let disposed = false;
   // The Ring (#251): a veil for each body that has worn it, and a glint for each who puts it on.
   // Made when first needed, so a scene without it makes nothing.
@@ -135,10 +138,11 @@ export function createDioramaStage(
   const rehearse = (): (() => void) => {
     const worn = wearers.flatMap((tr) => {
       glintOf(tr.characterId).visible = false;
-      const mine = [models.get(tr.characterId), models.get(`${tr.characterId}#becomes`)]
-        .flatMap((m) => (m ? [m.object] : []));
-      // No model: the placeholder is what will fade.
-      const bodies = mine.length ? mine : [figures.get(tr.characterId)!.getObjectByName('placeholder')!];
+      const mine = modelsOf(tr.characterId).map((m) => m.object);
+      // No model: the placeholder is what will fade (as it does between the variants of a figure
+      // that has no usual model).
+      const placeholder = figures.get(tr.characterId)!.getObjectByName('placeholder');
+      const bodies = placeholder ? [...mine, placeholder] : mine;
       return bodies.map((body) => {
         const veil = veilOf(body);
         const was = veil.amount;
@@ -151,7 +155,8 @@ export function createDioramaStage(
   const wanted = event.tracks
     .flatMap((tr) => [
       { ch: characters.get(tr.characterId), key: tr.characterId, url: tr.model ?? characters.get(tr.characterId)?.model },
-      ...tr.becomes ? [{ ch: characters.get(tr.characterId), key: `${tr.characterId}#becomes`, url: tr.becomes.model }] : [],
+      ...[...new Set((tr.becomes ?? []).flatMap((b) => b.model ?? []))]
+        .map((url) => ({ ch: characters.get(tr.characterId), key: variant(tr.characterId, url), url })),
     ])
     .filter((w): w is { ch: Character; key: string; url: string } => !!w.ch && !!w.url);
   // What is fetched behind the first frame: the stage's `ready` waits for all of it, and `loads`
@@ -181,9 +186,11 @@ export function createDioramaStage(
         const fig = figures.get(ch.id);
         if (disposed || !fig || models.has(key)) return;
         const inst = M.instantiate(model, FIGURE_HEIGHT * (ch.scale ?? 1));
-        // Both models hang on the figure; update shows whichever t calls for.
-        if (key.endsWith('#becomes')) inst.object.visible = false;
-        useModel(fig, inst.object);
+        if (key !== ch.id) inst.object.visible = false;
+        // A variant never takes the placeholder's place: a figure with no usual model wears it
+        // between its variants.
+        if (key === ch.id) useModel(fig, inst.object);
+        else fig.add(inst.object);
         models.set(key, inst);
       } catch (e) {
         console.warn(`model for ${ch.id} (${url}) did not load; keeping the placeholder`, e);
@@ -219,15 +226,14 @@ export function createDioramaStage(
         if (!fig) continue;
         const pose = samplePose(track, t);
         fig.visible = onTile(pose);
-        // From `becomes.t` the character stands as their second model (a troll caught by the dawn).
-        const turned = !!track.becomes && t >= track.becomes.t;
-        // If the second model didn't load, the first one stays on rather than nothing showing.
-        const shown = (turned ? models.get(`${track.characterId}#becomes`) : undefined) ?? models.get(track.characterId);
+        // `becomes` says which model stands for them at t (a troll caught by the dawn). A variant
+        // that didn't load leaves the usual one on rather than nothing showing.
+        const url = modelAt(track, t);
+        const shown = (url ? models.get(variant(track.characterId, url)) : undefined) ?? models.get(track.characterId);
+        const placeholder = fig.getObjectByName('placeholder');
         if (track.becomes) {
-          for (const key of [track.characterId, `${track.characterId}#becomes`]) {
-            const m = models.get(key);
-            if (m) m.object.visible = m === shown;
-          }
+          for (const m of modelsOf(track.characterId)) m.object.visible = m === shown;
+          if (placeholder) placeholder.visible = !shown;
         }
         // A model with clips plays them from t (cross-faded at changes, feet paced by the ground
         // covered); without, the placeholder's bob and crouch stand in.
@@ -248,7 +254,7 @@ export function createDioramaStage(
         fig.rotation.y = headingAt(track, t, eventSeconds);
         fig.scale.y = lowered(pose.action, model?.clips) ? 0.75 : 1;
         // Whatever stands for the figure lies down (asleep, or laid out), unless a model's own clip does it.
-        const body = shown?.object ?? fig.getObjectByName('placeholder');
+        const body = shown?.object ?? placeholder;
         if (body) {
           const { amount, back } = lyingAt(track, t, eventSeconds, shown?.clips);
           lieDown(body, amount, FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1), back);

@@ -533,10 +533,12 @@ export interface Track {
   /** This event's model for the character, overriding `Character.model` (same URL form). */
   model?: string;
   /**
-   * A second model the character turns into partway through the event, from `t` onwards: the
-   * trolls caught by the dawn. Pure in `t`, so scrubbing back shows them alive again.
+   * Other models the character takes on partway through the event, with rising `t`: each holds
+   * from its `t` to the next, and an entry without `model` goes back to the usual one. The trolls
+   * caught by the dawn; a dwarf in silk and cut free again. Pure in `t` (`modelAt`), so scrubbing
+   * back shows the earlier model.
    */
-  becomes?: { t: number; model: string };
+  becomes?: { t: number; model?: string }[];
 }
 
 export const ARMY_SIZES = ['small', 'medium', 'large'] as const;

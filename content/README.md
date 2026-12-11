@@ -136,6 +136,17 @@ A track may give the character this event's own model, `model: characters/bilbo/
 
 From that `t` the second model stands in the first one's place. Like everything else it is a function of `t`, so scrubbing back shows the troll alive again. Keep the track still from a little before the change, since the stone holds one pose.
 
+A figure that changes more than once, or changes back, takes a list with rising `t`; an entry without `model` returns to the track's usual one (its `model`, else the character's):
+
+```yaml
+  - characterId: bombur
+    becomes:
+      - { t: 0.2, model: characters/bombur/bombur-cocoon.glb }   # wrapped in silk
+      - { t: 0.6 }                                              # cut free
+```
+
+This is also how a figure takes up a moving prop (a barrel, a cocoon, a boat): a model of the figure with the prop in it, never a track of its own.
+
 Standing on something, `y`:
 
 ```yaml

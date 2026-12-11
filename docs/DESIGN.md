@@ -365,7 +365,7 @@ The build checks each event has what its status claims. For `animated`, on top o
 
 - `staging.yaml` has a `set`, a `light` and a `camera`;
 - every track has a model, its own (`model`) or the character's;
-- every action a figure does has its own clip in that model, with none of the playback's fallbacks (§9.2): each keyframe's `action`, the walk, run or flight it plays between keyframes, and after `becomes` the second model's clips;
+- every action a figure does has its own clip in that model, with none of the playback's fallbacks (§9.2): each keyframe's `action`, the walk, run or flight it plays between keyframes, and, for each stretch of a `becomes` list, the clips of the model worn then;
 - there is a recording in English and one in Spanish, both current: with a `textHash`, and nothing the build would call stale.
 
 The sound is the place's and the staging's own (§9.5), so there is no separate check for it. These are the rules for a diorama; a cosmos event has no set or models, so it cannot claim `animated` until somebody says what finished means there. An arc that tells its own story runs through the same four words, with its own files (§4.10), and its status is independent of its events'.
