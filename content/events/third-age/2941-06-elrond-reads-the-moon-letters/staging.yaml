@@ -1,106 +1,130 @@
-# Scene brief (#244). The Hobbit ch. 3.
+# Scene brief (#244), kept to what is staged (#285). The Hobbit ch. 3.
 #
 # Tile: the Last Homely House in the hidden valley of Rivendell.
 #   The house and its veranda, the lawn with the stone stand where the map is read, the bench, the
-#   brazier, the falls, the river and its bridge.
+#   brazier, the falls, the river and its bridge, and a thin crescent moon hung beyond the stand.
 #
 # Off the tile: the wild lands, the trolls' cave and Gondolin are told only. The company arrives
 #   along the path from the tile's edge; the twelve other dwarves are not in the event and are
 #   not staged.
 #
 # Order: passage by passage.
-#   valley: Thorin, Bilbo and Gandalf walk in down the path; Elrond comes to meet them.
-#   swords: at the stand, Thorin and Gandalf show the two swords; Elrond names Glamdring
-#     (Gandalf's) and Orcrist (Thorin's).
-#   map: Thorin hands Elrond Thrór's map; Elrond holds it up to the crescent moon.
-#   letters: the runes shine out; all four lean in to look, Bilbo among them.
+#   valley: Thorin, Bilbo and Gandalf walk in up the path; Elrond comes out to meet them, and all
+#     four go to the stand.
+#   swords: at the stand, Gandalf holds up Glamdring and then Thorin Orcrist; Elrond names them.
+#     (Which sword is whose is seen; the passage does not name them.)
+#   map: the swords are put away. Thorin takes out Thrór's map and steps up to hand it over;
+#     Elrond holds it up before the crescent moon.
+#   letters: the runes shine out on it, and Thorin, Gandalf and Bilbo step in close.
 #   message: Elrond reads them aloud, and Gandalf and Thorin take in the words.
-#   durin: Thorin explains Durin's Day; nobody can say when it falls.
+#   durin: the map is back in Thorin's hands, and he explains Durin's Day.
 #
 # Hour: valley dusk; swords, map, letters, message and durin night, under a crescent moon
 #   (Midsummer's Eve).
 #
-# Cast: elrond (characters/elrond/elrond.glb), thorin, bilbo (characters/bilbo/bilbo-travel.glb)
-#   and gandalf, all existing. Props: Glamdring, Orcrist, Thrór's map.
+# Cast: elrond (characters/elrond/elrond.glb; elrond-map and elrond-moon-letters with the map in
+#   his hands), thorin (thorin.glb; thorin-orcrist, thorin-map), bilbo
+#   (characters/bilbo/bilbo-travel.glb) and gandalf (gandalf.glb; gandalf-glamdring). The swords
+#   and the map are variants of who holds them (`becomes`, #256).
+#
+# Pace: muted, walks at 1.25 m/s; the passages are given about the time their recordings take.
 stage: diorama
-# As long as its recordings, so that muted or heard the walkers walk (#222).
-duration: 78
+# About as long as its recordings, so that muted or heard the walkers walk (#222), and long enough
+# to read the moon-letters passage muted.
+duration: 82
 set: kits/rivendell/last-homely-house.glb
 # Midsummer's Eve: the last of the dusk over the valley, then the night the moon-letters need.
 light:
   - { t: 0, preset: dusk }
   - { t: 0.14, preset: night }
   - { t: 1, preset: night }
-# The shot (#28): the valley at dusk, then in and in — the swords, the map on the table, the
-# letters themselves — because this event is four people reading one piece of paper.
+# The shot (#28): up the path with the travellers, then in to the stand and close on the one sheet
+# of parchment, because this event is four people reading it.
 camera:
-  - { t: 0, x: 1.00, z: 1.40, width: 12.0 }
-  - { t: 0.17, x: -0.10, z: -0.30, width: 7.8 }
-  - { t: 0.33, x: -0.05, z: -0.05, width: 6.1 }
-  - { t: 0.5, x: -0.20, z: -0.35, width: 5.8 }
-  - { t: 0.84, x: -0.20, z: -0.35, width: 5.8 }
-  - { t: 1, x: -0.20, z: -0.30, width: 6.2 }
-# What the scene does, at the beat it does it (DESIGN §9.5). Rivendell's own sound is the Bruinen
-# under the house, which comes from the place.
+  - { t: 0, x: 3.4, z: 2.8, width: 8.2, portrait: 4.6 }
+  - { t: 0.085, x: 1.1, z: 1.1, width: 7.0, portrait: 4.2 }
+  - { t: 0.17, x: -0.55, z: -1.35, width: 4.4, portrait: 3.0 }
+  - { t: 0.46, x: -0.55, z: -1.4, width: 4.2, portrait: 2.9 }
+  - { t: 0.54, x: -0.65, z: -1.55, width: 3.6, portrait: 2.5 }
+  - { t: 0.84, x: -0.65, z: -1.55, width: 3.6, portrait: 2.5 }
+  - { t: 1, x: -0.55, z: -1.4, width: 4.2, portrait: 2.9 }
+# What is heard, only where it is seen (DESIGN §9.5): each sword as it is held up, and the letters
+# as they shine. Rivendell's own sound, the Bruinen, comes from the place.
 sound:
-  # The swords out of the trolls' hoard, laid on the table for Elrond to name.
-  - { t: 0.19, cue: clang }
-  - { t: 0.23, cue: clang, gain: 0.7 }
-  # The moon-letters come up in the held-up map: elvish glass, for a thing written in moonlight.
-  - { t: 0.52, cue: chime }
+  - { t: 0.185, cue: clang }
+  - { t: 0.21, cue: clang, gain: 0.7 }
+  - { t: 0.49, cue: chime }
 narration:
   valley: 0
-  swords: 0.17
-  map: 0.33
-  letters: 0.5
-  message: 0.67
-  durin: 0.84
+  swords: 0.1707
+  map: 0.3171
+  letters: 0.4634
+  message: 0.6707
+  durin: 0.8415
 beats:
-  swords: 0.17
-  map: 0.33
-  letters: 0.5
-  durin: 0.84
+  swords: 0.1707
+  map: 0.3171
+  letters: 0.4634
+  durin: 0.8415
 tracks:
   - characterId: elrond
+    becomes:
+      - { t: 0.37, model: characters/elrond/elrond-map.glb }
+      - { t: 0.49, model: characters/elrond/elrond-moon-letters.glb }
+      - { t: 0.85 }
     keyframes:
-      - { t: 0, x: -2.8, z: -2.9, action: idle, thought: { en: "Weary travellers have come to my door again.", es: "Otra vez llegan viajeros cansados a mi puerta." } }
-      - { t: 0.157, x: -2.8, z: -2.9, action: idle }
-      - { t: 0.17, x: -2.5, z: -2, action: idle }
-      - { t: 0.2, x: -2.5, z: -2, action: talk, thought: { en: "These blades were forged in Gondolin, long ago.", es: "Estas hojas se forjaron en Gondolin hace mucho." } }
-      - { t: 0.315, x: -2.5, z: -2, action: talk }
-      - { t: 0.33, x: -1.6, z: -1.3, action: idle }
-      - { t: 0.5, x: -1.6, z: -1.3, action: idle, thought: { en: "Under this moon, hidden writing will show.", es: "Bajo esta luna, la escritura oculta aparecerá." } }
-      - { t: 0.67, x: -1.6, z: -1.3, action: talk }
-      - { t: 1, x: -1.6, z: -1.3, action: idle }
+      - { t: 0, x: -2.9, z: -0.9, action: idle, thought: { en: "Weary travellers have come to my door again.", es: "Otra vez llegan viajeros cansados a mi puerta." } }
+      - { t: 0.02, x: -2.9, z: -0.9, action: idle }
+      - { t: 0.06, x: 0, z: 0.4, action: idle, look: { x: 1.4, z: 1.3 } }
+      - { t: 0.095, x: 0, z: 0.4, action: idle }
+      - { t: 0.131, x: -1.15, z: -2.15, action: idle, look: { x: 1, z: 0 } }
+      - { t: 0.235, x: -1.15, z: -2.15, action: talk, look: { x: 1, z: 0 }, thought: { en: "These blades were forged in Gondolin, long ago.", es: "Estas hojas se forjaron en Gondolin hace mucho." } }
+      - { t: 0.315, x: -1.15, z: -2.15, action: idle, look: { x: -1.2, z: -1.4 } }
+      - { t: 0.38, x: -1.15, z: -2.15, action: idle, look: { x: 1, z: 0.3 } }
+      - { t: 0.47, x: -1.15, z: -2.15, action: idle, look: { x: 1, z: 0.3 }, thought: { en: "Under this moon, hidden writing will show.", es: "Bajo esta luna, la escritura oculta aparecerá." } }
+      - { t: 0.67, x: -1.15, z: -2.15, action: talk, look: { x: 1, z: 0.3 } }
+      - { t: 0.84, x: -1.15, z: -2.15, action: idle, look: { x: -1.2, z: -1.2 } }
   - characterId: thorin
+    becomes:
+      - { t: 0.21, model: characters/thorin/thorin-orcrist.glb }
+      - { t: 0.318 }
+      - { t: 0.33, model: characters/thorin/thorin-map.glb }
+      - { t: 0.37 }
+      - { t: 0.85, model: characters/thorin/thorin-map.glb }
     keyframes:
-      - { t: 0, x: 5, z: 5, action: walk, thought: { en: "At last, a roof and a rest.", es: "Por fin, un techo y descanso." } }
-      - { t: 0.079, x: 0.8, z: 0.8, action: idle }
-      - { t: 0.189, x: 0.8, z: 0.8, action: idle }
-      - { t: 0.2, x: 0.2, z: 0.2, action: idle, thought: { en: "We found these blades in the trolls' cave.", es: "Encontramos estas hojas en la cueva de los trolls." } }
-      - { t: 0.317, x: 0.2, z: 0.2, action: idle }
-      - { t: 0.33, x: -0.6, z: -0.4, action: talk, thought: { en: "My grandfather's map. What can you tell us of it?", es: "El mapa de mi abuelo. ¿Qué puedes decirnos de él?" } }
-      - { t: 0.5, x: -0.6, z: -0.4, action: idle, thought: { en: "Letters I never saw. The moon shows them.", es: "Letras que nunca vi. La luna las muestra." } }
-      - { t: 0.84, x: -0.6, z: -0.4, action: talk, thought: { en: "Durin's Day. But which one?", es: "El Día de Durin. ¿Pero cuál?" } }
-      - { t: 1, x: -0.6, z: -0.4, action: idle }
+      - { t: 0, x: 5.2, z: 4.9, action: walk, thought: { en: "At last, a roof and a rest.", es: "Por fin, un techo y descanso." } }
+      - { t: 0.065, x: 1.4, z: 1.3, action: idle, look: { x: 0, z: 0.4 } }
+      - { t: 0.123, x: 1.4, z: 1.3, action: idle }
+      - { t: 0.167, x: -1.3, z: -0.9, action: idle, look: { x: -0.4, z: -1.6 } }
+      - { t: 0.19, x: -1.3, z: -0.9, action: idle, look: { x: -0.4, z: -1.2 }, thought: { en: "We found these blades in the trolls' cave.", es: "Encontramos estas hojas en la cueva de los trolls." } }
+      - { t: 0.34, x: -1.3, z: -0.9, action: idle, look: { x: -1.15, z: -2.15 }, thought: { en: "My grandfather's map. What can you tell us of it?", es: "El mapa de mi abuelo. ¿Qué puedes decirnos de él?" } }
+      - { t: 0.3458, x: -1.15, z: -1.33, action: idle, look: { x: -1.15, z: -2.15 } }
+      - { t: 0.378, x: -1.15, z: -1.33, action: idle, look: { x: -1.15, z: -2.15 } }
+      - { t: 0.3834, x: -1.35, z: -0.95, action: idle, look: { x: -1.15, z: -2.15 } }
+      - { t: 0.515, x: -1.35, z: -0.95, action: idle, look: { x: -1.15, z: -2.15 }, thought: { en: "Letters I never saw. The moon shows them.", es: "Letras que nunca vi. La luna las muestra." } }
+      - { t: 0.5195, x: -1.3, z: -1.3, action: idle, look: { x: -1.15, z: -2.15 } }
+      - { t: 0.855, x: -1.3, z: -1.3, action: talk, look: { x: 0.6, z: -0.4 }, thought: { en: "Durin's Day. But which one?", es: "El Día de Durin. ¿Pero cuál?" } }
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
     keyframes:
-      - { t: 0, x: 5.5, z: 4, action: idle, thought: { en: "Elves! And a real house, with beds.", es: "¡Elfos! Y una casa de verdad, con camas." } }
-      - { t: 0.019, x: 5.5, z: 4, action: idle }
-      - { t: 0.079, x: 1.8, z: 1.5, action: idle }
-      - { t: 0.324, x: 1.8, z: 1.5, action: idle }
-      - { t: 0.33, x: 1.5, z: 1.2, action: idle }
-      - { t: 0.491, x: 1.5, z: 1.2, action: idle }
-      - { t: 0.5, x: 1.2, z: 0.6, action: idle, thought: { en: "I see them too, pale like silver.", es: "Yo también las veo, pálidas como la plata." } }
-      - { t: 1, x: 1.2, z: 0.6, action: idle }
+      - { t: 0, x: 6.4, z: 4.2, action: walk, thought: { en: "Elves! And a real house, with beds.", es: "¡Elfos! Y una casa de verdad, con camas." } }
+      - { t: 0.056, x: 2.4, z: 2.1, action: idle, look: { x: 0, z: 0.4 } }
+      - { t: 0.11, x: 2.4, z: 2.1, action: idle }
+      - { t: 0.154, x: -0.05, z: -0.4, action: idle, look: { x: -1.15, z: -2.15 } }
+      - { t: 0.525, x: -0.05, z: -0.4, action: idle, look: { x: -1.15, z: -2.15 } }
+      - { t: 0.533, x: -0.4, z: -0.85, action: idle, look: { x: -1.15, z: -2.15 } }
+      - { t: 0.56, x: -0.4, z: -0.85, action: idle, look: { x: -1.15, z: -2.15 }, thought: { en: "I see them too, pale like silver.", es: "Yo también las veo, pálidas como la plata." } }
   - characterId: gandalf
+    becomes:
+      - { t: 0.185, model: characters/gandalf/gandalf-glamdring.glb }
+      - { t: 0.318 }
     keyframes:
-      - { t: 0, x: 5.6, z: 5.6, action: idle }
-      - { t: 0.013, x: 5.6, z: 5.6, action: idle }
-      - { t: 0.079, x: 3.0, z: 1.4, action: idle }
-      - { t: 0.29, x: 3.0, z: 1.4, action: idle }
-      - { t: 0.33, x: 0.8, z: -0.6, action: idle }
-      - { t: 0.5, x: 0.8, z: -0.6, action: idle, thought: { en: "Luck, or the right night. The Valar are kind.", es: "Suerte, o la noche justa. Los Valar son amables." } }
-      - { t: 0.67, x: 0.8, z: -0.6, action: talk, thought: { en: "The key and the map. It all begins to fit.", es: "La llave y el mapa. Todo empieza a encajar." } }
-      - { t: 1, x: 0.8, z: -0.6, action: idle }
+      - { t: 0, x: 6, z: 5.6, action: walk }
+      - { t: 0.077, x: 0.9, z: 2.1, action: idle, look: { x: 0, z: 0.4 } }
+      - { t: 0.095, x: 0.9, z: 2.1, action: idle }
+      - { t: 0.147, x: 0.3, z: -2, action: idle, look: { x: 0.6, z: 0 } }
+      - { t: 0.525, x: 0.3, z: -2, action: idle, look: { x: -1.15, z: -2.15 } }
+      - { t: 0.531, x: -0.2, z: -1.95, action: idle, look: { x: -1.15, z: -2.15 } }
+      - { t: 0.62, x: -0.2, z: -1.95, action: idle, look: { x: -1.15, z: -2.15 }, thought: { en: "Luck, or the right night. The Valar are kind.", es: "Suerte, o la noche justa. Los Valar son amables." } }
+      - { t: 0.72, x: -0.2, z: -1.95, action: talk, look: { x: -1.15, z: -2.15 }, thought: { en: "The key and the map. It all begins to fit.", es: "La llave y el mapa. Todo empieza a encajar." } }
+      - { t: 0.84, x: -0.2, z: -1.95, action: idle, look: { x: -1.3, z: -1.4 } }

@@ -20,6 +20,7 @@ import bpy
 from mathutils import Euler, Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
+import carried  # noqa: E402
 import hobbit_rig as base  # noqa: E402
 import lowpoly as lp  # noqa: E402
 import wizard_rig as rig  # noqa: E402
@@ -242,7 +243,7 @@ def staff():
     return parts
 
 
-def build_mesh():
+def build_mesh(held=()):
     parts = [
         lp.Part('robe', robe(), ROBE, robe_weights),
         lp.Part('belt', belt(), BELT, lp.blend_weights([(1.0, 'hips'), (1.12, 'spine')])),
@@ -250,27 +251,35 @@ def build_mesh():
         lp.Part('neck', lp.limb((0, 0.02, 1.42), (0, 0.01, 1.56), [0.05, 0.048], sides=8), SKIN,
                 lp.blend_weights([(1.47, 'neck'), (1.53, 'head')])),
     ]
-    parts += scarf() + beard() + head() + hat() + boots() + arms() + staff()
+    parts += scarf() + beard() + head() + hat() + boots() + arms() + staff() + list(held)
     return lp.finish('gandalf', parts)
 
 
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-    out = Path(args[args.index('--out') + 1]) if '--out' in args else ROOT / 'out' / 'models' / 'gandalf.glb'
+    sword = '--sword' in args       # Glamdring in his free hand (carried.py, #285)
+    name = 'gandalf-glamdring' if sword else 'gandalf'
+    out = Path(args[args.index('--out') + 1]) if '--out' in args else ROOT / 'out' / 'models' / f'{name}.glb'
     blend = ROOT / 'assets' / 'characters' / 'gandalf' / 'gandalf.blend'
     out.parent.mkdir(parents=True, exist_ok=True)
     blend.parent.mkdir(parents=True, exist_ok=True)
 
-    arm = base.build_armature('gandalf', J, rig.BONES)
-    mesh = build_mesh()
+    j = carried.joints(J) if sword else J
+    bones = carried.bones(rig.BONES) if sword else rig.BONES
+    arm = base.build_armature('gandalf', j, bones)
+    mesh = build_mesh(carried.sword(j, 1.0, scale=1.1) if sword else ())
     base.bind(mesh, arm)
-    made = base.make_clips(arm, rig.clips(HEIGHT, J), J)
+    table = rig.clips(HEIGHT, J)
+    if sword:
+        table = carried.clips(table, lambda fn: carried.showing(fn, j, bones))
+    made = base.make_clips(arm, table, j)
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
-    print(f'gandalf: {tris} triangles, {len(arm.data.bones)} bones, clips: '
+    print(f'{name}: {tris} triangles, {len(arm.data.bones)} bones, clips: '
           + ', '.join(f'{n} ({f} frames)' for n, f in made))
-    bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
+    if not sword:                   # the variant's source is this script
+        bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
     base.export_glb(out, [arm, mesh])
-    print(f'wrote {blend.relative_to(ROOT)} and {out}')
+    print(f'wrote {out}')
 
 
 if __name__ == '__main__':

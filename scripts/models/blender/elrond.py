@@ -24,6 +24,7 @@ import bpy
 from mathutils import Euler, Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
+import carried  # noqa: E402
 import hobbit_rig as base  # noqa: E402
 import lowpoly as lp  # noqa: E402
 import tallfolk_rig as rig  # noqa: E402
@@ -339,7 +340,7 @@ def boots():
     return parts
 
 
-def build_mesh():
+def build_mesh(held=()):
     parts = [
         lp.Part('robe', robe(), ROBE, robe_weights),
         lp.Part('mantle', mantle(), MANTLE, MANTLE_WEIGHTS),
@@ -347,27 +348,42 @@ def build_mesh():
                 lp.blend_weights([(J['neck'].z, 'neck'), (J['head'].z, 'head')])),
     ]
     parts += mantle_lining() + mantle_trim() + clasp() + belt()
-    parts += head() + hair() + circlet() + arms() + boots()
+    parts += head() + hair() + circlet() + arms() + boots() + list(held)
     return lp.finish('elrond', parts)
+
+
+# Thrór's map in his hands (carried.py, #285): its width and height, and where he holds it, in arm
+# lengths from the shoulders: up before his face, as to the moon.
+MAP = (0.62, 0.46)
+HELD_UP = (0.55, 0.72)
 
 
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-    out = Path(args[args.index('--out') + 1]) if '--out' in args else ROOT / 'out' / 'models' / 'elrond.glb'
+    runes = '--letters' in args     # the moon-letters shining on it
+    holds = runes or '--map' in args
+    name = 'elrond-moon-letters' if runes else 'elrond-map' if holds else 'elrond'
+    out = Path(args[args.index('--out') + 1]) if '--out' in args else ROOT / 'out' / 'models' / f'{name}.glb'
     blend = ROOT / 'assets' / 'characters' / 'elrond' / 'elrond.blend'
     out.parent.mkdir(parents=True, exist_ok=True)
     blend.parent.mkdir(parents=True, exist_ok=True)
 
-    arm = base.build_armature('elrond', J, rig.BONES)
-    mesh = build_mesh()
+    j = carried.joints(J) if holds else J
+    bones = carried.bones(rig.BONES) if holds else rig.BONES
+    arm = base.build_armature('elrond', j, bones)
+    mesh = build_mesh(carried.parchment(j, *MAP, runes=runes) if holds else ())
     base.bind(mesh, arm)
-    made = base.make_clips(arm, rig.clips(HEIGHT, J), J)
+    table = rig.clips(HEIGHT, J)
+    if holds:
+        table = carried.clips(table, lambda fn: carried.holding(fn, j, bones, MAP[0], *HELD_UP))
+    made = base.make_clips(arm, table, j)
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
-    print(f'elrond: {tris} triangles, {len(arm.data.bones)} bones, clips: '
+    print(f'{name}: {tris} triangles, {len(arm.data.bones)} bones, clips: '
           + ', '.join(f'{n} ({f} frames)' for n, f in made))
-    bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
+    if not holds:
+        bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
     base.export_glb(out, [arm, mesh])
-    print(f'wrote {blend.relative_to(ROOT)} and {out}')
+    print(f'wrote {out}')
 
 
 if __name__ == '__main__':

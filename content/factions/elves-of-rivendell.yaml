@@ -1,0 +1,8 @@
+id: elves-of-rivendell
+name: { en: Elves of Rivendell, es: Elfos de Rivendel }
+color: "#5f8f7a"
+kind: elf
+summary:
+  en: The folk of Elrond's house in the hidden valley, who sing in the trees to those who come down to it.
+  es: La gente de la casa de Elrond en el valle oculto, que canta en los árboles a quienes bajan hasta él.
+leaders: [ elrond ]
