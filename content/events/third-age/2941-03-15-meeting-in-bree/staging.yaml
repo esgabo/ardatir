@@ -1,27 +1,69 @@
-# Scene brief (#244). Unfinished Tales, "The Quest of Erebor".
+# Scene brief (#244), kept to what is staged (#287). Unfinished Tales, "The Quest of Erebor".
 #
-# Tile: the Prancing Pony at Bree and the stretch of the Road that runs past it.
-#   The inn's front with its door and sign, the yard, and the common room under a roof that lifts,
-#   with a fire and a table apart from the rest where two can talk long.
+# Tile: the Prancing Pony at Bree and the stretch of the Great East Road that runs past it.
+#   The stone inn with its front straight on the Road, its door (a few broad steps up from the Road)
+#   and, east of the door, the wide arch through the front into the flagged court behind it, with a
+#   lamp over the arch and the painted sign of the white pony hung out over the Road from the
+#   gatehouse (The Fellowship of the Ring, I.9). The stable is the court's east wing. Inside: the
+#   common room under two covers that lift, with a fire and a table apart from the rest by it, where
+#   two can talk long.
 #
 # Off the tile: Sauron, Dol Guldur, Smaug, the Lonely Mountain and the Shire are told only.
-#   Gandalf walks in along the Road from one edge; Thorin comes along it behind him.
+#   Gandalf is already on the Road at the east edge when the scene opens, walking west; Thorin
+#   comes along it behind him a little later and catches him up. No crowd the story needs: the
+#   Bree-folk of the common room are not staged.
 #
 # Order: passage by passage.
-#   worry: Gandalf alone on the Road, walking slowly towards Bree, troubled.
-#   road: Thorin, coming the same way, catches him up and greets him; they stop together.
-#   inn: both go to the inn together, through the door, and sit at the table by the fire.
+#   worry: Gandalf walks slowly west along the Road towards Bree, and stops, troubled, with his
+#     eyes on the north.
+#   road: Thorin, coming up the Road from behind him, hails him and catches him up; Gandalf turns
+#     to him and they talk, face to face, on the Road before the inn.
+#   inn: both go west along the Road to the door, up its steps and in, and across the common room
+#     to the table by the fire: Gandalf to the high chair at its west end, Thorin to the stool at
+#     its east. The lid of the inn lifts as they come in.
 #   plan: still at the table, Thorin speaks of war and Gandalf of stealth.
 #   burglar: Gandalf names Bilbo; Thorin listens, doubtful; neither leaves.
 #
-# Hour: worry evening; road evening, going to dusk; inn, plan and burglar firelight (late night).
+# Hour: worry evening; road evening going to dusk; inn dusk, then night; plan and burglar firelight
+#   (late night).
 #
 # Cast: gandalf (characters/gandalf/gandalf.glb), thorin (characters/thorin/thorin.glb).
-#   No crowd the story needs: Bree-folk in the common room are optional kit dressing, none named.
-#   Props: mugs and a pipe on the table.
+#   Props: mugs and a pipe on the table (the kit's).
+#
+# Pace: muted, walks about 1.1-1.3 m/s; Thorin catches up at 1.3.
 stage: diorama
 duration: 66
 set: kits/bree/prancing-pony.glb
+# Evening on the Road, then the dark that sends two travellers indoors, and the fire.
+light:
+  - { t: 0, preset: evening }
+  - { t: 0.26, preset: dusk }
+  - { t: 0.48, preset: night }
+  - { t: 0.58, preset: firelight }
+  - { t: 1, preset: firelight }
+# The lid of the inn comes off as they come through the door: the front wall they have to be seen
+# through, then the roof (DESIGN §9.4).
+reveal:
+  - { t: 0.465, cover: front, amount: 0 }
+  - { t: 0.505, cover: front, amount: 1 }
+  - { t: 0.48, cover: roof, amount: 0 }
+  - { t: 0.53, cover: roof, amount: 1 }
+# The shot: Gandalf coming along the Road, the two of them meeting on it, along with them to the
+# door and in, then close on the table. `portrait` is the ground a phone holds.
+camera:
+  - { t: 0, x: 4.2, z: 0.5, width: 8.4, portrait: 5.2 }
+  - { t: 0.1, x: 3.4, z: 0.4, width: 8.4, portrait: 5.2 }
+  - { t: 0.2, x: 3.7, z: 0.4, width: 8.6, portrait: 5.4 }
+  - { t: 0.3, x: 3.0, z: 0.3, width: 6.4, portrait: 4.2 }
+  - { t: 0.41, x: 2.8, z: 0.3, width: 6.4, portrait: 4.2 }
+  - { t: 0.48, x: -1.0, z: -0.5, width: 7.2, portrait: 4.8 }
+  - { t: 0.55, x: -2.2, z: -2.4, width: 6.6, portrait: 4.6 }
+  - { t: 0.62, x: -2.65, z: -3.2, width: 4.8, portrait: 3.2 }
+  - { t: 0.8, x: -2.65, z: -3.2, width: 4.6, portrait: 3.1 }
+  - { t: 1, x: -2.65, z: -3.2, width: 4.6, portrait: 3.1 }
+# What is heard where it is seen: the inn's door, as Gandalf pushes it open.
+sound:
+  - { t: 0.5, cue: door, gain: 0.7 }
 narration:
   worry: 0
   road: 0.181
@@ -33,41 +75,41 @@ beats:
   meet: 0.181
   plan: 0.631
   hobbit: 0.806
-# Placeholder blocking on the kit (#269): only as far as the ground and pace tests need. Both
-# walk in along the Road from the east, through the yard gate and the flagged way to the door, and sit
-# at the table by the fire: Gandalf in the high chair at its west end (seat 0.44), Thorin on the
-# stool at its east end (seat 0.36). The staging issue (#287) redoes the timing and the shots.
 tracks:
   - characterId: gandalf
     keyframes:
-      - { t: 0, x: 13, z: 3.4, action: walk }
-      - { t: 0.181, x: 2.2, z: 3.4, action: walk, thought: { en: "If Sauron wakes the dragon, the North is lost.", es: "Si Sauron despierta al dragón, el Norte está perdido." } }
-      - { t: 0.412, x: 2.2, z: 3.4, action: talk }
-      - { t: 0.4344, x: 2.3, z: 2, action: walk }
-      - { t: 0.4569, x: 1.3, z: 1, action: walk }
-      - { t: 0.4879, x: -0.3, z: -0.1, action: walk }
-      - { t: 0.5118, x: -1.5, z: -1, action: walk }
-      - { t: 0.5326, x: -1.5, z: -2.3, action: walk }
-      - { t: 0.5578, x: -3, z: -2.8, action: walk }
-      - { t: 0.5714, x: -3.85, z: -2.85, action: walk }
-      - { t: 0.5814, x: -3.85, z: -3.5, y: 0.092, action: sit, look: { x: -1.45, z: -3.5 } }
-      - { t: 0.631, x: -3.85, z: -3.5, y: 0.092, action: sit, look: { x: -1.45, z: -3.5 }, thought: { en: "Stealth, and a smell the dragon has never known.", es: "Sigilo, y un olor que el dragón nunca ha conocido." } }
-      - { t: 0.806, x: -3.85, z: -3.5, y: 0.092, action: sit, look: { x: -1.45, z: -3.5 }, thought: { en: "Bilbo Baggins. He does not know it yet.", es: "Bilbo Bolsón. Aún no lo sabe." } }
+      - { t: 0, x: 5.6, z: 0.3, action: walk }
+      - { t: 0.05, x: 2.2, z: 0.3, action: walk }
+      - { t: 0.06, x: 2.2, z: 0.3, action: idle, look: { x: 2.2, z: -6.9 }, thought: { en: "If Sauron wakes the dragon, the North is lost.", es: "Si Sauron despierta al dragón, el Norte está perdido." } }
+      - { t: 0.17, x: 2.2, z: 0.3, action: idle, look: { x: 2.2, z: -6.9 } }
+      - { t: 0.2, x: 2.2, z: 0.3, action: idle, look: { x: 6.9, z: 0.3 } }
+      - { t: 0.265, x: 2.2, z: 0.3, action: talk, look: { x: 3.6, z: 0.45 } }
+      - { t: 0.405, x: 2.2, z: 0.3, action: talk, look: { x: 3.6, z: 0.45 } }
+      - { t: 0.412, x: 2.2, z: 0.3, action: idle, look: { x: -1.5, z: 0.3 } }
+      - { t: 0.4744, x: -1.5, z: 0.2, action: walk }
+      - { t: 0.498, x: -1.5, z: -1.2, action: walk }
+      - { t: 0.5149, x: -1.5, z: -2.2, action: walk }
+      - { t: 0.5313, x: -2.4, z: -2.55, action: walk }
+      - { t: 0.5564, x: -3.85, z: -2.9, action: walk }
+      - { t: 0.5664, x: -3.85, z: -3.5, y: 0.092, action: sit, look: { x: -1.45, z: -3.5 } }
+      - { t: 0.665, x: -3.85, z: -3.5, y: 0.092, action: sit, look: { x: -1.45, z: -3.5 }, thought: { en: "Stealth, and a smell the dragon has never known.", es: "Sigilo, y un olor que el dragón nunca ha conocido." } }
+      - { t: 0.83, x: -3.85, z: -3.5, y: 0.092, action: sit, look: { x: -1.45, z: -3.5 }, thought: { en: "Bilbo Baggins. He does not know it yet.", es: "Bilbo Bolsón. Aún no lo sabe." } }
       - { t: 1, x: -3.85, z: -3.5, y: 0.092, action: sit, look: { x: -1.45, z: -3.5 } }
   - characterId: thorin
     keyframes:
-      - { t: 0, x: 12, z: 3.3, action: idle }
-      - { t: 0.181, x: 12, z: 3.3, action: idle }
-      - { t: 0.258, x: 6.9, z: 3.3, action: walk, thought: { en: "Erebor never leaves my thoughts.", es: "Erebor nunca sale de mis pensamientos." } }
-      - { t: 0.314, x: 3.3, z: 3.3, action: walk, thought: { en: "A wizard, here on the road. Perhaps he can help.", es: "Un mago, aquí en el camino. Quizás pueda ayudarme." } }
-      - { t: 0.428, x: 3.3, z: 3.3, action: talk }
-      - { t: 0.4542, x: 2.3, z: 2, action: walk }
-      - { t: 0.4767, x: 1.3, z: 1, action: walk }
-      - { t: 0.5077, x: -0.3, z: -0.1, action: walk }
-      - { t: 0.5316, x: -1.5, z: -1, action: walk }
-      - { t: 0.5523, x: -1.5, z: -2.3, action: walk }
-      - { t: 0.5619, x: -1.45, z: -2.9, action: walk }
-      - { t: 0.5719, x: -1.45, z: -3.5, y: 0.147, action: sit, look: { x: -3.85, z: -3.5 } }
-      - { t: 0.631, x: -1.45, z: -3.5, y: 0.147, action: sit, look: { x: -3.85, z: -3.5 }, thought: { en: "An army of dwarves will take back our home.", es: "Un ejército de enanos recuperará nuestro hogar." } }
-      - { t: 0.806, x: -1.45, z: -3.5, y: 0.147, action: sit, look: { x: -3.85, z: -3.5 } }
+      - { t: 0, x: 12, z: 0.45, action: idle }
+      - { t: 0.12, x: 12, z: 0.45, action: idle }
+      - { t: 0.2617, x: 3.6, z: 0.45, action: walk }
+      - { t: 0.27, x: 3.6, z: 0.45, action: talk, look: { x: 2.2, z: 0.3 }, thought: { en: "A wizard, here on the road. Perhaps he can help.", es: "Un mago, aquí en el camino. Quizás pueda ayudarme." } }
+      - { t: 0.34, x: 3.6, z: 0.45, action: talk, look: { x: 2.2, z: 0.3 }, thought: { en: "Erebor never leaves my thoughts.", es: "Erebor nunca sale de mis pensamientos." } }
+      - { t: 0.41, x: 3.6, z: 0.45, action: idle, look: { x: -1.5, z: 0.3 } }
+      - { t: 0.42, x: 3.6, z: 0.45, action: idle, look: { x: -1.5, z: 0.3 } }
+      - { t: 0.4824, x: -0.1, z: 0.3, action: walk }
+      - { t: 0.5111, x: -1.5, z: -0.8, action: walk }
+      - { t: 0.5313, x: -1.5, z: -2.0, action: walk }
+      - { t: 0.5431, x: -1.45, z: -2.7, action: walk }
+      - { t: 0.5465, x: -1.45, z: -2.9, action: walk }
+      - { t: 0.5565, x: -1.45, z: -3.5, y: 0.147, action: sit, look: { x: -3.85, z: -3.5 } }
+      - { t: 0.65, x: -1.45, z: -3.5, y: 0.147, action: sit, look: { x: -3.85, z: -3.5 }, thought: { en: "An army of dwarves will take back our home.", es: "Un ejército de enanos recuperará nuestro hogar." } }
+      - { t: 0.85, x: -1.45, z: -3.5, y: 0.147, action: sit, look: { x: -3.85, z: -3.5 }, thought: { en: "A hobbit? What use is a hobbit against a dragon?", es: "¿Un hobbit? ¿De qué sirve un hobbit contra un dragón?" } }
       - { t: 1, x: -1.45, z: -3.5, y: 0.147, action: sit, look: { x: -3.85, z: -3.5 } }
