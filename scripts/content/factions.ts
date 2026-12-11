@@ -83,7 +83,7 @@ export function readArmies(C: FactionContext, file: string, v: unknown, ev: Even
   v.forEach((a, i) => {
     const what = `armies[${i}]`;
     if (!isObj(a) || typeof a.faction !== 'string' || !Array.isArray(a.keyframes)) { C.error(file, `${what}: expected { faction, size, keyframes }`); return; }
-    C.keys(file, a, ['faction', 'size', 'keyframes'], what);
+    C.keys(file, a, ['faction', 'size', 'unarmed', 'keyframes'], what);
     if (onSides && !onSides.has(a.faction)) C.error(file, `${what}: "${a.faction}" is not on the event's sides (event.yaml \`sides\`)`);
     else if (!factionIds.has(a.faction)) C.error(file, `${what}: unknown faction "${a.faction}"`);
     if (!(ARMY_SIZES as readonly string[]).includes(String(a.size))) C.error(file, `${what}.size: one of ${ARMY_SIZES.join(', ')}`);
@@ -99,7 +99,8 @@ export function readArmies(C: FactionContext, file: string, v: unknown, ev: Even
       kfs.push({ t: k.t, x: k.x, z: k.z, ...k.action ? { action: k.action as ArmyAction } : {} });
     });
     if (!kfs.length) C.error(file, `${what}: needs at least one keyframe`);
-    armies.push({ faction: a.faction, size: String(a.size) as ArmySize, keyframes: kfs });
+    if (a.unarmed !== undefined && typeof a.unarmed !== 'boolean') C.error(file, `${what}.unarmed: true or false`);
+    armies.push({ faction: a.faction, size: String(a.size) as ArmySize, ...(a.unarmed === true ? { unarmed: true } : {}), keyframes: kfs });
   });
   return armies;
 }
