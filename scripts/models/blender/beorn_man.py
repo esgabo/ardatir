@@ -9,8 +9,8 @@ then compresses each into assets/ (docs/MODELS.md). `beorn.py` beside this is hi
 
 From The Hobbit, chapter 7: a very large man with a thick black beard and hair, great bare arms
 and legs knotted with muscle, in a tunic of wool down to his knees, leaning on a large axe when
-Gandalf and Bilbo come upon him. Everything else is our own: his height (about twice a hobbit
-and a half, `scale: 2.2` in content), the russet-brown of the tunic and its darker hem and belt,
+Gandalf and Bilbo come upon him. Everything else is our own: his height (`scale: 2.2` in
+content, over twice a hobbit's), the russet-brown of the tunic and its darker hem and belt,
 the heavy black brows, bare feet, and the shape of the axe. Nothing from the films or series.
 
 The axe is a carried thing, so it is a variant of the model (#256) and not a part of his usual
