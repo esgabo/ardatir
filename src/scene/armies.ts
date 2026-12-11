@@ -6,15 +6,15 @@ import { sampleGround } from './diorama';
 import { hash } from './util';
 
 /**
- * A battle's armies (staging.yaml `armies`, docs/DESIGN.md §2): each a block of small figures
- * in its faction's colour, drawn with instancing (two or three draw calls per army, one more
- * for a banner), moving
- * along its keyframes. Where every figure stands is a pure function of the event time `t`;
- * the formation's jitter is seeded by the army, and `ambient` only adds the bob of marching,
- * the jostle of fighting and the beat of wings. A figure off the tile is offstage: not drawn.
+ * A battle's armies, and the crowds of other events (staging.yaml `armies`, docs/DESIGN.md §4.9):
+ * each a block of small figures in its faction's colour, drawn with instancing (two or three draw
+ * calls per army, one more for a banner in a battle), moving along its keyframes. Where every
+ * figure stands is a pure function of the event time `t`; the formation's jitter is seeded by the
+ * army, and `ambient` only adds the bob of marching, the scuttle of spiders, the jostle of
+ * fighting and the beat of wings. A figure off the tile is offstage: not drawn.
  */
 
-type Body = 'foot' | 'wolf' | 'eagle';
+type Body = 'foot' | 'wolf' | 'eagle' | 'spider';
 
 interface Look {
   body: Body;
@@ -40,6 +40,8 @@ const LOOKS: Record<ArmyKind, Look> = {
   wolf: { body: 'wolf', height: 0.34, girth: 0.1, head: '#4a4440', spear: false, spacing: 0.52 },
   warg: { body: 'wolf', height: 0.34, girth: 0.1, head: '#4a4440', spear: false, spacing: 0.52 },
   eagle: { body: 'eagle', height: 0.2, girth: 0.1, head: '#e9e1cf', spear: false, spacing: 0.9 },
+  // `head` is the eyes: two pale points that catch what light there is.
+  spider: { body: 'spider', height: 0.2, girth: 0.1, head: '#cfe0a8', spear: false, spacing: 0.75 },
 };
 const DEFAULT_LOOK = LOOKS.man;
 
@@ -48,6 +50,7 @@ const COUNT: Record<Body, Record<ArmySize, number>> = {
   foot: { small: 12, medium: 24, large: 40 },
   wolf: { small: 7, medium: 12, large: 18 },
   eagle: { small: 4, medium: 7, large: 11 },
+  spider: { small: 6, medium: 10, large: 16 },
 };
 /** All the armies of one event together never draw more than this many figures. */
 const MAX_FIGURES = 240;
@@ -199,7 +202,46 @@ function eagleGeometry(): { body: THREE.BufferGeometry; head: THREE.BufferGeomet
   return { body: merged, head };
 }
 
-export function createArmies(armies: Army[], factions: Map<string, Faction>, diorama: THREE.Object3D, eventSeed: number): Armies {
+/** A thin limb from `a` to `b`, thinner at `b`. */
+function limb(a: THREE.Vector3, b: THREE.Vector3, ra: number, rb: number): THREE.BufferGeometry {
+  const along = b.clone().sub(a);
+  const g = new THREE.CylinderGeometry(rb, ra, along.length(), 3);
+  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), along.normalize()));
+  g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
+  return g.toNonIndexed();
+}
+
+/**
+ * A spider, low and wide: a heavy abdomen slung between eight legs whose knees stand higher than
+ * its back, and two pale eyes. Unsettling by its outline and its stillness; nothing to be gory.
+ */
+function spiderGeometry(look: Look): { body: THREE.BufferGeometry; head: THREE.BufferGeometry } {
+  const h = look.height;
+  const abdomen = new THREE.IcosahedronGeometry(0.1, 0);
+  abdomen.scale(1, 0.8, 1.25);
+  abdomen.translate(0, h * 0.72, -0.09);
+  const front = new THREE.IcosahedronGeometry(0.065, 0);
+  front.translate(0, h * 0.66, 0.08);
+  const legs = [-1, 1].flatMap((sx) => [0, 1, 2, 3].flatMap((n) => {
+    const z = 0.1 - n * 0.045, reach = 1.5 - n; // fore legs reach forward, hind legs back
+    const hip = new THREE.Vector3(sx * 0.04, h * 0.66, z);
+    const knee = new THREE.Vector3(sx * 0.2, h * 1.25, z + reach * 0.09);
+    const foot = new THREE.Vector3(sx * 0.32, 0.004, z + reach * 0.16);
+    return [limb(hip, knee, 0.017, 0.012), limb(knee, foot, 0.012, 0.003)];
+  }));
+  const body = mergeGeometries([abdomen, front, ...legs])!; // all non-indexed
+  const head = mergeGeometries([-1, 1].map((sx) => {
+    const eye = new THREE.OctahedronGeometry(0.018, 0);
+    eye.translate(sx * 0.03, h * 0.78, 0.14);
+    return eye;
+  }))!;
+  return { body, head };
+}
+
+export function createArmies(
+  armies: Army[], factions: Map<string, Faction>, diorama: THREE.Object3D, eventSeed: number,
+  { banners }: { banners: boolean },
+): Armies {
   const group = new THREE.Group();
   group.name = 'armies';
   // One material for every banner of the event: the colours are in the vertices.
@@ -231,10 +273,12 @@ export function createArmies(armies: Army[], factions: Map<string, Faction>, dio
     const slots = formation(count, look, seed);
     const color = new THREE.Color(f?.color ?? '#888888');
     const geo: { body: THREE.BufferGeometry; head: THREE.BufferGeometry; spear?: THREE.BufferGeometry } =
-      look.body === 'wolf' ? wolfGeometry(look) : look.body === 'eagle' ? eagleGeometry() : footGeometry(look);
+      look.body === 'wolf' ? wolfGeometry(look) : look.body === 'eagle' ? eagleGeometry()
+        : look.body === 'spider' ? spiderGeometry(look) : footGeometry(look);
     // The body takes the faction's colour per instance (a little varied); heads and helms their own.
     const bodyMat = new THREE.MeshStandardMaterial({ color: '#ffffff', flatShading: true, roughness: 0.85, side: look.body === 'eagle' ? THREE.DoubleSide : THREE.FrontSide });
     const headMat = new THREE.MeshStandardMaterial({ color: look.head, flatShading: true, roughness: 0.7 });
+    if (look.body === 'spider') { headMat.emissive.set(look.head); headMat.emissiveIntensity = 0.5; }
     const meshes = [new THREE.InstancedMesh(geo.body, bodyMat, count), new THREE.InstancedMesh(geo.head, headMat, count)];
     if (geo.spear) meshes.push(new THREE.InstancedMesh(geo.spear, new THREE.MeshStandardMaterial({ color: '#4a3a2a', flatShading: true }), count));
     const tmp = new THREE.Color();
@@ -246,10 +290,10 @@ export function createArmies(armies: Army[], factions: Map<string, Faction>, dio
       group.add(m);
     }
 
-    // A banner in the faction's colour at the front of every army that marches on foot:
+    // A banner in the faction's colour at the front of every army that marches on foot to battle:
     // pole, cloth and finial merged into one vertex-coloured mesh (one draw call).
     let banner: THREE.Mesh | undefined;
-    if (look.body === 'foot') {
+    if (banners && look.body === 'foot') {
       banner = new THREE.Mesh(bannerGeometry(color), bannerMat);
       banner.castShadow = true;
       group.add(banner);
@@ -276,7 +320,7 @@ export function createArmies(armies: Army[], factions: Map<string, Faction>, dio
         const fighting = s.action === 'fight' && !s.moving;
         const spread = fighting ? 1.18 : 1;
         const pace = s.action === 'run' ? 13 : 8;
-        const eagle = b.look.body === 'eagle';
+        const eagle = b.look.body === 'eagle', spider = b.look.body === 'spider';
         for (let k = 0; k < b.slots.length; k++) {
           const slot = b.slots[k];
           // The slot in the world: across the front (x) and towards the front (z), turned to the heading.
@@ -294,6 +338,10 @@ export function createArmies(armies: Army[], factions: Map<string, Faction>, dio
             if (fighting) yaw = Math.atan2(-Math.sin(a), Math.cos(a));
             y = (fighting ? EAGLE_HEIGHT - 0.9 : EAGLE_HEIGHT) + Math.sin(ambient * 1.7 + slot.phase) * 0.18 + hash(k, 9, b.seed) * 0.5;
             flap = Math.sin(ambient * (s.moving ? 9 : 5) + slot.phase);
+          } else if (s.moving && spider) {
+            // A scuttle: quick, low, never quite straight.
+            y = Math.abs(Math.sin(ambient * pace * 1.8 + slot.phase)) * 0.015;
+            yaw += Math.sin(ambient * 7 + slot.phase * 3) * 0.2;
           } else if (s.moving) {
             y = Math.abs(Math.sin(ambient * pace + slot.phase)) * (b.look.body === 'wolf' ? 0.06 : 0.04);
           } else if (fighting) {
