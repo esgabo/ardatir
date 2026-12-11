@@ -10,7 +10,7 @@ import { expectNoCrowding, expectReadable } from './helpers/scene.ts';
 
 const FINISHED = [
   'unexpected-party', 'bilbo-runs-to-the-green-dragon', 'roast-mutton', 'guests-of-beorn', 'yule-at-beorns',
-  'elrond-reads-the-moon-letters', 'return-to-rivendell',
+  'elrond-reads-the-moon-letters', 'return-to-rivendell', 'captured-in-goblin-town',
 ];
 
 const root = path.resolve(import.meta.dirname, '..');
