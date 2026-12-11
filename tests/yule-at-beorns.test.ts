@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { Beast, EventDetail } from '../src/data/types.ts';
 import { sampleArmy } from '../src/scene/armies.ts';
+import { PHONE_ASPECT, framingAt, framingWidth } from '../src/scene/framing.ts';
 import { kitAt } from '../src/scene/kitState.ts';
 import { revealAt } from '../src/scene/reveal.ts';
 import { doorOpen } from '../src/scene/sets.ts';
@@ -163,4 +164,13 @@ describe('what is heard and thought', () => {
 
 describe('the figures', () => {
   it('stand clear of one another', () => expectNoCrowding(scene));
+});
+
+describe('the feast on a phone', () => {
+  it('peace: the phone holds the table, close enough to tell who sits at it', () => {
+    for (const t of between(0.6, 0.78)) {
+      expect(framingWidth(framingAt(scene.camera, t)!, PHONE_ASPECT)).toBeLessThanOrEqual(5.4 + 1e-9);
+      expectOnPhone(scene, t, ALL);
+    }
+  });
 });

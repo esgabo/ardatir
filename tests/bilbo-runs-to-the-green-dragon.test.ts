@@ -202,6 +202,26 @@ describe('what is seen', () => {
   });
 });
 
+describe('the garden gate', () => {
+  // The gate at the foot of Bag End's path (bywater.py): two posts, and the leaf swung open from
+  // the west one. Nobody walks through either (docs/ART.md, item 2; #309): Bilbo ran into the east
+  // post on his way to the inn.
+  const POSTS = [{ x: -5.53, z: -0.05 }, { x: -4.77, z: -0.05 }];
+  const LEAF = [0, 1, 2, 3].map((k) => ({ x: -5.45 + 0.1 * k, z: -0.15 - 0.06 * k }));
+  /** A walker's middle to a post's middle, or to a picket. */
+  const CLEAR = 0.15;
+
+  it('nobody walks through a post or the open leaf', () => {
+    for (const tr of scene.tracks) for (let i = 0; i <= 8000; i++) {
+      const p = samplePose(tr, i / 8000);
+      if (!onTile(p) || !p.moving) continue;
+      for (const solid of [...POSTS, ...LEAF]) {
+        expect(apart(p, solid), `${tr.characterId} at ${i / 8000}`).toBeGreaterThanOrEqual(CLEAR);
+      }
+    }
+  });
+});
+
 describe('the ponies', () => {
   const METRES = 1.05 / 0.82;
   const clocks = [
