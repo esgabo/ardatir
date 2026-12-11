@@ -84,12 +84,57 @@ describe('sitting', () => {
     }
   });
 
+  // A robed man has no thigh limb to measure, and his robe and cloak fall past the seat as cloth
+  // does: so the hip joint itself, a thigh above the seat, with all above the waist clear of it.
+  it('gandalf sits with feet on the floor and his hips a thigh above SIT_HIP (#286)', async () => {
+    for (const f of [0, 0.25, 0.6]) {
+      const m = await load('gandalf');
+      const { floor, height } = stature(m);
+      const root = posed(m, 'sit', f);
+      const vs = vertices(root);
+      const low = (re: RegExp) => (Math.min(...vs.filter((v) => re.test(v.bone)).map((v) => v.p.y)) - floor) / height;
+      const hip = (root.getObjectByName('thighL')!.getWorldPosition(new THREE.Vector3()).y - floor) / height;
+      expect(Math.abs(low(/^foot/)), `sit ${f}: soles`).toBeLessThan(0.025);
+      expect(hip, `sit ${f}: hip joint`).toBeGreaterThan(SIT_HIP.tallfolk + 0.02);
+      expect(hip, `sit ${f}: hip joint`).toBeLessThan(SIT_HIP.tallfolk + 0.06);
+      expect(low(/^(spine|chest|neck|head|beard|upper_arm|forearm|handL)/), `sit ${f}: above the waist`).toBeGreaterThan(SIT_HIP.tallfolk);
+    }
+  });
+
   it('a keyframe\'s y puts that underside on the seat: seat height less SIT_HIP at the figure\'s size', () => {
     expect(sitY(0.22, 'dwarf', 1.28)).toBeCloseTo(0.22 - SIT_HIP.dwarf * FIGURE_HEIGHT * 1.28);
     expect(sitY(0.22, 'hobbit', 1)).toBeCloseTo(0.22 - SIT_HIP.hobbit * FIGURE_HEIGHT);
     // Bag End's chairs are about a dwarf's seat, and high for a hobbit.
     expect(Math.abs(sitY(0.22, 'dwarf', 1.28))).toBeLessThan(0.03);
     expect(sitY(0.22, 'hobbit', 1)).toBeGreaterThan(0.03);
+  });
+});
+
+describe('Gandalf\'s robe (#286)', () => {
+  // Weighted to the thighs alone, the hem ran straight on past bent knees: an open cone on the
+  // sleeper, and a tube out in front of a seated man.
+  it.each(['sit', 'sleep'])('follows the shins in %s: no hem reaches further from his knees than his boots', async (clip) => {
+    const m = await load('gandalf');
+    const root = posed(m, clip);
+    const vs = vertices(root);
+    const knee = root.getObjectByName('shinL')!.getWorldPosition(new THREE.Vector3());
+    const ankle = root.getObjectByName('footL')!.getWorldPosition(new THREE.Vector3());
+    const along = ankle.clone().sub(knee).normalize();
+    // How far each reaches down the shin, past the knee: the robe's hem, and the boots.
+    const reach = (of: typeof vs) => Math.max(...of.map((v) => v.p.clone().sub(knee).dot(along)));
+    const robe = vs.filter((v) => /^(thigh|shin)L$/.test(v.bone));
+    const boots = vs.filter((v) => v.bone === 'footL');
+    expect(robe.length).toBeGreaterThan(0);
+    expect(boots.length).toBeGreaterThan(0);
+    expect(reach(robe)).toBeLessThan(reach(boots) + 0.02);
+    // And the hem lies round the shin, not beside it.
+    const off = (p: THREE.Vector3) => p.clone().sub(knee).sub(along.clone().multiplyScalar(p.clone().sub(knee).dot(along))).length();
+    const down = robe.filter((v) => v.p.clone().sub(knee).dot(along) > 0.6 * knee.distanceTo(ankle));
+    expect(down.length, 'the robe comes down over the shins').toBeGreaterThan(0);
+    // Seated, the back of a robe falls straight from the lap: only what is beside or before him counts.
+    const hem = clip === 'sit' ? down.filter((v) => v.p.z > knee.z - 0.1) : down;
+    expect(hem.length).toBeGreaterThan(0);
+    expect(Math.max(...hem.map((v) => off(v.p)))).toBeLessThan(0.34);
   });
 });
 
@@ -134,6 +179,9 @@ describe('the clips', () => {
   });
   it('Beorn has the base six, sit, sleep and lie (#260)', async () => {
     expect((await load('beorn')).clips.map((c) => c.name).sort()).toEqual([...OLD, 'lie', 'sit', 'sleep'].sort());
+  });
+  it('Gandalf has the base six, sit, sleep and lie (#286)', async () => {
+    expect((await load('gandalf')).clips.map((c) => c.name).sort()).toEqual([...OLD, 'lie', 'sit', 'sleep'].sort());
   });
   it('Bilbo at home has his old clips and sit', async () => {
     expect((await load('bilbo')).clips.map((c) => c.name).sort()).toEqual([...OLD, 'lie', 'sit', 'sleep'].sort());

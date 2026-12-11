@@ -174,6 +174,33 @@ def _reach(pose, j, side, at, pole):
     base.reach(pose, j, f'upper_arm.{side}', f'forearm.{side}', Vector(at) * k, pole, BONES)
 
 
+# Sitting (docs/MODELS.md, "Seats"): the height of the underside of the seated hips and thighs
+# above the soles, in metres at 1.75 m: a quarter of the model's whole height, hat and all, which
+# is what the site scales by (SIT_HIP.tallfolk in src/scene/seats.ts; tests/seats.test.ts).
+SIT_HIP = 0.5
+SIT_RADIUS = 0.1  # from the hip joint down to what he sits on: the thigh and the robe under it
+CLOAK_SAT = 14  # how far the cloak swings out from his back, to fall behind the seat
+CLOAK_BEHIND = 12  # and its lower half a little more: the hem runs into the ground, unseen
+
+
+def pose_sit(p, j):
+    """Sitting upright, the staff planted beside his knee, the free hand in his lap."""
+    s = math.sin(base._tau(p))
+    k = j['hips'].z / 0.96
+    pose = {
+        'spine': (0, 0, 0), 'chest': (1.2 * s, 0, 0),
+        'neck': (3, 0, 0), 'head': (-3 + 1.5 * math.sin(base._tau(p) + 1), 0, 6 * s),
+    }
+    base.seat(pose, j, SIT_HIP * k, SIT_RADIUS * k, spread=1.4, bones=BONES)
+    _reach(pose, j, 'L', (0.1, -0.3, SIT_HIP + 0.16), (1, 0.4, -0.2))
+    _reach(pose, j, 'R', (-0.36, -0.24, 1.07), (-1, 0.6, -0.4))
+    base.hold(pose, j, 'hand.R', bones=BONES)  # the staff upright, its foot by his
+    pose = _hangs(pose, p, cloak_sway=0.3, beard_sway=0.4)
+    pose['cloak'] = (CLOAK_SAT, 0, 0)  # down his back to the seat,
+    pose['cloak_low'] = (CLOAK_BEHIND, 0, 0)  # and on to the ground behind it
+    return pose
+
+
 def pose_sleep(p, j):
     """Curled on his side, one hand under his cheek, the staff laid along him."""
     pose = base.curled(p)
@@ -203,6 +230,7 @@ def clips(height, joints):
         'talk': (2.4, pose_talk),
         'hide': (2.0, pose_hide),
         'fight': (1.4, pose_fight),
+        'sit': (3.2, pose_sit),
         'sleep': (base.SLEEP_SECONDS, pose_sleep),
         'lie': (base.LIE_SECONDS, pose_lie),
     }
