@@ -70,7 +70,7 @@ PASSAGE = [(6.95, -6.95), (4.2, -4.0), (2.0, -1.8), (0.4, 0.0)]       # up to th
 PASSAGE_W = 1.3
 BOAT_S = 0.779                                # the model's rig is 1.0 tall; the site makes him 0.82 * 0.95
 LANDING_BOAT = (-2.55, 2.25, 2.28)          # the boat's mooring by the shore: x, z, heading (where its bow points)
-ISLET_BOAT = (-3.6, 3.15, -0.86)           # the boat's mooring by the islet
+ISLET_BOAT = (-3.87, 3.38, -0.86)          # the boat's mooring by the islet: its bow touches the islet's slope (#289)
 
 
 def lake_radius(x, z):
