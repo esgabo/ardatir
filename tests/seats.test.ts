@@ -57,7 +57,7 @@ async function seated(id: string, clip: string, f: number) {
 describe('sitting', () => {
   const cases: [string, keyof typeof SIT_HIP, string[]][] = [['bilbo', 'hobbit', ['sit']], ...DWARVES.map(
     (d) => [d, 'dwarf', ['sit', 'play']] as [string, keyof typeof SIT_HIP, string[]]),
-    ['beorn', 'tallfolk', ['sit']],
+    ['beorn', 'tallfolk', ['sit']], ['gollum', 'gollum', ['sit']],
   ...TROLLS.map((d) => [d, 'troll', ['sit']] as [string, keyof typeof SIT_HIP, string[]])];
 
   it.each(cases)('%s sits with feet on the floor and the thighs at SIT_HIP', async (id, body, clips) => {
