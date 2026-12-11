@@ -378,11 +378,15 @@ def pose_lie(p, j):
 
 
 # a bone whose name starts so is there only in that one clip: scaled to nothing in every other
-HELD_ONLY = {'instrument': 'play', 'branch': 'fight', 'sword': 'fight', 'bow': 'fight'}
+HELD_ONLY = {'instrument': 'play', 'branch': 'fight', 'sword': 'fight'}
+# bones named whole, for a name too short to match by prefix (Bard's bow, its string and its arrow)
+HELD_EXACT = {'bow': 'fight', 'bow_string': 'fight', 'bow_arrow': 'fight'}
 
 
 def held_only(bone):
     """The one clip a held thing's bone is seen in, or None for a bone of the body."""
+    if bone in HELD_EXACT:
+        return HELD_EXACT[bone]
     return next((clip for prefix, clip in HELD_ONLY.items() if bone.startswith(prefix)), None)
 
 
@@ -505,7 +509,8 @@ def make_clips(arm, table, joints):
         action.use_fake_user = True
         arm.animation_data.action = action
         for f in range(frames + 1):
-            _apply(arm, fn(f / frames, joints))
+            pose = fn(f / frames, joints)
+            _apply(arm, pose)
             for pb in arm.pose.bones:
                 pb.keyframe_insert('rotation_quaternion', frame=f)
                 if pb.name == 'hips':
@@ -514,7 +519,9 @@ def make_clips(arm, table, joints):
                     # an instrument is there only while it is played (Thorin's branch only while
                     # he fights with it): keyed in every clip, since a clip without the key would
                     # blend back to the rest pose's full size
-                    pb.scale = (1, 1, 1) if name == held_only(pb.name) else (0, 0, 0)
+                    # a pose may take a held thing away for a moment: `held_scale` {bone: 0..1}
+                    k = (1 if name == held_only(pb.name) else 0) * pose.get('held_scale', {}).get(pb.name, 1)
+                    pb.scale = (k, k, k)
                     pb.keyframe_insert('scale', frame=f)
         track = arm.animation_data.nla_tracks.new()
         track.name = name

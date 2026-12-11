@@ -5,7 +5,7 @@
 Writes <out dir>/view-<angle>.png at rest (front, three-quarter, side, back, and from above
 like the diorama camera), then <out dir>/<clip>-<frame>.png for each clip:frame asked for
 (a `sleep` or `lie` frame from higher up, where a lying figure can be read). `--views=<clip>`
-takes the five views in that clip's first frame instead of at rest: for a model whose rest pose is
+takes the five views in that clip's first frame (`--views=fight:40`: that frame) instead of at rest: for a model whose rest pose is
 not how it is ever seen (a figure holding something). `--room=<factor>` widens every view, for
 a clip that lifts something above the figure's head.
 """
@@ -85,8 +85,9 @@ for pb in arm.pose.bones:
     if pb.name.startswith('instrument'):
         pb.scale = (0, 0, 0)
 if views:
-    arm.animation_data.action = bpy.data.actions[views]
-    scene.frame_set(0)
+    clip, _, at = views.partition(':')     # `--views=fight:40` takes frame 40 of it
+    arm.animation_data.action = bpy.data.actions[clip]
+    scene.frame_set(int(at or 0))
 for name, az, el in [('front', 0, 5), ('three-quarter', 35, 12), ('side', 90, 5), ('back', 180, 8), ('diorama', 40, 35)]:
     look(az, el)
     render(out / f'view-{name}.png')

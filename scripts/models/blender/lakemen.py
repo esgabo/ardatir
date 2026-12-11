@@ -2,7 +2,8 @@
 
     blender --background --python scripts/models/blender/lakemen.py -- [--only bard] [--out-dir out/models]
 
-For each writes `assets/characters/<id>/<id>.blend` and the raw export `out/models/<id>.glb`;
+For each writes `out/models/bard-black-arrow.glb` too (Bard with the black arrow nocked and an empty
+quiver, for the scene of the dragon's death), and for each `assets/characters/<id>/<id>.blend` and the raw export `out/models/<id>.glb`;
 `npm run model:pack` then compresses each into assets/ (docs/MODELS.md). Both are built at
 1.85 m on the tall-folk rig; how tall each stands is the character's `scale` in content.
 
@@ -16,12 +17,12 @@ From The Hobbit, and our own where it is silent (nothing from a film, series or 
   strung; it is in his hand only in `fight`, where he draws it to the cheek, and on no other clip.
 * The Master (ch. 10) is comfortable, well-fed and well-dressed, the head of a town of traders:
   the book says the town chose him for his money and gives him rich robes. Ours is a stout old man,
-  bald on top with a white fringe, jowled, in a knee-length wine-coloured gown trimmed with pale fur
+  bald on top with a white fringe, jowled, in a knee-length dark-green gown trimmed with brown fur
   over a gold under-gown (both skirts stop above the knee or at it, so that sat down they lie on the
-  thighs and hang through nothing: `tests/seats.test.ts`), a heavy gold chain of office and a gold buckle.
+  thighs and hang through nothing: `tests/seats.test.ts`), a heavy gold chain of office and a sash of cloth of gold (not a black belt and white fur on red: that is somebody else's costume).
 
 Low-poly and flat-shaded. Colours cost nothing, so each is two finishes: cloth, and `lp.METAL`
-(the Master's chain and buckle, Bard's knife and buckle, the bow's tips). Two finishes are two draw
+(the Master's chain, Bard's knife and buckle, every arrowhead and the bow's tips). Two finishes are two draw
 calls (#356); don't give either a third.
 
 Clips: the base six and `sit`; Bard's `fight` draws the bow instead of a sword stroke (it is
@@ -49,8 +50,8 @@ HEIGHT = 1.85
 MEN = {
     'bard': dict(skin='#c49676', hair='#241c18', tunic='#4d5b52', hem='#3a4640', jerkin='#6b4c33',
                  hose='#3a342e', boot='#2d2520', belt='#3a2a20', build=1.06, belly=0.0),
-    'the-master': dict(skin='#e0b49a', hair='#d9d6d0', tunic='#6e2c3e', hem='#d8d2c6', jerkin='#c2a050',
-                       hose='#3a2e32', boot='#2e2a2a', belt='#3a2a22', build=1.0, belly=1.0),
+    'the-master': dict(skin='#e0b49a', hair='#d9d6d0', tunic='#2f4a3c', hem='#6d4a30', jerkin='#c2a050',
+                       hose='#3a2c26', boot='#4a3426', belt='#b08a40', build=1.0, belly=1.0),
 }
 
 SEAT_RADIUS = {'bard': 0.115, 'the-master': 0.170}  # hip joint to what he sits on (the thigh)
@@ -61,8 +62,9 @@ HC = Vector((0, 0.004, 1.745))   # the skull's centre
 
 
 class Man:
-    def __init__(self, mid, look):
+    def __init__(self, mid, look, black_arrow=False):
         self.id, self.s = mid, look
+        self.black_arrow = black_arrow
         self.master = mid == 'the-master'
         m = lambda name, key_or_hex, **kw: lp.material(f'{mid}.{name}', look.get(key_or_hex, key_or_hex), **kw)
         self.skin = m('skin', 'skin')
@@ -80,6 +82,8 @@ class Man:
         self.cord = m('cord', '#d8d0bc')
         self.leather = m('leather', '#5a3b26')
         self.fletch = m('fletch', '#d6d0c0')
+        self.black = m('black', '#1c1b1e')          # the black arrow's shaft
+        self.pale = m('pale', '#ece8dc')            # its fletching: it must read on a moonlit night
         self.j = dict(J_BASE)
         self.bones = dict(rig.BONES)
         if not self.master:
@@ -92,6 +96,8 @@ class Man:
             self.j['bow_nock_tip'] = self._hand('R') + Vector((0, 0.10, 0))
             self.bones['bow'] = ('bow', 'bow_top', 'hand.L')
             self.bones['bow_string'] = ('bow_nock', 'bow_nock_tip', 'hand.R')
+            # the arrow on the string: its own bone on the right hand, so it goes where the hand goes
+            self.bones['bow_arrow'] = ('bow_nock', 'bow_nock_tip', 'hand.R')
 
     def _hand(self, s):
         wr, tip = self.j[f'wrist.{s}'], self.j[f'hand_tip.{s}']
@@ -163,8 +169,9 @@ class Man:
         belt = [((0, cy, waist - 0.035), rx + 0.014, ry + 0.014), ((0, cy, waist + 0.035), rx + 0.014, ry + 0.014)]
         torso = lp.blend_weights([(HIPS_Z, 'hips'), (HIPS_Z + 0.2, 'spine')])
         parts.append(lp.Part('belt', lp.loft(belt, sides=12), self.belt, torso))
-        parts.append(lp.Part('buckle', lp.box((0, cy - ry - 0.022, waist), (0.06, 0.02, 0.05)),
-                             self.gold if self.master else self.steel, torso))
+        if not self.master:  # the Master's sash, cloth of gold, has no buckle to catch the eye
+            parts.append(lp.Part('buckle', lp.box((0, cy - ry - 0.022, waist), (0.06, 0.02, 0.05)),
+                                 self.steel, torso))
         return parts
 
     # --- clothing that tells them apart ----------------------------------------------------
@@ -195,7 +202,7 @@ class Man:
         parts.append(lp.Part('quiver_band', lp.limb(lo.lerp(hi, 0.55), lo.lerp(hi, 0.62), [0.070, 0.070], sides=7),
                              self.belt, 'chest'))
         along = (hi - lo).normalized()
-        for k, off in enumerate((-0.025, 0.0, 0.025)):
+        for k, off in enumerate(() if self.black_arrow else (-0.025, 0.0, 0.025)):
             tip = hi + along * (0.15 + 0.03 * k) + Vector((off, 0.0, 0))
             parts.append(lp.Part(f'arrow.{k}', lp.limb(hi + Vector((off, 0, 0)), tip, [0.007, 0.007], sides=4),
                                  self.wood, 'chest'))
@@ -408,6 +415,28 @@ class Man:
             parts.append(lp.Part(f'string.{sgn}', lp.limb(tip, hand, [0.0065] * 2, sides=4), self.cord, w))
         return parts
 
+    ARROW = 0.98   # nock to point: the string hand reaches a draw's length from the grip, and a hand more
+
+    def arrow(self):
+        """The arrow on the string, lying along the line of the shot from the string hand forward.
+        Ordinary: yew shaft, steel head, white fletching. The black arrow (ch. 14, Bard's last):
+        a black shaft, a broad steel head and pale fletching, so it reads at night."""
+        n = self.j['bow_nock'] + Vector((0, 0.02, 0.0))
+        tip = n + Vector((0, -self.ARROW, 0))
+        black = self.black_arrow
+        shaft = self.black if black else self.wood
+        r = 0.013 if black else 0.009
+        parts = [lp.Part('arrow_shaft', lp.limb(n, tip, [r, r], sides=5), shaft, 'bow_arrow'),
+                 lp.Part('arrow_head', lp.cone(tip + Vector((0, 0.01, 0)), tip + Vector((0, -0.085 if black else 0.06, 0)),
+                                               0.030 if black else 0.016, sides=5), self.steel, 'bow_arrow')]
+        for k in range(3):
+            a = 2 * math.pi * k / 3
+            off = Vector((math.cos(a), 0, math.sin(a))) * 0.016
+            parts.append(lp.Part(f'arrow_fletch.{k}', lp.limb(n + off + Vector((0, -0.03, 0)), n + off * 0.3 + Vector((0, -0.17, 0)),
+                                                           [0.012, 0.003], sides=4),
+                                 self.pale if black else self.fletch, 'bow_arrow'))
+        return parts
+
     # --- put together ---------------------------------------------------------------------------
 
     def parts(self):
@@ -418,7 +447,7 @@ class Man:
                 if p.weights == 'head':
                     for v in p.bm.verts:
                         v.co = HC + (v.co - HC) * 1.16
-        parts += self.master_gear() if self.master else self.bard_gear() + self.bow()
+        parts += self.master_gear() if self.master else self.bard_gear() + self.bow() + self.arrow()
         return parts
 
 
@@ -429,7 +458,8 @@ def hold(pose, bone, bones, j, turn=None):
 def bard_fight(man):
     """Drawing the bow: he stands side-on to what he shoots at, the bow out in his left hand and
     the right drawn to the cheek, holds, looses and eases off. The string follows the right hand
-    (`bow_string`), the bow stays upright in the left (`bow`)."""
+    (`bow_string`), the bow stays upright in the left (`bow`), the arrow goes with the right hand
+    (`bow_arrow`) and is gone from the loose until he nocks the next."""
     j, bones = man.j, man.bones
     grip_off = man._hand('L') - j['wrist.L']            # wrist to the middle of the hand
     nock_off = man._hand('R') - j['wrist.R']
@@ -446,34 +476,39 @@ def bard_fight(man):
         else:
             d = 0.0
         shake = max(0.0, 1 - abs(p - 0.86) / 0.07) * math.sin(base._tau(p * 9))   # the bow's kick
-        turn = -62
+        gone = 0.0 if 0.79 <= p < 0.90 else 1.0                                     # the arrow in flight
+        # the chest comes further round than the hips, so the rear shoulder is drawn back behind him
         pose = {
             'hips_loc': (0, 0, -0.012 - 0.01 * d),
-            'hips': (0, 0, turn), 'spine': (0, 0, -12), 'chest': (2 * d, 0, -10),
-            'neck': (0, 0, 20), 'head': (-1, 0, 32),
+            'hips': (0, 0, -62), 'spine': (0, 0, -16), 'chest': (2 * d, 0, -22),
+            'neck': (0, 0, 28), 'head': (-1, 0, 34),
+            'held_scale': {'bow_arrow': gone},
         }
         base._leg(pose, 'L', -6, 6, spread=-7)
         base._leg(pose, 'R', 8, 12, spread=7)
-        # the bow arm out and level at the shoulder; the string hand from its rest at the grip to the cheek
         ls = Vector((0.047, -0.20, 1.52))
-        grip = ls + Vector((0.01, -0.64 - 0.02 * d, -0.01 + 0.03 * d + 0.012 * shake))
-        brace = grip + Vector((0, 0.15, 0))
-        anchor = Vector((-0.045, -0.06, 1.62))
+        # the bow arm out, the grip level with the arrow (which lies on the line of the shot);
+        # the string hand from the brace at the grip to the cheek
+        grip = ls + Vector((-0.07, -0.64 - 0.02 * d, 0.08 + 0.01 * d + 0.012 * shake))
+        brace = grip + Vector((0, 0.15, 0.02))
+        anchor = Vector((-0.035, -0.04, 1.60))
         hand_at = brace.lerp(anchor, d)
         base.reach(pose, j, 'upper_arm.L', 'forearm.L', grip - grip_off, (0.3, 0.2, 1), bones)
         hold(pose, 'hand.L', bones, j)
-        base.reach(pose, j, 'upper_arm.R', 'forearm.R', hand_at - nock_off, (-0.2, 1.0, -0.1), bones)
+        # the drawing elbow goes out to the side and back at the height of the shoulder: not up
+        base.reach(pose, j, 'upper_arm.R', 'forearm.R', hand_at - nock_off, (-1.0, 0.5, -0.5), bones)
         hold(pose, 'hand.R', bones, j)
-        hold(pose, 'bow', bones, j)
-        hold(pose, 'bow_string', bones, j)
+        for bone in ('bow', 'bow_string', 'bow_arrow'):
+            hold(pose, bone, bones, j)
         return rig._hangs(pose, p, cloak_back=0, cloak_sway=0, hair_sway=0.8)
     return pose_fn
 
 
-def build(mid, out_dir):
+def build(mid, out_dir, black_arrow=False):
     look = MEN[mid]
-    man = Man(mid, look)
-    out = out_dir / f'{mid}.glb'
+    man = Man(mid, look, black_arrow)
+    name = f'{mid}-black-arrow' if black_arrow else mid
+    out = out_dir / f'{name}.glb'
     blend = ROOT / 'assets' / 'characters' / mid / f'{mid}.blend'
     out_dir.mkdir(parents=True, exist_ok=True)
     blend.parent.mkdir(parents=True, exist_ok=True)
@@ -486,9 +521,10 @@ def build(mid, out_dir):
         table['fight'] = (2.4, bard_fight(man))
     made = base.make_clips(arm, table, man.j)
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
-    print(f'{mid}: {tris} triangles, {len(arm.data.bones)} bones, clips: '
+    print(f'{name}: {tris} triangles, {len(arm.data.bones)} bones, clips: '
           + ', '.join(f'{n} ({f} frames)' for n, f in made))
-    bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
+    if not black_arrow:  # the variant's source is this script
+        bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
     base.export_glb(out, [arm, mesh])
     print(f'wrote {out}')
 
@@ -500,6 +536,9 @@ def main():
     for mid in only:
         lp.reset_scene()
         build(mid, out_dir)
+        if mid == 'bard':   # the black arrow (ch. 14) is a second model of him, for #299's `becomes`
+            lp.reset_scene()
+            build(mid, out_dir, black_arrow=True)
 
 
 if __name__ == '__main__':
