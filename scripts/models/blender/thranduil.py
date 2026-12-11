@@ -4,16 +4,17 @@
 
 Without `--staff` it writes `assets/characters/thranduil/thranduil.blend` and the raw export
 `out/models/thranduil.glb`, his usual model; with it, `out/models/thranduil-staff.glb`, the same
-king holding his staff (its source is this script, and `--blend` saves a copy to render).
+king holding his staff (its source is this script, and `--blend` saves a copy to render). The
+bare-handed model has a sword that is seen only in `fight` (`held_only`, hobbit_rig.py).
 `npm run model:pack` then compresses each into assets/ (docs/MODELS.md).
 
 From The Hobbit, chapter 8: a woodland king, with a crown of berries and red leaves, for autumn
 had come again (in spring it is one of woodland flowers, which no event of ours needs), holding a
-carved staff of oak. The green and white gems at his collar and belt are what that chapter says
-the feasting wood-elves wore. Everything else is our own: his golden hair, worn long and loose,
-an olive-gold tunic to the knees, the deep green cloak, the brown hose and boots, and the shape
-of the crown and of the staff's carved head. Beardless, as elves are. Nothing from the films or
-series.
+carved staff of oak. Everything else is our own: his dark brown hair, worn long and loose, the
+green and white gems at his collar and belt, an olive-gold tunic to the knees, the deep green
+cloak, the brown hose and boots, the sword, and the shape of the crown and of the staff's carved
+head. Beardless, as elves are. Nothing from the films or series: the book gives the king golden
+hair, but gold under this crown is the films' figure, so ours is dark (decided on #258).
 
 The staff is a carried thing, so it is a variant of the model (#256), as Beorn's axe is: a
 staging picks it per track. It is held upright beside him standing, speaking and enthroned,
@@ -47,12 +48,11 @@ lp.reset_scene()  # before any material: a reset would delete them
 SKIN = lp.material('skin', '#e6c6a8')
 TUNIC = lp.material('tunic', '#8a7a3a')      # his colour in content: olive gold
 TRIM = lp.material('trim', '#c9a44a')
-LINING = lp.material('lining', '#5e5328')    # the inside of the tunic
 CLOAK = lp.material('cloak', '#2f4a2c')      # the deep green of the forest
 HOSE = lp.material('hose', '#4a3a28')
 BOOT = lp.material('boot', '#5a3d27')
 BELT = lp.material('belt', '#3a2a1c')
-HAIR = lp.material('hair', '#dcbc6a')
+HAIR = lp.material('hair', '#55341f')      # dark brown: see above
 EYE = lp.material('eye', '#4f6a52')
 TWIG = lp.material('twig', '#5a3a24')
 LEAF = lp.material('leaf', '#a8321f')
@@ -63,16 +63,18 @@ GEM_G = lp.material('gem_green', '#7fd39a')
 GEM_W = lp.material('gem_white', '#eef4ee')
 OAK = lp.material('oak', '#9a7248')
 OAK_CUT = lp.material('oak_carved', '#c39a66')  # paler, where the knife has been
+STEEL = lp.material('steel', '#cdd6dc')
 
 J = rig.joints_for(HEIGHT)
 J['head_top'] = Vector((0, 0, TOP))  # the seat is worked from the height the site measures
 HIPS_Z = J['hips'].z
 
-# The tunic's cross-sections from the knees up. Like Beorn's, the skirt stands forward of the legs
-# and close behind them, since its back goes under his thighs when he sits: (z, centre y, half-width, half-depth).
+# The tunic's cross-sections from the knees up: (z, centre y, half-width, half-depth). The skirt is
+# close behind, since its back goes under his thighs when he sits, and not much further forward,
+# or the hem would stand open round his lap.
 TUNIC_PROFILE = [
-    (0.66, -0.050, 0.202, 0.136),
-    (0.80, -0.028, 0.192, 0.132),
+    (0.66, -0.012, 0.188, 0.098),
+    (0.80, -0.008, 0.184, 0.112),
     (1.00, 0.000, 0.172, 0.126),
     (1.13, 0.000, 0.155, 0.116),   # the belt
     (1.28, 0.000, 0.178, 0.130),
@@ -111,10 +113,10 @@ def ring_at(z, grow=0.0, at=None):
 def tunic():
     rings = [ring_at(0.66 + (1.66 - 0.66) * i / 13) for i in range(14)]
     parts = [lp.Part('tunic', lp.loft(rings, sides=12, cap_start=False), TUNIC, tunic_weights)]
-    # its underside, drawn well up inside it: what shows (seated) reads as the inside of the skirt
+    # its underside, closed almost flush: seated it is the cloth over his knees, not a hollow
     c, rx, ry = rings[0]
-    under = lp.loft([(c, rx, ry), ((c[0], c[1], c[2] + 0.20), rx * 0.45, ry * 0.45)], sides=12, cap_start=False)
-    parts.append(lp.Part('under', under, LINING, tunic_weights))
+    under = lp.loft([(c, rx, ry), ((c[0], c[1], c[2] + 0.04), rx * 0.5, ry * 0.5)], sides=12, cap_start=False)
+    parts.append(lp.Part('under', under, TUNIC, tunic_weights))
     hem = lp.loft([ring_at(0.655, 0.006), ring_at(0.700, 0.006)], sides=12, cap_start=False, cap_end=False)
     parts.append(lp.Part('hem', hem, TRIM, tunic_weights))
     belt = lp.loft([ring_at(BELT_Z - 0.028, 0.012), ring_at(BELT_Z + 0.028, 0.012)], sides=12)
@@ -322,6 +324,7 @@ OVER = 1.04      # from the grip to the top of its carved head
 
 J['staff_grip'] = GRIP
 J['staff_top'] = GRIP + Vector((0, -OVER, 0))
+J['sword_tip'] = GRIP + Vector((0, -0.84, 0))
 
 
 def staff():
@@ -342,6 +345,23 @@ def staff():
                                                  (0.026, 0.066, 0.009), subdiv=1, rotation=turn),
                              OAK_CUT, 'staff'))
     return parts
+
+
+def sword():
+    """A slender sword, lying forward from the grip at rest, as the staff is."""
+    def at(along, x=0.0):
+        return (GRIP.x + x, GRIP.y - along, GRIP.z)
+
+    return [
+        lp.Part('sword_grip', lp.limb(at(-0.09), at(0.07), [0.022, 0.022], sides=6), BELT, 'sword'),
+        lp.Part('sword_pommel', lp.blob(at(-0.11), (0.030, 0.030, 0.030), subdiv=1), TRIM, 'sword'),
+        lp.Part('sword_guard', lp.limb(at(0.08, x=-0.085), at(0.08, x=0.085), [0.018, 0.018], sides=6),
+                TRIM, 'sword'),
+        # flat and leaf-shaped: swelling past the middle, then to a point
+        lp.Part('sword_blade', lp.loft([(at(y), w, 0.009) for y, w in
+                                        ((0.09, 0.027), (0.34, 0.022), (0.62, 0.038), (0.84, 0.002))],
+                                       sides=6, u=Vector((1, 0, 0)), v=Vector((0, 0, 1))), STEEL, 'sword'),
+    ]
 
 
 UPRIGHT = (-90, 0, 0)      # the staff's turn: standing on its foot, its head up
@@ -380,14 +400,15 @@ def carrying(fn, bones, tilt):
     return pose_fn
 
 
-def smiting(fn, bones):
-    """A one-handed blow with the staff: raised back over the shoulder, brought down before him."""
+def smiting(fn, bones, weapon):
+    """A one-handed blow with the staff or the sword: raised back over the shoulder, brought down
+    before him."""
     def pose_fn(p, j):
         pose = fn(p, j)
         stroke = max(0.0, math.sin(base._tau(p))) ** 2
         grip = Vector((-0.34, 0.02, 1.62)).lerp(Vector((-0.36, -0.46, 1.22)), stroke)
         _arm_to(pose, grip, (-1, 0.2, -0.5), bones)
-        base.hold(pose, j, 'staff', (-125 + 140 * stroke, 0, 0), bones)
+        base.hold(pose, j, weapon, (-125 + 140 * stroke, 0, 0), bones)
         return pose
     return pose_fn
 
@@ -408,8 +429,7 @@ def enthroned(fn):
 
 def build_mesh(with_staff):
     parts = tunic() + cloak() + head() + hair() + crown() + arms() + legs()
-    if with_staff:
-        parts += staff()
+    parts += staff() if with_staff else sword()
     return lp.finish('thranduil', parts)
 
 
@@ -418,6 +438,8 @@ def clip_table(with_staff, bones):
     seconds, sit = rig.rest_clips(SEAT_RADIUS)['sit']
     table['sit'] = (seconds, enthroned(sit))
     if not with_staff:
+        seconds, fight = table['fight']
+        table['fight'] = (seconds, smiting(fight, bones, 'sword'))
         return table
     held = {
         'idle': planted(table['idle'][1], bones),
@@ -426,7 +448,7 @@ def clip_table(with_staff, bones):
         'walk': carrying(table['walk'][1], bones, 6),
         'run': carrying(table['run'][1], bones, 30),
         'hide': carrying(table['hide'][1], bones, 12),
-        'fight': smiting(table['fight'][1], bones),
+        'fight': smiting(table['fight'][1], bones, 'staff'),
     }
     return {name: (seconds, held[name]) for name, (seconds, _) in table.items()}
 
@@ -443,6 +465,8 @@ def main():
     bones = dict(rig.BONES)
     if with_staff:
         bones['staff'] = ('staff_grip', 'staff_top', 'hand.R')
+    else:
+        bones['sword'] = ('staff_grip', 'sword_tip', 'hand.R')
     arm = base.build_armature('thranduil', J, bones)
     mesh = build_mesh(with_staff)
     base.bind(mesh, arm)
