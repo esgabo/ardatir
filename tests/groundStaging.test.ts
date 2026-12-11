@@ -193,7 +193,7 @@ describe('the kit events on their ground', () => {
     }
     expect(looked).toBeGreaterThan(0);
     expect([...wrong.values()]).toEqual([]);
-  });
+  }, 30_000);   // every pony of every kit event, sample by sample: seconds, beside the other suites
 
   it('whoever sits is on the seat', () => {
     const wrong = new Map<string, string>();
