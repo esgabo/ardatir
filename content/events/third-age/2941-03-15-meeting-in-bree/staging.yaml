@@ -21,6 +21,7 @@
 #   Props: mugs and a pipe on the table.
 stage: diorama
 duration: 66
+set: kits/bree/prancing-pony.glb
 narration:
   worry: 0
   road: 0.181
@@ -32,22 +33,41 @@ beats:
   meet: 0.181
   plan: 0.631
   hobbit: 0.806
+# Placeholder blocking on the kit (#269): only as far as the ground and pace tests need. Both
+# walk in along the Road from the east, through the yard gate and the flagged way to the door, and sit
+# at the table by the fire: Gandalf in the high chair at its west end (seat 0.44), Thorin on the
+# stool at its east end (seat 0.36). The staging issue (#287) redoes the timing and the shots.
 tracks:
   - characterId: gandalf
     keyframes:
-      - { t: 0, x: 3.5, z: 3.5, action: walk, thought: { en: "If Sauron wakes the dragon, the North is lost.", es: "Si Sauron despierta al dragón, el Norte está perdido." } }
-      - { t: 0.181, x: 1.5, z: 1.5, action: idle }
-      - { t: 0.297, x: 1, z: 1, action: idle }
-      - { t: 0.412, x: -2.5, z: -2.5, action: walk }
-      - { t: 0.631, x: -2.5, z: -2.5, action: talk, thought: { en: "Stealth, and a smell the dragon has never known.", es: "Sigilo, y un olor que el dragón nunca ha conocido." } }
-      - { t: 0.806, x: -2.5, z: -2.5, action: talk, thought: { en: "Bilbo Baggins. He does not know it yet.", es: "Bilbo Bolsón. Aún no lo sabe." } }
-      - { t: 1, x: -2.5, z: -2.5, action: idle }
+      - { t: 0, x: 13, z: 3.4, action: walk }
+      - { t: 0.181, x: 2.2, z: 3.4, action: walk, thought: { en: "If Sauron wakes the dragon, the North is lost.", es: "Si Sauron despierta al dragón, el Norte está perdido." } }
+      - { t: 0.412, x: 2.2, z: 3.4, action: talk }
+      - { t: 0.4344, x: 2.3, z: 2, action: walk }
+      - { t: 0.4569, x: 1.3, z: 1, action: walk }
+      - { t: 0.4879, x: -0.3, z: -0.1, action: walk }
+      - { t: 0.5118, x: -1.5, z: -1, action: walk }
+      - { t: 0.5326, x: -1.5, z: -2.3, action: walk }
+      - { t: 0.5578, x: -3, z: -2.8, action: walk }
+      - { t: 0.5714, x: -3.85, z: -2.85, action: walk }
+      - { t: 0.5814, x: -3.85, z: -3.5, y: 0.092, action: sit, look: { x: -1.45, z: -3.5 } }
+      - { t: 0.631, x: -3.85, z: -3.5, y: 0.092, action: sit, look: { x: -1.45, z: -3.5 }, thought: { en: "Stealth, and a smell the dragon has never known.", es: "Sigilo, y un olor que el dragón nunca ha conocido." } }
+      - { t: 0.806, x: -3.85, z: -3.5, y: 0.092, action: sit, look: { x: -1.45, z: -3.5 }, thought: { en: "Bilbo Baggins. He does not know it yet.", es: "Bilbo Bolsón. Aún no lo sabe." } }
+      - { t: 1, x: -3.85, z: -3.5, y: 0.092, action: sit, look: { x: -1.45, z: -3.5 } }
   - characterId: thorin
     keyframes:
-      - { t: 0, x: 6, z: -4, action: idle, thought: { en: "Erebor never leaves my thoughts.", es: "Erebor nunca sale de mis pensamientos." } }
-      - { t: 0.181, x: 5, z: -3.5, action: walk }
-      - { t: 0.366, x: 1.5, z: 0.5, action: walk, thought: { en: "A wizard, here on the road. Perhaps he can help.", es: "Un mago, aquí en el camino. Quizás pueda ayudarme." } }
-      - { t: 0.412, x: -1.8, z: -2, action: walk }
-      - { t: 0.631, x: -1.8, z: -2, action: talk, thought: { en: "An army of dwarves will take back our home.", es: "Un ejército de enanos recuperará nuestro hogar." } }
-      - { t: 0.806, x: -1.8, z: -2, action: talk }
-      - { t: 1, x: -1.8, z: -2, action: idle }
+      - { t: 0, x: 12, z: 3.3, action: idle }
+      - { t: 0.181, x: 12, z: 3.3, action: idle }
+      - { t: 0.258, x: 6.9, z: 3.3, action: walk, thought: { en: "Erebor never leaves my thoughts.", es: "Erebor nunca sale de mis pensamientos." } }
+      - { t: 0.314, x: 3.3, z: 3.3, action: walk, thought: { en: "A wizard, here on the road. Perhaps he can help.", es: "Un mago, aquí en el camino. Quizás pueda ayudarme." } }
+      - { t: 0.428, x: 3.3, z: 3.3, action: talk }
+      - { t: 0.4542, x: 2.3, z: 2, action: walk }
+      - { t: 0.4767, x: 1.3, z: 1, action: walk }
+      - { t: 0.5077, x: -0.3, z: -0.1, action: walk }
+      - { t: 0.5316, x: -1.5, z: -1, action: walk }
+      - { t: 0.5523, x: -1.5, z: -2.3, action: walk }
+      - { t: 0.5619, x: -1.45, z: -2.9, action: walk }
+      - { t: 0.5719, x: -1.45, z: -3.5, y: 0.147, action: sit, look: { x: -3.85, z: -3.5 } }
+      - { t: 0.631, x: -1.45, z: -3.5, y: 0.147, action: sit, look: { x: -3.85, z: -3.5 }, thought: { en: "An army of dwarves will take back our home.", es: "Un ejército de enanos recuperará nuestro hogar." } }
+      - { t: 0.806, x: -1.45, z: -3.5, y: 0.147, action: sit, look: { x: -3.85, z: -3.5 } }
+      - { t: 1, x: -1.45, z: -3.5, y: 0.147, action: sit, look: { x: -3.85, z: -3.5 } }
