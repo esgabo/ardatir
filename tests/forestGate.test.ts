@@ -2,6 +2,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { MODEL_BUDGETS } from '../scripts/content/models.ts';
@@ -28,9 +29,23 @@ describe('the forest gate kit', () => {
     for (const n of ['terrain', 'walk', 'sink-packs', 'sink-watcher']) expect(names.has(n)).toBe(true);
   });
 
-  it('shows the packs only from the unloading to the setting off, and the watcher only while the ponies go', () => {
+  it('puts the packs down at the unloading and takes them up at the setting off, in an instant each', () => {
     const at = (t: number, part: string) => kitAt(event.kit, t).get(part) ?? 0;
-    expect([at(0.05, 'sink-packs'), at(0.4, 'sink-packs'), at(0.95, 'sink-packs')]).toEqual([1, 0, 1]);
-    expect([at(0.1, 'sink-watcher'), at(0.9, 'sink-watcher')]).toEqual([0, 1]);
+    expect([at(0.1, 'sink-packs'), at(0.2, 'sink-packs'), at(0.5, 'sink-packs'), at(0.77, 'sink-packs'), at(0.79, 'sink-packs')])
+      .toEqual([1, 0, 0, 0, 1]);
+    expect(at(0.1, 'sink-packs') + at(0.2, 'sink-packs')).toBe(1);   // no rise in between
+  });
+
+  it('shows Beorn’s shape for the unloading only, not through the edge passage', () => {
+    const at = (t: number) => kitAt(event.kit, t).get('sink-watcher') ?? 0;
+    expect([at(0.1), at(0.2), at(0.39), at(0.9)]).toEqual([1, 0, 0, 1]);
+  });
+
+  it('keeps every rock and crown on the tile', async () => {
+    const bytes = fs.readFileSync(file);
+    const tile = (await parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer)).scene;
+    tile.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(tile.getObjectByName('forest-gate') ?? tile, true);
+    expect(Math.max(box.max.x, box.max.z, -box.min.x, -box.min.z)).toBeLessThanOrEqual(7.05);
   });
 });
