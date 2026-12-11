@@ -554,7 +554,7 @@ sides:
   - [ goblins-of-the-misty-mountains, wargs ]
 ```
 
-The build checks every id, that no faction is on two sides, and that leaders are known characters; it warns about a faction that is in no battle, no event's `armies` and no arc's `hosts`. Pages and the time cursor say the sides in words (*Men of Dale and Dwarves of Erebor against Easterlings*), and the sidebar's search finds the battles of a faction that has fought one (`index.byFaction`).
+The build checks every id, that no faction is on two sides, and that leaders are known characters; it warns about a faction that is in no battle, no event's `armies` and no arc's `hosts`. Pages and the time cursor say the sides in words (*Men of Dale and Dwarves of Erebor against Easterlings*), and the sidebar's search finds a faction's battles (`index.byFaction`; a faction that is only ever a crowd is not offered).
 
 **Armies** in `staging.yaml` place a faction on the diorama as a block of small figures in its colour. In a battle they are its hosts, each with a banner; named characters keep their own tracks and lead them:
 

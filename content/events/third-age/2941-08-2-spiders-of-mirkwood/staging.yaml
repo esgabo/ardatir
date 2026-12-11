@@ -45,13 +45,13 @@ beats:
   sting: 0.43
   rescue: 0.71
 # Gathered below the bundles, drawn off after Bilbo, then drawn away again while the dwarves
-# retreat. Off the tile until then.
+# retreat. Off the tile until then, and in from the east: from the west they crossed the bundles.
 armies:
   - faction: spiders-of-mirkwood
     size: small
     keyframes:
-      - { t: 0, x: -10, z: -5.5 }
-      - { t: 0.5, x: -10, z: -5.5 }
+      - { t: 0, x: 11, z: -4.5 }
+      - { t: 0.5, x: 11, z: -4.5 }
       - { t: 0.57, x: 1, z: -4.5, action: walk }
       - { t: 0.73, x: 1, z: -4.5 }
       - { t: 0.8, x: 4.8, z: -3.8, action: run }
