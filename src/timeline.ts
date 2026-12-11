@@ -227,7 +227,9 @@ function turnBetween(a: number, b: number): number {
 /**
  * Which way a figure faces at t: along its latest move, turning smoothly (the short way round,
  * over `turn` seconds) each time it sets off in a new direction, and keeping that heading while
- * it stands, unless a keyframe says where to `look` (a seated figure facing the fire). Facing +Z
+ * it stands, unless a keyframe says where to `look` (a seated figure facing the fire). One laid
+ * out (`lie`) is turned away from its `look`, so that, tipped onto its back, its head is toward it
+ * (src/scene/sleep.ts). Facing +Z
  * (0) until it first moves or looks. A function of t alone, unlike remembering the
  * last frame's heading, so a deep link or a scrub back faces the same way.
  */
@@ -248,7 +250,7 @@ export function headingAt(track: Track, t: number, eventSeconds: number, turn = 
     // A keyframe that says where to look turns the figure there from that moment, standing or
     // not; a move from the same keyframe then takes the heading back.
     const look = ks[k].look;
-    if (look && Math.hypot(look.x - ks[k].x, look.z - ks[k].z) > 1e-3) turnTo(Math.atan2(look.x - ks[k].x, look.z - ks[k].z), ks[k].t);
+    if (look && Math.hypot(look.x - ks[k].x, look.z - ks[k].z) > 1e-3) turnTo(Math.atan2(look.x - ks[k].x, look.z - ks[k].z) + (ks[k].action === 'lie' ? Math.PI : 0), ks[k].t);
     if (k < ks.length - 1 && moves(track, k)) turnTo(Math.atan2(ks[k + 1].x - ks[k].x, ks[k + 1].z - ks[k].z), ks[k].t);
   }
   return at(t);
@@ -396,7 +398,7 @@ export function crowding(
   const room = (tr: Track, t: number) => {
     const pose = samplePose(tr, t);
     const scale = scaleOf(tr.characterId);
-    if (pose.action !== 'sleep') return { pose, r: GROUND_RADIUS * scale, half: 0, ax: 0, az: 0 };
+    if (pose.action !== 'sleep' && pose.action !== 'lie') return { pose, r: GROUND_RADIUS * scale, half: 0, ax: 0, az: 0 };
     const h = headingAt(tr, t, 1, 0);
     const r = LYING_RADIUS * scale, half = (0.82 * scale) / 2 - r;
     return { pose, r, half, ax: Math.sin(h) * half, az: Math.cos(h) * half };
@@ -417,7 +419,7 @@ export function crowding(
         if (Math.abs(p.height - q.height) > 0.4) continue;
         const apart = Math.hypot(p.pose.x - q.pose.x, p.pose.z - q.pose.z);
         const needs = p.r + q.r;
-        // Strips are only measured for sleepers near enough to touch: this runs for every pair
+        // Strips are only measured for figures lying near enough to touch: this runs for every pair
         // at thousands of moments.
         if (apart - p.half - q.half >= needs) continue;
         const gap = p.half || q.half ? between(p, q) : apart;
