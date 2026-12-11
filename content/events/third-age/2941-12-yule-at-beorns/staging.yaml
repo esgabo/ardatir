@@ -5,140 +5,234 @@
 #
 # Off the tile: the long road round the north of Mirkwood and the goblins of the Misty Mountains are
 #   told only; the road home comes in at the south gate and leaves by it. Bilbo and Gandalf rode
-#   (ch. 18); on the tile they lead their ponies.
+#   (ch. 18); on the tile they walk, their ponies coming behind them.
 #
 # Order: passage by passage.
-#   road: Bilbo and Gandalf come up the lane leading their ponies, Beorn walking beside them, a man
-#     again.
-#   winter: they stand at the gate as snow comes, then go in.
-#   yule: guests come and the hall opens; Bilbo sits, Beorn plays the host.
+#   road: Bilbo and Gandalf come up the lane with three ponies behind, Beorn walking with them, a
+#     man again.
+#   winter: they stand inside the gate as the snow comes, then go in.
+#   yule: the hall opens; guests come up the lane and fill the court; Bilbo and Gandalf sit at the
+#     long table, Beorn at its head.
 #   peace: the feast goes on, talk of safer roads.
-#   chief: Beorn's later greatness is told; in spring the two say goodbye and walk west.
+#   chief: Beorn's later greatness is told; the guests have gone and spring comes; the two say
+#     goodbye and walk west, Beorn going with them as far as the court inside his gate.
 #
-# Hour: day at road, evening at winter, dusk at the feast, night, then morning in spring.
+# Hour: day at road, evening at winter, firelight at the feast, night, then morning in spring.
 #
-# Cast: bilbo (characters/bilbo/bilbo-travel.glb), gandalf (existing), beorn (as a man, #260,
-#   bare-handed). Crowd: Yule guests. Props: Bilbo's and Gandalf's ponies, and a baggage pony with the two
-#   small chests (ch. 18).
+# Cast: bilbo (characters/bilbo/bilbo-travel.glb), gandalf, beorn (as a man, bare-handed,
+#   characters/beorn/beorn.glb). Crowd: the Yule guests (woodmen, unarmed). Props: Bilbo's and
+#   Gandalf's ponies, and a baggage pony with the two small chests (ch. 18).
 stage: diorama
-# About as long as its recordings (51 and 56 s), so the walks are a walking pace muted too (#216).
-duration: 53
+# About as long as its recordings (51 and 56 s) with time to walk: every walk is 1.1 m/s muted,
+# which is 1.6 at most when heard.
+duration: 70
 set: kits/beorn/beorns-house.glb
 # Midwinter: a grey afternoon on the road home, then the long night of the feast, and the
-# morning in spring when the two of them ride west again.
+# morning in spring when the two of them walk west again.
 light:
   - { t: 0, preset: day }
-  - { t: 0.28, preset: evening }
-  - { t: 0.42, preset: dusk }
-  - { t: 0.62, preset: dusk }
-  - { t: 0.76, preset: night }
-  - { t: 0.84, preset: morning }
+  - { t: 0.2, preset: day }
+  - { t: 0.3, preset: evening }
+  - { t: 0.38, preset: evening }
+  - { t: 0.46, preset: firelight }
+  - { t: 0.66, preset: firelight }
+  - { t: 0.74, preset: night }
+  - { t: 0.82, preset: morning }
   - { t: 1, preset: morning }
 # The hall opens for Yule and shuts again in the spring (DESIGN §9.4): the south wall first,
 # because it is the one between the table and the eye, then the roof.
 reveal:
-  - { t: 0.3, cover: front, amount: 0 }
-  - { t: 0.4, cover: front, amount: 1 }
+  - { t: 0.31, cover: front, amount: 0 }
+  - { t: 0.37, cover: front, amount: 1 }
   - { t: 0.33, cover: roof, amount: 0 }
-  - { t: 0.44, cover: roof, amount: 1 }
-  - { t: 0.86, cover: front, amount: 1 }
-  - { t: 0.94, cover: front, amount: 0 }
-  - { t: 0.88, cover: roof, amount: 1 }
+  - { t: 0.4, cover: roof, amount: 1 }
+  - { t: 0.9, cover: roof, amount: 1 }
   - { t: 0.96, cover: roof, amount: 0 }
-# The shot (#28): the holding under winter, in at the gate as the three of them come up the lane,
-# then the table for the feast, and out again to the court and the road west in the spring.
+  - { t: 0.91, cover: front, amount: 1 }
+  - { t: 0.97, cover: front, amount: 0 }
+# Winter settles in two steps, on the roofs and then on the ground, and is gone in the spring; both
+# keys at one moment, since snow doesn't sink by halves. Beorn has no axe by his block today.
+kit:
+  - { t: 0, part: sink-axe, amount: 1 }
+  - { t: 0, part: sink-roofsnow, amount: 1 }
+  - { t: 0.212, part: sink-roofsnow, amount: 1 }
+  - { t: 0.212, part: sink-roofsnow, amount: 0 }
+  - { t: 0.832, part: sink-roofsnow, amount: 0 }
+  - { t: 0.832, part: sink-roofsnow, amount: 1 }
+  - { t: 0, part: sink-snow, amount: 1 }
+  - { t: 0.248, part: sink-snow, amount: 1 }
+  - { t: 0.248, part: sink-snow, amount: 0 }
+  - { t: 0.815, part: sink-snow, amount: 0 }
+  - { t: 0.815, part: sink-snow, amount: 1 }
+# The shot (#28): in at the gate with the three of them, the holding under snow, the hall and the
+# full court for the feast, and out to the road west in the spring.
 camera:
-  - { t: 0, x: -1, z: 2.4, width: 12.6 }
-  - { t: 0.2, x: -0.8, z: 1, width: 8.4 }
-  - { t: 0.44, x: 1.3, z: -3.7, width: 7.6 }
-  - { t: 0.62, x: 1.7, z: -3.7, width: 6.8 }
-  - { t: 0.84, x: -0.4, z: -0.8, width: 8.2 }
-  - { t: 1, x: -1.1, z: 2.4, width: 10.2 }
-# What the scene does, at the beat it does it (DESIGN §9.5).
+  - { t: 0, x: -1, z: 3.6, width: 9.4, portrait: 7.4 }
+  - { t: 0.14, x: -0.6, z: 2, width: 8, portrait: 6 }
+  - { t: 0.26, x: -0.4, z: 1.2, width: 8.6, portrait: 7 }
+  - { t: 0.4, x: 0.4, z: -1.8, width: 8.8, portrait: 7.4 }
+  - { t: 0.6, x: 0.4, z: -1.8, width: 8.2, portrait: 7.2 }
+  - { t: 0.78, x: 0.4, z: -2, width: 8.2, portrait: 7.2 }
+  - { t: 0.9, x: -0.6, z: 1.4, width: 9, portrait: 7 }
+  - { t: 1, x: -1.6, z: 3.8, width: 8.6, portrait: 6.4 }
+# What the scene does, at the beat it does it (DESIGN §9.5). The hall's fire and its hum come from
+# the place and the hour.
 sound:
-  # In out of the snow for Yule.
-  - { t: 0.37, cue: door }
+  # In at the gate off the road, with the snow behind them.
+  - { t: 0.0278, cue: door }
   # The long feast.
-  - { t: 0.44, cue: pour }
-  - { t: 0.47, cue: clatter }
-  - { t: 0.55, cue: clatter, gain: 0.8 }
+  - { t: 0.46, cue: pour }
+  - { t: 0.5, cue: clatter }
+  - { t: 0.6, cue: clatter, gain: 0.8 }
   # And out again in the spring.
-  - { t: 0.9, cue: door }
+  - { t: 0.9228, cue: door }
 narration:
   road: 0
   winter: 0.2
   yule: 0.4
-  peace: 0.62
-  chief: 0.8
+  peace: 0.6
+  chief: 0.78
 beats:
   road: 0
   winter: 0.2
   yule: 0.4
-  chief: 0.8
+  chief: 0.78
 tracks:
-  # Everyone walks at about 50 tile units a unit of t (1.0 to 1.6 m/s, muted or heard). Bilbo sits
-  # on the bench; Gandalf has no sitting clip, so he stands at the table's end.
+  # Walks are timed from their length (tests/groundStaging.test.ts). A seated `y` is the seat's
+  # height less the seated hip (sitY, seats.ts).
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
     keyframes:
-      - { t: 0, x: -1.6, z: 8.4, action: walk, thought: { en: "Two small chests and a head full of memories. Homeward!", es: "Dos cofrecillos y la cabeza llena de recuerdos. ¡Rumbo a casa!" } }
-      - { t: 0.085, x: -1.55, z: 4.15, action: walk }
-      - { t: 0.1223, x: -0.9, z: 2.4, action: walk }
-      - { t: 0.1502, x: -0.4, z: 1.1, action: idle }
-      - { t: 0.2, x: -0.4, z: 1.1, action: idle, thought: { en: "Snow is coming. A warm hall will suit me very well.", es: "Viene la nieve. Un salón caldeado me vendrá de maravilla." } }
-      - { t: 0.27, x: -0.4, z: 1.1, action: idle }
-      - { t: 0.3054, x: 0.1, z: -0.6, action: walk }
-      - { t: 0.3374, x: 0.1, z: -2.2, action: walk }
-      - { t: 0.3512, x: 0.3, z: -2.86, action: walk }
-      - { t: 0.3676, x: 1.12, z: -2.86, action: walk }
-      - { t: 0.3764, x: 1.12, z: -3.3, y: 0.136, action: sit, look: { x: 1.12, z: -4 }, thought: { en: "Songs, bread and honey. This is better than any dragon.", es: "Canciones, pan y miel. Esto es mejor que cualquier dragón." } }
-      - { t: 0.62, x: 1.12, z: -3.3, y: 0.136, action: sit, thought: { en: "Warm and well fed, and nothing to fear.", es: "Caliente, bien comido y sin nada que temer." } }
-      - { t: 0.78, x: 1.12, z: -3.3, y: 0.136, action: sit }
-      - { t: 0.805, x: 1.12, z: -3.3, y: 0.136, action: sit }
-      - { t: 0.8138, x: 1.12, z: -2.86, action: walk }
-      - { t: 0.8342, x: 0.1, z: -2.86, action: walk }
-      - { t: 0.8595, x: 0, z: -1.6, action: walk, thought: { en: "Spring already! Time to go home.", es: "¡Ya es primavera! Hora de volver a casa." } }
-      - { t: 0.9101, x: -0.4, z: 0.9, action: walk }
-      - { t: 0.9417, x: -0.9, z: 2.4, action: walk }
-      - { t: 0.9791, x: -1.55, z: 4.15, action: walk }
-      - { t: 0.9961, x: -1.6, z: 5, action: walk }
+      - { t: 0, x: -1.05, z: 5.7, action: idle, thought: { en: "Two small chests and a head full of memories. Homeward!", es: "Dos cofrecillos y la cabeza llena de recuerdos. ¡Rumbo a casa!" } }
+      - { t: 0.002, x: -1.05, z: 5.7, action: idle }
+      - { t: 0.0278, x: -1.15, z: 4.15, action: walk }
+      - { t: 0.0472, x: -0.95, z: 3, action: walk }
+      - { t: 0.0673, x: -0.45, z: 1.9, action: talk, look: { x: -1.8, z: 2.3 } }
+      - { t: 0.228, x: -0.45, z: 1.9, action: idle, look: { x: -1.8, z: 2.3 }, thought: { en: "Snow is coming. A warm hall will suit me very well.", es: "Viene la nieve. Un salón caldeado me vendrá de maravilla." } }
+      - { t: 0.34, x: -0.45, z: 1.9, action: idle, look: { x: -1.8, z: 2.3 } }
+      - { t: 0.3725, x: 0, z: 0, action: walk }
+      - { t: 0.4174, x: 0, z: -2.7, action: walk }
+      - { t: 0.4284, x: 0.66, z: -2.78, action: walk }
+      - { t: 0.4362, x: 0.66, z: -3.25, y: 0.176, action: sit, look: { x: 0.66, z: -4 } }
+      - { t: 0.455, x: 0.66, z: -3.25, y: 0.176, action: sit, look: { x: 0.66, z: -4 }, thought: { en: "Songs, bread and honey. This is better than any dragon.", es: "Canciones, pan y miel. Esto es mejor que cualquier dragón." } }
+      - { t: 0.72, x: 0.66, z: -3.25, y: 0.176, action: sit, look: { x: 0.66, z: -4 }, thought: { en: "Warm and well fed, and nothing to fear.", es: "Caliente, bien comido y sin nada que temer." } }
+      - { t: 0.787, x: 0.66, z: -3.25, y: 0.176, action: sit, look: { x: 0.66, z: -4 } }
+      - { t: 0.7948, x: 0.66, z: -2.78, action: walk }
+      - { t: 0.8059, x: 0, z: -2.7, action: walk }
+      - { t: 0.8242, x: 0, z: -1.6, action: walk, thought: { en: "Spring already! Time to go home.", es: "¡Ya es primavera! Hora de volver a casa." } }
+      - { t: 0.8715, x: -0.5, z: 1.2, action: walk }
+      - { t: 0.8983, x: -1.1, z: 2.7, action: walk }
+      - { t: 0.9228, x: -1.35, z: 4.15, action: walk }
+      - { t: 0.9395, x: -1.45, z: 5.15, action: walk }
+      - { t: 0.9786, x: -3.8, z: 5.2, action: idle, look: { x: -6, z: 5.2 } }
   - characterId: gandalf
     keyframes:
-      - { t: 0, x: -1.05, z: 8.8, action: walk }
-      - { t: 0.093, x: -1.1, z: 4.15, action: walk }
-      - { t: 0.1333, x: -0.3, z: 2.3, action: walk }
-      - { t: 0.1583, x: 0.45, z: 1.3, action: idle }
-      - { t: 0.28, x: 0.45, z: 1.3, action: idle }
-      - { t: 0.318, x: 0.45, z: -0.6, action: walk }
-      - { t: 0.35, x: 0.4, z: -2.2, action: walk }
-      - { t: 0.3685, x: -0.2, z: -2.9, action: walk }
-      - { t: 0.3841, x: -0.8, z: -3.4, action: talk, thought: { en: "Guests from every side of the mountains. What a Yule.", es: "Invitados de todas partes de las montañas. Vaya Yule." } }
-      - { t: 0.62, x: -0.8, z: -3.4, action: idle, thought: { en: "Fewer goblins in the mountains. The wild breathes easier.", es: "Quedan pocos trasgos en las montañas. Estas tierras respiran mejor." } }
-      - { t: 0.79, x: -0.8, z: -3.4, action: idle }
-      - { t: 0.8034, x: -0.5, z: -2.8, action: walk }
-      - { t: 0.819, x: 0, z: -2.2, action: walk }
-      - { t: 0.8516, x: -0.3, z: -0.6, action: walk }
-      - { t: 0.8819, x: -0.5, z: 0.9, action: walk }
-      - { t: 0.9121, x: -0.7, z: 2.4, action: walk }
-      - { t: 0.9476, x: -1, z: 4.15, action: walk }
-      - { t: 0.9657, x: -0.7, z: 5, action: walk }
+      - { t: 0, x: -1.15, z: 7.2, action: idle }
+      - { t: 0.002, x: -1.15, z: 7.2, action: idle }
+      - { t: 0.0528, x: -1.3, z: 4.15, action: walk }
+      - { t: 0.0707, x: -1.05, z: 3.1, action: walk }
+      - { t: 0.0805, x: -0.5, z: 2.9, action: walk }
+      - { t: 0.1084, x: 0.15, z: 1.35, action: idle, look: { x: -0.6, z: 2 } }
+      - { t: 0.322, x: 0.15, z: 1.35, action: idle, look: { x: -0.6, z: 2 } }
+      - { t: 0.3578, x: 0, z: -0.8, action: walk }
+      - { t: 0.3894, x: 0, z: -2.7, action: walk }
+      - { t: 0.4224, x: 1.98, z: -2.78, action: walk }
+      - { t: 0.4302, x: 1.98, z: -3.25, y: -0.008, action: sit, look: { x: 1.98, z: -4 } }
+      - { t: 0.515, x: 1.98, z: -3.25, y: -0.008, action: sit, look: { x: 1.98, z: -4 }, thought: { en: "Guests from every side of the mountains. What a Yule.", es: "Invitados de todas partes de las montañas. Vaya Yule." } }
+      - { t: 0.62, x: 1.98, z: -3.25, y: -0.008, action: sit, look: { x: 1.98, z: -4 }, thought: { en: "Fewer goblins in the mountains. The wild breathes easier.", es: "Quedan pocos trasgos en las montañas. Estas tierras respiran mejor." } }
+      - { t: 0.783, x: 1.98, z: -3.25, y: -0.008, action: sit, look: { x: 1.98, z: -4 } }
+      - { t: 0.7908, x: 1.98, z: -2.78, action: walk }
+      - { t: 0.8221, x: 0.1, z: -2.7, action: walk }
+      - { t: 0.8405, x: 0, z: -1.6, action: walk }
+      - { t: 0.8878, x: -0.5, z: 1.2, action: walk }
+      - { t: 0.9146, x: -1.1, z: 2.7, action: walk }
+      - { t: 0.939, x: -1.3, z: 4.15, action: walk }
+      - { t: 0.9558, x: -1.45, z: 5.15, action: walk }
+      - { t: 0.9816, x: -3, z: 5.15, action: idle, look: { x: -5, z: 5.15 } }
   - characterId: beorn
     keyframes:
-      - { t: 0, x: -1.35, z: 9.8, action: walk, thought: { en: "I will walk with them as far as my own door.", es: "Caminaré con ellos hasta mi propia puerta." } }
-      - { t: 0.078, x: -1.35, z: 5.9, action: walk }
-      - { t: 0.128, x: -1.35, z: 3.4, action: idle }
-      - { t: 0.2, x: -1.35, z: 3.4, action: idle, thought: { en: "Stay the winter. My house is wide.", es: "Quedaos el invierno. Mi casa es grande." } }
-      - { t: 0.255, x: -1.35, z: 3.4, action: idle }
-      - { t: 0.3148, x: -0.3, z: 0.6, action: walk }
-      - { t: 0.3395, x: 0, z: -0.6, action: walk }
-      - { t: 0.3715, x: 0, z: -2.2, action: walk }
-      - { t: 0.3847, x: 0.1, z: -2.85, action: walk }
-      - { t: 0.4497, x: 3.35, z: -2.85, action: walk }
-      - { t: 0.474, x: 3.17, z: -4.05, action: talk, thought: { en: "Eat, drink, sing. It is Yule!", es: "¡Comed, bebed, cantad! ¡Es Yule!" } }
-      - { t: 0.62, x: 3.17, z: -4.05, action: idle, thought: { en: "No goblin dares come near my land now.", es: "Ningún trasgo se atreve ya a acercarse a mis tierras." } }
-      - { t: 0.79, x: 3.17, z: -4.05, action: idle }
-      - { t: 0.81, x: 3.17, z: -4.05, action: idle }
-      - { t: 0.8343, x: 3.35, z: -2.85, action: walk }
-      - { t: 0.8977, x: 0.2, z: -2.5, action: walk }
-      - { t: 0.9161, x: 0, z: -1.6, action: walk }
-      - { t: 0.9684, x: -0.3, z: 1, action: talk, thought: { en: "Come back some day. There will be honey.", es: "Volved algún día. Habrá miel." } }
+      - { t: 0, x: -1.7, z: 6.35, action: idle, thought: { en: "I will walk with them as far as my own door.", es: "Caminaré con ellos hasta mi propia puerta." } }
+      - { t: 0.002, x: -1.7, z: 6.35, action: idle }
+      - { t: 0.0329, x: -1.5, z: 4.5, action: walk }
+      - { t: 0.0393, x: -1.35, z: 4.15, action: walk }
+      - { t: 0.0684, x: -1.45, z: 2.4, action: idle, look: { x: -0.5, z: 1.9 } }
+      - { t: 0.262, x: -1.45, z: 2.4, action: talk, look: { x: -0.45, z: 1.9 }, thought: { en: "Stay the winter. My house is wide.", es: "Quedaos el invierno. Mi casa es grande." } }
+      - { t: 0.285, x: -1.45, z: 2.4, action: talk, look: { x: -0.45, z: 1.9 } }
+      - { t: 0.3256, x: -0.2, z: 0.3, action: walk }
+      - { t: 0.3475, x: 0, z: -1, action: walk }
+      - { t: 0.3755, x: 0, z: -2.68, action: walk }
+      - { t: 0.4278, x: 3.15, z: -2.65, action: walk }
+      - { t: 0.4505, x: 3.34, z: -4, y: -0.001, action: sit, look: { x: 0, z: -4 } }
+      - { t: 0.54, x: 3.34, z: -4, y: -0.001, action: sit, look: { x: 0, z: -4 }, thought: { en: "Eat, drink, sing. It is Yule!", es: "¡Comed, bebed, cantad! ¡Es Yule!" } }
+      - { t: 0.68, x: 3.34, z: -4, y: -0.001, action: sit, look: { x: 0, z: -4 }, thought: { en: "No goblin dares come near my land now.", es: "Ningún trasgo se atreve ya a acercarse a mis tierras." } }
+      - { t: 0.792, x: 3.34, z: -4, y: -0.001, action: sit, look: { x: 0, z: -4 } }
+      - { t: 0.8147, x: 3.15, z: -2.65, action: walk }
+      - { t: 0.8671, x: 0, z: -2.68, action: walk }
+      - { t: 0.885, x: 0, z: -1.6, action: walk }
+      - { t: 0.9219, x: -0.3, z: 0.6, action: walk }
+      - { t: 0.9492, x: -0.65, z: 2.2, action: talk, look: { x: -1.4, z: 5 } }
+      - { t: 0.962, x: -0.65, z: 2.2, action: talk, look: { x: -1.4, z: 5 }, thought: { en: "Come back some day. There will be honey.", es: "Volved algún día. Habrá miel." } }
+# The ponies come after them: left on the lawn for the winter, and after them again in spring.
+beasts:
+  - id: pony-bilbo
+    model: props/pony/pony-bay.glb
+    scale: 0.82
+    keyframes:
+      - { t: 0, x: -1.25, z: 8.05 }
+      - { t: 0.002, x: -1.25, z: 8.05 }
+      - { t: 0.0669, x: -1.35, z: 4.15 }
+      - { t: 0.0814, x: -1.15, z: 3.3 }
+      - { t: 0.121, x: -3.5, z: 2.9, look: { x: 0, z: 2.5 } }
+      - { t: 0.964, x: -3.5, z: 2.9, look: { x: 0, z: 2.5 } }
+      - { t: 1, x: -1.446, z: 3.585 }
+  - id: pony-chests
+    model: props/pony/pony-dun-chests.glb
+    keyframes:
+      - { t: 0, x: -1.3, z: 9.05 }
+      - { t: 0.002, x: -1.3, z: 9.05 }
+      - { t: 0.0835, x: -1.35, z: 4.15 }
+      - { t: 0.098, x: -1.15, z: 3.3 }
+      - { t: 0.1207, x: -2.5, z: 3.1, look: { x: 0, z: 2.5 } }
+      - { t: 0.944, x: -2.5, z: 3.1, look: { x: 0, z: 2.5 } }
+      - { t: 0.9641, x: -1.4, z: 3.6 }
+      - { t: 0.9733, x: -1.35, z: 4.15 }
+      - { t: 0.9899, x: -1.4, z: 5.15 }
+      - { t: 0.9999, x: -2, z: 5.2 }
+  - id: pony-gandalf
+    model: props/pony/pony-grey.glb
+    keyframes:
+      - { t: 0, x: -1.35, z: 10.05 }
+      - { t: 0.002, x: -1.35, z: 10.05 }
+      - { t: 0.1001, x: -1.35, z: 4.15 }
+      - { t: 0.1146, x: -1.15, z: 3.3 }
+      - { t: 0.1494, x: -2.7, z: 1.9, look: { x: 0, z: 2.5 } }
+      - { t: 0.98, x: -2.7, z: 1.9, look: { x: 0, z: 2.5 } }
+      - { t: 1, x: -1.97, z: 2.855 }
+# The guests from all the lands around: woodmen, who bring no arms to a feast.
+armies:
+  - faction: woodmen
+    size: small
+    unarmed: true
+    keyframes:
+      - { t: 0, x: -1.35, z: 7.9, action: idle }
+      - { t: 0.358, x: -1.35, z: 7.9, action: idle }
+      - { t: 0.4204, x: -1.35, z: 4.15, action: walk }
+      - { t: 0.4416, x: -1.1, z: 2.9, action: walk }
+      - { t: 0.4748, x: -1.15, z: 0.9, action: walk }
+      - { t: 0.69, x: -1.15, z: 0.9, action: idle }
+      - { t: 0.7233, x: -1.1, z: 2.9, action: walk }
+      - { t: 0.7445, x: -1.35, z: 4.15, action: walk }
+      - { t: 0.8068, x: -1.35, z: 7.9, action: walk }
+  - faction: woodmen
+    size: small
+    unarmed: true
+    keyframes:
+      - { t: 0, x: -1.35, z: 7.9, action: idle }
+      - { t: 0.384, x: -1.35, z: 7.9, action: idle }
+      - { t: 0.4464, x: -1.35, z: 4.15, action: walk }
+      - { t: 0.4676, x: -1.1, z: 2.9, action: walk }
+      - { t: 0.5066, x: 0.95, z: 1.75, action: walk }
+      - { t: 0.668, x: 0.95, z: 1.75, action: idle }
+      - { t: 0.7071, x: -1.1, z: 2.9, action: walk }
+      - { t: 0.7283, x: -1.35, z: 4.15, action: walk }
+      - { t: 0.7906, x: -1.35, z: 7.9, action: walk }
