@@ -122,6 +122,7 @@ front_parts = []       # and its south and east walls, which are between the sce
 snow_parts = []        # winter on the ground, hedge, hives and oaks: sunk away in summer
 roofsnow_parts = []    # and on the roofs, which lifts with them
 axe_parts = []         # Beorn's axe standing by the chopping block, until it is sunk away
+flower_parts = []      # the beds by the lane and the bees' clover: sunk away while the snow lies
 gate_leaf = []         # the gate in the hedge: hinged, so the site can swing it open
 
 
@@ -517,6 +518,7 @@ def bee_pastures():
 def clover_patch(cx, cz, rx, rz, n, seed):
     """Clover in flower: a low leaf and a white or pink head, which is what the bees are for."""
     rnd = lp.seeded(seed)
+    into(flower_parts)
     for k in range(n):
         a, d = rnd.uniform(0, 6.28), math.sqrt(rnd.uniform(0, 1))
         x, z = cx + math.cos(a) * rx * d, cz + math.sin(a) * rz * d
@@ -529,6 +531,7 @@ def clover_patch(cx, cz, rx, rz, n, seed):
         if k % 2:
             bl((x + 0.02, y + 0.115, z), (0.035, 0.038, 0.035),
                CLOVER_PINK if k % 3 else CLOVER_WHITE, subdiv=0)
+    out_of()
 
 
 def paddock():
@@ -589,8 +592,10 @@ def flower_lane():
             L = math.hypot(dx, dz) or 1.0
             px = x - dz / L * 0.78 * side
             pz = z + dx / L * 0.78 * side
+            into(flower_parts)
             flowers(px, pz, 0.34, 0.34, 7, 300 + k * 2 + (side > 0),
                     ('white', 'yellow', 'blue') if k % 2 else ('pink', 'white', 'red'))
+            out_of()
 
 
 def oaks():
@@ -664,6 +669,18 @@ def hedge_snow():
                 x, z = ax + (bx_ - ax) * t, az + (bz - az) * t
                 if math.dist((x, z), GATE) >= 0.95:
                     bl((x, base_height(x, z) + 0.9, z), (0.27, 0.1, 0.24), SNOW, subdiv=0)
+
+
+def painted_part(name, parts):
+    """Parts of many colours as one painted mesh: a part the site hides is drawn as exported, so
+    each material of it would be a draw call of its own."""
+    painted = kit.Painted()
+    for part in parts:
+        colour = tuple(part.mat.diffuse_color[:3])
+        for face in part.bm.faces:
+            painted.face([v.co.copy() for v in face.verts], colour)
+        part.bm.free()
+    return kit.finish_painted(name, painted)
 
 
 def winter(trees):
@@ -753,7 +770,8 @@ def main():
     roofsnow = lp.finish('sink-roofsnow', roofsnow_parts)
     roofsnow.parent = roof
     axe = lp.finish('sink-axe', axe_parts)
-    objs += [decor, roof, front, leaf, snow, roofsnow, axe]
+    blooms = painted_part('sink-flowers', flower_parts)
+    objs += [decor, roof, front, leaf, snow, roofsnow, axe, blooms]
     tris = triangles(objs)
 
     empties = [
