@@ -4,12 +4,15 @@
 // a dynamic import() from dioramaStage.ts, so it shares the models chunk.
 //
 // What the kit names (scripts/models/blender/shire.py): `terrain` and `walk` (walkable ground), materials
-// `glow-*` (lit by `Light.lamps`; `glow-fire*` by `Light.hearth`), objects `cover-*` (lifted away by `reveal`, scene/reveal.ts)
+// `glow-*` (lit by `Light.lamps`; `glow-fire*` by `Light.hearth`), objects `cover-*` (lifted away by `reveal`, scene/reveal.ts),
+// `burn-*` and `sink-*` (charred or gone under by `kit`, scene/kitState.ts; docs/DESIGN.md §9.7)
 // and empty markers `fx-smoke`, `fx-spray`, `fx-fireflies-*`, `fx-lamp-*`, `fx-fire`. Story state
-// comes from the light and the reveal (both functions of t); `ambient` seconds only move the
-// smoke, spray, flames and fireflies.
+// comes from the light, the reveal and the kit's state (all functions of t); `ambient` seconds
+// only move the smoke, spray, flames and fireflies.
 
 import * as THREE from 'three';
+import { KIT_PART } from '../data/types';
+import { fireLightAt, sinkFade } from './kitState';
 import { fireAt, type Light } from './lighting';
 import { loadModel } from './models';
 import { QUALITY, type QualitySettings } from './quality';
@@ -26,8 +29,9 @@ export interface SetInstance {
   /**
    * `figures`: where the characters stand at this t (a door opens while one is near it).
    * `reveal`: how far each `cover-*` has lifted at this t (scene/reveal.ts).
+   * `kit`: how far each `burn-*` has burnt and each `sink-*` gone under (scene/kitState.ts).
    */
-  update(light: Light, ambient: number, figures: readonly THREE.Vector3[], reveal?: Reveal): void;
+  update(light: Light, ambient: number, figures: readonly THREE.Vector3[], reveal?: Reveal, kit?: ReadonlyMap<string, number>): void;
   dispose(): void;
 }
 
@@ -37,6 +41,17 @@ export interface SetInstance {
  * loses its shape. It fades as it goes, so what is left is a hint of the Hill over the scene.
  */
 const LIFT = 0.55;
+
+/** What a burnt thing's colour goes towards, and how far towards it when burnt out. */
+const CHAR = new THREE.Color('#241c18');
+const CHARRED = 0.85;
+/** How far a part leans as it goes under, radians: a few degrees, enough to read as foundering. */
+const TILT = (8 * Math.PI) / 180;
+/** A burning part's own light on its flames, against the hearth's full 2 (`fireAt`). */
+const BLAZE = 2;
+
+/** The parts a thing of the kit belongs to, itself counted: the names that burn it and sink it. */
+interface Parted { burn: string[]; sink: string[] }
 
 /** A tiny repeatable hash in [0, 1). */
 function rnd(i: number, k: number): number {
@@ -59,6 +74,17 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
   const ground = new Set<THREE.Object3D>();
   for (const name of ['terrain', 'walk']) object.getObjectByName(name)?.traverse((o) => ground.add(o));
 
+  // What each thing of the kit belongs to: a part is named once, and everything under it goes with it.
+  const partsOver = (o: THREE.Object3D): Parted => {
+    const over: Parted = { burn: [], sink: [] };
+    for (let p: THREE.Object3D | null = o; p && p !== object; p = p.parent) {
+      const kind = KIT_PART.exec(p.name)?.[1];
+      if (kind === 'burn' || kind === 'sink') over[kind].push(p.name);
+    }
+    return over;
+  };
+  const parted = (o: THREE.Object3D) => { const over = partsOver(o); return over.burn.length + over.sink.length > 0; };
+
   // Glowing materials: their own copies, so the cached model stays untouched.
   const glows: { mat: THREE.MeshStandardMaterial; base: number; fire: boolean }[] = [];
   const copies = new Map<THREE.Material, THREE.Material>();
@@ -68,7 +94,7 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
     mesh.castShadow = !ground.has(mesh);
     mesh.receiveShadow = true;
     const swap = (m: THREE.Material) => {
-      if (!m.name.startsWith('glow-')) return m;
+      if (!m.name.startsWith('glow-') || parted(mesh)) return m; // a part's are lit with the part
       let c = copies.get(m);
       if (!c) {
         const mat = (m as THREE.MeshStandardMaterial).clone();
@@ -89,41 +115,52 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
     return out;
   };
 
-  // Warm lights at the lamps, a flickering one at the hearth.
-  const lamps: { light: THREE.PointLight; fire: boolean }[] = [];
-  for (const m of [...marker('fx-lamp-'), ...marker('fx-fire').filter((o) => o.name === 'fx-fire')]) {
-    const fire = m.name === 'fx-fire';
-    const light = new THREE.PointLight(fire ? '#ff8a3a' : '#ffbe70', 0, fire ? 3.2 : 3.6, 1.6);
+  // Warm lights at the lamps. One on a part goes out as the part burns or founders; it is never
+  // hidden, since a light more or less on screen compiles every material again.
+  const lamps = marker('fx-lamp-').map((m) => {
+    const light = new THREE.PointLight('#ffbe70', 0, 3.6, 1.6);
     m.add(light);
-    lamps.push({ light, fire });
-  }
+    return { light, over: partsOver(m) };
+  });
+
+  // One fire light for the whole set, if it has a hearth or anything that burns with a fire
+  // marker: flickering, at the hearth, or among the fires (`fireLightAt`).
+  const fireMarks = marker('fx-fire').filter((o) => !o.name.startsWith('fx-fire-reach'));
+  const hearthMark = fireMarks.find((o) => o.name === 'fx-fire' && !parted(o));
+  const blazes = fireMarks.map((mark) => ({ mark, over: partsOver(mark) })).filter((f) => f.over.burn.length);
+  const fireLight = hearthMark || blazes.length ? new THREE.PointLight('#ff8a3a', 0, 3.2, 1.6) : undefined;
+  // It moves only where something burns; otherwise it hangs on the hearth's marker.
+  if (fireLight) (blazes.length ? object : hearthMark!).add(fireLight);
+  const at = (o: THREE.Object3D) => object.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
 
   // How far the fire's own room goes: the kit puts `fx-fire-reach` at its farthest corner, and
   // the fire's light is not let past it (a point light does not stop at a wall). Without the
   // marker the fire reaches as far as it likes.
   let room: number | undefined;
-  const fireMark = marker('fx-fire').find((o) => o.name === 'fx-fire');
   const edge = marker('fx-fire-reach')[0];
-  if (fireMark && edge) {
-    object.updateMatrixWorld(true);
-    room = fireMark.getWorldPosition(new THREE.Vector3()).distanceTo(edge.getWorldPosition(new THREE.Vector3()));
+  object.updateMatrixWorld(true); // where everything stands as built
+  if (hearthMark && edge) {
+    room = hearthMark.getWorldPosition(new THREE.Vector3()).distanceTo(edge.getWorldPosition(new THREE.Vector3()));
   }
 
   // Smoke: faceted puffs rising from the chimney, drifting, growing and fading.
   const smokeMat = new THREE.MeshStandardMaterial({ color: '#d8d4cc', flatShading: true, transparent: true, depthWrite: false, roughness: 1 });
+  const reekMat = smokeMat.clone(); // what rises from a part on fire: darker than a chimney's
+  reekMat.color.set('#7a716a');
   const puffGeo = new THREE.IcosahedronGeometry(0.12, 0);
-  owned.push(smokeMat, puffGeo);
+  owned.push(smokeMat, reekMat, puffGeo);
   const smoke = marker('fx-smoke').map((m) => {
+    const over = partsOver(m);
     const group = new THREE.Group();
     const puffs = Array.from({ length: SMOKE_PUFFS }, (_, i) => {
-      const puff = new THREE.Mesh(puffGeo, smokeMat.clone());
+      const puff = new THREE.Mesh(puffGeo, (over.burn.length ? reekMat : smokeMat).clone());
       owned.push(puff.material as THREE.Material);
       puff.rotation.set(rnd(i, 1) * 6, rnd(i, 2) * 6, 0);
       group.add(puff);
       return puff;
     });
     m.add(group);
-    return puffs;
+    return { puffs, over };
   });
 
   // Spray at the foot of the waterfall, and fireflies: soft points.
@@ -177,9 +214,77 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
     return { c, name: c.name.slice('cover-'.length), rest: c.position.y, height, mats, shown: true };
   });
 
+  // The parts' own surfaces (after the covers: a mesh under one already has its copy, which the
+  // cover fades). Each gets materials of its own, tinted and faded with its part alone. Under a
+  // `burn-` part a `glow-fire*` surface is the fire itself: not there until the part catches, and
+  // grown from the foot of its object, so a flame rises where it was modelled.
+  const surfaces: {
+    mesh: THREE.Mesh; over: Parted; covered: boolean; shadow: boolean;
+    mats: { mat: THREE.MeshStandardMaterial; color: THREE.Color; glow: number; kind?: 'fire' | 'lamp' }[];
+    flame: boolean;
+  }[] = [];
+  object.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const over = partsOver(mesh);
+    if (!over.burn.length && !over.sink.length) return;
+    let covered = false;
+    for (let p: THREE.Object3D | null = mesh; p && p !== object; p = p.parent) covered ||= p.name.startsWith('cover-');
+    const own = (m: THREE.Material) => {
+      const mat = (covered ? m : m.clone()) as THREE.MeshStandardMaterial;
+      if (!covered) owned.push(mat);
+      // Transparent from the start, as a cover is: no shader is compiled when it begins to fade.
+      if (over.sink.length) mat.transparent = true;
+      const kind = mat.name.startsWith('glow-fire') ? 'fire' as const : mat.name.startsWith('glow-') ? 'lamp' as const : undefined;
+      return { mat, color: mat.color.clone(), glow: mat.emissiveIntensity || 1, kind };
+    };
+    const mats = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).map(own);
+    mesh.material = Array.isArray(mesh.material) ? mats.map((m) => m.mat) : mats[0].mat;
+    const flame = over.burn.length > 0 && mats.every((m) => m.kind === 'fire');
+    if (flame) mesh.castShadow = false;
+    surfaces.push({ mesh, over, covered, shadow: mesh.castShadow, mats, flame });
+  });
+
+  // Moving a thing of the kit about a point of the set, from where it was built: its matrix is
+  // written whole, since a packed mesh carries its own scale and offset.
+  const mover = (o: THREE.Object3D, pivot: THREE.Vector3) => {
+    const built = o.matrixWorld.clone();
+    const toParent = o.parent!.matrixWorld.clone().invert();
+    o.matrixAutoUpdate = false;
+    const about = new THREE.Matrix4(), back = new THREE.Matrix4().makeTranslation(pivot.clone().negate());
+    return (turn: THREE.Quaternion, scale: number, drop: number) => {
+      about.compose(new THREE.Vector3(pivot.x, pivot.y - drop, pivot.z), turn, new THREE.Vector3().setScalar(scale));
+      o.matrix.multiplyMatrices(toParent, about).multiply(back).multiply(built);
+      o.matrixWorldNeedsUpdate = true;
+    };
+  };
+  const foot = (box: THREE.Box3) => box.getCenter(new THREE.Vector3()).setY(box.min.y);
+  const upright = new THREE.Quaternion();
+
+  // Each object's flames grow from their one foot.
+  const clusters = new Map<THREE.Object3D, THREE.Box3>();
+  for (const { mesh, flame } of surfaces) {
+    if (!flame) continue;
+    const box = clusters.get(mesh.parent!) ?? new THREE.Box3();
+    clusters.set(mesh.parent!, box.expandByObject(mesh));
+  }
+  const flames = surfaces.filter((s) => s.flame)
+    .map(({ mesh, over }) => ({ move: mover(mesh, foot(clusters.get(mesh.parent!)!)), over }));
+
+  // What sinks: down by its own height, leaning the way its name says.
+  const sinking = marker('sink-').filter((o) => KIT_PART.test(o.name)).map((o) => {
+    const box = new THREE.Box3().setFromObject(o);
+    const way = rnd([...o.name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0), 5) * Math.PI * 2;
+    const axis = new THREE.Vector3(Math.cos(way), 0, Math.sin(way));
+    return { name: o.name, axis, height: box.max.y - box.min.y, move: mover(o, foot(box)), lean: new THREE.Quaternion() };
+  });
+
   return {
     object,
-    update(light, ambient, figures, reveal = SHUT) {
+    update(light, ambient, figures, reveal = SHUT, kit) {
+      const gone = (name: string) => kit?.get(name) ?? 0;
+      const burnt = (over: Parted) => Math.max(0, ...over.burn.map(gone));
+      const left = (over: Parted) => over.sink.reduce((seen, name) => seen * sinkFade(gone(name)), 1);
       for (const cover of covers) {
         const lift = liftOf(reveal, cover.name);
         // Gone once it is all but lifted: a fully faded mesh still costs a draw call and still
@@ -200,23 +305,60 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
         for (const f of figures) near = Math.min(near, Math.hypot(f.x - centre.x, f.z - centre.z));
         d.rotation.y = rest + 1.7 * doorOpen(near);
       }
+      for (const s of sinking) {
+        const amount = gone(s.name);
+        s.move(s.lean.setFromAxisAngle(s.axis, TILT * amount), 1, amount * s.height);
+      }
       const hearth = fireAt(light, room);
+      for (const f of flames) {
+        const burn = burnt(f.over);
+        f.move(upright, 0.2 + 0.8 * burn, 0);
+      }
+      const flare = 0.85 + 0.15 * Math.sin(ambient * 9.1) * Math.sin(ambient * 5.3 + 1);
+      for (const { mesh, over, covered, shadow, mats, flame } of surfaces) {
+        const burn = burnt(over), fade = left(over);
+        // Switched off by its materials, never by `mesh.visible`: that would take with it any lamp
+        // hung under the mesh, and a light more or less compiles every material again.
+        const seen = fade > 0.005 && (!flame || burn > 0.005);
+        // A cover has just set its own opacity and shadow; the part only takes away from them.
+        if (over.sink.length) mesh.castShadow = (covered ? mesh.castShadow : shadow) && fade >= 1;
+        if (flame) mesh.castShadow = false;
+        for (const { mat, color, glow, kind } of mats) {
+          mat.visible = seen;
+          if (over.sink.length) mat.opacity = (covered ? mat.opacity : 1) * fade;
+          const blazing = kind === 'fire' && over.burn.length > 0;
+          if (over.burn.length && !blazing) mat.color.copy(color).lerp(CHAR, CHARRED * burn);
+          if (blazing) mat.emissiveIntensity = glow * BLAZE * burn * flare;
+          else if (kind === 'fire') mat.emissiveIntensity = glow * hearth.emissive * flare;
+          else if (kind === 'lamp') mat.emissiveIntensity = glow * light.lamps * 1.6 * (1 - burn);
+        }
+      }
       for (const g of glows) {
         const flicker = g.fire ? 0.85 + 0.15 * Math.sin(ambient * 9.1) * Math.sin(ambient * 5.3 + 1) : 1;
         // fires always glow a little; windows and lamps only as the light goes
         g.mat.emissiveIntensity = g.base * (g.fire ? hearth.emissive : light.lamps * 1.6) * flicker;
       }
-      for (const l of lamps) {
-        const flicker = l.fire ? 0.8 + 0.2 * Math.sin(ambient * 11.3) * Math.sin(ambient * 6.7 + 2) : 1;
-        l.light.intensity = (l.fire ? hearth.intensity : 5 * light.lamps) * flicker;
-        if (l.fire) l.light.distance = hearth.reach;
+      for (const l of lamps) l.light.intensity = 5 * light.lamps * (1 - burnt(l.over)) * left(l.over);
+      if (fireLight) {
+        const fire = fireLightAt(
+          hearthMark && { intensity: hearth.intensity, reach: hearth.reach, at: at(hearthMark) },
+          blazes.map((f) => ({ amount: burnt(f.over) * left(f.over), at: at(f.mark) })),
+        );
+        const flicker = 0.8 + 0.2 * Math.sin(ambient * 11.3) * Math.sin(ambient * 6.7 + 2);
+        fireLight.intensity = (fire?.intensity ?? 0) * flicker;
+        if (fire) fireLight.distance = fire.reach;
+        if (blazes.length) fireLight.position.copy(fire?.at ?? at(blazes[0].mark));
       }
-      for (const puffs of smoke) {
+      for (const { puffs, over } of smoke) {
+        // Smoke from a burning part is as much as the part burns; a chimney's goes with its house.
+        const burn = over.burn.length ? burnt(over) : 1;
+        const much = burn * left(over);
         puffs.forEach((p, i) => {
           const age = (ambient * 0.18 + i / SMOKE_PUFFS) % 1;
+          p.visible = much > 0.005;
           p.position.set(Math.sin(i * 2.1 + ambient * 0.5) * 0.08 + age * 0.9, age * 1.8, Math.cos(i * 1.7) * 0.08 + age * 0.35);
-          p.scale.setScalar(0.6 + age * 2.2);
-          (p.material as THREE.MeshStandardMaterial).opacity = 0.55 * Math.sin(Math.PI * Math.min(1, age * 1.15));
+          p.scale.setScalar((0.6 + age * 2.2) * (over.burn.length ? 0.6 + 0.8 * burn : 1));
+          (p.material as THREE.MeshStandardMaterial).opacity = 0.55 * much * Math.sin(Math.PI * Math.min(1, age * 1.15));
         });
       }
       for (const pts of spray) {

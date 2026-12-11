@@ -234,6 +234,27 @@ another stays shut, and a key pair in reverse shuts it again. The build checks t
 the covers the kit really has, and only an event with a `set` can have a `reveal`. See
 `docs/DESIGN.md` §9.4.
 
+### `kit`: parts that burn and sink
+
+A kit names what can go: objects called `burn-<name>` and `sink-<name>`. `kit` says how far gone
+each is at each moment, from `amount` 0 (as built) to 1 (burnt out, or gone under), eased between
+that part's own keys.
+
+```yaml
+kit:
+  - { t: 0.30, part: burn-hall, amount: 0 }    # the roof catches
+  - { t: 0.55, part: burn-hall, amount: 1 }    # burnt black
+  - { t: 0.60, part: sink-jetty, amount: 0 }
+  - { t: 0.80, part: sink-jetty, amount: 1 }   # and under the lake
+```
+
+A burning part chars, its flames grow, its smoke thickens and its lamps go out; a sinking part
+goes down by its own height, leaning, and fades. A place already in ruins is one key,
+`{ t: 0, part: burn-hall, amount: 1 }`, and no fire: a kit that shows a house both ablaze and
+burnt out keeps its flames in a part of their own (`burn-hall-fire`), which the ruin never names.
+The build checks each name against the kit, and only an event with a `set` can have a `kit`. See
+`docs/DESIGN.md` §9.7.
+
 ### `sound`: what the scene does
 
 An event's **ambience** needs nothing written here: the wind, the leaves, the birds, the crickets,
