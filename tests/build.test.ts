@@ -125,6 +125,23 @@ const turnsToStone = (...clips: string[]): Change[] => [
   { file: STAGING, replace: ['  - characterId: bilbo\n', `  - characterId: bilbo\n    becomes: { t: 0.5, model: ${STONE} }\n`] },
 ];
 
+/** The party's staging with Gandalf flying Bilbo to x = 2, `end` above the ground, where Bilbo walks off. */
+const ride = (end: number): Change => ({ file: STAGING, write: `stage: diorama
+duration: 12
+narration: { door: 0, tea: 0.5 }
+beats: { knock: 0.1 }
+tracks:
+  - characterId: gandalf
+    keyframes:
+      - { t: 0, x: 0, z: 0, y: 3, action: fly }
+      - { t: 0.6, x: 2, z: 0, y: ${end}, action: fly }
+  - characterId: bilbo
+    keyframes:
+      - { t: 0, x: 0, z: 0, y: 3.6, action: sit }
+      - { t: 0.6, x: 2, z: 0, y: ${end + 0.6}, action: sit }
+      - { t: 0.9, x: 4, z: 0, action: walk }
+` });
+
 /** Build a copy of the valid fixture with some changes applied. */
 let n = 0;
 function buildWith(changes: Change[]): BuildResult {
@@ -960,6 +977,7 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'animated with a keyframe action the model has no clip for', changes: animatedBut({ file: STAGING, replace: ['action: talk }', 'action: fight }'] }), error: `status "animated": "gandalf" does fight, and assets/${TEST_MODEL} has no "fight" clip` },
   { name: 'animated with a move the model has no clip for', changes: animatedBut({ file: STAGING, replace: ['x: -0.5, z: 0.5, action: walk', 'x: -0.5, z: 0.5, action: run'] }), error: '"gandalf" does run' },
   { name: 'animated with a flight the model has no clip for', changes: animatedBut({ file: STAGING, replace: ['x: -0.5, z: 0.5, action: walk', 'x: -0.5, z: 0.5, action: fly'] }), error: `status "animated": "gandalf" does fly, and assets/${TEST_MODEL} has no "fly" clip` },
+  { name: 'a rider getting down in mid-air', changes: [ride(2)], error: 'bilbo gets down in mid-air at keyframes[2]: "gandalf", which carries them, is not down under them' },
   { name: 'a flier setting down with a walk', changes: [{ file: STAGING, replace: ['z: -1.5, action: talk }\n      - { t: 0.8', 'z: -1.5, y: 1, action: fly }\n      - { t: 0.8'] }], error: 'tracks[1].keyframes[2]: walks or runs down from the air' },
   { name: 'animated with a second model missing a clip', changes: animatedBut(...turnsToStone('idle')), error: `"bilbo" does walk, and assets/${STONE} has no "walk" clip` },
   { name: 'animated without an English recording', changes: animatedBut({ file: `${PARTY}/audio/en.yaml`, remove: true }, { file: `${PARTY}/audio/en.mp3`, remove: true }), error: 'status "animated" needs a recording in en' },
@@ -991,6 +1009,10 @@ describe('status animated', () => {
     ));
     expect(r.errors).toEqual([]);
     expect(r.warnings.filter((w) => w.includes('test-figure.glb'))).toEqual([]);
+  });
+
+  it('lets a rider walk off a flier that has landed', () => {
+    expect(buildWith([ride(0)]).errors).toEqual([]);
   });
 
   it('asks none of this of a staged event', () => {

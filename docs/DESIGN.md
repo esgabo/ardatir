@@ -1376,9 +1376,12 @@ ground cannot say is that a character is standing **on** something the kit built
   figure seated at both ends of a move is carried: it stays seated and takes the same kind of
   line, so one sharing its carrier's keyframes stays on its back. Nothing in the air makes a
   footstep or opens a door, and a flier's contact shadow stays on the ground and fades out a
-  figure's height up (the sun's shadow still says where it is). The build refuses a move that
-  leaves the air without saying `fly`, which would walk down through nothing. A rider on a
-  *walking* carrier would not follow the ground; no scene has one.
+  figure's height up (the sun's shadow still says where it is). All of that holds for the whole
+  ride, hovering as much as flying (`aloft`). The build refuses a move that leaves the air without
+  saying `fly`, which would walk down through nothing, and a rider who gets down while the flier
+  that carried them is not down under them. The crowding check compares heights as drawn; the build
+  has no kit's ground and takes it for level, so the kit tests run it again on the kit's own. A
+  rider on a *walking* carrier would not follow the ground; no scene has one.
 - **Pace** (#222, #252): in the kit events walks are 1.0 to 1.6 m/s and runs 1.6 to 4.5, on the
   muted clock and on each recording (`tests/groundStaging.test.ts`). Flights have no band.
 - **Facing is `look`** (#108): a keyframe may name a point on the ground to face from then on.
