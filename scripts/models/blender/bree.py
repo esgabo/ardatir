@@ -6,12 +6,14 @@ Writes the raw export (default `out/models/prancing-pony.glb`); `npm run model:p
 into `assets/kits/bree/prancing-pony.glb`, which an event's staging names as its `set:`.
 
 Our own design, from the books' words (Unfinished Tales, "The Quest of Erebor"; The Fellowship of
-the Ring, book I ch. 9): a tall brick inn with a jettied upper storey under a shingled roof, its
-door on the yard and a painted sign of a white pony rearing up. In front of it a flagged yard
-closed by a low fence on the Great East Road, which runs along the near edge of the tile; behind
-and beside it the stable shed, a well and a cart, and the trees of Bree-land. Not the Green Dragon
-(`bywater.py`): brick and shingle where that is timber and thatch, a front on a road where that is
-an inn at the end of a lane. Its timber panels are the Dragon's (`timber_panel`).
+the Ring, book I ch. 9): a stone inn with its front straight on the Great East Road, a wide arch
+through the front (east of the door, which is reached by a few broad steps) into a flagged court
+behind it, a lamp over the arch and the painted sign of a white pony rearing up hung over the Road
+from it. The inn is the west wing; the stable is the east wing, with the court between them. The
+Road runs along the front, with a hedge on its far side. Not the Green Dragon (`bywater.py`):
+stone and shingle where that is timber and thatch, a front on a road where that is an inn at the
+end of a lane. (The first kit had a brick front behind a fenced yard: the review of PR 374 sent it
+back to the book, #287.)
 
 One event plays here: Gandalf and Thorin meet on the Road and sit late in the common room (meeting-in-bree).
 The room is the ground floor, under two covers the staging lifts like the lid off a doll's house
@@ -36,13 +38,12 @@ import kit  # noqa: E402
 import lowpoly as lp  # noqa: E402
 from kit import *  # noqa: E402,F403  (the shared tile pieces: see kit.py)
 from kit import _hash  # noqa: E402
-from bywater import timber_panel  # noqa: E402  (the inn's plaster panels in a dark frame, facing +z)
 
 ROOT = Path(__file__).resolve().parents[3]
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 
-BRICK = lp.material('brick', '#9a5a43')
-BRICK_DARK = lp.material('brick_dark', '#844a38')
+ASHLAR = lp.material('ashlar', '#a89f8c')
+ASHLAR_DARK = lp.material('ashlar_dark', '#938a78')
 SHINGLE = lp.material('shingle', '#7a6350')
 SHINGLE_DARK = lp.material('shingle_dark', '#65503f')
 ROAD_EARTH = lp.material('road_earth', '#b79e72')
@@ -59,11 +60,13 @@ PIPE = lp.material('pipe', '#6a4a30')
 FLOOR = 0.42                              # the level of the whole inn and its yard
 INN = (-5.0, 1.6, -5.5, -1.7)             # x from, x to, z from (back), z to (the front wall)
 WALL_H = 1.5                              # the ground floor, above FLOOR
-UPPER_H = 0.85                            # the storey over it, a little proud of the front
-JUT = 0.16
+UPPER_H = 0.85                            # the storey over it, in the same stone, flush with the front
 EAVE = WALL_H + UPPER_H
 RIDGE = EAVE + 1.0
 DOOR_AT = (-1.5, 1.0)                        # the front door: centre x, width
+ARCH_AT = (2.6, 1.5)                      # the arch into the court: centre x, width
+ARCH_H = 1.05                             # up to where its head begins
+BAY = (1.6, 3.6, -2.7, -1.7)              # the gatehouse over it: x from, x to, z from, z to
 DOOR_H = 1.4
 HEARTH = (-3.0, -5.1)                     # the fire in the north wall: x, z
 TABLE = (-3.4, -1.9, -3.875, -3.125)      # the table by the fire: x from, x to, z from, z to
@@ -72,11 +75,10 @@ CHAIR = (-3.85, -3.5)                     # Gandalf's high chair at its west end
 CHAIR_SEAT = 0.44
 STOOL = (-1.45, -3.5)                     # Thorin's stool at its east end, seat 0.36
 STOOL_SEAT = 0.36
-ROAD = [(-7.4, 3.55), (-4.5, 3.7), (-1.5, 3.55), (1.8, 3.45), (4.5, 3.55), (7.4, 3.35)]
+ROAD = [(-7.4, 0.3), (-4.5, 0.4), (-1.5, 0.25), (1.8, 0.15), (4.5, 0.25), (7.4, 0.05)]   # along the front
 ROAD_W = 0.9                              # half its width
-YARD = (-6.0, 7.0, -1.7, 2.2)             # the paved yard in front of the inn
-GATE = (1.0, 3.8)                         # the gap in the yard fence, where the road comes in
-STABLE = (2.9, 6.0, -5.4, -3.1)           # the stable shed: x from, x to, z from, z to
+COURT = (1.7, 6.9, -5.6, -1.7)            # the flagged court behind the arch, between the inn and the stable
+STABLE = (4.4, 6.8, -5.4, -3.2)           # the stable wing: x from, x to, z from, z to
 
 roof_parts = []        # the upper storey, the beams, the roof, the chimney over the wall
 front_parts = []       # the front wall and the east wall of the ground floor, with the door's leaf
@@ -94,8 +96,8 @@ def rect_f(r, soft=0.5):
     return f
 
 
-platform_f = rect_f((INN[0] - 0.8, 7.5, INN[2] - 0.6, YARD[3] + 0.1), soft=0.8)
-yard_f = rect_f(YARD, soft=0.2)
+platform_f = rect_f((INN[0] - 0.8, 7.5, INN[2] - 0.6, 0.9), soft=0.8)
+court_f = rect_f(COURT, soft=0.2)
 inn_f = rect_f(INN, soft=0.12)
 
 
@@ -134,9 +136,9 @@ def ground_colour(x, z, seed):
     c = mix(c, HILL_C, 0.6 * smooth(-5.8, -7.2, z))
     c = mix(c, ROAD_C, 0.95 * (1 - smooth(ROAD_W * 0.8, ROAD_W * 1.25, road_d(x, z))))
     c = mix(c, ROAD_RUT, 0.4 * noise(x * 3.0, z * 0.9, 31) * (1 - smooth(0.2, 0.9, road_d(x, z))))
-    # the yard is flagged, in loose stones of two greys
+    # the court is flagged, in loose stones of two greys
     stone = mix(COBBLE, COBBLE_DARK, smooth(0.4, 0.6, noise(x * 2.6, z * 2.6, 37)))
-    c = mix(c, stone, 0.95 * yard_f(x, z))
+    c = mix(c, stone, 0.95 * court_f(x, z))
     f = inn_f(x, z)
     if f > 0.4:                                                          # boards inside the house
         c = mix(BOARD_C, BOARD_DARK, smooth(0.35, 0.65, noise(x * 1.1, z * 4.5, 41)))
@@ -156,16 +158,17 @@ def span(axis, lo, hi, c, y_lo, y_hi, thick, mat):
         bx((c, y, (lo + hi) / 2), (thick, y_hi - y_lo, hi - lo), mat)
 
 
-def brick_wall(axis, a0, a1, c, height, openings=(), thick=0.26):
-    """A brick wall in courses of two tones, with openings (centre, width, from height, to height) cut out."""
+def stone_wall(axis, a0, a1, c, height, openings=(), thick=0.26, base=0.0):
+    """A wall of dressed stone in courses of two tones, from `base` to `height`, with openings
+    (centre, width, from height, to height) cut out."""
     cuts = sorted(openings)
     pieces, at = [], a0
     for k, (mid, w, lo, hi) in enumerate(cuts):
-        pieces.append((at, mid - w / 2, 0.0, height))                       # the pier before the opening
-        pieces.append((mid - w / 2, mid + w / 2, 0.0, lo))                  # the sill under it
+        pieces.append((at, mid - w / 2, base, height))                      # the pier before the opening
+        pieces.append((mid - w / 2, mid + w / 2, base, lo))                 # the sill under it
         pieces.append((mid - w / 2, mid + w / 2, hi, height))               # the lintel over it
         at = mid + w / 2
-    pieces.append((at, a1, 0.0, height))
+    pieces.append((at, a1, base, height))
     for k, (lo_a, hi_a, lo_y, hi_y) in enumerate(pieces):
         if hi_a - lo_a < 0.01 or hi_y - lo_y < 0.01:
             continue
@@ -173,7 +176,7 @@ def brick_wall(axis, a0, a1, c, height, openings=(), thick=0.26):
         for i in range(n):
             y0 = lo_y + (hi_y - lo_y) * i / n
             y1 = lo_y + (hi_y - lo_y) * (i + 1) / n
-            span(axis, lo_a, hi_a, c, y0, y1, thick, BRICK if (i + k) % 2 else BRICK_DARK)
+            span(axis, lo_a, hi_a, c, y0, y1, thick, ASHLAR if (i + k) % 2 else ASHLAR_DARK)
 
 
 def window(axis, mid, c, y0, y1, w, lamp_side=1):
@@ -195,13 +198,13 @@ WIN_LO, WIN_HI = 0.6, 1.2
 def ground_floor():
     """The ground floor: back and west walls that stay, the front and east walls in their own cover."""
     x0, x1, z0, z1 = INN
-    brick_wall('x', x0, x1, z0, WALL_H)                                         # the back, blind
-    brick_wall('z', z0, z1, x0, WALL_H, openings=[((z0 + z1) / 2, 0.8, WIN_LO, WIN_HI)])   # the west end
+    stone_wall('x', x0, x1, z0, WALL_H)                                         # the back, blind
+    stone_wall('z', z0, z1, x0, WALL_H, openings=[((z0 + z1) / 2, 0.8, WIN_LO, WIN_HI)])   # the west end
     window('z', (z0 + z1) / 2, x0, WIN_LO, WIN_HI, 0.8, lamp_side=-1)
     into(front_parts)
-    brick_wall('x', x0, x1, z1, WALL_H,
+    stone_wall('x', x0, x1, z1, WALL_H,
                openings=[(DOOR_AT[0], DOOR_AT[1], 0.0, DOOR_H)] + [(m, w, WIN_LO, WIN_HI) for m, w in FRONT_WINDOWS])
-    brick_wall('z', z0, z1, x1, WALL_H, openings=[((z0 + z1) / 2 + 0.5, 0.8, WIN_LO, WIN_HI)])
+    stone_wall('z', z0, z1, x1, WALL_H, openings=[((z0 + z1) / 2 + 0.5, 0.8, WIN_LO, WIN_HI)])
     window('z', (z0 + z1) / 2 + 0.5, x1, WIN_LO, WIN_HI, 0.8, lamp_side=1)
     for m, w in FRONT_WINDOWS:
         window('x', m, z1, WIN_LO, WIN_HI, w, lamp_side=1)
@@ -215,7 +218,8 @@ def ground_floor():
         span('x', dx + dw / 2 + 0.02, dx + dw / 2 + 0.88, z1 + 0.18, 0.2 + 0.5 * k, 0.28 + 0.5 * k, 0.03, IRON)
     out_of()
     into(walk_parts)
-    bx((dx, FLOOR + 0.03, z1 + 0.3), (dw + 0.5, 0.06, 0.6), STONE)             # the doorstep
+    bx((dx, FLOOR + 0.035, z1 + 0.22), (dw + 0.7, 0.07, 0.44), STONE)          # the top step
+    bx((dx, FLOOR + 0.017, z1 + 0.62), (dw + 1.0, 0.034, 0.36), STONE_DARK)     # the lower
     out_of()
     # a lantern over the door
     bx((dx + 0.7, FLOOR + 1.35, z1 + 0.14), (0.13, 0.16, 0.13), WOOD_DARK)
@@ -224,47 +228,67 @@ def ground_floor():
     bx(((x0 + x1) / 2, FLOOR - 0.04, (z0 + z1) / 2), (x1 - x0 + 0.12, 0.12, z1 - z0 + 0.12), STONE_DARK)   # the plinth course
 
 
+def gatehouse():
+    """The arch through the front, east of the door: a stepped round head over the way into the court,
+    the gatehouse's storey and its roof over it, a lamp at its crown."""
+    ax, aw = ARCH_AT
+    x0, x1, z0, z1 = BAY
+    rows = [(0.0, ARCH_H, aw / 2), (ARCH_H, ARCH_H + 0.2, aw / 2 - 0.2), (ARCH_H + 0.2, ARCH_H + 0.34, aw / 2 - 0.45),
+            (ARCH_H + 0.34, WALL_H, 0.0)]
+    into(front_parts)
+    for zc in (z1, z0):                                         # the arch's two faces, the court's and the Road's
+        for k, (lo, hi, half) in enumerate(rows):
+            if half <= 0:
+                span('x', x0, x1, zc, lo, hi, 0.26, ASHLAR_DARK)
+            else:
+                n = max(1, round((hi - lo) / 0.375))
+                for i in range(n):
+                    a, b = lo + (hi - lo) * i / n, lo + (hi - lo) * (i + 1) / n
+                    m = ASHLAR if (i + k) % 2 else ASHLAR_DARK
+                    span('x', x0, ax - half, zc, a, b, 0.26, m)
+                    span('x', ax + half, x1, zc, a, b, 0.26, m)
+    span('x', ax - 0.1, ax + 0.1, z1 + 0.04, ARCH_H + 0.1, ARCH_H + 0.36, 0.3, STONE)
+    span('x', x0, x0 + 0.2, (z0 + z1) / 2, 0.0, WALL_H, z1 - z0, ASHLAR_DARK)               # the passage's sides
+    span('x', x1 - 0.2, x1, (z0 + z1) / 2, 0.0, WALL_H, z1 - z0, ASHLAR_DARK)
+    # the lamp over the arch, hung from an iron bracket
+    bx((ax, FLOOR + WALL_H + 0.1, z1 + 0.28), (0.04, 0.04, 0.42), IRON)
+    bx((ax, FLOOR + WALL_H - 0.04, z1 + 0.42), (0.13, 0.17, 0.13), WOOD_DARK)
+    bl((ax, FLOOR + WALL_H - 0.04, z1 + 0.42), (0.055, 0.07, 0.055), GLOW_LAMP, subdiv=0)
+    out_of()
+    into(roof_parts)                                            # the storey over it and its roof
+    y0, y1 = FLOOR + WALL_H, FLOOR + EAVE
+    stone_wall('x', x0, x1, z1, EAVE, base=WALL_H)
+    stone_wall('x', x0, x1, z0, EAVE, base=WALL_H)
+    stone_wall('z', z0, z1, x1, EAVE, base=WALL_H)
+    bx(((x0 + x1) / 2, y0 + 0.02, (z0 + z1) / 2), (x1 - x0, 0.1, z1 - z0), WOOD_DARK)        # the floor over the way
+    gable_roof(x0 - 0.05, x1 + 0.05, z0 - 0.05, z1 + 0.05, y1, FLOOR + RIDGE - 0.2, SHINGLE, SHINGLE_DARK,
+               over=0.2, axis='z', gable_mat=ASHLAR)
+    out_of()
+
+
 def upper_storey():
-    """The storey over it, jettied, in plaster and dark timber, with the beams and the roof: one cover."""
+    """The storey over the inn, in the same stone as the ground floor with a course between, the beams
+    of the ceiling that is not there, the roof and the chimneys: one cover."""
     x0, x1, z0, z1 = INN
     y0 = FLOOR + WALL_H
     y1 = FLOOR + EAVE
-    zf = z1 + JUT
     into(roof_parts)
-    bx(((x0 + x1) / 2, y0 + 0.06, z1 + JUT / 2), (x1 - x0 + 0.1, 0.12, JUT + 0.1), WOOD_DARK)   # the jetty beam
-    for k in range(7):
-        px_ = x0 + (x1 - x0) * (k + 0.5) / 7
-        add(lp.cone(P(px_, y0 + 0.02, zf), P(px_, y0 - 0.2, z1 - 0.02), 0.05, sides=4), WOOD_DARK)
-    wins = [(-3.9, 0.22), (-2.5, 0.22), (-1.1, 0.22), (0.3, 0.22)]
-    runs, prev = [], x0
-    for wx, wr in wins:
-        runs.append((prev, wx - wr - 0.1))
-        prev = wx + wr + 0.1
-    runs.append((prev, x1))
-    for k, (a, b) in enumerate(runs):
-        if b - a > 0.08:
-            timber_panel(a, b, y0 + 0.12, y1, zf, seed=k + 1)
-    for wx, wr in wins:
-        timber_panel(wx - wr - 0.1, wx + wr + 0.1, y0 + 0.12, y0 + 0.3, zf, brace=False)
-        timber_panel(wx - wr - 0.1, wx + wr + 0.1, y0 + 0.3 + wr * 2 + 0.08, y1, zf, brace=False)
-        bx((wx, y0 + 0.34 + wr, zf - 0.04), (wr * 2, wr * 2, 0.03), GLOW_WINDOW)
-        bx((wx, y0 + 0.34 + wr, zf + 0.02), (wr * 2 + 0.1, 0.05, 0.05), WOOD_DARK)
-        bx((wx, y0 + 0.34 + wr, zf + 0.01), (0.03, wr * 2, 0.04), WOOD_DARK)
-    # back and ends: plaster between posts, hollow, so the room can be looked down into
-    bx(((x0 + x1) / 2, (y0 + y1) / 2, z0), (x1 - x0, y1 - y0, 0.1), PLASTER)
-    for x in (x0, x1):
-        sx = 0.055 if x > (x0 + x1) / 2 else -0.055
-        bx((x, (y0 + y1) / 2, (z0 + zf) / 2), (0.1, y1 - y0, zf - z0), PLASTER)
-        for yy in (y0 + 0.06, (y0 + y1) / 2, y1 - 0.05):
-            bx((x + sx, yy, (z0 + zf) / 2), (0.04, 0.1, zf - z0), WOOD_DARK)
-        for k in range(4):
-            zz = z0 + (zf - z0) * (k + 0.5) / 4
-            bx((x + sx, (y0 + y1) / 2, zz), (0.04, y1 - y0, 0.09), WOOD_DARK)
+    wins = [(-3.9, 0.5), (-2.5, 0.5), (-1.1, 0.5), (0.3, 0.5)]
+    lo, hi = WALL_H + 0.22, WALL_H + 0.64
+    stone_wall('x', x0, x1, z1, EAVE, base=WALL_H, openings=[(wx, w, lo, hi) for wx, w in wins])
+    for wx, w in wins:
+        window('x', wx, z1, lo, hi, w, lamp_side=1)
+    bx(((x0 + x1) / 2, y0 + 0.02, z1 + 0.03), (x1 - x0 + 0.1, 0.08, 0.34), STONE)          # a course between the storeys
+    stone_wall('x', x0, x1, z0, EAVE, base=WALL_H)
+    stone_wall('z', z0, z1, x0, EAVE, base=WALL_H, openings=[((z0 + z1) / 2, 0.5, lo, hi)])
+    window('z', (z0 + z1) / 2, x0, lo, hi, 0.5, lamp_side=-1)
+    stone_wall('z', z0, z1, x1, EAVE, base=WALL_H, openings=[((z0 + z1) / 2 + 0.2, 0.5, lo, hi)])
+    window('z', (z0 + z1) / 2 + 0.2, x1, lo, hi, 0.5, lamp_side=1)
     # the beams of the ceiling that is not there, across the room
     for k in range(6):
         bx((x0 + (x1 - x0) * (k + 0.5) / 6, y0 + 0.02, (z0 + z1) / 2), (0.16, 0.2, z1 - z0), WOOD_DARK)
-    gable_roof(x0 - 0.05, x1 + 0.05, z0 - 0.05, zf, y1, FLOOR + RIDGE, SHINGLE, SHINGLE_DARK,
-               over=0.24, gable_mat=PLASTER)
+    gable_roof(x0 - 0.05, x1 + 0.05, z0 - 0.05, z1 + 0.05, y1, FLOOR + RIDGE, SHINGLE, SHINGLE_DARK,
+               over=0.24, gable_mat=ASHLAR)
     # the chimney over the hearth, through the roof, and a lesser one at the east end
     hx, hz = HEARTH
     bx((hx, (y0 + FLOOR + RIDGE + 0.5) / 2, hz - 0.1), (0.8, FLOOR + RIDGE + 0.5 - y0, 0.7), STONE, taper=0.95)
@@ -333,8 +357,8 @@ def table_and_seats():
         for sz in (-0.2, 0.2):
             bx((cx + sx, y + (CHAIR_SEAT - 0.08) / 2, cz + sz), (0.06, CHAIR_SEAT - 0.08, 0.06), WOOD_DARK)
     bx((cx - 0.23, y + CHAIR_SEAT + 0.4, cz), (0.06, 0.8, 0.5), WOOD)                         # the back, to the west
-    for sz in (-0.24, 0.24):
-        bx((cx, y + CHAIR_SEAT + 0.18, cz + sz), (0.42, 0.05, 0.05), WOOD_DARK)               # arms
+    bx((cx - 0.2, y + CHAIR_SEAT + 0.82, cz), (0.1, 0.1, 0.56), WOOD_DARK)                   # the carved top rail; no arms,
+    # so a man can come to it from the side and sit
     # the stool at its east end: round, three legs, seat at 0.36
     sx_, sz_ = STOOL
     cyl((sx_, y + STOOL_SEAT - 0.07, sz_), 0.19, 0.07, PLANK_B, sides=10)
@@ -393,16 +417,15 @@ def rest_of_the_room():
 
 
 def sign():
-    """The sign: a white pony rearing up, painted on a board that hangs from an arm over the yard."""
-    px, pz = 2.1, -0.8
+    """The sign: a white pony rearing up, painted on a board that hangs on two iron arms over the
+    Road from the gatehouse above the arch."""
+    sx = ARCH_AT[0]
+    pz = BAY[3] + 0.5
     y = FLOOR
-    cyl((px, y, pz), 0.06, 2.3, WOOD_DARK, sides=8)
-    bx((px - 0.5, y + 2.24, pz), (1.0, 0.06, 0.06), IRON)
-    bx((px - 0.1, y + 2.05, pz), (0.38, 0.04, 0.04), IRON, rot=0.78)
-    sx, sy = px - 0.9, y + 2.2
-    board_y = sy - 0.48
-    for dx in (-0.28, 0.28):
-        cyl((sx + dx, sy - 0.07, pz), 0.012, 0.12, IRON, sides=4)
+    board_y = y + EAVE - 0.38
+    for dx in (-0.3, 0.3):
+        bx((sx + dx, y + EAVE - 0.05, (pz + BAY[3]) / 2), (0.04, 0.04, pz - BAY[3] + 0.1), IRON)
+        cyl((sx + dx, board_y + 0.34, pz), 0.012, 0.12, IRON, sides=4)
     bx((sx, board_y, pz), (0.86, 0.66, 0.05), WOOD_DARK)
     for face, zz in ((1, pz - 0.04), (-1, pz + 0.04)):
         bx((sx, board_y, zz), (0.78, 0.58, 0.02), SIGN_BOARD)
@@ -415,66 +438,56 @@ def sign():
         for lx, ly, tx_, ty_ in ((-0.05, -0.1, -0.1, -0.24), (0.04, -0.1, 0.06, -0.24),
                                  (0.08, 0.04, 0.2, 0.12), (0.04, 0.07, 0.17, 0.2)):
             add(lp.cone(P(sx + lx * face, board_y + ly, zz), P(sx + tx_ * face, board_y + ty_, zz), 0.022, sides=3), PONY_WHITE)
-    return sx, sy - 0.1, pz
+    return sx, board_y - 0.1, pz
 
 
 # --- the yard and the Road ---------------------------------------------------------------------------
 
-def fence(pts, seed):
-    """A low rail fence on posts along a polyline."""
-    pts = resample(pts, 0.8)
-    for k, (x, z) in enumerate(pts):
-        y = base_height(x, z)
-        cyl((x, y, z), 0.045, 0.62, WOOD, sides=5)
-        if k:
-            ax, az = pts[k - 1]
-            mx, mz = (ax + x) / 2, (az + z) / 2
-            L = math.hypot(x - ax, z - az)
-            ang = math.atan2(-(z - az), x - ax)
-            for yy in (0.28, 0.5):
-                bx((mx, base_height(mx, mz) + yy, mz), (L, 0.05, 0.05), WOOD_LIGHT, rot=ang)
+def court_wall(x0, x1, z, height=0.75):
+    """A low coped stone wall along the Road in front of the court, east of the gatehouse."""
+    n = max(1, round(height / 0.25))
+    for i in range(n):
+        span('x', x0, x1, z, i * height / n, (i + 1) * height / n, 0.3, ASHLAR if i % 2 else ASHLAR_DARK)
+    bx(((x0 + x1) / 2, FLOOR + height + 0.03, z), (x1 - x0 + 0.06, 0.07, 0.38), STONE)
 
 
-def yard():
-    """The yard's fence on the Road, its gate, and what stands about it."""
-    zf = YARD[3]
-    fence([(YARD[0] - 0.4, zf), (GATE[0] - 0.1, zf)], 1)
-    fence([(GATE[1] + 0.1, zf), (YARD[1] + 0.3, zf)], 2)
-    for gx in GATE:                                            # two stout gateposts
-        y = base_height(gx, zf)
-        cyl((gx, y, zf), 0.09, 0.95, WOOD_DARK, sides=6)
-        bl((gx, y + 0.97, zf), (0.1, 0.05, 0.1), WOOD_LIGHT, subdiv=0)
-    # the flagged way from the gate to the door
+def court():
+    """The Road along the front, the hedge across it, the court behind the arch and what stands in it."""
+    # the way from the Road up to the door and under the arch, and the Road itself
     into(walk_parts)
-    strip(resample([(2.3, zf - 0.1), (1.2, 0.8), (-0.3, -0.2), (-1.5, -1.3)], 0.45), 0.3, FLAG, lift=0.02, wobble=0.03)
-    # and the Road itself
+    strip(resample([(-1.5, 0.2), (-1.5, -1.0)], 0.4), 0.55, FLAG, lift=0.02, wobble=0.02)
+    strip(resample([(ARCH_AT[0], 0.15), (ARCH_AT[0], BAY[2] - 0.3)], 0.45), ARCH_AT[1] / 2 - 0.05, FLAG, lift=0.02, wobble=0.02)
     strip(resample(ROAD, 0.5), ROAD_W, ROAD_EARTH, lift=0.02, wobble=0.12)
     out_of()
-    # a well in the yard's west corner, with its little roof
-    wx, wz = -5.0, 0.6
+    court_wall(BAY[1] - 0.1, COURT[1] + 0.3, INN[3])
+    # the hedge on the far side of the Road, with a gap where the lane comes in
+    hedge([(-7.0, 2.3), (-4.0, 2.5), (-1.4, 2.4)], 1)
+    hedge([(1.8, 2.45), (4.5, 2.5), (7.0, 2.3)], 2)
+    # a well in the court, in the arch's line of sight, with its little roof
+    wx, wz = 3.7, -4.5
     cyl((wx, FLOOR, wz), 0.42, 0.5, STONE, sides=10)
     cyl((wx, FLOOR + 0.5, wz), 0.34, 0.03, WATER_DEEP, sides=10)
     for sx in (-0.4, 0.4):
         cyl((wx + sx, FLOOR, wz), 0.045, 1.25, WOOD_DARK, sides=5)
     bx((wx, FLOOR + 1.2, wz), (1.0, 0.06, 0.08), WOOD_DARK)
     add(lp.cone(P(wx, FLOOR + 1.62, wz), P(wx, FLOOR + 1.22, wz), 0.62, sides=4), SHINGLE)
-    # barrels and a mounting block by the fence's east end; a cart against the yard's far side
-    for k, (bx_, bz_) in enumerate(((4.4, 1.5), (4.82, 1.55), (4.6, 1.2))):
+    # barrels and a mounting block by the gatehouse's back; a cart against the court's west side
+    for k, (bx_, bz_) in enumerate(((4.2, -2.3), (4.62, -2.35), (4.4, -2.6))):
         y = FLOOR + (0.4 if k == 2 else 0.0)
         cyl((bx_, y, bz_), 0.15, 0.4, WOOD, sides=10)
         for by in (0.07, 0.33):
             cyl((bx_, y + by, bz_), 0.155, 0.03, IRON, sides=10)
     cart()
     # hay and a water trough in front of the stable
-    for hx, hz, r in ((3.4, -2.5, 0.28), (3.8, -2.4, 0.22)):
+    for hx, hz, r in ((5.4, -3.0, 0.28), (5.8, -2.9, 0.22)):
         bl((hx, FLOOR + r * 0.6, hz), (r, r * 0.6, r * 0.8), HAY, subdiv=0)
-    bx((5.5, FLOOR + 0.13, -2.4), (0.9, 0.26, 0.3), WOOD)
-    bx((5.5, FLOOR + 0.22, -2.4), (0.8, 0.07, 0.22), WATER_DEEP)
+    bx((6.3, FLOOR + 0.13, -2.7), (0.9, 0.26, 0.3), WOOD)
+    bx((6.3, FLOOR + 0.22, -2.7), (0.8, 0.07, 0.22), WATER_DEEP)
 
 
 def cart():
     """A farm cart with its shafts down, left by the east edge of the yard."""
-    cx, cz = 6.2, 0.9
+    cx, cz = 2.5, -5.0
     y = FLOOR
     bx((cx, y + 0.42, cz), (1.3, 0.07, 0.8), WOOD_LIGHT)
     for sz in (-0.4, 0.4):
@@ -492,7 +505,7 @@ def cart():
 
 
 def stable():
-    """The stable shed behind the yard's east side: posts, a lean-to roof, stalls and hay."""
+    """The stable wing, the court's east side: posts, a lean-to roof, stalls and hay."""
     x0, x1, z0, z1 = STABLE
     y = FLOOR
     for sx in (x0, (x0 + x1) / 2, x1):
@@ -512,7 +525,7 @@ def stable():
 def trees():
     """Trees behind and at the corners: the hill of Bree, and a clear south edge so Road and yard are seen."""
     spots = ((-6.4, -6.2, 1.5, 'oak'), (-4.0, -6.5, 1.3, 'oak'), (-0.6, -6.6, 1.1, 'gold'), (2.8, -6.6, 1.4, 'oak'),
-             (5.6, -6.3, 1.6, 'oak'), (6.7, -3.4, 1.2, 'gold'), (-6.6, -3.2, 1.2, 'oak'), (-6.5, 0.4, 1.0, 'oak'),
+             (5.6, -6.3, 1.6, 'oak'), (6.7, -0.6, 1.1, 'gold'), (-6.6, -3.2, 1.2, 'oak'), (-6.5, 0.4, 1.0, 'oak'),
              (-6.4, 5.7, 1.2, 'oak'), (6.5, 5.9, 1.1, 'gold'))
     for k, (x, z, s, kind) in enumerate(spots):
         tree(x, z, size=s, kind=kind, seed=500 + k)
@@ -537,12 +550,13 @@ def main():
 
     objs = [terrain(ground_colour), plinth()]
     ground_floor()
+    gatehouse()
     upper_storey()
     hearth()
     table_and_seats()
     rest_of_the_room()
     pony = sign()
-    yard()
+    court()
     stable()
     trees()
     verge()
@@ -564,6 +578,7 @@ def main():
         empty('fx-lamp-table', ((TABLE[0] + TABLE[1]) / 2, FLOOR + 0.95, (TABLE[2] + TABLE[3]) / 2)),
         empty('fx-lamp-bar', (0.3, FLOOR + 1.3, -3.6)),
         empty('fx-lamp-sign', pony),
+        empty('fx-lamp-arch', (ARCH_AT[0], FLOOR + WALL_H - 0.04, BAY[3] + 0.42)),
     ]
     empties += [empty(f'fx-fireflies-{k}', at) for k, at in enumerate(
         ((-5.6, FLOOR + 0.5, 4.8), (4.5, FLOOR + 0.6, 4.9), (-3.0, FLOOR + 0.7, 0.4)))]
