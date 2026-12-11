@@ -7,7 +7,7 @@ Writes `assets/characters/dain/dain.blend` and the raw export `out/models/dain.g
 
 From The Hobbit, chapter 17, which describes the dwarves of the Iron Hills: a hauberk of steel
 mail to the knees, hose of fine metal mesh, a cap of iron, a round shield on the back, a short
-sword, a mattock in the hands, and a forked beard plaited and thrust into the belt. The book gives
+sword, shoes of iron, a mattock in the hands, and a forked beard plaited and thrust into the belt. The book gives
 Dáin nothing of his own, so these are our own choices: the red-brown of his beard, the grey of
 his brows and moustache (an old lord), the gilded band of his cap and buckle, and the shape of
 the mattock. Nothing from the films or series. He plays no instrument.
@@ -55,15 +55,17 @@ class Dain(dwarves.Dwarf):
         super().__init__('dain', SPEC)
         self.j = J
         self.bones = dict(rig.BONES, mattock=('mattock_grip', 'mattock_foot', 'hand.R'))
-        # two finishes in all, cloth and metal, so that he is two draw calls
+        # two finishes in all, cloth and metal, so that he is two draw calls. `lp.material` is shared
+        # by name, so a name the dwarf body has already made would keep that body's finish
         metal = lambda n, c: lp.material(n, c, roughness=0.55, metallic=0.45)  # noqa: E731
         self.tunic = metal('mail', SPEC['tunic'])
         self.trousers = metal('mesh_hose', SPEC['trousers'])
-        self.belt = lp.material('belt', SPEC['belt'])
+        self.belt = lp.material('dain_belt', SPEC['belt'])
         self.buckle = metal('gilt', '#c9a24a')
         self.iron = metal('iron', '#6f757d')
-        self.eye = lp.material('eye', '#2b2018')
+        self.eye = lp.material('dain_eye', '#2b2018')
         self.hoar = lp.material('hoar', '#b9b2a8')
+        self.boot = self.iron  # "shod with iron"
 
     def hauberk(self):
         """Mail from the neck to the knees, flaring a little below the belt, its hem edged."""

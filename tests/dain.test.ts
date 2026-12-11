@@ -1,6 +1,7 @@
 // Dáin Ironfoot (#262): what content links and what the packed model holds. The Hobbit ch. 17 gives
 // his folk their gear (a mail hauberk to the knees, caps of iron, mattocks, forked beards thrust
-// into their belts). His draw calls are checked in drawCalls.test.ts.
+// into their belts). drawCalls.test.ts checks that the join keeps
+// his shape and colours.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -76,6 +77,20 @@ describe('Dáin', () => {
     expect(vertices(m.scene).filter((v) => v.bone.startsWith('instrument'))).toEqual([]);
   });
 
+  // Cloth and metal: a finish is a draw call, and the battle he stands in has few to spare.
+  it('is two draw calls', async () => {
+    const m = await loadCharacter('dain');
+    let meshes = 0;
+    m.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes++; });
+    expect(meshes).toBe(2);
+  });
+
+  // The same passage has his folk shod with iron. At rest the mattock is at his hand, so the lowest iron is on his feet.
+  it('is shod with iron', async () => {
+    const { box } = await inMaterial('iron');
+    expect(box.min.y).toBeLessThan(0.02);
+  });
+
   // A knee is about a quarter of a dwarf's height up.
   it('wears a hauberk of steel mail to his knees', async () => {
     const { box, material } = await inMaterial('mail');
@@ -90,7 +105,7 @@ describe('Dáin', () => {
     const { r, g, b } = material.color.clone().convertLinearToSRGB();
     expect(r).toBeGreaterThan(g * 1.4);
     expect(g).toBeGreaterThan(b);
-    const belt = await inMaterial('belt');
+    const belt = await inMaterial('dain_belt');
     expect(box.min.y).toBeLessThan(belt.box.max.y);
     expect(box.min.y).toBeGreaterThan(belt.box.min.y - 0.06);
     const ends = points.filter((p) => p.y < belt.box.max.y + 0.06);
