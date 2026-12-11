@@ -22,7 +22,7 @@
 #
 # Cast: thorin, balin, dwalin, fili, kili, dori, nori, ori, oin, gloin, bifur, bofur, bombur,
 #   gandalf, bilbo (characters/bilbo/bilbo-travel.glb) (existing); dain (to make, #262), bard (to
-#   make, #259), thranduil (to make, #258), bolg (to make, #263), beorn as a bear (to make,
+#   make, #259), thranduil (to make, #258), bolg (characters/bolg/bolg.glb, existing, #263), beorn as a bear (to make,
 #   characters/beorn/beorn-bear.glb, #261), lord-of-the-eagles (to make, #265). Crowd: armies of the
 #   iron-hills dwarves, elves, lake-men, goblins, wargs and eagles (#253). Props: the wall, banners.
 stage: diorama

@@ -118,6 +118,15 @@ describe('bakeColours', () => {
     expect(await finishesOf(`characters/${id}/${id}.glb`)).toEqual([METAL, CLOTH]);
   });
 
+  // The goblins (#263): the Great Goblin is all hide, skin and bone, one finish; Bolg's black mail
+  // and steel are a second.
+  it.each([
+    ['great-goblin', ['0.85/0.00']],
+    ['bolg', ['0.55/0.45', CLOTH]],
+  ])('draws %s in no more calls than he needs', async (id, finishes) => {
+    expect(await finishesOf(`characters/${id}/${id}.glb`)).toEqual(finishes);
+  });
+
   it.each([
     ['thorin-branch', [METAL, '0.60/0.00', CLOTH]],
     ['thorin-map', [METAL, CLOTH, '0.90/0.00']],
