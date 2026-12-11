@@ -14,6 +14,7 @@ import { heard, scapeFor } from '../sound/scape';
 import { FILL_FROM, fogRange, lightAt } from './lighting';
 import { QUALITY, type QualitySettings } from './quality';
 import { whenSettled } from './ready';
+import { kitAt } from './kitState';
 import { revealAt } from './reveal';
 import { lieDown, lyingAt } from './sleep';
 import { createFigure, FIGURE_HEIGHT, setSelected, useModel } from './figure';
@@ -278,7 +279,7 @@ export function createDioramaStage(
       }
       // Dark under the feet whatever the hour: strongest in full sun, never gone at night.
       contact?.update(spots, 0.3 + 0.32 * Math.min(1, light.sunIntensity / 2.3));
-      set?.update(light, ambient, atGround, revealAt(event.reveal, t));
+      set?.update(light, ambient, atGround, revealAt(event.reveal, t), kitAt(event.kit, t));
     },
 
     sound(from, to, eventSeconds) {

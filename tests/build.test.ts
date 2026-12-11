@@ -75,8 +75,11 @@ const SET_AND_LIGHT = `set: ${TEST_KIT}\nlight:\n  - { t: 0, preset: morning }\n
   + 'camera:\n  - { t: 0, x: 0, z: 0, width: 12 }\n  - { t: 0.5, x: -1.5, z: -1, width: 3.4 }\n'
   + 'reveal:\n  - { t: 0.2, cover: roof, amount: 0 }\n  - { t: 0.5, cover: roof, amount: 1 }\n'
   + 'sound:\n  - { t: 0.1, cue: knock }\n  - { t: 0.4, cue: clatter, gain: 0.7 }\n';
-/** The fixture kit names one cover, so a `reveal` has something real to lift (scene/reveal.ts). */
-const KIT_GLB = { scenes: [{}], nodes: [{ name: 'terrain' }, { name: 'cover-roof' }], extensionsUsed: ['EXT_meshopt_compression'] };
+/**
+ * The fixture kit names one cover, so a `reveal` has something real to lift (scene/reveal.ts), and one
+ * part that burns and one that sinks, for `kit` (scene/kitState.ts).
+ */
+const KIT_GLB = { scenes: [{}], nodes: [{ name: 'terrain' }, { name: 'cover-roof' }, { name: 'burn-house' }, { name: 'sink-pier' }], extensionsUsed: ['EXT_meshopt_compression'] };
 const withSet = (yaml: string) => ({ file: `${PARTY}/staging.yaml`, replace: ['duration: 12\n', `duration: 12\n${yaml}`] as [string, string] });
 const TEST_MODEL = 'characters/test-figure/test-figure.glb';
 /** A staging on the fixture kit, for the checks that need a set with a real cover in it. */
@@ -683,6 +686,16 @@ describe('the valid fixture', () => {
     expect(r.details.find((x) => x.id === 'the-party')!.set).toBeUndefined();
   });
 
+  it('reads an event\'s `kit`: the parts that burn or sink, and when', () => {
+    const ok = buildWith(withKit('kit:\n  - { t: 0.2, part: burn-house, amount: 0 }\n  - { t: 0.6, part: burn-house, amount: 1 }\n'
+      + '  - { t: 0.1, part: sink-pier, amount: 0.5 }\n'));
+    expect(ok.errors).toEqual([]);
+    expect(ok.warnings.filter((w) => w.includes('kit'))).toEqual([]);
+    expect(ok.details.find((x) => x.id === 'the-party')!.kit).toEqual([
+      { t: 0.2, part: 'burn-house', amount: 0 }, { t: 0.6, part: 'burn-house', amount: 1 }, { t: 0.1, part: 'sink-pier', amount: 0.5 },
+    ]);
+  });
+
   it('an event\'s payload lists its set, every model its tracks use and a `becomes` model, with their sizes on disk', () => {
     const OWN = 'characters/own/own.glb';
     const ownGlb = glb({ scenes: [{}], extensionsUsed: ['EXT_meshopt_compression'], extras: { padding: 'x'.repeat(100) } });
@@ -932,6 +945,14 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'camera keys out of order', changes: [withSet('camera:\n  - { t: 0.5, x: 0, z: 0, width: 6 }\n  - { t: 0.2, x: 1, z: 1, width: 4 }\n')], error: 'camera[1]: t must rise' },
   { name: 'camera without a time', changes: [withSet('camera:\n  - { x: 0, z: 0, width: 6 }\n')], error: 'camera[0]: needs a time t, 0–1' },
   // Covers the set lifts away: the name has to be one the kit really has.
+  { name: 'kit with no set to drive', changes: [withSet('kit:\n  - { t: 0, part: burn-house, amount: 1 }\n')], error: 'kit: only a set has parts to burn or sink; add set: <kit>.glb' },
+  { name: 'kit that is no list', changes: withKit('kit: burn-house\n'), error: 'kit: a list of { t, part, amount }' },
+  { name: 'kit part the kit has not got', changes: withKit('kit:\n  - { t: 0, part: burn-barn, amount: 1 }\n'), error: 'kit[0].part: the set has no part "burn-barn" (it has burn-house, sink-pier)' },
+  { name: 'kit part that neither burns nor sinks', changes: withKit('kit:\n  - { t: 0, part: cover-roof, amount: 1 }\n'), error: 'kit[0].part: a burn-<name> or sink-<name> object of the kit' },
+  { name: 'kit amount past the whole', changes: withKit('kit:\n  - { t: 0, part: burn-house, amount: 1.4 }\n'), error: 'kit[0].amount: 0 (as built) to 1 (burnt out, or sunk)' },
+  { name: 'kit key outside the event', changes: withKit('kit:\n  - { t: 1.5, part: burn-house, amount: 1 }\n'), error: 'kit[0]: needs a time t, 0–1' },
+  { name: 'kit keys out of order', changes: withKit('kit:\n  - { t: 0.6, part: burn-house, amount: 1 }\n  - { t: 0.2, part: burn-house, amount: 0 }\n'), error: 'kit[1]: t must rise within a part' },
+  { name: 'kit at map scale', changes: [{ file: RIDE_STAGING, replace: ['map: middle-earth', 'map: middle-earth\nkit:\n  - { t: 0, part: burn-house, amount: 1 }'] }], error: 'kit: not at map scale' },
   { name: 'reveal of a cover the kit has not got', changes: withKit('reveal:\n  - { t: 0, cover: chimney, amount: 1 }\n'), error: 'reveal[0].cover: the set has no cover "chimney" (it has roof)' },
   { name: 'reveal with no set to lift', changes: [withSet('reveal:\n  - { t: 0, cover: hill, amount: 1 }\n')], error: 'reveal: only a set has covers to lift; add set: <kit>.glb' },
   { name: 'reveal lifted past the top', changes: withKit('reveal:\n  - { t: 0, cover: roof, amount: 1.4 }\n'), error: 'reveal[0].amount: 0 (closed) to 1 (lifted away)' },

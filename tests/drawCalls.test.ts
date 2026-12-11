@@ -120,6 +120,19 @@ describe('bakeColours', () => {
     expect(meshes(after).length).toBeLessThan(meshes(before).length / 2);
   });
 
+  // A part that burns or sinks is tinted, moved and faded by name (#254): the fixture kit
+  // (scripts/models/make-test-kit.ts) has two colours of one finish under each part, which the
+  // merge would otherwise join, and the same two on a well that is nothing's part.
+  it('leaves burning and sinking parts separate, and joins the rest of the kit', async () => {
+    const b = fs.readFileSync(path.join(import.meta.dirname, 'fixtures/kits/burning-test.glb'));
+    const { scene } = await parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
+    const colours = (name: string) => meshes(scene.getObjectByName(name)!).map((m) => (m.material as THREE.Material).name).sort();
+    expect(colours('burn-house')).toEqual(['glow-fire-flame', 'roof', 'wall']);
+    expect(colours('sink-pier')).toEqual(['plank', 'post', 'wall']);
+    expect(colours('burn-tree')).toEqual(['needle']);
+    expect(colours('well')).toEqual(['baked']);
+  });
+
   it('leaves a lone part and its colour alone', () => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ name: 'oak', color: '#336699' }));
     const root = new THREE.Group().add(mesh);
@@ -175,7 +188,7 @@ describe('bakeColours', () => {
   });
 
   // A Blender object with one material comes out as a mesh carrying the object's own name (#199).
-  it.each(['terrain', 'cover-roof', 'door-front', 'fx-fire'])('never joins %s, found by its own name, to a sibling', (name) => {
+  it.each(['terrain', 'cover-roof', 'burn-roof', 'sink-pier', 'door-front', 'fx-fire'])('never joins %s, found by its own name, to a sibling', (name) => {
     const make = () => new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
     for (const first of [true, false]) {
       const [driven, sibling] = first ? [make(), make()] : [make(), make()].reverse();

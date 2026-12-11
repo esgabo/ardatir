@@ -1263,7 +1263,7 @@ Everything on screen today is a **placeholder** (stand-in figures, generic terra
 - **Light and mood carry the story**: time of day (the dawn that turns the trolls to stone), weather, warm interiors, colour grading per place. See §9.1.
 - **Budgets**: models stay small enough for a static site on ordinary laptops and phones (compressed glTF, shared textures or flat colours, no Git LFS, since GitHub Pages doesn't serve it): a character ≤ 300 kB, a kit file ≤ 800 kB, a prop ≤ 100 kB after meshopt compression, checked by the build (`MODEL_BUDGETS` in `scripts/content/models.ts`). What a visitor downloads as a whole (the first load, each staged event, a recording, a map, an arc's telling, a cosmos animation) has budgets of its own, checked on the built site by `npm run budget` ([`ART.md`](ART.md), "Downloads").
 - **Pipeline** ([`MODELS.md`](MODELS.md), #20): sources and exports live in `assets/` (`characters/<id>/<id>.glb`, optional `<id>.blend` beside it, never deployed; `kits/<kit>/`, `props/<id>/`). Export from Blender as glTF binary, Y-up, transforms applied, one scene per asset, no Draco; `npm run model:pack` compresses with meshopt (gltfpack) into `assets/`. A character's `model:` (and a track's per-event `model:` in `staging.yaml`) links it; the build checks it exists, is a loadable `.glb` and fits its budget, and copies it into the site.
-- **Drawn together** (#188): a model has a material per flat colour, and each would be a draw call of its own, twice with shadows. When one is loaded, the parts of a node that differ only in colour are joined, the colour written on their corners (`scene/bake.ts`); nothing looks different. Only parts of one finish (roughness, metalness, sides) are joined, so no shader of ours has to follow three.js's, and what the site drives by name (`glow-*`, `cover-*`, `terrain`) stays as it is ([`MODELS.md`](MODELS.md), "Draw calls").
+- **Drawn together** (#188): a model has a material per flat colour, and each would be a draw call of its own, twice with shadows. When one is loaded, the parts of a node that differ only in colour are joined, the colour written on their corners (`scene/bake.ts`); nothing looks different. Only parts of one finish (roughness, metalness, sides) are joined, so no shader of ours has to follow three.js's, and what the site drives by name (`glow-*`, `cover-*`, `burn-*`, `sink-*`, `terrain`) stays as it is ([`MODELS.md`](MODELS.md), "Draw calls").
 - **In the diorama**: the placeholder figure stands while a model loads and whenever there is none or it fails; models are scaled to the placeholder's height times `Character.scale`, so relative heights stay in content. Clips named `idle`, `walk`, `run`, `talk`, `hide`, `fight`, `sit`, `play` play for the pose sampled at `t`, with an `AnimationMixer` whose time is **set** from `t` each frame (never advanced by the wall clock), so scrubbing and deep links stay exact (#22); without clips the placeholder's motion stays.
 - **Asset plan**: every model *The Hobbit* needs, with rig, priority and status, is listed in [`ASSETS.md`](ASSETS.md).
 
@@ -1611,6 +1611,40 @@ dressed for more than one of them (today each has exactly one, so the snap would
 view we already have), a URL parameter that means something, and per-tile data. A full orbit
 needs every tile rebuilt on all sides and a different answer for cut-away interiors (walls that
 fade as they come between the camera and the room). Decided 2026-12-06 (#77).
+
+### 9.7 A place that burns and founders (#254)
+
+Smaug sets Lake-town ablaze and the town falls into the lake; the goblins fire the fir-trees
+under the company; after the fire the town stands in ruins. A kit names what can go
+(`burn-<name>`, `sink-<name>`) and `kit:` in `staging.yaml` says how far gone each part is at
+each moment: `{ t, part, amount }`, 0 as built to 1, eased between that part's own keys as a
+cover is. It is one list for all three, a pure function of `t` (`src/scene/kitState.ts`), so
+scrubbing back raises the town again. The build checks every name against the kit.
+
+- **Burning.** The part's own materials darken towards a charred tint. Under a `burn-` part a
+  `glow-fire*` surface is the fire itself: it is not there until the part catches, and grows from
+  the foot of its object as the amount rises. Grown, not faded: a see-through flame would be a
+  second kind of material, compiled and sorted in the middle of the scene. Smoke from its
+  `fx-smoke*` is darker and thickens with the amount; its windows and lamps go out.
+- **Ruins** are a part held at 1 from the first moment. One number drives the char and the fire,
+  so a kit that must show a place both ablaze and burnt out puts its flames and fire markers in a
+  `burn-` part of their own, beside the part they stand on: the ruin is the walls at 1 with that
+  fire part never named.
+- **Foundering.** A `sink-` part goes down by that much of its own height, leaning a few degrees
+  the way its name picks, and fades over the second half, so it is gone under the water or the
+  ground at 1.
+- **One fire light a set**, however much burns, because every light is paid for by every material
+  on screen. It is as bright as the largest fire and stands among the burning parts'
+  `fx-fire*` markers, each pulling by the cube of its amount: it keeps to the strongest fire,
+  and passes from one house to the next without a jump (a light in the middle of two burning
+  houses would light neither; one that leapt between them would flash). A kit's hearth pulls
+  with its own strength, so where nothing burns nothing has changed. Everything else of a fire is
+  emissive.
+- **A part is not ground.** Keep burning and sinking things out of `terrain` and `walk`: the
+  ground under the figures is read once, so a sunk jetty would still be stood on.
+- **What it costs.** A part's colours are not drawn together (§9, "Drawn together"): each is a
+  draw call of its own, twice where it casts a shadow, and a burning part's smoke is a call a
+  puff. So a part is few colours, and a kit has few smoke markers.
 
 ## 10. IP guidelines (fan project)
 

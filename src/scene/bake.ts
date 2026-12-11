@@ -8,14 +8,16 @@
 // Only parts of the same finish (roughness, metalness, sides and the rest) are joined, so no shader
 // of ours has to follow three.js's. Left alone, because the site drives them by name: `glow-*`
 // materials (dimmed one by one), `cover-*` nodes (they fade, and fading parts are sorted one by
-// one) and `terrain`. `walk` is joined within itself, being found by its node's name. A mesh the site finds by its own name (one of those, a `door*` or an `fx-*`)
-// is never joined to its siblings, and nothing textured or see-through is joined at all.
+// one), `burn-*` and `sink-*` nodes (charred, moved and faded, #254) and `terrain`. `walk` is
+// joined within itself, being found by its node's name. A mesh the site finds by its own name (one
+// of those, a `door*` or an `fx-*`) is never joined to its siblings, and nothing textured or
+// see-through is joined at all.
 
 import * as THREE from 'three';
 
-const KEPT_NODE = /^(terrain$|cover-)/;
+const KEPT_NODE = /^(terrain$|cover-|burn-|sink-)/;
 /** Found by name in `sets.ts` and `diorama.ts`: an object of one material is a mesh of that name. */
-const KEPT_MESH = /^(terrain$|walk$|cover-|door|fx-)/;
+const KEPT_MESH = /^(terrain$|walk$|cover-|burn-|sink-|door|fx-)/;
 const KEPT_MATERIAL = 'glow-';
 
 type Part = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;

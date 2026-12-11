@@ -12,7 +12,7 @@ import {
   EXTRA_DAYS, LANGS, LIGHT_PRESETS, LINK_TYPES, PRECISIONS, SEASONS, STATUSES,
   type Age, type Arc, type ArcDetail, type AtReason, type Beat, type Character, type ContentIndex, type EventDetail, type EventLink,
   type Family, type House,
-  AUTHORED_CUES, TRACK_ACTIONS, type CameraKey, type CoverKey, type EventScript, type EventSummary, type Journey, type Keyframe, type Lang, type LaneEntry, type LightKey, type LightPreset, type LinkType, type LocalizedText, type SoundKey,
+  AUTHORED_CUES, KIT_PART, TRACK_ACTIONS, type CameraKey, type CoverKey, type KitKey, type EventScript, type EventSummary, type Journey, type Keyframe, type Lang, type LaneEntry, type LightKey, type LightPreset, type LinkType, type LocalizedText, type SoundKey,
   MAP_IDS, type MapGeography, type MapId, type PlacePoint,
   type NarrationAudio, type NarrationSegment, type Narrator, type NarratorVoice, type Place, type Precision, type Span, type StageKind,
   type Status, type StoryDate, type Track, type When,
@@ -26,7 +26,7 @@ import { battlesByFaction, factionsInArmies, readArmies, readFactions, readSides
 import { deriveFamily, FAMILY_KEYS, type LifeDeclaration, readFamily, readLifeEvents, standsInParentage } from './kin.ts';
 import { checkAnimated } from './animated.ts';
 import { readGeographies } from './maps.ts';
-import { checkSources, coverNames, readModel } from './models.ts';
+import { checkSources, coverNames, partNames, readModel } from './models.ts';
 import { eventPayload } from './payload.ts';
 
 export interface BuildResult {
@@ -777,7 +777,7 @@ export function buildContent(contentDir: string): BuildResult {
     const s = r.staging;
     if (!s) continue;
     const sf = path.join(r.dir, 'staging.yaml');
-    keys(sf, s, ['stage', 'duration', 'narration', 'beats', 'tracks', 'armies', 'set', 'light', 'camera', 'reveal', 'sound'], 'staging');
+    keys(sf, s, ['stage', 'duration', 'narration', 'beats', 'tracks', 'armies', 'set', 'light', 'camera', 'reveal', 'kit', 'sound'], 'staging');
     const stage = String(s.stage) as StageKind;
     if (!STAGES.includes(stage)) R.error(sf, `stage: one of ${STAGES.join(', ')}`);
     if (!(typeof s.duration === 'number' && s.duration > 0)) R.error(sf, 'duration: seconds, a positive number');
@@ -936,6 +936,32 @@ export function buildContent(contentDir: string): BuildResult {
       }
     }
 
+    // Parts of the set that burn or sink (types.ts `KitKey`). Checked against the kit's own
+    // `burn-*` and `sink-*` objects, as a cover is: a misspelt part would leave the town standing
+    // and nothing to say why.
+    let kit: KitKey[] | undefined;
+    if (s.kit !== undefined) {
+      kit = [];
+      const have = s.set === undefined ? undefined : partNames(assetsDir, String(s.set));
+      if (s.set === undefined) R.error(sf, 'kit: only a set has parts to burn or sink; add set: <kit>.glb');
+      else if (!Array.isArray(s.kit) || !s.kit.length) R.error(sf, 'kit: a list of { t, part, amount }');
+      else {
+        const last = new Map<string, number>();
+        s.kit.forEach((k, i) => {
+          const at = `kit[${i}]`;
+          if (!isObj(k) || typeof k.t !== 'number' || k.t < 0 || k.t > 1) { R.error(sf, `${at}: needs a time t, 0–1`); return; }
+          keys(sf, k, ['t', 'part', 'amount'], at);
+          if (typeof k.part !== 'string' || !KIT_PART.test(k.part)) { R.error(sf, `${at}.part: a burn-<name> or sink-<name> object of the kit`); return; }
+          if (typeof k.amount !== 'number' || !(k.amount >= 0 && k.amount <= 1)) { R.error(sf, `${at}.amount: 0 (as built) to 1 (burnt out, or sunk)`); return; }
+          if (have && !have.includes(k.part)) { R.error(sf, `${at}.part: the set has no part "${k.part}"${have.length ? ` (it has ${have.join(', ')})` : ' (it names none)'}`); return; }
+          const prev = last.get(k.part);
+          if (prev !== undefined && k.t < prev) R.error(sf, `${at}: t must rise within a part`);
+          last.set(k.part, k.t);
+          kit!.push({ t: k.t, part: k.part, amount: k.amount });
+        });
+      }
+    }
+
     // One-shot sounds at their moments (types.ts `SoundKey`). The ambience of an event is a
     // function of its place and the hour and needs nothing here (DESIGN §9.5); this is what the
     // story does. The vocabulary is closed, because a cue the engine cannot synthesize is a cue
@@ -965,7 +991,7 @@ export function buildContent(contentDir: string): BuildResult {
     r.summary.audio.push(...rec.langs);
 
     r.summary.stage = stage;
-    const detail: EventDetail = { ...r.summary, stage, durationSeconds: Number(s.duration), narration, beats, tracks, ...armies ? { armies } : {}, ...set ? { set } : {}, ...light?.length ? { light } : {}, ...camera?.length ? { camera } : {}, ...reveal?.length ? { reveal } : {}, ...sound?.length ? { sound } : {}, audioFiles, payload: [] };
+    const detail: EventDetail = { ...r.summary, stage, durationSeconds: Number(s.duration), narration, beats, tracks, ...armies ? { armies } : {}, ...set ? { set } : {}, ...light?.length ? { light } : {}, ...camera?.length ? { camera } : {}, ...reveal?.length ? { reveal } : {}, ...kit?.length ? { kit } : {}, ...sound?.length ? { sound } : {}, audioFiles, payload: [] };
     // Every URL in it was put on `copies` by the reader that returned it.
     detail.payload = eventPayload(detail, (c) => characters.find((x) => x.id === c)?.model, (src) => fs.statSync(copies.find((c) => c.to === src)!.from).size);
     if (r.summary.status === 'animated') {

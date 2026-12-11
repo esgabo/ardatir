@@ -680,6 +680,26 @@ export interface CoverKey {
 }
 
 /**
+ * What a kit names that can burn or sink (staging.yaml `kit`): an object called `burn-<name>` or
+ * `sink-<name>`.
+ */
+export const KIT_PART = /^(burn|sink)-[a-z0-9-]+$/;
+
+/**
+ * A part of the diorama burning or sinking (staging.yaml `kit`; docs/DESIGN.md §9.7): Lake-town
+ * set ablaze and falling into the lake, fir-trees fired under the company, a town in ruins. The
+ * kit names the part and the staging says how far gone it is at each moment, eased between keys
+ * as a cover's lift is.
+ */
+export interface KitKey {
+  t: number;
+  /** The name of a `burn-<name>` or `sink-<name>` object in the kit. */
+  part: string;
+  /** 0 = as built, 1 = burnt out (`burn-`) or gone under (`sink-`). */
+  amount: number;
+}
+
+/**
  * The whole vocabulary of one-shot sounds (src/sound/engine.ts). It is small on purpose: each is
  * a shape the engine can build out of noise and a filter, and a cue nobody can synthesize is a
  * cue that would simply be silent. It lives here because the content build checks `sound` against
@@ -768,6 +788,8 @@ export interface EventDetail extends EventSummary {
   camera?: CameraKey[];
   /** Covers the set lifts away (staging.yaml `reveal`); without it, the place stays shut. */
   reveal?: CoverKey[];
+  /** Parts of the set that burn or sink (staging.yaml `kit`); without it, the set stands as built. */
+  kit?: KitKey[];
   /** One-shot sounds at their moments (staging.yaml `sound`); the ambience needs no authoring. */
   sound?: SoundKey[];
   audioFiles: Partial<Record<Lang, NarrationAudio>>;

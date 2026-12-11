@@ -4,6 +4,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { KIT_PART } from '../../src/data/types.ts';
 
 /**
  * Size budgets per asset type (the first folder under assets/), in bytes on disk after
@@ -96,18 +97,29 @@ export function readModel(
 }
 
 /**
- * The covers a kit names: its `cover-<name>` objects, which a staging's `reveal` lifts away
- * (src/scene/reveal.ts). Returns the names without the prefix, or undefined when the file can't
- * be read — the caller has already reported that. `npm run model:pack` keeps node names (`-kn`),
- * so what Blender called a cover is what the site looks for.
+ * The nodes a model names, or undefined when the file can't be read — the caller has already
+ * reported that. `npm run model:pack` keeps node names (`-kn`), so what Blender called a thing
+ * is what the site looks for.
  */
-export function coverNames(assetsDir: string, v: string): string[] | undefined {
+function nodeNames(assetsDir: string, v: string): string[] | undefined {
   const src = path.join(assetsDir, v);
   if (!fs.existsSync(src)) return undefined;
   const glb = readGlb(src);
   if (!glb.json) return undefined;
-  const nodes = (glb.json.nodes as { name?: string }[] | undefined) ?? [];
-  return nodes.map((n) => n.name ?? '').filter((n) => n.startsWith('cover-')).map((n) => n.slice('cover-'.length));
+  return ((glb.json.nodes as { name?: string }[] | undefined) ?? []).map((n) => n.name ?? '');
+}
+
+/**
+ * The covers a kit names: its `cover-<name>` objects, which a staging's `reveal` lifts away
+ * (src/scene/reveal.ts). Returns the names without the prefix.
+ */
+export function coverNames(assetsDir: string, v: string): string[] | undefined {
+  return nodeNames(assetsDir, v)?.filter((n) => n.startsWith('cover-')).map((n) => n.slice('cover-'.length));
+}
+
+/** The parts a staging's `kit` can burn or sink: its `burn-<name>` and `sink-<name>` objects. */
+export function partNames(assetsDir: string, v: string): string[] | undefined {
+  return nodeNames(assetsDir, v)?.filter((n) => KIT_PART.test(n));
 }
 
 /**

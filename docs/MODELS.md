@@ -106,7 +106,7 @@ A model is drawn once for each material it uses, and again into the shadow map. 
 
 - A **colour** costs nothing. A new **finish** costs a draw call (two with shadows) in every figure or node that uses it: reuse the roughness and metalness already there (most things are 0.85 and 0).
 - A new **node** costs its own draw calls. Join the static pieces of a kit into few objects, as the scripts do.
-- Left as exported, because the site drives them by name: `glow-*` materials, `cover-*`, `terrain` and `walk` nodes, and a mesh itself named `terrain`, `walk`, `cover-*`, `door*` or `fx-*` (an object of one material comes out as such a mesh); also anything textured or see-through.
+- Left as exported, because the site drives them by name: `glow-*` materials, `cover-*`, `burn-*`, `sink-*`, `terrain` and `walk` nodes, and a mesh itself named `terrain`, `walk`, `cover-*`, `burn-*`, `sink-*`, `door*` or `fx-*` (an object of one material comes out as such a mesh); also anything textured or see-through.
 
 What a frame may cost is in [`ART.md`](ART.md), "Budgets"; check an event with `npm run perf -- --only <event>`.
 
@@ -159,14 +159,43 @@ An event's place, in its `staging.yaml`: `set: kits/shire/bag-end.glb` puts the 
 | `terrain` (a mesh, or the node the packer leaves over it) | the ground characters stand on: it and all under it gives their height; nothing else is raycast, and it casts no shadow |
 | `walk` (the same) | what is walked on over the terrain (lanes, mud, paving, doorsteps): ground too, the higher of the two counting. In the Blender scripts, build it with `into(walk_parts)` (`kit.py`). It is not baked, so each of its colours is a draw call |
 | `glow-*` (materials) | emissive, lit with the light's `lamps` (windows, lamps); `glow-fire*` follows `hearth`, always glows a little and flickers |
+| `burn-*` (objects) | charred as `kit` says (`content/README.md`); under one, `glow-fire*` is the fire itself and its `fx-*` markers burn with it (below) |
+| `sink-*` (objects) | goes down by its own height, leaning, and fades, as `kit` says |
 | `door*` (objects) | hinged at their origin, the leaf along +x; swing inward while a character is near |
 | `fx-lamp-*`, `fx-fire` (empties) | warm point lights at dusk (`lamps`); the hearth's flickers and follows `hearth` |
 | `fx-fire-reach` (empty) | the farthest corner of the fire's own room: the hearth light never reaches further than its distance from `fx-fire`, so it doesn't shine through the walls into the next room (`fireAt`'s `room`) |
 | `fx-smoke*`, `fx-spray*`, `fx-fireflies-*` (empties) | chimney smoke, spray where water falls, fireflies at dusk |
 
 Every name but `fx-fire` is matched by its prefix, so a tile may have as many chimneys, falls and
-firefly corners as it likes (`fx-smoke-inn`, `fx-spray-wheel`); `fx-fire` is matched exactly, so
-there is one flickering hearth light per set, and `fx-fire-reach` is the one marker that says how far it goes.
+firefly corners as it likes (`fx-smoke-inn`, `fx-spray-wheel`); outside a burning part `fx-fire`
+is matched exactly, so there is one flickering hearth light per set, and `fx-fire-reach` is the
+one marker that says how far it goes.
+
+### Parts that burn and sink
+
+An object called `burn-<name>` or `sink-<name>` (lowercase letters, digits and hyphens; a
+Blender duplicate's `.001` makes it a name no staging can write) is a part that `kit:` can drive
+([`DESIGN.md`](DESIGN.md) §9.7). Everything parented to it goes with it, its empties included.
+
+- **Flames** are objects under the part whose material is `glow-fire*`, with an emissive colour.
+  They are not there until the part burns, and grow from the bottom of their object: model each
+  cluster of flames as its own object, standing where it should rise from. A window that should
+  only glow is a `glow-*` that is not `glow-fire*`.
+- **A house that is also shown as a ruin** keeps its flames, `fx-fire*` and `fx-smoke*` in a `burn-` part
+  of their own, *beside* it (`burn-hall-fire` next to `burn-hall`, not under it): the fire burns while
+  both are named, and the ruin names only the house. A part under a burning part burns with it.
+- **`fx-fire*` empties** under a `burn-` part say where it burns from. The set's one fire light
+  stands among them; a burning part without one is lit only by its flames' glow.
+- **`fx-smoke*`** under a `burn-` part smokes as much as it burns, so it is not a chimney that
+  smokes before the fire. **`fx-lamp-*`** go out as their part burns or sinks.
+- **A `sink-` part** goes straight down about its foot, so its object should be everything that
+  founders together and nothing that stays (not the water, not the piles that remain).
+- **Never `terrain` or `walk`**: a part is not stood on.
+- **Cost**: a part is drawn a call per material, twice with shadows, and its smoke a call a puff
+  (up to nine puffs a marker on `high`). Give a part few colours, or one painted material, and a
+  kit few smoke markers; check with `npm run perf -- --only <event>`.
+- A part and a `cover-*` may be nested either way: a roof can be lifted in one event and burn in
+  another.
 
 ## What the build checks
 
