@@ -14,6 +14,8 @@ const DWARVES = ['thorin', 'balin', 'dwalin', 'fili', 'kili', 'dori', 'nori', 'o
 /** Óin and Glóin have no instrument named in The Hobbit, ch. 1: they sing. */
 const SINGERS = ['oin', 'gloin'];
 const BOWED = ['fili', 'kili', 'dwalin', 'balin'];
+/** They sit on stumps round their fire (Roast Mutton, ch. 2). */
+const TROLLS = ['william', 'bert', 'tom'];
 
 const load = (id: string): Promise<Model> => {
   const b = fs.readFileSync(path.join(import.meta.dirname, `../assets/characters/${id}/${id}.glb`));
@@ -55,7 +57,8 @@ async function seated(id: string, clip: string, f: number) {
 describe('sitting', () => {
   const cases: [string, keyof typeof SIT_HIP, string[]][] = [['bilbo', 'hobbit', ['sit']], ...DWARVES.map(
     (d) => [d, 'dwarf', ['sit', 'play']] as [string, keyof typeof SIT_HIP, string[]]),
-    ['beorn', 'tallfolk', ['sit']]];
+    ['beorn', 'tallfolk', ['sit']],
+  ...TROLLS.map((d) => [d, 'troll', ['sit']] as [string, keyof typeof SIT_HIP, string[]])];
 
   it.each(cases)('%s sits with feet on the floor and the thighs at SIT_HIP', async (id, body, clips) => {
     for (const clip of clips) {
@@ -70,7 +73,9 @@ describe('sitting', () => {
 
   // What is not a leg stays on top of the seat: a tunic or a coat that hangs through it shows
   // under a chair.
-  it.each(cases)('%s hangs nothing through the seat', async (id, body, clips) => {
+  // The trolls aren't asked: their stumps and boulder are solid to the ground, so a loincloth
+  // hem that drops past the seat is inside the wood and unseen.
+  it.each(cases.filter(([, body]) => body !== 'troll'))('%s hangs nothing through the seat', async (id, body, clips) => {
     const m = await load(id);
     const { floor, height } = stature(m);
     for (const clip of clips) {

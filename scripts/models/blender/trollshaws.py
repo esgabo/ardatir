@@ -7,7 +7,7 @@ into `assets/kits/trollshaws/trolls-camp.glb`, which an event's staging names as
 
 Our own design, from The Hobbit, chapter 2: a wet night in the hills east of the Last Bridge.
 The road comes through the wood from the west; off it, in a clearing among oaks and beeches, a
-great fire burns, with the trolls' supper on a spit, a cask, a heap of sacks and the mutton bones
+great fire burns, with the trolls' supper on a spit, a cask, a heap of empty sacks, the three stumps they sit on, a thorn bush at the edge and the mutton bones
 they have been grumbling over. A rock face at the back of the clearing holds the heavy door of
 their cave. Everything is sodden: puddles stand in the mud and the bracken is beaten flat.
 
@@ -52,6 +52,8 @@ PUDDLE = lp.material('puddle', '#4a5a62', roughness=0.12, metallic=0.2)
 CAVE_DARK = lp.material('cave_dark', '#1d1714')
 MUD = lp.material('mud', '#8a7050')
 MUD_LIP = lp.material('mud_lip', '#7a6244')
+THORN_LEAF = lp.material('thorn', '#4d6b34')            # walkers go round it (tests/groundStaging)
+THORN_WOOD = lp.material('thorn_wood', '#6b5a45')
 
 FIRE = (0.2, 0.5)        # the heart of the clearing: everything is placed around it
 CAVE = (4.5, -3.05)      # the door into the hill, standing in the crag's south face
@@ -70,11 +72,14 @@ CLEARING = (FIRE[0], FIRE[1] + 0.3, 3.5, 3.0)
 CRAG = (1.9, 7.4, -3.2, 1.9)
 
 # Where the trolls sit, and what else stands in the clearing. These are the places the staging
-# puts characters, so they are named rather than scattered.
-SEATS = [(-1.75, -0.55), (1.95, -0.85), (0.45, 2.3)]
+# puts characters, so they are named rather than scattered. The ground south of the fire is left
+# bare: it is where the caught dwarves are heaped in their sacks.
+SEATS = [(-1.75, -0.55), (1.95, -0.85), (2.15, 0.95)]      # William, Bert, Tom
+SEAT_TOPS = [0.32, 0.31, 0.31]       # SIT_HIP (src/scene/seats.ts) of each troll's height
 SPIT = (-0.95, 1.35)
-CASK = (2.5, 1.65)
-SACKS = (1.5, 2.65)
+CASK = (3.4, -0.15)
+SACKS = (3.55, -1.55)
+THORN = (-3.05, -0.25)               # the thorn bush Bilbo drops into
 LOG = [(-3.4, 2.05), (-2.2, 2.6)]        # the fallen trunk Bilbo watches from behind
 
 
@@ -232,7 +237,7 @@ def camp_things():
         cyl((x + side, y + 0.26, z), 0.275, 0.04, IRON, sides=10, axis='x')
     bx((x - 0.05, y + 0.03, z + 0.4), (0.3, 0.06, 0.22), WOOD_DARK)   # a chock to stop it rolling
 
-    px, pz = FIRE[0] + 1.25, FIRE[1] - 0.15                        # the black pot by the fire
+    px, pz = FIRE[0] + 0.25, FIRE[1] - 1.45                        # the black pot by the fire
     py = base_height(px, pz)
     cyl((px, py + 0.02, pz), 0.24, 0.3, SOOT, sides=10)
     cyl((px, py + 0.33, pz), 0.26, 0.04, SOOT, sides=10)
@@ -248,14 +253,31 @@ def camp_things():
 
 
 def seats():
-    """Stumps and boulders the trolls sit on, worn flat on top."""
-    for k, (x, z) in enumerate(SEATS):
+    """Stumps the trolls sit on, sawn flat on top, each as high as its troll sits."""
+    for k, ((x, z), top) in enumerate(zip(SEATS, SEAT_TOPS)):
         y = base_height(x, z)
-        if k == 2:
-            rock((x, y + 0.16, z), 0.58, 70 + k, mat=ROCK_DARK, moss=False, squash=0.52)
-        else:
-            cyl((x, y - 0.05, z), 0.42 + 0.04 * k, 0.5, BARK, sides=9)
-            bl((x, y + 0.45, z), (0.4 + 0.04 * k, 0.05, 0.4 + 0.04 * k), WOOD_LIGHT, subdiv=0)
+        r = 0.4 + 0.03 * k
+        cyl((x, y - 0.05, z), r + 0.02, top, BARK, sides=9)
+        bl((x, y + top - 0.04, z), (r, 0.04, r), WOOD_LIGHT, subdiv=0)
+
+
+def thorn_bush():
+    """A dense low thorn at the clearing's edge: where Bilbo hides from the trolls."""
+    x, z = THORN
+    rnd = lp.seeded(57)
+    y = base_height(x, z)
+    for k in range(7):
+        a = 0.9 * k
+        d = 0.0 if k == 0 else 0.28
+        bx_, bz_ = x + math.cos(a) * d, z + math.sin(a) * d
+        r = rnd.uniform(0.24, 0.32) if k else 0.38
+        bl((bx_, base_height(bx_, bz_) + r * 0.6, bz_), (r, r * 0.8, r), THORN_LEAF, subdiv=0)
+    for k in range(18):                     # bare spiny shoots sticking out of it
+        a = rnd.uniform(0, 6.28)
+        tip = rnd.uniform(0.5, 0.75)
+        add(lp.cone(P(x + math.cos(a) * 0.2, y + rnd.uniform(0.2, 0.5), z + math.sin(a) * 0.2),
+                    P(x + math.cos(a) * tip, y + rnd.uniform(0.35, 0.8), z + math.sin(a) * tip), 0.03, sides=4),
+            THORN_WOOD)
 
 
 def fallen_log():
@@ -327,6 +349,8 @@ def wood():
         x = rnd.uniform(-HALF + 0.5, HALF - 0.5)
         z = rnd.uniform(-HALF + 0.5, HALF - 0.5)
         if clearing_f(x, z) > 0.05 or crag_height(x, z) > 0.2:
+            continue
+        if math.dist((x, z), THORN) < 1.4:
             continue
         if math.dist((x, z), CAVE) < 2.4 or (z < CRAG[2] + 1.0 and CRAG[0] < x < CRAG[1]):
             continue       # keep the rock face and its door clear
@@ -441,6 +465,7 @@ def main():
     spit()
     camp_things()
     seats()
+    thorn_bush()
     fallen_log()
     cave()
     trees = wood()

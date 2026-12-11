@@ -10,6 +10,7 @@ each into assets/ (docs/MODELS.md). The stone ones are linked per event, from st
 From The Hobbit, chapter 2 (our own designs, not the films'): three very large, coarse
 creatures round a fire, quarrelling over their mutton. Huge and hunched, heads thrust forward,
 arms hanging to the knee, lumpy grey-green hides, big noses and ears, crude leather and sacking.
+William has the purse that cries out on his belt (#284).
 Caught by the dawn, they turn to stone where they stand: the stone versions keep the poses
 they were arguing in.
 """
@@ -31,7 +32,7 @@ HEIGHT = 2.8
 TROLLS = {
     # William: the cook, a sacking apron, a little fatter
     'william': dict(skin='#7b8766', hair='#3e3a2c', rag='#6b5236', extra='apron', belly=1.15, nose=1.0,
-                    stone='reach'),
+                    stone='reach', purse=True),
     # Bert: a crude leather cap, the heaviest brow
     'bert': dict(skin='#867f6a', hair='#2f2a22', rag='#5a4630', extra='cap', belly=1.0, nose=0.95,
                  stone='shout'),
@@ -206,9 +207,21 @@ class Troll:
                                      self.skin, f'foot.{s}'))
         return parts
 
+    def purse(self):
+        """The purse Bilbo tries (ch. 2), hanging at William's right hip."""
+        leather = self.rag if self.stone else lp.material('purse', '#9a4a2c')
+        cord = self.mouth if self.stone else lp.material('purse_cord', '#d8b04a')
+        cy, rx, _ = self.torso_at(1.15)
+        at = Vector((-rx - 0.09, cy - 0.1, 1.0))
+        return [lp.Part('purse', self.rough(lp.blob(at, (0.13, 0.13, 0.15), subdiv=1), 0.01), leather, 'hips'),
+                lp.Part('purse_neck', lp.cone(at + Vector((0, 0, 0.11)), at + Vector((0.07, 0, 0.27)), 0.06, sides=5),
+                        cord, 'hips')]
+
     def build(self):
         name = self.id + ('-stone' if self.stone else '')
         parts = [self.torso()] + self.loincloth() + self.extra() + self.head() + self.limbs()
+        if self.s.get('purse'):
+            parts += self.purse()
         return lp.finish(name, parts)
 
 

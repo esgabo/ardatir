@@ -377,6 +377,15 @@ def pose_lie(p, j):
     return pose
 
 
+# a bone whose name starts so is there only in that one clip: scaled to nothing in every other
+HELD_ONLY = {'instrument': 'play', 'branch': 'fight'}
+
+
+def held_only(bone):
+    """The one clip a held thing's bone is seen in, or None for a bone of the body."""
+    return next((clip for prefix, clip in HELD_ONLY.items() if bone.startswith(prefix)), None)
+
+
 # what `settle` takes the middle of: not the arms, nor what hangs or is carried
 _TRUNK = ('hips', 'spine', 'chest', 'neck', 'head', 'thigh', 'shin', 'foot')
 
@@ -387,7 +396,7 @@ def settle(arm, fn, joints):
     mesh = next(o for o in arm.children if o.type == 'MESH')
     _apply(arm, fn(0.0, joints))
     for pb in arm.pose.bones:
-        pb.scale = (0, 0, 0) if pb.name.startswith('instrument') else (1, 1, 1)
+        pb.scale = (0, 0, 0) if held_only(pb.name) else (1, 1, 1)
     bpy.context.view_layer.update()
     seen = mesh.evaluated_get(bpy.context.evaluated_depsgraph_get())
     to_rig = arm.matrix_world.inverted() @ seen.matrix_world
@@ -397,7 +406,7 @@ def settle(arm, fn, joints):
     for v in posed.vertices:
         groups = mesh.data.vertices[v.index].groups
         bone = names[max(groups, key=lambda g: g.weight).group]
-        if bone.startswith('instrument'):
+        if held_only(bone):
             continue
         co = to_rig @ v.co
         low.append(co.z)
@@ -501,10 +510,11 @@ def make_clips(arm, table, joints):
                 pb.keyframe_insert('rotation_quaternion', frame=f)
                 if pb.name == 'hips':
                     pb.keyframe_insert('location', frame=f)
-                if pb.name.startswith('instrument'):
-                    # an instrument is there only while it is played: keyed in every clip,
-                    # since a clip without the key would blend back to the rest pose's full size
-                    pb.scale = (1, 1, 1) if name == 'play' else (0, 0, 0)
+                if held_only(pb.name):
+                    # an instrument is there only while it is played (Thorin's branch only while
+                    # he fights with it): keyed in every clip, since a clip without the key would
+                    # blend back to the rest pose's full size
+                    pb.scale = (1, 1, 1) if name == held_only(pb.name) else (0, 0, 0)
                     pb.keyframe_insert('scale', frame=f)
         track = arm.animation_data.nla_tracks.new()
         track.name = name

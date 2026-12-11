@@ -1,8 +1,10 @@
 """Thorin and the twelve dwarves of his company: one dwarf body, thirteen variants.
 
     blender --background --python scripts/models/blender/dwarves.py -- [--only thorin,balin]
+    blender --background --python scripts/models/blender/dwarves.py -- --branch
 
-For each dwarf writes `assets/characters/<id>/<id>.blend` and the raw export
+`--branch` writes `out/models/thorin-branch.glb` alone: Thorin with a burning branch, seen only
+while he fights (Roast Mutton, ch. 2). For each dwarf writes `assets/characters/<id>/<id>.blend` and the raw export
 `out/models/<id>.glb`; `npm run model:pack` then compresses each into assets/ (docs/MODELS.md).
 
 From The Hobbit, chapter 1 (our own designs, not the films'): every dwarf comes hooded, and
@@ -79,12 +81,18 @@ TUNIC = [
 
 
 class Dwarf:
-    def __init__(self, did, spec):
+    def __init__(self, did, spec, branch=False):
         self.id = did
         self.s = spec
-        self.instrument = rig.INSTRUMENTS.get(did)
+        self.branch = branch
+        # the variant with the branch carries no instrument: it is played in no scene that has it
+        self.instrument = None if branch else rig.INSTRUMENTS.get(did)
         self.j = rig.instrument_joints(rig.joints_for(HEIGHT, spec['width']), self.instrument)
         self.bones = rig.bones_for(self.instrument)
+        if branch:
+            hand = self.j['wrist.R'] + (self.j['hand_tip.R'] - self.j['wrist.R']) * 0.5
+            self.j['branch'], self.j['branch_tip'] = hand, hand + Vector((0, -0.3, 0.34))
+            self.bones = dict(self.bones, branch=('branch', 'branch_tip', 'hand.R'))
         m = lambda n, c, **k: lp.material(n, c, **k)  # noqa: E731
         self.skin = m('skin', '#d9a988')
         self.hood = m('hood', spec['hood'])
@@ -288,6 +296,24 @@ class Dwarf:
             ]
         return parts
 
+    def branch_parts(self):
+        """A burning branch out of the trolls' fire (ch. 2), in the right hand."""
+        grip, tip = self.j['branch'], self.j['branch_tip']
+        along = tip - grip
+        wood = lp.material('branch', '#3a2a1e')
+        flame = lp.material('glow-fire', '#ff9a3a', roughness=0.6)
+        bsdf = flame.node_tree.nodes.get('Principled BSDF')
+        bsdf.inputs['Emission Color'].default_value = (*lp.srgb('#ff9a3a'), 1.0)
+        bsdf.inputs['Emission Strength'].default_value = 2.5
+        parts = [lp.Part('branch', lp.limb(grip - along * 0.25, tip, [0.032, 0.04, 0.05], sides=5), wood, 'branch'),
+                 lp.Part('twig', lp.cone(grip + along * 0.55, grip + along * 0.7 + Vector((0.12, 0, 0.1)), 0.025, sides=4),
+                         wood, 'branch')]
+        for k, (off, h, r) in enumerate((((0, 0, 0), 0.34, 0.1), ((0.05, -0.03, -0.03), 0.22, 0.065),
+                                          ((-0.05, 0.02, -0.02), 0.2, 0.06))):
+            at = tip + Vector(off) + Vector((0, 0, -0.03))
+            parts.append(lp.Part(f'flame{k}', lp.cone(at, at + Vector((0, -0.02, h)), r, sides=5), flame, 'branch'))
+        return parts
+
     def build(self):
         hc = Vector((0, -0.005, 1.225))
         parts = [self.tunic_part()] + self.belt_parts() + [self.cape()]
@@ -296,6 +322,8 @@ class Dwarf:
         parts += self.face(hc) + self.hood_parts(hc) + self.beard_parts(hc) + self.legs() + self.arms()
         if self.instrument:
             parts += instruments.parts_for(self.instrument, self.j, self.bones)
+        if self.branch:
+            parts += self.branch_parts()
         return lp.finish(self.id, parts)
 
 
@@ -316,8 +344,31 @@ def make(did, spec):
     print(f'{did}: {tris} triangles, {len(arm.data.bones)} bones, clips: ' + ', '.join(f'{n} ({f})' for n, f in made))
 
 
+# Thorin with the branch, for Roast Mutton (#284): only the clips that scene plays, so that it
+# costs the visitor no more than Thorin's own model, which it stands in for there.
+BRANCH_CLIPS = ('idle', 'walk', 'run', 'talk', 'hide', 'fight', 'sleep')
+
+
+def make_branch():
+    lp.reset_scene()
+    name = 'thorin-branch'
+    d = Dwarf('thorin', DWARVES['thorin'], branch=True)
+    arm = base.build_armature(name, d.j, d.bones)
+    mesh = d.build()
+    base.bind(mesh, arm)
+    table = rig.clips(HEIGHT, d.j)
+    made = base.make_clips(arm, {c: table[c] for c in BRANCH_CLIPS}, d.j)
+    out = ROOT / 'out' / 'models' / f'{name}.glb'
+    out.parent.mkdir(parents=True, exist_ok=True)
+    base.export_glb(out, [arm, mesh])
+    print(f'{name}: clips: ' + ', '.join(f'{n} ({f})' for n, f in made))
+
+
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+    if '--branch' in args:
+        make_branch()
+        return
     only = args[args.index('--only') + 1].split(',') if '--only' in args else list(DWARVES)
     for did in only:
         make(did, DWARVES[did])
