@@ -6,3 +6,4 @@ summary:
   es: "El gobernante elegido de Esgaroth, aficionado al oro y a los discursos."
 color: "#7a6a5a"
 scale: 1.75
+model: characters/the-master/the-master.glb
