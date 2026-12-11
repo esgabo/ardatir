@@ -353,9 +353,11 @@ def build_mesh(held=()):
 
 
 # Thrór's map in his hands (carried.py, #285): its width and height, and where he holds it, in arm
-# lengths from the shoulders: up before his face, as to the moon.
+# lengths from the shoulders: up before his face, as to the moon; then, once the letters shine,
+# low enough that his face shows over it as he reads them.
 MAP = (0.62, 0.46)
 HELD_UP = (0.55, 0.72)
+READING = (0.62, -0.36)
 
 
 def main():
@@ -375,7 +377,7 @@ def main():
     base.bind(mesh, arm)
     table = rig.clips(HEIGHT, J)
     if holds:
-        table = carried.clips(table, lambda fn: carried.holding(fn, j, bones, MAP[0], *HELD_UP))
+        table = carried.clips(table, lambda fn: carried.holding(fn, j, bones, MAP[0], *(READING if runes else HELD_UP)))
     made = base.make_clips(arm, table, j)
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
     print(f'{name}: {tris} triangles, {len(arm.data.bones)} bones, clips: '

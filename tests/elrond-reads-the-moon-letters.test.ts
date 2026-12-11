@@ -4,10 +4,12 @@
 // the real staging.
 
 import path from 'node:path';
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { EventDetail } from '../src/data/types.ts';
 import { modelAt, onTile, samplePose } from '../src/timeline.ts';
+import { loadCharacter, vertices } from './helpers/model.ts';
 import { expectInFrame, expectOnPhone, expectReadable } from './helpers/scene.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -88,6 +90,11 @@ describe('the order of the scene', () => {
     expect(holds('thorin', t)).toBe('thorin-map');
     expect(holds('elrond', t)).toBe('');
   });
+
+  it('durin: the map is already back in Thorin\'s hands as the passage begins', () => {
+    expect(holds('thorin', passage('durin'))).toBe('thorin-map');
+    expect(holds('elrond', passage('durin'))).toBe('');
+  });
 });
 
 describe('what is seen', () => {
@@ -136,6 +143,26 @@ describe('what is heard and thought', () => {
       expect(thought(id, re), id).toBeGreaterThan(shine);
     }
     expect(thought('thorin', /Durin's Day/)).toBeGreaterThanOrEqual(passage('durin'));
+  });
+
+  it('has Elrond greet them only once they have reached him (lesson 3)', () => {
+    const t = thought('elrond', /Weary travellers/);
+    for (const id of ['thorin', 'bilbo', 'gandalf']) expect(apart(at(id, t), at('elrond', t)), id).toBeLessThan(3);
+  });
+
+  // Seen from above and before him: a sheet below the middle of his head leaves his face clear.
+  it.each(['idle', 'talk'])('holds the moon-letters below his face as he reads (%s)', async (clip) => {
+    const model = await loadCharacter('elrond', 'elrond-moon-letters');
+    const mixer = new THREE.AnimationMixer(model.scene);
+    mixer.clipAction(model.clips.find((c) => c.name === clip)!).play();
+    for (const f of [0, 0.25, 0.5, 0.75]) {
+      mixer.setTime(model.clips.find((c) => c.name === clip)!.duration * f);
+      const vs = vertices(model.scene);
+      const head = vs.filter((v) => v.bone === 'head').map((v) => v.p.y);
+      const sheet = Math.max(...vs.filter((v) => v.bone === 'prop').map((v) => v.p.y));
+      expect(head.length).toBeGreaterThan(0);
+      expect(sheet, `at ${f}`).toBeLessThan((Math.min(...head) + Math.max(...head)) / 2);
+    }
   });
 
   it('can be read muted', () => expectReadable(scene));
