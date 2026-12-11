@@ -20,7 +20,10 @@
 #
 # Cast: bilbo (characters/bilbo/bilbo-travel.glb), gandalf and the thirteen dwarves
 #   (characters/<id>/<id>.glb, existing). Crowds: none. Props: packs and water-skins; the ponies and
-#   Gandalf's horse as kit dressing at the halt, as no mount model is planned (#273).
+#   Gandalf's horse are staging `beasts` (#283), not kit dressing, since they go home: the ponies in
+#   `pony-bay`/`pony-dun`/`pony-grey`, and for Gandalf's horse `pony-grey` at `scale` about 1.2 (the
+#   pony model stands in; no horse model is planned). The kit has the packs (`sink-packs`) and
+#   Beorn's shape (`sink-watcher`) only.
 stage: diorama
 set: kits/mirkwood/forest-gate.glb
 duration: 57
@@ -28,15 +31,17 @@ light:
   - { t: 0, preset: morning }
   - { t: 0.2, preset: day }
 kit:
-  # The heap of packs is the unloading (ponies): shown from there until the company takes them up.
+  # The heap of packs is put down at the unloading and taken up as they go in: instants, not a rise.
   - { t: 0, part: sink-packs, amount: 1 }
-  - { t: 0.19, part: sink-packs, amount: 1 }
-  - { t: 0.26, part: sink-packs, amount: 0 }
-  - { t: 0.7, part: sink-packs, amount: 0 }
+  - { t: 0.198, part: sink-packs, amount: 1 }
+  - { t: 0.198, part: sink-packs, amount: 0 }
+  - { t: 0.78, part: sink-packs, amount: 0 }
   - { t: 0.78, part: sink-packs, amount: 1 }
-  # Beorn, a dark shape at the forest's edge, for the passage that has him watching only.
-  - { t: 0, part: sink-watcher, amount: 0 }
-  - { t: 0.34, part: sink-watcher, amount: 0 }
+  # Beorn, a dark shape at the forest's edge, for the unloading (the ponies passage) only.
+  - { t: 0, part: sink-watcher, amount: 1 }
+  - { t: 0.198, part: sink-watcher, amount: 1 }
+  - { t: 0.198, part: sink-watcher, amount: 0 }
+  - { t: 0.397, part: sink-watcher, amount: 0 }
   - { t: 0.397, part: sink-watcher, amount: 1 }
 narration:
   edge: 0
@@ -148,7 +153,7 @@ tracks:
       - { t: 0.397, x: 0.38, z: 2.25, action: idle }
       - { t: 0.588, x: 0.38, z: 2.25, action: idle }
       - { t: 0.78, x: 0.38, z: 2.25, action: idle }
-      - { t: 1, x: -5.62, z: -3.75, action: walk }
+      - { t: 1, x: -6.1, z: -3.7, action: walk }
   - characterId: bofur
     keyframes:
       - { t: 0, x: 4.12, z: 5.25, action: walk }
@@ -157,7 +162,7 @@ tracks:
       - { t: 0.397, x: 1.12, z: 2.25, action: idle }
       - { t: 0.588, x: 1.12, z: 2.25, action: idle }
       - { t: 0.78, x: 1.12, z: 2.25, action: idle }
-      - { t: 1, x: -4.88, z: -3.75, action: walk }
+      - { t: 1, x: -4.12, z: -3.75, action: walk }
   - characterId: bombur
     keyframes:
       - { t: 0, x: 4.88, z: 5.25, action: walk }
@@ -166,7 +171,7 @@ tracks:
       - { t: 0.397, x: 1.88, z: 2.25, action: idle }
       - { t: 0.588, x: 1.88, z: 2.25, action: idle }
       - { t: 0.78, x: 1.88, z: 2.25, action: idle }
-      - { t: 1, x: -4.12, z: -3.75, action: walk }
+      - { t: 1, x: -2.9, z: -3.1, action: walk }
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
     keyframes:
