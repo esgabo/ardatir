@@ -534,6 +534,38 @@ describe('Gandalf\'s mark and its words (#227)', () => {
   });
 });
 
+/**
+ * The Beorn scenes' recordings are stale too (#286): until #243 records again, their heard pace is
+ * held on the old takes' lengths for the passages whose words have not changed, and on the same
+ * reading rate for the others.
+ */
+const OLD_TAKES = ['guests-of-beorn', 'yule-at-beorns'];
+
+function oldTakesClock(e: EventDetail, lang: Lang) {
+  const events = path.join(root, 'content/events/third-age');
+  const dir = path.join(events, fs.readdirSync(events).find((f) => f.endsWith(`-${e.id}`))!);
+  const take = YAML.parse(fs.readFileSync(path.join(dir, 'audio', `${lang}.yaml`), 'utf8')) as {
+    duration: number; starts: Record<string, number>; passages: Record<string, string>;
+  };
+  const written = YAML.parse(fs.readFileSync(path.join(dir, 'narration.yaml'), 'utf8')) as ({ id: string } & Passage['text'])[];
+  const words = (text: string) => text.split(/\s+/).length;
+  // A passage's length on the take: from its start to the next start the take has.
+  const taken = (id: string) => {
+    const from = take.starts[id];
+    return Math.min(take.duration, ...Object.values(take.starts).filter((at) => at > from)) - from;
+  };
+  const same = new Set(written.filter((p) => take.passages[p.id] === passageHash({ id: p.id, text: p }, lang)).map((p) => p.id));
+  const kept = e.narration.filter((n) => same.has(n.id));
+  const rate = kept.reduce((sum, n) => sum + words(n.text[lang]!), 0) / kept.reduce((sum, n) => sum + taken(n.id), 0);
+  const starts: number[] = [];
+  let duration = 0;
+  for (const n of e.narration) {
+    starts.push(duration);
+    duration += same.has(n.id) ? taken(n.id) : words(n.text[lang]!) / rate;
+  }
+  return new EventClock({ ...e, audioFiles: { [lang]: { src: '', starts, duration } } }, lang);
+}
+
 /** The stretches of an event's walks and runs that are not at that gait's pace, in words. */
 function offPace(e: EventDetail): string[] {
   const wrong = new Map<string, string>();
@@ -552,6 +584,9 @@ function walks(e: EventDetail) {
     ...LANGS.filter((l) => e.audioFiles[l]).map((l) => ({ name: l as string, clock: new EventClock(e, l) })),
     ...(e.id === 'unexpected-party'
       ? LANGS.filter((l) => !e.audioFiles[l]).map((l) => ({ name: `${l}, as the narrator reads it`, clock: narratorsClock(e, l) }))
+      : []),
+    ...(OLD_TAKES.includes(e.id)
+      ? LANGS.filter((l) => !e.audioFiles[l]).map((l) => ({ name: `${l}, on the old take`, clock: oldTakesClock(e, l) }))
       : []),
   ];
   // In the Unexpected Party nobody runs (the book has no run there): every move counts, whatever it
@@ -613,6 +648,7 @@ describe('the pace check (#234, #252)', () => {
   /** An event of 100 s, one passage, one walker; `x` is in tile units, `t` a hundredth a second. */
   const staged = (keyframes: Track['keyframes']): EventDetail => ({
     ...event('guests-of-beorn'),
+    id: 'made-up',   // so that no event's estimated narrator reads it
     durationSeconds: 100,
     audioFiles: {},
     narration: [{ id: 'only', t: 0, text: { en: 'Words.' } }],
