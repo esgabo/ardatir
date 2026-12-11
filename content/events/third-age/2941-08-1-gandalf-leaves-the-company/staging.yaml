@@ -22,7 +22,22 @@
 #   (characters/<id>/<id>.glb, existing). Crowds: none. Props: packs and water-skins; the ponies and
 #   Gandalf's horse as kit dressing at the halt, as no mount model is planned (#273).
 stage: diorama
+set: kits/mirkwood/forest-gate.glb
 duration: 57
+light:
+  - { t: 0, preset: morning }
+  - { t: 0.2, preset: day }
+kit:
+  # The heap of packs is the unloading (ponies): shown from there until the company takes them up.
+  - { t: 0, part: sink-packs, amount: 1 }
+  - { t: 0.19, part: sink-packs, amount: 1 }
+  - { t: 0.26, part: sink-packs, amount: 0 }
+  - { t: 0.7, part: sink-packs, amount: 0 }
+  - { t: 0.78, part: sink-packs, amount: 1 }
+  # Beorn, a dark shape at the forest's edge, for the passage that has him watching only.
+  - { t: 0, part: sink-watcher, amount: 0 }
+  - { t: 0.34, part: sink-watcher, amount: 0 }
+  - { t: 0.397, part: sink-watcher, amount: 1 }
 narration:
   edge: 0
   ponies: 0.198
@@ -70,7 +85,7 @@ tracks:
       - { t: 0.397, x: 2.25, z: 0.75, action: idle }
       - { t: 0.588, x: 2.25, z: 0.75, action: idle }
       - { t: 0.78, x: 2.25, z: 0.75, action: idle }
-      - { t: 1, x: -3.75, z: -5.25, action: walk }
+      - { t: 1, x: -5.0, z: -6.3, action: walk }
   - characterId: kili
     keyframes:
       - { t: 0, x: 6.0, z: 3.75, action: walk }
@@ -79,7 +94,7 @@ tracks:
       - { t: 0.397, x: 3.0, z: 0.75, action: idle }
       - { t: 0.588, x: 3.0, z: 0.75, action: idle }
       - { t: 0.78, x: 3.0, z: 0.75, action: idle }
-      - { t: 1, x: -3.0, z: -5.25, action: walk }
+      - { t: 1, x: -4.2, z: -6.0, action: walk }
   - characterId: dori
     keyframes:
       - { t: 0, x: 3.0, z: 4.5, action: walk }
