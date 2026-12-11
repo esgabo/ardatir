@@ -1,12 +1,13 @@
 """Render characters side by side for review, run inside Blender.
 
-    blender --background --python scripts/models/blender/lineup.py -- <out.png> [--spacing=0.62] [--elevation=14] [--pose] [--clip=play:0] <a.glb> <b.glb> ...
+    blender --background --python scripts/models/blender/lineup.py -- <out.png> [--spacing=0.62] [--elevation=14] [--pose] [--clip=play:0] [--turn=50] <a.glb> <b.glb> ...
 
 `--clip=<name>:<frame>` lines them all up at that frame of that clip. Raise `--elevation` for
 figures lying down (`--clip=sleep:0`, `lie:0`), which are all but edge-on from the front.
 
 Imports each export in a row, at its own size (so set heights with content `scale` in mind),
-and renders the row from the front, a little above, in the diorama's light. With
+and renders the row from the front, a little above, in the diorama's light. `--turn` turns every
+figure that many degrees about its own feet, for one that is long (a bear seen head-on). With
 `--scales=2.2,1,…` (one `scale` from content a file) each is drawn as tall as the site draws it:
 the model's rest height made `scale` times the first's `1.05 m` hobbit.
 """
@@ -25,6 +26,7 @@ scene = bpy.context.scene
 spacing = float(next((a.split('=')[1] for a in args if a.startswith('--spacing=')), 0.62))
 clip = next((a.split('=')[1] for a in args if a.startswith('--clip=')), None)
 scales = next((a.split('=')[1].split(',') for a in args if a.startswith('--scales=')), None)
+turn = float(next((a.split('=')[1] for a in args if a.startswith('--turn=')), 0))
 files = [f for f in files if not f.startswith('--')]
 for i, f in enumerate(files):
     before = set(scene.objects)
@@ -52,6 +54,9 @@ for i, f in enumerate(files):
         if o.parent is None:
             o.location.x += (i - (len(files) - 1) / 2) * spacing
             o.scale *= k
+            if turn:
+                o.rotation_mode = 'XYZ'
+                o.rotation_euler.z += math.radians(turn)
 # the rest pose, not whichever clip the importer left playing (unless --pose: a model's own first frame)
 for o in ([] if '--pose' in args or clip else scene.objects):
     if o.type == 'ARMATURE':

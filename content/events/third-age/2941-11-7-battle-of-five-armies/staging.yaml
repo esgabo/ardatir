@@ -105,13 +105,16 @@ tracks:
       - { t: 0.661, x: -2.77, z: -3.24, action: fight }
       - { t: 0.763, x: -3.04, z: -3.37, action: hide, thought: { en: "A bear... a huge bear...", es: "Un oso... un oso enorme..." } }
   - characterId: beorn
-    model: placeholder   # he comes as a bear: not the man's model; #261's beorn-bear.glb goes here
+    model: characters/beorn/beorn-bear.glb   # he comes as a bear (ch. 17), not as the man
     keyframes:
       - { t: 0, x: 12, z: -12, action: idle }
       - { t: 0.608, x: 12, z: -12, action: idle }
-      - { t: 0.727, x: -1.92, z: -3.48, action: run, thought: { en: "The goblins will learn what a bear can do.", es: "Los trasgos van a saber lo que puede hacer un oso." } }
-      - { t: 0.763, x: -1.7, z: -2.53, action: fight }
-      - { t: 0.884, x: -1.65, z: -2.48, action: idle }
+      # He comes in clear of the company, then stands to fight, the goblins' flank before him: a bear
+      # is long, and nobody is inside him.
+      - { t: 0.718, x: -1.92, z: -3.48, action: run }
+      - { t: 0.727, x: -1.7, z: -2.53, action: run, thought: { en: "The goblins will learn what a bear can do.", es: "Los trasgos van a saber lo que puede hacer un oso." } }
+      - { t: 0.729, x: -1.7, z: -2.53, action: fight, look: { x: -3.6, z: -2 } }
+      - { t: 0.884, x: -1.7, z: -2.53, action: idle }
   - characterId: lord-of-the-eagles
     keyframes:
       - { t: 0, x: -12, z: -12, action: idle }

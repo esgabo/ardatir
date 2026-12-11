@@ -62,7 +62,7 @@ Reuse first: build each body once, make variants by scale, colour, hair, clothes
 | spider | Mirkwood spiders | [#21](https://github.com/esgabo/ardatir/issues/21) (later) |
 | Gollum (own) | Gollum | [#39](https://github.com/esgabo/ardatir/issues/39) |
 | goblin | goblins, the Great Goblin, Bolg, Azog | **missing from [#21](https://github.com/esgabo/ardatir/issues/21)** |
-| quadruped | wargs, Beorn's bear, ponies | **missing from [#21](https://github.com/esgabo/ardatir/issues/21)** (only "horse" listed); the ponies have their own twelve bones (`scripts/models/blender/ponies.py`, #283) |
+| quadruped | wargs, Beorn's bear, ponies | [#261](https://github.com/esgabo/ardatir/issues/261) — built, `scripts/models/blender/quadruped_rig.py` (spine, head and jaw, tail, four legs; `idle`, `walk`, `run`, `fight`), first used by the bear; the ponies keep their own twelve bones (`scripts/models/blender/ponies.py`, #283) |
 | small bird | the thrush, Roäc the raven | **missing from [#21](https://github.com/esgabo/ardatir/issues/21)** |
 
 Clips needed beyond the base set, from the events: `sit` and `eat` (the party, Beorn's table, Lake-town feast), `carry` (barrels), `fall` (battle), `hide` (Bilbo), plus a song-by-the-fire pose set for the dwarves.
@@ -150,7 +150,7 @@ Clips needed beyond the base set, from the events: `sit` and `eat` (the party, B
 | `goblins` | Goblins (rank and file, few variants) | goblin | `captured-in-goblin-town`, `rescued-by-the-eagles`, `battle-of-five-armies` | P2 | brief | local | [#41](https://github.com/esgabo/ardatir/issues/41) | Crowd units: keep cheap. |
 | `wargs` | Wargs | quadruped (wolf) | `rescued-by-the-eagles`, `battle-of-five-armies` | P2 | brief | local | [#41](https://github.com/esgabo/ardatir/issues/41) | Big grey wolves, crowd units. |
 | `eagles` | Lord of the Eagles and eagles | eagle (own rig) | `rescued-by-the-eagles`, `battle-of-five-armies` | P2 | brief | local | [#42](https://github.com/esgabo/ardatir/issues/42) | Flying and perching; big enough to carry a dwarf. |
-| `beorn-bear` | Beorn (bear) | quadruped (bear) | `guests-of-beorn`, `battle-of-five-armies` | P3 | brief | local | [#40](https://github.com/esgabo/ardatir/issues/40) | Shares colours and bulk with the man so the change reads. |
+| `beorn-bear` | Beorn (bear) | quadruped (bear) | `guests-of-beorn`, `battle-of-five-armies` | P3 | animated | local | [#40](https://github.com/esgabo/ardatir/issues/40), [#261](https://github.com/esgabo/ardatir/issues/261) | Shares colours and bulk with the man so the change reads (ch. 7, ch. 17). Built by `scripts/models/blender/beorn_bear.py` on the quadruped rig as `characters/beorn/beorn-bear.glb`, with `idle`, `walk`, `run` and `fight` (he rears): a brown-black coat, the man's tan on the muzzle and his russet as a blaze on the chest. A per-event model on the battle's track. At Beorn's the bear's night is only heard. |
 | `spiders` | Giant spiders of Mirkwood (with webs, cocoons) | spider (own rig) | `spiders-of-mirkwood` | P3 | brief | local | [#43](https://github.com/esgabo/ardatir/issues/43) | Unsettling, not gruesome. |
 | `ponies` | Company ponies | quadruped (pony/horse) | `bilbo-runs-to-the-green-dragon`, `guests-of-beorn`, `yule-at-beorns` | P1 | animated (idle, walk) | local | [#283](https://github.com/esgabo/ardatir/issues/283) | Built by `scripts/models/blender/ponies.py` as `props/pony/pony-{bay,grey,dun}.glb`, and `pony-dun-chests.glb` with Bilbo's two small chests for the road home (#286); staged as `beasts`. |
 | `bolg` | Bolg | goblin (larger chief) | `battle-of-five-armies` | P4 | brief | local | [#41](https://github.com/esgabo/ardatir/issues/41) | Larger goblin chief. |
@@ -253,4 +253,4 @@ Content notes:
 - `gollum` is one content character but needs two models: young Sméagol for the Ring event and the creature for the riddles (per-event model override, [#20](https://github.com/esgabo/ardatir/issues/20)).
 - `battle-of-dale`, `battle-of-pelargir` and `battle-of-the-pelennor-fields` are not *The Hobbit* and are left out (Dale, Dáin and Gandalf are reused there later).
 
-Also: the rig gaps above (goblin, quadruped, small bird), and [#23](https://github.com/esgabo/ardatir/issues/23) and [#45](https://github.com/esgabo/ardatir/issues/45) only partly cover the props the Unexpected Party needs.
+Also: the rig gaps above (goblin, small bird), and [#23](https://github.com/esgabo/ardatir/issues/23) and [#45](https://github.com/esgabo/ardatir/issues/45) only partly cover the props the Unexpected Party needs.
