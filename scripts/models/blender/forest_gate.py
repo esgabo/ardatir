@@ -10,7 +10,7 @@ Our own design, from The Hobbit, chapter 7, and the scene brief at the top of th
 (north-west) corner and the gate faces the viewer along the tile's diagonal:
 
   * The gate: two great trees, one on each side of the path, leaning in until their boughs
-    interlace overhead, hung with ivy and lichen (`ARCH`). The opening is wide enough for two
+    cross overhead, bare but for a few blackened leaves, strangled in ivy and lichen (`ARCH`, ch. 7). The opening is wide enough for two
     dwarves abreast and tall enough that no figure is ever near a bough.
   * The path: a narrow trodden way from the south-east corner across the meadow, under the arch
     and into the gloom, painted on the terrain and laid over it as `walk` (earth and leaf mould).
@@ -76,7 +76,7 @@ DIR = (-math.sqrt(0.5), -math.sqrt(0.5))        # into the forest, along the til
 SIDE = (math.sqrt(0.5), -math.sqrt(0.5))        # across the path, at the arch
 ARCH = (-4.3, -4.2)                              # the middle of the gate, on the ground
 ARCH_HALF = 1.45                                 # each great tree stands this far from the middle
-ARCH_H = 3.0                                     # where the two crowns meet
+ARCH_H = 3.4                                     # where the two crowns meet
 # The path in from the south-east: out of the meadow, under the arch, into the dark.
 PATH = [(7.6, 6.4), (5.2, 4.3), (3.0, 2.4), (0.8, 0.3), (-1.4, -1.9), (-3.0, -3.2), ARCH,
         (-5.5, -5.4), (-7.6, -7.4)]
@@ -160,7 +160,7 @@ def arch_point(side, t):
     """A point on one of the great trees' leaning trunks, `t` from its root (0) to the crown (1)."""
     rx = ARCH[0] + SIDE[0] * ARCH_HALF * side
     rz = ARCH[1] + SIDE[1] * ARCH_HALF * side
-    lean = 0.62 * t * t + 0.1 * t              # 0..~0.72 of the way to the middle, bending at the top
+    lean = 0.8 * t * t + 0.1 * t               # 0..0.9 of the way to the middle, bending at the top
     x = rx - SIDE[0] * ARCH_HALF * side * lean
     z = rz - SIDE[1] * ARCH_HALF * side * lean
     y = base_height(rx, rz) + ARCH_H * t - 0.18 * t * t
@@ -168,61 +168,62 @@ def arch_point(side, t):
 
 
 def great_tree(side, seed):
-    """One of the two great trees: a leaning trunk in segments, roots, boughs, ivy and lichen."""
+    """One of the two great trees: a leaning trunk in segments, roots and bare boughs strangled in ivy
+    and lichen. Ch. 7: they are so old and so choked that they bear only a few blackened leaves, so
+    there is no crown: the trunks and boughs show, and cross over the path to make the arch."""
     rnd = lp.seeded(seed)
-    segs = 9
+    segs = 10
     pts = [arch_point(side, k / segs) for k in range(segs + 1)]
     for k in range(segs):
-        r0 = 0.46 * (1 - 0.58 * k / segs)
+        r0 = 0.6 * (1 - 0.5 * k / segs)
         add(lp.cone(P(*pts[k]), P(*pts[k + 1]), r0, sides=7), MIRK_BARK if k % 2 else MIRK_BARK_PALE)
     # roots splayed over the ground, and a swell at the foot
     rx, ry, rz = pts[0]
-    bl((rx, ry + 0.12, rz), (0.58, 0.3, 0.58), MIRK_BARK)
+    bl((rx, ry + 0.14, rz), (0.7, 0.34, 0.7), MIRK_BARK)
     for k in range(6):
         a = 6.283 * k / 6 + 0.5 * side
-        add(lp.cone(P(rx + math.cos(a) * 0.3, ry + 0.2, rz + math.sin(a) * 0.3),
-                    P(rx + math.cos(a) * 0.85, ry + 0.0, rz + math.sin(a) * 0.85), 0.12, sides=4), MIRK_BARK)
-    # boughs reaching up and across, to meet the other tree's
+        add(lp.cone(P(rx + math.cos(a) * 0.35, ry + 0.22, rz + math.sin(a) * 0.35),
+                    P(rx + math.cos(a) * 0.95, ry + 0.0, rz + math.sin(a) * 0.95), 0.13, sides=4), MIRK_BARK)
+    # bare boughs, reaching up and across the path to meet the other tree's
     top = pts[-1]
     for k in range(4):
-        a = 0.5 + 1.5 * k + rnd.uniform(0, 0.4)
-        base = pts[5 + (k % 3)]
-        reach = rnd.uniform(0.7, 1.15)
-        tip = (base[0] + math.cos(a) * reach - SIDE[0] * side * 0.5, base[1] + rnd.uniform(0.25, 0.65),
-               base[2] + math.sin(a) * reach - SIDE[1] * side * 0.5)
-        add(lp.cone(P(*base), P(*tip), 0.13, sides=5), MIRK_BARK)
-        bl((tip[0], tip[1] + 0.05, tip[2]), (0.5, 0.26, 0.5), MIRK_LEAF if k % 2 else MIRK_LEAF_DEEP)
-    # the crown: dark, heavy, hung over the path
-    for k in range(5):
-        a = 1.3 * k + rnd.uniform(0, 1)
-        d = 0.0 if k == 0 else rnd.uniform(0.45, 0.9)
-        r = 0.95 if k == 0 else rnd.uniform(0.6, 0.85)
-        bl((top[0] + math.cos(a) * d, top[1] + rnd.uniform(0.0, 0.45), top[2] + math.sin(a) * d),
-           (r, r * 0.62, r), MIRK_LEAF_LIT if k == 1 else (MIRK_LEAF if k % 2 else MIRK_LEAF_DEEP))
+        base = pts[6 + k]
+        tip = (base[0] - SIDE[0] * side * (0.7 + 0.2 * k) + DIR[0] * 0.25 * (k - 1.5),
+               base[1] + 0.35 + 0.1 * k,
+               base[2] - SIDE[1] * side * (0.7 + 0.2 * k) + DIR[1] * 0.25 * (k - 1.5))
+        add(lp.cone(P(*base), P(*tip), 0.15 - 0.02 * k, sides=5), MIRK_BARK_PALE if k % 2 else MIRK_BARK)
+        for j in range(2):          # twigs off each bough
+            a = rnd.uniform(0, 6.28)
+            add(lp.cone(P(*tip), P(tip[0] + math.cos(a) * 0.35, tip[1] + 0.28, tip[2] + math.sin(a) * 0.35),
+                        0.05, sides=4), MIRK_BARK)
+    # a few blackened leaves, and no more
+    for k in range(3):
+        px_, py, pz = arch_point(side, 0.8 + 0.07 * k)
+        bl((px_ + rnd.uniform(-0.2, 0.2), py + 0.15, pz + rnd.uniform(-0.2, 0.2)), (0.12, 0.07, 0.12),
+           MIRK_LEAF_DEEP, subdiv=0)
     # ivy: clumps up the trunk and long swags hanging from the boughs, never into the opening
-    for k in range(11):
-        t = 0.1 + 0.8 * (k + rnd.uniform(0, 0.8)) / 11
+    for k in range(14):
+        t = 0.08 + 0.85 * (k + rnd.uniform(0, 0.8)) / 14
         px_, py, pz = arch_point(side, t)
         a = rnd.uniform(0, 6.28)
-        r = 0.5 * (1 - 0.58 * t) + 0.04
-        bl((px_ + math.cos(a) * r, py, pz + math.sin(a) * r), (0.15, 0.2, 0.15),
+        r = 0.6 * (1 - 0.5 * t) + 0.04
+        bl((px_ + math.cos(a) * r, py, pz + math.sin(a) * r), (0.17, 0.22, 0.17),
            IVY if k % 2 else IVY_DARK, subdiv=0)
     for k in range(8):
         t = 0.62 + 0.35 * rnd.random()
         px_, py, pz = arch_point(side, t)
         a = rnd.uniform(0, 6.28)
         L = rnd.uniform(0.5, 1.0)
-        # hanging on the outer side of the trunk, away from the path's centre line
-        ox, oz = px_ + SIDE[0] * side * 0.45, pz + SIDE[1] * side * 0.45
+        ox, oz = px_ + SIDE[0] * side * 0.5, pz + SIDE[1] * side * 0.5
         add(lp.cone(P(ox, py, oz), P(ox + math.cos(a) * 0.08, py - L, oz + math.sin(a) * 0.08), 0.07, sides=3),
             IVY if k % 2 else IVY_DARK)
-    # lichen: pale scabs on the bark
-    for k in range(9):
-        t = 0.08 + 0.7 * rnd.random()
+    # lichen: pale scabs on the bark, so the trunks stand out of the dark wall behind
+    for k in range(16):
+        t = 0.05 + 0.85 * rnd.random()
         px_, py, pz = arch_point(side, t)
         a = rnd.uniform(0, 6.28)
-        r = 0.5 * (1 - 0.58 * t)
-        bl((px_ + math.cos(a) * r, py, pz + math.sin(a) * r), (0.11, 0.07, 0.11), LICHEN, subdiv=0)
+        r = 0.6 * (1 - 0.5 * t)
+        bl((px_ + math.cos(a) * r, py, pz + math.sin(a) * r), (0.14, 0.09, 0.14), LICHEN, subdiv=0)
     return pts
 
 
@@ -279,7 +280,7 @@ def wall():
     for _ in range(4000):
         if len(placed) >= 70:
             break
-        x, z = rnd.uniform(-HALF + 0.3, HALF - 0.3), rnd.uniform(-HALF + 0.3, HALF - 0.3)
+        x, z = rnd.uniform(-HALF + 0.9, HALF - 0.9), rnd.uniform(-HALF + 0.9, HALF - 0.9)
         f = forest_f(x, z)
         if f < 0.3 or rnd.random() > f ** 0.5:
             continue
@@ -388,7 +389,7 @@ def ways():
         x, z = at_along(PATH, (k + 0.5) / 22)
         o = rnd.uniform(0.62, 0.95) * (1 if k % 2 else -1)
         x, z = x + o * SIDE[0], z + o * SIDE[1]
-        if any(math.dist((x, z), p) < 0.5 for p in KEEP):
+        if any(math.dist((x, z), p) < 0.5 for p in KEEP) or abs(x) > HALF - 0.4 or abs(z) > HALF - 0.4:
             continue
         rock((x, base_height(x, z) + 0.02, z), 0.09 + 0.04 * (k % 3), 120 + k, mat=ROCK_DARK, moss=bool(k % 2),
              squash=0.6)
