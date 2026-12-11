@@ -1,30 +1,43 @@
-# Scene brief (#244). The Hobbit ch. 5.
+# Scene brief (#244), staged in #289. The Hobbit ch. 5.
 #
 # Tile: the black lake at the roots of the mountains.
-#   The end of the tunnel with the spot where the ring lies, the shore, the water, Gollum's rocky
-#   islet in it, and the passage up towards the back door.
+#   The wide floor of the cavern with its lake at the south-west (left of the screen), Gollum's
+#   islet in it, the shore where Bilbo stops, and the passage rising to the north-east corner
+#   (right of the screen) to the back door, with the end of Bilbo's tunnel and the spot where the
+#   ring lies. The camera looks from the south-east, so a figure going from the lake to the back
+#   door goes up and to the right.
 #
 # Off the tile: the goblins at the back door and the daylight beyond it are past the tile's edge:
-#   a pale gap there, and Gollum's cry after Bilbo.
+#   a pale patch of floor there (the kit's `sink-daylight`, shown for the last passage), and
+#   Gollum's cry after Bilbo.
 #
-# Order: passage by passage.
-#   alone: Bilbo wakes alone on the tunnel floor, crawls, finds the ring and pockets it.
-#   lake: Sting glows faintly; he walks down until his feet touch water.
-#   gollum: Gollum paddles over from his islet in his boat, watching.
-#   game: the riddles, Bilbo on the shore and Gollum facing him.
-#   pocket: Bilbo wonders aloud what is in his pocket; Gollum takes it for a riddle, guesses
-#     three times and loses.
-#   ring: Gollum paddles back to his islet, searches, finds it gone and turns on Bilbo; Bilbo flees,
-#     the ring slips onto his finger and he is unseen (#251); Gollum runs past him.
-#   pity: Gollum crouches in the passage near the back door; Bilbo stands with his sword, does not
-#     strike, leaps over him and goes out at the tile's edge.
+# Order: passage by passage (tests/riddles-in-the-dark.test.ts says who is where).
+#   alone: Bilbo wakes alone at the tunnel's end, crawls, finds the ring on the floor and pockets it.
+#   lake: Sting glows faintly; he stops to look at it, walks down until his feet touch water.
+#   gollum: Gollum, on his islet, notices him, steps into his boat and paddles over, pausing to
+#     watch; he lands by the shore (the boat stays moored there).
+#   game: the riddles, Bilbo at the water's edge and Gollum facing him, close.
+#   pocket: Bilbo wonders aloud what is in his pocket; Gollum takes it for a riddle, guesses three
+#     times and loses, then goes back across the lake in his boat for his precious.
+#   ring: on the islet he searches and finds it gone; Bilbo flees and, as he runs, the ring slips
+#     on and he is unseen (#251); Gollum paddles back, lands and runs up the passage, passing him.
+#   pity: Gollum crouches in the passage by the back door; Bilbo, unseen, comes up behind with his
+#     sword, does not strike, leaps over him and goes out at the tile's edge.
 #
 # Hour: underground and dark throughout (night preset), with the sword's faint light and Gollum's
 #   eyes; a touch of daylight at the back door during pity.
 #
-# Cast: bilbo (characters/bilbo/bilbo-travel.glb, existing); gollum (to make,
-#   characters/gollum/gollum.glb, and gollum-boat.glb for the boat, #264). No crowd.
-#   Props: the ring, Sting.
+# Cast: bilbo (characters/bilbo/bilbo-travel.glb); gollum (characters/gollum/gollum.glb, and
+#   gollum-boat.glb for the boat, #264). No crowd. Props: the ring, Sting (on Bilbo's model).
+#
+# Gollum's boat is a second model of him (`becomes`), and the kit moors one boat at a time, at the
+# islet or at the shore (#271): the moored boat is hidden (`kit`) in the instant the boat model
+# takes over from him and shown again in the instant he steps out, so the boat stays where he left
+# it. He steps straight from the rim of the islet or the shore into the hull (the kit's boats lie
+# with their bows at the land: tests/riddles-in-the-dark.test.ts holds nobody on the water), and
+# the boat has no `talk`, so he speaks from the shore. Afloat his `y` is -0.05 (the water is the
+# kit's `walk` sheet; the keel goes under it by the boat's own 0.05). A move is a run when the
+# keyframe it goes to says `run`: in the boat every keyframe says `walk`, and he runs only on foot.
 stage: diorama
 duration: 105
 narration:
@@ -45,64 +58,116 @@ tracks:
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
     keyframes:
-      - { t: 0, x: 5, z: -4.5, action: hide, thought: { en: "My head... and nothing but dark.", es: "Mi cabeza... y solo oscuridad." } }
-      - { t: 0.071, x: 4.8, z: -4.2, action: walk, thought: { en: "This little ring is cold. I will keep it.", es: "Este anillito está frío. Me lo quedaré." } }
-      - { t: 0.141, x: 3, z: -2, action: walk, thought: { en: "Water, as black as ink.", es: "Agua, negra como la tinta." } }
-      - { t: 0.26, x: 0.5, z: 0.5, action: walk, thought: { en: "Someone is out there on the water, whispering.", es: "Hay alguien ahí en el agua, susurrando." } }
-      - { t: 0.409, x: -0.7, z: 0.65, action: talk, thought: { en: "Riddles. I know a few. Surely.", es: "Acertijos. Conozco unos cuantos. Seguro." } }
-      - { t: 0.532, x: -0.7, z: 0.65, action: talk, thought: { en: "What have I got in my pocket? Oh! He thinks that is a riddle.", es: "¿Qué llevo en el bolsillo? ¡Oh! Cree que es un acertijo." } }
-      - { t: 0.688, x: -0.5, z: -0.5, action: run, thought: { en: "It makes me vanish! Quick, away!", es: "¡Me hace desaparecer! ¡Rápido, fuera!" } }
-      - { t: 0.833, x: 2.6, z: -3, action: run }
-      - { t: 0.94, x: 6, z: -6, action: run, thought: { en: "I could not have done it. Poor wretch.", es: "No habría podido hacerlo. Pobre desdichado." } }
-      - { t: 1, x: 6.2, z: -6.2, action: idle }
-  # Gollum's boat is a second model of him (`becomes`), and the kit moors one at each end of the
-  # crossing (#271): `sink-boat-islet` by his islet, `sink-boat-landing` by the shore. A boat part is
-  # hidden (amount 1) in the instant the boat model takes over from him, and shown again in the
-  # instant he steps out, so the boat stays where he left it. The boat has no `talk`: he speaks on
-  # the shore. Afloat his `y` is -0.05: the keel under the water sheet (`walk`) by the boat's own 0.05.
+      # alone: he crawls to the ring, finds it, stands, and sets off down the passage
+      - { t: 0, x: 5.9, z: -5.3, action: hide, thought: { en: "My head... and nothing but dark.", es: "Mi cabeza... y solo oscuridad." } }
+      - { t: 0.045, x: 5.15, z: -4.7, action: hide }
+      - { t: 0.075, x: 5.15, z: -4.7, action: hide, thought: { en: "This little ring is cold. I will keep it.", es: "Este anillito está frío. Me lo quedaré." } }
+      - { t: 0.108, x: 5.15, z: -4.7, action: idle }
+      # lake: Sting glows, so he stops to look at it, then goes down to the water
+      - { t: 0.1485, x: 2.2, z: -2, action: idle, thought: { en: "My little sword glows faintly. That is some comfort.", es: "Mi espadita brilla débilmente. Eso es un consuelo." } }
+      - { t: 0.172, x: 2.2, z: -2, action: idle }
+      - { t: 0.2276, x: -2.5, z: 0.8, action: idle, look: { x: -3.6, z: 2.4 }, thought: { en: "Water, as black as ink.", es: "Agua, negra como la tinta." } }
+      # gollum: he sees something move on the water, and waits
+      - { t: 0.3, x: -2.5, z: 0.8, action: idle, thought: { en: "Someone is out there on the water, whispering.", es: "Hay alguien ahí en el agua, susurrando." } }
+      - { t: 0.36, x: -2.5, z: 0.8, action: idle, look: { x: -1.68, z: 1.5 } }
+      # game, pocket
+      - { t: 0.409, x: -2.5, z: 0.8, action: talk, thought: { en: "Riddles. I know a few. Surely.", es: "Acertijos. Conozco unos cuantos. Seguro." } }
+      - { t: 0.532, x: -2.5, z: 0.8, action: talk, thought: { en: "What have I got in my pocket? Oh! He thinks that is a riddle.", es: "¿Qué llevo en el bolsillo? ¡Oh! Cree que es un acertijo." } }
+      - { t: 0.585, x: -2.5, z: 0.8, action: idle, thought: { en: "He cannot guess. I have won, and he must show me the door.", es: "No lo adivina. He ganado, y tendrá que enseñarme la puerta." } }
+      - { t: 0.70, x: -2.5, z: 0.8, action: idle, look: { x: -4.4, z: 3.8 } }
+      # ring: he flees up the passage and, running, the ring slips on
+      - { t: 0.739, x: 3.1, z: -1.1, action: run, unseen: true }
+      - { t: 0.74, x: 3.1, z: -1.1, action: idle, thought: { en: "It makes me vanish! He is running for the door; I will keep behind him.", es: "¡Me hace desaparecer! Corre hacia la puerta; iré detrás de él." } }
+      - { t: 0.8, x: 3.1, z: -1.1, action: idle }
+      # pity: he follows, stops short of Gollum with his sword, and leaps over him
+      - { t: 0.822, x: 3.7, z: -3.15, action: idle }
+      - { t: 0.86, x: 3.7, z: -3.15, action: idle, thought: { en: "I could end him now. But I cannot. Poor wretch.", es: "Podría acabar con él ahora. Pero no puedo. Pobre desdichado." } }
+      - { t: 0.905, x: 3.7, z: -3.15, action: idle }
+      - { t: 0.9105, x: 4.3, z: -3.95, y: 0.7, action: run }
+      - { t: 0.916, x: 4.9, z: -4.75, action: run }
+      - { t: 0.94, x: 7.7, z: -7.5, action: run }
+      - { t: 1, x: 7.7, z: -7.5, action: idle }
   - characterId: gollum
     becomes:
-      - { t: 0.226, model: characters/gollum/gollum-boat.glb }
-      - { t: 0.37 }
-      - { t: 0.598, model: characters/gollum/gollum-boat.glb }
-      - { t: 0.65 }
+      - { t: 0.299, model: characters/gollum/gollum-boat.glb }
+      - { t: 0.3513 }
+      - { t: 0.606, model: characters/gollum/gollum-boat.glb }
+      - { t: 0.623 }
+      - { t: 0.71, model: characters/gollum/gollum-boat.glb }
+      - { t: 0.7265 }
     keyframes:
-      - { t: 0, x: -4.3, z: 3.7, action: idle, thought: { en: "Hungry, always hungry. Blind fish again.", es: "Hambriento, siempre hambriento. Otra vez peces ciegos." } }
-      - { t: 0.216, x: -4.3, z: 3.7, action: idle }
-      - { t: 0.226, x: -3.6, z: 3.15, y: -0.05, action: walk }
-      - { t: 0.27, x: -3.6, z: 3.15, y: -0.05, action: idle, thought: { en: "Who walks into my dark? A tasty visitor.", es: "¿Quién entra en mi oscuridad? Una visita sabrosa." } }
-      - { t: 0.292, x: -2.55, z: 2.25, y: -0.05, action: walk }
-      - { t: 0.37, x: -2.55, z: 2.25, y: -0.05, action: idle }
-      - { t: 0.383, x: -1.5, z: 1.3, action: walk }
-      - { t: 0.409, x: -1.5, z: 1.3, action: talk, thought: { en: "If I win, we eat it. If it wins, a door.", es: "Si gano, nos lo comemos. Si gana, una puerta." } }
-      - { t: 0.532, x: -1.5, z: 1.3, action: talk, thought: { en: "What does it have in its pocket? Not fair!", es: "¿Qué tiene en el bolsillo? ¡No vale!" } }
-      - { t: 0.585, x: -1.5, z: 1.3, action: talk }
-      - { t: 0.598, x: -2.55, z: 2.25, y: -0.05, action: walk, thought: { en: "Now for my precious. Then we shall see.", es: "Ahora, mi tesoro. Y entonces veremos." } }
-      - { t: 0.62, x: -3.6, z: 3.15, y: -0.05, action: walk }
-      - { t: 0.65, x: -3.6, z: 3.15, y: -0.05, action: idle }
-      - { t: 0.66, x: -4.3, z: 3.7, action: walk }
-      - { t: 0.72, x: -4.3, z: 3.7, action: idle }
-      - { t: 0.756, x: -0.5, z: 0, action: run }
-      - { t: 0.8, x: 4.2, z: -4, action: run }
-      - { t: 0.833, x: 4.2, z: -4, action: idle }
-      - { t: 0.881, x: 4.2, z: -4, action: hide, thought: { en: "Thief! Gollum will never forget!", es: "¡Ladrón! ¡Gollum no lo olvidará nunca!" } }
-      - { t: 1, x: 4.2, z: -4, action: hide }
+      # gollum: on his islet, then into the boat (its bow is at the islet's rim) and across to the shore
+      - { t: 0, x: -4.4, z: 3.8, action: idle, look: { x: -2.5, z: 0.8 }, thought: { en: "Hungry, always hungry. Blind fish again.", es: "Hambriento, siempre hambriento. Otra vez peces ciegos." } }
+      - { t: 0.272, x: -4.4, z: 3.8, action: idle, thought: { en: "Who walks into my dark? A tasty visitor.", es: "¿Quién entra en mi oscuridad? Una visita sabrosa." } }
+      - { t: 0.292, x: -4.4, z: 3.8, action: idle }
+      - { t: 0.299, x: -3.87, z: 3.38, y: -0.05, action: walk }
+      - { t: 0.3077, x: -3.2, z: 2.8, y: -0.05, action: idle }
+      - { t: 0.343, x: -3.2, z: 2.8, y: -0.05, action: idle }
+      - { t: 0.3513, x: -2.55, z: 2.25, y: -0.05, action: walk }
+      - { t: 0.3625, x: -1.68, z: 1.5, action: idle, look: { x: -2.5, z: 0.8 } }
+      # game, pocket: on the shore, facing Bilbo
+      - { t: 0.409, x: -1.68, z: 1.5, action: talk, thought: { en: "If I win, we eat it. If it wins, a door.", es: "Si gano, nos lo comemos. Si gana, una puerta." } }
+      - { t: 0.532, x: -1.68, z: 1.5, action: talk, thought: { en: "What does it have in its pocket? Not fair!", es: "¿Qué tiene en el bolsillo? ¡No vale!" } }
+      - { t: 0.585, x: -1.68, z: 1.5, action: talk, thought: { en: "Now for my precious. Then we shall see.", es: "Ahora, mi tesoro. Y entonces veremos." } }
+      - { t: 0.5945, x: -1.68, z: 1.5, action: idle }
+      - { t: 0.606, x: -2.55, z: 2.25, y: -0.05, action: walk }
+      - { t: 0.623, x: -3.87, z: 3.38, y: -0.05, action: walk }
+      - { t: 0.6297, x: -4.4, z: 3.8, action: idle }
+      # ring: on the islet he finds it gone, then back across and up the passage ahead of Bilbo
+      - { t: 0.645, x: -4.4, z: 3.8, action: talk, thought: { en: "Where is it? Where is my precious? Gone!", es: "¿Dónde está? ¿Dónde está mi tesoro? ¡Se ha ido!" } }
+      - { t: 0.703, x: -4.4, z: 3.8, action: idle }
+      - { t: 0.71, x: -3.87, z: 3.38, y: -0.05, action: walk }
+      - { t: 0.7265, x: -2.55, z: 2.25, y: -0.05, action: walk }
+      - { t: 0.783, x: 4.3, z: -3.95, action: run }
+      - { t: 0.784, x: 4.3, z: -3.95, action: hide }
+      - { t: 0.935, x: 4.3, z: -3.95, action: hide, thought: { en: "Thief! Gollum will never forget!", es: "¡Ladrón! ¡Gollum no lo olvidará nunca!" } }
+      - { t: 1, x: 4.3, z: -3.95, action: hide }
 set: kits/gollums-lake/gollums-lake.glb
 # Underground and dark the whole way (the brief's hour); the grade is `underground`
-# (`src/scene/grade.ts`), the place's own. The boats: one moored at each end of the crossing.
+# (`src/scene/grade.ts`), the place's own. The boats: one moored at a time.
 light:
   - { t: 0, preset: night }
+# The camera looks down from the south-east and the lake is to the left of the screen. On a phone
+# `portrait` holds a column of the cavern, close enough for Gollum's eyes at the game.
+camera:
+  - { t: 0, x: 5.0, z: -4.4, width: 6.2, portrait: 4.2 }
+  - { t: 0.105, x: 5.0, z: -4.4, width: 6.2, portrait: 4.2 }
+  - { t: 0.15, x: 3.4, z: -3.2, width: 6.4, portrait: 4.4 }
+  - { t: 0.175, x: 2.6, z: -2.4, width: 6.4, portrait: 4.4 }
+  - { t: 0.2276, x: -1.2, z: 0.3, width: 6.4, portrait: 4.6 }
+  - { t: 0.26, x: -3.3, z: 2.3, width: 5.6, portrait: 4 }
+  - { t: 0.3, x: -3.2, z: 2.3, width: 5.4, portrait: 3.8 }
+  - { t: 0.36, x: -2.5, z: 1.5, width: 5, portrait: 3.4 }
+  - { t: 0.409, x: -2.1, z: 1.15, width: 4, portrait: 2.5 }
+  - { t: 0.59, x: -2.1, z: 1.2, width: 4, portrait: 2.5 }
+  - { t: 0.63, x: -3.4, z: 2.4, width: 5.6, portrait: 4 }
+  - { t: 0.648, x: -4, z: 3.4, width: 4.4, portrait: 3.3 }
+  - { t: 0.665, x: -4, z: 3.4, width: 4.4, portrait: 3.3 }
+  - { t: 0.688, x: -3.2, z: 2.2, width: 6.4, portrait: 4.6 }
+  - { t: 0.725, x: -2, z: 1.4, width: 6.6, portrait: 4.8 }
+  - { t: 0.755, x: 1.6, z: -1.2, width: 7.2, portrait: 5.2 }
+  - { t: 0.79, x: 3.4, z: -2.6, width: 6.4, portrait: 4.6 }
+  - { t: 0.833, x: 4, z: -3.5, width: 5.6, portrait: 4 }
+  - { t: 0.9, x: 4.2, z: -3.8, width: 5.2, portrait: 3.8 }
+  - { t: 0.93, x: 4.8, z: -4.5, width: 5.4, portrait: 3.8 }
+  - { t: 1, x: 5.2, z: -4.8, width: 5.4, portrait: 3.8 }
 kit:
+  # the islet's boat is there until he steps in at 0.299, and again from 0.623 to 0.71
   - { t: 0, part: sink-boat-islet, amount: 0 }
-  - { t: 0.226, part: sink-boat-islet, amount: 0 }
-  - { t: 0.226, part: sink-boat-islet, amount: 1 }
-  - { t: 0.65, part: sink-boat-islet, amount: 1 }
-  - { t: 0.65, part: sink-boat-islet, amount: 0 }
+  - { t: 0.299, part: sink-boat-islet, amount: 0 }
+  - { t: 0.299, part: sink-boat-islet, amount: 1 }
+  - { t: 0.623, part: sink-boat-islet, amount: 1 }
+  - { t: 0.623, part: sink-boat-islet, amount: 0 }
+  - { t: 0.71, part: sink-boat-islet, amount: 0 }
+  - { t: 0.71, part: sink-boat-islet, amount: 1 }
+  # the shore's from 0.3513 to 0.606, and from 0.7265 for good
   - { t: 0, part: sink-boat-landing, amount: 1 }
-  - { t: 0.37, part: sink-boat-landing, amount: 1 }
-  - { t: 0.37, part: sink-boat-landing, amount: 0 }
-  - { t: 0.598, part: sink-boat-landing, amount: 0 }
-  - { t: 0.598, part: sink-boat-landing, amount: 1 }
+  - { t: 0.3513, part: sink-boat-landing, amount: 1 }
+  - { t: 0.3513, part: sink-boat-landing, amount: 0 }
+  - { t: 0.606, part: sink-boat-landing, amount: 0 }
+  - { t: 0.606, part: sink-boat-landing, amount: 1 }
+  - { t: 0.7265, part: sink-boat-landing, amount: 1 }
+  - { t: 0.7265, part: sink-boat-landing, amount: 0 }
   # the daylight at the back door: for the last passage only
   - { t: 0, part: sink-daylight, amount: 1 }
   - { t: 0.833, part: sink-daylight, amount: 1 }
