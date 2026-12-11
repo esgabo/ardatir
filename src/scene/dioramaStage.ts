@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Character, EventDetail, Faction, Lang } from '../data/types';
 import { createArmies } from './armies';
 import { t as ui, tr, type UiKey } from '../i18n';
-import { actionMix, glintAt, headingAt, modelAt, onTile, poseHeight, samplePose, strideSeconds, unseenAt } from '../timeline';
+import { glintAt, headingAt, modelAt, onTile, poseHeight, samplePose, strideSeconds, unseenAt } from '../timeline';
 import { createGlint, createVeil, UNSEEN, type Veil } from './unseen';
 import { clipLayers, GAIT_PACE, lowered } from './modelClips';
 import { createDiorama, groundHeight } from './diorama';
@@ -16,7 +16,7 @@ import { QUALITY, type QualitySettings } from './quality';
 import { whenSettled } from './ready';
 import { kitAt } from './kitState';
 import { revealAt } from './reveal';
-import { lieDown, lyingAt } from './sleep';
+import { lieDown, lyingAt, lyingMix } from './sleep';
 import { createFigure, FIGURE_HEIGHT, setSelected, useModel } from './figure';
 import type { ModelInstance } from './models';
 import type { SetInstance } from './sets';
@@ -242,7 +242,7 @@ export function createDioramaStage(
         if (model) {
           const height = FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1);
           const strides = strideSeconds(track, t, eventSeconds, (a) => (GAIT_PACE[a] ?? 0) * height);
-          clip = model.play(clipLayers(actionMix(track, t, eventSeconds), eventSeconds, t, strides));
+          clip = model.play(clipLayers(lyingMix(track, t, eventSeconds), eventSeconds, t, strides));
         }
         const bob = pose.moving && !pose.aloft && !clip ? Math.abs(Math.sin(ambient * (pose.action === 'run' ? 14 : 8))) * 0.05 : 0;
         // The ground under the figure, plus whatever the staging says they are standing on: a log

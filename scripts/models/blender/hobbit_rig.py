@@ -315,6 +315,102 @@ def pose_sit(p, j):
     return pose
 
 
+# --- lying down: asleep, or laid out (docs/MODELS.md, "Clips") -------------------------------
+#
+# Arms and legs are posed on the upright body and the whole of it is then tipped over at the
+# hips, head behind (+Y). `settle` (in `make_clips`) puts what touches the bed at the ground and
+# the middle of the trunk over the origin.
+
+SLEEP_SECONDS = 2.0      # one breath
+LIE_SECONDS = 2 / FPS    # one pose
+ON_BACK = (-90, 0, 0)
+ON_SIDE = (-90, -80, 0)  # rolled onto the right side
+
+
+def breath(p):
+    """In and out once a loop, empty at its start: 0 -> 1 -> 0."""
+    return (1 - math.cos(_tau(p))) / 2
+
+
+def curled(p):
+    """The trunk and legs of one asleep on the side, knees drawn up and chin down; arms to follow."""
+    b = breath(p)
+    pose = {
+        'spine': (10 - 1.5 * b, 0, 0), 'chest': (10 - 4 * b, 0, 0),
+        'neck': (6 + b, 0, 0), 'head': (8 + b, 0, 0),
+    }
+    _leg(pose, 'L', -62, 88, toe=-12, spread=-1)   # the upper knee drawn further
+    _leg(pose, 'R', -46, 70, toe=-12, spread=1)
+    return pose
+
+
+def straight():
+    """The trunk and legs of one laid out: straight, heels together; arms to follow."""
+    pose = {'spine': (0, 0, 0), 'chest': (0, 0, 0), 'neck': (4, 0, 0), 'head': (8, 0, 0)}
+    _leg(pose, 'L', 0, 0, toe=-8, spread=-1)
+    _leg(pose, 'R', 0, 0, toe=-8, spread=1)
+    return pose
+
+
+def pose_sleep(p, j):
+    """Curled on the side, both hands drawn up before the face."""
+    pose = curled(p)
+    k = j['hips'].z / 0.47
+    for side, sgn, at in (('L', 1, (0.03, -0.17, 0.70)), ('R', -1, (-0.06, -0.15, 0.78))):
+        reach(pose, j, f'upper_arm.{side}', f'forearm.{side}', Vector(at) * k, (sgn, 0.2, -0.6))
+    pose['hips'] = ON_SIDE
+    return pose
+
+
+def pose_lie(p, j):
+    """On the back, hands folded on the breast."""
+    pose = straight()
+    k = j['hips'].z / 0.47
+    for side, sgn in (('L', 1), ('R', -1)):
+        reach(pose, j, f'upper_arm.{side}', f'forearm.{side}',
+              Vector((0.035 * sgn, -0.145, 0.64 + 0.012 * sgn)) * k, (sgn, 0.1, -0.5))
+    pose['hips'] = ON_BACK
+    return pose
+
+
+# what `settle` takes the middle of: not the arms, nor what hangs or is carried
+_TRUNK = ('hips', 'spine', 'chest', 'neck', 'head', 'thigh', 'shin', 'foot')
+
+
+def settle(arm, fn, joints):
+    """`fn`, a lying pose, moved so that its first frame rests on the ground with the middle of
+    the trunk over the origin. One move for the whole clip, so a breath stays a breath."""
+    mesh = next(o for o in arm.children if o.type == 'MESH')
+    _apply(arm, fn(0.0, joints))
+    for pb in arm.pose.bones:
+        pb.scale = (0, 0, 0) if pb.name.startswith('instrument') else (1, 1, 1)
+    bpy.context.view_layer.update()
+    seen = mesh.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    to_rig = arm.matrix_world.inverted() @ seen.matrix_world
+    posed = seen.to_mesh()
+    names = [g.name for g in mesh.vertex_groups]
+    low, trunk = [], []
+    for v in posed.vertices:
+        groups = mesh.data.vertices[v.index].groups
+        bone = names[max(groups, key=lambda g: g.weight).group]
+        if bone.startswith('instrument'):
+            continue
+        co = to_rig @ v.co
+        low.append(co.z)
+        if bone.startswith(_TRUNK):
+            trunk.append(co)
+    seen.to_mesh_clear()
+    move = Vector((-(min(c.x for c in trunk) + max(c.x for c in trunk)) / 2,
+                   -(min(c.y for c in trunk) + max(c.y for c in trunk)) / 2,
+                   -min(low)))
+
+    def settled(p, j):
+        pose = fn(p, j)
+        pose['hips_loc'] = Vector(pose.get('hips_loc', (0, 0, 0))) + move
+        return pose
+    return settled
+
+
 def gait_seconds(height, pace, amp_deg, joints):  # used by every body type
     """How long one cycle (two steps) takes for the feet to keep up at `pace` heights per second."""
     stride = 2 * leg_length(joints) * math.sin(math.radians(amp_deg))  # one step, front foot to back
@@ -331,6 +427,8 @@ def clips(height, joints):
         'hide': (2.0, pose_hide),
         'fight': (1.2, pose_fight),
         'sit': (3.2, pose_sit),
+        'sleep': (SLEEP_SECONDS, pose_sleep),
+        'lie': (LIE_SECONDS, pose_lie),
     }
 
 
@@ -358,6 +456,8 @@ CLOAK_BONES.update({
 _CLOAK_MOTION = {
     'idle': (0, 0.8, 1, 0.6), 'walk': (8, 3, 2, 0.6), 'run': (26, 6, 2, 0.3), 'talk': (0, 1.2, 1, 0.6),
     'hide': (0, 0.5, 1, 0.0), 'fight': (6, 2, 1, 0.6), 'sit': (0, 0.3, 1, 0.0),
+    # lying, it goes where his back goes: drawn round the curled legs, or flat under him
+    'sleep': (-30, 0, 1, 0.0), 'lie': (-5, 0, 1, 0.0),
 }
 
 
@@ -382,6 +482,9 @@ def with_cloak(table):
 def make_clips(arm, table, joints):
     """One action per clip in `table` (name -> (seconds, pose function)), keyed on every frame, looping exactly."""
     arm.animation_data_create()
+    # lying down is settled onto the ground first, while no action is on the armature
+    table = {name: (seconds, settle(arm, fn, joints) if name in ('sleep', 'lie') else fn)
+             for name, (seconds, fn) in table.items()}
     made = []
     for name, (seconds, fn) in table.items():
         frames = max(2, round(seconds * FPS))

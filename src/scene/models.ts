@@ -78,6 +78,12 @@ export function instantiate(model: Model, height: number): ModelInstance {
   const object = new THREE.Group();
   object.name = 'model';
   object.add(inner);
+  // Where its hips are standing at rest: what a fall into a clip of its own pivots by (sleep.ts).
+  const hips = inner.getObjectByName('hips');
+  if (hips) {
+    object.updateMatrixWorld(true);
+    object.userData.hips = { bone: hips, rest: hips.getWorldPosition(new THREE.Vector3()) };
+  }
 
   const mixer = new THREE.AnimationMixer(inner);
   const actions = new Map<string, THREE.AnimationAction>();
@@ -102,7 +108,9 @@ export function instantiate(model: Model, height: number): ModelInstance {
         const name = clipFor(l.action, names);
         if (!name || !(l.w > 0)) continue;
         weight.set(name, (weight.get(name) ?? 0) + l.w);
-        if (!time.has(name)) time.set(name, l.seconds);
+        // Without a lying clip the idle stands in, held on one frame: no idler shifting its weight.
+        const held = (l.action === 'sleep' || l.action === 'lie') && name !== l.action;
+        if (!time.has(name)) time.set(name, held ? 0 : l.seconds);
       }
       let top: Action | undefined, best = 0;
       for (const [n, a] of actions) {

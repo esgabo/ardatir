@@ -191,6 +191,24 @@ def pose_sit(p, j):
     return pose
 
 
+def pose_sleep(p, j):
+    """Curled on his side, one hand under his cheek and the other over his beard."""
+    pose = base.curled(p)
+    _arm_to(pose, j, 'L', (0.02, -0.26, 0.82), pole=(1, 0.2, -0.6))
+    _arm_to(pose, j, 'R', (-0.09, -0.19, 1.07), pole=(-1, 0.2, -0.6))
+    pose['hips'] = base.ON_SIDE
+    return _beard(pose, p)
+
+
+def pose_lie(p, j):
+    """On his back, hands folded over the end of his beard."""
+    pose = base.straight()
+    for side, sgn in (('L', 1), ('R', -1)):
+        _arm_to(pose, j, side, (0.06 * sgn, -0.235, 0.80 + 0.015 * sgn), pole=(sgn, 0.1, -0.5))
+    pose['hips'] = base.ON_BACK
+    return _beard(pose, p)
+
+
 # The fiddle lies from under his chin out to the front left; the bow crosses it level.
 FIDDLE_AT = Vector((0.095, -0.17, 0.80))            # its body, where the bow crosses
 FIDDLE_NECK = Vector((0.45, -0.89, 0.03)).normalized()
@@ -286,5 +304,7 @@ def clips(height, joints, instrument=None):
         'fight': (1.2, pose_fight),
         'sit': (3.2, pose_sit),
         'play': (TUNE, lambda p, j: pose_play(p, j, instrument)),
+        'sleep': (base.SLEEP_SECONDS, pose_sleep),
+        'lie': (base.LIE_SECONDS, pose_lie),
     }
     return {name: (seconds, _skirted(fn)) for name, (seconds, fn) in table.items()}

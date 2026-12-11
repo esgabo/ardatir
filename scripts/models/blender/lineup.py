@@ -1,8 +1,9 @@
 """Render characters side by side for review, run inside Blender.
 
-    blender --background --python scripts/models/blender/lineup.py -- <out.png> [--spacing=0.62] [--pose] [--clip=play:0] <a.glb> <b.glb> ...
+    blender --background --python scripts/models/blender/lineup.py -- <out.png> [--spacing=0.62] [--elevation=14] [--pose] [--clip=play:0] <a.glb> <b.glb> ...
 
-`--clip=<name>:<frame>` lines them all up at that frame of that clip.
+`--clip=<name>:<frame>` lines them all up at that frame of that clip. Raise `--elevation` for
+figures lying down (`--clip=sleep:0`, `lie:0`), which are all but edge-on from the front.
 
 Imports each export in a row, at its own size (so set heights with content `scale` in mind),
 and renders the row from the front, a little above, in the diorama's light.
@@ -78,7 +79,7 @@ cam.data.ortho_scale = max(width * 1.02, tallest * 1.3 * 1800 / 720)
 scene.collection.objects.link(cam)
 scene.camera = cam
 target = Vector((0, 0, tallest * 0.55))
-az, el = math.radians(18), math.radians(14)
+az, el = math.radians(18), math.radians(float(next((a.split('=')[1] for a in args if a.startswith('--elevation=')), 14)))
 d = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
 cam.location = target + d * 8
 cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
