@@ -16,7 +16,7 @@ Style and budgets are in `docs/DESIGN.md` §9; designs come from Tolkien's descr
 | Environments (kits) | 17 |
 | **Total** | **80** |
 
-21 of them have no issue yet (see "Gaps" at the end).
+20 of them have no issue yet (see "Gaps" at the end).
 
 ## How to read the tables
 
@@ -62,7 +62,7 @@ Reuse first: build each body once, make variants by scale, colour, hair, clothes
 | spider | Mirkwood spiders | [#21](https://github.com/esgabo/ardatir/issues/21) (later) |
 | Gollum (own) | Gollum | [#39](https://github.com/esgabo/ardatir/issues/39) |
 | goblin | goblins, the Great Goblin, Bolg, Azog | **missing from [#21](https://github.com/esgabo/ardatir/issues/21)** |
-| quadruped | wargs, Beorn's bear, ponies | **missing from [#21](https://github.com/esgabo/ardatir/issues/21)** (only "horse" listed) |
+| quadruped | wargs, Beorn's bear, ponies | **missing from [#21](https://github.com/esgabo/ardatir/issues/21)** (only "horse" listed); the ponies have their own twelve bones (`scripts/models/blender/ponies.py`, #283) |
 | small bird | the thrush, Roäc the raven | **missing from [#21](https://github.com/esgabo/ardatir/issues/21)** |
 
 Clips needed beyond the base set, from the events: `sit` and `eat` (the party, Beorn's table, Lake-town feast), `carry` (barrels), `fall` (battle), `hide` (Bilbo), plus a song-by-the-fire pose set for the dwarves.
@@ -77,7 +77,7 @@ Clips needed beyond the base set, from the events: `sit` and `eat` (the party, B
 | 4 | `gandalf-finds-thrain` | P6 | dol-guldur | Gandalf, Thráin | `thrors-map`, `thrors-key` |
 | 5 | `meeting-in-bree` | P6 | prancing-pony | Gandalf, Thorin Oakenshield | - |
 | 6 | `unexpected-party` | P0 | bag-end | the 13 dwarves, Bilbo Baggins, Gandalf | `thrors-map` (?), `thrors-key` (?), `bilbos-pipe`, `dwarf-instruments`, `bag-end-tea-set` |
-| 7 | `bilbo-runs-to-the-green-dragon` | P1 | green-dragon | the 13 dwarves, Bilbo Baggins | `bag-end-tea-set`, `thorins-note` |
+| 7 | `bilbo-runs-to-the-green-dragon` | P1 | green-dragon | the 13 dwarves, Bilbo Baggins | `bag-end-tea-set`, `thorins-note`, `ponies` |
 | 8 | `roast-mutton` | P1 | trollshaws | the 13 dwarves, Bilbo Baggins, Gandalf, William, Bert, Tom | `troll`, `troll-camp-props` |
 | 9 | `elrond-reads-the-moon-letters` | P2 | rivendell | Elrond, Thorin Oakenshield, Bilbo Baggins, Gandalf | `thrors-map` |
 | 10 | `captured-in-goblin-town` | P2 | goblin-town | the 13 dwarves, Bilbo Baggins, Gandalf, The Great Goblin | `great-goblin`, `goblins`, `orcrist` (?), `glamdring` (?) |
@@ -152,7 +152,7 @@ Clips needed beyond the base set, from the events: `sit` and `eat` (the party, B
 | `eagles` | Lord of the Eagles and eagles | eagle (own rig) | `rescued-by-the-eagles`, `battle-of-five-armies` | P2 | brief | local | [#42](https://github.com/esgabo/ardatir/issues/42) | Flying and perching; big enough to carry a dwarf. |
 | `beorn-bear` | Beorn (bear) | quadruped (bear) | `guests-of-beorn`, `battle-of-five-armies` | P3 | brief | local | [#40](https://github.com/esgabo/ardatir/issues/40) | Shares colours and bulk with the man so the change reads. |
 | `spiders` | Giant spiders of Mirkwood (with webs, cocoons) | spider (own rig) | `spiders-of-mirkwood` | P3 | brief | local | [#43](https://github.com/esgabo/ardatir/issues/43) | Unsettling, not gruesome. |
-| `ponies` | Company ponies | quadruped (pony/horse) | `guests-of-beorn` | P3 | brief | local (no issue yet) | **none** | Named in guests-of-beorn summary only; low priority. |
+| `ponies` | Company ponies | quadruped (pony/horse) | `bilbo-runs-to-the-green-dragon`, `guests-of-beorn` | P1 | animated (idle, walk) | local | [#283](https://github.com/esgabo/ardatir/issues/283) | Built by `scripts/models/blender/ponies.py` as `props/pony/pony-{bay,grey,dun}.glb`; staged as `beasts`. |
 | `bolg` | Bolg | goblin (larger chief) | `battle-of-five-armies` | P4 | brief | local | [#41](https://github.com/esgabo/ardatir/issues/41) | Larger goblin chief. |
 | `smaug` | Smaug | dragon (own rig) | `smaug-comes-to-erebor`, `bilbo-meets-smaug`, `death-of-smaug` | P4 | brief | local | [#44](https://github.com/esgabo/ardatir/issues/44) | Red-gold, jewelled belly with the bare patch; sleeping, talking, flying; fire effect via [#26](https://github.com/esgabo/ardatir/issues/26). |
 | `thrush` | The old thrush | small bird (2-3 clips) | `the-secret-door`, `death-of-smaug`, `the-gathering-of-the-clouds` | P4 | brief | local (no issue yet) | **none** | Knocks on the stone; tells Bard; fetches Roäc. |
@@ -233,7 +233,6 @@ Assets the content needs that no issue covers yet. Natural homes: extra dwarves 
 - `saruman` (Saruman): white-council-drives-out-sauron
 - `deagol` (Déagol): smeagol-takes-the-ring
 - `azog` (Azog): battle-of-azanulbizar
-- `ponies` (Company ponies): guests-of-beorn
 - `thrush` (The old thrush): the-secret-door, death-of-smaug, the-gathering-of-the-clouds
 - `roac` (Roäc, son of Carc): the-gathering-of-the-clouds
 - `mithril-coat` (Bilbo's mithril coat): not-at-home

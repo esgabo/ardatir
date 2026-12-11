@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import type { Character } from '../data/types';
+import { FIGURE_HEIGHT } from './seats.ts';
 import { disposeTree } from './util';
 
-/** Height of the placeholder figure at `Character.scale` 1; a glTF model is scaled to match. */
-export const FIGURE_HEIGHT = 0.82;
+export { FIGURE_HEIGHT };
 
 /**
  * Placeholder low-poly figure with film-like proportions (small head, long body). Stands in

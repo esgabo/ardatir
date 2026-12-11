@@ -159,6 +159,31 @@ describe('the kit events on their ground', () => {
     expect([...wrong.values()]).toEqual([]);
   });
 
+  it('no pony stands or walks in what the kit built (#283)', () => {
+    const wrong = new Map<string, string>();
+    let looked = 0;
+    for (const e of events) {
+      const kit = kits.get(e.set!)!;
+      for (const beast of e.beasts ?? []) {
+        for (const t of SAMPLES) {
+          const p = samplePose({ characterId: beast.id, keyframes: beast.keyframes }, t);
+          // Not at the very rim, where the tile's cut edge is all there is to be in.
+          if (!onTile(p) || Math.max(Math.abs(p.x), Math.abs(p.z)) > 6.85) continue;
+          looked++;
+          // Its barrel: over what it can step across, under its neck.
+          const feet = groundHeight(kit.tile, p.x, p.z) + p.y;
+          const of = kit.crossing(new THREE.Box3(
+            new THREE.Vector3(p.x - 0.14, feet + 0.2, p.z - 0.14),
+            new THREE.Vector3(p.x + 0.14, feet + 0.55, p.z + 0.14),
+          ));
+          if (of && !wrong.has(beast.id)) wrong.set(beast.id, `${e.id}: ${beast.id} at t=${t} (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) in ${of}`);
+        }
+      }
+    }
+    expect(looked).toBeGreaterThan(0);
+    expect([...wrong.values()]).toEqual([]);
+  });
+
   it('whoever sits is on the seat', () => {
     const wrong = new Map<string, string>();
     let sat = 0;
@@ -168,7 +193,8 @@ describe('the kit events on their ground', () => {
         if (body !== 'dwarf' && body !== 'hobbit') continue;
         for (const t of SAMPLES) {
           const p = samplePose(track, t);
-          if (p.moving || (p.action !== 'sit' && p.action !== 'play')) continue;
+          // A mounted rider's seat is a pony's back, which no kit holds: its event's test has it (#283).
+          if (p.moving || p.mounted || (p.action !== 'sit' && p.action !== 'play')) continue;
           const { feet, built } = at(e, track, t);
           sat++;
           const gap = (built?.y ?? -Infinity) - (feet + SIT_HIP[body] * height(track));
