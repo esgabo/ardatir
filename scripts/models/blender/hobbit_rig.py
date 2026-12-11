@@ -378,7 +378,7 @@ def pose_lie(p, j):
 
 
 # a bone whose name starts so is there only in that one clip: scaled to nothing in every other
-HELD_ONLY = {'instrument': 'play', 'branch': 'fight'}
+HELD_ONLY = {'instrument': 'play', 'branch': 'fight', 'bow': 'fight'}
 
 
 def held_only(bone):

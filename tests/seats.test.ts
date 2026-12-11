@@ -57,7 +57,7 @@ async function seated(id: string, clip: string, f: number) {
 describe('sitting', () => {
   const cases: [string, keyof typeof SIT_HIP, string[]][] = [['bilbo', 'hobbit', ['sit']], ...DWARVES.map(
     (d) => [d, 'dwarf', ['sit', 'play']] as [string, keyof typeof SIT_HIP, string[]]),
-    ['beorn', 'tallfolk', ['sit']], ['gollum', 'gollum', ['sit']], ['great-goblin', 'goblin', ['sit']],
+    ['beorn', 'tallfolk', ['sit']], ['bard', 'tallfolk', ['sit']], ['the-master', 'tallfolk', ['sit']], ['gollum', 'gollum', ['sit']], ['great-goblin', 'goblin', ['sit']],
   ...TROLLS.map((d) => [d, 'troll', ['sit']] as [string, keyof typeof SIT_HIP, string[]])];
 
   it.each(cases)('%s sits with feet on the floor and the thighs at SIT_HIP', async (id, body, clips) => {
@@ -159,6 +159,23 @@ describe('the instruments', () => {
     expect(vertices(posed(await load(id))).some((v) => isInstrument(v.bone))).toBe(true);
   });
 
+  // Bard's yew bow and its string are bones of their own (#259), full size only in `fight`.
+  it('Bard\'s bow is seen only while he draws it; the Master has none', async () => {
+    const bows = async (id: string, clip?: string, f = 0) => {
+      const out: Record<string, number> = {};
+      posed(await load(id), clip, f).traverse((o) => { if ((o as THREE.Bone).isBone && o.name.startsWith('bow')) out[o.name] = o.getWorldScale(new THREE.Vector3()).length() / Math.sqrt(3); });
+      return out;
+    };
+    for (const clip of (await load('bard')).clips.map((c) => c.name)) {
+      for (const f of [0, 0.5]) {
+        const s = await bows('bard', clip, f);
+        expect(Object.keys(s).sort(), clip).toEqual(['bow', 'bow_string']);
+        for (const [bone, scale] of Object.entries(s)) expect(scale, `${clip} ${f}: ${bone}`).toBeCloseTo(clip === 'fight' ? 1 : 0, 2);
+      }
+    }
+    expect(await bows('the-master')).toEqual({});
+  });
+
   it.each(SINGERS)('%s sings: no instrument', async (id) => {
     expect(await scales(id, 'play')).toEqual({});
   });
@@ -179,6 +196,9 @@ describe('the clips', () => {
   });
   it('Beorn has the base six, sit, sleep and lie (#260)', async () => {
     expect((await load('beorn')).clips.map((c) => c.name).sort()).toEqual([...OLD, 'lie', 'sit', 'sleep'].sort());
+  });
+  it.each(['bard', 'the-master'])('%s has the base six and sit (#259)', async (id) => {
+    expect((await load(id)).clips.map((c) => c.name).sort()).toEqual([...OLD, 'sit'].sort());
   });
   it('Gandalf has the base six, sit, sleep and lie (#286)', async () => {
     expect((await load('gandalf')).clips.map((c) => c.name).sort()).toEqual([...OLD, 'lie', 'sit', 'sleep'].sort());
