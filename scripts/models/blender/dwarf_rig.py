@@ -12,6 +12,11 @@ mesh, on an `instrument` bone (a bow on `instrument.bow`, in the right hand) tha
 `play` scales to nothing. The places below are where things are while the dwarf sits, in metres
 at 1.35 m: he faces -Y, his left is +X.
 
+Lying down (#257): `sleep` and `lie`. From The Hobbit: the company sleeps on straw beds in
+Beorn's hall (chapter 7), and Thorin lies wounded and is laid to rest (chapter 18). The book
+gives no postures, so these are our own: asleep curled on the right side, a hand under the
+cheek and the other over the beard; laid out flat on the back, hands folded over its end.
+
 Angle conventions are the hobbit rig's (hobbit_rig.py): degrees about the armature's axes,
 Z up, the figure facing -Y.
 """

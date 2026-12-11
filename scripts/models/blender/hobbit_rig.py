@@ -2,8 +2,12 @@
 
 One skeleton for every hobbit (Bilbo, Déagol, young Sméagol): sixteen bones, placed from a
 character's joints, and the base clip set the diorama plays (docs/MODELS.md, "Clips"):
-idle, walk, run, talk, hide, fight, sit. Every clip is made from a pose function of the cycle's
+idle, walk, run, talk, hide, fight, sit, sleep, lie. Every clip is made from a pose function of the cycle's
 phase (0 -> 1), keyed on every frame, so it loops exactly and stays in place (no root motion).
+
+Lying down (#257): `sleep` and `lie`. From The Hobbit: Bilbo sleeps on a straw bed with the
+company in Beorn's hall (chapter 7). The book gives no posture, so these are our own: asleep
+curled on the right side, knees drawn up, breathing slowly; laid out flat on the back.
 
 Angles are degrees about the armature's own axes (Z up, the figure facing -Y):
   rx > 0  tips an upward bone (spine, head) forward, and swings a downward bone (leg, arm)

@@ -6,6 +6,11 @@ the beard (two). Their swing is baked into the clips, no cloth physics. The righ
 a staff: in the rest pose that forearm is already bent forward, so the staff stands upright
 on the ground in front of the right foot, and every clip's arm angles are relative to that.
 
+Lying down (#257): `sleep` and `lie`. From The Hobbit: Gandalf stays the night with the
+company in Beorn's hall (chapter 7). The book gives no posture, so these are our own: asleep
+curled on the right side with the cloak drawn round, laid out flat on the back with the left
+hand on the breast; the staff stays with him either way, and the hat stays on.
+
 Angle conventions are the hobbit rig's (hobbit_rig.py): degrees about the armature's axes,
 Z up, the figure facing -Y.
 """
