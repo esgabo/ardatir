@@ -115,7 +115,7 @@ tracks:
       - { t: 0, x: -4, z: 3, action: walk, thought: { en: ..., es: ... } }
 ```
 
-A keyframe's `action` is one of `idle` (the default), `walk`, `run`, `fly`, `fight`, `talk`, `hide`, `sit`, `play` (an instrument, seated), `sleep` (lying down: the keyframe is the middle of the body and the head lies away from `look`); the build rejects any other. A figure moving between keyframes walks; it runs or flies if the keyframe it is going to says `run` or `fly`. A model without a clip for the action falls back (`docs/MODELS.md`, "Clips").
+A keyframe's `action` is one of `idle` (the default), `walk`, `run`, `fly`, `fight`, `talk`, `hide`, `sit`, `play` (an instrument, seated), `sleep` (asleep, on its side: the keyframe is the middle of the body and the head lies away from `look`), `lie` (the wounded and the dead, flat on the back and still: the middle of the body, the head **toward** `look`, and `y` the top of the bed or bier, with nothing taken off for a hip as a seat has); the build rejects any other. A figure moving between keyframes walks; it runs or flies if the keyframe it is going to says `run` or `fly`. A model without a clip for the action falls back (`docs/MODELS.md`, "Clips").
 
 An event may be staged in a place built for it, and say how its light changes:
 

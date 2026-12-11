@@ -240,7 +240,7 @@ describe('feet on the paths (#216)', () => {
       for (const track of e.tracks) {
         for (const t of SAMPLES) {
           const p = samplePose(track, t);
-          if (!onTile(p) || p.action === 'sit' || p.action === 'play' || p.action === 'sleep') continue;
+          if (!onTile(p) || p.action === 'sit' || p.action === 'play' || p.action === 'sleep' || p.action === 'lie') continue;
           const feet = poseHeight(p, (x, z) => groundHeight(kit.tile, x, z));
           ray.origin.set(p.x, feet + 0.16, p.z);
           for (const f of cells.get(`${Math.floor(p.x)},${Math.floor(p.z)}`) ?? []) {
