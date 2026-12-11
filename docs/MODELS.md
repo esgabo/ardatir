@@ -150,7 +150,7 @@ tracks:
     keyframes: [...]
 ```
 
-Without either, the character is drawn as the placeholder figure. A track may also name a second model the character turns into partway through the event — `becomes: { t: 0.88, model: characters/william/william-stone.glb }` — and from that `t` the second one stands in the first one's place. Both are loaded up front and hang on the same figure, so the change costs nothing at the moment it happens, and it is a function of `t` like everything else: scrubbing back shows the first model again.
+Without either, the character is drawn as the placeholder figure. A track may also name a second model the character turns into partway through the event — `becomes: { t: 0.88, model: characters/william/william-stone.glb }` — and from that `t` the second one stands in the first one's place. Both are loaded up front and hang on the same figure, so the change costs nothing at the moment it happens, and it is a function of `t` like everything else: scrubbing back shows the first model again. `becomes` may also be a list, `[{ t, model? }, …]`, with rising `t`, where an entry without `model` returns to the usual one: a dwarf wrapped in silk and cut free, or in a barrel and out of it. What a figure carries or rides in (a barrel, a boat) is such a variant of its model, not a prop with a track of its own.
 
 An event's place, in its `staging.yaml`: `set: kits/shire/bag-end.glb` puts the whole tile from the kit in place of the generic one (and `light:` keys say how its light changes, `content/README.md`). A set is in the site's own units (a hobbit is 0.82 tall, the tile runs from -7 to 7), Y up, origin at the tile's centre, and names what the site drives (`src/scene/sets.ts`):
 

@@ -656,8 +656,15 @@ describe('the valid fixture', () => {
     const url = 'data/models/characters/test-figure/test-figure.glb';
     const ok = buildWith([{ file: `${PARTY}/staging.yaml`, replace: ['characterId: bilbo\n', `characterId: bilbo\n    becomes: { t: 0.8, model: ${TEST_MODEL} }\n`] }]);
     expect(ok.errors).toEqual([]);
-    expect(ok.details.find((x) => x.id === 'the-party')!.tracks[0].becomes).toEqual({ t: 0.8, model: url });
+    expect(ok.details.find((x) => x.id === 'the-party')!.tracks[0].becomes).toEqual([{ t: 0.8, model: url }]);
     expect(r.details.find((x) => x.id === 'the-party')!.tracks[0].becomes).toBeUndefined();
+  });
+
+  it('reads `becomes` as a list, an entry without a model going back to the usual one', () => {
+    const url = 'data/models/characters/test-figure/test-figure.glb';
+    const ok = buildWith([{ file: `${PARTY}/staging.yaml`, replace: ['characterId: bilbo\n', `characterId: bilbo\n    becomes: [{ t: 0.2, model: ${TEST_MODEL} }, { t: 0.5 }]\n`] }]);
+    expect(ok.errors).toEqual([]);
+    expect(ok.details.find((x) => x.id === 'the-party')!.tracks[0].becomes).toEqual([{ t: 0.2, model: url }, { t: 0.5 }]);
   });
 
   it('reads a key\'s `portrait` width for a phone, and leaves a key without one as it was', () => {
@@ -718,6 +725,19 @@ describe('the valid fixture', () => {
       { src: `data/models/${TEST_MODEL}`, bytes: fs.statSync(path.join(ASSETS, TEST_MODEL)).size, kind: 'model' },
       { src: `data/models/${TEST_KIT}`, bytes: kitGlb.length, kind: 'set' },
     ].sort(bySrc));
+  });
+
+  it('counts every model of a `becomes` list, each once', () => {
+    const stoneGlb = glb({ scenes: [{}], extensionsUsed: ['EXT_meshopt_compression'] });
+    const OWN = 'characters/own/own.glb';
+    const ok = buildWith([
+      { file: `../assets/${STONE}`, write: stoneGlb },
+      { file: `../assets/${OWN}`, write: stoneGlb },
+      { file: STAGING, replace: ['  - characterId: bilbo\n', `  - characterId: bilbo\n    becomes: [{ t: 0.2, model: ${STONE} }, { t: 0.4 }, { t: 0.6, model: ${OWN} }, { t: 0.8, model: ${STONE} }]\n`] },
+    ]);
+    expect(ok.errors).toEqual([]);
+    const models = ok.details.find((x) => x.id === 'the-party')!.payload.filter((p) => p.kind === 'model').map((p) => p.src);
+    expect(models.sort()).toEqual([`data/models/${OWN}`, `data/models/${STONE}`, `data/models/${TEST_MODEL}`].sort());
   });
 
   it('lists a model two figures share once, and not the usual model a track replaces', () => {
@@ -931,6 +951,11 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'missing per-event model', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['characterId: bilbo\n', 'characterId: bilbo\n    model: characters/bilbo/barrel.glb\n'] }], error: 'tracks[0].model: assets/characters/bilbo/barrel.glb not found' },
   { name: 'becomes without a time', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['characterId: bilbo\n', `characterId: bilbo\n    becomes: { model: ${TEST_MODEL} }\n`] }], error: 'tracks[0].becomes: expected { t: 0–1, model }' },
   { name: 'becomes a model that is missing', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['characterId: bilbo\n', 'characterId: bilbo\n    becomes: { t: 0.8, model: characters/bilbo/stone.glb }\n'] }], error: 'tracks[0].becomes.model: assets/characters/bilbo/stone.glb not found' },
+  { name: 'a becomes list whose t falls', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['characterId: bilbo\n', `characterId: bilbo\n    becomes: [{ t: 0.8, model: ${TEST_MODEL} }, { t: 0.5 }]\n`] }], error: 'tracks[0].becomes[1].t: must rise' },
+  { name: 'a becomes list with two entries at one t', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['characterId: bilbo\n', `characterId: bilbo\n    becomes: [{ t: 0.5, model: ${TEST_MODEL} }, { t: 0.5 }]\n`] }], error: 'tracks[0].becomes[1].t: must rise' },
+  { name: 'a becomes list entry without a time', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['characterId: bilbo\n', `characterId: bilbo\n    becomes: [{ model: ${TEST_MODEL} }]\n`] }], error: 'tracks[0].becomes[0]: expected { t: 0–1, model? }' },
+  { name: 'an empty becomes list', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['characterId: bilbo\n', 'characterId: bilbo\n    becomes: []\n'] }], error: 'tracks[0].becomes: a list of { t, model? }' },
+  { name: 'a becomes list with an unknown model', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['characterId: bilbo\n', 'characterId: bilbo\n    becomes: [{ t: 0.5, model: characters/bilbo/stone.glb }]\n'] }], error: 'tracks[0].becomes[0].model: assets/characters/bilbo/stone.glb not found' },
   { name: 'set that is not a kit', changes: [withSet(`set: ${TEST_MODEL}\n`)], error: 'set: expected a model under kits/' },
   { name: 'missing set', changes: [withSet('set: kits/shire/nowhere.glb\n')], error: 'set: assets/kits/shire/nowhere.glb not found' },
   { name: 'light of an unknown preset', changes: [withSet('light:\n  - { t: 0, preset: twilight }\n')], error: 'light[0].preset: one of dawn, morning, day, evening, dusk, night' },
@@ -1020,6 +1045,13 @@ describe('status animated', () => {
     const changes = turnsToStone('idle', 'walk');
     changes[1] = { file: STAGING, replace: ['  - characterId: gandalf\n', `  - characterId: gandalf\n    becomes: { t: 0.8, model: ${STONE} }\n`] };
     expect(buildWith(animatedBut(...changes)).errors).toEqual([]);
+  });
+
+  it('names the model of the segment that has no clip', () => {
+    // Gandalf talks until 0.4: in stone from 0.2, usual again from 0.3.
+    const changes = turnsToStone('idle', 'walk');
+    changes[1] = { file: STAGING, replace: ['  - characterId: gandalf\n', `  - characterId: gandalf\n    becomes: [{ t: 0.2, model: ${STONE} }, { t: 0.3 }]\n`] };
+    expect(buildWith(animatedBut(...changes)).errors).toEqual([expect.stringContaining(`"gandalf" does talk, and assets/${STONE} has no "talk" clip`)]);
   });
 
   it('is accepted with a flight, up and down, once the model has a fly clip', () => {

@@ -28,7 +28,7 @@ const event = {
   id: 'x', place: 'trollshaws', set: 'data/models/wood.glb', audioFiles: { en: { src: 'data/audio/x/en.mp3' } },
   tracks: [
     { characterId: 'bilbo', keyframes: [{ t: 0, x: 0, z: 0, action: 'idle' }] },
-    { characterId: 'bert', keyframes: [{ t: 0, x: 1, z: 0, action: 'idle' }], becomes: { t: 0.5, model: 'data/models/stone.glb' } },
+    { characterId: 'bert', keyframes: [{ t: 0, x: 1, z: 0, action: 'idle' }], becomes: [{ t: 0.5, model: 'data/models/stone.glb' }] },
     { characterId: 'tom', keyframes: [{ t: 0, x: 2, z: 0, action: 'idle' }] },
   ],
 } as unknown as EventDetail;
