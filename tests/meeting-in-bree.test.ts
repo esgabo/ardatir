@@ -204,3 +204,19 @@ describe('the way in is round the furniture, not through it', () => {
     expect([...wrong].slice(0, 3)).toEqual([]);
   });
 });
+
+describe('what hangs on a lid goes with it (the review of PR 376)', () => {
+  it.each([['sign_board', 'cover-roof'], ['pony_white', 'cover-roof'], ['cloak_green', 'cover-front']])('%s is in %s, so it is not left in the air when the cover lifts', async (material, cover) => {
+    const b = fs.readFileSync(path.join(root, 'assets', scene.set!.replace(/^data\/models\//, '')));
+    const kit = (await parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer)).scene;
+    const owners = new Set<string>();
+    kit.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh || (mesh.material as THREE.Material).name !== material) return;
+      let up: THREE.Object3D | null = o;
+      while (up && !up.name.startsWith('cover-')) up = up.parent;
+      owners.add(up?.name ?? 'the tile');
+    });
+    expect([...owners]).toEqual([cover]);
+  });
+});
