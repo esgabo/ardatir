@@ -662,6 +662,15 @@ describe('the valid fixture', () => {
     expect(over.copies.filter((c) => c.to === url)).toHaveLength(1);
   });
 
+  it('lets a track ask for the placeholder figure instead of its character\'s model', () => {
+    const ok = buildWith([{ file: STAGING, replace: ['  - characterId: gandalf\n', '  - characterId: gandalf\n    model: placeholder\n'] }]);
+    expect(ok.errors).toEqual([]);
+    const d = ok.details.find((x) => x.id === 'the-party')!;
+    expect(d.tracks.find((t) => t.characterId === 'gandalf')!.model).toBe('');
+    // His own model is not downloaded for an event that doesn't draw it.
+    expect(d.payload.filter((f) => f.kind === 'model')).toEqual([]);
+  });
+
   it('reads a track\'s second model, the one it becomes partway through', () => {
     const url = 'data/models/characters/test-figure/test-figure.glb';
     const ok = buildWith([{ file: `${PARTY}/staging.yaml`, replace: ['characterId: bilbo\n', `characterId: bilbo\n    becomes: { t: 0.8, model: ${TEST_MODEL} }\n`] }]);
@@ -1042,6 +1051,7 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'animated without a set', changes: animatedBut(without(SET_LINE)), error: 'status "animated" needs a `set`' },
   { name: 'animated without light', changes: animatedBut(without(LIGHT_LINES)), error: 'status "animated" needs `light`' },
   { name: 'animated without a camera', changes: animatedBut(without(CAMERA_LINES)), error: 'status "animated" needs a `camera`' },
+  { name: 'animated with a figure left as the placeholder', changes: animatedBut({ file: STAGING, replace: ['  - characterId: gandalf\n', '  - characterId: gandalf\n    model: placeholder\n'] }), error: 'status "animated" needs a model for "gandalf"' },
   { name: 'animated with a figure that has no model', changes: animatedBut({ file: BILBO, replace: [`model: ${TEST_MODEL}\n`, ''] }), error: 'status "animated" needs a model for "bilbo"' },
   { name: 'animated with a keyframe action the model has no clip for', changes: animatedBut({ file: STAGING, replace: ['action: talk }', 'action: fight }'] }), error: `status "animated": "gandalf" does fight, and assets/${TEST_MODEL} has no "fight" clip` },
   { name: 'animated with a move the model has no clip for', changes: animatedBut({ file: STAGING, replace: ['x: -0.5, z: 0.5, action: walk', 'x: -0.5, z: 0.5, action: run'] }), error: '"gandalf" does run' },
