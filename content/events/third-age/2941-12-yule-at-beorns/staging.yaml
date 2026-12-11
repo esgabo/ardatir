@@ -64,6 +64,12 @@ kit:
   - { t: 0.248, part: sink-snow, amount: 0 }
   - { t: 0.815, part: sink-snow, amount: 0 }
   - { t: 0.815, part: sink-snow, amount: 1 }
+  # no flowers or clover while the snow lies
+  - { t: 0, part: sink-flowers, amount: 0 }
+  - { t: 0.248, part: sink-flowers, amount: 0 }
+  - { t: 0.248, part: sink-flowers, amount: 1 }
+  - { t: 0.815, part: sink-flowers, amount: 1 }
+  - { t: 0.815, part: sink-flowers, amount: 0 }
 # The shot (#28): in at the gate with the three of them, the holding under snow, the hall and the
 # full court for the feast, and out to the road west in the spring.
 camera:
