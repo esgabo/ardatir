@@ -17,6 +17,10 @@ Bombur very stout, Dori broad and strong, Fíli and Kíli young with shorter bea
 
 Each carries the instrument the chapter gives them (dwarf_rig.py, instruments.py), built into
 their own model and seen only in the `play` clip.
+
+Thirteen of them share a scene, so each, instrument included, is two finishes: cloth, and
+`lp.METAL` (a metal belt, the buckle, Thorin's tassel, gold and silver on an instrument).
+Two finishes are two draw calls (#356); don't give a dwarf a third.
 """
 
 import math
@@ -101,12 +105,12 @@ class Dwarf:
         self.tunic = m('tunic', spec['tunic'])
         self.trousers = m('trousers', spec['trousers'])
         metal = spec['belt'] in ('#d2a640', '#d4a640', '#c9ccd2')
-        self.belt = m('belt', spec['belt'], roughness=0.35 if metal else 0.8, metallic=0.7 if metal else 0.0)
-        self.buckle = m('buckle', '#c9a24a', roughness=0.35, metallic=0.7)
+        self.belt = m('belt', spec['belt'], **(lp.METAL if metal else {}))
+        self.buckle = m('buckle', '#c9a24a', **lp.METAL)
         self.beard = m('beard', spec['beard'])
         self.boot = m('boot', '#4a3424')
         self.leather = m('leather', '#5e4330')
-        self.eye = m('eye', '#2b2018', roughness=0.4)
+        self.eye = m('eye', '#2b2018')
 
     # the tunic's shape at height z, with this dwarf's width and belly
     def torso_at(self, z):
@@ -188,7 +192,7 @@ class Dwarf:
                  lp.Part('hood_point', lp.cone(hc + Vector((0, 0.075, 0.06)), hc + Vector((0, 0.2, 0.03)), 0.065, sides=7),
                          self.hood, 'head')]
         if 'tassel' in self.s:
-            silver = lp.material('tassel', self.s['tassel'], roughness=0.3, metallic=0.6)
+            silver = lp.material('tassel', self.s['tassel'], **lp.METAL)
             tip = hc + Vector((0, 0.195, 0.03))
             parts += [lp.Part('tassel_cord', lp.limb(tip, tip + Vector((0, 0.04, -0.16)), [0.008, 0.007], sides=5),
                               silver, 'head'),

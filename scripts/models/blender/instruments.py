@@ -19,16 +19,17 @@ V = Vector
 
 
 def _materials():
+    # cloth and metal only, the dwarf's own two finishes: a third would be drawn even outside `play`
     return {
-        'gold': lp.material('harp_gold', '#d8aa3a', roughness=0.3, metallic=0.75),
-        'string': lp.material('string', '#ece2c4', roughness=0.5),
-        'wood': lp.material('instrument_wood', '#a4602a', roughness=0.45),
-        'deep': lp.material('instrument_deep', '#6e3418', roughness=0.45),
-        'black': lp.material('instrument_black', '#1e1714', roughness=0.4),
-        'pale': lp.material('instrument_pale', '#d8b878', roughness=0.5),
+        'gold': lp.material('harp_gold', '#d8aa3a', **lp.METAL),
+        'string': lp.material('string', '#ece2c4'),
+        'wood': lp.material('instrument_wood', '#a4602a'),
+        'deep': lp.material('instrument_deep', '#6e3418'),
+        'black': lp.material('instrument_black', '#1e1714'),
+        'pale': lp.material('instrument_pale', '#d8b878'),
         'skin': lp.material('drum_skin', '#e6d6b4'),
         'cord': lp.material('drum_cord', '#4a3424'),
-        'silver': lp.material('instrument_silver', '#cfd4dc', roughness=0.3, metallic=0.7),
+        'silver': lp.material('instrument_silver', '#cfd4dc', **lp.METAL),
     }
 
 

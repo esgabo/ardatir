@@ -25,6 +25,10 @@ def reset_scene():
 
 _materials = {}
 
+# A colour costs nothing to draw, a finish (roughness and metalness) costs a draw call
+# (docs/MODELS.md, "Draw calls"). Cloth is `material`'s default; this is the one metal.
+METAL = dict(roughness=0.35, metallic=0.7)
+
 
 def material(name, color, roughness=0.85, metallic=0.0):
     """A flat colour (hex string), shared by name."""

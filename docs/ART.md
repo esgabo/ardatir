@@ -139,11 +139,11 @@ Google Fonts are third-party: the report lists them and does not count them. A r
 
 | Quality | Draw calls | Triangles | The Unexpected Party's peak draw calls, laptop / phone | Its peak triangles |
 |---|---|---|---|---|
-| `low` | 150 | 300 000 | **108 / 108** | 66 306 / 66 160 |
-| `medium` | 300 | 500 000 | **199 / 201** | 132 782 / 132 676 |
-| `high` | 400 | 750 000 | **200 / 204** | 132 782 / 132 736 |
+| `low` | 150 | 300 000 | **66 / 68** | 66 306 / 66 270 |
+| `medium` | 300 | 500 000 | **113 / 116** | 128 865 / 128 849 |
+| `high` | 400 | 750 000 | **114 / 119** | 128 865 / 128 909 |
 
-Also at `medium`: *Roast Mutton* 212 draw calls, *The Battle of Five Armies* 269 on a laptop and 217 on a phone (the closest to its line: 146 of 150 on `low`); the front door, the map and the Quest of Erebor's telling stay under 40. Triangles are nowhere near theirs. Draw calls are what a scene runs out of, and they come from materials and separate objects, not from detail: a model's flat colours are drawn together as it loads ([`MODELS.md`](MODELS.md), "Draw calls"). Before that ([#188](https://github.com/esgabo/ardatir/issues/188)) the Party drew 263 / 509 / 510 on a laptop.
+Also at `medium`: *Roast Mutton* 128 draw calls, *The Battle of Five Armies* 177 on a laptop and 149 on a phone (100 of 150 on `low` on a laptop); the front door, the map and the Quest of Erebor's telling stay under 40. Triangles are nowhere near theirs. Draw calls are what a scene runs out of, and they come from materials and separate objects, not from detail: a model's flat colours are drawn together as it loads ([`MODELS.md`](MODELS.md), "Draw calls"). Before that ([#188](https://github.com/esgabo/ardatir/issues/188)) the Party drew 263 / 509 / 510 on a laptop, and 109 / 199 / 200 until each dwarf was two finishes ([#356](https://github.com/esgabo/ardatir/issues/356)).
 
 **Times**, on the emulated mid-range phone (`android-mid`), from the start of the visit (`TIME_TARGETS` in `scripts/perf/profiles.ts`). Marked in the report when over, never failing it: they move with what else the machine is doing.
 

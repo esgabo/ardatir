@@ -101,6 +101,31 @@ describe('bakeColours', () => {
     expect(meshes(scene).length).toBe(finishes.size);
   });
 
+  // Thirteen of them share a scene, so each is two calls, cloth and metal, with the instrument in
+  // them (hidden outside `play`, and costing nothing: #356). What is added to a variant's hands has
+  // finishes of its own: the parchment, the sword's three, the branch's flame.
+  const COMPANY = ['thorin', 'balin', 'dwalin', 'fili', 'kili', 'dori', 'nori', 'ori', 'oin', 'gloin', 'bifur', 'bofur', 'bombur'];
+  const [CLOTH, METAL] = ['0.85/0.00', '0.35/0.70'];
+  const finishesOf = async (file: string) => {
+    const { scene } = await parseModel(bytes(file));
+    return meshes(scene).map((m) => {
+      const material = m.material as THREE.MeshStandardMaterial;
+      return `${material.roughness.toFixed(2)}/${material.metalness.toFixed(2)}`;
+    }).sort();
+  };
+
+  it.each(COMPANY)('draws %s in two calls, cloth and metal', async (id) => {
+    expect(await finishesOf(`characters/${id}/${id}.glb`)).toEqual([METAL, CLOTH]);
+  });
+
+  it.each([
+    ['thorin-branch', [METAL, '0.60/0.00', CLOTH]],
+    ['thorin-map', [METAL, CLOTH, '0.90/0.00']],
+    ['thorin-orcrist', ['0.20/0.50', '0.35/0.50', METAL, '0.80/0.00', CLOTH]],
+  ])('adds to %s only what it holds', async (id, finishes) => {
+    expect(await finishesOf(`characters/thorin/${id}.glb`)).toEqual(finishes);
+  });
+
   it('keeps what a kit is driven by: lamps, covers, doors and the ground', async () => {
     const file = 'kits/shire/bag-end.glb';
     const before = await asPacked(file);
