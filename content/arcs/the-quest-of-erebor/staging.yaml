@@ -1,7 +1,7 @@
 # The Quest of Erebor over the map of Middle-earth (docs/DESIGN.md §4.10).
 #
 # This arc's status is `staged` and independent of its events': the telling plays over the map
-# while most of its twenty-eight scenes are still outlines or scripts.
+# while most of its twenty-nine scenes are still outlines or scripts.
 #
 # Coordinates are the map frame in content/places/ (docs/MAP.md): one unit ten miles, +x east,
 # +z south, the Prancing Pony at the origin. Bag End is (-12.2, -1.3), Rivendell (34, -7), the
@@ -60,7 +60,7 @@ camera:
   - { t: 0.892, x: 32, z: -5, width: 100 }
   - { t: 1, x: 32, z: -5, width: 100 }
 
-# Which of the arc's twenty-eight scenes the telling reaches, and when. The four it does not stop
+# Which of the arc's twenty-nine scenes the telling reaches, and when. The four it does not stop
 # at (not-at-home, after-the-fire, yule-at-beorns, the-troll-gold) stay on the map as dim
 # diamonds.
 scenes:
@@ -83,6 +83,7 @@ scenes:
   death-of-smaug: 0.679
   the-gathering-of-the-clouds: 0.721
   the-arkenstone: 0.768
+  the-parley-at-the-gate: 0.79
   battle-of-five-armies: 0.8253
   thorins-farewell: 0.864
   thorin-is-laid-to-rest: 0.884

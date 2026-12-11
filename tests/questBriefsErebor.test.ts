@@ -21,6 +21,7 @@ const BRIEFED = [
   'after-the-fire',
   'the-gathering-of-the-clouds',
   'the-arkenstone',
+  'the-parley-at-the-gate',
   'battle-of-five-armies',
 ];
 

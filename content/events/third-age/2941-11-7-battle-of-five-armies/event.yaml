@@ -24,6 +24,11 @@ summary:
   en: "As dwarves, elves and men stand on the brink of war, goblins and wolves led by Bolg fall on them all. The three join against the common enemy; the eagles and Beorn turn the battle, but Thorin, Fíli and Kíli fall."
   es: "Cuando enanos, elfos y hombres están al borde de la guerra, trasgos y lobos guiados por Bolg caen sobre todos ellos. Los tres se unen contra el enemigo común; las águilas y Beorn deciden la batalla, pero Thorin, Fíli y Kíli caen."
 links:
+  - to: the-parley-at-the-gate
+    type: enabled-by
+    note:
+      en: Dáin's arrival leaves dwarves, elves and men facing one another below the Gate.
+      es: La llegada de Dáin deja a enanos, elfos y hombres frente a frente bajo la Puerta.
   - to: death-of-smaug
     type: caused-by
     note:

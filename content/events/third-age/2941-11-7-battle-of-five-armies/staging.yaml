@@ -5,10 +5,10 @@
 #   the eastern spur, and open ground for the hosts.
 #
 # Off the tile: the goblins and wolves come in from the north end of the valley; the eagles from the
-#   western sky; Beorn from outside the field. The Arkenstone at the Gate and Dáin's arrival belong
-#   to the-parley-at-the-gate (#248), not to this scene.
+#   western sky; Beorn from outside the field. The Arkenstone at the Gate and Dáin's arrival are
+#   the-parley-at-the-gate, the scene before this one; here Bilbo is already down in the camp.
 #
-# Order: passage by passage. (`wrath` moves to the parley, #248.)
+# Order: passage by passage.
 #   brink: Dáin's dwarves face elves and men; the sky darkens (bats), Gandalf cries out, and the
 #     goblins and wolves under Bolg come on.
 #   alliance: the three peoples draw up together: elves on the southern spur, men and Dáin's dwarves
@@ -28,15 +28,14 @@
 stage: diorama
 duration: 40
 narration:
-  wrath: 0
-  brink: 0.13
+  brink: 0
   alliance: 0.27
   charge: 0.42
   eagles: 0.6
   beorn: 0.75
   cost: 0.88
 beats:
-  brink: 0.13
+  brink: 0
   alliance: 0.27
   charge: 0.42
   eagles: 0.6
@@ -45,8 +44,7 @@ beats:
 tracks:
   - characterId: thorin
     keyframes:
-      - { t: 0, x: 3.9, z: -4.39, action: idle, thought: { en: "The Arkenstone, in the hands of a thief. Of my own thief.", es: "La Piedra del Arca, en manos de un ladrón. De mi propio ladrón." } }
-      - { t: 0.06, x: 3.2, z: -3.7, action: fight }
+      - { t: 0, x: 3.35, z: -5.21, action: idle, thought: { en: "Dáin is here. Now they will have to give way.", es: "Dáin está aquí. Ahora tendrán que ceder." } }
       - { t: 0.13, x: 3.35, z: -5.21, action: idle, thought: { en: "Behind the gate I stay, whatever they bring.", es: "Tras la puerta me quedo, traigan lo que traigan." } }
       - { t: 0.38, x: 3.06, z: -4.98, action: idle, thought: { en: "Goblins at our door. The time for walls is over.", es: "Trasgos a nuestra puerta. Se acabó el tiempo de los muros." } }
       - { t: 0.44, x: 0.33, z: -3.37, action: run }
@@ -67,7 +65,7 @@ tracks:
       - { t: 0.88, x: 4.61, z: -2.21, action: idle, thought: { en: "Thorin, Fíli, Kíli... too high a price.", es: "Thorin, Fíli, Kíli... demasiado caro." } }
   - characterId: bard
     keyframes:
-      - { t: 0, x: 0.5, z: -2.3, action: talk, thought: { en: "Here is your stone, Thorin. Now will you talk?", es: "Aquí tienes tu piedra, Thorin. ¿Hablarás ahora?" } }
+      - { t: 0, x: -0.44, z: -1.9, action: idle, thought: { en: "Not one dwarf goes to the Mountain until we are paid.", es: "Ningún enano llega a la Montaña hasta que nos paguen." } }
       - { t: 0.13, x: -0.44, z: -1.9, action: idle }
       - { t: 0.27, x: -0.02, z: -0.21, action: idle, thought: { en: "Old quarrels are not worth our lives today.", es: "Las viejas disputas no valen hoy nuestras vidas." } }
       - { t: 0.42, x: -1.41, z: -1.49, action: fight }
@@ -83,7 +81,7 @@ tracks:
       - { t: 0.88, x: -2.77, z: -0.11, action: idle }
   - characterId: gandalf
     keyframes:
-      - { t: 0, x: 2.02, z: -3.27, action: talk, thought: { en: "Enough, Thorin! Let the hobbit go.", es: "¡Basta, Thorin! Suelta al hobbit." } }
+      - { t: 0, x: 1.29, z: -2.92, action: idle, thought: { en: "Three armies, and not one will give way.", es: "Tres ejércitos, y ninguno quiere ceder." } }
       - { t: 0.13, x: 1.29, z: -2.92, action: talk, thought: { en: "Look up! Goblins and wolves are coming. Put your quarrel aside!", es: "¡Mirad arriba! Vienen trasgos y lobos. ¡Dejad la disputa!" } }
       - { t: 0.27, x: 0.8, z: -2.8, action: talk }
       - { t: 0.42, x: 0.16, z: -2.64, action: fight }
@@ -92,8 +90,7 @@ tracks:
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
     keyframes:
-      - { t: 0, x: 2.78, z: -2.94, action: idle, thought: { en: "He is furious. I may be thrown from the wall.", es: "Está furioso. Puede que me arrojen de la muralla." } }
-      - { t: 0.1, x: 2.85, z: -2.62, action: idle }
+      - { t: 0, x: -3.6, z: 1.2, action: idle, thought: { en: "All this over one bright stone. Will nobody stop it?", es: "Todo esto por una piedra brillante. ¿Nadie va a pararlo?" } }
       - { t: 0.27, x: -5.46, z: 2.53, action: walk, thought: { en: "Up on the hillside, out of everyone's way.", es: "Arriba, en la ladera, fuera del paso de todos." } }
       - { t: 0.6, x: -5.6, z: 2.2, action: idle, thought: { en: "Great shapes in the west. The eagles! They are coming!", es: "Grandes siluetas en el oeste. ¡Las águilas! ¡Vienen!" } }
       - { t: 0.67, x: -5.6, z: 2.2, action: idle }
@@ -250,9 +247,7 @@ armies:
   - faction: dwarves-of-the-iron-hills
     size: medium
     keyframes:
-      - { t: 0, x: 12, z: 7, action: idle }
-      - { t: 0.02, x: 12, z: 7, action: idle }
-      - { t: 0.11, x: 6.4, z: 4, action: walk }
+      - { t: 0, x: 6.4, z: 4, action: idle }
       - { t: 0.13, x: 6.4, z: 4, action: idle }
       - { t: 0.2, x: 4.6, z: 2.7, action: run }
       - { t: 0.27, x: 4.6, z: 2.7, action: idle }
