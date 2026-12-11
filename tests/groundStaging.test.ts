@@ -15,6 +15,8 @@ import { LANGS, type EventDetail, type Lang, type Track } from '../src/data/type
 import { EventClock } from '../src/eventClock.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
 import { framingAt, inFrame } from '../src/scene/framing.ts';
+import { kitAt } from '../src/scene/kitState.ts';
+import { revealAt } from '../src/scene/reveal.ts';
 import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
 import { parseModel } from '../src/scene/models.ts';
 import { SIT_HIP } from '../src/scene/seats.ts';
@@ -47,16 +49,22 @@ const WALKED: Record<string, RegExp> = {
 };
 const PROPS = /^(pony|hedge|thorn)/;
 
-interface Face { of: string; triangle: THREE.Triangle; box: THREE.Box3 }
+interface Face { of: string; part?: string; triangle: THREE.Triangle; box: THREE.Box3 }
+
+/** The parts of a kit that have sunk out of sight at `t`: Beorn's snow in summer. */
+const goneAt = (e: EventDetail, t: number) => [...kitAt(e.kit, t)].filter(([, amount]) => amount >= 0.99).map(([part]) => part);
+
+/** The sinking part an object belongs to, if any. */
+const sinkOf = (o: THREE.Object3D | null): string | undefined => (o && (o.name.startsWith('sink-') ? o.name : sinkOf(o.parent))) ?? undefined;
 
 interface Kit {
   tile: THREE.Group;
   /** Every face drawn, the ground's paths among them. */
   drawn: Face[];
   /** What a ray dropped from `from` lands on. */
-  under(x: number, z: number, from: number): { y: number; of: string } | undefined;
+  under(x: number, z: number, from: number, gone: readonly string[]): { y: number; of: string } | undefined;
   /** What has a face inside `column`, plants apart: a post through a figure, not only a stump under it. */
-  crossing(column: THREE.Box3): string | undefined;
+  crossing(column: THREE.Box3, gone: readonly string[]): string | undefined;
 }
 const kits = new Map<string, Kit>();
 
@@ -81,10 +89,10 @@ async function loadKit(set: string): Promise<Kit> {
     return Array.from({ length: index.count / 3 }, (_, i) => {
       const [a, b, c] = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(position, index.getX(3 * i + k)).applyMatrix4(mesh.matrixWorld));
       const triangle = new THREE.Triangle(a, b, c);
-      return { of, triangle, box: new THREE.Box3().setFromPoints([a, b, c]) };
+      return { of, part: sinkOf(mesh), triangle, box: new THREE.Box3().setFromPoints([a, b, c]) };
     });
   };
-  const faces = built.flatMap(facesOf).filter((f) => !GROWING.test(f.of));
+  const faces = built.flatMap(facesOf).filter((f) => !GROWING.test(f.of) && f.part !== 'sink-flowers');
   const drawn: Face[] = [];
   tile.traverse((o) => { if ((o as THREE.Mesh).isMesh && !o.name.startsWith('door')) drawn.push(...facesOf(o as THREE.Mesh)); });
   const crossed = new Map<string, string | undefined>();
@@ -92,19 +100,20 @@ async function loadKit(set: string): Promise<Kit> {
   const asked = new Map<string, { y: number; of: string } | undefined>();
   return {
     tile, drawn,
-    under(x, z, from) {
-      const spot = `${x.toFixed(3)} ${z.toFixed(3)} ${from.toFixed(3)}`;
+    under(x, z, from, gone) {
+      const spot = `${x.toFixed(3)} ${z.toFixed(3)} ${from.toFixed(3)} ${gone}`;
       if (!asked.has(spot)) {
         ray.set(new THREE.Vector3(x, from, z), new THREE.Vector3(0, -1, 0));
-        const hit = ray.intersectObjects(built, false)[0];
+        const hit = ray.intersectObjects(built, false).find((h) => !gone.includes(sinkOf(h.object)!));
         asked.set(spot, hit && { y: hit.point.y, of: ((hit.object as THREE.Mesh).material as THREE.Material).name });
       }
       return asked.get(spot);
     },
-    crossing(column) {
-      const spot = [...column.min.toArray(), ...column.max.toArray()].map((n) => n.toFixed(3)).join(' ');
+    crossing(column, gone) {
+      const spot = `${[...column.min.toArray(), ...column.max.toArray()].map((n) => n.toFixed(3)).join(' ')} ${gone}`;
       if (!crossed.has(spot)) {
-        crossed.set(spot, faces.find((f) => column.intersectsBox(f.box) && column.intersectsTriangle(f.triangle))?.of);
+        crossed.set(spot, faces.find((f) => !gone.includes(f.part!)
+          && column.intersectsBox(f.box) && column.intersectsTriangle(f.triangle))?.of);
       }
       return crossed.get(spot);
     },
@@ -120,7 +129,7 @@ function at(e: EventDetail, track: Track, t: number) {
   const kit = kits.get(e.set!)!;
   const pose = samplePose(track, t);
   const feet = poseHeight(pose, (x, z) => groundHeight(kit.tile, x, z));
-  const built = kit.under(pose.x, pose.z, feet + 0.55 * height(track));
+  const built = kit.under(pose.x, pose.z, feet + 0.55 * height(track), goneAt(e, t));
   return { pose, feet, built };
 }
 
@@ -149,7 +158,7 @@ describe('the kit events on their ground', () => {
           const of = kit.crossing(new THREE.Box3(
             new THREE.Vector3(p.x - half, feet + SKIN, p.z - half),
             new THREE.Vector3(p.x + half, feet + Math.max(0.6 * height(track), SKIN + 0.05), p.z + half),
-          ));
+          ), goneAt(e, t));
           if (!of) continue;
           const key = `${e.id}/${track.characterId}/${p.x.toFixed(1)},${p.z.toFixed(1)}`;
           if (!wrong.has(key)) wrong.set(key, where(e, track, t, of));
@@ -184,7 +193,7 @@ describe('the kit events on their ground', () => {
             const of = kit.crossing(new THREE.Box3(
               new THREE.Vector3(x - half * size, feet + low * size, z - half * size),
               new THREE.Vector3(x + half * size, feet + high * size, z + half * size),
-            ));
+            ), goneAt(e, t));
             const key = `${beast.id} ${part}`;
             if (of && !wrong.has(key)) wrong.set(key, `${e.id}: ${key} at t=${t} (${x.toFixed(2)}, ${z.toFixed(2)}) in ${of}`);
           }
@@ -361,7 +370,7 @@ describe('the night at Beorn\'s (#216)', () => {
         const x = p.x + Math.sin(h) * along * height(k), z = p.z + Math.cos(h) * along * height(k);
         const of = kit().crossing(new THREE.Box3(
           new THREE.Vector3(x - 0.08, feet + 0.08, z - 0.08), new THREE.Vector3(x + 0.08, feet + 0.28, z + 0.08),
-        ));
+        ), goneAt(guests(), 0.75));
         if (of) wrong.push(`${k.characterId} in ${of} at (${x.toFixed(2)}, ${z.toFixed(2)})`);
       }
     }
@@ -617,6 +626,79 @@ function walks(e: EventDetail) {
     })));
   }));
 }
+
+describe('Beorn\'s house, winter and summer (#286, the review of PR 345)', () => {
+  const set = () => event('yule-at-beorns').set!;
+
+  // The kit's snow and standing axe start shown (docs/MODELS.md).
+  it('every staging on it keys its snow and its axe', () => {
+    const on = events.filter((e) => e.set === set());
+    expect(on.length).toBeGreaterThanOrEqual(2);
+    const missing = on.flatMap((e) => ['sink-snow', 'sink-roofsnow', 'sink-axe']
+      .filter((part) => !e.kit?.some((k) => k.part === part)).map((part) => `${e.id}: ${part}`));
+    expect(missing).toEqual([]);
+  });
+
+  it('no flower or clover is seen while the snow lies', () => {
+    // The beds and clover are one painted part (a draw call); no bloom is built anywhere else.
+    const { drawn } = kits.get(set())!;
+    const blooms = drawn.filter((f) => f.part === 'sink-flowers' || /^(flower|clover)_/.test(f.of));
+    expect(drawn.filter((f) => f.part === 'sink-flowers').length).toBeGreaterThan(0);
+    let snowed = 0;
+    const showing = new Set<string>();
+    for (const e of events.filter((x) => x.set === set())) {
+      for (const t of SAMPLES) {
+        const gone = goneAt(e, t);
+        if (gone.includes('sink-snow')) continue;
+        snowed++;
+        for (const f of blooms) if (!gone.includes(f.part!)) showing.add(`${e.id}: ${f.of}`);
+      }
+    }
+    expect(snowed).toBeGreaterThan(0);
+    expect([...showing]).toEqual([]);
+  });
+});
+
+// The camera looks down from the south-east (dioramaStage.ts), so a wing or an eave hides what is
+// west or north of it.
+describe('nobody is behind Beorn\'s eaves when the shot is of them (the review of PR 345)', () => {
+  const guests = () => event('guests-of-beorn');
+  const towardsCamera = new THREE.Vector3(1, 1, 1).normalize();
+
+  /** Whoever on the tile has chest or head behind something the kit shows at `t`. */
+  function hidden(t: number): string[] {
+    const e = guests();
+    const { tile } = kits.get(e.set!)!;
+    const lifted = revealAt(e.reveal, t);
+    const sunk = kitAt(e.kit, t);
+    const shown: THREE.Mesh[] = [];
+    const gather = (o: THREE.Object3D) => {
+      if (o.name.startsWith('door') || (o.name.startsWith('cover-') && (lifted[o.name.slice('cover-'.length)] ?? 0) >= 0.5)
+        || (o.name.startsWith('sink-') && (sunk.get(o.name) ?? 0) >= 0.5)) return;
+      if ((o as THREE.Mesh).isMesh) shown.push(o as THREE.Mesh);
+      o.children.forEach(gather);
+    };
+    gather(tile);
+    const ray = new THREE.Raycaster();
+    return e.tracks.filter((track) => {
+      const pose = samplePose(track, t);
+      if (!onTile(pose)) return false;
+      const feet = poseHeight(pose, (x, z) => groundHeight(tile, x, z));
+      return [0.55, 0.75].some((up) => {
+        ray.set(new THREE.Vector3(pose.x, feet + up * height(track), pose.z), towardsCamera);
+        return ray.intersectObjects(shown, false).length > 0;
+      });
+    }).map((track) => track.characterId);
+  }
+
+  it('Beorn is in sight as the welcome begins', () => {
+    expect(hidden(guests().narration.find((n) => n.id === 'welcome')!.t)).not.toContain('beorn');
+  });
+
+  it.each([0.99, 1])('at the end (t %s) the whole company and Beorn are in sight', (t) => {
+    expect(hidden(t)).toEqual([]);
+  });
+});
 
 // The build takes the ground for level; a flier's level is only true against the kit's own (#252).
 describe('fliers on the kit\'s own ground (#252)', () => {
