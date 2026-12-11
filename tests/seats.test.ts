@@ -183,8 +183,8 @@ describe('the clips', () => {
   it('Gandalf has the base six, sit, sleep and lie (#286)', async () => {
     expect((await load('gandalf')).clips.map((c) => c.name).sort()).toEqual([...OLD, 'lie', 'sit', 'sleep'].sort());
   });
-  it('the Great Goblin has the base six and sit (#263)', async () => {
-    expect((await load('great-goblin')).clips.map((c) => c.name).sort()).toEqual([...OLD, 'sit'].sort());
+  it('the Great Goblin has the base six, lie and sit (#263)', async () => {
+    expect((await load('great-goblin')).clips.map((c) => c.name).sort()).toEqual([...OLD, 'lie', 'sit'].sort());
   });
   it('Bilbo at home has his old clips and sit', async () => {
     expect((await load('bilbo')).clips.map((c) => c.name).sort()).toEqual([...OLD, 'lie', 'sit', 'sleep'].sort());

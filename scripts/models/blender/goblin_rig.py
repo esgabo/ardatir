@@ -5,8 +5,8 @@ hips, long arms that hang to the knees, short bent legs. Serves the Great Goblin
 with its own joints (`joints_for`), since one is squat and huge-headed and the other tall.
 
 Clips: `idle`, `walk`, `run`, `talk`, `hide`, `fight` (an overhand hacking blow with the right
-arm, mouth open) and `sit` (on a flat stone, which is the kit's, not the model's). The feet and
-hands are placed, not swung (`hobbit_rig.reach`), and a foot that is down goes back at the pace
+arm, mouth open), `lie` (slain: flat on their back, head behind) and `sit` (on a flat stone,
+which is the kit's, not the model's). The feet and hands are placed, not swung (`hobbit_rig.reach`), and a foot that is down goes back at the pace
 the site moves the figure (`GAIT_PACE` in src/scene/modelClips.ts), so it does not skate.
 
 Every place is a fraction of the height the model is built at, which is what the site measures it
@@ -17,7 +17,7 @@ Angle conventions are the hobbit rig's (hobbit_rig.py).
 
 import math
 
-from mathutils import Vector
+from mathutils import Euler, Vector
 
 import hobbit_rig as base
 from hobbit_rig import RUN_PACE, WALK_PACE, hold, placed, reach, seat
@@ -231,6 +231,39 @@ def pose_sit(p, j, h):
     return pose
 
 
+# --- struck down ----------------------------------------------------------------------------------
+
+def _lean(j, bone):
+    """How far forward `bone` leans at rest, in degrees: their stoop."""
+    head, tail, _ = BONES[bone]
+    along = j[tail] - j[head]
+    return math.degrees(math.atan2(-along.y, along.z))
+
+
+def pose_lie(p, j, h):
+    """Struck down: flat on the back, the stoop and the bent knees gone, the arms flung out, the
+    head rolled a little to one side and the mouth open. `make_clips` rests it on the ground."""
+    pose = {'jaw': (16, 0, 0)}
+    for bone, roll in (('spine', 0), ('chest', 0), ('neck', 0), ('head', 14)):
+        hold(pose, j, bone, (-_lean(j, bone), 0, roll), BONES)
+    leg = (j['knee.L'] - j['hip.L']).length + (j['ankle.L'] - j['knee.L']).length
+    # the humped back is what touches: the limbs reach back (+Y) to its depth, or they float
+    back = j['hips'].y
+    # (outward, up) of each wrist from its shoulder: one arm further flung than the other
+    for side, sgn, (out, up) in (('L', 1, (0.15, -0.26)), ('R', -1, (0.23, -0.18))):
+        hip = _at(pose, j, 'hips', f'hip.{side}')
+        _foot(pose, j, side, hip + Vector((0.04 * sgn * h, 0.09 * h, -0.995 * leg)), tip=12, out=20)
+        shoulder = _at(pose, j, 'chest', f'shoulder.{side}')
+        wrist = shoulder + Vector((out * sgn * h, 0, up * h))
+        wrist.y = back + 0.13 * h
+        # the right palm rolled outward, so what it holds (Bolg's scimitar) lies flat beside them
+        along = Euler((0, -sgn * math.atan2(out, -up), 0)).to_quaternion()
+        roll = Euler((0, 0, math.radians(-90 if side == 'R' else 0))).to_quaternion()
+        _hand(pose, j, side, wrist, turn=along @ roll, elbow=(sgn, 0.3, 0.2))
+    pose['hips'] = base.ON_BACK
+    return pose
+
+
 def clips(h, sit=False):
     """Clip name -> (seconds, pose function) for a goblin `h` metres tall."""
     table = {
@@ -240,6 +273,7 @@ def clips(h, sit=False):
         'talk': (2.4, pose_talk),
         'hide': (2.4, pose_hide),
         'fight': (1.3, pose_fight),
+        'lie': (base.LIE_SECONDS, pose_lie),
     }
     if sit:
         table['sit'] = (3.6, pose_sit)

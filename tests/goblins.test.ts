@@ -16,7 +16,7 @@ import { loadCharacter, posedBy } from './helpers/model.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const built = buildContent(path.join(root, 'content'));
-const BASE = ['fight', 'hide', 'idle', 'run', 'talk', 'walk'];
+const BASE = ['fight', 'hide', 'idle', 'lie', 'run', 'talk', 'walk'];
 
 const great = loadCharacter('great-goblin');
 const bolg = loadCharacter('bolg');
@@ -100,7 +100,7 @@ describe.each(BOTH)('%s', (id, model, clips) => {
 });
 
 describe('the Great Goblin', () => {
-  // "A tremendous goblin with a huge head" (ch. 4): big on a big body, in film-like proportions.
+  // Ch. 4 makes him enormous, with a head to match: big on a big body, in film-like proportions.
   it('has a huge head on a heavy body, long arms and short legs', async () => {
     const { of } = posedBy(await great);
     const head = size(of(/^(head|jaw)$/));
@@ -112,7 +112,7 @@ describe('the Great Goblin', () => {
     expect(of(/^thigh[LR]$/).max.y, 'short legs').toBeLessThan(0.45);
   });
 
-  // "He jumped off his seat and himself rushed at Thorin with his mouth open" (ch. 4).
+  // In ch. 4 he leaps up from his seat at Thorin, gaping.
   it('opens his mouth wide as he fights, and moves it as he talks', async () => {
     const m = await great;
     const shut = posedBy(m).turns.get('jaw')!;
