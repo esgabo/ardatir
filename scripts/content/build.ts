@@ -793,8 +793,9 @@ export function buildContent(contentDir: string): BuildResult {
       if (!isObj(tr) || typeof tr.characterId !== 'string' || !Array.isArray(tr.keyframes)) { R.error(sf, `tracks[${i}]: expected { characterId, keyframes }`); return; }
       if (!r.summary.characters.includes(tr.characterId)) R.error(sf, `tracks[${i}]: "${tr.characterId}" is not in the event's characters`);
       keys(sf, tr, ['characterId', 'keyframes', 'model', 'becomes'], `tracks[${i}]`);
-      // This event's own model for the character (Bilbo in a barrel), instead of their usual one.
-      const model = tr.model === undefined ? undefined : readModel(R, sf, tr.model, `tracks[${i}].model`, assetsDir, copies, 'characters');
+      // This event's own model for the character (Bilbo in a barrel), instead of their usual one;
+      // or `placeholder`, to draw them without it ('' in the built track).
+      const model = tr.model === undefined ? undefined : tr.model === 'placeholder' ? '' : readModel(R, sf, tr.model, `tracks[${i}].model`, assetsDir, copies, 'characters');
       // Other models from a moment onwards: the trolls caught by the dawn, a dwarf in a barrel.
       // A list, or one `{ t, model }`; in a list, an entry without a model goes back to the usual.
       let becomes: Track['becomes'];
@@ -853,7 +854,7 @@ export function buildContent(contentDir: string): BuildResult {
           R.error(sf, `${what}: walks or runs down from the air; a move leaving a "fly" keyframe above the ground ends on "fly" (land with a "fly" keyframe where it comes down)`);
         }
       });
-      tracks.push({ characterId: tr.characterId, keyframes: kfs, ...model ? { model } : {}, ...becomes ? { becomes } : {} });
+      tracks.push({ characterId: tr.characterId, keyframes: kfs, ...model !== undefined ? { model } : {}, ...becomes ? { becomes } : {} });
     });
 
     for (const d of aloftDismounts(tracks)) {

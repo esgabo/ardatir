@@ -530,7 +530,10 @@ export const TRACK_ACTIONS = ['idle', 'walk', 'run', 'fly', 'fight', 'talk', 'hi
 export interface Track {
   characterId: string;
   keyframes: Keyframe[];
-  /** This event's model for the character, overriding `Character.model` (same URL form). */
+  /**
+   * This event's model for the character, overriding `Character.model` (same URL form). Empty
+   * (staging's `model: placeholder`) draws the placeholder figure even where they have one.
+   */
   model?: string;
   /**
    * Other models the character takes on partway through the event, with rising `t`: each holds

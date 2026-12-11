@@ -129,7 +129,7 @@ light:                        # the look at each t, blended between; without it,
   - { t: 0.75, preset: dusk }   # lamps, windows and fires light up, fireflies come out
 ```
 
-A track may give the character this event's own model, `model: characters/bilbo/bilbo-barrel.glb` (next to `characterId`), instead of their usual one (`docs/MODELS.md`). It may also give a second model the character turns into partway through:
+A track may give the character this event's own model, `model: characters/bilbo/bilbo-barrel.glb` (next to `characterId`), instead of their usual one (`docs/MODELS.md`). `model: placeholder` draws the placeholder figure there, where the usual model would be wrong and the right one isn't made yet (Beorn in the battle, a bear). It may also give a second model the character turns into partway through:
 
 ```yaml
   - characterId: william
