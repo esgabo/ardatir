@@ -308,8 +308,9 @@ tracks:
       - { t: 0.195, x: -1.02, z: 4.15, action: walk }
       - { t: 0.2067, x: -0.87, z: 3.2, action: walk }
       - { t: 0.222, x: -0.47, z: 2, action: walk }
-      - { t: 0.2591, x: 1.15, z: -0.6, action: walk }
-      - { t: 0.2704, x: 1.7, z: -1.35, action: idle, look: { x: -1.95, z: -0.85 } }
+      - { t: 0.2512, x: 1.42, z: 0.75, action: walk }   # round the chopping block
+      - { t: 0.269, x: 1.15, z: -0.6, action: walk }
+      - { t: 0.281, x: 1.7, z: -1.35, action: idle, look: { x: -1.95, z: -0.85 } }
       - { t: 0.345, x: 1.7, z: -1.35, action: idle, look: { x: -1.95, z: -0.85 } }
       - { t: 0.3678, x: 0.25, z: -2.15, action: walk }
       - { t: 0.3761, x: 0.25, z: -2.75, action: walk }
@@ -458,8 +459,8 @@ tracks:
       - { t: 0.255, x: -1.02, z: 4.15, action: walk }
       - { t: 0.2667, x: -0.87, z: 3.2, action: walk }
       - { t: 0.282, x: -0.47, z: 2, action: walk }
-      - { t: 0.3041, x: 0.05, z: 0.25, action: idle, look: { x: -1.95, z: -0.85 } }
-      - { t: 0.408, x: 0.05, z: 0.25, action: idle, look: { x: -1.95, z: -0.85 } }
+      - { t: 0.3041, x: -0.06, z: 0.25, action: idle, look: { x: -1.95, z: -0.85 } }
+      - { t: 0.408, x: -0.06, z: 0.25, action: idle, look: { x: -1.95, z: -0.85 } }
       - { t: 0.4414, x: -0.25, z: -2.15, action: walk }
       - { t: 0.4496, x: -0.25, z: -2.75, action: walk }
       - { t: 0.4533, x: 0.01, z: -2.8, action: walk }
@@ -472,6 +473,7 @@ tracks:
       - { t: 0.8362, x: -0.7, z: -2.8, action: walk }
       - { t: 0.8482, x: 0.28, z: -2.7, action: walk }
       - { t: 0.8548, x: 0.28, z: -2.15, action: walk }
+      - { t: 0.8897, x: 1.35, z: 0.55, action: walk }   # wide of the chopping block
       - { t: 0.8959, x: 1.4, z: 1.05, action: idle, look: { x: 2.35, z: 1.65 } }
   - characterId: bifur
     keyframes:
@@ -531,6 +533,8 @@ tracks:
       - { t: 0.319, x: -0.8, z: 2, action: walk }
       - { t: 0.3385, x: 0.6, z: 1.8, action: idle, look: { x: -1.95, z: -0.85 } }
       - { t: 0.358, x: 0.6, z: 1.8, action: idle, look: { x: -1.95, z: -0.85 } }
+      - { t: 0.3755, x: 0.28, z: 0.55, action: walk }   # round the chopping block
+      - { t: 0.3907, x: 0.45, z: -0.55, action: walk }
       - { t: 0.4127, x: 0.25, z: -2.15, action: walk }
       - { t: 0.421, x: 0.25, z: -2.75, action: walk }
       - { t: 0.4394, x: -1.07, z: -2.95, action: walk }
