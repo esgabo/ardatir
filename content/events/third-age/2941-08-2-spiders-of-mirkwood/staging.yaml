@@ -25,8 +25,8 @@
 #   web, sting, bundles and rescue dusk, a dim grey light under the trees; thorin night.
 #
 # Cast: bilbo (characters/bilbo/bilbo-travel.glb) and twelve dwarves without Thorin
-#   (characters/<id>/<id>.glb, existing). Crowds: spiders as armies of the new `spider` kind (#253;
-#   no faction file yet). Props: the cocoons (#268, `becomes` as a list, #256), Sting, thrown
+#   (characters/<id>/<id>.glb, existing). Crowds: spiders as an army of spiders-of-mirkwood (#253;
+#   here a first placing on the placeholder tile, for the staging issue to redo). Props: the cocoons (#268, `becomes` as a list, #256), Sting, thrown
 #   stones, the feast and its fires as kit parts. Elves at the feast are a crowd of
 #   elves-of-mirkwood, if shown at all.
 stage: diorama
@@ -44,6 +44,19 @@ beats:
   web: 0.29
   sting: 0.43
   rescue: 0.71
+# Gathered below the bundles, drawn off after Bilbo, then drawn away again while the dwarves
+# retreat. Off the tile until then.
+armies:
+  - faction: spiders-of-mirkwood
+    size: small
+    keyframes:
+      - { t: 0, x: -10, z: -5.5 }
+      - { t: 0.5, x: -10, z: -5.5 }
+      - { t: 0.57, x: 1, z: -4.5, action: walk }
+      - { t: 0.73, x: 1, z: -4.5 }
+      - { t: 0.8, x: 4.8, z: -3.8, action: run }
+      - { t: 0.84, x: 4.8, z: -3.8 }
+      - { t: 0.92, x: 11, z: -5, action: run }
 tracks:
   - characterId: balin
     keyframes:

@@ -22,7 +22,7 @@ import type { Lexicon } from '../narration/pronounce.ts';
 import { pronounceProblem } from '../../src/data/pronounce.ts';
 import { crowding } from '../../src/timeline.ts';
 import { factionsInArcs, readArcs, resolveArcTellings, type ArcContext } from './arcs.ts';
-import { battlesByFaction, readArmies, readFactions, readSides } from './factions.ts';
+import { battlesByFaction, factionsInArmies, readArmies, readFactions, readSides } from './factions.ts';
 import { deriveFamily, FAMILY_KEYS, type LifeDeclaration, readFamily, readLifeEvents, standsInParentage } from './kin.ts';
 import { checkAnimated } from './animated.ts';
 import { readGeographies } from './maps.ts';
@@ -855,7 +855,7 @@ export function buildContent(contentDir: string): BuildResult {
     }
     if (crowded.length > 5) R.warn(sf, `and ${crowded.length - 5} more pairs of figures overlapping`);
 
-    const armies = readArmies(FC, sf, s.armies, r.summary);
+    const armies = readArmies(FC, sf, s.armies, r.summary, factionIds);
 
     // The place built for this event (a kit), and how its light changes from t = 0 to 1.
     const set = s.set === undefined ? undefined : readModel(R, sf, s.set, 'set', assetsDir, copies, 'kits');
@@ -1031,11 +1031,12 @@ export function buildContent(contentDir: string): BuildResult {
   const byFaction = battlesByFaction(factions, events);
   // Being named by an arc's `hosts` is a reason to exist, exactly as being on a battle's `sides`
   // is: the host of Angband marches across the map of the Fall of Gondolin without a battle of
-  // its own in the content (§4.10).
+  // its own in the content (§4.10). So is a crowd an event's `armies` draws: spiders fight no battle.
   const inArcs = factionsInArcs(arcDetails);
+  const inArmies = factionsInArmies(details);
   for (const x of factions) {
-    if (byFaction[x.id].length || inArcs.has(x.id)) continue;
-    R.warn(path.join(contentDir, 'factions', `${x.id}.yaml`), 'fights in no battle yet (no event lists it in `sides`, and no arc\'s telling names it in `hosts`)');
+    if (byFaction[x.id].length || inArcs.has(x.id) || inArmies.has(x.id)) continue;
+    R.warn(path.join(contentDir, 'factions', `${x.id}.yaml`), 'fights in no battle yet (no event lists it in `sides` or draws it in `armies`, and no arc\'s telling names it in `hosts`)');
   }
 
   for (const [k, n] of R.missingByFile) {

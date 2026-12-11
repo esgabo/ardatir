@@ -1,11 +1,11 @@
 // Factions: the sides in battles (content/factions/<id>.yaml), a battle's `sides` in its
-// event.yaml, and its `armies` in staging.yaml. Kept apart from build.ts, which calls these
+// event.yaml, and an event's `armies` in staging.yaml (a battle's hosts, or any crowd). Kept apart from build.ts, which calls these
 // with its own readers and report. See docs/DESIGN.md §2 (battles) and §4.9.
 
 import path from 'node:path';
 import {
   ARMY_ACTIONS, ARMY_KINDS, ARMY_SIZES,
-  type Army, type ArmyAction, type ArmyKeyframe, type ArmySize, type EventSummary, type Faction, type LocalizedText,
+  type Army, type ArmyAction, type ArmyKeyframe, type ArmySize, type EventDetail, type EventSummary, type Faction, type LocalizedText,
 } from '../../src/data/types.ts';
 
 type Obj = Record<string, unknown>;
@@ -71,20 +71,21 @@ export function readSides(C: FactionContext, file: string, v: unknown, factionId
 }
 
 /**
- * A battle's `armies` in staging.yaml: each of the event's factions as a block of figures,
- * `{ faction, size, keyframes: [{ t, x, z, action? }] }`. The faction must be on one of the
- * event's sides.
+ * An event's `armies` in staging.yaml: each a faction as a block of figures,
+ * `{ faction, size, keyframes: [{ t, x, z, action? }] }`. In a battle (an event with `sides`) the
+ * faction must be on one of them; in any other event it is a crowd, of any known faction.
  */
-export function readArmies(C: FactionContext, file: string, v: unknown, ev: EventSummary): Army[] | undefined {
+export function readArmies(C: FactionContext, file: string, v: unknown, ev: EventSummary, factionIds: Set<string>): Army[] | undefined {
   if (v === undefined) return undefined;
   if (!Array.isArray(v)) { C.error(file, 'armies: a list of { faction, size, keyframes }'); return undefined; }
-  const onSides = new Set((ev.sides ?? []).flat());
+  const onSides = ev.sides && new Set(ev.sides.flat());
   const armies: Army[] = [];
   v.forEach((a, i) => {
     const what = `armies[${i}]`;
     if (!isObj(a) || typeof a.faction !== 'string' || !Array.isArray(a.keyframes)) { C.error(file, `${what}: expected { faction, size, keyframes }`); return; }
     C.keys(file, a, ['faction', 'size', 'keyframes'], what);
-    if (!onSides.has(a.faction)) C.error(file, `${what}: "${a.faction}" is not on the event's sides (event.yaml \`sides\`)`);
+    if (onSides && !onSides.has(a.faction)) C.error(file, `${what}: "${a.faction}" is not on the event's sides (event.yaml \`sides\`)`);
+    else if (!factionIds.has(a.faction)) C.error(file, `${what}: unknown faction "${a.faction}"`);
     if (!(ARMY_SIZES as readonly string[]).includes(String(a.size))) C.error(file, `${what}.size: one of ${ARMY_SIZES.join(', ')}`);
     const kfs: ArmyKeyframe[] = [];
     let lt = -1;
@@ -101,6 +102,11 @@ export function readArmies(C: FactionContext, file: string, v: unknown, ev: Even
     armies.push({ faction: a.faction, size: String(a.size) as ArmySize, keyframes: kfs });
   });
   return armies;
+}
+
+/** The factions an event's `armies` draws: in use, whether or not they ever fight a battle. */
+export function factionsInArmies(details: EventDetail[]): Set<string> {
+  return new Set(details.flatMap((d) => (d.armies ?? []).map((a) => a.faction)));
 }
 
 /** Each faction's battles, in story order (`events` arrive in it). */
