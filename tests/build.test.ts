@@ -939,6 +939,7 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'only one side', changes: [{ file: `${PARTY}/event.yaml`, replace: ['sides: [ [ bagginses ], [ sackville-bagginses ] ]', 'sides: [ [ bagginses, sackville-bagginses ] ]'] }], error: 'sides: a list of at least two sides' },
   { name: 'army of a faction not on a battle\'s sides', changes: [{ file: 'factions/proudfoots.yaml', write: PROUDFOOTS }, { file: `${PARTY}/staging.yaml`, replace: ['faction: bagginses', 'faction: proudfoots'] }], error: 'armies[0]: "proudfoots" is not on the event\'s sides' },
   { name: 'army of an unknown faction outside a battle', changes: [{ file: `${PARTY}/event.yaml`, replace: ['sides: [ [ bagginses ], [ sackville-bagginses ] ]', ''] }, { file: `${PARTY}/staging.yaml`, replace: ['faction: bagginses', 'faction: proudfoots'] }], error: 'armies[0]: unknown faction "proudfoots"' },
+  { name: 'army whose unarmed is not true or false', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: small\n    unarmed: 3'] }], error: 'armies[0].unarmed: true or false' },
   { name: 'army of an unknown size', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: huge'] }], error: 'armies[0].size: one of small, medium, large' },
   { name: 'army keyframes not rising', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['{ t: 0.5, x: -1', '{ t: -0.2, x: -1'] }], error: 'armies[0].keyframes[1]: t must rise from 0 to 1' },
   { name: 'army with an unknown action', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['action: walk }\n', 'action: talk }\n'] }], error: 'armies[0].keyframes[1].action: one of idle, walk, run, fight' },
@@ -1633,6 +1634,14 @@ describe('broken content', () => {
     const r = buildWith([{ file: 'factions/proudfoots.yaml', write: 'id: proudfoots\nname: { en: The Proudfoots, es: Los Ganapié }\ncolor: "#444444"\nkind: hobbit\nsummary: { en: Big feet., es: Pies grandes. }\n' }]);
     expect(r.errors).toEqual([]);
     expect(r.warnings.some((w) => w.includes('factions/proudfoots.yaml: fights in no battle yet'))).toBe(true);
+  });
+
+  it('carries a crowd that bears no arms (#286)', () => {
+    const armies = (add: string) => buildWith([{ file: `${PARTY}/staging.yaml`, replace: ['size: small', `size: small${add}`] }])
+      .details.find((d) => d.id === 'the-party')!.armies!;
+    expect(armies('\n    unarmed: true')[0].unarmed).toBe(true);
+    expect(armies('\n    unarmed: false')[0]).not.toHaveProperty('unarmed');
+    expect(armies('')[0]).not.toHaveProperty('unarmed');
   });
 
   // #253: `armies` outside battles are crowds (spiders in Mirkwood, guards in a hall).

@@ -78,7 +78,7 @@ describe('sampleArmy before its first keyframe', () => {
 
 const faction = (id: string, kind: string): [string, Faction] =>
   [id, { id, kind, color: '#43334a', name: { en: id }, summary: { en: id }, leaders: [] }];
-const factions = new Map([faction('spiders', 'spider'), faction('goblins', 'goblin'), faction('wargs', 'wolf')]);
+const factions = new Map([faction('spiders', 'spider'), faction('goblins', 'goblin'), faction('wargs', 'wolf'), faction('woodmen', 'man')]);
 const still = (id: string, x = 0, z = 0, size: Army['size'] = 'small'): Army => ({ faction: id, size, keyframes: [{ t: 0, x, z }] });
 const meshesOf = (group: THREE.Object3D) => {
   const all: THREE.Mesh[] = [];
@@ -92,6 +92,19 @@ const sizeOf = (m: THREE.Mesh) => {
   m.geometry.computeBoundingBox();
   return m.geometry.boundingBox!.getSize(new THREE.Vector3());
 };
+
+describe('a crowd that bears no arms (#286)', () => {
+  const built = (extra: Partial<Army>) => meshesOf(createArmies([{ ...still('woodmen'), ...extra }], factions, new THREE.Group(), 1, { banners: false }).group).figures;
+  const head = (figures: THREE.InstancedMesh[]) => (figures[1].material as THREE.MeshStandardMaterial).color.getHexString();
+
+  it('is drawn without spears, and bare-headed rather than helmed', () => {
+    const armed = built({}), unarmed = built({ unarmed: true });
+    expect(armed).toHaveLength(3); // bodies, helms, spears
+    expect(unarmed).toHaveLength(2);
+    expect(head(unarmed)).not.toBe(head(armed));
+    expect(unarmed[0].count).toBe(armed[0].count);
+  });
+});
 
 describe('a spider army', () => {
   const built = (id: string) => meshesOf(createArmies([still(id)], factions, new THREE.Group(), 1, { banners: true }).group);
