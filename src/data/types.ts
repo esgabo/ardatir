@@ -586,6 +586,8 @@ export interface ArmyKeyframe {
 export interface Army {
   faction: string;
   size: ArmySize;
+  /** A gathering rather than a host (guests, townsfolk): no spears, and bare heads for helms. */
+  unarmed?: boolean;
   keyframes: ArmyKeyframe[];
 }
 
