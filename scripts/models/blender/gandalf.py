@@ -1,6 +1,6 @@
 """Gandalf the Grey, as The Hobbit first shows him: built, rigged, animated and exported.
 
-    blender --background --python scripts/models/blender/gandalf.py -- [--out out/models/gandalf.glb]
+    blender --background --python scripts/models/blender/gandalf.py -- [--out out/models/gandalf.glb] [--sword | --blaze]
 
 Writes the source `assets/characters/gandalf/gandalf.blend` and the raw export (default
 `out/models/gandalf.glb`); `npm run model:pack` then compresses it into assets/ (docs/MODELS.md).
@@ -262,8 +262,9 @@ def build_mesh(held=()):
 
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-    sword = '--sword' in args       # Glamdring in his free hand (carried.py, #285)
-    name = 'gandalf-glamdring' if sword else 'gandalf'
+    blaze = '--blaze' in args       # the same sword shining by itself: Glamdring among goblins (#288)
+    sword = '--sword' in args or blaze   # Glamdring in his free hand (carried.py, #285)
+    name = 'gandalf-glamdring-blazing' if blaze else 'gandalf-glamdring' if sword else 'gandalf'
     out = Path(args[args.index('--out') + 1]) if '--out' in args else ROOT / 'out' / 'models' / f'{name}.glb'
     blend = ROOT / 'assets' / 'characters' / 'gandalf' / 'gandalf.blend'
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -272,7 +273,7 @@ def main():
     j = carried.joints(J) if sword else J
     bones = carried.bones(rig.BONES) if sword else rig.BONES
     arm = base.build_armature('gandalf', j, bones)
-    mesh = build_mesh(carried.sword(j, 1.0, scale=1.1) if sword else ())
+    mesh = build_mesh(carried.sword(j, 1.0, scale=1.1, blaze=blaze) if sword else ())
     base.bind(mesh, arm)
     table = rig.clips(HEIGHT, J)
     if sword:

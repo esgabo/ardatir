@@ -3,11 +3,15 @@
 // anyone, the swords, the fires, and a flight that ends where the passage says. Pure samplers on the
 // real staging.
 
+import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { EventDetail } from '../src/data/types.ts';
+import { sampleArmy } from '../src/scene/armies.ts';
 import { kitAt } from '../src/scene/kitState.ts';
+import { gradeFor, graded } from '../src/scene/grade.ts';
+import { lightAt } from '../src/scene/lighting.ts';
 import { modelAt, onTile, samplePose } from '../src/timeline.ts';
 import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable } from './helpers/scene.ts';
 
@@ -64,7 +68,7 @@ describe('the order of the scene', () => {
   });
 
   it('crack: the ponies are dragged off first, then the dwarves, and Bilbo is the last one taken', () => {
-    const goes = (id: string) => when(id, passage('crack'), (p) => p.moving && !inCave({ x: p.x, z: p.z }) === false);
+    const goes = (id: string) => when(id, passage('crack'), (p) => p.moving && inCave({ x: p.x, z: p.z }));
     const ponies = scene.beasts!.map((b) => first((t) => t > passage('crack') && samplePose({ characterId: b.id, keyframes: b.keyframes }, t).moving));
     for (const p of ponies) for (const id of DWARVES) expect(p, id).toBeLessThan(goes(id));
     for (const id of DWARVES) expect(goes(id), id).toBeLessThan(goes('bilbo'));
@@ -85,10 +89,37 @@ describe('the order of the scene', () => {
     for (const id of PRISONERS) expect(at(id, shuts).x + at(id, shuts).z, id).toBeLessThan(0);
   });
 
-  it('flash: Gandalf is left in the cave, fights, and is then gone round the outside', () => {
+  it('flash: his staff flashes once, the light taking one bright instant as the cave is graded, and the flash is in the shot', () => {
+    // the light as the stage shows it: graded for the place, which halves the sun underground
+    const lit = (t: number) => { const l = graded(lightAt(scene.light, t), gradeFor('goblin-town')); return l.sunIntensity + l.hemiIntensity + l.fillIntensity; };
+    const night = lit(0.2);
+    const flash = SAMPLES.filter((t) => t >= passage('crack') && t <= passage('hall')).reduce((best, t) => (lit(t) > lit(best) ? t : best));
+    expect(flash).toBeGreaterThanOrEqual(passage('flash'));
+    expect(flash).toBeLessThan(passage('flash') + 0.03);
+    expect(lit(flash)).toBeGreaterThan(2.5 * night);
+    // it is a flash: a moment before and after, the night is back
+    expect(lit(flash - 0.012)).toBeCloseTo(night, 1);
+    expect(lit(flash + 0.04)).toBeCloseTo(night, 1);
+    // and it is Gandalf's: in the cave with his staff up, the shot on him
+    expect(inCave(at('gandalf', flash))).toBe(true);
+    expect(at('gandalf', flash).action).toBe('fight');
+    expectInFrame(scene, flash, ['gandalf']);
+    expectOnPhone(scene, flash, ['gandalf']);
+  });
+
+  it('flash: Gandalf fights in the cave, then slips down through the crack after them (ch. 6), before it shuts', () => {
     expect(inCave(at('gandalf', passage('flash') - 0.005))).toBe(true);
     expect(between(passage('crack'), passage('flash')).some((t) => at('gandalf', t).action === 'fight')).toBe(true);
-    expect(onTile(at('gandalf', passage('hall') - 0.04))).toBe(false);
+    const shuts = first((t) => t > passage('crack') + 0.05 && kitAt(scene.kit, t).get('sink-crack')! < 0.99);
+    const through = first((t) => t > passage('flash') && at('gandalf', t).x + at('gandalf', t).z < 0);
+    expect(through).toBeLessThan(shuts);
+    // he is the last through, and in the gallery, not on the other side of the mountain, when it shuts
+    for (const id of PRISONERS) expect(when(id, passage('crack'), (p) => p.x + p.z < 0), id).toBeLessThan(through);
+    expect(at('gandalf', shuts).x + at('gandalf', shuts).z).toBeLessThan(0);
+    // and he stays on the tile the whole time: nothing is said of a way round the outside
+    for (const t of between(passage('flash'), passage('gandalf'))) expect(onTile(at('gandalf', t)), `t = ${t}`).toBe(true);
+    // he creeps round the hall, hidden, to where the Great Goblin sits
+    expect(between(passage('hall'), passage('gandalf')).some((t) => at('gandalf', t).action === 'hide')).toBe(true);
   });
 
   it('hall: the dwarves are brought down into the cavern, where the Great Goblin sits on his stone', () => {
@@ -117,17 +148,29 @@ describe('the order of the scene', () => {
       expect(kitAt(scene.kit, 0.3).get(fire), `${fire} burns`).toBe(1);
       expect(kitAt(scene.kit, 0.75).get(fire), `${fire} is out`).toBe(0);
     }
-    const sword = first((t) => modelAt(track('gandalf'), t)?.endsWith('gandalf-glamdring.glb') === true);
+    const sword = first((t) => modelAt(track('gandalf'), t)?.endsWith('gandalf-glamdring-blazing.glb') === true);
     expect(sword).toBeGreaterThanOrEqual(out - 0.02);
     expect(sword).toBeLessThan(passage('lost'));
     const falls = first((t) => at('great-goblin', t).action === 'lie');
     expect(falls).toBeGreaterThan(sword);
     expect(falls).toBeLessThan(passage('lost'));
     expect(at('great-goblin', 1).action).toBe('lie');
-    // Gandalf has come in by the north tunnel, from the east, as the way round the outside leads
-    const came = when('gandalf', passage('hall'), (p) => onTile(p));
-    expect(at('gandalf', came).x).toBeGreaterThan(5);
     expect(inCavern(at('gandalf', passage('gandalf') + 0.02))).toBe(true);
+  });
+
+  it('gandalf: the blade shines by itself (the variant has an emissive blade, the plain Glamdring has none)', () => {
+    const materials = (file: string) => {
+      const b = fs.readFileSync(path.join(root, 'assets', 'characters', 'gandalf', file));
+      return (JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()).materials as { name: string; emissiveFactor?: number[] }[]);
+    };
+    const shine = (m: { emissiveFactor?: number[] }) => Math.max(0, ...(m.emissiveFactor ?? [0]));
+    const blazing = materials('gandalf-glamdring-blazing.glb').filter((m) => shine(m) > 0);
+    expect(blazing.map((m) => m.name)).toEqual(['blade_blaze']);
+    expect(materials('gandalf-glamdring.glb').filter((m) => shine(m) > 0)).toEqual([]);
+    // and it is the blazing one that is drawn at the blaze, and the usual model before it and after
+    const shown = first((t) => modelAt(track('gandalf'), t)?.endsWith('-blazing.glb') === true);
+    expect(modelAt(track('gandalf'), shown - 0.01)).toBeUndefined();
+    expect(modelAt(track('gandalf'), passage('lost') - 0.01)).toBeUndefined();
   });
 
   it('lost: the dwarves run back up the north tunnel behind Gandalf, goblins behind them, and Bilbo is left lying', () => {
@@ -152,6 +195,71 @@ describe('the order of the scene', () => {
     // nobody ran before Gandalf said run (lesson 3)
     const said = first((t) => /Run, all of you/.test(at('gandalf', t).thought?.en ?? ''));
     for (const id of DWARVES) expect(first((t) => t >= passage('gandalf') && at(id, t).action === 'run'), id).toBeGreaterThan(said);
+  });
+
+  it('lost: Dori takes Bilbo up on his back, carries him into the tunnel, and he falls from it (ch. 6)', () => {
+    // (while Dori stands and hoists him over, Bilbo is already seated but is not yet on his back)
+    const rides = SAMPLES.filter((t) => t > passage('lost') && at('bilbo', t).action === 'sit' && at('bilbo', t).moving && at('dori', t).moving);
+    expect(rides.length).toBeGreaterThan(60);
+    for (const t of rides) {
+      const bilbo = at('bilbo', t);
+      expect(apart(bilbo, at('dori', t)), `Bilbo on Dori's back at ${t}`).toBeLessThan(0.25);
+      expect(bilbo.y, `Bilbo is up at ${t}`).toBeGreaterThan(0.4);
+    }
+    // up in the hall, set down in the tunnel, and Dori has said so first
+    expect(at('bilbo', rides[0]).x).toBeLessThan(-1.5);
+    expect(apart(at('bilbo', rides[0] - 0.012), at('dori', rides[0] - 0.012)), 'hoisted over from beside him').toBeGreaterThan(0.5);
+    expect(at('bilbo', rides.at(-1)!).x).toBeGreaterThan(1);
+    expect(first((t) => /hold tight/.test(at('dori', t).thought?.en ?? ''))).toBeLessThan(rides[0]);
+    // he is carried by no one before or after: he stands to be lifted, and lies where he fell, apart from Dori
+    expect(between(passage('lost'), rides[0]).every((t) => at('bilbo', t).y < 0.5)).toBe(true);
+    expect(at('bilbo', 1).y).toBeLessThan(0.05);
+    expect(apart(at('bilbo', 1), at('dori', rides.at(-1)! + 0.03))).toBeGreaterThan(0.6);
+  });
+
+  it('lost: the goblins come after the company, never ahead of it and never in it', () => {
+    const army = scene.armies![0];
+    // how far along the way out a point is: the line through the tunnel's mouth (back into the cavern too), then the tunnel
+    const ROUTE = [TUNNEL_MOUTH, { x: 2.5, z: -4.15 }, { x: 5.5, z: -4.5 }, { x: 6.0, z: -4.8 }];
+    const along = (p: { x: number; z: number }) => {
+      let best = { off: Infinity, s: 0 }, from = 0;
+      ROUTE.slice(1).forEach((b, i) => {
+        const a = ROUTE[i], len = apart(a, b);
+        const u = Math.min(1, ((p.x - a.x) * (b.x - a.x) + (p.z - a.z) * (b.z - a.z)) / (len * len));
+        const lo = i === 0 ? u : Math.max(0, u);
+        const off = apart(p, { x: a.x + (b.x - a.x) * lo, z: a.z + (b.z - a.z) * lo });
+        if (off < best.off) best = { off, s: from + lo * len };
+        from += len;
+      });
+      return best.s;
+    };
+    // a medium army of foot is some 2.4 wide and 0.9 deep: its centre is never nearer a figure than this
+    const WIDTH = 1.2;
+    const goes = first((t) => t > passage('lost') && sampleArmy(army, t).moving);
+    expect(goes).toBeGreaterThan(passage('lost') + 0.05);
+    // they set off only when nobody is left in the cavern
+    for (const id of PRISONERS) expect(onTile(at(id, goes)) ? at(id, goes).x : 99, `${id} has left the cavern`).toBeGreaterThan(-1.7);
+    for (const t of between(passage('lost'), 1)) {
+      const c = sampleArmy(army, t);
+      for (const id of PRISONERS) {
+        const p = at(id, t);
+        if (!onTile(p)) continue;
+        expect(apart(c, p), `${id} and the goblins at ${t}`).toBeGreaterThan(WIDTH);
+        if (t >= goes) expect(along(p), `${id} is ahead of the goblins at ${t}`).toBeGreaterThan(along(c) + 1);
+      }
+    }
+    // and they are on the move for some time, not a step: they run the length of the cavern and into the tunnel
+    expect(sampleArmy(army, 1).x).toBeGreaterThan(TUNNEL_MOUTH.x);
+  });
+
+  it('crack: the goblins go down behind the last prisoner as an escort, and are in the cavern before the hall is shown', () => {
+    const army = scene.armies![0];
+    const atPlug = (is: (t: number) => { x: number; z: number }) => first((t) => t > passage('crack') + 0.02 && apart(is(t), PLUG) < 0.15);
+    const bilbo = atPlug((t) => at('bilbo', t));
+    const goblins = atPlug((t) => sampleArmy(army, t));
+    expect(goblins).toBeGreaterThan(bilbo);
+    expect(goblins - bilbo, 'the goblins follow on Bilbo’s heels').toBeLessThan(0.04);
+    expect(inCavern(sampleArmy(army, passage('hall')))).toBe(true);
   });
 
   it('the goblins pour from the crack into the cave, withdraw down it, and stand guard in the cavern', () => {

@@ -6,33 +6,38 @@
 #   Great Goblin sits on. The north tunnel runs round from the cavern to the tile's east edge.
 #
 # Off the tile: the thunder-battle and the stone-giants across the valleys are told, and heard at the
-#   cave mouth (there is no lightning, rain or thunder yet). The tunnels beyond the cavern run off
-#   the tile's edge: the north one is the way Gandalf comes back by and the company flees by.
+#   cave mouth (there is no lightning, rain or thunder yet: #383). The tunnels beyond the cavern run off
+#   the tile's edge: the north one is the way the company flees by.
 #
 # Order: passage by passage.
 #   storm: the ponies, then the company, then Gandalf come in at the corner along the lane from the
 #     mouth, and the dwarves and Bilbo lie down to sleep in rows either side of it; Gandalf watches.
 #   crack: the crack opens; Bilbo wakes first and cries out; goblins pour from it, drive the ponies
-#     off through it, then the dwarves one by one, and Bilbo last. The goblins go down behind them.
-#   flash: a flash from Gandalf's staff in the cave, the crack is shut again (after the last of the
-#     prisoners is through it), and Gandalf goes out by the mouth.
-#   hall: the dwarves, with Bilbo, are held in rows before the Great Goblin on his stone; Thorin's
-#     sword Orcrist is shown, and the Great Goblin rises and rages. Gandalf comes in round by the
-#     north tunnel meanwhile.
-#   gandalf: all the fires go out, Glamdring blazes, the Great Goblin falls dead.
-#   lost: Gandalf says run and leads them up the north tunnel, goblins behind; Dori carries Bilbo at
-#     the back, and Bilbo falls and lies still in the tunnel, the goblins stopped short of him. The
-#     others run on off the tile.
+#     off through it, then the dwarves one by one, and Bilbo last. Gandalf keeps some of them off at
+#     the cave's mouth; then the goblins go down behind the last prisoner, as their escort.
+#   flash: a flash from Gandalf's staff (the light takes one bright instant), the last goblins at the
+#     crack go down after the rest, and Gandalf slips through it behind them before it is shut (ch. 6:
+#     he followed them down). The crack is shut after him.
+#   hall: the dwarves, with Bilbo, are held in rows before the Great Goblin on his stone, the goblins
+#     round them; Thorin's sword Orcrist is shown, and the Great Goblin rises and rages. Gandalf
+#     creeps round the hall's east side, unseen, in the meantime.
+#   gandalf: all the fires go out, Glamdring blazes (its blade shines by itself), the Great Goblin
+#     falls dead.
+#   lost: Gandalf says run and leads them up the north tunnel; Dori takes Bilbo up on his back and
+#     they come last, the goblins behind them all (nobody is left in the cavern when they start, and
+#     they stay behind the company and out of it); Bilbo falls from Dori's back and lies still in the
+#     tunnel, the goblins stopped short of him. The others run on off the tile.
 #
-# Hour: storm night (storm outside); crack and flash night; hall underground, by the goblins' fires
-#   (firelight); gandalf and lost underground, the fires out, lit by the sword and torches.
-#   Not made: the storm's lightning, rain and thunder. No `sound`: nobody is seen making one.
+# Hour: storm night (storm outside); the flash is one bright instant of the night's light; hall
+#   underground, by the goblins' fires (firelight); gandalf and lost with the fires out, the room at
+#   its dimmest (firelight with nothing burning), lit by Glamdring's own blaze.
+#   Not made: the storm's lightning, rain and thunder (#383). No `sound`: nobody is seen making one.
 #
 # Cast: bilbo (characters/bilbo/bilbo-travel.glb), gandalf and the thirteen dwarves
 #   (characters/<id>/<id>.glb), great-goblin (characters/great-goblin/great-goblin.glb, #263; his flat
 #   stone is the kit's). Crowd: goblins as one army of goblins-of-the-misty-mountains (#253). Props:
 #   the ponies (`beasts`), Orcrist and Glamdring (Thorin's and Gandalf's variant models, while they
-#   stand or talk). The chains are not drawn.
+#   stand or talk; Glamdring's blade shines in this scene). The chains are not drawn.
 #
 # Pace: muted, walks at 1.3 m/s and runs at 3 (the kit's walk-and-run pace test holds it, and the old
 #   takes' clock); both takes are stale since #247 reworded `lost`.
@@ -52,9 +57,13 @@ beats:
   flee: 0.805
 set: kits/goblin-town/goblin-town.glb
 # Underground the whole way: the storm is outside the cave mouth, the hall is lit by the goblins'
-# fires, and the rest is dark but for torches (the brief's hours).
+# fires, and the rest is dark but for Glamdring (the brief's hours). The flash of Gandalf's staff is
+# one bright instant (`flash`) between two keys of night.
 light:
   - { t: 0, preset: night }
+  - { t: 0.402, preset: night }
+  - { t: 0.408, preset: flash }
+  - { t: 0.43, preset: night }
   - { t: 0.46, preset: night }
   - { t: 0.5, preset: firelight }
   - { t: 1, preset: firelight }
@@ -75,14 +84,14 @@ camera:
   - { t: 0.88, x: 1.2, z: -4.2, width: 8.4, portrait: 5.2 }
   - { t: 1, x: 3.4, z: -3.6, width: 7.6, portrait: 4.8 }
 # The crack in the cave's back wall: shut, out as the goblins come, back in once the last prisoner
-# is through (the plug does not close on anyone). The fires burn in the bowls until Gandalf's sword
+# and Gandalf, who slips in after them, are through (the plug does not close on anyone). The fires burn in the bowls until Gandalf's sword
 # blazes (the `gandalf` passage, 0.681) and every one goes out.
 kit:
   - { t: 0, part: sink-crack, amount: 0 }
   - { t: 0.2, part: sink-crack, amount: 0 }
   - { t: 0.211, part: sink-crack, amount: 1 }
-  - { t: 0.395, part: sink-crack, amount: 1 }
-  - { t: 0.406, part: sink-crack, amount: 0 }
+  - { t: 0.485, part: sink-crack, amount: 1 }
+  - { t: 0.5, part: sink-crack, amount: 0 }
   - { t: 0, part: burn-fire-a, amount: 1 }
   - { t: 0.675, part: burn-fire-a, amount: 1 }
   - { t: 0.69, part: burn-fire-a, amount: 0 }
@@ -141,17 +150,16 @@ armies:
       - { t: 0.245, x: 3.6, z: 2.5, action: run }
       - { t: 0.252, x: 3.6, z: 2.5, action: fight }
       - { t: 0.31, x: 3.6, z: 2.5, action: fight }
-      - { t: 0.335, x: 2.4, z: 1.6, action: walk }
-      - { t: 0.352, x: 1, z: 0.7, action: walk }
-      - { t: 0.378, x: -0.6, z: -0.6, action: walk }
-      - { t: 0.395, x: -1.4, z: -1.5, action: walk }
-      - { t: 0.43, x: -3.3, z: -0.9, action: walk }
-      - { t: 0.47, x: -5, z: -1.4, action: walk }
-      - { t: 0.505, x: -5.6, z: -3.5, action: walk }
-      - { t: 0.84, x: -5.6, z: -3.5, action: idle }
-      - { t: 0.85, x: -4.8, z: -4.9, action: run }
-      - { t: 0.88, x: -1, z: -4.4, action: run }
-      - { t: 0.92, x: 1, z: -3.9, action: run }
+      - { t: 0.392, x: 3.6, z: 2.5, action: idle }
+      - { t: 0.4004, x: 2.4, z: 1.6, action: run }
+      - { t: 0.4097, x: 1, z: 0.7, action: run }
+      - { t: 0.4213, x: -0.6, z: -0.6, action: run }
+      - { t: 0.4314, x: -2.4, z: -0.6, action: run }
+      - { t: 0.4437, x: -4.5, z: -1.2, action: run }
+      - { t: 0.458, x: -5.6, z: -3.5, action: run }
+      - { t: 0.917, x: -5.6, z: -3.5, action: idle }
+      - { t: 0.9474, x: -0.2, z: -3.9, action: run }
+      - { t: 0.9541, x: 1, z: -3.9, action: run }
       - { t: 1, x: 1, z: -3.9, action: idle }
 tracks:
   - characterId: thorin
@@ -284,13 +292,16 @@ tracks:
       - { t: 0.3525, x: -1.4, z: -1.5, action: run }
       - { t: 0.372, x: -4.32, z: -3.38, action: run }
       - { t: 0.3799, x: -4.32, z: -3.38, action: idle, look: { x: -5.6, z: -5.6 } }
-      - { t: 0.8842, x: -4.32, z: -3.38, action: idle, look: { x: -0.2, z: -3.9 }, thought: { en: "Up on my back, Bilbo, and hold tight.", es: "Súbete a mi espalda, Bilbo, y agárrate bien." } }
-      - { t: 0.9075, x: -0.2, z: -3.9, action: run }
-      - { t: 0.9227, x: 2.5, z: -4.15, action: run }
-      - { t: 0.9397, x: 5.5, z: -4.5, action: run }
-      - { t: 0.943, x: 6, z: -4.8, action: run }
-      - { t: 0.9594, x: 6.3, z: -1.9, action: run }
-      - { t: 0.9677, x: 7.6, z: -1.2, action: run }
+      - { t: 0.8833, x: -4.32, z: -3.38, action: idle, look: { x: -1.9, z: -1.3 } }
+      - { t: 0.8989, x: -1.9, z: -2, action: run, thought: { en: "Up on my back, Bilbo, and hold tight.", es: "Súbete a mi espalda, Bilbo, y agárrate bien." } }
+      - { t: 0.9147, x: -1.9, z: -2, action: idle, look: { x: -1.9, z: -1.3 } }
+      - { t: 0.929, x: -0.2, z: -3.9, action: run }
+      - { t: 0.9391, x: 1.6, z: -4, action: run }
+      - { t: 0.9446, x: 2.4, z: -4.55, action: run }
+      - { t: 0.962, x: 5.5, z: -4.5, action: run }
+      - { t: 0.9653, x: 6, z: -4.8, action: run }
+      - { t: 0.9817, x: 6.3, z: -1.9, action: run }
+      - { t: 0.99, x: 7.6, z: -1.2, action: run }
       - { t: 1, x: 7.6, z: -1.2, action: run }
   - characterId: nori
     keyframes:
@@ -463,15 +474,16 @@ tracks:
       - { t: 0.4013, x: -1.4, z: -1.5, action: run }
       - { t: 0.4043, x: -1.9, z: -1.3, action: run }
       - { t: 0.4122, x: -1.9, z: -1.3, action: idle, look: { x: -5.6, z: -5.6 } }
-      - { t: 0.8967, x: -1.9, z: -1.3, action: idle, look: { x: -0.2, z: -3.9 } }
-      - { t: 0.9141, x: -0.2, z: -3.9, action: run }
-      - { t: 0.922, x: 1.2, z: -3.9, action: run }
-      - { t: 0.9301, x: 2.6, z: -3.55, action: run }
-      - { t: 0.938, x: 2.6, z: -3.55, action: lie, look: { x: 4, z: -3.8 }, thought: { en: "Ow! My head...", es: "¡Ay! Mi cabeza..." } }
-      - { t: 1, x: 2.6, z: -3.55, action: lie, look: { x: 4, z: -3.8 } }
+      - { t: 0.9028, x: -1.9, z: -1.3, action: idle, look: { x: -1.9, z: -2 } }
+      - { t: 0.9081, x: -1.9, z: -1.3, action: sit, y: 0.46, look: { x: -1.9, z: -2 } }
+      - { t: 0.9147, x: -1.9, z: -2, action: sit, y: 0.46, look: { x: -0.2, z: -3.9 } }
+      - { t: 0.929, x: -0.2, z: -3.9, action: sit, y: 0.46 }
+      - { t: 0.9391, x: 1.6, z: -4, action: sit, y: 0.46 }
+      - { t: 0.9523, x: 2.5, z: -3.6, action: lie, look: { x: 4, z: -3.8 }, thought: { en: "Ow! My head...", es: "¡Ay! Mi cabeza..." } }
+      - { t: 1, x: 2.5, z: -3.6, action: lie, look: { x: 4, z: -3.8 } }
   - characterId: gandalf
     becomes:
-      - { t: 0.678, model: characters/gandalf/gandalf-glamdring.glb }
+      - { t: 0.678, model: characters/gandalf/gandalf-glamdring-blazing.glb }
       - { t: 0.745 }
     keyframes:
       - { t: 0, x: 7.75, z: 7.25, action: idle, thought: { en: "Stay close. This place does not feel safe.", es: "Quedaos cerca. Este lugar no me da confianza." } }
@@ -480,20 +492,20 @@ tracks:
       - { t: 0.255, x: 6.36, z: 5.56, action: idle, look: { x: 1, z: 0.7 } }
       - { t: 0.272, x: 6.36, z: 5.56, action: fight, look: { x: 1, z: 0.7 } }
       - { t: 0.31, x: 6.36, z: 5.56, action: fight, look: { x: 1.4, z: 0.9 } }
-      - { t: 0.4, x: 6.36, z: 5.56, action: idle, look: { x: 1, z: 0.7 } }
-      - { t: 0.4035, x: 5.8, z: 5.3, action: run }
-      - { t: 0.4087, x: 6.7, z: 5.5, action: run }
-      - { t: 0.4158, x: 7.6, z: 6.4, action: run }
-      - { t: 0.465, x: 7.6, z: 6.4, action: run }
-      - { t: 0.465, x: 7.6, z: -1.2, action: walk, thought: { en: "Time to come back for them.", es: "Es hora de volver por ellos." } }
-      - { t: 0.4841, x: 6.3, z: -1.9, action: walk }
-      - { t: 0.5219, x: 6, z: -4.8, action: walk }
-      - { t: 0.5295, x: 5.5, z: -4.5, action: walk }
-      - { t: 0.5686, x: 2.5, z: -4.15, action: walk }
-      - { t: 0.6037, x: -0.2, z: -3.9, action: walk }
-      - { t: 0.622, x: -1.2, z: -4.9, action: walk }
-      - { t: 0.6455, x: -3, z: -5.1, action: walk }
-      - { t: 0.6525, x: -3.5, z: -5.3, action: walk, look: { x: -5.6, z: -5.6 } }
+      - { t: 0.395, x: 6.36, z: 5.56, action: idle, look: { x: 1, z: 0.7 } }
+      - { t: 0.404, x: 6.36, z: 5.56, action: fight, look: { x: 1, z: 0.7 } }
+      - { t: 0.428, x: 6.36, z: 5.56, action: fight, look: { x: 1, z: 0.7 } }
+      - { t: 0.43, x: 6.36, z: 5.56, action: idle, look: { x: 2.4, z: 1.6 }, thought: { en: "Time to follow them down, unseen.", es: "Es hora de seguirlos hacia abajo sin que me vean." } }
+      - { t: 0.4614, x: 2.4, z: 1.6, action: run }
+      - { t: 0.4707, x: 1, z: 0.7, action: run }
+      - { t: 0.4823, x: -0.6, z: -0.6, action: run }
+      - { t: 0.5, x: -0.6, z: -0.6, action: hide, look: { x: -3.6, z: -3.6 } }
+      - { t: 0.585, x: -0.6, z: -0.6, action: hide, look: { x: -0.7, z: -2 } }
+      - { t: 0.6032, x: -0.7, z: -2, action: hide }
+      - { t: 0.6214, x: -0.6, z: -3.4, action: hide }
+      - { t: 0.6423, x: -1.2, z: -4.9, action: hide }
+      - { t: 0.6658, x: -3, z: -5.1, action: hide }
+      - { t: 0.6728, x: -3.5, z: -5.3, action: idle, look: { x: -5.6, z: -5.6 } }
       - { t: 0.681, x: -3.5, z: -5.3, action: idle, look: { x: -5.6, z: -5.6 } }
       - { t: 0.74, x: -3.5, z: -5.3, action: talk, look: { x: -5.6, z: -5.6 } }
       - { t: 0.762, x: -3.5, z: -5.3, action: idle, look: { x: -0.2, z: -3.9 }, thought: { en: "Run, all of you!", es: "¡Corred, todos!" } }

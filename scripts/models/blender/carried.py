@@ -46,9 +46,11 @@ def _shining(name, colour, light, strength):
 
 # --- the sword ---------------------------------------------------------------------------------
 
-def sword(j, length, scale=1.0):
-    """An elven blade, long and leaf-shaped, lying forward (-Y) from the grip at rest."""
-    steel = lp.material('elf_steel', '#e8eef6', roughness=0.2, metallic=0.5)
+def sword(j, length, scale=1.0, blaze=False):
+    """An elven blade, long and leaf-shaped, lying forward (-Y) from the grip at rest. `blaze` makes
+    it shine blue-white by itself, as it does when goblins are near (a finish of its own)."""
+    steel = (_shining('blade_blaze', '#e8f4ff', '#a9d4ff', 3.0) if blaze
+             else lp.material('elf_steel', '#e8eef6', roughness=0.2, metallic=0.5))
     gold = lp.material('hilt_gold', '#d0a640', roughness=0.35, metallic=0.5)
     wrap = lp.material('hilt_wrap', '#54332a', roughness=0.8)
     g = j['prop']

@@ -1274,8 +1274,10 @@ function of the event time `t` and the event's place, so scrubbing and deep link
 the same frame.
 
 - **The light of the hour** (`src/scene/lighting.ts`): staging's `light:` keys name a preset from
-  `dawn` to `night`, plus `firelight`, blended between keys. A preset now carries its air and its fill as well as
-  its sun and sky.
+  `dawn` to `night`, plus `firelight` and `flash`, blended between keys. A preset now carries its air and its fill as well as
+  its sun and sky. `flash` is one bright instant (lightning, a wizard's staff): night's air and lamps with the sun, sky and
+  fill far up, keyed between two keys of the hour it falls in; it is several times night's light even under the underground
+  grade, which none of the other hours is (#288).
 - **Firelight** (`hearth`, #104): how high the fire burns is its own channel, apart from `lamps`.
   It drives a set's `fx-fire` and `glow-fire*` and the fire in the ambience (§9.5). In `dawn` to
   `night` it equals `lamps`. The `firelight` preset is a room lit by its fire: no sun, lamps nearly
