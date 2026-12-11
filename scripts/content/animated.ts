@@ -43,6 +43,7 @@ export function checkAnimated(
   error: (msg: string) => void, event: EventDetail, modelOf: (characterId: string) => string | undefined,
   stale: ReadonlySet<Lang>, assetsDir: string, options: { recordings?: boolean } = {},
 ): void {
+  const say = (what: string) => error(`status "animated": ${what}`);
   const needs = (what: string) => error(`status "animated" needs ${what}`);
   if (!event.set) needs('a `set`');
   if (!event.light?.length) needs('`light`');
@@ -58,6 +59,13 @@ export function checkAnimated(
         if (!clips.has(a)) error(`status "animated": "${track.characterId}" does ${a}, and assets/${asset} has no "${a}" clip`);
       }
     }
+  }
+
+  // A beast stands and walks, whatever its keyframes say.
+  for (const beast of event.beasts ?? []) {
+    const asset = beast.model.slice(MODELS_URL.length);
+    const clips = clipNames(path.join(assetsDir, asset));
+    for (const clip of ['idle', 'walk']) if (!clips.has(clip)) say(`beast "${beast.id}" needs a "${clip}" clip in assets/${asset}`);
   }
 
   if (options.recordings === false) return;
