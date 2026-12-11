@@ -112,6 +112,7 @@ Before exporting:
 A model is drawn once for each material it uses, and again into the shadow map. The exports keep one material per colour (it is what the Blender scripts write, and what a change of palette edits); the site joins them when it loads a model (`src/scene/bake.ts`, #188): the parts of one node that share a **finish** (everything about the material but its colour: roughness, metalness, sides, emission) become one mesh with the colour on its corners. So, when making a model:
 
 - A **colour** costs nothing. A new **finish** costs a draw call (two with shadows) in every figure or node that uses it: reuse the roughness and metalness already there (most things are 0.85 and 0).
+- A figure that shares a scene with many is two finishes: **cloth** (0.85 and 0, `lp.material`'s default) and one **metal** (`lp.METAL` in `lowpoly.py`, 0.35 and 0.7). Each of the thirteen dwarves is, with the instrument in it, so two calls (#356). What is held only in a variant (a sword, a map, a burning branch) still has finishes of its own.
 - A new **node** costs its own draw calls. Join the static pieces of a kit into few objects, as the scripts do.
 - Left as exported, because the site drives them by name: `glow-*` materials, `cover-*`, `burn-*`, `sink-*`, `terrain` and `walk` nodes, and a mesh itself named `terrain`, `walk`, `cover-*`, `burn-*`, `sink-*`, `door*` or `fx-*` (an object of one material comes out as such a mesh); also anything textured or see-through.
 
