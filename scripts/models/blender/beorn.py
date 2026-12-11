@@ -82,28 +82,29 @@ HEARTH = (-2.3, -4.0)
 SMOKE_HOLE = (HEARTH[0] - 0.55, HEARTH[0] + 0.55)
 # The long table down the hall, east of the hearth; Beorn's own seat at its head.
 TABLE = (-1.05, 3.0, -4.3, -3.75)        # x from, x to, z from, z to
-# The benches down each side (x from, x to, z): the south one runs further west, so eight can sit.
-BENCHES = ((-1.2, 3.1, TABLE[2] - 0.5), (-1.85, 3.1, TABLE[3] + 0.5))
+# The benches down each side (x from, x to, z), and two stools at the table's west end (x, z): a
+# place for each of fifteen.
+BENCHES = ((-1.2, 3.1, TABLE[2] - 0.5), (-0.95, 3.1, TABLE[3] + 0.5))
+STOOLS = ((-1.47, -4.3), (-1.47, -3.6))
 BENCH_TOP = 0.34
 HEAD_SEAT = (3.34, 0.45)                 # Beorn's own, at the table's east end: its x and its height
 # Out in the court, where the tale is told (#286): his log by the west wing, and a lower bench
 # beside it (x, z) and (x, z from, z to), with their heights.
 LOG_SEAT, LOG_TOP = (-1.95, -1.85), 0.46
 COURT_BENCH, COURT_BENCH_TOP = (-1.95, -1.35, 0.3), 0.34
-CHOPPING_BLOCK = (1.06, -0.4)
+CHOPPING_BLOCK = (0.81, 0.55)
 # Where Beorn stands leaning on his axe, and how he faces (radians from +z towards +x): the axe he
 # leaves standing there is built to match `beorn-axe.glb` in idle (guests-of-beorn's first beat).
-LEANING_AT, LEANING_HEADING = (1.6, -0.5), math.atan2(-1.35 - 1.6, 4.15 + 0.5)
+LEANING_AT, LEANING_HEADING = (1.35, 0.45), math.atan2(-1.35 - 1.35, 4.15 - 0.45)
 # Where the guests sleep: (x, z, along) of each straw pallet's middle, lying `along` x or z.
 # Thirteen dwarves and a hobbit, round the table and the hearth (#216); the staging of
-# guests-of-beorn lays them there.
-BEDS = ((-2.4, -5.12, 'x'), (-1.25, -5.12, 'x'), (-0.1, -5.12, 'x'), (1.05, -5.12, 'x'),
-        (2.2, -5.12, 'x'),                                                  # behind the north bench
-        (3.2, -4.8, 'z'),                                                   # in the north-east corner
-        (-0.65, -2.9, 'x'), (0.45, -2.9, 'x'), (1.55, -2.9, 'x'), (2.65, -2.9, 'x'),  # before the south bench
-        (-3.18, -4.7, 'z'), (-3.18, -3.5, 'z'),                             # along the west wall
-        (-1.2, -4.45, 'z'), (-1.2, -3.4, 'z'))                              # between hearth and table
-LONG_BED = (-2.07, -2.9)                  # Gandalf's, along x: half as long again (#222)
+# guests-of-beorn lays them there, each near the place they supped at (#286).
+BEDS = ((-2.47, -5.12, 'x'), (-1.41, -5.12, 'x'), (-0.34, -5.12, 'x'), (0.73, -5.12, 'x'),
+        (1.8, -5.12, 'x'), (2.88, -5.12, 'x'),                             # behind the north bench
+        (-0.6, -2.9, 'x'), (0.48, -2.9, 'x'), (1.55, -2.9, 'x'), (2.65, -2.9, 'x'),  # before the south bench
+        (-3.18, -4.75, 'z'), (-3.18, -3.7, 'z'),                            # along the west wall
+        (-1.15, -4.5, 'z'), (-1.18, -3.55, 'z'))                            # between hearth and table
+LONG_BED = (-2.25, -2.9)                  # Gandalf's, along x: half as long again (#222)
 # The gate in the thorn hedge, and the lane of flowers in from it.
 GATE = (-1.35, 4.15)
 LANE = [(-1.35, 4.6), (-1.25, 3.5), (-0.95, 2.4), (-0.6, 1.4), (-0.25, 0.5), (0.0, -0.6), (0.0, -2.1)]
@@ -322,7 +323,7 @@ def hearth():
     y = FLOOR
     for k in range(10):                                    # a ring of flat stones set in the boards
         a = 6.283 * k / 10 + 0.15
-        bl((hx + math.cos(a) * 0.72, y + 0.05, hz + math.sin(a) * 0.72), (0.2, 0.07, 0.2),
+        bl((hx + math.cos(a) * 0.55, y + 0.05, hz + math.sin(a) * 0.55), (0.2, 0.07, 0.2),
            STONE if k % 3 else STONE_DARK, subdiv=0)
     bl((hx, y + 0.015, hz), (0.66, 0.03, 0.66), SOOT, subdiv=1)
     for k in range(5):                                     # logs laid in a star
@@ -354,8 +355,11 @@ def table():
         bx((sx, y + 0.04, (z0 + z1) / 2), (0.3, 0.08, 0.9), WOOD_DARK)
     for from_x, to_x, bz in BENCHES:                       # a bench down each side
         bx(((from_x + to_x) / 2, y + BENCH_TOP - 0.04, bz), (to_x - from_x, 0.08, 0.34), PLANK_B)
-        for sx in (from_x + 0.35, to_x - 0.35):
+        for sx in (from_x + (0.15 if from_x > -1 else 0.35), to_x - 0.35):
             bx((sx, y + (BENCH_TOP - 0.08) / 2, bz), (0.12, BENCH_TOP - 0.08, 0.3), WOOD_DARK)
+    for sx, sz in STOOLS:
+        cyl((sx, y + BENCH_TOP - 0.08, sz), 0.16, 0.08, PLANK_B, sides=8)
+        cyl((sx, y, sz), 0.09, BENCH_TOP - 0.08, OAK_LOG, sides=6)
     # Beorn's own seat at the head: a block of oak, taller than the benches
     hx, high = HEAD_SEAT
     bx((hx, y + high / 2, (z0 + z1) / 2), (0.36, high, 0.5), OAK_LOG)
@@ -608,7 +612,7 @@ def oaks():
             continue
         if -6.5 < x < 6.5 and -3.5 < z < 4.3:   # nothing grows inside the thorn hedge
             continue
-        if 4.4 < z < 6.1 and abs(x) < 4.2:      # and the near edge stays open, so the court is seen
+        if z > 4.4 and -6.0 < x < 4.2:          # and the near edge stays open, so court and road are seen
             continue
         if any(math.dist((x, z), p) < 1.7 for p in placed):
             continue

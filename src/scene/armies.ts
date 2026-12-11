@@ -24,8 +24,9 @@ interface Look {
   girth: number;
   /** Head or helm colour. */
   head: string;
-  /** Where `head` is a helm: the colour of a bare head, for an unarmed crowd. */
-  hair?: string;
+  /** Where `head` is a helm: the colour of a bare head, for an unarmed crowd. A face, not hair: at
+   * this size a dark head on a dark tunic reads as a fence post (#286). */
+  bare?: string;
   /** Holds a spear (drawn as a thin shaft). */
   spear: boolean;
   /** Distance between neighbours in the block. */
@@ -34,8 +35,8 @@ interface Look {
 
 const LOOKS: Record<ArmyKind, Look> = {
   elf: { body: 'foot', height: 0.78, girth: 0.085, head: '#e6d6ad', spear: true, spacing: 0.36 },
-  man: { body: 'foot', height: 0.74, girth: 0.09, head: '#b9c0c6', hair: '#6e4f33', spear: true, spacing: 0.36 },
-  dwarf: { body: 'foot', height: 0.52, girth: 0.11, head: '#c3c8cc', hair: '#8a6a4a', spear: false, spacing: 0.34 },
+  man: { body: 'foot', height: 0.74, girth: 0.09, head: '#b9c0c6', bare: '#d3a57c', spear: true, spacing: 0.36 },
+  dwarf: { body: 'foot', height: 0.52, girth: 0.11, head: '#c3c8cc', bare: '#d3a57c', spear: false, spacing: 0.34 },
   goblin: { body: 'foot', height: 0.56, girth: 0.085, head: '#7d8a52', spear: true, spacing: 0.3 },
   orc: { body: 'foot', height: 0.6, girth: 0.09, head: '#6f7a4c', spear: true, spacing: 0.32 },
   hobbit: { body: 'foot', height: 0.45, girth: 0.08, head: '#e0b48f', spear: false, spacing: 0.3 },
@@ -264,7 +265,7 @@ export function createArmies(
   // Counts by size and body, scaled down together if the event would draw too many.
   const looks = armies.map((a) => {
     const look = LOOKS[(factions.get(a.faction)?.kind ?? '') as ArmyKind] ?? DEFAULT_LOOK;
-    return a.unarmed ? { ...look, spear: false, head: look.hair ?? look.head } : look;
+    return a.unarmed ? { ...look, spear: false, head: look.bare ?? look.head } : look;
   });
   const wanted = armies.map((a, n) => COUNT[looks[n].body][a.size]);
   const total = wanted.reduce((s, x) => s + x, 0);

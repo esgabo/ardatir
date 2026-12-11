@@ -226,7 +226,7 @@ describe('the kit events on their ground', () => {
       for (const track of e.tracks) {
         for (const t of SAMPLES) {
           const p = samplePose(track, t);
-          if (p.x > -0.5 && p.x < 3 && p.z > -4.3 && p.z < -3.75) wrong.add(`${e.id}/${track.characterId}`);
+          if (p.x > -1.05 && p.x < 3 && p.z > -4.3 && p.z < -3.75) wrong.add(`${e.id}/${track.characterId}`);
         }
       }
     }
@@ -376,7 +376,10 @@ describe('supper and beds at Beorn\'s (#223)', () => {
 
   it('Beorn stays until his supper is served', () => {
     const beorn = guests().tracks.find((k) => k.characterId === 'beorn')!;
-    const leaves = SAMPLES.find((t) => samplePose(beorn, t).moving)!;
+    // From when he has sat down at the table's head: earlier he comes in from the court.
+    const welcome = guests().narration.find((n) => n.id === 'welcome')!.t;
+    const sat = SAMPLES.find((t) => t > welcome && samplePose(beorn, t).action === 'sit' && !samplePose(beorn, t).moving)!;
+    const leaves = SAMPLES.find((t) => t > sat && samplePose(beorn, t).moving)!;
     expect(leaves).toBeGreaterThan(guests().narration.find((n) => n.id === 'supper')!.t);
     expect(leaves).toBeGreaterThan(guests().sound!.find((c) => c.cue === 'pour')!.t);
   });
