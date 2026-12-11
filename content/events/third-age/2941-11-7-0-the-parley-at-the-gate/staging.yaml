@@ -1,0 +1,128 @@
+# Scene brief (#248). The Hobbit ch. 17.
+#
+# Tile: the Front Gate of the Mountain, the same as the-gathering-of-the-clouds: the wall of stones
+#   across the gate with the dwarves on it, the river running out, the southern spur, and the valley
+#   floor before the gate where the besiegers stand.
+#
+# Off the tile: the camp is down the valley, beyond the near edge, and the party comes up from it
+#   and goes back to it with Bilbo. Dáin's host comes round the eastern spur; the Iron Hills are far
+#   away and only told.
+#
+# Order: passage by passage.
+#   ask: Bard, the Elvenking and a cloaked old man come up with a few companions, who lay down their
+#     weapons at the foot of the path and reach the wall unarmed; Bard asks, Thorin refuses.
+#   stone: the old man opens a casket and holds up the Arkenstone; Thorin is struck dumb.
+#   fury: Bilbo owns that he gave it; Thorin seizes him on top of the wall.
+#   gandalf: the old man throws back his hood; Thorin lets Bilbo go.
+#   bargain: Thorin agrees to the fourteenth share; Bilbo is let down the wall and joins the
+#     besiegers.
+#   host: the next days: Dáin's host comes round the eastern spur, and the camp turns to face it.
+#
+# Hour: midday (`day`) from ask to bargain; early morning, under a dull sky, at host.
+#
+# Cast: thorin, bilbo (characters/bilbo/bilbo-travel.glb), balin, dwalin, fili, kili, dori, nori,
+#   ori, oin, gloin, bifur, bofur, bombur, gandalf (existing; cloaked and hooded until `gandalf`);
+#   bard (to make, characters/bard/bard.glb, #259); thranduil (to make,
+#   characters/thranduil/thranduil.glb, #258); dain (to make, #262; on the tile only at `host`). Crowd: the party's companions and the camp as armies
+#   of men-of-lake-town and elves-of-mirkwood, Dáin's host as dwarves-of-the-iron-hills (#253).
+#   Props: the wall, the rope, the iron-bound casket and the Arkenstone, the weapons laid down.
+stage: diorama
+duration: 90
+narration:
+  ask: 0
+  stone: 0.22
+  fury: 0.37
+  gandalf: 0.5
+  bargain: 0.635
+  host: 0.84
+beats:
+  stone: 0.22
+  gandalf: 0.5
+  bargain: 0.635
+  host: 0.84
+tracks:
+  - characterId: thorin
+    keyframes:
+      - { t: 0, x: 3.4, z: -3.2, action: idle, thought: { en: "Come to beg at my gate again?", es: "¿Otra vez a mendigar ante mi puerta?" } }
+      - { t: 0.14, x: 3.4, z: -3.2, action: talk, thought: { en: "Keep your offers. I need none of them.", es: "Guardaos las ofertas. No necesito ninguna." } }
+      - { t: 0.22, x: 3.4, z: -3.2, action: idle, thought: { en: "The Arkenstone... in their hands.", es: "La Piedra del Arca... en sus manos." } }
+      - { t: 0.37, x: 3.4, z: -3.2, action: idle }
+      - { t: 0.4, x: 2.95, z: -3.85, action: fight, thought: { en: "Traitor! I trusted you!", es: "¡Traidor! ¡Y yo confiaba en ti!" } }
+      - { t: 0.52, x: 2.95, z: -3.85, action: idle }
+      - { t: 0.57, x: 3.4, z: -3.2, action: idle }
+      - { t: 0.635, x: 3.4, z: -3.2, action: talk, thought: { en: "The stone comes back to me. Now get out of my sight.", es: "La joya volverá a mí. Y ahora, fuera de mi vista." } }
+      - { t: 0.84, x: 3.4, z: -3.2, action: idle, thought: { en: "Dáin is near. We shall see who pays.", es: "Dáin está cerca. Ya veremos quién paga." } }
+  - characterId: bilbo
+    model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
+    keyframes:
+      - { t: 0, x: 2.4, z: -4.2, action: idle, thought: { en: "I know what is in that casket.", es: "Yo sé lo que hay en ese cofre." } }
+      - { t: 0.37, x: 2.4, z: -4.2, action: talk, thought: { en: "I gave it to them.", es: "Se la di yo." } }
+      - { t: 0.5, x: 2.4, z: -4.2, action: idle }
+      - { t: 0.72, x: 2.4, z: -4.2, action: walk, thought: { en: "Down the rope again. In daylight, this time.", es: "Otra vez cuerda abajo. Esta vez, de día." } }
+      - { t: 0.8, x: -1.2, z: 0.2, action: idle }
+      - { t: 0.84, x: -1.2, z: 0.2, action: idle, thought: { en: "Dwarves in mail. This looks bad.", es: "Enanos con cota de malla. Mala cosa." } }
+  - characterId: bard
+    keyframes:
+      - { t: 0, x: -8, z: 7.6, action: walk }
+      - { t: 0.1, x: 0.9, z: -0.6, action: talk, thought: { en: "Will you part with none of it, at any price?", es: "¿No cederás ni una parte, a ningún precio?" } }
+      - { t: 0.22, x: 0.9, z: -0.6, action: talk, thought: { en: "Perhaps this will change your mind.", es: "Quizá esto te haga cambiar de idea." } }
+      - { t: 0.37, x: 0.9, z: -0.6, action: idle }
+      - { t: 0.84, x: 0.9, z: -0.6, action: idle, thought: { en: "More dwarves. They will not get past us.", es: "Más enanos. No pasarán." } }
+  - characterId: thranduil
+    keyframes:
+      - { t: 0, x: -9, z: 7.2, action: walk }
+      - { t: 0.11, x: -1.2, z: -1.2, action: idle, thought: { en: "Let the man speak first.", es: "Que hable primero el hombre." } }
+      - { t: 0.84, x: -1.2, z: -1.2, action: idle, thought: { en: "Let them strike first. Gold is a poor cause to die for.", es: "Que ataquen ellos primero. El oro es mala causa para morir." } }
+  - characterId: gandalf
+    keyframes:
+      - { t: 0, x: -7.6, z: 8.6, action: walk }
+      - { t: 0.12, x: 0.4, z: 0.5, action: idle }
+      - { t: 0.22, x: 0.4, z: 0.5, action: talk, thought: { en: "Here it is. Look well.", es: "Aquí está. Míralo bien." } }
+      - { t: 0.37, x: 0.4, z: 0.5, action: idle }
+      - { t: 0.5, x: 0.4, z: 0.5, action: talk, thought: { en: "Let him go, Thorin. Do you know me now?", es: "Suéltalo, Thorin. ¿Me reconoces ahora?" } }
+      - { t: 0.635, x: 0.4, z: 0.5, action: idle }
+      - { t: 0.84, x: 0.4, z: 0.5, action: idle, thought: { en: "This quarrel goes from bad to worse.", es: "Esta disputa va de mal en peor." } }
+  - characterId: balin
+    keyframes:
+      - { t: 0, x: 2.6, z: -2.1, action: idle }
+      - { t: 0.4, x: 2.6, z: -2.1, action: idle, thought: { en: "Thorin, no! Not the hobbit!", es: "¡Thorin, no! ¡Al hobbit no!" } }
+  - characterId: dwalin
+    keyframes:
+      - { t: 0, x: 3.3, z: -2.1, action: idle }
+  - characterId: fili
+    keyframes:
+      - { t: 0, x: 4, z: -2.1, action: idle }
+      - { t: 0.84, x: 4, z: -2.1, action: idle, thought: { en: "Dáin has come for us!", es: "¡Dáin ha venido a por nosotros!" } }
+  - characterId: kili
+    keyframes:
+      - { t: 0, x: 4.7, z: -2.1, action: idle }
+  - characterId: dori
+    keyframes:
+      - { t: 0, x: 2.6, z: -1.4, action: idle }
+  - characterId: nori
+    keyframes:
+      - { t: 0, x: 3.3, z: -1.4, action: idle }
+  - characterId: ori
+    keyframes:
+      - { t: 0, x: 4, z: -1.4, action: idle }
+  - characterId: oin
+    keyframes:
+      - { t: 0, x: 4.7, z: -1.4, action: idle }
+  - characterId: gloin
+    keyframes:
+      - { t: 0, x: 2.6, z: -0.7, action: idle }
+  - characterId: bifur
+    keyframes:
+      - { t: 0, x: 3.3, z: -0.7, action: idle }
+  - characterId: bofur
+    keyframes:
+      - { t: 0, x: 4, z: -0.7, action: idle }
+  - characterId: bombur
+    keyframes:
+      - { t: 0, x: 4.7, z: -0.7, action: idle }
+      - { t: 0.635, x: 4.7, z: -0.7, action: idle, thought: { en: "A fourteenth. Does it come with dinner?", es: "Una catorceava parte. ¿Incluye la comida?" } }
+  - characterId: dain
+    keyframes:
+      - { t: 0, x: 12, z: -4, action: idle }
+      - { t: 0.84, x: 12, z: -4, action: idle }
+      - { t: 0.9, x: 6.4, z: -3.8, action: walk, thought: { en: "My cousin called, and the Iron Hills came.", es: "Mi primo llamó, y las Colinas de Hierro han venido." } }

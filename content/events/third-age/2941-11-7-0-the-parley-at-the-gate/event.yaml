@@ -1,0 +1,28 @@
+id: the-parley-at-the-gate
+age: third-age
+when:
+  # the day after the Arkenstone changes hands; Dáin's host is seen the morning after that
+  start: { age: third-age, year: 2941, season: autumn }
+  precision: season
+place: erebor
+characters: [ thorin, dain, bilbo, bard, thranduil, gandalf, balin, dwalin, fili, kili, dori, nori, ori, oin, gloin, bifur, bofur, bombur ]
+arcs: [ the-quest-of-erebor ]
+journeys: [ there-and-back-again, the-road-to-erebor ]
+tags: [ hobbit ]
+status: staged
+source: { book: the-hobbit, chapter: 17 }
+title: { en: The Parley at the Gate, es: El parlamento en la Puerta }
+summary:
+  en: "Bard and the Elvenking offer the Arkenstone for a share of the treasure. Thorin turns on Bilbo until Gandalf steps in, and soon after Dáin arrives with an army from the Iron Hills."
+  es: "Bardo y el Rey Elfo ofrecen la Piedra del Arca a cambio de una parte del tesoro. Thorin se vuelve contra Bilbo hasta que interviene Gandalf, y poco después llega Dáin con un ejército de las Colinas de Hierro."
+beats:
+  - { id: stone, label: { en: "The Arkenstone is shown", es: "Se muestra la Piedra del Arca" } }
+  - { id: gandalf, label: { en: "Gandalf throws back his hood", es: "Gandalf se descubre" } }
+  - { id: bargain, label: { en: "The price is agreed", es: "Se acuerda el precio" } }
+  - { id: host, label: { en: "Dáin's host", es: "La hueste de Dáin" } }
+links:
+  - to: the-arkenstone
+    type: caused-by
+    note:
+      en: The stone Bilbo gave to the besiegers is what they bargain with.
+      es: La joya que Bilbo entregó a los sitiadores es con lo que negocian.
