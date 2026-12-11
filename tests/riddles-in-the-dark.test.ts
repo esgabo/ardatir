@@ -13,7 +13,7 @@ import type { EventDetail } from '../src/data/types.ts';
 import { framingAt, framingWidth, PHONE_ASPECT } from '../src/scene/framing.ts';
 import { kitAt } from '../src/scene/kitState.ts';
 import { parseModel } from '../src/scene/models.ts';
-import { modelAt, onTile, samplePose, unseenAt } from '../src/timeline.ts';
+import { headingAt, modelAt, onTile, samplePose, unseenAt } from '../src/timeline.ts';
 import { expectInFrame, expectNoCrowding, expectOnPhone } from './helpers/scene.ts';
 
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
@@ -94,18 +94,20 @@ describe('the order of the scene', () => {
     expect(at('bilbo', passage('lake')).moving).toBe(true);
   });
 
-  it('lake: he stops to look at his sword, then walks down until his feet are in the water', () => {
-    const glow = thoughtAt('bilbo', /sword glows/);
+  it('lake: he stops on the way down, then walks down until his feet are in the water; no sword is claimed', () => {
+    const glow = thoughtAt('bilbo', /Down and down/);
     expect(glow).toBeGreaterThan(passage('lake'));
     expect(at('bilbo', glow + 0.01).moving).toBe(false);
+    // Sting is not on bilbo-travel.glb (review of PR 385): nothing in the staging puts a sword in his hand
+    expect(JSON.stringify(track('bilbo').keyframes.map((k) => k.thought))).not.toMatch(/sword|Sting/i);
     const edge = first((t) => t > glow && !!at('bilbo', t).thought?.en.startsWith('Water'));
     expect(edge).toBeLessThan(passage('gollum'));
     const p = at('bilbo', edge);
     expect(terrainAt(p.x, p.z)).toBeGreaterThan(WET);                    // he is on the shore
     // and the water is a step away
     const wet = Array.from({ length: 36 }, (_, k) => [Math.cos(k / 36 * 2 * Math.PI), Math.sin(k / 36 * 2 * Math.PI)])
-      .some(([dx, dz]) => terrainAt(p.x + dx * 0.6, p.z + dz * 0.6) < WET);
-    expect(wet, 'water within 0.6 of his feet').toBe(true);
+      .some(([dx, dz]) => terrainAt(p.x + dx * 1.3, p.z + dz * 1.3) < WET);
+    expect(wet, 'water within 1.3 of his feet').toBe(true);
   });
 
   it('gollum: he starts on his islet, steps into the boat at its bow and paddles to the shore', () => {
@@ -132,23 +134,46 @@ describe('the order of the scene', () => {
     expect(talking.filter(inBoat)).toEqual([]);
   });
 
-  it('game, pocket: they face each other close; he guesses and loses, and goes back for his precious', () => {
+  // He is dark and reads by his eyes, so at the game he must face the camera (the review of PR 385):
+  // it looks from the south-east, so facing it is facing +x and +z, atan2(1, 1) = 45 degrees.
+  it('game, pocket: Gollum faces the camera while they talk, and Bilbo is the one with his back to it', () => {
+    const TOWARD_CAMERA = Math.atan2(1, 1);
+    const off = (heading: number) => Math.abs(Math.atan2(Math.sin(heading - TOWARD_CAMERA), Math.cos(heading - TOWARD_CAMERA)));
+    const shown = between(passage('game') - 0.03, passage('ring'));
+    expect(shown.length).toBeGreaterThan(500);
+    for (const t of shown) {
+      expect(off(headingAt(track('gollum'), t, scene.durationSeconds)) * 180 / Math.PI, `t = ${t}`).toBeLessThanOrEqual(60);
+    }
+    // they are close, and Gollum is the further from us: north-west of Bilbo
+    const g = at('gollum', passage('game'));
+    const b = at('bilbo', passage('game'));
+    expect(apart(g, b)).toBeGreaterThan(0.8);
+    expect(apart(g, b)).toBeLessThan(1.4);
+    expect(g.x + g.z).toBeLessThan(b.x + b.z);
+  });
+
+  it('game, pocket: he guesses and loses on the shore, and does not go for his precious until `ring` begins', () => {
     const t = passage('pocket') + 0.03;
     expect(at('bilbo', t).action).toBe('talk');
     expect(at('gollum', t).action).toBe('talk');
     expect(at('bilbo', t).moving || at('gollum', t).moving).toBe(false);
-    const leaves = first((u) => u > passage('pocket') && at('gollum', u).moving);
-    expect(leaves).toBeGreaterThan(passage('pocket') + 0.05);
-    expect(leaves).toBeLessThan(passage('ring'));
+    for (const u of between(passage('game'), passage('ring') - 0.001)) {
+      expect(at('gollum', u).moving, `${u}`).toBe(false);
+      expect(inBoat(u), `${u}`).toBe(false);
+    }
+    expect(at('gollum', 0.655).thought?.en).toMatch(/precious/);
+    const leaves = first((u) => u > passage('ring') && at('gollum', u).moving);
     expect(inBoat(leaves + 0.012)).toBe(true);
-    expect(at('gollum', leaves).thought?.en).toMatch(/precious/);
-    // he is back on his islet before the passage that has him find it gone
-    const home = at('gollum', passage('ring') - 0.01);
+    // and he finds it gone only while `ring` is on screen, on the islet
+    const gone = thoughtAt('gollum', /Where is my precious/);
+    expect(gone).toBeGreaterThan(leaves + 0.03);
+    expect(gone).toBeLessThan(passage('pity'));
+    const home = at('gollum', gone);
     expect(terrainAt(home.x, home.z)).toBeGreaterThan(0.2);
-    expect(thoughtAt('gollum', /Where is my precious/)).toBeGreaterThan(first((t) => t > passage('pocket') && !inBoat(t) && at('gollum', t).x < -4));
+    expect(home.x).toBeLessThan(-4);
   });
 
-  it('ring: Bilbo runs, the ring slips on and he is unseen; Gollum crosses back, lands and runs past him', () => {
+  it('ring: Gollum crosses back and lands, and only then Bilbo runs, the ring slips on and Gollum runs past him', () => {
     const b = track('bilbo');
     const gone = first((t) => unseenAt(b, t, scene.durationSeconds) > 0.99);
     expect(gone, 'Bilbo is unseen').toBeGreaterThan(passage('ring'));
@@ -157,17 +182,21 @@ describe('the order of the scene', () => {
     for (const t of between(gone, 1)) expect(unseenAt(b, t, scene.durationSeconds), `${t}`).toBeGreaterThan(0.99);
     // the Ring is `unseen`, never `hide`, after the crawl
     expect(b.keyframes.filter((k) => k.t > 0.1 && k.action === 'hide')).toEqual([]);
-    // Gollum is afloat while Bilbo is still running, lands, and runs
+    // Bilbo waits on the shore while Gollum fetches; he runs once Gollum, back from the islet, lands (ch. 5)
     const afloat = first((t) => t > passage('ring') && inBoat(t));
-    expect(afloat).toBeLessThan(gone + 0.05);
-    const lands = first((t) => t > afloat && !inBoat(t));
+    const back = first((t) => t > afloat + 0.02 && inBoat(t) && at('gollum', t).x > -3.5 && at('gollum', t).x < 0);
+    const lands = first((t) => t > back && !inBoat(t));
+    expect(lands).toBeLessThan(gone);
+    const flees = first((t) => t > passage('ring') && at('bilbo', t).moving);
+    expect(flees).toBeGreaterThanOrEqual(lands - 0.001);
+    for (const t of between(passage('ring'), flees - 0.001)) expect(at('bilbo', t).moving, `${t}`).toBe(false);
     expect(at('gollum', lands + 0.02).action).toBe('run');
     // running up the passage he is nearest Bilbo (who stands aside) well apart, and then ahead of him
     const nearest = Math.min(...between(lands, passage('pity')).map((t) => apart(at('gollum', t), at('bilbo', t))));
     expect(nearest).toBeGreaterThan(0.9);
     expect(at('gollum', passage('pity')).x).toBeGreaterThan(at('bilbo', passage('pity')).x);
-    expect(at('bilbo', gone + 0.02).moving).toBe(false);
-    expect(at('bilbo', gone + 0.02).thought?.en).toMatch(/vanish/);
+    expect(at('bilbo', gone + 0.002).moving).toBe(false);
+    expect(at('bilbo', gone + 0.002).thought?.en).toMatch(/vanish/);
   });
 
   it('pity: Gollum crouches near the back door; Bilbo stops short, spares him, leaps over him and goes out at the edge', () => {
@@ -276,7 +305,7 @@ describe('what is seen', () => {
   // He is dark, and shows by his eyes (the review of PR 358): at the game and after, the phone's
   // shot is close enough that he stands more than a fifth of the screen's width tall.
   it('frames Gollum close enough for his eyes on a phone while he talks', () => {
-    const talking = [...between(passage('game'), 0.598), ...between(0.645, 0.665)];     // on the shore, and on his islet finding it gone
+    const talking = [...between(passage('game'), 0.688), ...between(0.738, 0.748)];     // on the shore, and on his islet finding it gone
     expect(talking.length).toBeGreaterThan(300);
     for (const t of talking) {
       const g = at('gollum', t);
