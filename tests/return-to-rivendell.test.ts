@@ -1,13 +1,12 @@
 // "Back in Rivendell" (#285), read as the site reads it: who is where at each passage (the scene's
-// order, docs/ART.md "Lessons from the Unexpected Party"), the ponies they lead in, the elves in
-// the trees, and what is thought only once there is something to answer. Pure samplers on the real
-// staging.
+// order, docs/ART.md "Lessons from the Unexpected Party"), the ponies they lead in, and
+// what is thought only once there is something to answer. Pure samplers on the real staging.
 
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { Beast, EventDetail } from '../src/data/types.ts';
-import { PHONE_ASPECT, PHONE_CHROME, framingAt, inFrame, onScreen } from '../src/scene/framing.ts';
+import { distanceToSegment } from '../src/data/geometry.ts';
 import { onTile, samplePose } from '../src/timeline.ts';
 import { expectInFrame, expectOnPhone, expectReadable, expectSeated } from './helpers/scene.ts';
 
@@ -26,6 +25,9 @@ const between = (from: number, to: number) => SAMPLES.filter((t) => t >= from &&
 const first = (is: (t: number) => boolean) => SAMPLES.find(is) ?? NaN;
 const apart = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 const thought = (id: string, re: RegExp) => first((t) => re.test(at(id, t).thought?.en ?? ''));
+/** The paved way (`PATH` in scripts/models/blender/rivendell.py), a metre wide. */
+const PATH = [[7.2, 5.7], [5.2, 4.4], [3.3, 3.1], [1.5, 1.9], [0.2, 0.7], [-1.5, -0.3], [-2.9, -1.0], [-3.7, -0.95]] as [number, number][];
+const fromPath = (p: { x: number; z: number }) => Math.min(...PATH.slice(1).map((b, i) => distanceToSegment(p.x, p.z, PATH[i], b)));
 /** The bench Bilbo dozes on (scripts/models/blender/rivendell.py). */
 const BENCH = { x: -0.2, z: 3.1 };
 
@@ -62,28 +64,19 @@ describe('the order of the scene', () => {
     }
   });
 
-  it('arrive: the elves are among the trees, and only watch', () => {
-    const elves = scene.armies ?? [];
-    expect(elves.length).toBeGreaterThan(0);
-    for (const a of elves) {
-      expect(a.faction).toBe('elves-of-rivendell');
-      for (const k of a.keyframes) expect([k.x, k.z]).toEqual([a.keyframes[0].x, a.keyframes[0].z]);
-    }
+  // The elves are the narration's for now: the one crowd look for them carries spears (#346 review).
+  it('shows no crowd: ranks of spears are not elves singing in the trees', () => {
+    expect(scene.armies ?? []).toEqual([]);
   });
 
-  it('arrive, tales: the elves who greet and listen are seen, on a phone too, and nobody walks into them', () => {
-    for (const t of ['arrive', 'tales'].flatMap((id) => [passage(id), (passage(id) + endOf(id)) / 2])) {
-      const shot = framingAt(scene.camera, t);
-      const seen = (scene.armies ?? []).map((a) => a.keyframes[0])
-        .filter((p) => inFrame(shot, p.x, p.z, 0.6) && onScreen(shot, p.x, p.z, PHONE_ASPECT, 0.6, PHONE_CHROME));
-      expect(seen.length, `elves in view at ${t}`).toBeGreaterThan(0);
-    }
-    // a small block of foot is some 1.8 across and 0.7 deep (src/scene/armies.ts)
-    for (const a of scene.armies ?? []) {
-      for (const t of between(0, 1)) {
-        for (const id of ['bilbo', 'gandalf', 'elrond']) expect(apart(at(id, t), a.keyframes[0]), `${id} at ${t}`).toBeGreaterThan(1);
-        for (const b of beasts()) expect(apart(beastAt(b, t), a.keyframes[0]), `${b.id} at ${t}`).toBeGreaterThan(1);
-      }
+  it('arrive: Elrond greets them in thought only once they have reached him (lesson 3)', () => {
+    const t = thought('elrond', /travellers are back/);
+    for (const id of ['bilbo', 'gandalf']) expect(apart(at(id, t), at('elrond', t)), id).toBeLessThan(3);
+  });
+
+  it('once halted, the ponies stand on the grass beside the paved way', () => {
+    for (const b of beasts()) {
+      for (const t of between(endOf('arrive'), 1)) expect(fromPath(beastAt(b, t)), `${b.id} at ${t}`).toBeGreaterThan(0.9);
     }
   });
 

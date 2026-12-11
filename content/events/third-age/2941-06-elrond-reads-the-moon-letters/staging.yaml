@@ -15,7 +15,7 @@
 #     (Which sword is whose is seen; the passage does not name them.)
 #   map: the swords are put away. Thorin takes out Thrór's map and steps up to hand it over;
 #     Elrond holds it up before the crescent moon.
-#   letters: the runes shine out on it, and Thorin, Gandalf and Bilbo step in close.
+#   letters: the runes shine out on it, he lowers it below his face to read, and Thorin, Gandalf and Bilbo step in close.
 #   message: Elrond reads them aloud, and Gandalf and Thorin take in the words.
 #   durin: the map is back in Thorin's hands, and he explains Durin's Day.
 #
@@ -71,11 +71,12 @@ tracks:
     becomes:
       - { t: 0.37, model: characters/elrond/elrond-map.glb }
       - { t: 0.49, model: characters/elrond/elrond-moon-letters.glb }
-      - { t: 0.85 }
+      - { t: 0.835 }
     keyframes:
-      - { t: 0, x: -2.9, z: -0.9, action: idle, thought: { en: "Weary travellers have come to my door again.", es: "Otra vez llegan viajeros cansados a mi puerta." } }
+      - { t: 0, x: -2.9, z: -0.9, action: idle }
       - { t: 0.02, x: -2.9, z: -0.9, action: idle }
       - { t: 0.06, x: 0, z: 0.4, action: idle, look: { x: 1.4, z: 1.3 } }
+      - { t: 0.065, x: 0, z: 0.4, action: idle, thought: { en: "Weary travellers have come to my door again.", es: "Otra vez llegan viajeros cansados a mi puerta." } }
       - { t: 0.095, x: 0, z: 0.4, action: idle }
       - { t: 0.131, x: -1.15, z: -2.15, action: idle, look: { x: 1, z: 0 } }
       - { t: 0.235, x: -1.15, z: -2.15, action: talk, look: { x: 1, z: 0 }, thought: { en: "These blades were forged in Gondolin, long ago.", es: "Estas hojas se forjaron en Gondolin hace mucho." } }
@@ -90,7 +91,7 @@ tracks:
       - { t: 0.318 }
       - { t: 0.33, model: characters/thorin/thorin-map.glb }
       - { t: 0.37 }
-      - { t: 0.85, model: characters/thorin/thorin-map.glb }
+      - { t: 0.835, model: characters/thorin/thorin-map.glb }
     keyframes:
       - { t: 0, x: 5.2, z: 4.9, action: walk, thought: { en: "At last, a roof and a rest.", es: "Por fin, un techo y descanso." } }
       - { t: 0.065, x: 1.4, z: 1.3, action: idle, look: { x: 0, z: 0.4 } }
