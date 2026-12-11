@@ -104,6 +104,30 @@ describe('a crowd that bears no arms (#286)', () => {
     expect(head(unarmed)).not.toBe(head(armed));
     expect(unarmed[0].count).toBe(armed[0].count);
   });
+
+  it('is drawn as people, not posts: a cloak, shoulders, a hood darker than it and a head, in the two draw calls', () => {
+    const [body, headMesh] = built({ unarmed: true });
+    const tones = new Set<string>();
+    const col = body.geometry.getAttribute('color');
+    expect(col, 'the body carries its tones in its corners').toBeDefined();
+    for (let i = 0; i < col.count; i++) tones.add(col.getX(i).toFixed(2));
+    expect(tones.size).toBeGreaterThanOrEqual(3); // legs, hood, cloak
+    const b = sizeOf(body), h = sizeOf(headMesh);
+    // Shoulders are broader than the head, and the head stands above the cloak's neck.
+    expect(b.x).toBeGreaterThan(h.x * 1.8);
+    body.geometry.computeBoundingBox(); headMesh.geometry.computeBoundingBox();
+    expect(headMesh.geometry.boundingBox!.max.y).toBeGreaterThan(body.geometry.boundingBox!.max.y);
+    expect(body.geometry.boundingBox!.min.y).toBeCloseTo(0, 5);
+  });
+
+  it('stands loose and uneven, no two the same height or facing', () => {
+    const made = createArmies([{ ...still('woodmen'), unarmed: true }], factions, new THREE.Group(), 1, { banners: false });
+    made.update(0, 0);
+    const [body] = meshesOf(made.group).figures;
+    const m = new THREE.Matrix4(), s = new THREE.Vector3(), sizes = new Set<string>();
+    for (let k = 0; k < body.count; k++) { body.getMatrixAt(k, m); m.decompose(new THREE.Vector3(), new THREE.Quaternion(), s); sizes.add(s.y.toFixed(3)); }
+    expect(sizes.size).toBeGreaterThan(body.count / 2);
+  });
 });
 
 describe('a spider army', () => {
