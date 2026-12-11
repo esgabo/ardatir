@@ -21,41 +21,41 @@
 #   gandalf (existing). Crowd: the man who carries Bilbo (a lake-man block figure) and a few
 #   wounded. Props: the armour and axe, the blanket. Kit: Dale camp (#281).
 stage: diorama
-duration: 30
+duration: 67
 narration:
   wake: 0
-  camp: 0.2
-  words: 0.42
-  wisdom: 0.62
-  grief: 0.82
+  camp: 0.176
+  words: 0.455
+  wisdom: 0.637
+  grief: 0.836
 beats:
   wake: 0
-  camp: 0.2
-  words: 0.42
-  grief: 0.82
+  camp: 0.176
+  words: 0.455
+  grief: 0.836
 tracks:
   - characterId: thorin
     keyframes:
       - { t: 0, x: 4.5, z: -2.7, action: hide, thought: { en: "Where is the burglar? I would see him before I go.", es: "¿Dónde está el saqueador? Quiero verlo antes de partir." } }
-      - { t: 0.42, x: 4.5, z: -2.7, action: hide, thought: { en: "Not as enemies. Forgive me, old friend.", es: "Como enemigos, no. Perdóname, viejo amigo." } }
-      - { t: 0.62, x: 4.5, z: -2.7, action: hide, thought: { en: "A full table and a song. Your Shire knew best, burglar.", es: "Una mesa llena y una canción. Tu Comarca sabía más, saqueador." } }
-      - { t: 0.8, x: 4.5, z: -2.7, action: hide }
+      - { t: 0.455, x: 4.5, z: -2.7, action: hide, thought: { en: "Not as enemies. Forgive me, old friend.", es: "Como enemigos, no. Perdóname, viejo amigo." } }
+      - { t: 0.637, x: 4.5, z: -2.7, action: hide, thought: { en: "A full table and a song. Your Shire knew best, burglar.", es: "Una mesa llena y una canción. Tu Comarca sabía más, saqueador." } }
+      - { t: 0.816, x: 4.5, z: -2.7, action: hide }
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
     keyframes:
       - { t: 0, x: -5, z: -2, action: hide, thought: { en: "My head aches. Why is the field so quiet?", es: "Me duele la cabeza. ¿Por qué está el campo tan callado?" } }
-      - { t: 0.17, x: -5, z: -2, action: hide }
-      - { t: 0.3, x: 0, z: 1.8, action: walk, thought: { en: "Carried down to the camp. At least I am alive.", es: "Me han bajado al campamento. Al menos estoy vivo." } }
-      - { t: 0.42, x: 3.3, z: -2.1, action: walk }
-      - { t: 0.44, x: 3.3, z: -2.1, action: talk, thought: { en: "Thorin, I am here.", es: "Thorin, estoy aquí." } }
-      - { t: 0.62, x: 3.3, z: -2.1, action: idle, thought: { en: "I am listening, Thorin.", es: "Te escucho, Thorin." } }
-      - { t: 0.8, x: 3.3, z: -2.1, action: idle }
-      - { t: 0.82, x: 3.3, z: -2.1, action: hide, thought: { en: "I will miss him. And I am glad I was here to say goodbye.", es: "Lo echaré de menos. Y me alegro de haber estado aquí para despedirme." } }
+      - { t: 0.15, x: -5, z: -2, action: hide }
+      - { t: 0.303, x: 0, z: 1.8, action: walk, thought: { en: "Carried down to the camp. At least I am alive.", es: "Me han bajado al campamento. Al menos estoy vivo." } }
+      - { t: 0.455, x: 3.3, z: -2.1, action: walk }
+      - { t: 0.473, x: 3.3, z: -2.1, action: talk, thought: { en: "Thorin, I am here.", es: "Thorin, estoy aquí." } }
+      - { t: 0.637, x: 3.3, z: -2.1, action: idle, thought: { en: "I am listening, Thorin.", es: "Te escucho, Thorin." } }
+      - { t: 0.816, x: 3.3, z: -2.1, action: idle }
+      - { t: 0.836, x: 3.3, z: -2.1, action: hide, thought: { en: "I will miss him. And I am glad I was here to say goodbye.", es: "Lo echaré de menos. Y me alegro de haber estado aquí para despedirme." } }
   - characterId: gandalf
     keyframes:
       - { t: 0, x: 0.8, z: 2.6, action: idle, thought: { en: "The hobbit lives. Thorin has asked for him.", es: "El hobbit vive. Thorin ha preguntado por él." } }
-      - { t: 0.3, x: 0.8, z: 2.6, action: talk }
-      - { t: 0.42, x: 2.6, z: -0.9, action: walk }
-      - { t: 0.44, x: 2.6, z: -0.9, action: idle }
-      - { t: 0.8, x: 2.6, z: -0.9, action: idle }
-      - { t: 0.88, x: 1.2, z: 1, action: walk, thought: { en: "Let him grieve. He has earned it.", es: "Dejadle llorar. Se lo ha ganado." } }
+      - { t: 0.303, x: 0.8, z: 2.6, action: talk }
+      - { t: 0.455, x: 2.6, z: -0.9, action: walk }
+      - { t: 0.473, x: 2.6, z: -0.9, action: idle }
+      - { t: 0.816, x: 2.6, z: -0.9, action: idle }
+      - { t: 0.891, x: 1.2, z: 1, action: walk, thought: { en: "Let him grieve. He has earned it.", es: "Dejadle llorar. Se lo ha ganado." } }
