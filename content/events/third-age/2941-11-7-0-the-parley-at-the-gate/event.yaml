@@ -5,7 +5,7 @@ when:
   start: { age: third-age, year: 2941, season: autumn }
   precision: season
 place: erebor
-characters: [ thorin, bilbo, bard, thranduil, gandalf, balin, dwalin, fili, kili, dori, nori, ori, oin, gloin, bifur, bofur, bombur ]
+characters: [ thorin, dain, bilbo, bard, thranduil, gandalf, balin, dwalin, fili, kili, dori, nori, ori, oin, gloin, bifur, bofur, bombur ]
 arcs: [ the-quest-of-erebor ]
 journeys: [ there-and-back-again, the-road-to-erebor ]
 tags: [ hobbit ]
