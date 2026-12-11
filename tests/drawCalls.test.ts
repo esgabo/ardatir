@@ -121,7 +121,7 @@ describe('bakeColours', () => {
   // The goblins (#263): the Great Goblin is all hide, skin and bone, one finish; Bolg's black mail
   // and steel are a second.
   it.each([
-    ['great-goblin', ['0.85/0.00']],
+    ['great-goblin', [CLOTH]],
     ['bolg', ['0.55/0.45', CLOTH]],
   ])('draws %s in no more calls than he needs', async (id, finishes) => {
     expect(await finishesOf(`characters/${id}/${id}.glb`)).toEqual(finishes);
