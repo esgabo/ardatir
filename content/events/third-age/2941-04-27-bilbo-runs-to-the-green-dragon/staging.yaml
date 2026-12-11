@@ -1,238 +1,402 @@
-# Scene brief (#244). The Hobbit ch. 2.
+# Scene brief (#244), kept to what is staged (#283). The Hobbit ch. 2.
 #
 # Tile: the lane from Bag End's round green door down to the Green Dragon at Bywater.
 #   The hole in its bank, the bridge over the brook, the Water and its mill, the inn with its door
-#   and sign, the hitching rail and ponies in the yard, and the lane running on out of the Shire.
+#   and sign, a hitching rail in the yard, the road from the village round the inn's west corner,
+#   and the lane running on out of the Shire.
 #
-# Off the tile: the inside of Bag End (the dirty dishes, the second breakfast, the mantelpiece and
-#   its clock) is not built: the washing-up and the clock are told, and heard, at the door.
-#   The company rides off the tile's east edge along the road.
+# Off the tile: the inside of Bag End (the dirty dishes, the second breakfast, the mantelpiece,
+#   Thorin's note and the clock under it) is not built: all of that is told, and nothing is heard
+#   of it. The company rides off the tile's east edge along the road.
 #
 # Order: passage by passage.
-#   morning: Bilbo wakes late and looks out on a silent house; the dwarves are gone from it.
-#     The washing-up they left shows him it was no dream (ch. 2).
-#   relief: he stands at his door, relieved and a little sorry.
-#   note: Gandalf comes up to the door and points him in to the mantelpiece.
-#   eleven: Bilbo reads Thorin's note; ten minutes are left.
-#   run: Bilbo runs down the lane and over the bridge with no hat and no pocket-handkerchief.
-#     Gandalf stays behind and does not go with him (ch. 2).
-#   away: Balin is watching at the inn door as Bilbo arrives; the others come round the corner from
-#     the village on ponies, one pony small and empty; Bilbo mounts it, borrows Dwalin's spare
-#     hood and cloak, and they ride out together. Gandalf rides up after they have started, on a
-#     white horse, with handkerchiefs and Bilbo's pipe (ch. 2); the kit has no horse, so #283
-#     adds one or lets him come up on foot at the tile's edge.
+#   morning: Bilbo wakes late and comes out of his own door; the dwarves are gone (ch. 2).
+#   relief: he stands on his doorstep, relieved and a little sorry. Gandalf comes up the lane.
+#   note: Gandalf is at the door and points him in to the mantelpiece.
+#   eleven: Bilbo and Gandalf at the door; ten minutes are left.
+#   run: Bilbo runs down the lane and over the bridge with no hat and no pocket-handkerchief, to
+#     the inn's door, where Balin keeps watch. Gandalf stays behind (ch. 2).
+#   away: the others ride round the corner from the village, one pony small and empty beside
+#     Bilbo's door. Balin and Bilbo get up on theirs, Bilbo in Dwalin's spare hood and cloak, and
+#     they ride out together. Gandalf comes down after them, on foot: we have no horse for him,
+#     and his white one, his handkerchiefs and Bilbo's pipe are a thought at the end (ch. 2).
 #
 # Hour: morning, relief, note, eleven and run morning; away day.
 #
 # Cast: bilbo (characters/bilbo/bilbo.glb, then bilbo-travel.glb once Dwalin's hood is on),
 #   gandalf, thorin, balin, dwalin, fili, kili, dori, nori, ori, oin, gloin, bifur, bofur, bombur
-#   (characters/<id>/<id>.glb, all existing). The ponies are kit statics.
-#   Props: Thorin's note, the clock.
+#   (characters/<id>/<id>.glb). Their ponies are `beasts` (props/pony), one for each: a rider's
+#   way is written on the pony, and the build seats them on its back (#283).
+#
+# Pace: muted, at 1.25 m/s, as no recording is current (#244 reworded two passages). A pony's
+#   keyframes are timed along its own path, so a pair keeps one pace round the corner.
 stage: diorama
-# As long as its recordings, so that muted or heard the walkers walk (#222).
-duration: 70
+duration: 74
 set: kits/shire/green-dragon.glb
 light:
   - { t: 0, preset: morning }
-  - { t: 1, preset: day }
-# The shot (#28): the inn with the company already waiting, then away west to Bag End for the
-# empty house and the note on the mantelpiece, then east again at Bilbo's heels, so the last
-# thing in frame is the road out of the Shire. The two halves of this scene are eleven tile
-# units apart, which is why one wide shot could hold neither of them.
+  - { t: 0.7, preset: morning }
+  - { t: 0.8, preset: day }
+# The shot (#28): the door of the empty house, down the lane at Bilbo's heels, the inn's yard as
+# the company rides in, and out along the road after them.
 camera:
-  - { t: 0, x: 2.50, z: 1.00, width: 9.5 }
-  - { t: 0.17, x: -4.80, z: -1.40, width: 6.0 }
-  - { t: 0.33, x: -5.00, z: -1.00, width: 5.5 }
-  - { t: 0.5, x: -5.00, z: -0.90, width: 5.5 }
-  - { t: 0.64, x: -3.00, z: 0.20, width: 9.0 }
-  - { t: 0.84, x: 1.80, z: 1.60, width: 9.0 }
-  - { t: 1, x: 4.60, z: 2.30, width: 8.0 }
-# What the scene does, at the beat it does it (DESIGN §9.5).
+  - { t: 0, x: -5.3, z: -1.2, width: 4.6, portrait: 3.2 }
+  - { t: 0.1554, x: -5.3, z: -1.2, width: 4.6, portrait: 3.2 }
+  - { t: 0.24, x: -5.5, z: -0.9, width: 5.2, portrait: 3.6 }
+  - { t: 0.3149, x: -5.2, z: -1.2, width: 4.2, portrait: 3.0 }
+  - { t: 0.623, x: -5.1, z: -1.1, width: 4.4, portrait: 3.1 }
+  - { t: 0.685, x: -4.8, z: -0.7, width: 5.5, portrait: 4.0 }
+  - { t: 0.725, x: -2.2, z: 0.7, width: 6.5, portrait: 4.6 }
+  - { t: 0.7743, x: 0.9, z: 0.9, width: 6.0, portrait: 4.6 }
+  - { t: 0.88, x: 2.5, z: 1.7, width: 7.2, portrait: 6.0 }
+  - { t: 0.93, x: 2.7, z: 1.8, width: 7.2, portrait: 6.0 }
+  - { t: 1, x: 4.4, z: 2.3, width: 7.4, portrait: 6.0 }
+# What is heard, only where it is seen: Bag End's own door.
 sound:
-  # All that is left of thirteen dwarves is the washing-up.
-  - { t: 0.06, cue: clatter, gain: 0.6 }
-  # Gandalf lets himself in and points at the mantelpiece.
-  - { t: 0.3, cue: door }
-  # The clock the note was lying under: eleven o'clock, and ten minutes to get there.
-  - { t: 0.47, cue: chime, gain: 0.7 }
-  # Out of the door with nothing, not even a handkerchief.
-  - { t: 0.645, cue: door }
+  - { t: 0.033, cue: door }
+  - { t: 0.689, cue: door }
 narration:
   morning: 0
-  relief: 0.17
-  note: 0.33
-  eleven: 0.5
-  run: 0.64
-  away: 0.84
+  relief: 0.1554
+  note: 0.3149
+  eleven: 0.4527
+  run: 0.623
+  away: 0.7743
 beats:
   quiet: 0
-  note: 0.33
-  dash: 0.64
-  off: 0.86
+  note: 0.3149
+  dash: 0.685
+  off: 0.9257
+# Each rider but Bilbo and Balin is up from the start: their way is their pony's (`beasts`).
 tracks:
-  - characterId: thorin
+  - characterId: bilbo
+    becomes: [{ t: 0.9032, model: characters/bilbo/bilbo-travel.glb }]
     keyframes:
-      - { t: 0, x: 1.30, z: 2.75, action: idle, thought: { en: "He has had time to read my note.", es: "Ha tenido tiempo de leer mi nota." } }
-      - { t: 0.5, x: 1.30, z: 2.75, action: talk }
-      - { t: 0.72, x: 1.30, z: 2.75, action: idle }
-      - { t: 0.86, x: 1.30, z: 2.75, action: idle }
-      - { t: 0.9418, x: 1.30, z: 2.75, action: walk }
-      - { t: 1, x: 4.90, z: 2.75, action: walk }
+      - { t: 0, x: -5.5, z: -2.1, action: idle, thought: { en: "Goodness, is it as late as that?", es: "Vaya, ¿tan tarde es ya?" } }
+      - { t: 0.03, x: -5.5, z: -2.1, action: idle }
+      - { t: 0.0392, x: -5.48, z: -1.45, action: idle, look: { x: -5, z: 0.2 } }
+      - { t: 0.2, x: -5.48, z: -1.45, action: idle, look: { x: -5, z: 0.2 }, thought: { en: "All gone, and not even a goodbye. Well, good.", es: "Se han ido todos sin despedirse siquiera. Pues mejor." } }
+      - { t: 0.3149, x: -5.48, z: -1.45, action: idle, look: { x: -4.75, z: -1.55 } }
+      - { t: 0.4, x: -5.48, z: -1.45, action: talk, look: { x: -4.75, z: -1.55 } }
+      - { t: 0.44, x: -5.48, z: -1.45, action: idle, look: { x: -4.75, z: -1.55 } }
+      - { t: 0.52, x: -5.48, z: -1.45, action: idle, look: { x: -4.75, z: -1.55 }, thought: { en: "A contract! And I said yes?", es: "¡Un contrato! ¿Y yo dije que sí?" } }
+      - { t: 0.645, x: -5.48, z: -1.45, action: idle, look: { x: -5, z: 0.2 }, thought: { en: "No hat, no handkerchief. No time!", es: "Sin sombrero, sin pañuelo. ¡No hay tiempo!" } }
+      - { t: 0.685, x: -5.48, z: -1.45, action: run }
+      - { t: 0.693, x: -5.38, z: -0.6, action: run }
+      - { t: 0.6981, x: -5.15, z: -0.1, action: run }
+      - { t: 0.7073, x: -4.2, z: 0.15, action: run }
+      - { t: 0.7221, x: -2.75, z: 0.8, action: run }
+      - { t: 0.7241, x: -2.55, z: 0.87, y: 0.141, action: run }
+      - { t: 0.7298, x: -1.94, z: 0.97, y: 0.097, action: run }
+      - { t: 0.7355, x: -1.35, z: 1.1, y: 0.113, action: run }
+      - { t: 0.7376, x: -1.15, z: 1.2, action: run }
+      - { t: 0.7455, x: -0.4, z: 1.6, action: run }
+      - { t: 0.754, x: 0.5, z: 1.45, action: run }
+      - { t: 0.765, x: 1.45, z: 0.75, action: run, look: { x: 2.05, z: 0.62 } }
+      - { t: 0.766, x: 1.45, z: 0.75, action: idle, look: { x: 2.05, z: 0.62 } }
+      - { t: 0.805, x: 1.45, z: 0.75, action: idle, look: { x: 1.2, z: 3 }, thought: { en: "I came. I really came.", es: "He venido. De verdad he venido." } }
+      - { t: 0.8887, x: 1.45, z: 0.75, action: idle }
+      - { t: 0.8979, x: 1.32, z: 1.4, action: idle, look: { x: 1.7, z: 1.4 } }
   - characterId: balin
     keyframes:
-      - { t: 0, x: 2.05, z: 2.78, action: idle }
-      - { t: 0.5, x: 2.05, z: 2.78, action: talk }
-      - { t: 0.72, x: 2.05, z: 2.78, action: idle }
-      - { t: 0.86, x: 2.05, z: 2.78, action: idle, thought: { en: "There he is, out of breath. He came.", es: "Ahí está, sin aliento. Vino." } }
-      - { t: 0.9413, x: 2.05, z: 2.78, action: walk }
-      - { t: 1, x: 5.68, z: 2.75, action: walk }
-  - characterId: dwalin
-    keyframes:
-      - { t: 0, x: 2.80, z: 2.80, action: idle }
-      - { t: 0.5, x: 2.80, z: 2.80, action: talk }
-      - { t: 0.72, x: 2.80, z: 2.80, action: idle }
-      - { t: 0.86, x: 2.80, z: 2.80, action: idle }
-      - { t: 0.9408, x: 2.80, z: 2.80, action: walk }
-      - { t: 1, x: 6.46, z: 2.75, action: walk }
-  - characterId: fili
-    keyframes:
-      - { t: 0, x: 3.55, z: 2.80, action: idle }
-      - { t: 0.5, x: 3.55, z: 2.80, action: talk }
-      - { t: 0.72, x: 3.55, z: 2.80, action: idle }
-      - { t: 0.86, x: 3.55, z: 2.80, action: idle }
-      - { t: 0.9404, x: 3.55, z: 2.80, action: walk }
-      - { t: 1, x: 7.24, z: 2.75, action: walk }
-  - characterId: kili
-    keyframes:
-      - { t: 0, x: 4.30, z: 2.74, action: idle }
-      - { t: 0.5, x: 4.30, z: 2.74, action: talk }
-      - { t: 0.72, x: 4.30, z: 2.74, action: idle }
-      - { t: 0.86, x: 4.30, z: 2.74, action: idle }
-      - { t: 0.94, x: 4.30, z: 2.74, action: walk }
-      - { t: 1, x: 8.02, z: 2.75, action: walk }
-  # Dori and Gloin stand beside the inn's trestle tables rather than at them: until their models
-  # have a sitting clip (#107), a figure placed on a bench stands inside it (#81).
-  - characterId: dori
-    keyframes:
-      - { t: 0, x: 1.28, z: 1.45, action: idle }
-      - { t: 0.5, x: 1.28, z: 1.45, action: talk }
-      - { t: 0.72, x: 1.28, z: 1.45, action: idle }
-      - { t: 0.86, x: 1.28, z: 1.45, action: walk }
-      - { t: 0.873, x: 1.28, z: 0.42, action: walk }
-      - { t: 0.9108, x: 4.05, z: 0.42, action: walk }
-      - { t: 0.9412, x: 4.05, z: 2.30, action: walk }
-      - { t: 1, x: 7.69, z: 2.30, action: walk }
-  - characterId: nori
-    keyframes:
-      - { t: 0, x: 1.92, z: 0.45, action: idle }
-      - { t: 0.5, x: 1.92, z: 0.45, action: talk }
-      - { t: 0.72, x: 1.92, z: 0.45, action: idle }
-      - { t: 0.8601, x: 1.92, z: 0.45, action: idle }
-      - { t: 0.8677, x: 1.92, z: 0.45, action: walk }
-      - { t: 0.9021, x: 4.05, z: 0.42, action: walk }
-      - { t: 0.9324, x: 4.05, z: 2.30, action: walk }
-      - { t: 1, x: 8.23, z: 2.30, action: walk }
-  - characterId: ori
-    keyframes:
-      - { t: 0, x: 2.95, z: 0.40, action: idle }
-      - { t: 0.5, x: 2.95, z: 0.40, action: talk }
-      - { t: 0.72, x: 2.95, z: 0.40, action: idle }
-      - { t: 0.86, x: 2.95, z: 0.40, action: idle }
-      - { t: 0.8698, x: 2.95, z: 0.40, action: walk }
-      - { t: 0.8875, x: 4.05, z: 0.42, action: walk }
-      - { t: 0.9179, x: 4.05, z: 2.30, action: walk }
-      - { t: 1, x: 9.13, z: 2.30, action: walk }
-  - characterId: oin
-    keyframes:
-      - { t: 0, x: 3.60, z: 0.45, action: idle }
-      - { t: 0.5, x: 3.60, z: 0.45, action: talk }
-      - { t: 0.72, x: 3.60, z: 0.45, action: idle }
-      - { t: 0.86, x: 3.60, z: 0.45, action: idle }
-      - { t: 0.8647, x: 3.60, z: 0.45, action: walk }
-      - { t: 0.8719, x: 4.05, z: 0.42, action: walk }
-      - { t: 0.9023, x: 4.05, z: 2.30, action: walk }
-      - { t: 1, x: 10.09, z: 2.30, action: walk }
-  - characterId: gloin
-    keyframes:
-      - { t: 0, x: 4.40, z: -0.15, action: idle }
-      - { t: 0.5, x: 4.40, z: -0.15, action: talk }
-      - { t: 0.72, x: 4.40, z: -0.15, action: idle }
-      - { t: 0.86, x: 4.40, z: -0.15, action: idle }
-      - { t: 0.8649, x: 4.40, z: -0.15, action: walk }
-      - { t: 0.8741, x: 4.40, z: 0.42, action: walk }
-      - { t: 0.8797, x: 4.05, z: 0.42, action: walk }
-      - { t: 0.9101, x: 4.05, z: 2.30, action: walk }
-      - { t: 1, x: 9.61, z: 2.30, action: walk }
-  - characterId: bifur
-    keyframes:
-      - { t: 0, x: 5.14, z: 1.00, action: idle }
-      - { t: 0.5, x: 5.14, z: 1.00, action: talk }
-      - { t: 0.72, x: 5.14, z: 1.00, action: idle }
-      - { t: 0.86, x: 5.14, z: 1.00, action: idle }
-      - { t: 0.8679, x: 5.14, z: 1.00, action: walk }
-      - { t: 0.8794, x: 5.00, z: 0.30, action: walk }
-      - { t: 0.8948, x: 4.05, z: 0.42, action: walk }
-      - { t: 0.9252, x: 4.05, z: 2.30, action: walk }
-      - { t: 1, x: 8.68, z: 2.30, action: walk }
-  - characterId: bofur
-    keyframes:
-      - { t: 0, x: 5.70, z: 2.05, action: idle }
-      - { t: 0.5, x: 5.70, z: 2.05, action: talk }
-      - { t: 0.72, x: 5.70, z: 2.05, action: idle }
-      - { t: 0.862, x: 5.70, z: 2.05, action: idle }
-      - { t: 0.8771, x: 6.60, z: 2.30, action: walk }
-      - { t: 1, x: 14.20, z: 2.30, action: walk }
-  - characterId: bombur
-    keyframes:
-      - { t: 0, x: 0.47, z: 1.00, action: idle }
-      - { t: 0.5, x: 0.47, z: 1.00, action: talk }
-      - { t: 0.72, x: 0.47, z: 1.00, action: idle }
-      - { t: 0.86, x: 0.47, z: 1.00, action: walk }
-      - { t: 0.8686, x: 0.47, z: 0.42, action: walk }
-      - { t: 0.9234, x: 4.05, z: 0.42, action: walk }
-      - { t: 0.9538, x: 4.05, z: 2.30, action: walk }
-      - { t: 1, x: 6.91, z: 2.30, action: walk }
-  - characterId: bilbo
-    keyframes:
-      - { t: 0, x: -5.50, z: -2.15, action: hide, thought: { en: "Goodness, is it as late as that?", es: "Vaya, ¿tan tarde es ya?" } }
-      - { t: 0.12, x: -5.50, z: -2.10, action: hide }
-      - { t: 0.19, x: -5.50, z: -2.10, action: hide }
-      - { t: 0.2, x: -5.48, z: -1.45, action: idle, thought: { en: "All gone, and not even a goodbye. Well, good.", es: "Se han ido todos sin despedirse siquiera. Pues mejor." } }
-      - { t: 0.3234, x: -5.48, z: -1.45, action: idle }
-      - { t: 0.33, x: -5.32, z: -1.05, action: talk }
-      - { t: 0.5, x: -5.32, z: -1.05, action: idle, thought: { en: "A contract! And I said yes?", es: "¡Un contrato! ¿Y yo dije que sí?" } }
-      - { t: 0.5973, x: -5.32, z: -1.05, action: idle }
-      - { t: 0.5999, x: -5.26, z: -0.86, action: idle }
-      - { t: 0.645, x: -5.26, z: -0.86, action: idle, thought: { en: "No hat, no handkerchief. No time!", es: "Sin sombrero, sin pañuelo. ¡No hay tiempo!" } }
-      - { t: 0.652, x: -5.15, z: -0.10, action: run }
-      # Over the little bridge on its deck (`y`), between the parapets (bywater.py, `bridge`).
-      - { t: 0.6753, x: -2.75, z: 0.8, action: run }
-      - { t: 0.6772, x: -2.55, z: 0.87, y: 0.141, action: run }
-      - { t: 0.6828, x: -1.94, z: 0.97, y: 0.097, action: run }
-      - { t: 0.6883, x: -1.35, z: 1.1, y: 0.113, action: run }
-      - { t: 0.6903, x: -1.15, z: 1.2, action: run }
-      - { t: 0.711, x: 0.70, z: 2.55, action: run }
-      - { t: 0.7115, x: 0.70, z: 2.55, action: idle }
-      - { t: 0.876, x: 0.70, z: 2.55, action: idle }
-      - { t: 0.88, x: 0.50, z: 2.40, action: idle, thought: { en: "I came. I really came.", es: "He venido. De verdad he venido." } }
-      - { t: 0.9248, x: 0.50, z: 2.40, action: idle }
-      - { t: 0.93, x: 0.40, z: 2.75, action: idle }
-      - { t: 0.94, x: 0.40, z: 2.75, action: idle }
-      - { t: 1, x: 4.12, z: 2.75, action: walk }
+      - { t: 0, x: 2.05, z: 0.62, action: idle, look: { x: -0.4, z: 1.6 } }
+      - { t: 0.778, x: 2.05, z: 0.62, action: talk, look: { x: 1.45, z: 0.75 }, thought: { en: "There he is, out of breath. He came.", es: "Ahí está, sin aliento. Vino." } }
+      - { t: 0.82, x: 2.05, z: 0.62, action: idle, look: { x: 0.2, z: 1.4 } }
+      - { t: 0.8887, x: 2.05, z: 0.62, action: idle }
+      - { t: 0.9004, x: 2.37, z: 1.4, action: idle, look: { x: 2.75, z: 1.4 } }
   - characterId: gandalf
     keyframes:
-      - { t: 0, x: -4.40, z: 0.45, action: idle }
-      - { t: 0.272, x: -4.40, z: 0.45, action: idle }
-      - { t: 0.3, x: -4.45, z: -1.30, action: talk, thought: { en: "Late as ever. The note is on the mantelpiece.", es: "Siempre tarde. La nota está en la repisa." } }
-      - { t: 0.66, x: -4.45, z: -1.30, action: talk }
-      - { t: 0.6853, x: -4.2, z: 0.15, action: walk }
-      - { t: 0.7118, x: -2.75, z: 0.8, action: walk }
-      - { t: 0.7153, x: -2.55, z: 0.87, y: 0.141, action: walk }
-      - { t: 0.7256, x: -1.94, z: 0.97, y: 0.097, action: walk }
-      - { t: 0.7357, x: -1.35, z: 1.1, y: 0.113, action: walk }
-      - { t: 0.7394, x: -1.15, z: 1.2, action: walk }
-      - { t: 0.7612, x: -1.20, z: 2.55, action: idle }
-      - { t: 0.917, x: -1.20, z: 2.55, action: idle }
-      - { t: 0.93, x: -0.40, z: 2.45, action: idle }
-      - { t: 0.94, x: -0.40, z: 2.45, action: idle }
-      - { t: 1, x: 3.34, z: 2.75, action: walk }
+      - { t: 0, x: -7.6, z: -0.9, action: idle }
+      - { t: 0.2576, x: -7.6, z: -0.9, action: walk }
+      - { t: 0.2824, x: -5.9, z: -0.35, action: walk }
+      - { t: 0.2934, x: -5.15, z: -0.08, action: walk }
+      - { t: 0.3062, x: -5.05, z: -1, action: walk }
+      - { t: 0.3149, x: -4.75, z: -1.55, action: idle, look: { x: -5.48, z: -1.45 } }
+      - { t: 0.33, x: -4.75, z: -1.55, action: talk, look: { x: -5.48, z: -1.45 }, thought: { en: "Late as ever. The note is on the mantelpiece.", es: "Siempre tarde. La nota está en la repisa." } }
+      - { t: 0.4, x: -4.75, z: -1.55, action: idle, look: { x: -5.48, z: -1.45 } }
+      - { t: 0.685, x: -4.75, z: -1.55, action: idle, look: { x: -3, z: 0.8 } }
+      - { t: 0.8554, x: -4.75, z: -1.55, action: walk }
+      - { t: 0.8641, x: -5.05, z: -1, action: walk }
+      - { t: 0.8769, x: -5.15, z: -0.08, action: walk }
+      - { t: 0.8904, x: -4.2, z: 0.15, action: walk }
+      - { t: 0.9124, x: -2.75, z: 0.8, action: walk }
+      - { t: 0.9153, x: -2.55, z: 0.87, y: 0.141, action: walk }
+      - { t: 0.9239, x: -1.94, z: 0.97, y: 0.097, action: walk }
+      - { t: 0.9322, x: -1.35, z: 1.1, y: 0.113, action: walk }
+      - { t: 0.9353, x: -1.15, z: 1.2, action: walk }
+      - { t: 0.9474, x: -0.4, z: 1.65, action: walk }
+      - { t: 0.9605, x: 0.4, z: 2.15, action: walk }
+      - { t: 0.9698, x: 1, z: 2.45, action: idle, look: { x: 7, z: 2.4 }, thought: { en: "Handkerchiefs, and your pipe!", es: "¡Pañuelos, y tu pipa!" } }
+# Pairs, first to last: thorin fili, kili dori, nori ori, balin's and gloin, dwalin oin, the little
+# one and bifur, bofur bombur.
+beasts:
+  - id: pony-thorin
+    model: props/pony/pony-bay.glb
+    rider: thorin
+    saddle: 0.69
+    keyframes:
+      - { t: 0, x: 0.24, z: -7.4 }
+      - { t: 0.68096, x: 0.24, z: -7.4 }
+      - { t: 0.77430, x: 0.24, z: -0.658 }
+      - { t: 0.78658, x: 0.239, z: 0.182 }
+      - { t: 0.79764, x: 0.35, z: 0.93 }
+      - { t: 0.80794, x: 0.65, z: 1.567 }
+      - { t: 0.81683, x: 1.057, z: 2.018 }
+      - { t: 0.82626, x: 1.592, z: 2.378 }
+      - { t: 0.84185, x: 2.638, z: 2.583 }
+      - { t: 0.85756, x: 3.705, z: 2.71 }
+      - { t: 0.87629, x: 4.981, z: 2.608 }
+      - { t: 0.92565, x: 4.981, z: 2.608 }
+      - { t: 0.93380, x: 5.564, z: 2.563 }
+      - { t: 0.96212, x: 7.547, z: 2.116 }
+      - { t: 0.99068, x: 9.547, z: 1.666 }
+      - { t: 1, x: 10.2, z: 1.518 }
+  - id: pony-fili
+    model: props/pony/pony-grey.glb
+    rider: fili
+    saddle: 0.69
+    keyframes:
+      - { t: 0, x: -0.24, z: -7.4 }
+      - { t: 0.68096, x: -0.24, z: -7.4 }
+      - { t: 0.77430, x: -0.24, z: -0.658 }
+      - { t: 0.78580, x: -0.239, z: 0.218 }
+      - { t: 0.79713, x: -0.11, z: 1.07 }
+      - { t: 0.80821, x: 0.25, z: 1.833 }
+      - { t: 0.81790, x: 0.743, z: 2.382 }
+      - { t: 0.82838, x: 1.408, z: 2.822 }
+      - { t: 0.84386, x: 2.562, z: 3.057 }
+      - { t: 0.85885, x: 3.695, z: 3.19 }
+      - { t: 0.87629, x: 5.019, z: 3.087 }
+      - { t: 0.92565, x: 5.019, z: 3.087 }
+      - { t: 0.93417, x: 5.636, z: 3.037 }
+      - { t: 0.96260, x: 7.653, z: 2.584 }
+      - { t: 0.99080, x: 9.653, z: 2.134 }
+      - { t: 1, x: 10.305, z: 1.987 }
+  - id: pony-kili
+    model: props/pony/pony-grey.glb
+    rider: kili
+    saddle: 0.69
+    keyframes:
+      - { t: 0, x: 0.24, z: -8.38 }
+      - { t: 0.68096, x: 0.24, z: -8.38 }
+      - { t: 0.77430, x: 0.24, z: -1.638 }
+      - { t: 0.80090, x: 0.239, z: 0.182 }
+      - { t: 0.81195, x: 0.35, z: 0.93 }
+      - { t: 0.82224, x: 0.65, z: 1.567 }
+      - { t: 0.83113, x: 1.057, z: 2.018 }
+      - { t: 0.84055, x: 1.592, z: 2.378 }
+      - { t: 0.85613, x: 2.638, z: 2.583 }
+      - { t: 0.87183, x: 3.705, z: 2.71 }
+      - { t: 0.87629, x: 4.009, z: 2.685 }
+      - { t: 0.92565, x: 4.009, z: 2.685 }
+      - { t: 0.94741, x: 5.564, z: 2.563 }
+      - { t: 0.97575, x: 7.547, z: 2.116 }
+      - { t: 1, x: 9.244, z: 1.734 }
+  - id: pony-dori
+    model: props/pony/pony-dun.glb
+    rider: dori
+    saddle: 0.69
+    keyframes:
+      - { t: 0, x: -0.24, z: -8.38 }
+      - { t: 0.68096, x: -0.24, z: -8.38 }
+      - { t: 0.77430, x: -0.24, z: -1.638 }
+      - { t: 0.79869, x: -0.239, z: 0.218 }
+      - { t: 0.81002, x: -0.11, z: 1.07 }
+      - { t: 0.82111, x: 0.25, z: 1.833 }
+      - { t: 0.83081, x: 0.743, z: 2.382 }
+      - { t: 0.84130, x: 1.408, z: 2.822 }
+      - { t: 0.85678, x: 2.562, z: 3.057 }
+      - { t: 0.87178, x: 3.695, z: 3.19 }
+      - { t: 0.87629, x: 4.037, z: 3.164 }
+      - { t: 0.92565, x: 4.037, z: 3.164 }
+      - { t: 0.94769, x: 5.636, z: 3.037 }
+      - { t: 0.97610, x: 7.653, z: 2.584 }
+      - { t: 1, x: 9.349, z: 2.202 }
+  - id: pony-nori
+    model: props/pony/pony-dun.glb
+    rider: nori
+    saddle: 0.69
+    keyframes:
+      - { t: 0, x: 0.24, z: -9.36 }
+      - { t: 0.68096, x: 0.24, z: -9.36 }
+      - { t: 0.77430, x: 0.24, z: -2.618 }
+      - { t: 0.81498, x: 0.239, z: 0.182 }
+      - { t: 0.82596, x: 0.35, z: 0.93 }
+      - { t: 0.83619, x: 0.65, z: 1.567 }
+      - { t: 0.84502, x: 1.057, z: 2.018 }
+      - { t: 0.85439, x: 1.592, z: 2.378 }
+      - { t: 0.86987, x: 2.638, z: 2.583 }
+      - { t: 0.87629, x: 3.077, z: 2.635 }
+      - { t: 0.92565, x: 3.077, z: 2.635 }
+      - { t: 0.93454, x: 3.705, z: 2.71 }
+      - { t: 0.96076, x: 5.564, z: 2.563 }
+      - { t: 0.98933, x: 7.547, z: 2.116 }
+      - { t: 1, x: 8.288, z: 1.949 }
+  - id: pony-ori
+    model: props/pony/pony-bay.glb
+    rider: ori
+    saddle: 0.69
+    keyframes:
+      - { t: 0, x: -0.24, z: -9.36 }
+      - { t: 0.68096, x: -0.24, z: -9.36 }
+      - { t: 0.77430, x: -0.24, z: -2.618 }
+      - { t: 0.81178, x: -0.239, z: 0.218 }
+      - { t: 0.82318, x: -0.11, z: 1.07 }
+      - { t: 0.83433, x: 0.25, z: 1.833 }
+      - { t: 0.84408, x: 0.743, z: 2.382 }
+      - { t: 0.85462, x: 1.408, z: 2.822 }
+      - { t: 0.87019, x: 2.562, z: 3.057 }
+      - { t: 0.87629, x: 3.02, z: 3.111 }
+      - { t: 0.92565, x: 3.02, z: 3.111 }
+      - { t: 0.93492, x: 3.695, z: 3.19 }
+      - { t: 0.96146, x: 5.636, z: 3.037 }
+      - { t: 0.98965, x: 7.653, z: 2.584 }
+      - { t: 1, x: 8.393, z: 2.418 }
+  - id: pony-balin
+    model: props/pony/pony-bay.glb
+    rider: balin
+    saddle: 0.69
+    from: 0.9057
+    keyframes:
+      - { t: 0, x: 0.24, z: -10.34 }
+      - { t: 0.68096, x: 0.24, z: -10.34 }
+      - { t: 0.77430, x: 0.24, z: -3.598 }
+      - { t: 0.82876, x: 0.239, z: 0.182 }
+      - { t: 0.83966, x: 0.35, z: 0.93 }
+      - { t: 0.84980, x: 0.65, z: 1.567 }
+      - { t: 0.85856, x: 1.057, z: 2.018 }
+      - { t: 0.86522, x: 1.442, z: 2.274 }
+      - { t: 0.88700, x: 2.75, z: 1.4 }
+      - { t: 0.92830, x: 2.75, z: 1.4 }
+      - { t: 0.95385, x: 4.081, z: 2.679 }
+      - { t: 0.97466, x: 5.564, z: 2.563 }
+      - { t: 1, x: 7.332, z: 2.164 }
+  - id: pony-gloin
+    model: props/pony/pony-grey.glb
+    rider: gloin
+    saddle: 0.69
+    keyframes:
+      - { t: 0, x: -0.24, z: -10.34 }
+      - { t: 0.68096, x: -0.24, z: -10.34 }
+      - { t: 0.77430, x: -0.24, z: -3.598 }
+      - { t: 0.82486, x: -0.239, z: 0.218 }
+      - { t: 0.83628, x: -0.11, z: 1.07 }
+      - { t: 0.84747, x: 0.25, z: 1.833 }
+      - { t: 0.85724, x: 0.743, z: 2.382 }
+      - { t: 0.86781, x: 1.408, z: 2.822 }
+      - { t: 0.87629, x: 2.035, z: 2.952 }
+      - { t: 0.92565, x: 2.035, z: 2.952 }
+      - { t: 0.93296, x: 2.562, z: 3.057 }
+      - { t: 0.94846, x: 3.695, z: 3.19 }
+      - { t: 0.97491, x: 5.636, z: 3.037 }
+      - { t: 1, x: 7.437, z: 2.633 }
+  - id: pony-dwalin
+    model: props/pony/pony-grey.glb
+    rider: dwalin
+    saddle: 0.69
+    keyframes:
+      - { t: 0, x: 0.24, z: -11.32 }
+      - { t: 0.68096, x: 0.24, z: -11.32 }
+      - { t: 0.77430, x: 0.24, z: -4.578 }
+      - { t: 0.84233, x: 0.239, z: 0.182 }
+      - { t: 0.85314, x: 0.35, z: 0.93 }
+      - { t: 0.86320, x: 0.65, z: 1.567 }
+      - { t: 0.87189, x: 1.057, z: 2.018 }
+      - { t: 0.87629, x: 1.314, z: 2.188 }
+      - { t: 0.92565, x: 1.314, z: 2.188 }
+      - { t: 0.93049, x: 1.592, z: 2.378 }
+      - { t: 0.94580, x: 2.638, z: 2.583 }
+      - { t: 0.96124, x: 3.705, z: 2.71 }
+      - { t: 0.98805, x: 5.564, z: 2.563 }
+      - { t: 1, x: 6.376, z: 2.38 }
+  - id: pony-oin
+    model: props/pony/pony-dun.glb
+    rider: oin
+    saddle: 0.69
+    keyframes:
+      - { t: 0, x: -0.24, z: -11.32 }
+      - { t: 0.68096, x: -0.24, z: -11.32 }
+      - { t: 0.77430, x: -0.24, z: -4.578 }
+      - { t: 0.83866, x: -0.239, z: 0.218 }
+      - { t: 0.85022, x: -0.11, z: 1.07 }
+      - { t: 0.86155, x: 0.25, z: 1.833 }
+      - { t: 0.87145, x: 0.743, z: 2.382 }
+      - { t: 0.87629, x: 1.043, z: 2.583 }
+      - { t: 0.92565, x: 1.043, z: 2.583 }
+      - { t: 0.93148, x: 1.408, z: 2.822 }
+      - { t: 0.94721, x: 2.562, z: 3.057 }
+      - { t: 0.96244, x: 3.695, z: 3.19 }
+      - { t: 0.98844, x: 5.636, z: 3.037 }
+      - { t: 1, x: 6.481, z: 2.848 }
+  - id: pony-little
+    model: props/pony/pony-dun.glb
+    scale: 0.82
+    rider: bilbo
+    saddle: 0.566
+    from: 0.9032
+    keyframes:
+      - { t: 0, x: 0.24, z: -12.3 }
+      - { t: 0.68096, x: 0.24, z: -12.3 }
+      - { t: 0.77430, x: 0.24, z: -5.558 }
+      - { t: 0.85501, x: 0.239, z: 0.182 }
+      - { t: 0.86564, x: 0.35, z: 0.93 }
+      - { t: 0.87076, x: 0.507, z: 1.258 }
+      - { t: 0.88738, x: 1.7, z: 1.4 }
+      - { t: 0.93920, x: 1.7, z: 1.4 }
+      - { t: 0.96010, x: 2.638, z: 2.583 }
+      - { t: 0.97533, x: 3.705, z: 2.71 }
+      - { t: 1, x: 5.439, z: 2.572 }
+  - id: pony-bifur
+    model: props/pony/pony-bay.glb
+    rider: bifur
+    saddle: 0.69
+    keyframes:
+      - { t: 0, x: -0.24, z: -12.3 }
+      - { t: 0.68096, x: -0.24, z: -12.3 }
+      - { t: 0.77430, x: -0.24, z: -5.558 }
+      - { t: 0.85273, x: -0.239, z: 0.218 }
+      - { t: 0.86443, x: -0.11, z: 1.07 }
+      - { t: 0.87589, x: 0.25, z: 1.833 }
+      - { t: 0.87629, x: 0.27, z: 1.855 }
+      - { t: 0.92565, x: 0.27, z: 1.855 }
+      - { t: 0.93499, x: 0.743, z: 2.382 }
+      - { t: 0.94552, x: 1.408, z: 2.822 }
+      - { t: 0.96106, x: 2.562, z: 3.057 }
+      - { t: 0.97612, x: 3.695, z: 3.19 }
+      - { t: 1, x: 5.5, z: 3.048 }
+  - id: pony-bofur
+    model: props/pony/pony-bay.glb
+    rider: bofur
+    saddle: 0.69
+    keyframes:
+      - { t: 0, x: 0.24, z: -13.28 }
+      - { t: 0.68096, x: 0.24, z: -13.28 }
+      - { t: 0.77430, x: 0.24, z: -6.538 }
+      - { t: 0.86802, x: 0.239, z: 0.182 }
+      - { t: 0.87629, x: 0.327, z: 0.769 }
+      - { t: 0.92565, x: 0.327, z: 0.769 }
+      - { t: 0.92806, x: 0.35, z: 0.93 }
+      - { t: 0.93847, x: 0.65, z: 1.567 }
+      - { t: 0.94745, x: 1.057, z: 2.018 }
+      - { t: 0.95698, x: 1.592, z: 2.378 }
+      - { t: 0.97272, x: 2.638, z: 2.583 }
+      - { t: 0.98860, x: 3.705, z: 2.71 }
+      - { t: 1, x: 4.473, z: 2.648 }
+  - id: pony-bombur
+    model: props/pony/pony-grey.glb
+    rider: bombur
+    saddle: 0.69
+    keyframes:
+      - { t: 0, x: -0.24, z: -13.28 }
+      - { t: 0.68096, x: -0.24, z: -13.28 }
+      - { t: 0.77430, x: -0.24, z: -6.538 }
+      - { t: 0.86712, x: -0.239, z: 0.218 }
+      - { t: 0.87629, x: -0.14, z: 0.878 }
+      - { t: 0.92565, x: -0.14, z: 0.878 }
+      - { t: 0.92818, x: -0.11, z: 1.07 }
+      - { t: 0.93917, x: 0.25, z: 1.833 }
+      - { t: 0.94877, x: 0.743, z: 2.382 }
+      - { t: 0.95916, x: 1.408, z: 2.822 }
+      - { t: 0.97449, x: 2.562, z: 3.057 }
+      - { t: 0.98934, x: 3.695, z: 3.19 }
+      - { t: 1, x: 4.511, z: 3.127 }

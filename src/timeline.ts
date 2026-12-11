@@ -1,4 +1,4 @@
-import type { Keyframe, LocalizedText, Track } from './data/types';
+import type { Beast, Keyframe, LocalizedText, Track } from './data/types';
 
 export interface Pose {
   x: number;
@@ -17,6 +17,8 @@ export interface Pose {
   /** Flying, or riding a flier: set for the whole of it, hovering too, so nothing of theirs
    * touches the ground or a door. */
   aloft?: boolean;
+  /** On a beast's back: `y` is above the ground under the beast, and the beast casts the shadow. */
+  mounted?: boolean;
   /** Heading in radians, facing the direction of travel. */
   heading: number;
   action: NonNullable<Keyframe['action']>;
@@ -79,13 +81,14 @@ export function samplePose(track: Track, t: number): Pose {
   // who sits, or lies (a body borne to its tomb), at both ends is carried. Either leaves the
   // ground, and can go straight up.
   const flies = b !== a && b.action === 'fly';
-  const carried = b !== a && (a.action === 'sit' || a.action === 'lie') && b.action === a.action;
+  const mounted = !!a.mounted;
+  const carried = b !== a && (a.action === 'sit' || a.action === 'lie') && b.action === a.action && !mounted;
   const moving = span > 0 && u < 1 && (Math.hypot(dx, dz) > 1e-3 || ((flies || carried) && Math.abs(by - ay) > 1e-3));
 
   let thought: LocalizedText | undefined;
   for (let k = 0; k <= i; k++) if (ks[k].thought) thought = ks[k].thought;
 
-  const gait = flies ? 'fly' : carried ? a.action! : a.action === 'hide' && b.action === 'hide' ? 'hide' : b.action === 'run' ? 'run' : 'walk';
+  const gait = flies ? 'fly' : mounted ? 'sit' : carried ? a.action! : a.action === 'hide' && b.action === 'hide' ? 'hide' : b.action === 'run' ? 'run' : 'walk';
 
   const action = moving ? gait : (a.action ?? 'idle');
 
@@ -93,7 +96,8 @@ export function samplePose(track: Track, t: number): Pose {
     x, z, y,
     heading: Math.atan2(dx, dz),
     action,
-    ...action === 'fly' || (action === 'sit' && riding(ks, i)) || (action === 'lie' && moving) ? { aloft: true } : {},
+    ...mounted || action === 'fly' || (action === 'sit' && riding(ks, i)) || (action === 'lie' && moving) ? { aloft: true } : {},
+    ...mounted ? { mounted } : {},
     thought,
     moving,
     ...moving && (flies || carried) ? { flight: { ax: a.x, ay, az: a.z, bx: b.x, by, bz: b.z, u } } : {},
@@ -357,6 +361,13 @@ const GROUND_RADIUS = 0.82 * 0.3;
 /** The same for a figure lying down, across its body. */
 const LYING_RADIUS = 0.82 * 0.15;
 
+/**
+ * A pony is longer than it is wide: a strip, like a figure lying down. Half its width, and half
+ * its length from the middle (to the nose and the tail), at `Beast.scale` 1, in tile units.
+ */
+const BEAST_RADIUS = 0.17;
+const BEAST_HALF = 0.28;
+
 type Strip = { pose: { x: number; z: number }; ax: number; az: number };
 
 /** The distance from (x, z) to the strip `s` (a point, if it has no length). */
@@ -407,6 +418,9 @@ export interface Crowding {
  *
  * `ground` is the height of the ground under (x, z), which a flier's level is read against
  * (`poseHeight`). The build has no kit's ground and takes it for level; the kit tests pass it.
+ *
+ * `beasts` are looked at too, under their ids. A rider on one is not (the beast stands for them),
+ * and nobody crowds their own mount, getting on included.
  */
 export function crowding(
   tracks: readonly Track[],
@@ -414,6 +428,7 @@ export function crowding(
   steps = 200,
   stillOnly = false,
   ground: (x: number, z: number) => number = () => 0,
+  beasts: readonly Beast[] = [],
 ): Crowding[] {
   const worst = new Map<string, Crowding>();
   // What a figure takes of the ground: a disc where it stands, a strip as long as it where it lies.
@@ -425,17 +440,25 @@ export function crowding(
     const r = LYING_RADIUS * scale, half = (0.82 * scale) / 2 - r;
     return { pose, r, half, ax: Math.sin(h) * half, az: Math.cos(h) * half };
   };
+  const asTracks = beasts.map((b) => ({ characterId: b.id, keyframes: b.keyframes }));
+  const beastRoom = (b: Beast, i: number, t: number) => {
+    const pose = samplePose(asTracks[i], t);
+    const h = headingAt(asTracks[i], t, 1, 0);
+    const r = BEAST_RADIUS * (b.scale ?? 1), half = BEAST_HALF * (b.scale ?? 1);
+    return { pose, r, half, ax: Math.sin(h) * half, az: Math.cos(h) * half };
+  };
+  const mounts = new Set(beasts.flatMap((b) => (b.rider ? [`${b.id}|${b.rider}`, `${b.rider}|${b.id}`] : [])));
   const seen = new Map<string, number>();
   for (let s = 0; s <= steps; s++) {
     const t = s / steps;
-    const at = tracks.map((tr) => {
-      const taken = room(tr, t);
-      return { id: tr.characterId, ...taken, height: poseHeight(taken.pose, ground) };
-    });
+    const at = [
+      ...tracks.map((tr) => ({ id: tr.characterId, ...room(tr, t) })),
+      ...beasts.map((b, i) => ({ id: b.id, ...beastRoom(b, i, t) })),
+    ].filter((f) => !f.pose.mounted).map((f) => ({ ...f, height: poseHeight(f.pose, ground) }));
     for (let i = 0; i < at.length; i++) {
       for (let j = i + 1; j < at.length; j++) {
         const p = at[i], q = at[j];
-        if (!onTile(p.pose) || !onTile(q.pose)) continue;
+        if (!onTile(p.pose) || !onTile(q.pose) || mounts.has(`${p.id}|${q.id}`)) continue;
         if (stillOnly && (p.pose.moving || q.pose.moving)) continue;
         // Figures on different levels (one on a bench, one beside it) do not collide.
         if (Math.abs(p.height - q.height) > 0.4) continue;

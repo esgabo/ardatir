@@ -198,6 +198,23 @@ Out of sight, `unseen`:
 
 From a keyframe with `unseen: true` the figure can't be seen, until one says `unseen: false`; keyframes that say neither change nothing. It is drawn faint and cool so a visitor can still follow it, fading over 0.4 s, with a gold glint at the hand as it goes (`docs/DESIGN.md` §9.2). It walks, thinks and is heard as before, so give it the action it is really doing: use `unseen` for the Ring, not `hide`.
 
+### `beasts`: ponies and horses, and who rides them
+
+```yaml
+beasts:
+  - id: pony-thorin                      # its own id, not a character's
+    model: props/pony/pony-bay.glb       # under assets/props/, with `idle` and `walk` clips
+    rider: thorin                        # optional: who is on its back
+    saddle: 0.69                         # with a rider: how high its back is above the ground
+    from: 0.9                            # optional: when they mount (0 by default)
+    scale: 0.82                          # optional: its height against the model's own, 0.5 to 2
+    keyframes:                           # t, x, z, and optionally y and look: no action, no thought
+      - { t: 0, x: 3.7, z: 2.2 }
+      - { t: 0.6, x: 6.0, z: 2.4 }
+```
+
+A beast is not a character: it has no page and no name. It walks while its keyframes take it somewhere and stands otherwise, so time its keyframes at a walking pace. **A rider's way is written on the beast**: from `from` on, the build writes the rider's keyframes from the beast's (seated, at the seated hip height for their body below `saddle`), so give the rider no keyframes of their own from then on. One who mounts partway needs their own keyframes before it; one up from the start needs no track at all. Only hobbits and dwarves have a seat. There is no mounting animation: the rider is up at `from`, so put them beside the beast just before. The build counts beasts when it warns about two things in one spot (never a beast and its own rider), and `animated` asks each beast's model for both clips.
+
 ### `camera`: how the scene is framed
 
 Without it the whole tile is always in frame, which is right outdoors and much too far away for
@@ -301,7 +318,7 @@ The tile runs about -7 to 7 on both axes. A figure whose position is off the til
 
 - no `set`, `light` or `camera` in `staging.yaml`;
 - a track with no model, neither its own `model` nor the character's;
-- an action with no clip of its own in the model (no fallback to `idle` or `walk`): every keyframe `action`, the `walk`, `run` or `fly` a figure plays while it moves between keyframes, and, after `becomes`, whatever it does as the second model;
+- an action with no clip of its own in the model (no fallback to `idle` or `walk`): every keyframe `action`, the `walk`, `run` or `fly` a figure plays while it moves between keyframes, and, after `becomes`, whatever it does as the second model; and each of the `beasts` models needs `idle` and `walk`;
 - no recording in `en` or in `es`, or one that is not current: no `textHash`, or any of the stale warnings below.
 
 A cosmos event has no set or models, so it cannot be `animated` yet. Arcs are not held to these rules.
