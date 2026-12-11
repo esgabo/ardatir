@@ -7,6 +7,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { EventDetail } from '../src/data/types.ts';
+import { PHONE_ASPECT, framingAt, framingWidth } from '../src/scene/framing.ts';
 import { kitAt } from '../src/scene/kitState.ts';
 import { LIE_SECONDS } from '../src/scene/sleep.ts';
 import { doorOpen } from '../src/scene/sets.ts';
@@ -38,8 +39,34 @@ const HEAD_SEAT = { x: 3.34, z: -4.0 };
 const HALL = { x0: -3.5, x1: 3.5, z0: -5.4, z1: -2.6 };
 const inHall = (p: { x: number; z: number }) => p.x > HALL.x0 && p.x < HALL.x1 && p.z > HALL.z0 && p.z < HALL.z1;
 
+/** The chopping block's radius is 0.24: a walker's middle stays outside it, with a hand to spare. */
+const BLOCK_CLEAR = 0.3;
+
 /** When Beorn leaves his axe standing: the first moment he is drawn without it. */
 const putDown = () => first((t) => modelAt(track('beorn'), t) === undefined);
+
+describe('the courtyard', () => {
+  // No figure walks through what stands in the court (docs/ART.md, item 2; #309): a straight leg
+  // from the gate ran Kíli through Beorn's chopping block.
+  it('nobody walks through the chopping block', () => {
+    for (const tr of scene.tracks) for (const t of between(0, 1)) {
+      const p = samplePose(tr, t);
+      if (!onTile(p) || !p.moving) continue;
+      expect(apart(p, BLOCK), `${tr.characterId} at ${t}`).toBeGreaterThanOrEqual(BLOCK_CLEAR);
+    }
+  });
+});
+
+describe('the night on a phone', () => {
+  // The whole hall on a 390 px screen draws a sleeper a few pixels long, and Bilbo, who the passage
+  // is about, can't be picked out (docs/ART.md, item 3; #309). The shot comes in on his end of it.
+  it('night: the phone holds Bilbo, close enough to tell him from the sleepers', () => {
+    for (const t of between(0.7, 0.82)) {
+      expect(framingWidth(framingAt(scene.camera, t)!, PHONE_ASPECT), `the ground held at ${t}`).toBeLessThanOrEqual(5.4);
+      expectOnPhone(scene, t, ['bilbo']);
+    }
+  });
+});
 
 describe('the order of the scene', () => {
   it('beorn: he is in the courtyard by his block, and Gandalf and Bilbo come in at the gate alone', () => {

@@ -84,7 +84,8 @@ tracks:
       - { t: 0.645, x: -5.48, z: -1.45, action: idle, look: { x: -5, z: 0.2 }, thought: { en: "No hat, no handkerchief. No time!", es: "Sin sombrero, sin pañuelo. ¡No hay tiempo!" } }
       - { t: 0.685, x: -5.48, z: -1.45, action: run }
       - { t: 0.693, x: -5.38, z: -0.6, action: run }
-      - { t: 0.6981, x: -5.15, z: -0.1, action: run }
+      - { t: 0.6968, x: -4.97, z: -0.48, action: run }   # through the garden gate, between the post and the open leaf
+      - { t: 0.7009, x: -4.98, z: 0.15, action: run }
       - { t: 0.7073, x: -4.2, z: 0.15, action: run }
       - { t: 0.7221, x: -2.75, z: 0.8, action: run }
       - { t: 0.7241, x: -2.55, z: 0.87, y: 0.141, action: run }
@@ -109,9 +110,11 @@ tracks:
     keyframes:
       - { t: 0, x: -7.6, z: -0.9, action: idle }
       - { t: 0.2576, x: -7.6, z: -0.9, action: walk }
-      - { t: 0.2824, x: -5.9, z: -0.35, action: walk }
-      - { t: 0.2934, x: -5.15, z: -0.08, action: walk }
-      - { t: 0.3062, x: -5.05, z: -1, action: walk }
+      - { t: 0.2787, x: -5.9, z: -0.35, action: walk }
+      - { t: 0.2864, x: -5.55, z: 0.2, action: walk }   # round the open leaf, and in through the gate
+      - { t: 0.2933, x: -4.97, z: 0.2, action: walk }
+      - { t: 0.3013, x: -4.97, z: -0.48, action: walk }
+      - { t: 0.3075, x: -5.05, z: -1, action: walk }
       - { t: 0.3149, x: -4.75, z: -1.55, action: idle, look: { x: -5.48, z: -1.45 } }
       - { t: 0.33, x: -4.75, z: -1.55, action: talk, look: { x: -5.48, z: -1.45 }, thought: { en: "Late as ever. The note is on the mantelpiece.", es: "Siempre tarde. La nota está en la repisa." } }
       - { t: 0.4, x: -4.75, z: -1.55, action: idle, look: { x: -5.48, z: -1.45 } }
