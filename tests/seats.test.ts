@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
 import { parseModel, type Model } from '../src/scene/models.ts';
 import { SIT_HIP, sitY } from '../src/scene/seats.ts';
+import { vertices } from './helpers/model.ts';
 
 const DWARVES = ['thorin', 'balin', 'dwalin', 'fili', 'kili', 'dori', 'nori', 'ori', 'oin', 'gloin', 'bifur', 'bofur', 'bombur'];
 /** Óin and Glóin have no instrument named in The Hobbit, ch. 1: they sing. */
@@ -31,24 +32,6 @@ function posed(model: Model, clip?: string, f = 0): THREE.Object3D {
   }
   model.scene.updateMatrixWorld(true);
   return model.scene;
-}
-
-/** Every skinned vertex, where it is now, with the bone that carries most of it. */
-function vertices(scene: THREE.Object3D): { p: THREE.Vector3; bone: string; w: number }[] {
-  const out: { p: THREE.Vector3; bone: string; w: number }[] = [];
-  scene.traverse((o) => {
-    const mesh = o as THREE.SkinnedMesh;
-    if (!mesh.isSkinnedMesh) return;
-    mesh.skeleton.update();
-    const index = mesh.geometry.getAttribute('skinIndex'), weight = mesh.geometry.getAttribute('skinWeight');
-    for (let i = 0; i < mesh.geometry.getAttribute('position').count; i++) {
-      let best = 0;
-      for (let k = 1; k < 4; k++) if (weight.getComponent(i, k) > weight.getComponent(i, best)) best = k;
-      const p = mesh.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(mesh.matrixWorld);
-      out.push({ p, bone: mesh.skeleton.bones[index.getComponent(i, best)].name, w: weight.getComponent(i, best) });
-    }
-  });
-  return out;
 }
 
 const isInstrument = (bone: string) => bone.startsWith('instrument');
@@ -141,10 +124,10 @@ describe('the instruments', () => {
 describe('the clips', () => {
   const OLD = ['fight', 'hide', 'idle', 'run', 'talk', 'walk'];
   it.each(DWARVES)('%s has its old clips, sit and play', async (id) => {
-    expect((await load(id)).clips.map((c) => c.name).sort()).toEqual([...OLD, 'play', 'sit'].sort());
+    expect((await load(id)).clips.map((c) => c.name).sort()).toEqual([...OLD, 'lie', 'play', 'sit', 'sleep'].sort());
   });
   it('Bilbo at home has his old clips and sit', async () => {
-    expect((await load('bilbo')).clips.map((c) => c.name).sort()).toEqual([...OLD, 'sit'].sort());
+    expect((await load('bilbo')).clips.map((c) => c.name).sort()).toEqual([...OLD, 'lie', 'sit', 'sleep'].sort());
   });
 
   // Hands move to the instrument, or a singer's chest and head: playing is not just sitting.

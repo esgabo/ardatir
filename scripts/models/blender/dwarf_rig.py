@@ -12,6 +12,11 @@ mesh, on an `instrument` bone (a bow on `instrument.bow`, in the right hand) tha
 `play` scales to nothing. The places below are where things are while the dwarf sits, in metres
 at 1.35 m: he faces -Y, his left is +X.
 
+Lying down (#257): `sleep` and `lie`. From The Hobbit: the company sleeps on straw beds in
+Beorn's hall (chapter 7), and Thorin lies wounded and is laid to rest (chapter 18). The book
+gives no postures, so these are our own: asleep curled on the right side, a hand under the
+cheek and the other over the beard; laid out flat on the back, hands folded over its end.
+
 Angle conventions are the hobbit rig's (hobbit_rig.py): degrees about the armature's axes,
 Z up, the figure facing -Y.
 """
@@ -191,6 +196,24 @@ def pose_sit(p, j):
     return pose
 
 
+def pose_sleep(p, j):
+    """Curled on his side, one hand under his cheek and the other over his beard."""
+    pose = base.curled(p)
+    _arm_to(pose, j, 'L', (0.02, -0.26, 0.82), pole=(1, 0.2, -0.6))
+    _arm_to(pose, j, 'R', (-0.09, -0.19, 1.07), pole=(-1, 0.2, -0.6))
+    pose['hips'] = base.ON_SIDE
+    return _beard(pose, p)
+
+
+def pose_lie(p, j):
+    """On his back, hands folded over the end of his beard."""
+    pose = base.straight()
+    for side, sgn in (('L', 1), ('R', -1)):
+        _arm_to(pose, j, side, (0.06 * sgn, -0.235, 0.80 + 0.015 * sgn), pole=(sgn, 0.1, -0.5))
+    pose['hips'] = base.ON_BACK
+    return _beard(pose, p)
+
+
 # The fiddle lies from under his chin out to the front left; the bow crosses it level.
 FIDDLE_AT = Vector((0.095, -0.17, 0.80))            # its body, where the bow crosses
 FIDDLE_NECK = Vector((0.45, -0.89, 0.03)).normalized()
@@ -286,5 +309,7 @@ def clips(height, joints, instrument=None):
         'fight': (1.2, pose_fight),
         'sit': (3.2, pose_sit),
         'play': (TUNE, lambda p, j: pose_play(p, j, instrument)),
+        'sleep': (base.SLEEP_SECONDS, pose_sleep),
+        'lie': (base.LIE_SECONDS, pose_lie),
     }
     return {name: (seconds, _skirted(fn)) for name, (seconds, fn) in table.items()}

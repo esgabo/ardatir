@@ -3,7 +3,8 @@
     blender --background assets/characters/bilbo/bilbo.blend --python scripts/models/blender/turnaround.py -- <out dir> [clip:frame ...]
 
 Writes <out dir>/view-<angle>.png at rest (front, three-quarter, side, back, and from above
-like the diorama camera), then <out dir>/<clip>-<frame>.png for each clip:frame asked for.
+like the diorama camera), then <out dir>/<clip>-<frame>.png for each clip:frame asked for
+(a `sleep` or `lie` frame from higher up, where a lying figure can be read).
 """
 
 import math
@@ -86,5 +87,5 @@ for spec in poses:
     clip, frame = spec.split(':')
     arm.animation_data.action = bpy.data.actions[clip]
     scene.frame_set(int(frame))
-    look(35, 12)
+    look(35, 45 if clip in ('sleep', 'lie') else 12)
     render(out / f'{clip}-{frame}.png')
