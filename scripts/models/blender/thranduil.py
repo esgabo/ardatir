@@ -9,12 +9,12 @@ bare-handed model has a sword that is seen only in `fight` (`held_only`, hobbit_
 `npm run model:pack` then compresses each into assets/ (docs/MODELS.md).
 
 From The Hobbit, chapter 8: a woodland king, with a crown of berries and red leaves, for autumn
-had come again (in spring it is one of woodland flowers, which no event of ours needs), holding a
-carved staff of oak. Everything else is our own: his dark brown hair, worn long and loose, the
-green and white gems at his collar and belt, an olive-gold tunic to the knees, the deep green
-cloak, the brown hose and boots, the sword, and the shape of the crown and of the staff's carved
-head. Beardless, as elves are. Nothing from the films or series: the book gives the king golden
-hair, but gold under this crown is the films' figure, so ours is dark (decided on #258).
+had come again (in spring it is one of woodland flowers, which no event of ours needs), upon his
+golden hair, holding a carved staff of oak. The crown is a low wreath, soft on his head, with no
+tall spikes. Everything else is our own: how the hair is worn, long and loose, the green and white
+gems at his collar and belt, an olive-gold tunic to the knees, the deep green
+cloak, the brown hose and boots, the sword, and how the leaves of the crown and the staff's carved
+head are shaped. Beardless, as elves are. Nothing from the films or series.
 
 The staff is a carried thing, so it is a variant of the model (#256), as Beorn's axe is: a
 staging picks it per track. It is held upright beside him standing, speaking and enthroned,
@@ -38,7 +38,7 @@ import tallfolk_rig as rig  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 HEIGHT = 1.95   # to the top of the head
-TOP = 2.04      # to the highest leaf of the crown: what the site scales him by
+TOP = 1.96      # to the top of his hair, over the low crown: what the site scales him by
 # What he sits on is the back of his tunic, which goes forward with his thighs and so lies under
 # them: this far below the hip joint.
 SEAT_RADIUS = 0.115
@@ -52,7 +52,7 @@ CLOAK = lp.material('cloak', '#2f4a2c')      # the deep green of the forest
 HOSE = lp.material('hose', '#4a3a28')
 BOOT = lp.material('boot', '#5a3d27')
 BELT = lp.material('belt', '#3a2a1c')
-HAIR = lp.material('hair', '#55341f')      # dark brown: see above
+HAIR = lp.material('hair', '#dcbc6a')
 EYE = lp.material('eye', '#4f6a52')
 TWIG = lp.material('twig', '#5a3a24')
 LEAF = lp.material('leaf', '#a8321f')
@@ -230,28 +230,31 @@ def hair():
 
 
 def crown():
-    """A wreath of twigs about the brow, with red autumn leaves standing up from it and berries."""
+    """A low wreath about the brow: autumn leaves lying one over another along a twig band, with
+    berries in small clusters among them."""
     z = HC.z + 0.062
-    rx, ry, cy = 0.096, 0.107, HC.y + 0.012
+    rx, ry, cy = 0.094, 0.104, HC.y + 0.014
 
     def at(a, out=0.0, up=0.0):
         return Vector((math.sin(a) * (rx + out), cy - math.cos(a) * (ry + out), z + up))
 
-    band = lp.loft([((0, cy, z - 0.012), rx, ry), ((0, cy, z + 0.012), rx, ry)], sides=12,
+    band = lp.loft([((0, cy, z - 0.008), rx, ry), ((0, cy, z + 0.008), rx, ry)], sides=12,
                    cap_start=False, cap_end=False)
-    parts = [lp.Part('wreath', lp.solidify(band, 0.012), TWIG, 'head')]
-    # leaves all round, tipped outward, in three autumn colours; tallest over the brow
-    count = 13
+    parts = [lp.Part('wreath', lp.solidify(band, 0.010), TWIG, 'head')]
+    # each leaf lies round the head, its tip lifted a little, over the tail of the next
+    count = 16
     for i in range(count):
         a = 2 * math.pi * i / count
-        front = (1 + math.cos(a)) / 2
-        length = 0.040 + 0.024 * front + 0.010 * (i % 2)
-        tilt = Matrix.Rotation(a, 3, 'Z') @ Matrix.Rotation(0.42 + 0.14 * (i % 3), 3, 'X')
-        centre = at(a, out=0.012) + tilt @ Vector((0, 0, length * 0.75))
-        leaf = lp.blob(centre, (0.026, 0.008, length), subdiv=1, rotation=tilt)
+        tilt = (Matrix.Rotation(a, 3, 'Z') @ Matrix.Rotation(0.30 - 0.20 * (i % 3), 3, 'X')
+                @ Matrix.Rotation(-0.38 if i % 2 else -0.22, 3, 'Y'))
+        leaf = lp.blob(at(a, out=0.012, up=0.006 + 0.008 * (i % 2)), (0.038, 0.013, 0.023), subdiv=1,
+                       rotation=tilt)
         parts.append(lp.Part('leaf', leaf, (LEAF, LEAF_2, LEAF_3)[i % 3], 'head'))
-        parts.append(lp.Part('berry', lp.blob(at(a + math.pi / count, out=0.016, up=0.004),
-                                              (0.016, 0.016, 0.016), subdiv=1), BERRY, 'head'))
+    for i in range(0, count, 3):
+        a = 2 * math.pi * (i + 0.5) / count
+        for da, up in ((-0.09, -0.002), (0.09, -0.002), (0.0, 0.011)):
+            parts.append(lp.Part('berry', lp.blob(at(a + da, out=0.020, up=up), (0.013, 0.013, 0.013),
+                                                  subdiv=1), BERRY, 'head'))
     return parts
 
 
