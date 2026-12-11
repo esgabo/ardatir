@@ -24,6 +24,7 @@ tracks:
       - { t: 0.45, x: 0.2, z: -2.0, action: hide }
       - { t: 1, x: 0.2, z: -2.0, action: hide }
   - characterId: gollum
+    model: placeholder   # still Sméagol, a young hobbit; the model is the creature he becomes (#39)
     keyframes:
       - { t: 0, x: -4.5, z: 3, action: idle, thought: { en: "Good company, good water. What more could I want?", es: "Buena compañía, buen río. ¿Qué más podría querer?" } }
       - { t: 0.12, x: -3.5, z: 1.5, action: walk }
