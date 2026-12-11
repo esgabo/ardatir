@@ -109,10 +109,6 @@ THATCH = lp.material('thatch', '#c2a05c')
 THATCH_DARK = lp.material('thatch_dark', '#a2834a')
 TILE_ROOF = lp.material('tile_roof', '#8c5f4a')
 TILE_ROOF_DARK = lp.material('tile_roof_dark', '#6f4a3a')
-PONY = lp.material('pony', '#8a6a4a')
-PONY_DARK = lp.material('pony_dark', '#5e4634')
-PONY_GREY = lp.material('pony_grey', '#a8a39a')
-PONY_BAY = lp.material('pony_bay', '#6e4326')
 FLOWER = {c: lp.material(f'flower_{c}', h) for c, h in (
     ('pink', '#e98aa8'), ('yellow', '#f2c94c'), ('white', '#f4f1e8'), ('red', '#d8503c'),
     ('blue', '#7f96e0'), ('orange', '#ee9a3a'), ('purple', '#a77cc9'))}

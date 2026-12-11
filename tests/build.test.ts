@@ -94,6 +94,16 @@ function glb(json: object): Uint8Array {
   return b;
 }
 
+// Beasts (#283): ponies that stand, walk and carry riders.
+const PONY = 'props/pony/pony.glb';
+const ponyModel = (...clips: string[]): Change => ({ file: `../assets/${PONY}`, write: glb({ scenes: [{}], animations: clips.map((name) => ({ name })), extensionsUsed: ['EXT_meshopt_compression'] }) });
+/** The party's staging with a `beasts` list (`yaml` is its entries). */
+const withBeasts = (yaml: string): Change[] => [ponyModel('idle', 'walk'), { file: `${PARTY}/staging.yaml`, replace: ['tracks:\n', `beasts:\n${yaml}tracks:\n`] }];
+const beast = (extra = '', id = 'pony', at = 'x: -3, z: -3') => `  - id: ${id}\n    model: ${PONY}\n${extra}    keyframes:\n      - { t: 0.2, ${at} }\n      - { t: 0.8, x: 3, z: -3 }\n`;
+const BILBO_RIDES = '    rider: bilbo\n    saddle: 0.6\n    from: 0.5\n';
+/** Bilbo's own keyframes end before he mounts. */
+const BEFORE_MOUNTING: Change = { file: `${PARTY}/staging.yaml`, replace: ['{ t: 1, x: 1, z: 0, action: walk', '{ t: 0.4, x: 1, z: 0, action: walk'] };
+
 /**
  * The fixture's party made fit to claim `animated` (content/README.md, "Status `animated`"):
  * a set, light and camera, a model with its own clip for everything each figure does, and a
@@ -1024,6 +1034,19 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'born after died', changes: [{ file: BUNGO, replace: ['year: 2846', 'year: 2990'] }], error: 'born: after `died`' },
   { name: 'recording start past its end', changes: [{ file: `${PARTY}/audio/en.yaml`, write: 'duration: 20\nstarts: { door: 0, tea: 25 }\n' }, { file: `${PARTY}/audio/en.mp3`, write: '' }], error: 'starts.tea: needs a second within the recording' },
 
+  // Beasts (#283)
+  { name: 'a beast whose model is not a prop', changes: withBeasts(`  - { id: pony, model: ${TEST_MODEL}, keyframes: [ { t: 0, x: 3, z: 3 } ] }\n`), error: 'beasts[0].model: expected a model under props/' },
+  { name: 'a beast with no keyframes', changes: withBeasts(`  - { id: pony, model: ${PONY}, keyframes: [] }\n`), error: 'beasts[0]: expected { id, model, keyframes }' },
+  { name: 'two beasts with one id', changes: withBeasts(beast() + beast('', 'pony', 'x: 5, z: 5')), error: 'beasts[1].id: "pony" is taken' },
+  { name: 'a rider who is not in the event', changes: withBeasts(beast('    rider: mungo\n    saddle: 0.6\n')), error: 'beasts[0].rider: "mungo" is not in the event\'s characters' },
+  { name: 'a rider on two beasts', changes: [...withBeasts(beast(BILBO_RIDES) + beast(BILBO_RIDES, 'cob', 'x: 5, z: 5')), BEFORE_MOUNTING], error: 'beasts[1].rider: "bilbo" already rides "pony"' },
+  { name: 'a rider who cannot sit', changes: withBeasts(beast('    rider: gandalf\n    saddle: 0.6\n')), error: 'beasts[0].rider: "gandalf" is a wizard, and only hobbits and dwarves have a seat' },
+  { name: 'a rider without a saddle', changes: [...withBeasts(beast('    rider: bilbo\n    from: 0.5\n')), BEFORE_MOUNTING], error: 'beasts[0].saddle: how high its back is' },
+  { name: 'a mounting with no rider', changes: withBeasts(beast('    from: 0.5\n')), error: 'beasts[0]: `from` and `saddle` are for a `rider`' },
+  { name: 'a rider with keyframes of their own after mounting', changes: withBeasts(beast(BILBO_RIDES)), error: 'beasts[0].rider: "bilbo" mounts at t = 0.5, and from then the beast says where they are; remove their keyframes from then on' },
+  { name: 'a rider who mounts later with nowhere to mount from', changes: [...withBeasts(beast(BILBO_RIDES)), { file: `${PARTY}/staging.yaml`, replace: ['  - characterId: bilbo\n    keyframes:\n      - { t: 0, x: 0, z: 0, action: idle }\n      - { t: 1, x: 1, z: 0, action: walk, thought: { en: So many dwarves., es: Cuántos enanos. } }\n', ''] }], error: 'beasts[0].from: a rider who mounts after t = 0 needs keyframes of their own before it' },
+  { name: 'animated with a beast that cannot walk', changes: animatedBut(...withBeasts(beast()), ponyModel('idle')), error: `status "animated": beast "pony" needs a "walk" clip in assets/${PONY}` },
+
   // Status `animated`: finished, so nothing may be a placeholder (content/README.md)
   { name: 'animated without a set', changes: animatedBut(without(SET_LINE)), error: 'status "animated" needs a `set`' },
   { name: 'animated without light', changes: animatedBut(without(LIGHT_LINES)), error: 'status "animated" needs `light`' },
@@ -1227,6 +1250,50 @@ describe('geography', () => {
   it('draws a feature from a place only when the place has the line or radius to draw from', () => {
     const r = geo({ file: GEO, replace: ['    place: rivendell   # a round wood: the place\'s own radius', '    place: bag-end'] });
     expect(r.errors.some((e) => e.includes('place "bag-end" has no `line` or `radius`')), errs(r)).toBe(true);
+  });
+});
+
+describe('beasts (#283)', () => {
+  const party = (r: BuildResult) => r.details.find((d) => d.id === 'the-party')!;
+  const bilbo = (r: BuildResult) => party(r).tracks.find((t) => t.characterId === 'bilbo')!.keyframes;
+
+  it('gives a rider the beast\'s way from the moment they mount, seated on its back', () => {
+    const r = buildWith([...withBeasts(beast(BILBO_RIDES)), BEFORE_MOUNTING]);
+    expect(r.errors).toEqual([]);
+    // The beast is half way along at t = 0.5; a hobbit's seat is 0.2 above the feet (SIT_HIP).
+    expect(bilbo(r).slice(2)).toEqual([
+      { t: 0.5, x: 0, z: -3, y: 0.436, action: 'sit', mounted: true, look: { x: 1, z: -3 } },
+      { t: 0.8, x: 3, z: -3, y: 0.436, action: 'sit', mounted: true },
+    ]);
+    expect(party(r).beasts).toEqual([{ id: 'pony', model: `data/models/${PONY}`, rider: 'bilbo', keyframes: [{ t: 0.2, x: -3, z: -3 }, { t: 0.8, x: 3, z: -3 }] }]);
+  });
+
+  it('needs no track of their own from a rider who is mounted from the start', () => {
+    const r = buildWith([...withBeasts(beast('    rider: bilbo\n    saddle: 0.6\n')), { file: `${PARTY}/staging.yaml`, replace: ['  - characterId: bilbo\n    keyframes:\n      - { t: 0, x: 0, z: 0, action: idle }\n      - { t: 1, x: 1, z: 0, action: walk, thought: { en: So many dwarves., es: Cuántos enanos. } }\n', ''] }]);
+    expect(r.errors).toEqual([]);
+    expect(bilbo(r).map((k) => [k.t, k.x, k.mounted])).toEqual([[0, -3, true], [0.2, -3, true], [0.8, 3, true]]);
+  });
+
+  it('raises the seat with a beast on a raised deck', () => {
+    const r = buildWith([...withBeasts(beast(BILBO_RIDES, 'pony', 'x: -3, z: -3').replace('x: 3, z: -3 }', 'x: 3, z: -3, y: 0.2 }')), BEFORE_MOUNTING]);
+    expect(bilbo(r).at(-1)!.y).toBe(0.636);
+  });
+
+  it('counts the beast\'s model in what the event downloads', () => {
+    const r = buildWith(withBeasts(beast() + beast('', 'cob', 'x: 5, z: 5')));
+    const files = party(r).payload.filter((f) => f.src === `data/models/${PONY}`);
+    expect(files).toEqual([{ src: `data/models/${PONY}`, kind: 'model', bytes: expect.any(Number) }]);
+    expect(files[0].bytes).toBeGreaterThan(0);
+  });
+
+  it('warns of two beasts in each other', () => {
+    const r = buildWith(withBeasts(beast() + beast('', 'cob')));
+    expect(r.warnings.join('\n')).toMatch(/(pony and cob|cob and pony) (stand inside|walk through) each other/);
+  });
+
+  it('warns of a key it does not know', () => {
+    const r = buildWith(withBeasts(beast('    colour: bay\n')));
+    expect(r.warnings.join('\n')).toContain('unknown field "colour"');
   });
 });
 

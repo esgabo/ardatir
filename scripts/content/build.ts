@@ -25,6 +25,7 @@ import { factionsInArcs, readArcs, resolveArcTellings, type ArcContext } from '.
 import { battlesByFaction, factionsInArmies, readArmies, readFactions, readSides } from './factions.ts';
 import { deriveFamily, FAMILY_KEYS, type LifeDeclaration, readFamily, readLifeEvents, standsInParentage } from './kin.ts';
 import { checkAnimated } from './animated.ts';
+import { readBeasts } from './beasts.ts';
 import { readGeographies } from './maps.ts';
 import { checkSources, coverNames, partNames, readModel } from './models.ts';
 import { eventPayload } from './payload.ts';
@@ -777,7 +778,7 @@ export function buildContent(contentDir: string): BuildResult {
     const s = r.staging;
     if (!s) continue;
     const sf = path.join(r.dir, 'staging.yaml');
-    keys(sf, s, ['stage', 'duration', 'narration', 'beats', 'tracks', 'armies', 'set', 'light', 'camera', 'reveal', 'kit', 'sound'], 'staging');
+    keys(sf, s, ['stage', 'duration', 'narration', 'beats', 'tracks', 'beasts', 'armies', 'set', 'light', 'camera', 'reveal', 'kit', 'sound'], 'staging');
     const stage = String(s.stage) as StageKind;
     if (!STAGES.includes(stage)) R.error(sf, `stage: one of ${STAGES.join(', ')}`);
     if (!(typeof s.duration === 'number' && s.duration > 0)) R.error(sf, 'duration: seconds, a positive number');
@@ -788,7 +789,7 @@ export function buildContent(contentDir: string): BuildResult {
     const beats = beatTimes(sf, s, r.beatsRaw, 'event.yaml');
 
     // Tracks.
-    const tracks: Track[] = [];
+    let tracks: Track[] = [];
     (Array.isArray(s.tracks) ? s.tracks : []).forEach((tr, i) => {
       if (!isObj(tr) || typeof tr.characterId !== 'string' || !Array.isArray(tr.keyframes)) { R.error(sf, `tracks[${i}]: expected { characterId, keyframes }`); return; }
       if (!r.summary.characters.includes(tr.characterId)) R.error(sf, `tracks[${i}]: "${tr.characterId}" is not in the event's characters`);
@@ -857,6 +858,17 @@ export function buildContent(contentDir: string): BuildResult {
       tracks.push({ characterId: tr.characterId, keyframes: kfs, ...model !== undefined ? { model } : {}, ...becomes ? { becomes } : {} });
     });
 
+    // Ponies and horses, and the way of whoever rides them.
+    const read = readBeasts({
+      error: (msg) => R.error(sf, msg),
+      keys: (o, allowed, what) => keys(sf, o, allowed, what),
+      model: (v, what) => readModel(R, sf, v, what, assetsDir, copies, 'props'),
+      cast: r.summary.characters,
+      character: (id) => characters.find((c) => c.id === id),
+    }, s.beasts, tracks);
+    const { beasts } = read;
+    tracks = read.tracks;
+
     for (const d of aloftDismounts(tracks)) {
       R.error(sf, `${d.rider} gets down in mid-air at keyframes[${d.keyframe}]: "${d.carrier}", which carries them, is not down under them; land the flier first and keep it there until they are off`);
     }
@@ -867,7 +879,7 @@ export function buildContent(contentDir: string): BuildResult {
     // Two figures brushing as they pass is not worth a line; two standing in each other, or one
     // walking through the middle of another, is. Only the five worst, so one crowded scene can't
     // bury the rest of the build.
-    const crowded = crowding(tracks, (id) => charScale.get(id) ?? 1, CROWDING_STEPS)
+    const crowded = crowding(tracks, (id) => charScale.get(id) ?? 1, CROWDING_STEPS, false, undefined, beasts)
       .filter((c) => c.still || c.gap < c.needs * 0.5);
     for (const c of crowded.slice(0, 5)) {
       const how = c.still ? 'stand inside each other' : 'walk through each other';
@@ -1001,7 +1013,7 @@ export function buildContent(contentDir: string): BuildResult {
     r.summary.audio.push(...rec.langs);
 
     r.summary.stage = stage;
-    const detail: EventDetail = { ...r.summary, stage, durationSeconds: Number(s.duration), narration, beats, tracks, ...armies ? { armies } : {}, ...set ? { set } : {}, ...light?.length ? { light } : {}, ...camera?.length ? { camera } : {}, ...reveal?.length ? { reveal } : {}, ...kit?.length ? { kit } : {}, ...sound?.length ? { sound } : {}, audioFiles, payload: [] };
+    const detail: EventDetail = { ...r.summary, stage, durationSeconds: Number(s.duration), narration, beats, tracks, ...beasts ? { beasts } : {}, ...armies ? { armies } : {}, ...set ? { set } : {}, ...light?.length ? { light } : {}, ...camera?.length ? { camera } : {}, ...reveal?.length ? { reveal } : {}, ...kit?.length ? { kit } : {}, ...sound?.length ? { sound } : {}, audioFiles, payload: [] };
     // Every URL in it was put on `copies` by the reader that returned it.
     detail.payload = eventPayload(detail, (c) => characters.find((x) => x.id === c)?.model, (src) => fs.statSync(copies.find((c) => c.to === src)!.from).size);
     if (r.summary.status === 'animated') {

@@ -1,8 +1,10 @@
 // Where a seated figure meets its seat (docs/DESIGN.md §9.2, docs/MODELS.md "Seats"): what a
 // staging keyframe's `y` is worked out from for `sit` and `play`. Pure; tests/seats.test.ts
-// measures the packed models against it.
+// measures the packed models against it. The content build reads it (scripts/content/beasts.ts),
+// so it imports nothing of the browser's.
 
-import { FIGURE_HEIGHT } from './figure.ts';
+/** Height of a figure at `Character.scale` 1: the placeholder's, and a glTF model is scaled to match. */
+export const FIGURE_HEIGHT = 0.82;
 
 /**
  * How high the underside of a seated figure's hips and thighs is above its feet, as a fraction

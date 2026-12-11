@@ -8,7 +8,7 @@ import { checkAnimated } from '../scripts/content/animated.ts';
 import { buildContent } from '../scripts/content/build.ts';
 import { expectNoCrowding, expectReadable } from './helpers/scene.ts';
 
-const FINISHED = ['unexpected-party'];
+const FINISHED = ['unexpected-party', 'bilbo-runs-to-the-green-dragon'];
 
 const root = path.resolve(import.meta.dirname, '..');
 const built = buildContent(path.join(root, 'content'));
