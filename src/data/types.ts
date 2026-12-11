@@ -324,14 +324,15 @@ export interface MapGeography {
 
 /**
  * A side in battles (content/factions/<id>.yaml): who fights together under one banner,
- * reused across battles (the Dwarves of the Iron Hills at Azanulbizar and the Five Armies).
+ * reused across battles (the Dwarves of the Iron Hills at Azanulbizar and the Five Armies). A people
+ * that only ever stands in a crowd (the spiders of Mirkwood) is one too.
  */
 export interface Faction {
   id: string;
   name: LocalizedText;
   /** Banner colour, #rrggbb: chips on pages, the army's figures and banner on a diorama. */
   color: string;
-  /** What they are, as a character kind (elf, man, dwarf, orc, wolf, eagle…): it shapes the army's figures. */
+  /** What they are, as a character kind (elf, man, dwarf, orc, wolf, eagle, spider…): it shapes the army's figures. */
   kind: string;
   summary: LocalizedText;
   /** Characters who lead it (character ids), in any battle. */
@@ -539,7 +540,7 @@ export type ArmySize = (typeof ARMY_SIZES)[number];
 export const ARMY_ACTIONS = ['idle', 'walk', 'run', 'fight'] as const;
 export type ArmyAction = (typeof ARMY_ACTIONS)[number];
 /** Faction kinds a diorama has a look for (src/scene/armies.ts); any other kind is drawn as men, and the build warns. */
-export const ARMY_KINDS = ['elf', 'man', 'dwarf', 'goblin', 'orc', 'hobbit', 'wolf', 'warg', 'eagle'] as const;
+export const ARMY_KINDS = ['elf', 'man', 'dwarf', 'goblin', 'orc', 'hobbit', 'wolf', 'warg', 'eagle', 'spider'] as const;
 export type ArmyKind = (typeof ARMY_KINDS)[number];
 
 /** Where an army's centre is at a moment of an event, and what it is doing. Off the tile = offstage. */
@@ -550,7 +551,7 @@ export interface ArmyKeyframe {
   action?: ArmyAction;
 }
 
-/** A faction's host on a diorama, drawn as a block of small figures in its colour; named characters keep their own tracks. */
+/** A faction's host or crowd on a diorama, drawn as a block of small figures in its colour; named characters keep their own tracks. */
 export interface Army {
   faction: string;
   size: ArmySize;
@@ -753,7 +754,7 @@ export interface EventDetail extends EventSummary {
   narration: NarrationSegment[];
   beats: Beat[];
   tracks: Track[];
-  /** A battle's armies (staging.yaml `armies`), when it has any. */
+  /** A battle's armies, or another event's crowds (staging.yaml `armies`), when it has any. */
   armies?: Army[];
   /** The place built for this event (staging.yaml `set`: a kit model's URL), instead of the generic tile. */
   set?: string;
@@ -829,6 +830,8 @@ export interface ContentIndex {
   factions: Faction[];
   /** Derived: each faction's battles (events whose `sides` name it), in story order. */
   byFaction: Record<string, string[]>;
+  /** Derived: factions that are only ever a crowd: an event's `armies` draws them, and no battle or telling has them. */
+  crowds: string[];
   /**
    * Each character's family (docs/DESIGN.md §3.6, §4.11), derived from the authored `parents`,
    * `spouse`, `betrothed` and `twin` with the reverses marked — exactly as byCharacter and lanes

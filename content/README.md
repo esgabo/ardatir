@@ -531,15 +531,15 @@ The land and water between the places â€” seas, lakes, ranges, rivers, forests â
 one file per map, and every point of it is a place id or a commented `[x, z]`: see "Geography: the
 drawing" in `docs/MAP.md`.
 
-## Factions: sides in battles
+## Factions: sides in battles, and crowds
 
-One file per side, `factions/<id>.yaml`, reused across battles (the Dwarves of the Iron Hills fight at Azanulbizar and at the Five Armies):
+One file per side or people, `factions/<id>.yaml`, reused across events (the Dwarves of the Iron Hills fight at Azanulbizar and at the Five Armies):
 
 ```yaml
 id: elves-of-mirkwood
 name: { en: Elves of Mirkwood, es: Elfos del Bosque Negro }   # plural, as a host is named
-color: "#2f7a5c"           # banner colour: chips on pages, the army and its banner on a diorama
-kind: elf                  # a character kind (elf, man, dwarf, goblin, orc, wolf, eagle...): shapes the army's figures
+color: "#2f7a5c"           # banner colour: chips on pages, the army's figures and its banner on a diorama
+kind: elf                  # a character kind (elf, man, dwarf, goblin, orc, wolf, eagle, spider...): shapes the army's figures
 summary: { en: ..., es: ... }
 leaders: [ thranduil ]     # optional, character ids, in any battle
 ```
@@ -554,13 +554,13 @@ sides:
   - [ goblins-of-the-misty-mountains, wargs ]
 ```
 
-The build checks every id, that no faction is on two sides, and that leaders are known characters; it warns about a faction in no battle. Pages and the time cursor say the sides in words (*Men of Dale and Dwarves of Erebor against Easterlings*), and the sidebar's search finds a faction's battles (`index.byFaction`).
+The build checks every id, that no faction is on two sides, and that leaders are known characters; it warns about a faction that is in no battle, no event's `armies` and no arc's `hosts`. Pages and the time cursor say the sides in words (*Men of Dale and Dwarves of Erebor against Easterlings*), and the sidebar's search finds a faction's battles (`index.byFaction`; a faction that is only ever a crowd is not offered).
 
-**Armies** in `staging.yaml` place each faction's host on the diorama as a block of small figures in its colour, with a banner; named characters keep their own tracks and lead them:
+**Armies** in `staging.yaml` place a faction on the diorama as a block of small figures in its colour. In a battle they are its hosts, each with a banner; named characters keep their own tracks and lead them:
 
 ```yaml
 armies:
-  - faction: goblins-of-the-misty-mountains   # must be on one of the event's sides
+  - faction: goblins-of-the-misty-mountains   # in a battle, must be on one of the event's sides
     size: large                               # small | medium | large: how many figures
     keyframes:
       - { t: 0, x: -13, z: -13 }              # off the tile = offstage
@@ -568,4 +568,6 @@ armies:
       - { t: 0.62, x: -2.9, z: -3.6, action: fight }
 ```
 
-An army's keyframes give its centre. **Its `action` says what it does on the way to that keyframe**: `walk` or `run` there, or wait (`idle`, the default) or `fight` where it stands, so `{ t: 0.62, action: fight }` after an arrival means it fights from the moment it arrives. The block faces the way it last marched (before it first moves, the way it will), and wheels round when it turns. Figures past the tile's edge are not drawn, so a host marches on and off. Wolves run in packs and eagles fly over the field, by `kind`.
+An army's keyframes give its centre. **Its `action` says what it does on the way to that keyframe**: `walk` or `run` there, or wait (`idle`, the default) or `fight` where it stands, so `{ t: 0.62, action: fight }` after an arrival means it fights from the moment it arrives. The block faces the way it last marched (before it first moves, the way it will), and wheels round when it turns. Figures past the tile's edge are not drawn, so a host marches on and off. Wolves run in packs, eagles fly over the field and spiders scuttle low, by `kind`. On an event with a `set`, they stand on the kit's ground.
+
+**Crowds.** In an event that is no battle (no `sides`), `armies` draws any known faction as a body of people: goblins in their town, guards in a hall, spiders in a wood. The keys are the same; no banner flies, and the event is not counted among the faction's battles. A faction that is only ever a crowd, like `spiders-of-mirkwood`, needs no battle.

@@ -1,0 +1,9 @@
+id: spiders-of-mirkwood
+name: { en: Spiders of Mirkwood, es: Arañas del Bosque Negro }
+color: "#4a3552"
+kind: spider
+# Hobbit ch. 8: the great spiders of the dark wood, which speak among themselves and hang what they
+# catch from the branches. A crowd in a diorama's `armies`, not a side in any battle.
+summary:
+  en: "Great spiders that string their webs across the dark of Mirkwood and hang what they catch from the branches."
+  es: "Arañas enormes que tienden sus telas en la oscuridad del Bosque Negro y cuelgan de las ramas lo que atrapan."

@@ -16,7 +16,7 @@ import { sayHint } from './learn';
 import { momentLabel } from './format';
 import { momentOfEvent, parseMoment } from './moment';
 import { MOMENTS } from './moments';
-import { factionChip } from './sides';
+import { factionChip, sideFactions } from './sides';
 import { shortcutLabel, type TimeState } from './timeCursor';
 
 export const VIEWS = ['ages', 'time', 'stories', 'lives', 'books', 'places'] as const;
@@ -482,7 +482,7 @@ export class Sidebar {
     const events = index.events.filter((e) => hit(tr(e.title, L))).slice(0, 20);
     const chars = index.characters.filter((c) => hit(tr(c.name, L))).slice(0, 12);
     const places = index.places.filter((p) => hit(tr(p.name, L))).slice(0, 12);
-    const factions = (index.factions ?? []).filter((x) => hit(tr(x.name, L))).slice(0, 8);
+    const factions = sideFactions(index.factions ?? [], index.crowds ?? []).filter((x) => hit(tr(x.name, L))).slice(0, 8);
     const box = h('div', { class: 'results' });
     if (!events.length && !chars.length && !places.length && !factions.length) { box.append(h('p', { class: 'sb-empty' }, this.L('noResults'))); return box; }
     if (events.length) box.append(h('div', { class: 'sb-section' }, this.L('resultsEvents')), this.eventList(events));
