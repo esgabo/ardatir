@@ -68,7 +68,12 @@ def robe_weights(co):
         return lp.blend_weights([(1.0, 'hips'), (1.12, 'spine'), (1.2, 'spine'), (1.32, 'chest')])(co)
     a = min(1.0, (0.95 - z) / 0.85) * 0.85
     left = min(1.0, max(0.0, 0.5 + co.x / 0.16))
-    return {'hips': 1 - a, 'thigh.L': a * left, 'thigh.R': a * (1 - left)}
+    # Below the knee the skirt goes with the shin, so it falls with the legs of one sitting or
+    # curled asleep: weighted to the thighs alone it ran straight on past a bent knee.
+    s = min(1.0, max(0.0, (0.62 - z) / 0.22))
+    return {'hips': 1 - a,
+            'thigh.L': a * left * (1 - s), 'thigh.R': a * (1 - left) * (1 - s),
+            'shin.L': a * left * s, 'shin.R': a * (1 - left) * s}
 
 
 def robe():
