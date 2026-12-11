@@ -49,6 +49,16 @@ function riding(ks: readonly Keyframe[], i: number): boolean {
 }
 
 /** Sample a character's track at normalised time t (0 → 1). Pure, so the scrubber can jump anywhere. */
+/** The model of `becomes` in force at `t`; undefined where the track's usual one is. */
+export function modelAt(track: Track, t: number): string | undefined {
+  let model: string | undefined;
+  for (const entry of track.becomes ?? []) {
+    if (entry.t > t) break;
+    model = entry.model;
+  }
+  return model;
+}
+
 export function samplePose(track: Track, t: number): Pose {
   const ks = track.keyframes;
   if (ks.length === 0) return { x: 0, z: 0, y: 0, heading: 0, action: 'idle', moving: false };

@@ -795,17 +795,26 @@ export function buildContent(contentDir: string): BuildResult {
       keys(sf, tr, ['characterId', 'keyframes', 'model', 'becomes'], `tracks[${i}]`);
       // This event's own model for the character (Bilbo in a barrel), instead of their usual one.
       const model = tr.model === undefined ? undefined : readModel(R, sf, tr.model, `tracks[${i}].model`, assetsDir, copies, 'characters');
-      // A second model from a moment onwards: the trolls caught by the dawn.
+      // Other models from a moment onwards: the trolls caught by the dawn, a dwarf in a barrel.
+      // A list, or one `{ t, model }`; in a list, an entry without a model goes back to the usual.
       let becomes: Track['becomes'];
       if (tr.becomes !== undefined) {
-        const b = tr.becomes;
-        if (!isObj(b) || typeof b.t !== 'number' || b.t < 0 || b.t > 1) {
-          R.error(sf, `tracks[${i}].becomes: expected { t: 0–1, model }`);
-        } else {
-          keys(sf, b, ['t', 'model'], `tracks[${i}].becomes`);
-          const m = readModel(R, sf, b.model, `tracks[${i}].becomes.model`, assetsDir, copies, 'characters');
-          if (m) becomes = { t: b.t, model: m };
-        }
+        const at = `tracks[${i}].becomes`, list = Array.isArray(tr.becomes);
+        const entries: unknown[] = Array.isArray(tr.becomes) ? tr.becomes : [tr.becomes];
+        if (!entries.length) R.error(sf, `${at}: a list of { t, model? }`);
+        let before = -1;
+        entries.forEach((b, j) => {
+          const what = list ? `${at}[${j}]` : at;
+          if (!isObj(b) || typeof b.t !== 'number' || b.t < 0 || b.t > 1 || (!list && b.model === undefined)) {
+            R.error(sf, `${what}: expected { t: 0–1, ${list ? 'model?' : 'model'} }`);
+            return;
+          }
+          if (b.t <= before) R.error(sf, `${what}.t: must rise`);
+          before = b.t;
+          keys(sf, b, ['t', 'model'], what);
+          const m = b.model === undefined ? undefined : readModel(R, sf, b.model, `${what}.model`, assetsDir, copies, 'characters');
+          if (b.model === undefined || m) (becomes ??= []).push({ t: b.t, ...m ? { model: m } : {} });
+        });
       }
       const kfs: Keyframe[] = [];
       let lt = -1;
