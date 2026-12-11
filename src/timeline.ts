@@ -75,16 +75,17 @@ export function samplePose(track: Track, t: number): Pose {
   const ay = a.y ?? 0, by = b.y ?? 0;
   const y = ay + (by - ay) * u;
   const dx = b.x - a.x, dz = b.z - a.z;
-  // A move flies if the keyframe it is going to says so. Nobody walks seated, so one who sits at
-  // both ends is carried. Either leaves the ground, and can go straight up.
+  // A move flies if the keyframe it is going to says so. Nobody walks seated or laid out, so one
+  // who sits, or lies (a body borne to its tomb), at both ends is carried. Either leaves the
+  // ground, and can go straight up.
   const flies = b !== a && b.action === 'fly';
-  const carried = b !== a && a.action === 'sit' && b.action === 'sit';
+  const carried = b !== a && (a.action === 'sit' || a.action === 'lie') && b.action === a.action;
   const moving = span > 0 && u < 1 && (Math.hypot(dx, dz) > 1e-3 || ((flies || carried) && Math.abs(by - ay) > 1e-3));
 
   let thought: LocalizedText | undefined;
   for (let k = 0; k <= i; k++) if (ks[k].thought) thought = ks[k].thought;
 
-  const gait = flies ? 'fly' : carried ? 'sit' : a.action === 'hide' && b.action === 'hide' ? 'hide' : b.action === 'run' ? 'run' : 'walk';
+  const gait = flies ? 'fly' : carried ? a.action! : a.action === 'hide' && b.action === 'hide' ? 'hide' : b.action === 'run' ? 'run' : 'walk';
 
   const action = moving ? gait : (a.action ?? 'idle');
 
@@ -92,7 +93,7 @@ export function samplePose(track: Track, t: number): Pose {
     x, z, y,
     heading: Math.atan2(dx, dz),
     action,
-    ...action === 'fly' || (action === 'sit' && riding(ks, i)) ? { aloft: true } : {},
+    ...action === 'fly' || (action === 'sit' && riding(ks, i)) || (action === 'lie' && moving) ? { aloft: true } : {},
     thought,
     moving,
     ...moving && (flies || carried) ? { flight: { ax: a.x, ay, az: a.z, bx: b.x, by, bz: b.z, u } } : {},
@@ -153,7 +154,7 @@ export function aloftDismounts(tracks: readonly Track[]): AloftDismount[] {
     for (let k = 0; k < ks.length - 1; k++) {
       const from = ks[k], to = ks[k + 1];
       // A way down: it goes somewhere from above the ground, neither flying nor still riding.
-      if (!goes(from, to) || !((from.y ?? 0) > 0) || to.action === 'fly' || (from.action === 'sit' && to.action === 'sit')) continue;
+      if (!goes(from, to) || !((from.y ?? 0) > 0) || to.action === 'fly' || ((from.action === 'sit' || from.action === 'lie') && to.action === from.action)) continue;
       // The seat they got up from: this keyframe, or an earlier one if they have only stood since.
       let seat = k;
       while (seat > 0 && ks[seat].action !== 'sit' && !goes(ks[seat - 1], ks[seat])) seat--;
@@ -227,15 +228,18 @@ function turnBetween(a: number, b: number): number {
 /**
  * Which way a figure faces at t: along its latest move, turning smoothly (the short way round,
  * over `turn` seconds) each time it sets off in a new direction, and keeping that heading while
- * it stands, unless a keyframe says where to `look` (a seated figure facing the fire). One laid
- * out (`lie`) is turned away from its `look`, so that, tipped onto its back, its head is toward it
- * (src/scene/sleep.ts). Facing +Z
+ * it stands, unless a keyframe says where to `look` (a seated figure facing the fire). Facing +Z
  * (0) until it first moves or looks. A function of t alone, unlike remembering the
  * last frame's heading, so a deep link or a scrub back faces the same way.
+ *
+ * One laid out (`lie`) has its head toward the `look` of its keyframe, and is never turned round
+ * to get there: facing away from the look (or turned at most a quarter to do so) it tips back
+ * onto it; facing toward it, it turns to the look and falls forward, `ahead`
+ * (src/scene/sleep.ts rolls it onto its back on the way down). Carried, it keeps the way it lay.
  */
-export function headingAt(track: Track, t: number, eventSeconds: number, turn = TURN_SECONDS): number {
+export function facingAt(track: Track, t: number, eventSeconds: number, turn = TURN_SECONDS): { heading: number; ahead: boolean } {
   const ks = track.keyframes;
-  let from = 0, to = 0, since = -Infinity;
+  let from = 0, to = 0, since = -Infinity, ahead = false;
   const at = (time: number) => {
     const u = turn > 0 && eventSeconds > 0 ? ((time - since) * eventSeconds) / turn : 1;
     return from + turnBetween(from, to) * smooth(u);
@@ -247,13 +251,31 @@ export function headingAt(track: Track, t: number, eventSeconds: number, turn = 
     since = time;
   };
   for (let k = 0; k < ks.length && ks[k].t <= t; k++) {
+    const { action, look, x, z, t: now } = ks[k];
+    const lying = action === 'lie' || action === 'sleep';
+    const was = lying && k > 0 ? samplePose(track, now - 1e-9).action : undefined;
+    const down = was === 'lie' || was === 'sleep';
+    if (lying && !down) ahead = false;
     // A keyframe that says where to look turns the figure there from that moment, standing or
     // not; a move from the same keyframe then takes the heading back.
-    const look = ks[k].look;
-    if (look && Math.hypot(look.x - ks[k].x, look.z - ks[k].z) > 1e-3) turnTo(Math.atan2(look.x - ks[k].x, look.z - ks[k].z) + (ks[k].action === 'lie' ? Math.PI : 0), ks[k].t);
-    if (k < ks.length - 1 && moves(track, k)) turnTo(Math.atan2(ks[k + 1].x - ks[k].x, ks[k + 1].z - ks[k].z), ks[k].t);
+    if (look && Math.hypot(look.x - x, look.z - z) > 1e-3) {
+      const toward = Math.atan2(look.x - x, look.z - z);
+      if (action !== 'lie') turnTo(toward, now);
+      else if (now <= 0) { to = from = toward + Math.PI; since = -Infinity; } // laid out from the start
+      else {
+        if (!down) ahead = Math.abs(turnBetween(at(now), toward)) < Math.PI / 2 - 1e-6;
+        turnTo(ahead ? toward : toward + Math.PI, now);
+      }
+    }
+    const carried = action === 'lie' && ks[k + 1]?.action === 'lie';
+    if (k < ks.length - 1 && moves(track, k) && !carried) turnTo(Math.atan2(ks[k + 1].x - x, ks[k + 1].z - z), now);
   }
-  return at(t);
+  return { heading: at(t), ahead };
+}
+
+/** The heading alone (`facingAt`). */
+export function headingAt(track: Track, t: number, eventSeconds: number, turn = TURN_SECONDS): number {
+  return facingAt(track, t, eventSeconds, turn).heading;
 }
 
 /**
