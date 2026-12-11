@@ -724,6 +724,13 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
   // its event out of this list; nothing else leaves it.
   const AWAITING_STAGING = ['captured-in-goblin-town']; // #288
 
+  // The list is for what is off pace and nobody has retimed yet. When #288 stages Goblin-town,
+  // this fails: delete the id from AWAITING_STAGING (and this guard with it, if it is empty).
+  it.each(AWAITING_STAGING)('%s is still a kit event and still off pace: take it off AWAITING_STAGING once it is staged', (id) => {
+    expect(events.map((e) => e.id)).toContain(id);
+    expect(offPace(event(id)).length).toBeGreaterThan(0);
+  });
+
   it.each(events.map((e) => e.id).filter((id) => !AWAITING_STAGING.includes(id)))(
     '%s: walks are 1.0 to 1.6 m/s and runs 1.6 to 4.5, in every passage, muted or heard', (id) => {
       expect(walks(event(id)).length).toBeGreaterThan(0);
