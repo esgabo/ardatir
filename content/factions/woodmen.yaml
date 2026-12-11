@@ -1,0 +1,9 @@
+id: woodmen
+name: { en: Woodmen, es: Hombres del Bosque }
+color: "#62804a"
+kind: man
+# Hobbit ch. 6: the woodmen who had begun to settle again between the mountains and Mirkwood, whom
+# the goblins and wargs meant to raid. Drawn here only as a crowd: Beorn's Yule guests (ch. 18).
+summary:
+  en: "Men who have come back to live between the Misty Mountains and Mirkwood, clearing the woods and building their villages there."
+  es: "Hombres que han vuelto a vivir entre las Montañas Nubladas y el Bosque Negro, abriendo claros y levantando allí sus aldeas."
