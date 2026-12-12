@@ -10,7 +10,7 @@ import { expectNoCrowding, expectReadable } from './helpers/scene.ts';
 
 const FINISHED = [
   'unexpected-party', 'bilbo-runs-to-the-green-dragon', 'roast-mutton', 'guests-of-beorn', 'yule-at-beorns',
-  'elrond-reads-the-moon-letters', 'return-to-rivendell', 'meeting-in-bree', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'rescued-by-the-eagles', 'spiders-of-mirkwood', 'prisoners-of-the-elvenking',
+  'elrond-reads-the-moon-letters', 'return-to-rivendell', 'meeting-in-bree', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'rescued-by-the-eagles', 'spiders-of-mirkwood', 'prisoners-of-the-elvenking', 'barrels-out-of-bond',
 ];
 
 const root = path.resolve(import.meta.dirname, '..');

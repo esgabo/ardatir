@@ -430,7 +430,8 @@ export interface Crowding {
  * `ground` is the height of the ground under (x, z), which a flier's level is read against
  * (`poseHeight`). The build has no kit's ground and takes it for level; the kit tests pass it.
  *
- * A rider `sit`ting on another figure's own spot, above it, is carried by it and does not crowd it.
+ * A rider `sit`ting on another figure's own spot, above it, is carried by it and does not crowd it, if that figure walks or sits
+ * (a barrel afloat); over one who stands, talks, lies or sleeps he is in him, and it is found.
  *
  * `beasts` are looked at too, under their ids. A rider on one is not (the beast stands for them),
  * and nobody crowds their own mount, getting on included.
@@ -460,10 +461,11 @@ export function crowding(
     const r = BEAST_RADIUS * (b.scale ?? 1), half = BEAST_HALF * (b.scale ?? 1);
     return { pose, r, half, ax: Math.sin(h) * half, az: Math.cos(h) * half };
   };
-  // A rider on a walking carrier (Bilbo on a dwarf's barrel, docs/MODELS.md "Barrels"; the barrel itself is walking or at rest): `sit`, up
-  // on the carrier's own spot, higher than it. Nobody else stands that exactly on another figure.
+  // A rider on a carrier (Bilbo on a dwarf's barrel, docs/MODELS.md "Barrels"): `sit`, up on the carrier's own spot, higher
+  // than it, and the carrier itself afloat (`walk` while it drifts, `sit` at rest). A figure seated over one who stands,
+  // talks, lies or sleeps is in him, not on him.
   const astride = (r: { pose: Pose; height: number }, c: { pose: Pose; height: number }) =>
-    r.pose.action === 'sit' && r.height > c.height + 0.05 &&
+    r.pose.action === 'sit' && (c.pose.action === 'walk' || c.pose.action === 'sit') && r.height > c.height + 0.05 &&
     Math.hypot(r.pose.x - c.pose.x, r.pose.z - c.pose.z) <= 0.05;
   const mounts = new Set(beasts.flatMap((b) => (b.rider ? [`${b.id}|${b.rider}`, `${b.rider}|${b.id}`] : [])));
   const seen = new Map<string, number>();

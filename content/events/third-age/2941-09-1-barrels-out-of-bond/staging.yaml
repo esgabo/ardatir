@@ -1,50 +1,56 @@
-# Scene brief (#245). The Hobbit ch. 9.
+# Scene brief (#245), staged in #294. The Hobbit ch. 9. (tests/barrels-out-of-bond.test.ts says who is where.)
 #
-# Tile: the cellars under the Elvenking's halls: the cells' end of a passage, racks of wine and a
-#   table where the butler and the chief of the guards sit with a jug, a ring of keys, rows of
-#   barrels and straw, the great trapdoor, the dark stream below it, and the water-gate with its
-#   portcullis out to the forest river (ch. 9).
+# Tile: the cellars under the Elvenking's halls, as the kit has them (#275, narrowed in #294): the hall's
+#   corridor comes down at the north-west into a cellar of flagstones; at its south-west the butler's
+#   table and the captain's chair with his ring of keys; east of them the floor where the dwarves are
+#   packed into their barrels; then the great trapdoor over the dark stream, which runs out through the
+#   water-gate to the forest river; the cells' passage and Thorin's deeper cell lie to the north behind
+#   the hall. The bank beyond the gate's mouth, on the river's far side, is where the raft is made.
 #
-# Off the tile: the elves' feast upstairs is told. The raft's drift down to the Long Lake is told as
-#   the barrels leave the tile; the raft is shown made at a shallow bank by the gate's mouth.
+# Off the tile: the elves' feast upstairs is told, and so are the empty barrels rolled to the trapdoor
+#   before the scene (the only barrels shown are the ones the dwarves are packed into). The raft's drift
+#   down to the Long Lake is told as the barrels bunch at the bank; the raft is shown made, not shown
+#   leaving.
 #
 # Order: passage by passage.
-#   cellars: Bilbo, wearing the ring (#251), watches the empty barrels rolled to the trapdoor.
-#   wine: the butler and the chief of the guards drink and fall asleep at the table; Bilbo takes the
-#     keys.
-#   barrels: he lets the dwarves out of their cells, Balin first and Thorin last, and packs them in
-#     barrels with straw, shutting each lid.
-#   last: the elves come, singing, and roll the barrels through the trapdoor; Bilbo seizes the
-#     last one and goes with it, nobody being left to shut him in.
-#   river: the barrels bump under the portcullis, which is raised, and out into the dark river,
-#     Bilbo riding one.
-#   raft: elves at the bank pole the barrels together and rope them into a raft.
+#   cellars: Bilbo, wearing the ring throughout (#251: unseen), comes down from the hall into the
+#     cellar and watches the table.
+#   wine: the butler and the captain of the guard are at the table with their jug, dozing (they stay
+#     standing there, as `size: one` armies: the platform has no sleeping elf yet, see the PR); Bilbo
+#     takes the keys from the chair and goes back up through the hall to the cells.
+#   barrels: he goes along the passage, a key turned at each pair of doors (Balin first, Thorin last, at
+#     the end); the dwarves go one after another to the cellar and wait, each at his place, on the
+#     floor west of the trapdoor.
+#   last: Bilbo follows Thorin down, goes between the rows and packs each dwarf into a barrel (a cut:
+#     `becomes`, no lid is shown shut); the elves come down and tip the barrels, one after another,
+#     through the trapdoor, Balin's last; Bilbo, with nobody left to pack him, goes after it and gets
+#     astride as it falls (a one-frame carried hop: DESIGN, docs/MODELS.md "Barrels").
+#   river: the barrels float out down the channel under the water-gate, which stands open, to the forest
+#     river, Bilbo riding.
+#   raft: they bunch below the gate in the bay, and two elves from the far bank take them in tow.
 #
 # Hour: cellars to last underground, torchlit (`firelight`); river night; raft dawn.
 #
-# Cast: bilbo (characters/bilbo/bilbo-travel.glb) and the thirteen dwarves (characters/<id>/<id>.glb,
-#   existing), the dwarves becoming barrels (assets/props/barrel/barrel.glb) and Bilbo
-#   characters/bilbo/bilbo-astride.glb when he rides: a rider on the dwarf's barrel, `sit` on that
-#   dwarf's keyframes (docs/MODELS.md "Barrels"; #256, #268). Crowds: the butler,
-#   guards and raft-elves (elves-of-mirkwood) as armies (#253). Props: barrels, straw, jug and
-#   cups, the keys, the trapdoor and portcullis (kit).
+# Cast: bilbo (characters/bilbo/bilbo-travel.glb, then bilbo-astride.glb when he rides) and the thirteen
+#   dwarves (characters/<id>/<id>.glb), each becoming props/barrel/barrel.glb (`becomes`, #268, #256).
+#   Crowds (#253, elves-of-mirkwood, `size: one`): the butler and the captain (unarmed), two elves
+#   at the trapdoor and two on the far bank. Props: the kit's table, chair, trapdoor, water-gate and
+#   the ring of keys (`sink-keys`, taken in the wine passage).
 stage: diorama
-duration: 73
+duration: 76
 narration:
   cellars: 0
-  wine: 0.15
-  barrels: 0.35
-  last: 0.488
-  river: 0.689
+  wine: 0.155
+  barrels: 0.345
+  last: 0.5
+  river: 0.69
   raft: 0.85
 beats:
-  wine: 0.15
-  barrels: 0.35
-  last: 0.488
+  wine: 0.155
+  barrels: 0.345
+  last: 0.5
   raft: 0.85
 set: kits/elvenking-halls/elvenkings-halls.glb
-# Light, covers and fires (the brief's hours): the lids stay lifted so the whole tile can be watched, and the
-# braziers burn throughout.
 light:
   - { t: 0, preset: firelight }
   - { t: 0.689, preset: night }
@@ -54,172 +60,482 @@ reveal:
   - { t: 0, cover: cells, amount: 1 }
   - { t: 0, cover: cellar, amount: 1 }
 camera:
-  - { t: 0, x: 1.4, z: 1.8, width: 9.4, portrait: 5.8 }
-  - { t: 0.15, x: 0.6, z: 1.6, width: 8.4, portrait: 5.2 }
-  - { t: 0.35, x: 0.4, z: 0.0, width: 11.0, portrait: 6.0 }
-  - { t: 0.488, x: 2.0, z: 1.6, width: 9.0, portrait: 5.6 }
-  - { t: 0.689, x: 3.9, z: 3.6, width: 8.0, portrait: 5.0 }
-  - { t: 0.85, x: 3.2, z: 4.8, width: 8.6, portrait: 5.4 }
+  - { t: 0, x: 0, z: 0, width: 7.6, portrait: 4.8 }
+  - { t: 0.04, x: 0, z: 0, width: 7.6, portrait: 4.8 }
+  - { t: 0.08, x: 0, z: 0, width: 7.6, portrait: 4.8 }
+  - { t: 0.12, x: 0, z: 0, width: 7.6, portrait: 4.8 }
+  - { t: 0.16, x: 0, z: -0.1, width: 7.6, portrait: 4.8 }
+  - { t: 0.2, x: -0.1, z: -0.1, width: 7.6, portrait: 4.8 }
+  - { t: 0.24, x: -0.3, z: -0.3, width: 7.6, portrait: 4.8 }
+  - { t: 0.28, x: -0.3, z: -1.4, width: 7.6, portrait: 5.6 }
+  - { t: 0.32, x: 0.8, z: -1.4, width: 7.8, portrait: 6.4 }
+  - { t: 0.36, x: 1.7, z: -1.9, width: 8.4, portrait: 7.2 }
+  - { t: 0.4, x: 1.7, z: -1, width: 9.4, portrait: 7.4 }
+  - { t: 0.44, x: 1.7, z: -1.1, width: 9.4, portrait: 7.2 }
+  - { t: 0.48, x: 1.7, z: -1.1, width: 9.4, portrait: 6.8 }
+  - { t: 0.52, x: 1.3, z: -1.5, width: 11.2, portrait: 6.2 }
+  - { t: 0.56, x: 1.3, z: -1.5, width: 11.2, portrait: 6.2 }
+  - { t: 0.6, x: 1.5, z: -1.2, width: 10.2, portrait: 6.2 }
+  - { t: 0.64, x: 2.1, z: -0.6, width: 8.4, portrait: 6.2 }
+  - { t: 0.68, x: 2.3, z: 1.9, width: 8, portrait: 4.8 }
+  - { t: 0.72, x: 4.3, z: 4, width: 12.8, portrait: 4.8 }
+  - { t: 0.76, x: 3.6, z: 4.7, width: 12.8, portrait: 6.2 }
+  - { t: 0.8, x: 3.4, z: 4.7, width: 12.4, portrait: 6 }
+  - { t: 0.84, x: 2.5, z: 4.2, width: 10.6, portrait: 5.6 }
+  - { t: 0.88, x: 2.5, z: 4.2, width: 10.6, portrait: 5.6 }
+  - { t: 0.92, x: 2.5, z: 4.2, width: 10.6, portrait: 5.6 }
+  - { t: 0.96, x: 2.5, z: 4.2, width: 10.6, portrait: 5.6 }
+  - { t: 1, x: 2.5, z: 4.2, width: 10.6, portrait: 5.6 }
 kit:
   - { t: 0, part: burn-brazier-a, amount: 1 }
   - { t: 0, part: burn-brazier-b, amount: 1 }
   - { t: 0, part: burn-brazier-c, amount: 1 }
   - { t: 0, part: sink-keys, amount: 0 }
-  - { t: 0.19, part: sink-keys, amount: 0 }
-  - { t: 0.21, part: sink-keys, amount: 1 }
+  - { t: 0.1585, part: sink-keys, amount: 0 }
+  - { t: 0.173, part: sink-keys, amount: 1 }
 tracks:
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb
+    becomes:
+      - { t: 0.795, model: characters/bilbo/bilbo-astride.glb }
     keyframes:
-      - { t: 0.0, x: -1.25, z: 0.5, action: idle, thought: { en: "Empty barrels go into the river. I have an idea.", es: "Los barriles vacíos van al río. Se me ocurre una idea." } }
-      - { t: 0.15, x: 0.1, z: 1.8, action: hide, thought: { en: "Two sleepers and a ring of keys. How kind of them.", es: "Dos dormidos y un manojo de llaves. Qué amables." } }
-      - { t: 0.274, x: -1.2, z: -0.4, action: walk }
-      - { t: 0.31, x: -0.9, z: -3.4, action: walk }
-      - { t: 0.35, x: 4.3, z: -3.4, action: talk, thought: { en: "Quietly now. One at a time.", es: "Con calma. De uno en uno." } }
-      - { t: 0.438, x: 4.3, z: -3.4, action: hide }
-      - { t: 0.452, x: 5.9, z: 1.5, action: hide }
-      - { t: 0.488, x: 5.9, z: 1.5, action: hide, thought: { en: "There are no more barrels. Nobody left to pack me!", es: "¡No quedan barriles! ¡Nadie me va a meter a mí!" } }
-      - { t: 0.555, x: 5.9, z: 1.5, action: hide }
-      - { t: 0.689, x: 6.4, z: 5.0, action: hide, thought: { en: "Cold, wet, and holding on for dear life.", es: "Frío, empapado y agarrado como puedo." } }
-      - { t: 0.85, x: 5.5, z: 5.2, action: hide }
+      - { t: 0, x: -1.15, z: -1.6, action: walk, unseen: true }
+      - { t: 0.024, x: -1.15, z: 0.5, action: walk }
+      - { t: 0.0306, x: -1, z: 1.05, action: walk, thought: { en: "Wine, barrels, and a trapdoor over the river. I have an idea.", es: "Vino, barriles y una trampilla sobre el río. Se me ocurre una idea." } }
+      - { t: 0.1132, x: -1, z: 1.05, action: idle }
+      - { t: 0.1325, x: 0.4, z: 1.05, action: walk }
+      - { t: 0.1519, x: 0.42, z: 2.45, action: walk, look: { x: -0.05, z: 2.5 }, thought: { en: "Two sleepers and a ring of keys. How kind of them.", es: "Dos dormidos y un manojo de llaves. Qué amables." } }
+      - { t: 0.1756, x: 0.42, z: 2.45, action: idle }
+      - { t: 0.1932, x: 0.4, z: 1.05, action: walk }
+      - { t: 0.2126, x: -1.15, z: 1, action: walk }
+      - { t: 0.2339, x: -1.15, z: -0.7, action: walk }
+      - { t: 0.2665, x: -1.1, z: -3.3, action: walk }
+      - { t: 0.291, x: 0.85, z: -3.4, action: walk }
+      - { t: 0.2982, x: 0.85, z: -3.4, action: talk }
+      - { t: 0.3082, x: 1.65, z: -3.4, action: walk }
+      - { t: 0.3155, x: 1.65, z: -3.4, action: talk }
+      - { t: 0.3255, x: 2.45, z: -3.4, action: walk }
+      - { t: 0.3327, x: 2.45, z: -3.4, action: talk }
+      - { t: 0.3427, x: 3.25, z: -3.4, action: walk }
+      - { t: 0.35, x: 3.25, z: -3.4, action: talk }
+      - { t: 0.36, x: 4.05, z: -3.4, action: walk }
+      - { t: 0.3672, x: 4.05, z: -3.4, action: talk }
+      - { t: 0.3773, x: 4.85, z: -3.4, action: walk }
+      - { t: 0.3845, x: 4.85, z: -3.4, action: talk }
+      - { t: 0.3895, x: 5.25, z: -3.4, action: walk }
+      - { t: 0.4152, x: 5.25, z: -3.4, action: talk }
+      - { t: 0.425, x: 4.5, z: -3.4, action: walk }
+      - { t: 0.4935, x: -0.7, z: -3.4, action: walk }
+      - { t: 0.4994, x: -1.1, z: -3.2, action: walk }
+      - { t: 0.5323, x: -1.15, z: -0.7, action: walk }
+      - { t: 0.5467, x: -1.2, z: 0.4, action: walk }
+      - { t: 0.5525, x: -0.9, z: 0.72, action: walk }
+      - { t: 0.5617, x: -0.2, z: 0.72, action: walk }
+      - { t: 0.6128, x: -0.2, z: 0.72, action: idle }
+      - { t: 0.6242, x: 0.35, z: 1.5, action: walk }
+      - { t: 0.6559, x: 3, z: 1.5, action: walk }
+      - { t: 0.6702, x: 3, z: 2.7, action: walk }
+      - { t: 0.7037, x: 0.2, z: 2.7, action: walk }
+      - { t: 0.7247, x: 0.2, z: 0.95, action: walk, thought: { en: "There are no more barrels. Nobody left to pack me!", es: "¡No quedan barriles! ¡Nadie me va a meter a mí!" } }
+      - { t: 0.7495, x: 0.2, z: 0.95, action: idle }
+      - { t: 0.7825, x: 2.7, z: 1.1, action: walk }
+      - { t: 0.7884, x: 2.7, z: 1.55, action: walk }
+      - { t: 0.7937, x: 2.7, z: 1.55, action: idle, look: { x: 3.6, z: 2 }, unseen: true }
+      - { t: 0.795, x: 2.7, z: 1.55, y: -0.05, action: sit, look: { x: 3.6, z: 2 }, unseen: true }
+      - { t: 0.79525, x: 3.55, z: 2, y: 0.194, action: sit, look: { x: 4.55, z: 2 }, unseen: true }
+      - { t: 0.8016, x: 3.55, z: 2, y: 0.194, action: sit, unseen: true, thought: { en: "Cold, wet, and holding on for dear life.", es: "Frío, empapado y agarrado como puedo." } }
+      - { t: 0.8081, x: 3.9, z: 2.35, y: 0.194, action: sit, unseen: true }
+      - { t: 0.8246, x: 3.9, z: 3.6, y: 0.194, action: sit, unseen: true }
+      - { t: 0.8345, x: 4, z: 4.35, y: 0.194, action: sit, unseen: true }
+      - { t: 0.8432, x: 4.1, z: 5, y: 0.194, action: sit, unseen: true }
+      - { t: 0.8564, x: 3.1, z: 5, y: 0.194, action: sit, unseen: true }
+      - { t: 0.8603, x: 3.1, z: 5, y: 0.194, action: sit, look: { x: 3.1, z: 6.9 }, unseen: true }
   - characterId: thorin
+    becomes:
+      - { t: 0.62737, model: props/barrel/barrel.glb }
     keyframes:
-      - { t: 0.0, x: 6.0, z: -3.5, action: idle }
-      - { t: 0.35, x: 6.0, z: -3.5, action: idle }
-      - { t: 0.47, x: 6.0, z: -3.5, action: idle }
-      - { t: 0.482, x: 5.2, z: 2.3, action: walk }
-      - { t: 0.488, x: 5.2, z: 2.3, action: hide, thought: { en: "Packed like cargo. This had better work.", es: "Empaquetado como mercancía. Más vale que funcione." } }
-      - { t: 0.555, x: 5.2, z: 2.3, action: hide }
-      - { t: 0.689, x: 5.7, z: 4.1, action: hide }
-      - { t: 0.85, x: 4.5, z: 5.9, action: hide, thought: { en: "Are we nearly there? I cannot feel my legs.", es: "¿Falta mucho? No siento las piernas." } }
+      - { t: 0, x: 6, z: -3.4, action: idle }
+      - { t: 0.4323, x: 6, z: -3.4, action: idle }
+      - { t: 0.4441, x: 5.1, z: -3.45, action: walk }
+      - { t: 0.4528, x: 4.5, z: -3.72, action: walk }
+      - { t: 0.5212, x: -0.7, z: -3.72, action: walk }
+      - { t: 0.5299, x: -1.1, z: -3.2, action: walk }
+      - { t: 0.5628, x: -1.15, z: -0.7, action: walk }
+      - { t: 0.5772, x: -1.2, z: 0.4, action: walk }
+      - { t: 0.5859, x: -1.1, z: 1.05, action: walk }
+      - { t: 0.6017, x: 0.1, z: 1.05, action: walk }
+      - { t: 0.6088, x: 0.62, z: 1.2, action: walk }
+      - { t: 0.6114, x: 0.62, z: 1.2, action: idle, look: { x: 3.62, z: 1.2 } }
+      - { t: 0.6605, x: 0.62, z: 1.2, action: idle, thought: { en: "Packed like cargo. This had better work.", es: "Empaquetado como mercancía. Más vale que funcione." } }
+      - { t: 0.6665, x: 0.62, z: 1.2, y: 0.28, action: sit }
+      - { t: 0.6981, x: 3, z: 1.55, y: 0.28, action: sit }
+      - { t: 0.7047, x: 3.55, z: 1.55, y: 0, action: sit }
+      - { t: 0.7162, x: 3.9, z: 2.35, y: 0, action: walk }
+      - { t: 0.7326, x: 3.9, z: 3.6, y: 0, action: walk }
+      - { t: 0.7426, x: 4, z: 4.35, y: 0, action: walk }
+      - { t: 0.7965, x: -0.1, z: 4.35, y: 0, action: walk }
+      - { t: 0.8005, x: -0.1, z: 4.35, y: 0, action: sit, look: { x: -0.1, z: 6.9 }, thought: { en: "Are we nearly there? I cannot feel my legs.", es: "¿Falta mucho? No siento las piernas." } }
   - characterId: balin
+    becomes:
+      - { t: 0.69539, model: props/barrel/barrel.glb }
     keyframes:
-      - { t: 0.0, x: 4.8, z: -4.75, action: idle }
-      - { t: 0.35, x: 4.8, z: -4.75, action: idle, thought: { en: "Someone is at the door with keys. It must be him.", es: "Alguien llega con llaves a la puerta. Tiene que ser él." } }
-      - { t: 0.466, x: 4.8, z: -4.75, action: idle }
-      - { t: 0.478, x: 2.66, z: 1.55, action: walk }
-      - { t: 0.488, x: 2.66, z: 1.55, action: hide }
-      - { t: 0.555, x: 2.66, z: 1.55, action: hide }
-      - { t: 0.689, x: 4.66, z: 3.75, action: hide }
-      - { t: 0.85, x: 3.46, z: 5.05, action: hide }
+      - { t: 0, x: 0.7, z: -4.7, action: idle }
+      - { t: 0.2929, x: 0.7, z: -4.7, action: idle, thought: { en: "Someone is at the door with keys. It must be him.", es: "Alguien llega con llaves a la puerta. Tiene que ser él." } }
+      - { t: 0.3021, x: 0.85, z: -4.02, action: walk }
+      - { t: 0.306, x: 0.85, z: -3.72, action: walk }
+      - { t: 0.3146, x: 0.2, z: -3.72, action: walk }
+      - { t: 0.3264, x: -0.7, z: -3.72, action: walk }
+      - { t: 0.3351, x: -1.1, z: -3.2, action: walk }
+      - { t: 0.368, x: -1.15, z: -0.7, action: walk }
+      - { t: 0.3825, x: -1.2, z: 0.4, action: walk }
+      - { t: 0.3911, x: -1.1, z: 1.05, action: walk }
+      - { t: 0.4069, x: 0.1, z: 1.05, action: walk }
+      - { t: 0.4349, x: 0.95, z: 3, action: walk }
+      - { t: 0.4375, x: 0.95, z: 3, action: idle, look: { x: 3.95, z: 3 } }
+      - { t: 0.7473, x: 0.95, z: 3, action: idle }
+      - { t: 0.7532, x: 0.95, z: 3, y: 0.28, action: sit }
+      - { t: 0.7832, x: 3, z: 2, y: 0.28, action: sit }
+      - { t: 0.7898, x: 3.55, z: 2, y: 0, action: sit }
+      - { t: 0.8016, x: 3.55, z: 2, y: 0, action: sit }
+      - { t: 0.8081, x: 3.9, z: 2.35, y: 0, action: walk }
+      - { t: 0.8246, x: 3.9, z: 3.6, y: 0, action: walk }
+      - { t: 0.8345, x: 4, z: 4.35, y: 0, action: walk }
+      - { t: 0.8432, x: 4.1, z: 5, y: 0, action: walk }
+      - { t: 0.8564, x: 3.1, z: 5, y: 0, action: walk }
+      - { t: 0.8603, x: 3.1, z: 5, y: 0, action: sit, look: { x: 3.1, z: 6.9 } }
   - characterId: dwalin
+    becomes:
+      - { t: 0.68697, model: props/barrel/barrel.glb }
     keyframes:
-      - { t: 0.0, x: 4.0, z: -4.75, action: idle }
-      - { t: 0.35, x: 4.0, z: -4.75, action: idle }
-      - { t: 0.456, x: 4.0, z: -4.75, action: idle }
-      - { t: 0.468, x: 1.94, z: 1.55, action: walk }
-      - { t: 0.488, x: 1.94, z: 1.55, action: hide }
-      - { t: 0.555, x: 1.94, z: 1.55, action: hide }
-      - { t: 0.689, x: 3.94, z: 3.75, action: hide }
-      - { t: 0.85, x: 2.74, z: 5.05, action: hide }
+      - { t: 0, x: 0.7, z: -2.1, action: idle }
+      - { t: 0.3021, x: 0.7, z: -2.1, action: idle }
+      - { t: 0.3113, x: 0.85, z: -2.78, action: walk }
+      - { t: 0.3153, x: 0.85, z: -3.08, action: walk }
+      - { t: 0.3238, x: 0.2, z: -3.08, action: walk }
+      - { t: 0.3383, x: -0.7, z: -3.72, action: walk }
+      - { t: 0.347, x: -1.1, z: -3.2, action: walk }
+      - { t: 0.3799, x: -1.15, z: -0.7, action: walk }
+      - { t: 0.3944, x: -1.2, z: 0.4, action: walk }
+      - { t: 0.403, x: -1.1, z: 1.05, action: walk }
+      - { t: 0.4188, x: 0.1, z: 1.05, action: walk }
+      - { t: 0.4514, x: 1.63, z: 3, action: walk }
+      - { t: 0.4541, x: 1.63, z: 3, action: idle, look: { x: 4.63, z: 3 } }
+      - { t: 0.7433, x: 1.63, z: 3, action: idle }
+      - { t: 0.7492, x: 1.63, z: 3, y: 0.28, action: sit }
+      - { t: 0.7715, x: 3, z: 2, y: 0.28, action: sit }
+      - { t: 0.7781, x: 3.55, z: 2, y: 0, action: sit }
+      - { t: 0.7846, x: 3.9, z: 2.35, y: 0, action: walk }
+      - { t: 0.8011, x: 3.9, z: 3.6, y: 0, action: walk }
+      - { t: 0.811, x: 4, z: 4.35, y: 0, action: walk }
+      - { t: 0.8197, x: 4.1, z: 5, y: 0, action: walk }
+      - { t: 0.842, x: 2.4, z: 5, y: 0, action: walk }
+      - { t: 0.846, x: 2.4, z: 5, y: 0, action: sit, look: { x: 2.4, z: 6.9 } }
   - characterId: fili
+    becomes:
+      - { t: 0.67355, model: props/barrel/barrel.glb }
     keyframes:
-      - { t: 0.0, x: 2.4, z: -4.75, action: idle }
-      - { t: 0.35, x: 2.4, z: -4.75, action: idle }
-      - { t: 0.436, x: 2.4, z: -4.75, action: idle }
-      - { t: 0.448, x: 0.5, z: 1.55, action: walk }
-      - { t: 0.488, x: 0.5, z: 1.55, action: hide }
-      - { t: 0.555, x: 0.5, z: 1.55, action: hide }
-      - { t: 0.689, x: 2.5, z: 3.75, action: hide }
-      - { t: 0.85, x: 1.3, z: 5.05, action: hide }
+      - { t: 0, x: 1.5, z: -4.7, action: idle }
+      - { t: 0.3102, x: 1.5, z: -4.7, action: idle }
+      - { t: 0.3194, x: 1.65, z: -4.02, action: walk }
+      - { t: 0.3233, x: 1.65, z: -3.72, action: walk }
+      - { t: 0.3319, x: 1, z: -3.72, action: walk }
+      - { t: 0.3542, x: -0.7, z: -3.72, action: walk }
+      - { t: 0.3629, x: -1.1, z: -3.2, action: walk }
+      - { t: 0.3958, x: -1.15, z: -0.7, action: walk }
+      - { t: 0.4103, x: -1.2, z: 0.4, action: walk }
+      - { t: 0.4189, x: -1.1, z: 1.05, action: walk }
+      - { t: 0.4347, x: 0.1, z: 1.05, action: walk }
+      - { t: 0.4728, x: 2.66, z: 2.4, action: walk }
+      - { t: 0.4754, x: 2.66, z: 2.4, action: idle, look: { x: 5.66, z: 2.4 } }
+      - { t: 0.7245, x: 2.66, z: 2.4, action: idle }
+      - { t: 0.7304, x: 2.66, z: 2.4, y: 0.28, action: sit }
+      - { t: 0.7373, x: 3, z: 2, y: 0.28, action: sit }
+      - { t: 0.7439, x: 3.55, z: 2, y: 0, action: sit }
+      - { t: 0.7504, x: 3.9, z: 2.35, y: 0, action: walk }
+      - { t: 0.7668, x: 3.9, z: 3.6, y: 0, action: walk }
+      - { t: 0.7768, x: 4, z: 4.35, y: 0, action: walk }
+      - { t: 0.7939, x: 2.7, z: 4.35, y: 0, action: walk }
+      - { t: 0.7979, x: 2.7, z: 4.35, y: 0, action: sit, look: { x: 2.7, z: 6.9 } }
   - characterId: kili
+    becomes:
+      - { t: 0.68197, model: props/barrel/barrel.glb }
     keyframes:
-      - { t: 0.0, x: 4.8, z: -2.05, action: idle }
-      - { t: 0.35, x: 4.8, z: -2.05, action: idle }
-      - { t: 0.406, x: 4.8, z: -2.05, action: idle }
-      - { t: 0.418, x: 1.22, z: 2.25, action: walk }
-      - { t: 0.438, x: 1.22, z: 2.25, action: hide }
-      - { t: 0.488, x: 1.22, z: 2.25, action: hide }
-      - { t: 0.555, x: 1.22, z: 2.25, action: hide }
-      - { t: 0.689, x: 3.22, z: 4.45, action: hide }
-      - { t: 0.85, x: 2.02, z: 5.75, action: hide }
+      - { t: 0, x: 1.5, z: -2.1, action: idle }
+      - { t: 0.3194, x: 1.5, z: -2.1, action: idle }
+      - { t: 0.3286, x: 1.65, z: -2.78, action: walk }
+      - { t: 0.3325, x: 1.65, z: -3.08, action: walk }
+      - { t: 0.3411, x: 1, z: -3.08, action: walk }
+      - { t: 0.365, x: -0.7, z: -3.72, action: walk }
+      - { t: 0.3736, x: -1.1, z: -3.2, action: walk }
+      - { t: 0.4065, x: -1.15, z: -0.7, action: walk }
+      - { t: 0.421, x: -1.2, z: 0.4, action: walk }
+      - { t: 0.4296, x: -1.1, z: 1.05, action: walk }
+      - { t: 0.4454, x: 0.1, z: 1.05, action: walk }
+      - { t: 0.4759, x: 1.98, z: 2.4, action: walk }
+      - { t: 0.4785, x: 1.98, z: 2.4, action: idle, look: { x: 4.98, z: 2.4 } }
+      - { t: 0.7255, x: 1.98, z: 2.4, action: idle }
+      - { t: 0.7314, x: 1.98, z: 2.4, y: 0.28, action: sit }
+      - { t: 0.7459, x: 3, z: 2, y: 0.28, action: sit }
+      - { t: 0.7524, x: 3.55, z: 2, y: 0, action: sit }
+      - { t: 0.759, x: 3.9, z: 2.35, y: 0, action: walk }
+      - { t: 0.7754, x: 3.9, z: 3.6, y: 0, action: walk }
+      - { t: 0.7854, x: 4, z: 4.35, y: 0, action: walk }
+      - { t: 0.7932, x: 3.4, z: 4.35, y: 0, action: walk }
+      - { t: 0.7972, x: 3.4, z: 4.35, y: 0, action: sit, look: { x: 3.4, z: 6.9 } }
   - characterId: dori
+    becomes:
+      - { t: 0.69026, model: props/barrel/barrel.glb }
     keyframes:
-      - { t: 0.0, x: 4.0, z: -2.05, action: idle }
-      - { t: 0.35, x: 4.0, z: -2.05, action: idle }
-      - { t: 0.396, x: 4.0, z: -2.05, action: idle }
-      - { t: 0.408, x: 0.5, z: 2.25, action: walk }
-      - { t: 0.438, x: 0.5, z: 2.25, action: hide, thought: { en: "Straw, at least. And not a pickle in sight.", es: "Al menos hay paja. Y ni un pepinillo a la vista." } }
-      - { t: 0.488, x: 0.5, z: 2.25, action: hide }
-      - { t: 0.555, x: 0.5, z: 2.25, action: hide }
-      - { t: 0.689, x: 2.5, z: 4.45, action: hide }
-      - { t: 0.85, x: 1.3, z: 5.75, action: hide }
+      - { t: 0, x: 2.3, z: -4.7, action: idle }
+      - { t: 0.3275, x: 2.3, z: -4.7, action: idle }
+      - { t: 0.3366, x: 2.45, z: -4.02, action: walk }
+      - { t: 0.3406, x: 2.45, z: -3.72, action: walk }
+      - { t: 0.3491, x: 1.8, z: -3.72, action: walk }
+      - { t: 0.382, x: -0.7, z: -3.72, action: walk }
+      - { t: 0.3907, x: -1.1, z: -3.2, action: walk }
+      - { t: 0.4236, x: -1.15, z: -0.7, action: walk }
+      - { t: 0.438, x: -1.2, z: 0.4, action: walk }
+      - { t: 0.4467, x: -1.1, z: 1.05, action: walk }
+      - { t: 0.4625, x: 0.1, z: 1.05, action: walk }
+      - { t: 0.4862, x: 1.3, z: 2.4, action: walk }
+      - { t: 0.4889, x: 1.3, z: 2.4, action: idle, look: { x: 4.3, z: 2.4 } }
+      - { t: 0.7255, x: 1.3, z: 2.4, action: idle, thought: { en: "Straw, at least. And not a pickle in sight.", es: "Al menos hay paja. Y ni un pepinillo a la vista." } }
+      - { t: 0.7314, x: 1.3, z: 2.4, y: 0.28, action: sit }
+      - { t: 0.7544, x: 3, z: 2, y: 0.28, action: sit }
+      - { t: 0.761, x: 3.55, z: 2, y: 0, action: sit }
+      - { t: 0.7675, x: 3.9, z: 2.35, y: 0, action: walk }
+      - { t: 0.784, x: 3.9, z: 3.6, y: 0, action: walk }
+      - { t: 0.7939, x: 4, z: 4.35, y: 0, action: walk }
+      - { t: 0.8026, x: 4.1, z: 5, y: 0, action: walk }
+      - { t: 0.8433, x: 1, z: 5, y: 0, action: walk }
+      - { t: 0.8473, x: 1, z: 5, y: 0, action: sit, look: { x: 1, z: 6.9 } }
   - characterId: nori
+    becomes:
+      - { t: 0.69868, model: props/barrel/barrel.glb }
     keyframes:
-      - { t: 0.0, x: 3.2, z: -4.75, action: idle }
-      - { t: 0.35, x: 3.2, z: -4.75, action: idle }
-      - { t: 0.446, x: 3.2, z: -4.75, action: idle }
-      - { t: 0.458, x: 1.22, z: 1.55, action: walk }
-      - { t: 0.488, x: 1.22, z: 1.55, action: hide }
-      - { t: 0.555, x: 1.22, z: 1.55, action: hide }
-      - { t: 0.689, x: 3.22, z: 3.75, action: hide }
-      - { t: 0.85, x: 2.02, z: 5.05, action: hide }
+      - { t: 0, x: 2.3, z: -2.1, action: idle }
+      - { t: 0.3367, x: 2.3, z: -2.1, action: idle }
+      - { t: 0.3458, x: 2.45, z: -2.78, action: walk }
+      - { t: 0.3498, x: 2.45, z: -3.08, action: walk }
+      - { t: 0.3583, x: 1.8, z: -3.08, action: walk }
+      - { t: 0.3923, x: -0.7, z: -3.72, action: walk }
+      - { t: 0.4009, x: -1.1, z: -3.2, action: walk }
+      - { t: 0.4338, x: -1.15, z: -0.7, action: walk }
+      - { t: 0.4483, x: -1.2, z: 0.4, action: walk }
+      - { t: 0.457, x: -1.1, z: 1.05, action: walk }
+      - { t: 0.4728, x: 0.1, z: 1.05, action: walk }
+      - { t: 0.4918, x: 0.62, z: 2.4, action: walk }
+      - { t: 0.4944, x: 0.62, z: 2.4, action: idle, look: { x: 3.62, z: 2.4 } }
+      - { t: 0.7253, x: 0.62, z: 2.4, action: idle }
+      - { t: 0.7312, x: 0.62, z: 2.4, y: 0.28, action: sit }
+      - { t: 0.763, x: 3, z: 2, y: 0.28, action: sit }
+      - { t: 0.7695, x: 3.55, z: 2, y: 0, action: sit }
+      - { t: 0.7761, x: 3.9, z: 2.35, y: 0, action: walk }
+      - { t: 0.7925, x: 3.9, z: 3.6, y: 0, action: walk }
+      - { t: 0.8025, x: 4, z: 4.35, y: 0, action: walk }
+      - { t: 0.8111, x: 4.1, z: 5, y: 0, action: walk }
+      - { t: 0.8427, x: 1.7, z: 5, y: 0, action: walk }
+      - { t: 0.8466, x: 1.7, z: 5, y: 0, action: sit, look: { x: 1.7, z: 6.9 } }
   - characterId: ori
+    becomes:
+      - { t: 0.64789, model: props/barrel/barrel.glb }
     keyframes:
-      - { t: 0.0, x: 2.4, z: -2.05, action: idle }
-      - { t: 0.35, x: 2.4, z: -2.05, action: idle }
-      - { t: 0.376, x: 2.4, z: -2.05, action: idle }
-      - { t: 0.388, x: 1.94, z: 2.95, action: walk }
-      - { t: 0.4, x: 1.94, z: 2.95, action: walk }
-      - { t: 0.438, x: 1.94, z: 2.95, action: hide }
-      - { t: 0.488, x: 1.94, z: 2.95, action: hide }
-      - { t: 0.555, x: 1.94, z: 2.95, action: hide }
-      - { t: 0.689, x: 3.94, z: 5.15, action: hide }
-      - { t: 0.85, x: 2.74, z: 6.45, action: hide }
+      - { t: 0, x: 3.1, z: -4.7, action: idle }
+      - { t: 0.3447, x: 3.1, z: -4.7, action: idle }
+      - { t: 0.3539, x: 3.25, z: -4.02, action: walk }
+      - { t: 0.3578, x: 3.25, z: -3.72, action: walk }
+      - { t: 0.3664, x: 2.6, z: -3.72, action: walk }
+      - { t: 0.4098, x: -0.7, z: -3.72, action: walk }
+      - { t: 0.4184, x: -1.1, z: -3.2, action: walk }
+      - { t: 0.4513, x: -1.15, z: -0.7, action: walk }
+      - { t: 0.4658, x: -1.2, z: 0.4, action: walk }
+      - { t: 0.4745, x: -1.1, z: 1.05, action: walk }
+      - { t: 0.4903, x: 0.1, z: 1.05, action: walk }
+      - { t: 0.5211, x: 2.32, z: 1.8, action: walk }
+      - { t: 0.5237, x: 2.32, z: 1.8, action: idle, look: { x: 5.32, z: 1.8 } }
+      - { t: 0.6947, x: 2.32, z: 1.8, action: idle }
+      - { t: 0.7006, x: 2.32, z: 1.8, y: 0.28, action: sit }
+      - { t: 0.7096, x: 3, z: 1.8, y: 0.28, action: sit }
+      - { t: 0.7162, x: 3.55, z: 1.8, y: 0, action: sit }
+      - { t: 0.7247, x: 3.9, z: 2.35, y: 0, action: walk }
+      - { t: 0.7412, x: 3.9, z: 3.6, y: 0, action: walk }
+      - { t: 0.7511, x: 4, z: 4.35, y: 0, action: walk }
+      - { t: 0.7959, x: 0.6, z: 4.35, y: 0, action: walk }
+      - { t: 0.7998, x: 0.6, z: 4.35, y: 0, action: sit, look: { x: 0.6, z: 6.9 } }
   - characterId: oin
+    becomes:
+      - { t: 0.64, model: props/barrel/barrel.glb }
     keyframes:
-      - { t: 0.0, x: 1.6, z: -4.75, action: idle }
-      - { t: 0.35, x: 1.6, z: -4.75, action: idle }
-      - { t: 0.426, x: 1.6, z: -4.75, action: idle }
-      - { t: 0.438, x: 2.66, z: 2.25, action: walk }
-      - { t: 0.488, x: 2.66, z: 2.25, action: hide }
-      - { t: 0.555, x: 2.66, z: 2.25, action: hide }
-      - { t: 0.689, x: 4.66, z: 4.45, action: hide }
-      - { t: 0.85, x: 3.46, z: 5.75, action: hide }
+      - { t: 0, x: 3.1, z: -2.1, action: idle }
+      - { t: 0.3539, x: 3.1, z: -2.1, action: idle }
+      - { t: 0.3631, x: 3.25, z: -2.78, action: walk }
+      - { t: 0.367, x: 3.25, z: -3.08, action: walk }
+      - { t: 0.3756, x: 2.6, z: -3.08, action: walk }
+      - { t: 0.4198, x: -0.7, z: -3.72, action: walk }
+      - { t: 0.4285, x: -1.1, z: -3.2, action: walk }
+      - { t: 0.4614, x: -1.15, z: -0.7, action: walk }
+      - { t: 0.4758, x: -1.2, z: 0.4, action: walk }
+      - { t: 0.4845, x: -1.1, z: 1.05, action: walk }
+      - { t: 0.5003, x: 0.1, z: 1.05, action: walk }
+      - { t: 0.5228, x: 1.64, z: 1.8, action: walk }
+      - { t: 0.5255, x: 1.64, z: 1.8, action: idle, look: { x: 4.64, z: 1.8 } }
+      - { t: 0.6943, x: 1.64, z: 1.8, action: idle }
+      - { t: 0.7002, x: 1.64, z: 1.8, y: 0.28, action: sit }
+      - { t: 0.7181, x: 3, z: 1.8, y: 0.28, action: sit }
+      - { t: 0.7247, x: 3.55, z: 1.8, y: 0, action: sit }
+      - { t: 0.7333, x: 3.9, z: 2.35, y: 0, action: walk }
+      - { t: 0.7497, x: 3.9, z: 3.6, y: 0, action: walk }
+      - { t: 0.7597, x: 4, z: 4.35, y: 0, action: walk }
+      - { t: 0.7952, x: 1.3, z: 4.35, y: 0, action: walk }
+      - { t: 0.7992, x: 1.3, z: 4.35, y: 0, action: sit, look: { x: 1.3, z: 6.9 } }
   - characterId: gloin
+    becomes:
+      - { t: 0.63211, model: props/barrel/barrel.glb }
     keyframes:
-      - { t: 0.0, x: 3.2, z: -2.05, action: idle }
-      - { t: 0.35, x: 3.2, z: -2.05, action: idle }
-      - { t: 0.386, x: 3.2, z: -2.05, action: idle }
-      - { t: 0.398, x: 2.66, z: 2.95, action: walk }
-      - { t: 0.4, x: 2.66, z: 2.95, action: walk }
-      - { t: 0.438, x: 2.66, z: 2.95, action: hide }
-      - { t: 0.488, x: 2.66, z: 2.95, action: hide }
-      - { t: 0.555, x: 2.66, z: 2.95, action: hide }
-      - { t: 0.689, x: 4.66, z: 5.15, action: hide }
-      - { t: 0.85, x: 3.46, z: 6.45, action: hide }
+      - { t: 0, x: 3.9, z: -4.7, action: idle }
+      - { t: 0.362, x: 3.9, z: -4.7, action: idle }
+      - { t: 0.3711, x: 4.05, z: -4.02, action: walk }
+      - { t: 0.3751, x: 4.05, z: -3.72, action: walk }
+      - { t: 0.3836, x: 3.4, z: -3.72, action: walk }
+      - { t: 0.4376, x: -0.7, z: -3.72, action: walk }
+      - { t: 0.4462, x: -1.1, z: -3.2, action: walk }
+      - { t: 0.4791, x: -1.15, z: -0.7, action: walk }
+      - { t: 0.4936, x: -1.2, z: 0.4, action: walk }
+      - { t: 0.5023, x: -1.1, z: 1.05, action: walk }
+      - { t: 0.5181, x: 0.1, z: 1.05, action: walk }
+      - { t: 0.5331, x: 0.96, z: 1.8, action: walk }
+      - { t: 0.5357, x: 0.96, z: 1.8, action: idle, look: { x: 3.96, z: 1.8 } }
+      - { t: 0.6939, x: 0.96, z: 1.8, action: idle }
+      - { t: 0.6998, x: 0.96, z: 1.8, y: 0.28, action: sit }
+      - { t: 0.7267, x: 3, z: 1.8, y: 0.28, action: sit }
+      - { t: 0.7333, x: 3.55, z: 1.8, y: 0, action: sit }
+      - { t: 0.7418, x: 3.9, z: 2.35, y: 0, action: walk }
+      - { t: 0.7583, x: 3.9, z: 3.6, y: 0, action: walk }
+      - { t: 0.7682, x: 4, z: 4.35, y: 0, action: walk }
+      - { t: 0.7946, x: 2, z: 4.35, y: 0, action: walk }
+      - { t: 0.7985, x: 2, z: 4.35, y: 0, action: sit, look: { x: 2, z: 6.9 } }
   - characterId: bifur
+    becomes:
+      - { t: 0.64316, model: props/barrel/barrel.glb }
     keyframes:
-      - { t: 0.0, x: 0.8, z: -4.75, action: idle }
-      - { t: 0.35, x: 0.8, z: -4.75, action: idle }
-      - { t: 0.416, x: 0.8, z: -4.75, action: idle }
-      - { t: 0.428, x: 1.94, z: 2.25, action: walk }
-      - { t: 0.438, x: 1.94, z: 2.25, action: hide }
-      - { t: 0.488, x: 1.94, z: 2.25, action: hide }
-      - { t: 0.555, x: 1.94, z: 2.25, action: hide }
-      - { t: 0.689, x: 3.94, z: 4.45, action: hide }
-      - { t: 0.85, x: 2.74, z: 5.75, action: hide }
+      - { t: 0, x: 4.7, z: -4.7, action: idle }
+      - { t: 0.3792, x: 4.7, z: -4.7, action: idle }
+      - { t: 0.3884, x: 4.85, z: -4.02, action: walk }
+      - { t: 0.3924, x: 4.85, z: -3.72, action: walk }
+      - { t: 0.4009, x: 4.2, z: -3.72, action: walk }
+      - { t: 0.4654, x: -0.7, z: -3.72, action: walk }
+      - { t: 0.474, x: -1.1, z: -3.2, action: walk }
+      - { t: 0.5069, x: -1.15, z: -0.7, action: walk }
+      - { t: 0.5214, x: -1.2, z: 0.4, action: walk }
+      - { t: 0.5301, x: -1.1, z: 1.05, action: walk }
+      - { t: 0.5458, x: 0.1, z: 1.05, action: walk }
+      - { t: 0.5707, x: 1.98, z: 1.2, action: walk }
+      - { t: 0.5733, x: 1.98, z: 1.2, action: idle, look: { x: 4.98, z: 1.2 } }
+      - { t: 0.6609, x: 1.98, z: 1.2, action: idle }
+      - { t: 0.6668, x: 1.98, z: 1.2, y: 0.28, action: sit }
+      - { t: 0.681, x: 3, z: 1.55, y: 0.28, action: sit }
+      - { t: 0.6876, x: 3.55, z: 1.55, y: 0, action: sit }
+      - { t: 0.6991, x: 3.9, z: 2.35, y: 0, action: walk }
+      - { t: 0.7155, x: 3.9, z: 3.6, y: 0, action: walk }
+      - { t: 0.7255, x: 4, z: 4.35, y: 0, action: walk }
+      - { t: 0.7979, x: -1.5, z: 4.35, y: 0, action: walk }
+      - { t: 0.8018, x: -1.5, z: 4.35, y: 0, action: sit, look: { x: -1.5, z: 6.9 } }
   - characterId: bofur
+    becomes:
+      - { t: 0.65105, model: props/barrel/barrel.glb }
     keyframes:
-      - { t: 0.0, x: 1.6, z: -2.05, action: idle }
-      - { t: 0.35, x: 1.6, z: -2.05, action: idle }
-      - { t: 0.366, x: 1.6, z: -2.05, action: idle }
-      - { t: 0.378, x: 1.22, z: 2.95, action: walk }
-      - { t: 0.4, x: 1.22, z: 2.95, action: walk }
-      - { t: 0.438, x: 1.22, z: 2.95, action: hide }
-      - { t: 0.488, x: 1.22, z: 2.95, action: hide }
-      - { t: 0.555, x: 1.22, z: 2.95, action: hide }
-      - { t: 0.689, x: 3.22, z: 5.15, action: hide }
-      - { t: 0.85, x: 2.02, z: 6.45, action: hide }
+      - { t: 0, x: 3.9, z: -2.1, action: idle }
+      - { t: 0.3712, x: 3.9, z: -2.1, action: idle }
+      - { t: 0.3804, x: 4.05, z: -2.78, action: walk }
+      - { t: 0.3843, x: 4.05, z: -3.08, action: walk }
+      - { t: 0.3929, x: 3.4, z: -3.08, action: walk }
+      - { t: 0.4475, x: -0.7, z: -3.72, action: walk }
+      - { t: 0.4561, x: -1.1, z: -3.2, action: walk }
+      - { t: 0.489, x: -1.15, z: -0.7, action: walk }
+      - { t: 0.5035, x: -1.2, z: 0.4, action: walk }
+      - { t: 0.5121, x: -1.1, z: 1.05, action: walk }
+      - { t: 0.5279, x: 0.1, z: 1.05, action: walk }
+      - { t: 0.5617, x: 2.66, z: 1.2, action: walk }
+      - { t: 0.5643, x: 2.66, z: 1.2, action: idle, look: { x: 5.66, z: 1.2 } }
+      - { t: 0.6601, x: 2.66, z: 1.2, action: idle }
+      - { t: 0.666, x: 2.66, z: 1.2, y: 0.28, action: sit }
+      - { t: 0.6725, x: 3, z: 1.55, y: 0.28, action: sit }
+      - { t: 0.679, x: 3.55, z: 1.55, y: 0, action: sit }
+      - { t: 0.6905, x: 3.9, z: 2.35, y: 0, action: walk }
+      - { t: 0.707, x: 3.9, z: 3.6, y: 0, action: walk }
+      - { t: 0.7169, x: 4, z: 4.35, y: 0, action: walk }
+      - { t: 0.7985, x: -2.2, z: 4.35, y: 0, action: walk }
+      - { t: 0.8025, x: -2.2, z: 4.35, y: 0, action: sit, look: { x: -2.2, z: 6.9 } }
   - characterId: bombur
+    becomes:
+      - { t: 0.63526, model: props/barrel/barrel.glb }
     keyframes:
-      - { t: 0.0, x: 0.8, z: -2.05, action: idle }
-      - { t: 0.35, x: 0.8, z: -2.05, action: idle }
-      - { t: 0.356, x: 0.8, z: -2.05, action: idle }
-      - { t: 0.368, x: 0.5, z: 2.95, action: walk }
-      - { t: 0.4, x: 0.5, z: 2.95, action: walk }
-      - { t: 0.438, x: 0.5, z: 2.95, action: hide, thought: { en: "I do not fit. Push the lid down, then.", es: "No quepo. Pues cierra la tapa a presión." } }
-      - { t: 0.488, x: 0.5, z: 2.95, action: hide }
-      - { t: 0.555, x: 0.5, z: 2.95, action: hide }
-      - { t: 0.689, x: 2.5, z: 5.15, action: hide }
-      - { t: 0.85, x: 1.3, z: 6.45, action: hide }
+      - { t: 0, x: 4.7, z: -2.1, action: idle }
+      - { t: 0.3885, x: 4.7, z: -2.1, action: idle }
+      - { t: 0.3976, x: 4.85, z: -2.78, action: walk }
+      - { t: 0.4016, x: 4.85, z: -3.08, action: walk }
+      - { t: 0.4101, x: 4.2, z: -3.08, action: walk }
+      - { t: 0.4751, x: -0.7, z: -3.72, action: walk }
+      - { t: 0.4838, x: -1.1, z: -3.2, action: walk }
+      - { t: 0.5167, x: -1.15, z: -0.7, action: walk }
+      - { t: 0.5312, x: -1.2, z: 0.4, action: walk }
+      - { t: 0.5398, x: -1.1, z: 1.05, action: walk }
+      - { t: 0.5556, x: 0.1, z: 1.05, action: walk }
+      - { t: 0.5715, x: 1.3, z: 1.2, action: walk }
+      - { t: 0.5741, x: 1.3, z: 1.2, action: idle, look: { x: 4.3, z: 1.2 } }
+      - { t: 0.6608, x: 1.3, z: 1.2, action: idle, thought: { en: "I do not fit. Push the lid down, then.", es: "No quepo. Pues cierra la tapa a presión." } }
+      - { t: 0.6667, x: 1.3, z: 1.2, y: 0.28, action: sit }
+      - { t: 0.6896, x: 3, z: 1.55, y: 0.28, action: sit }
+      - { t: 0.6961, x: 3.55, z: 1.55, y: 0, action: sit }
+      - { t: 0.7076, x: 3.9, z: 2.35, y: 0, action: walk }
+      - { t: 0.7241, x: 3.9, z: 3.6, y: 0, action: walk }
+      - { t: 0.734, x: 4, z: 4.35, y: 0, action: walk }
+      - { t: 0.7972, x: -0.8, z: 4.35, y: 0, action: walk }
+      - { t: 0.8011, x: -0.8, z: 4.35, y: 0, action: sit, look: { x: -0.8, z: 6.9 } }
+armies:
+  # the butler, at the table with the jug
+  - faction: elves-of-mirkwood
+    size: one
+    unarmed: true
+    keyframes:
+      - { t: 0, x: -1.05, z: 1.65, action: idle }
+  # the captain of the guard, by his chair
+  - faction: elves-of-mirkwood
+    size: one
+    unarmed: true
+    keyframes:
+      - { t: 0, x: -0.05, z: 1.7, action: idle }
+  # the elves who tip the barrels through the trapdoor
+  - faction: elves-of-mirkwood
+    size: one
+    keyframes:
+      - { t: 0, x: -3.8, z: -3, action: idle }
+      - { t: 0.5338, x: -3.8, z: -3, action: idle }
+      - { t: 0.5654, x: -1.15, z: -3, action: walk }
+      - { t: 0.6206, x: -1, z: 0.72, action: walk }
+      - { t: 0.6601, x: 2.15, z: 0.72, action: walk }
+      - { t: 0.6654, x: 2.15, z: 0.72, action: idle }
+  - faction: elves-of-mirkwood
+    size: one
+    keyframes:
+      - { t: 0, x: -3.8, z: -2.4, action: idle }
+      - { t: 0.547, x: -3.8, z: -2.4, action: idle }
+      - { t: 0.5785, x: -1.15, z: -3, action: walk }
+      - { t: 0.6338, x: -1, z: 0.72, action: walk }
+      - { t: 0.6733, x: 2.85, z: 0.72, action: walk }
+      - { t: 0.6785, x: 2.85, z: 0.72, action: idle }
+  # the raft elves, on the far bank
+  - faction: elves-of-mirkwood
+    size: one
+    keyframes:
+      - { t: 0, x: 7.9, z: 6.3, action: idle }
+      - { t: 0.7372, x: 7.9, z: 6.3, action: idle }
+      - { t: 0.7898, x: 5.3, z: 6.35, action: walk }
+      - { t: 0.795, x: 5.3, z: 6.35, action: idle }
+  - faction: elves-of-mirkwood
+    size: one
+    keyframes:
+      - { t: 0, x: 7.9, z: 6.5, action: idle }
+      - { t: 0.7503, x: 7.9, z: 6.5, action: idle }
+      - { t: 0.8161, x: 4.2, z: 6.4, action: walk }
+      - { t: 0.8214, x: 4.2, z: 6.4, action: idle }

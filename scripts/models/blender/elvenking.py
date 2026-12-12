@@ -389,7 +389,7 @@ def flush(x, z):
 # --- the great hall ---------------------------------------------------------------------------------
 
 THRONE = (-3.6, -5.35)                          # the king's chair, against the north wall
-BRAZIERS = [(-5.35, -4.7), (-1.85, -4.7), (1.4, 1.0)]        # two in the hall, one in the cellars
+BRAZIERS = [(-5.35, -4.7), (-1.85, -4.7), (4.95, 2.55)]      # two in the hall, one in the cellars (east of the stream, off the floor where the barrels are packed)
 PILLARS = [(x, z) for x in (-5.5, -1.9) for z in (-4.1, -2.5, -0.9)]
 
 
@@ -551,8 +551,8 @@ def hall_things():
         bx((x, y + 0.6, -5.95), (0.6, 1.8, 0.05), HANGING)
         bx((x, y + 1.55, -5.93), (0.7, 0.1, 0.07), HANGING_GOLD)
         bl((x, y + 0.7, -5.9), (0.14, 0.2, 0.03), GOLD_LEAF if k % 2 else RED_LEAF, subdiv=0)
-    for z in (-3.3, -1.7):                                     # benches along the aisles
-        for x in (-6.0, -1.0):
+    for z in (-3.3, -1.7):                                     # benches along the west aisle; the east one is the way
+        for x in (-6.0,):                                      # from the cells to the cellar (barrels-out-of-bond, #294)
             y = base_height(x, z)
             bx((x, y + 0.2, z), (0.35, 0.4, 1.0), OAK_CARVED)
 
@@ -626,7 +626,7 @@ def cells():
 
 # --- the cellars ------------------------------------------------------------------------------------
 
-TABLE = (-0.9, 1.85)
+TABLE = (-1.05, 2.35)           # at the cellar's south-west, so the way in from the hall (z about 1) stays open
 TRAPDOOR = (3.9, 1.6)         # the middle of the opening; it is 1.6 x 1.2
 GATE_Z = 3.35
 
@@ -649,14 +649,11 @@ def cask(x, z, upright=True, rot=0.0, seed=0):
 
 
 def barrels_and_racks():
-    # a row of barrels along the north wall, with lying casks on a cradle over them
-    for k in range(4):
-        cask(0.5 + 0.62 * k, 0.95, upright=True, seed=k)
-    for k in range(2):
-        cask(0.9 + 0.9 * k, 0.9, upright=False, rot=0, seed=k + 1)
-    # the elves' empties at the north-west corner, ready to roll
-    for k in range(3):
-        cask(-1.5 + 0.6 * k, 0.95, upright=True, seed=k + 5)
+    # The floor west of the pool is where the dwarves are packed into their barrels (barrels-out-of-bond, #294):
+    # the casks stand in the east alcove instead, beyond the stream, where nobody walks.
+    for k, (x, z) in enumerate(((5.75, 2.85), (5.6, 2.3))):
+        cask(x, z, upright=True, seed=k)
+    cask(5.4, 1.45, upright=False, rot=0, seed=1)
     # racks of wine along the east wall and the north wall east of the pool
     for rx, rz, along in ((5.7, 0.85, 'x'), (6.15, 1.9, 'z')):
         y = base_height(rx, rz)
@@ -868,7 +865,7 @@ def main():
     door = great_doors()
     hall_lamps = torches([(-6.15, -3.3, 180), (-6.15, -1.3, 180), (-3.6, -6.2, 270), (-0.9, -5.6, 0)])
     cell_lamps = torches([(2.7, -5.45, 270), (2.7, -1.3, 90)])
-    cellar_lamps = lanterns([(0.9, 2.95), (5.6, 1.0)])
+    cellar_lamps = lanterns([(0.0, 3.0), (5.6, 1.0)])
     lamp_spots = hall_lamps + cell_lamps + cellar_lamps
     water()
 

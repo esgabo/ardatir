@@ -20,7 +20,7 @@ import { revealAt } from '../src/scene/reveal.ts';
 import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
 import { parseModel } from '../src/scene/models.ts';
 import { SIT_HIP } from '../src/scene/seats.ts';
-import { crowding, headingAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
+import { crowding, headingAt, modelAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
 
 // The kits with their materials as authored: the bake (#188) joins the same triangles under one
 // name, and this has to tell bracken from a bench.
@@ -228,6 +228,10 @@ describe('the kit events on their ground', () => {
           // or one drifting up or down while it rests) is still checked.
           const next = track.keyframes.find((k) => k.t > t);
           if (next && next.action !== 'sit' && next.action !== 'play' && Math.abs(samplePose(track, Math.min(1, t + 0.0005)).y - p.y) > 1e-6) continue;
+          // (Nor a dwarf who has become the barrel he floats in, nor Bilbo astride one: a barrel's `sit` is its rest
+          // afloat, and the rider's seat is its top: `tests/barrels.test.ts` and the event's own test hold those.)
+          const worn = modelAt(track, t);
+          if (worn?.includes('props/barrel/') || worn?.endsWith('bilbo-astride.glb')) continue;
           const { feet, built } = at(e, track, t);
           sat++;
           // Nothing built above the ground to sit on: the ground is the seat (the dwarves resting on the
@@ -735,22 +739,7 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
     expect(runs.map((k) => k.characterId)).toEqual([]);
   });
 
-
-  // A kit lands before its event's staging does (#242): these still have the text issue's
-  // placeholder tracks, timed for no particular ground. The staging issue retimes them and takes
-  // its event out of this list; nothing else leaves it.
-  const AWAITING_STAGING = [
-  'barrels-out-of-bond', // #294
-];
-
-  // The list is for what is off pace and nobody has retimed yet. When #294 stages the barrels,
-  // this fails: delete the id from AWAITING_STAGING (and this guard with it, if it is empty).
-  it.each(AWAITING_STAGING)('%s is still a kit event and still off pace: take it off AWAITING_STAGING once it is staged', (id) => {
-    expect(events.map((e) => e.id)).toContain(id);
-    expect(offPace(event(id)).length).toBeGreaterThan(0);
-  });
-
-  it.each(events.map((e) => e.id).filter((id) => !AWAITING_STAGING.includes(id)))(
+  it.each(events.map((e) => e.id))(
     '%s: walks are 1.0 to 1.6 m/s and runs 1.6 to 4.5, in every passage, muted or heard', (id) => {
       expect(walks(event(id)).length).toBeGreaterThan(0);
       expect(offPace(event(id))).toEqual([]);

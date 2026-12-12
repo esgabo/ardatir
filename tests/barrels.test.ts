@@ -117,6 +117,17 @@ describe('the rider recipe', () => {
     expect(found(ride('sit'))).toEqual([]); // and at a stop, the barrel resting on the water
   });
 
+  // A barrel afloat is `walk` or `sit`; anything else (a dwarf standing, talking, lying, asleep) carries nobody.
+  it.each(['idle', 'talk', 'lie', 'sleep', 'hide', 'fight'] as const)('finds a figure seated on the spot of a dwarf who is %s: nothing carries him', (action) => {
+    // (a figure on the move plays `walk` whatever its keyframe says, so both stand where they are)
+    const spot = { x: 3, z: 1 };
+    const dwarf = { characterId: 'thorin', keyframes: [{ t: 0, ...spot, action }, { t: 1, ...spot, action }] };
+    const rider = { characterId: 'bilbo', keyframes: [{ t: 0, ...spot, y, action: 'sit' as const }, { t: 1, ...spot, y, action: 'sit' as const }] };
+    expect(found([dwarf, rider])).toEqual(['thorin|bilbo']);
+    // the same pair, with the dwarf afloat (a barrel at rest is `sit`), is a ride
+    expect(found([{ ...dwarf, keyframes: dwarf.keyframes.map((k) => ({ ...k, action: 'sit' as const })) }, rider])).toEqual([]);
+  });
+
   it('still finds a standing figure through the dwarf, and one seated beside him', () => {
     const [thorin] = ride('walk');
     const stands = { characterId: 'bilbo', keyframes: thorin.keyframes.map((k) => ({ ...k, action: 'walk' as const })) };
