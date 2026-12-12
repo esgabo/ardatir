@@ -318,7 +318,7 @@ def head():
 
 
 def build_parts():
-    """Every part of him, not yet joined: bilbo-barrel.py adds the barrel he clings to."""
+    """Every part of him, not yet joined: barrels.py rides him astride."""
     parts = []
     # breeches: seat and thighs, to just below the knee
     parts.append(lp.Part('seat', lp.loft(body_rings(0.415, 0.525, grow=-0.004, levels=4), sides=12),

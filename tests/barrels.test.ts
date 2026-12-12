@@ -1,4 +1,4 @@
-// The barrel, Bilbo on his barrel and the silk cocoon (#268; The Hobbit ch. 8 and 9): how the packed
+// The barrel, Bilbo astride and the silk cocoon (#268; The Hobbit ch. 8 and 9): how the packed
 // models are built and move. Their draw calls are in drawCalls.test.ts. They are moving props, so
 // each is a model of the figure who has it (`becomes`, #256), drawn as tall at rest as that figure.
 
@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { MODEL_BUDGETS } from '../scripts/content/models.ts';
 import { parseModel, type Model } from '../src/scene/models.ts';
+import { FIGURE_HEIGHT, sitY } from '../src/scene/seats.ts';
 import { loadCharacter, posedBy } from './helpers/model.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -19,7 +20,9 @@ const size = (file: string) => fs.statSync(path.join(root, 'assets', file)).size
 
 const barrel = load('props/barrel/barrel.glb');
 const cocoon = load('props/cocoon/cocoon.glb');
-const clinging = loadCharacter('bilbo', 'bilbo-barrel');
+const astride = loadCharacter('bilbo', 'bilbo-astride');
+// The top of a barrel lying on its side, in barrel heights (`SADDLE` in barrels.py): AXIS + GIRTH.
+const SADDLE = 0.1 * 0.31 + 0.31;
 const STEPS = 12;
 const moments = Array.from({ length: STEPS }, (_, i) => i / STEPS);
 
@@ -43,82 +46,88 @@ describe('the barrel', () => {
   // A wine butt: a fat, upright cask, not a drum and not a tub, and closed (the dwarf is inside).
   it('is a closed cask, taller than it is wide', async () => {
     const m = await barrel;
-    const box = posedBy(m).of(/./);
-    const [w, h, d] = [box.getSize(new THREE.Vector3()).x, box.getSize(new THREE.Vector3()).y, box.getSize(new THREE.Vector3()).z];
-    expect(h).toBeCloseTo(1, 1);
-    for (const girth of [w, d]) {
-      expect(girth).toBeGreaterThan(0.65);
-      expect(girth).toBeLessThan(0.85);
+    const size3 = posedBy(m).of(/./).getSize(new THREE.Vector3());
+    expect(size3.y).toBeCloseTo(1, 1);
+    for (const girth of [size3.x, size3.z]) {
+      expect(girth).toBeGreaterThan(0.55);
+      expect(girth).toBeLessThan(0.7);
     }
-    // a lid: material faces up there, at the top
-    const top = posedBy(m).all.filter((v) => v.p.y > 0.97);
-    expect(top.length).toBeGreaterThan(10);
+    expect(posedBy(m).all.filter((v) => v.p.y > 0.97).length, 'a lid').toBeGreaterThan(10);
   });
 
-  it.each(['idle', 'walk'])('%s loops, bobs and stays put', async (clip) => {
-    await expectLoops(barrel, clip);
-    const rest = posedBy(await barrel).of(/./).getCenter(new THREE.Vector3());
-    let low = Infinity;
+  it('idle stands upright, barely moving, and loops', async () => {
+    await expectLoops(barrel, 'idle');
     for (const f of moments) {
-      const { of } = posedBy(await barrel, clip, f);
-      const box = of(/./);
-      low = Math.min(low, box.min.y);
-      // it rocks and turns about its own middle: it never wanders off
-      expect(box.getCenter(new THREE.Vector3()).distanceTo(rest), `${clip} ${f}`).toBeLessThan(0.06);
+      const box = posedBy(await barrel, 'idle', f).of(/./);
+      expect(box.max.y, `${f}`).toBeGreaterThan(0.95);
+      expect(box.min.y, `${f}`).toBeGreaterThan(-0.03);
     }
-    expect(low, 'bobs, never sinks').toBeGreaterThan(-0.1);
   });
 
-  it('the current moves it more than the swell does', async () => {
-    const spread = async (clip: string) => {
-      const ys = (await Promise.all(moments.map(async (f) => posedBy(await barrel, clip, f).of(/./).max.y)));
-      return Math.max(...ys) - Math.min(...ys);
-    };
-    expect(await spread('walk')).toBeGreaterThan(await spread('idle'));
+  // Afloat it lies on its side and rides low, and the top of its side holds still: a rider is carried
+  // by keyframes (`sit` -> `sit`), so a top that heaved would leave him in the air or in the staves.
+  it('walk lies on its side, half under the water, with its top held still', async () => {
+    await expectLoops(barrel, 'walk');
+    const tops: number[] = [];
+    for (const f of moments) {
+      const box = posedBy(await barrel, 'walk', f).of(/./);
+      const [w, h, d] = [box.getSize(new THREE.Vector3()).x, box.getSize(new THREE.Vector3()).y, box.getSize(new THREE.Vector3()).z];
+      expect(h, `${f}: on its side, its height is about its width`).toBeLessThan(0.75);
+      expect(Math.max(w, d), `${f}: and it lies along the ground`).toBeGreaterThan(0.9);
+      expect(box.min.y, `${f}: riding low, half of it under the water`).toBeLessThan(-0.15);
+      tops.push(box.max.y);
+    }
+    expect(Math.min(...tops), 'the saddle').toBeGreaterThan(SADDLE - 0.03);
+    expect(Math.max(...tops), 'the saddle').toBeLessThan(SADDLE + 0.03);
   });
 });
 
-describe('Bilbo on his barrel', () => {
-  it('is a character-sized download with the two clips', async () => {
-    expect((await clinging).clips.map((c) => c.name).sort()).toEqual(['idle', 'walk']);
-    expect(size('characters/bilbo/bilbo-barrel.glb')).toBeLessThanOrEqual(MODEL_BUDGETS.characters);
+describe('Bilbo astride', () => {
+  const bilboTravel = loadCharacter('bilbo', 'bilbo-travel');
+  it('is a character-sized download with idle and sit', async () => {
+    expect((await astride).clips.map((c) => c.name).sort()).toEqual(['idle', 'sit']);
+    expect(size('characters/bilbo/bilbo-astride.glb')).toBeLessThanOrEqual(MODEL_BUDGETS.characters);
   });
 
-  // The site scales every model of a character to the character's height, so Bilbo's own height at
-  // rest is what makes his barrel the size it is next to the dwarves' (which are as tall as a dwarf).
-  it('stands as tall as Bilbo at rest, with the cask under that', async () => {
-    const m = await clinging;
-    const rest = posedBy(m);
-    const cask = rest.of(/^float$/);
-    expect(cask.max.y).toBeLessThan(0.85);
-    expect(cask.max.y).toBeGreaterThan(0.6);
-    expect(m.box.max.y - m.box.min.y).toBeCloseTo(1.02, 0);
+  // He is a rider on a dwarf's barrel, so nothing under him is his: the Ring's veil (#251) touches
+  // every mesh of a figure, and a barrel in his mesh would turn faint with him.
+  it('has no barrel in him, and the same rest pose as the travelling Bilbo', async () => {
+    const vs = posedBy(await astride).all;
+    for (const v of vs) expect(v.bone, 'only his own bones').not.toBe('float');
+    const oak = new Set(['8e5d36', '6c4527', 'a77647', '3d3a3b']);
+    const hexes = new Set(vs.map((v) => v.color.getHexString()));
+    for (const h of oak) expect(hexes.has(new THREE.Color().setStyle(`#${h}`).convertSRGBToLinear().getHexString()), h).toBe(false);
+    const [a, b] = [await astride, await bilboTravel];
+    expect(a.box.max.y - a.box.min.y).toBeCloseTo(b.box.max.y - b.box.min.y, 3);
   });
 
-  // Clinging: his hands are over the lid whatever the cask is doing, because the arms are put on it
-  // frame by frame; and his head is over it too, never hidden inside.
-  it.each(['idle', 'walk'])('%s keeps both hands on the lid and loops', async (clip) => {
-    await expectLoops(clinging, clip);
+  // Seated astride: the thighs' underside at SIT_HIP (what `sitY` works the keyframe's `y` from), the
+  // knees out round the cask and the hands on its top in front of him.
+  it.each(['sit', 'idle'])('%s sits at SIT_HIP with his legs open and his hands on the top', async (clip) => {
+    await expectLoops(astride, clip);
     for (const f of moments) {
-      const { of } = posedBy(await clinging, clip, f);
-      const cask = of(/^float$/);
-      const lid = cask.max.y;
-      for (const hand of [/^handL$/, /^handR$/]) {
-        const h = of(hand).getCenter(new THREE.Vector3());
-        expect(h.x, `${clip} ${f}`).toBeGreaterThan(cask.min.x - 0.05);
-        expect(h.x, `${clip} ${f}`).toBeLessThan(cask.max.x + 0.05);
-        expect(h.z, `${clip} ${f}`).toBeGreaterThan(cask.min.z - 0.05);
-        expect(h.z, `${clip} ${f}`).toBeLessThan(cask.max.z + 0.05);
-        expect(Math.abs(h.y - lid), `${clip} ${f}: hand to the lid`).toBeLessThan(0.18);
+      const { all, of } = posedBy(await astride, clip, f);
+      const thighs = all.filter((v) => v.bone.startsWith('thigh') && v.w > 0.99);
+      expect(Math.min(...thighs.map((v) => v.p.y)), `${clip} ${f}: underside of the thighs`).toBeGreaterThan(0.2 - 0.02);
+      expect(Math.min(...thighs.map((v) => v.p.y)), `${clip} ${f}: underside of the thighs`).toBeLessThan(0.2 + 0.02);
+      for (const side of ['L', 'R']) {
+        const foot = of(new RegExp(`^foot${side}$`)).getCenter(new THREE.Vector3());
+        expect(Math.abs(foot.x), `${clip} ${f}: ${side} foot out beside the cask`).toBeGreaterThan(0.25);
+        const hand = of(new RegExp(`^hand${side}$`)).getCenter(new THREE.Vector3());
+        expect(Math.abs(hand.y - 0.2), `${clip} ${f}: ${side} hand at the top of the cask`).toBeLessThan(0.15);
+        expect(hand.z, `${clip} ${f}: ${side} hand in front of him`).toBeGreaterThan(0.1);
       }
-      const head = of(/^head$/);
-      expect(head.min.y, `${clip} ${f}: his head is up out of the cask`).toBeGreaterThan(lid - 0.08);
     }
   });
 
-  it('is a hobbit under his cloak, still (the cloak, the shirt, the brass)', async () => {
-    const colours = new Set(posedBy(await clinging).all.map((v) => v.color.getHexString()));
-    expect(colours.size).toBeGreaterThan(8);
+  // A rider's keyframe is the barrel's top less his seat: where he sits is the staging's `sitY`.
+  it('sits on a dwarf\'s barrel, whoever the dwarf is', () => {
+    for (const scale of [1.24, 1.3, 1.32]) {
+      const top = SADDLE * FIGURE_HEIGHT * scale;
+      const y = sitY(top, 'hobbit', 1);
+      expect(y).toBeGreaterThan(0.15);
+      expect(y).toBeLessThan(0.25);
+    }
   });
 });
 
@@ -134,22 +143,31 @@ describe('the cocoon', () => {
     expect(box.y).toBeCloseTo(1, 1);
     expect(box.x).toBeGreaterThan(0.3);
     expect(box.x).toBeLessThan(0.55);
-    // grey silk: every colour is nearly a grey (no skin, no hood)
-    for (const v of posedBy(await cocoon).all) {
-      const hsl = v.color.getHSL({ h: 0, s: 0, l: 0 });
-      expect(hsl.s).toBeLessThan(0.2);
-    }
+    // grey silk: nearly every colour is a grey; the boot toe at the foot is the one thing of him (ch. 8)
+    const vs = posedBy(await cocoon).all;
+    const coloured = vs.filter((v) => v.color.getHSL({ h: 0, s: 0, l: 0 }).s > 0.2);
+    expect(coloured.length).toBeGreaterThan(0);
+    expect(coloured.length / vs.length).toBeLessThan(0.05);
+    for (const v of coloured) expect(v.p.y, 'at the foot').toBeLessThan(0.15);
   });
 
-  it('sways and loops, and never goes through the ground', async () => {
+  // It hangs from its knot (#292 hangs a row of them from a bough): the knot stays where the bough
+  // holds it, and the foot, a metre below, swings widest.
+  it('hangs from its knot: the knot holds still and the foot swings', async () => {
     await expectLoops(cocoon, 'idle');
-    const rest = posedBy(await cocoon).of(/./);
-    let farthest = 0;
-    for (const f of moments) {
-      const { of } = posedBy(await cocoon, 'idle', f);
-      farthest = Math.max(farthest, of(/./).max.x - rest.max.x, of(/./).max.z - rest.max.z);
-      expect(of(/./).min.y, 'never through the ground').toBeGreaterThan(-0.02);
-    }
-    expect(farthest).toBeLessThan(0.12);
+    const at = async (f: number, band: (y: number) => boolean) => {
+      const pts = posedBy(await cocoon, 'idle', f).all.filter((v) => band(v.p.y)).map((v) => v.p);
+      return new THREE.Box3().setFromPoints(pts).getCenter(new THREE.Vector3());
+    };
+    const swing = async (band: (y: number) => boolean) => {
+      const cs = await Promise.all(moments.map((f) => at(f, band)));
+      const box = new THREE.Box3().setFromPoints(cs);
+      return box.getSize(new THREE.Vector3()).length();
+    };
+    const [knot, foot] = [await swing((y) => y > 0.96), await swing((y) => y < 0.2)];
+    expect(knot, 'the knot').toBeLessThan(0.004);
+    expect(foot, 'the foot').toBeGreaterThan(0.02);
+    expect(foot).toBeLessThan(0.12);
+    for (const f of moments) expect(posedBy(await cocoon, 'idle', f).of(/./).min.y, 'never through the ground').toBeGreaterThan(-0.03);
   });
 });
