@@ -16,8 +16,8 @@ Our own design, from The Hobbit, chapter 6, and the scene brief at the top of th
     flames as one `glow-fire` object under it and an `fx-fire-firs-<n>` marker for the light, so a tree
     costs two draw calls and not one a colour (#254, the decision on #272). The lowest boughs
     start about a metre up, where a dwarf can sit. One `fx-smoke-firs` marker sends up the smoke.
-  * The heaps of wood the goblins pile at the firs' feet: `sink-wood`, one painted mesh, shown by
-    the staging only from the piling (a part is there as built until a staging says otherwise).
+  * The heaps of wood the goblins pile at the firs' feet: `sink-wood`, one painted mesh, hidden (amount 1) by the
+    staging until the piling (a part is there as built until a staging says otherwise).
   * The high rock edge at the north-east: a flat shelf of rock above the glade with a cliff face
     towards it, where the Lord of the Eagles stands and the eagles come in.
   * More firs close the north and west rims and the slope above the ring; the south-east, down
@@ -55,6 +55,7 @@ SCREE = lp.material('scree', '#8b867c', roughness=1.0)
 CONE_BROWN = lp.material('pine_cone', '#6b4a2e')
 WOOD_PILE = lp.material('wood_pile', '#7c5a38')
 WOOD_PILE_DARK = lp.material('wood_pile_dark', '#573d28')
+FLAME = glow('glow-fire-tongue', '#ff6418', 1.3)    # orange tongues, not the pale yellow of a lit window
 NEEDLE_PATH = lp.material('needle_path', '#7a6040')
 
 # --- the plan -------------------------------------------------------------------------------------
@@ -189,8 +190,8 @@ def fir_into(bucket, x, z, size, seed, flames=None):
                 fy = y + (0.95 + 0.52 * k) * size + 0.1
                 fx, fz = x + math.cos(a) * r, z + math.sin(a) * r
                 add(lp.cone(P(fx, fy, fz), P(fx + rnd.uniform(-0.06, 0.06), fy + (0.75 + 0.15 * (k % 2)) * size,
-                                             fz + rnd.uniform(-0.06, 0.06)), 0.21 * size, sides=4), GLOW_FIRE)
-        add(lp.cone(P(x, y + (0.95 + 0.52 * 4) * size, z), P(x, y + (0.95 + 0.52 * 4 + 1.2) * size, z), 0.22 * size, sides=5), GLOW_FIRE)
+                                             fz + rnd.uniform(-0.06, 0.06)), 0.21 * size, sides=4), FLAME)
+        add(lp.cone(P(x, y + (0.95 + 0.52 * 4) * size, z), P(x, y + (0.95 + 0.52 * 4 + 1.2) * size, z), 0.22 * size, sides=5), FLAME)
         kit.out_of()
 
 
