@@ -62,9 +62,11 @@ export function readBeasts(C: BeastContext, v: unknown, tracks: Track[]): { beas
       const look = isObj(l) && typeof l.x === 'number' && typeof l.z === 'number' ? { x: l.x, z: l.z } : undefined;
       if (l !== undefined && !look) C.error(`${what}.look: expected a point on the ground, { x, z }`);
       // As for a character's track: only the keyframe a move goes to says it flies, so one that
-      // leaves the air without saying so would walk down through it.
+      // leaves the air without saying so would walk down through it, across the ground or straight down.
       const from = kfs.at(-1);
-      if (from?.action === 'fly' && (from.y ?? 0) > 0 && k.action !== 'fly' && Math.hypot(k.x - from.x, k.z - from.z) > 1e-3) {
+      const toY = typeof k.y === 'number' ? k.y : 0;
+      const goes = from ? Math.hypot(k.x - from.x, k.z - from.z) > 1e-3 || toY < (from.y ?? 0) - 1e-3 : false;
+      if (from?.action === 'fly' && (from.y ?? 0) > 0 && k.action !== 'fly' && goes) {
         C.error(`${what}: walks down from the air; a move leaving a "fly" keyframe above the ground ends on "fly" (land with a "fly" keyframe where it comes down)`);
       }
       kfs.push({ t: k.t, x: k.x, z: k.z, ...typeof k.y === 'number' && k.y !== 0 ? { y: k.y } : {}, ...k.action ? { action: 'fly' as const } : {}, ...look ? { look } : {} });

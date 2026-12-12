@@ -107,7 +107,9 @@ describe('a set with a part that burns', () => {
     expect(full.max.y).toBeCloseTo(2, 2); // as built
     expect(full.min.y).toBeCloseTo(1.4, 2);
     expect(small.min.y).toBeCloseTo(full.min.y, 2);
-    expect(small.max.y).toBeLessThan(full.max.y - 0.2);
+    // a half-burnt part's flames are already most of their height (#290: they must be seen), and still grow
+    expect(small.max.y).toBeLessThan(full.max.y - 0.05);
+    expect(small.max.y - small.min.y).toBeGreaterThan(0.8 * (full.max.y - full.min.y) * 0.9);
     expect((flame.material as THREE.MeshStandardMaterial).emissiveIntensity).toBeGreaterThan(dim);
     // Flames are the fire, not what burns: they keep their colour and cast no shadow.
     expect((flame.material as THREE.MeshStandardMaterial).color.getHexString()).toBe('ff8a2a');
