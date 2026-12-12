@@ -429,6 +429,8 @@ export interface Crowding {
  * `ground` is the height of the ground under (x, z), which a flier's level is read against
  * (`poseHeight`). The build has no kit's ground and takes it for level; the kit tests pass it.
  *
+ * A rider `sit`ting on another figure's own spot, above it, is carried by it and does not crowd it.
+ *
  * `beasts` are looked at too, under their ids. A rider on one is not (the beast stands for them),
  * and nobody crowds their own mount, getting on included.
  */
@@ -457,6 +459,11 @@ export function crowding(
     const r = BEAST_RADIUS * (b.scale ?? 1), half = BEAST_HALF * (b.scale ?? 1);
     return { pose, r, half, ax: Math.sin(h) * half, az: Math.cos(h) * half };
   };
+  // A rider on a walking carrier (Bilbo on a dwarf's barrel, docs/MODELS.md "Barrels"; the barrel itself is walking or at rest): `sit`, up
+  // on the carrier's own spot, higher than it. Nobody else stands that exactly on another figure.
+  const astride = (r: { pose: Pose; height: number }, c: { pose: Pose; height: number }) =>
+    r.pose.action === 'sit' && r.height > c.height + 0.05 &&
+    Math.hypot(r.pose.x - c.pose.x, r.pose.z - c.pose.z) <= 0.05;
   const mounts = new Set(beasts.flatMap((b) => (b.rider ? [`${b.id}|${b.rider}`, `${b.rider}|${b.id}`] : [])));
   const seen = new Map<string, number>();
   for (let s = 0; s <= steps; s++) {
@@ -485,6 +492,7 @@ export function crowding(
         // (Asked only of two that touch: a string for every pair at every moment is dear.)
         const key = p.id < q.id ? `${p.id}|${q.id}` : `${q.id}|${p.id}`;
         if (mounts.has(key)) continue;
+        if (astride(p, q) || astride(q, p)) continue;
         seen.set(key, (seen.get(key) ?? 0) + 1);
         const prev = worst.get(key);
         if (!prev || gap < prev.gap) {

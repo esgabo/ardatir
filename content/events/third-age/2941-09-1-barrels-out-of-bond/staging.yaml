@@ -24,7 +24,8 @@
 #
 # Cast: bilbo (characters/bilbo/bilbo-travel.glb) and the thirteen dwarves (characters/<id>/<id>.glb,
 #   existing), the dwarves becoming barrels (assets/props/barrel/barrel.glb) and Bilbo
-#   characters/bilbo/bilbo-barrel.glb when he rides (#256, #268, to make). Crowds: the butler,
+#   characters/bilbo/bilbo-astride.glb when he rides: a rider on the dwarf's barrel, `sit` on that
+#   dwarf's keyframes (docs/MODELS.md "Barrels"; #256, #268). Crowds: the butler,
 #   guards and raft-elves (elves-of-mirkwood) as armies (#253). Props: barrels, straw, jug and
 #   cups, the keys, the trapdoor and portcullis (kit).
 stage: diorama

@@ -177,6 +177,14 @@ def afloat_walk(p, height):
             'float_loc': (0, 0, drop + 0.006 * height * _s(p, 2, 1.7))}
 
 
+def afloat_rest(p, height):
+    """At rest in the water (`sit`): on its side, as low as when it travels, rocking a little and bobbing,
+    not turning round. The top of its side is where `walk` holds it, so a rider need not move at a stop."""
+    drop = AXIS * height - height / 2
+    return {'float': (90.0, 3.0 * _s(p, 1), 4.0 * _s(p, 1, 0.9)),
+            'float_loc': (0, 0, drop + 0.006 * height * _s(p, 2, 0.6))}
+
+
 def barrel_model(out):
     lp.reset_scene()
     height = 1.37                 # as tall as a dwarf's own model: the site sets the height itself
@@ -185,7 +193,8 @@ def barrel_model(out):
     mesh = lp.finish('barrel', barrel_parts(height, bone='float'))
     base.bind(mesh, arm)
     # The pivot is the middle of the barrel: it tips about that, and the move brings it to the water.
-    table = {'idle': (3.2, lambda p, j: afloat_idle(p, height)), 'walk': (1.6, lambda p, j: afloat_walk(p, height))}
+    table = {'idle': (3.2, lambda p, j: afloat_idle(p, height)), 'walk': (1.6, lambda p, j: afloat_walk(p, height)),
+             'sit': (3.2, lambda p, j: afloat_rest(p, height))}
     made = make_clips(arm, table, joints, 'float')
     return arm, mesh, made
 
