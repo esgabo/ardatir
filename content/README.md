@@ -144,9 +144,11 @@ A figure that changes more than once, or changes back, takes a list with rising 
 ```yaml
   - characterId: bombur
     becomes:
-      - { t: 0.2, model: characters/bombur/bombur-cocoon.glb }   # wrapped in silk
-      - { t: 0.6 }                                              # cut free
+      - { t: 0.2, model: props/cocoon/cocoon.glb }   # wrapped in silk
+      - { t: 0.6 }                                   # cut free
 ```
+
+A `becomes` model is under `characters/` (the figure's own variants: stone, a sword in hand) or `props/` (a thing that stands in for the figure: the cocoon, the barrel). Anywhere else (`kits/`) is an error, and the model needs a clip for whatever the figure does while it wears it (a cocoon has `idle` only, so keep the figure `idle` until it is cut free). Swap back at the bottom of a fall, not the top: the figure's own model has no business hanging in the air.
 
 This is also how a figure takes up a moving prop (a barrel, a cocoon, a boat): a model of the figure with the prop in it, never a track of its own.
 
@@ -635,7 +637,7 @@ The build checks every id, that no faction is on two sides, and that leaders are
 ```yaml
 armies:
   - faction: goblins-of-the-misty-mountains   # in a battle, must be on one of the event's sides
-    size: large                               # small | medium | large: how many figures
+    size: large                               # one | small | medium | large: how many figures
     keyframes:
       - { t: 0, x: -13, z: -13 }              # off the tile = offstage
       - { t: 0.2, x: -5.4, z: -5.6, action: run }
@@ -643,5 +645,7 @@ armies:
 ```
 
 An army's keyframes give its centre. **Its `action` says what it does on the way to that keyframe**: `walk` or `run` there, or wait (`idle`, the default) or `fight` where it stands, so `{ t: 0.62, action: fight }` after an arrival means it fights from the moment it arrives. The block faces the way it last marched (before it first moves, the way it will), and wheels round when it turns. Figures past the tile's edge are not drawn, so a host marches on and off. Wolves run in packs, eagles fly over the field and spiders scuttle low, by `kind`. On an event with a `set`, they stand on the kit's ground.
+
+**`size: one`** is a single creature, a giant of its kind (the spider Bilbo kills), drawn larger than a crowd's figure. An army's `action: fall` is how it dies: the keyframe goes down where the army stood (the same `x`, `z` as the keyframe before), rolls over on its back with its legs in the air over the segment that ends there, and stays down. Nothing may follow a `fall` keyframe.
 
 **Crowds.** In an event that is no battle (no `sides`), `armies` draws any known faction as a body of people: goblins in their town, guards in a hall, spiders in a wood. The keys are the same; no banner flies, and the event is not counted among the faction's battles. A faction that is only ever a crowd, like `spiders-of-mirkwood`, needs no battle. A gathering that is no host (guests at a feast, townsfolk) says `unarmed: true` on its entry: no spears, bare heads where its kind wears helms, and a person's outline (cloak, shoulders, hood) standing in a loose cluster instead of ranks.

@@ -574,9 +574,11 @@ export interface Beast {
   keyframes: Keyframe[];
 }
 
-export const ARMY_SIZES = ['small', 'medium', 'large'] as const;
+/** `one` is a single creature (the spider Bilbo kills), drawn larger than a crowd's figure; the rest are blocks. */
+export const ARMY_SIZES = ['one', 'small', 'medium', 'large'] as const;
 export type ArmySize = (typeof ARMY_SIZES)[number];
-export const ARMY_ACTIONS = ['idle', 'walk', 'run', 'fight'] as const;
+/** `fall`: on reaching the keyframe the army goes down where it stands and stays down (nothing may follow it). */
+export const ARMY_ACTIONS = ['idle', 'walk', 'run', 'fight', 'fall'] as const;
 export type ArmyAction = (typeof ARMY_ACTIONS)[number];
 /** Faction kinds a diorama has a look for (src/scene/armies.ts); any other kind is drawn as men, and the build warns. */
 export const ARMY_KINDS = ['elf', 'man', 'dwarf', 'goblin', 'orc', 'hobbit', 'wolf', 'warg', 'eagle', 'spider'] as const;

@@ -686,6 +686,32 @@ describe('the valid fixture', () => {
     expect(ok.details.find((x) => x.id === 'the-party')!.tracks[0].becomes).toEqual([{ t: 0.2, model: url }, { t: 0.5 }]);
   });
 
+  it('lets `becomes` name a model under props/ (the cocoon, the barrel) as well as one under characters/', () => {
+    const PROP = 'props/cocoon/cocoon.glb';
+    const ok = buildWith([
+      { file: `../assets/${PROP}`, write: glb({ scenes: [{}], extensionsUsed: ['EXT_meshopt_compression'] }) },
+      { file: STAGING, replace: ['characterId: bilbo\n', `characterId: bilbo\n    becomes: [{ t: 0.2, model: ${PROP} }, { t: 0.5 }]\n`] },
+    ]);
+    expect(ok.errors).toEqual([]);
+    expect(ok.details.find((x) => x.id === 'the-party')!.tracks[0].becomes).toEqual([{ t: 0.2, model: `data/models/${PROP}` }, { t: 0.5 }]);
+  });
+
+  it('refuses a `becomes` model that is neither a character\'s nor a prop (a kit, say), saying where it may be', () => {
+    const bad = buildWith([
+      { file: `../assets/${TEST_KIT}`, write: glb(KIT_GLB) },
+      { file: STAGING, replace: ['characterId: bilbo\n', `characterId: bilbo\n    becomes: { t: 0.5, model: ${TEST_KIT} }\n`] },
+    ]);
+    expect(bad.errors.join('\n')).toMatch(/expected a model under characters\/ or props\//);
+  });
+
+  it('refuses an army that moves after it falls, or falls somewhere other than where it stood', () => {
+    const LINE = '      - { t: 0.5, x: -1, z: 1, action: walk }\n';
+    const arm = (kfs: string) => buildWith([{ file: STAGING, replace: [LINE, kfs] }]).errors.join('\n');
+    expect(arm('      - { t: 0.5, x: -3, z: 2, action: fall }\n')).toBe('');
+    expect(arm('      - { t: 0.5, x: -1, z: 1, action: fall }\n')).toMatch(/goes down where the army stood/);
+    expect(arm('      - { t: 0.5, x: -3, z: 2, action: fall }\n      - { t: 0.7, x: -1, z: 1 }\n')).toMatch(/nothing may follow a `fall` keyframe/);
+  });
+
   it('reads a key\'s `portrait` width for a phone, and leaves a key without one as it was', () => {
     const ok = buildWith([withSet('camera:\n  - { t: 0, x: 0, z: 0, width: 12 }\n  - { t: 0.5, x: -1.5, z: -1, width: 5.4, portrait: 2.8 }\n')]);
     expect(ok.errors).toEqual([]);
@@ -940,7 +966,7 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'army of a faction not on a battle\'s sides', changes: [{ file: 'factions/proudfoots.yaml', write: PROUDFOOTS }, { file: `${PARTY}/staging.yaml`, replace: ['faction: bagginses', 'faction: proudfoots'] }], error: 'armies[0]: "proudfoots" is not on the event\'s sides' },
   { name: 'army of an unknown faction outside a battle', changes: [{ file: `${PARTY}/event.yaml`, replace: ['sides: [ [ bagginses ], [ sackville-bagginses ] ]', ''] }, { file: `${PARTY}/staging.yaml`, replace: ['faction: bagginses', 'faction: proudfoots'] }], error: 'armies[0]: unknown faction "proudfoots"' },
   { name: 'army whose unarmed is not true or false', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: small\n    unarmed: 3'] }], error: 'armies[0].unarmed: true or false' },
-  { name: 'army of an unknown size', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: huge'] }], error: 'armies[0].size: one of small, medium, large' },
+  { name: 'army of an unknown size', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: huge'] }], error: 'armies[0].size: one of one, small, medium, large' },
   { name: 'army keyframes not rising', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['{ t: 0.5, x: -1', '{ t: -0.2, x: -1'] }], error: 'armies[0].keyframes[1]: t must rise from 0 to 1' },
   { name: 'army with an unknown action', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['action: walk }\n', 'action: talk }\n'] }], error: 'armies[0].keyframes[1].action: one of idle, walk, run, fight' },
 

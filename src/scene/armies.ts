@@ -53,11 +53,13 @@ const DEFAULT_LOOK = LOOKS.man;
 
 /** Figures per army, by size and body: enough to read as a host, few enough for a phone. */
 const COUNT: Record<Body, Record<ArmySize, number>> = {
-  foot: { small: 12, medium: 24, large: 40 },
-  wolf: { small: 7, medium: 12, large: 18 },
-  eagle: { small: 4, medium: 7, large: 11 },
-  spider: { small: 6, medium: 10, large: 16 },
+  foot: { one: 1, small: 12, medium: 24, large: 40 },
+  wolf: { one: 1, small: 7, medium: 12, large: 18 },
+  eagle: { one: 1, small: 4, medium: 7, large: 11 },
+  spider: { one: 1, small: 6, medium: 10, large: 16 },
 };
+/** A single creature is a giant of its kind: this much bigger than one figure of a crowd. */
+const ONE_SCALE = 2.4;
 /** All the armies of one event together never draw more than this many figures. */
 const MAX_FIGURES = 240;
 /** How long (in t) a formation takes to wheel round when its heading changes. */
@@ -95,7 +97,7 @@ export function armyHeadings(a: Army): ArmyHeadings {
  * Before its first keyframe it stands there, idle. `h` is `armyHeadings(a)`, passed in by the
  * frame loop so nothing is rebuilt every frame.
  */
-export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)): { x: number; z: number; action: ArmyAction; moving: boolean; heading: number; settle: number } {
+export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)): { x: number; z: number; action: ArmyAction; moving: boolean; heading: number; settle: number; down: number } {
   const ks = a.keyframes;
   let i = 0;
   while (i < ks.length - 1 && ks[i + 1].t <= t) i++;
@@ -131,7 +133,9 @@ export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)
     const k2 = ks[i + 2];
     if (i + 1 < ks.length && k2 && marched(k1, k2)) settle *= ease((k1.t - t) / SETTLE);
   }
-  return { x, z, action, moving, heading, settle };
+  // `fall` goes down over the segment that ends at the keyframe, and stays down after it.
+  const down = k1.action === 'fall' && !before && !moving ? (k0 === k1 ? 1 : ease(u)) : 0;
+  return { x, z, action, moving, heading, settle, down };
 }
 
 /** Slots of a block, centred, in the army's own frame (x across the front, z towards the front). Pure. */
@@ -330,7 +334,7 @@ export function createArmies(
   const built: Built[] = armies.map((army, n) => {
     const f = factions.get(army.faction);
     const look = looks[n];
-    const count = Math.max(3, Math.round(wanted[n] * scale));
+    const count = army.size === 'one' ? 1 : Math.max(3, Math.round(wanted[n] * scale));
     const seed = eventSeed * 31 + [...army.faction].reduce((s, ch) => s + ch.charCodeAt(0), 0) + n * 101;
     const slots = formation(count, look, seed);
     const color = new THREE.Color(f?.color ?? '#888888');
@@ -368,6 +372,8 @@ export function createArmies(
   const m4 = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const e = new THREE.Euler();
+  const roll = new THREE.Quaternion();
+  const AXIS_Z = new THREE.Vector3(0, 0, 1);
   const pos = new THREE.Vector3();
   const scl = new THREE.Vector3();
   const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -413,14 +419,19 @@ export function createArmies(
             yaw += Math.sin(ambient * 2.1 + slot.phase) * 0.35;
           }
           const ground = sampleGround(diorama, x, z);
+          const big = b.army.size === 'one' ? ONE_SCALE : 1;
+          // A creature that has fallen is on its back, legs in the air: rolled over its long axis, and lifted
+          // by what the roll puts under the ground.
+          if (s.down > 0) y += b.look.height * 1.25 * big * s.down;
           pos.set(x, ground + y, z);
           if (b.look.guests) yaw += slot.turn * s.settle;
           q.setFromEuler(e.set(0, yaw, 0));
-          scl.set(slot.size, slot.size, slot.size);
+          if (s.down > 0) q.multiply(roll.setFromAxisAngle(AXIS_Z, Math.PI * s.down));
+          scl.set(slot.size * big, slot.size * big, slot.size * big);
           m4.compose(pos, q, scl);
           b.meshes[1].setMatrixAt(k, m4);
           if (b.meshes[2]) b.meshes[2].setMatrixAt(k, m4);
-          if (eagle) { scl.set(1, flap, 1); m4.compose(pos, q, scl); }
+          if (eagle) { scl.set(big, flap * big, big); m4.compose(pos, q, scl); }
           b.meshes[0].setMatrixAt(k, m4);
         }
         for (const m of b.meshes) m.instanceMatrix.needsUpdate = true;

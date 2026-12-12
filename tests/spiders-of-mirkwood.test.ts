@@ -12,7 +12,9 @@ import type { EventDetail } from '../src/data/types.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
 import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
 import { parseModel } from '../src/scene/models.ts';
+import { sampleArmy } from '../src/scene/armies.ts';
 import { kitAt } from '../src/scene/kitState.ts';
+import { revealAt } from '../src/scene/reveal.ts';
 import { modelAt, onTile, poseHeight, samplePose, unseenAt } from '../src/timeline.ts';
 import { expectInFrame, expectOnPhone, expectReadable } from './helpers/scene.ts';
 
@@ -79,8 +81,32 @@ describe('the order of the scene', () => {
     }
   });
 
-  it('bundles: the dwarves are hoisted in the dark, never before the lights have gone out', () => {
-    for (const id of DWARVES) expect(hoist(id), id).toBeGreaterThan(0.28);
+  it('bundles: the dwarves are bound in the dark, with spiders at them, before the dusk comes up', () => {
+    const keys = scene.light!;
+    const dusk = keys.find((k) => k.t > 0.2 && k.preset === 'dusk')!;
+    const before = keys.filter((k) => k.t < dusk.t).at(-1)!;
+    expect(before.preset, 'night holds up to the dusk').toBe('night');
+    const gathered = scene.armies!.find((a) => a.size === 'small')!;
+    for (const id of DWARVES) {
+      expect(hoist(id), `${id} is hoisted once the last fire is out`).toBeGreaterThan(0.26);
+      const up = hoist(id) + 0.012;                     // the rise is over
+      expect(up, `${id} is hung while it is still night`).toBeLessThan(dusk.t);
+      const s = sampleArmy(gathered, up);
+      expect(apart(at(id, up), s), `spiders at ${id} as the bundle goes up`).toBeLessThan(3.5);
+    }
+  });
+
+  it('web: the spider he kills is the one creature, comes in, fights and then goes over and stays down', () => {
+    const one = scene.armies!.filter((a) => a.size === 'one');
+    expect(one).toHaveLength(1);
+    const web = passage('web');
+    expect(sampleArmy(one[0], web - 0.02).x, 'off the tile before it comes').toBeGreaterThan(8);
+    const near = between(web, 0.45).find((t) => apart(sampleArmy(one[0], t), at('bilbo', t)) < 3)!;
+    expect(near, 'it reaches him').toBeDefined();
+    const thought = track('bilbo').keyframes.find((k) => /A spider/.test(k.thought?.en ?? ''))!;
+    expect(thought.t, 'Bilbo says "a spider" once it is at him').toBeGreaterThanOrEqual(near - 0.01);
+    for (const t of between(0.425, 1)) expect(sampleArmy(one[0], t).down, `dead at ${t}`).toBe(1);
+    expect(sampleArmy(one[0], 0.38).down).toBe(0);
   });
 
   it('rescue: the Ring goes on after he has seen them, and comes off at the last cut, not before', () => {
@@ -92,13 +118,21 @@ describe('the order of the scene', () => {
     expect(off).toBeLessThanOrEqual(passage('thorin') + 0.01);
   });
 
-  it('rescue: the cuts come in a row, one dwarf at a time, the nearest end of the line first', () => {
+  it('rescue: the cuts come in a row, one dwarf at a time, Fili first and then Kili (ch. 8), Bilbo beside each', () => {
     const order = DWARVES.map((id) => ({ id, t: cut(id) })).sort((a, b) => a.t - b.t);
+    expect(order.slice(0, 2).map((o) => o.id)).toEqual(['fili', 'kili']);
     for (let i = 1; i < order.length; i++) expect(order[i].t - order[i - 1].t, `${order[i - 1].id} then ${order[i].id}`).toBeGreaterThan(0.002);
-    // each is cut with Bilbo beside it
     for (const { id, t } of order) {
-      const hang = at(id, t - 0.001);
-      expect(apart(at('bilbo', t), hang), `Bilbo is at ${id}'s bundle when it is cut`).toBeLessThan(1.6);
+      const struck = t - 0.003;                       // the cocoon drops 0.003 after the blade
+      expect(apart(at('bilbo', struck), at(id, struck - 0.0005)), `Bilbo is at ${id}'s bundle when it is cut`).toBeLessThan(1.6);
+    }
+  });
+
+  it('rescue: nobody hangs in mid-air: a standing dwarf is back on the ground, and the cocoon alone is what falls', () => {
+    for (const id of DWARVES) {
+      const back = cut(id);
+      expect(at(id, back).y ?? 0, `${id} stands on the ground the instant their own model returns`).toBeLessThan(0.05);
+      expect(modelAt(track(id), back - 0.0005), `${id} is still the cocoon just before`).toBe(COCOON);
     }
   });
 
@@ -167,5 +201,70 @@ describe('the file walks clear of the glade’s trees', () => {
       if (hit) hits.push(`${t.toFixed(3)} (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) ${hit.of}`);
     }
     expect(hits.slice(0, 5).join('; '), `${id} through the trees`).toBe('');
+  });
+});
+
+// ART.md lesson 4: a figure in frame is not a figure seen. The camera looks down the diagonal
+// (1, 1, 1), so a ray from each figure's head and middle towards the camera must meet no crown,
+// whether a crown that stays (`crowns`) or the lid (`cover-canopy`, lifted by the staging's `reveal`).
+describe('nobody the story is about is hidden by a crown', () => {
+  const toCamera = new THREE.Vector3(1, 1, 1).normalize();
+  const crowns: THREE.Mesh[] = [];
+  const canopy: THREE.Mesh[] = [];
+  let tile: THREE.Group;
+  const at_ = (id: string, t: number) => {
+    const p = at(id, t);
+    return { x: p.x, z: p.z, h: poseHeight(p, (x, z) => groundHeight(tile, x, z)), tall: FIGURE_HEIGHT * scaleOf(id) };
+  };
+
+  beforeAll(async () => {
+    const bytes = fs.readFileSync(path.join(root, 'assets/kits/mirkwood/mirkwood.glb'));
+    tile = new THREE.Group();
+    tile.add((await parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer)).scene);
+    tile.updateMatrixWorld(true);
+    tile.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      for (let n: THREE.Object3D | null = mesh; n; n = n.parent) {
+        if (n.name === 'crowns') crowns.push(mesh);
+        if (n.name === 'cover-canopy') canopy.push(mesh);
+      }
+    });
+  });
+
+  /** Is the point seen from the camera at `t`? The lid counts while it is less than half lifted. */
+  const hiddenBy = (point: THREE.Vector3, t: number) => {
+    const lifted = (revealAt(scene.reveal, t)['canopy'] ?? 0) >= 0.5;
+    const ray = new THREE.Raycaster(point, toCamera, 0, 40);
+    return ray.intersectObjects(lifted ? crowns : [...crowns, ...canopy], false).length > 0;
+  };
+  const unseen = (who: { id: string; at: (t: number) => { x: number; z: number; h: number; tall: number } }[], from: number, to: number) => {
+    const bad: string[] = [];
+    for (let t = from; t <= to + 1e-9; t += 0.004) {
+      for (const f of who) {
+        const p = f.at(t);
+        for (const k of [0.45, 0.9]) {
+          if (hiddenBy(new THREE.Vector3(p.x, p.h + k * p.tall, p.z), t)) { bad.push(`${f.id} at ${t.toFixed(3)} (${p.x.toFixed(1)}, ${p.z.toFixed(1)})`); break; }
+        }
+      }
+    }
+    return bad;
+  };
+  const fig = (id: string) => ({ id, at: (t: number) => at_(id, t) });
+  // where the one spider fights and dies, from its own keyframes; about 1.1 tall, hunched
+  const spider = { id: 'the spider', at: () => { const p = sampleArmy(scene.armies!.find((a) => a.size === 'one')!, 0.38); return { x: p.x, z: p.z, h: groundHeight(tile, p.x, p.z), tall: 1.1 }; } };
+
+  it('has crowns to look through', () => { expect(crowns.length).toBeGreaterThan(0); expect(canopy.length).toBeGreaterThan(0); });
+  it('the fight: Bilbo and the spider are seen from the moment the lights give way to it', () => {
+    expect(unseen([fig('bilbo'), spider], 0.336, 0.42)).toEqual([]);
+  });
+  it('the binding: the dwarves are seen from the clearing as they are hoisted', () => {
+    expect(unseen(DWARVES.map(fig), 0.276, 0.3)).toEqual([]);
+  });
+  it('the bundles: every cocoon is seen while he finds them and lures the spiders', () => {
+    expect(unseen(DWARVES.map(fig), 0.58, 0.8)).toEqual([]);
+  });
+  it('the cuts and the ring: every dwarf and Bilbo are seen from the first cut to the end', () => {
+    expect(unseen(COMPANY.map(fig), 0.81, 1)).toEqual([]);
   });
 });

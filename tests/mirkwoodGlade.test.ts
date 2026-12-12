@@ -54,8 +54,8 @@ describe('the Mirkwood glade kit', () => {
 
   it('shows the feast and puts it out three times, its fires burning only while it stands', () => {
     const at = (t: number, part: string) => kitAt(event.kit, t).get(part) ?? 0;
-    const GONE = [0.194, 0.24, 0.29];       // the three darks, then the last for good
-    const SHOWN = [0.05, 0.215, 0.26];
+    const GONE = [0.183, 0.223, 0.265];       // the three darks, then the last for good
+    const SHOWN = [0.05, 0.203, 0.244];
     for (const t of GONE) {
       expect(at(t, 'sink-feast'), `feast at ${t}`).toBe(1);
       for (const f of FIRES) expect(at(t, f), `${f} at ${t}`).toBe(0);

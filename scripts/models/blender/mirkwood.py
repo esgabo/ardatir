@@ -30,6 +30,10 @@ Our own design, from The Hobbit, chapter 8, and the scene brief at the top of th
   * The spiders' ground: a level patch of dry leaves along the north-east with no trunk on it,
     where a small army stands below the bundles and comes in from the east (#253).
   * The tree Bilbo dozes against: a great trunk off the path beside the way in.
+  * `cover-canopy`: the crowns of the trees that stand between the camera and any place the staging
+    stands anybody from t = 0.3 on (the fight, the cuts, the ring), as one painted part the staging
+    lifts like the lid off a doll's house (`reveal`, DESIGN §9.4): the trunks stay, the crowns rise
+    and fade, and nobody is hidden under a tree (#292, ART.md lesson 4).
 
 No lamp and no door: this is the dark, and the feast's fires are the only light. The place's grade is
 `mirkwood` (`src/scene/grade.ts`), which is what makes the trees dark.
@@ -87,20 +91,24 @@ FIRES = [(-4.5, -2.4), (-0.1, -2.4), (-0.3, -3.6)]   # the fire-pits' places: no
 TABLE = (-2.3, -2.4)                              # the middle of the long table
 
 
-def staged_points():
-    """Where the staging stands anybody, and every stretch it walks between two of those places
-    (sampled every 0.4), so no trunk grows on a way a figure or a host takes (#292). Read as text:
-    a keyframe line is `- { t: .., x: .., z: .. }`, and a new track or army starts a new walk."""
+def staged_points(after=0.0):
+    """Where the staging stands anybody from `after` on, and every stretch it walks between two of
+    those places (sampled every 0.4), so no trunk grows on a way a figure or a host takes (#292).
+    Read as text: a keyframe line is `- { t: .., x: .., z: .. }`, and a new track or army starts a
+    new walk."""
     text = STAGING.read_text() if STAGING.exists() else ''
     out, prev = [], None
     for line in text.splitlines():
         if re.match(r'\s*- (characterId|faction):', line):
             prev = None
             continue
-        m = re.search(r'\bt: [\d.]+, x: (-?[\d.]+), z: (-?[\d.]+)', line)
+        m = re.search(r'\bt: ([\d.]+), x: (-?[\d.]+), z: (-?[\d.]+)', line)
         if not m or 'width:' in line:
             continue
-        here = (float(m.group(1)), float(m.group(2)))
+        here = (float(m.group(2)), float(m.group(3)))
+        if float(m.group(1)) < after:
+            prev = here
+            continue
         if prev is not None:
             n = max(1, int(math.dist(prev, here) / 0.4))
             out += [(prev[0] + (here[0] - prev[0]) * k / n, prev[1] + (here[1] - prev[1]) * k / n) for k in range(1, n)]
@@ -110,6 +118,12 @@ def staged_points():
 
 
 KEEP = staged_points()      # where the staging stands people: nothing is built on them
+# Where it stands them once the dark has gone (the fight, the cuts, the ring): the crowns between the
+# camera and these are `cover-canopy`, which the staging lifts, since a crown hides what is under it
+# from the staged angle however well the figures are framed (#292, ART.md lesson 4).
+SEEN = staged_points(after=0.255)
+CROWNS = []                 # the crowns that stay up, a part of their own so a test can look through them
+CANOPY = []                 # the painted crowns of those trees, the part `cover-canopy` is made of
 
 
 def clear_of_keep(x, z, r):
@@ -168,7 +182,7 @@ def ground_colour(x, z, seed):
 # --- trees ------------------------------------------------------------------------------------------
 
 
-def mirk_tree(x, z, size, seed, girth=1.0, height=1.0):
+def mirk_tree(x, z, size, seed, girth=1.0, height=1.0, lid=True):
     """A huge dark tree: a thick bole ivied half way up, the crown held high in stacked dark masses."""
     rnd = lp.seeded(seed)
     y = base_height(x, z)
@@ -186,12 +200,18 @@ def mirk_tree(x, z, size, seed, girth=1.0, height=1.0):
         add(lp.cone(P(x, y + 0.2, z), P(x + math.cos(a) * 0.8 * size, y - 0.02, z + math.sin(a) * 0.8 * size),
                     0.13 * size, sides=4), BARK)
     tx, tz = x + lean[0] * h, z + lean[1] * h
+    # The camera looks down the diagonal (1, 1, 1), so a crown hides the ground a crown's height away
+    # towards the far corner: where it hides a place the staging stands anybody, it is the lid's.
+    shade = (tx - (y + h - 0.6), tz - (y + h - 0.6))
+    under = lid and any(math.dist(shade, p) < 1.25 * size + 1.2 for p in SEEN)
+    kit.into(CANOPY if under else CROWNS)
     for k in range(5):
         a = 1.3 * k + rnd.uniform(0, 1)
         d = 0.0 if k == 0 else rnd.uniform(0.35, 0.7) * size
         r = (0.95 if k == 0 else rnd.uniform(0.55, 0.78)) * size
         bl((tx + math.cos(a) * d, y + h + (0.05 if k == 0 else rnd.uniform(-0.3, 0.35)), tz + math.sin(a) * d),
            (r, r * 0.7, r), LEAF if k % 2 else LEAF_DEEP)
+    kit.out_of()
     for k in range(3):                         # ivy clumps up the bole
         f = 0.12 + 0.28 * k + rnd.uniform(0, 0.1)
         a = rnd.uniform(0, 6.28)
@@ -221,7 +241,7 @@ def limb_point(limb, t):
 def bough():
     """The great tree and the two limbs the bundles hang from, with twelve marked hanging points."""
     bx, bz = BOUGH_TREE
-    r0 = mirk_tree(bx, bz, 0.85, 700, girth=1.7)
+    r0 = mirk_tree(bx, bz, 0.85, 700, girth=1.7, lid=False)
     rnd = lp.seeded(55)
     segs = 12
     marks = []
@@ -498,8 +518,10 @@ def main():
     burning, fire_marks = fires()
     feast = feast_part()
 
+    canopy = painted_part('cover-canopy', CANOPY)
+    crowns = painted_part('crowns', CROWNS)
     decor = lp.finish('mirkwood', kit.parts)
-    objs += [walk_object(), decor, feast]
+    objs += [walk_object(), decor, feast, canopy, crowns]
     tris = triangles(objs)
     burn_objs = [lp.finish(name, bucket) for name, bucket in burning]
     objs += burn_objs
@@ -515,7 +537,7 @@ def main():
         for a, b, r in trees:
             if math.dist((x, z), (a, b)) < r + 0.3:
                 print(f'note: ({x}, {z}) is inside a trunk at ({a:.1f}, {b:.1f})')
-    print(f'mirkwood: {tris} triangles, {len(kit.parts)} parts, {len(trees)} trunks, {n_webs} webs')
+    print(f'mirkwood: {tris} triangles, {len(kit.parts)} parts, {len(trees)} trunks, {n_webs} webs, {len(CANOPY)} crown blobs lifted with the canopy')
     blend = Path(ARGS[ARGS.index('--blend') + 1]) if '--blend' in ARGS else None
     if blend:
         bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
