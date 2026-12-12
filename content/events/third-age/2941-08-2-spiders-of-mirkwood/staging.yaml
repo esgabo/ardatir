@@ -15,7 +15,7 @@
 #     scatter and gather again. In the last dark (0.26) they run for the trees, and the six spiders
 #     that gather under the limbs come on with them. Thorin, who stepped first into the firelight,
 #     is gone and is not on the tile. The crowns over the clearing and the fight (the kit's
-#     `cover-canopy`) lift away as that dark falls (reveal 0.255-0.275, unseen: it is night).
+#     `cover-canopy`) lift away as that dark falls (reveal 0.26-0.268, in full dark: the last fire is out).
 #   web: in the dark the dwarves are bound: each is hoisted under its knot (a vertical rise,
 #     `becomes` the cocoon) with the spiders at them, all hung by 0.31 while the light is still
 #     night. Bilbo, who dozed apart against his tree, wakes with silk round his legs and fights one
@@ -104,8 +104,8 @@ kit:
   - { t: 0.26, part: burn-fire-c, amount: 0 }
   - { t: 1, part: burn-fire-c, amount: 0 }
 reveal:
-  - { t: 0.255, cover: canopy, amount: 0 }
-  - { t: 0.275, cover: canopy, amount: 1 }
+  - { t: 0.26, cover: canopy, amount: 0 }
+  - { t: 0.268, cover: canopy, amount: 1 }
 narration:
   hunger: 0
   lights: 0.149
