@@ -8,27 +8,30 @@
 #   sleep and the failing food are told over the company walking in from the edge. Where Thorin went
 #   is not shown: the next event tells it.
 #
-# Order: passage by passage.
-#   hunger: the dwarves and Bilbo walk in file, Bombur only just awake; lights show far off.
-#   lights: they leave the path for the clearing; each time the lights go out. In the last dark
-#     they scatter. Thorin, who stepped first into the firelight, is gone and is not on the tile.
-#   web: Bilbo wakes against his tree with silk round his legs, and fights one spider and kills it.
-#   sting: alone, he wipes the blade and names it.
-#   bundles: he creeps on and finds the twelve dwarves hung in a row from a branch, spiders
-#     gathered below.
-#   rescue: wearing the ring (#251), he pelts and taunts the spiders away from the tree, slips back
-#     and cuts the bundles down; the dwarves, weak and sick, fight beside him, and he draws the
-#     spiders off again while they retreat.
-#   thorin: in a quiet ring where the spiders will not come, the dwarves count and miss Thorin.
+# Order: passage by passage (staged in #292).
+#   hunger: the twelve dwarves and Bilbo come on from the south-east corner and walk the path in file,
+#     Bilbo trailing; lights show far off.
+#   lights: the dwarves leave the path at a run for the clearing; each time the lights go out they
+#     scatter and gather again. In the last dark (0.282) they run for the trees. Thorin, who stepped
+#     first into the firelight, is gone and is not on the tile.
+#   web: Bilbo, who dozed apart against his tree, wakes with silk round his legs and fights one spider
+#     alone and kills it (the one spider is the smallest army, six, standing in for it). In the
+#     same dark the dwarves are hoisted under the knots (a vertical rise, `becomes` the cocoon), so
+#     the bundles hang before he finds them.
+#   sting: alone, he wipes the blade and names it (Sting is not drawn: bilbo-travel.glb has no blade).
+#   bundles: he creeps on and finds the twelve dwarves hung in a row from two limbs, spiders gathered
+#     below (a first six, then gone and back).
+#   rescue: Bilbo puts the ring on (`unseen`: faint, cool, a gold glint, #251), lures the spiders off
+#     to the east, then runs the hang row cutting each cocoon, the nearer limb first. The dwarves
+#     drop and run to a ring.
+#   thorin: the ring comes off at the last cut; the dwarves stand round him and miss Thorin.
 #
 # Hour: hunger evening (the forest's gloom by day); lights night, lit only by the vanishing fires;
 #   web, sting, bundles and rescue dusk, a dim grey light under the trees; thorin night.
 #
 # Cast: bilbo (characters/bilbo/bilbo-travel.glb) and twelve dwarves without Thorin
-#   (characters/<id>/<id>.glb, existing). Crowds: spiders as an army of spiders-of-mirkwood (#253;
-#   here a first placing on the placeholder tile, for the staging issue to redo). Props: the cocoons (#268, `becomes` as a list, #256), Sting, thrown
-#   stones, the feast and its fires as kit parts. Elves at the feast are a crowd of
-#   elves-of-mirkwood, if shown at all.
+#   (characters/<id>/<id>.glb, existing). Crowds: spiders as an army of spiders-of-mirkwood (#253; the smallest army, six, is the one spider Bilbo kills and the ones that gather). Props: the cocoons (#268, `becomes` as a list, #256), the feast
+#   and its fires as kit parts. Not shown: Sting (no blade model), thrown stones, the elves at the feast.
 stage: diorama
 duration: 79
 set: kits/mirkwood/mirkwood.glb
@@ -106,167 +109,389 @@ beats:
   web: 0.303
   sting: 0.457
   rescue: 0.718
-# Gathered below the bundles, drawn off after Bilbo, then drawn away again while the dwarves
-# retreat. Off the tile until then, and in from the east: from the west they crossed the bundles.
 armies:
   - faction: spiders-of-mirkwood
     size: small
     keyframes:
       - { t: 0, x: 11, z: -4.5 }
-      - { t: 0.531, x: 11, z: -4.5 }
-      - { t: 0.605, x: 1, z: -4.5, action: walk }
-      - { t: 0.74, x: 1, z: -4.5 }
-      - { t: 0.816, x: 4.8, z: -3.8, action: run }
-      - { t: 0.86, x: 4.8, z: -3.8 }
-      - { t: 0.933, x: 11, z: -5, action: run }
+      - { t: 0.3, x: 11, z: -4.5 }
+      - { t: 0.345, x: 2.3, z: -1.1, action: run }
+      - { t: 0.435, x: 2.3, z: -1.1, action: fight }
+      - { t: 0.5, x: 2.7, z: -4.0, action: walk }
+      - { t: 0.52, x: 2.7, z: -4.0 }
+      - { t: 0.56, x: 11, z: -4.8, action: run }
+      - { t: 0.6, x: 11, z: -4.8 }
+      - { t: 0.625, x: 2.7, z: -4.0, action: run }
+      - { t: 0.724, x: 2.7, z: -4.0 }
+      - { t: 0.76, x: 5.3, z: -3.3, action: run }
+      - { t: 0.84, x: 5.3, z: -3.3 }
+      - { t: 0.866, x: 2.3, z: -3.0, action: run }
+      - { t: 0.92, x: 2.3, z: -3.0, action: fight }
+      - { t: 0.97, x: 11, z: -4.8, action: run }
 tracks:
   - characterId: balin
+    becomes:
+      - { t: 0.34, model: props/cocoon/cocoon.glb }
+      - { t: 0.8512 }
     keyframes:
-      - { t: 0, x: 4.08, z: 4.45, action: walk }
-      - { t: 0.128, x: 0.38, z: 0.75, action: walk }
-      - { t: 0.149, x: 0.17, z: 0.65, action: run }
-      - { t: 0.262, x: -2.5, z: -1.62, action: run }
-      - { t: 0.303, x: -3.99, z: -1.68, action: hide, thought: { en: "Wrapped tight. I cannot even shout.", es: "Atado con fuerza. Ni siquiera puedo gritar." } }
-      - { t: 0.882, x: -4, z: -1.5, action: hide }
-      - { t: 0.907, x: -4.07, z: -1.67, action: idle }
-      - { t: 0.958, x: -2.08, z: -1.13, action: idle }
-      - { t: 1, x: -1.57, z: -1.18, action: talk }
+      - { t: 0.0, x: 8.9, z: 8.7, action: walk }
+      - { t: 0.0182, x: 7.8, z: 7.6, action: walk }
+      - { t: 0.0527, x: 5.7, z: 5.5, action: walk }
+      - { t: 0.084, x: 3.9, z: 3.5, action: walk }
+      - { t: 0.1145, x: 2.1, z: 1.6, action: walk }
+      - { t: 0.14, x: 0.6, z: 0, action: walk }
+      - { t: 0.15, x: 0.6, z: 0, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.1613, x: -1.2, z: 1.45, action: run, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.208, x: -1.2, z: 1.45, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2317, x: -2.6, z: 0.35, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.254, x: -2.6, z: 0.35, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2777, x: -4, z: -0.75, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.282, x: -4, z: -0.75, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.3002, x: -3.91, z: -4.2, action: run }
+      - { t: 0.34, x: -3.91, z: -4.2, y: 0, action: idle }
+      - { t: 0.351, x: -3.91, z: -4.2, y: 1.49, action: idle, thought: { en: "Wrapped tight. I cannot even shout.", es: "Atado con fuerza. Ni siquiera puedo gritar." } }
+      - { t: 0.8512, x: -3.91, z: -4.2, y: 1.49, action: idle }
+      - { t: 0.8542, x: -3.91, z: -4.2, y: 0, action: idle }
+      - { t: 0.8777, x: -3.49, z: 0.05, action: run, look: { x: -1.6, z: 0.7 } }
+      - { t: 0.93, x: -3.49, z: 0.05, action: fight, look: { x: -5.39, z: -0.59 } }
+      - { t: 0.945, x: -3.49, z: 0.05, action: idle, look: { x: -1.6, z: 0.7 } }
+      - { t: 1.0, x: -3.49, z: 0.05, action: talk, look: { x: -1.6, z: 0.7 } }
   - characterId: dwalin
+    becomes:
+      - { t: 0.3418, model: props/cocoon/cocoon.glb }
+      - { t: 0.8554 }
     keyframes:
-      - { t: 0, x: 4.83, z: 4.45, action: walk }
-      - { t: 0.128, x: 1.12, z: 0.75, action: walk }
-      - { t: 0.149, x: 1.24, z: 0.64, action: run }
-      - { t: 0.262, x: -1.9, z: -1.88, action: run }
-      - { t: 0.303, x: -3.47, z: -2.1, action: hide }
-      - { t: 0.882, x: -3.19, z: -2.34, action: hide }
-      - { t: 0.907, x: -3.56, z: -2.09, action: idle }
-      - { t: 0.958, x: -1.74, z: -1.75, action: idle, thought: { en: "The little hobbit cut us loose. Who would have thought?", es: "El hobbit nos liberó. ¿Quién lo habría imaginado?" } }
-      - { t: 1, x: -0.73, z: -1.22, action: talk }
+      - { t: 0.0, x: 9.47, z: 9.27, action: walk }
+      - { t: 0.0275, x: 7.8, z: 7.6, action: walk }
+      - { t: 0.062, x: 5.7, z: 5.5, action: walk }
+      - { t: 0.0933, x: 3.9, z: 3.5, action: walk }
+      - { t: 0.1238, x: 2.1, z: 1.6, action: walk }
+      - { t: 0.14, x: 1.15, z: 0.58, action: walk }
+      - { t: 0.1515, x: 1.15, z: 0.58, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.1601, x: -0.4, z: 1.45, action: run, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.208, x: -0.4, z: 1.45, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2317, x: -1.8, z: 0.35, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.254, x: -1.8, z: 0.35, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2777, x: -3.2, z: -0.75, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.282, x: -3.2, z: -0.75, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.3002, x: -2.96, z: -4.2, action: run }
+      - { t: 0.3418, x: -2.96, z: -4.2, y: 0, action: idle }
+      - { t: 0.3528, x: -2.96, z: -4.2, y: 1.51, action: idle }
+      - { t: 0.8554, x: -2.96, z: -4.2, y: 1.51, action: idle }
+      - { t: 0.8584, x: -2.96, z: -4.2, y: 0, action: idle }
+      - { t: 0.8757, x: -2.14, z: -1.22, action: run, look: { x: -1.6, z: 0.7 } }
+      - { t: 0.93, x: -2.14, z: -1.22, action: fight, look: { x: -2.69, z: -3.15 } }
+      - { t: 0.945, x: -2.14, z: -1.22, action: idle, look: { x: -1.6, z: 0.7 }, thought: { en: "The little hobbit cut us loose. Who would have thought?", es: "El hobbit nos liberó. ¿Quién lo habría imaginado?" } }
+      - { t: 1.0, x: -2.14, z: -1.22, action: talk, look: { x: -1.6, z: 0.7 } }
   - characterId: fili
+    becomes:
+      - { t: 0.3436, model: props/cocoon/cocoon.glb }
+      - { t: 0.8596 }
     keyframes:
-      - { t: 0, x: 5.58, z: 4.45, action: walk }
-      - { t: 0.128, x: 1.88, z: 0.75, action: walk }
-      - { t: 0.149, x: 1.89, z: 0.63, action: run }
-      - { t: 0.262, x: -0.65, z: -2.68, action: run }
-      - { t: 0.303, x: -2, z: -3.26, action: hide }
-      - { t: 0.882, x: -1.91, z: -3.14, action: hide }
-      - { t: 0.907, x: -1.37, z: -2.54, action: idle }
-      - { t: 0.958, x: -0.09, z: -2.27, action: idle }
-      - { t: 1, x: -0.14, z: -1.5, action: talk, thought: { en: "Where is Thorin? Did the spiders get him?", es: "¿Dónde está Thorin? ¿Se lo habrán llevado las arañas?" } }
+      - { t: 0.0, x: 10.03, z: 9.83, action: walk }
+      - { t: 0.0368, x: 7.8, z: 7.6, action: walk }
+      - { t: 0.0713, x: 5.7, z: 5.5, action: walk }
+      - { t: 0.1026, x: 3.9, z: 3.5, action: walk }
+      - { t: 0.1331, x: 2.1, z: 1.6, action: walk }
+      - { t: 0.14, x: 1.69, z: 1.17, action: walk }
+      - { t: 0.153, x: 1.69, z: 1.17, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.1594, x: 0.4, z: 1.45, action: run, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.208, x: 0.4, z: 1.45, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2317, x: -1, z: 0.35, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.254, x: -1, z: 0.35, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2777, x: -2.4, z: -0.75, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.282, x: -2.4, z: -0.75, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.3005, x: -2.01, z: -4.24, action: run }
+      - { t: 0.3436, x: -2.01, z: -4.24, y: 0, action: idle }
+      - { t: 0.3546, x: -2.01, z: -4.24, y: 1.54, action: idle }
+      - { t: 0.8596, x: -2.01, z: -4.24, y: 1.54, action: idle }
+      - { t: 0.8626, x: -2.01, z: -4.24, y: 0, action: idle }
+      - { t: 0.8827, x: -2.98, z: -0.75, action: run, look: { x: -1.6, z: 0.7 } }
+      - { t: 0.93, x: -2.98, z: -0.75, action: fight, look: { x: -4.35, z: -2.2 } }
+      - { t: 0.945, x: -2.98, z: -0.75, action: idle, look: { x: -1.6, z: 0.7 } }
+      - { t: 1.0, x: -2.98, z: -0.75, action: talk, look: { x: -1.6, z: 0.7 }, thought: { en: "Where is Thorin? Did the spiders get him?", es: "¿Dónde está Thorin? ¿Se lo habrán llevado las arañas?" } }
   - characterId: kili
+    becomes:
+      - { t: 0.3454, model: props/cocoon/cocoon.glb }
+      - { t: 0.8638 }
     keyframes:
-      - { t: 0, x: 6.33, z: 4.45, action: walk }
-      - { t: 0.128, x: 2.62, z: 0.75, action: walk }
-      - { t: 0.149, x: 2.74, z: 0.49, action: run }
-      - { t: 0.262, x: 0.47, z: -1.8, action: run }
-      - { t: 0.303, x: -4.2, z: -3.07, action: hide }
-      - { t: 0.882, x: -4.5, z: -3, action: hide }
-      - { t: 0.907, x: -4.35, z: -3.53, action: idle }
-      - { t: 0.958, x: 0.81, z: -1.02, action: idle }
-      - { t: 1, x: 0.46, z: -1.23, action: talk }
+      - { t: 0.0, x: 10.6, z: 10.4, action: walk }
+      - { t: 0.0461, x: 7.8, z: 7.6, action: walk }
+      - { t: 0.0806, x: 5.7, z: 5.5, action: walk }
+      - { t: 0.112, x: 3.9, z: 3.5, action: walk }
+      - { t: 0.14, x: 2.24, z: 1.75, action: walk }
+      - { t: 0.1545, x: 2.24, z: 1.75, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.1598, x: 1.2, z: 1.45, action: run, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.208, x: 1.2, z: 1.45, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2317, x: -0.2, z: 0.35, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.254, x: -0.2, z: 0.35, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2777, x: -1.6, z: -0.75, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.282, x: -1.6, z: -0.75, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.3011, x: -1.07, z: -4.33, action: run }
+      - { t: 0.3454, x: -1.07, z: -4.33, y: 0, action: idle }
+      - { t: 0.3564, x: -1.07, z: -4.33, y: 1.51, action: idle }
+      - { t: 0.8638, x: -1.07, z: -4.33, y: 1.51, action: idle }
+      - { t: 0.8668, x: -1.07, z: -4.33, y: 0, action: idle }
+      - { t: 0.8913, x: 0.25, z: -0.07, action: run, look: { x: -1.6, z: 0.7 } }
+      - { t: 0.93, x: 0.25, z: -0.07, action: fight, look: { x: 2.09, z: -0.84 } }
+      - { t: 0.945, x: 0.25, z: -0.07, action: idle, look: { x: -1.6, z: 0.7 } }
+      - { t: 1.0, x: 0.25, z: -0.07, action: talk, look: { x: -1.6, z: 0.7 } }
   - characterId: dori
+    becomes:
+      - { t: 0.3472, model: props/cocoon/cocoon.glb }
+      - { t: 0.868 }
     keyframes:
-      - { t: 0, x: 4.08, z: 5.2, action: walk }
-      - { t: 0.128, x: 0.38, z: 1.5, action: walk }
-      - { t: 0.149, x: 0.18, z: 1.45, action: run, thought: { en: "A feast, lights, singing! Follow the lights!", es: "¡Un banquete, luces, canciones! ¡Sigamos las luces!" } }
-      - { t: 0.262, x: -1.87, z: -0.6, action: run }
-      - { t: 0.303, x: -0.67, z: -3.39, action: hide }
-      - { t: 0.882, x: -1, z: -4, action: hide }
-      - { t: 0.907, x: -1.58, z: -3.49, action: idle }
-      - { t: 0.958, x: -2.19, z: 0.21, action: idle }
-      - { t: 1, x: -1.69, z: -0.53, action: talk }
+      - { t: 0.0, x: 11.17, z: 10.97, action: walk }
+      - { t: 0.0554, x: 7.8, z: 7.6, action: walk }
+      - { t: 0.0899, x: 5.7, z: 5.5, action: walk }
+      - { t: 0.1213, x: 3.9, z: 3.5, action: walk }
+      - { t: 0.14, x: 2.79, z: 2.33, action: walk }
+      - { t: 0.156, x: 2.79, z: 2.33, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.1618, x: 2, z: 1.45, action: run, look: { x: -2.3, z: -2.4 }, thought: { en: "A feast, lights, singing! Follow the lights!", es: "¡Un banquete, luces, canciones! ¡Sigamos las luces!" } }
+      - { t: 0.208, x: 2, z: 1.45, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2317, x: 0.6, z: 0.35, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.254, x: 0.6, z: 0.35, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2777, x: -0.8, z: -0.75, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.282, x: -0.8, z: -0.75, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.302, x: -0.12, z: -4.48, action: run }
+      - { t: 0.3472, x: -0.12, z: -4.48, y: 0, action: idle }
+      - { t: 0.3582, x: -0.12, z: -4.48, y: 1.34, action: idle }
+      - { t: 0.868, x: -0.12, z: -4.48, y: 1.34, action: idle }
+      - { t: 0.871, x: -0.12, z: -4.48, y: 0, action: idle }
+      - { t: 0.8912, x: -0.32, z: -0.84, action: run, look: { x: -1.6, z: 0.7 } }
+      - { t: 0.93, x: -0.32, z: -0.84, action: fight, look: { x: 0.95, z: -2.38 } }
+      - { t: 0.945, x: -0.32, z: -0.84, action: idle, look: { x: -1.6, z: 0.7 } }
+      - { t: 1.0, x: -0.32, z: -0.84, action: talk, look: { x: -1.6, z: 0.7 } }
   - characterId: nori
+    becomes:
+      - { t: 0.349, model: props/cocoon/cocoon.glb }
+      - { t: 0.8722 }
     keyframes:
-      - { t: 0, x: 4.83, z: 5.2, action: walk }
-      - { t: 0.128, x: 1.12, z: 1.5, action: walk }
-      - { t: 0.149, x: 0.99, z: 1.51, action: run }
-      - { t: 0.262, x: -1.3, z: -1.19, action: run }
-      - { t: 0.303, x: -2.72, z: -4.94, action: hide }
-      - { t: 0.882, x: -2.5, z: -4.3, action: hide }
-      - { t: 0.907, x: -2.44, z: -5.07, action: idle }
-      - { t: 0.958, x: -1.24, z: -0.78, action: idle }
-      - { t: 1, x: -0.97, z: -0.48, action: talk }
+      - { t: 0.0, x: 11.73, z: 11.53, action: walk }
+      - { t: 0.0647, x: 7.8, z: 7.6, action: walk }
+      - { t: 0.0993, x: 5.7, z: 5.5, action: walk }
+      - { t: 0.1306, x: 3.9, z: 3.5, action: walk }
+      - { t: 0.14, x: 3.34, z: 2.91, action: walk }
+      - { t: 0.1575, x: 3.34, z: 2.91, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.1651, x: 2.8, z: 1.45, action: run, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.208, x: 2.8, z: 1.45, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2317, x: 1.4, z: 0.35, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.254, x: 1.4, z: 0.35, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2777, x: 0, z: -0.75, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.282, x: 0, z: -0.75, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.303, x: 0.83, z: -4.65, action: run }
+      - { t: 0.349, x: 0.83, z: -4.65, y: 0, action: idle }
+      - { t: 0.36, x: 0.83, z: -4.65, y: 1.31, action: idle }
+      - { t: 0.8722, x: 0.83, z: -4.65, y: 1.31, action: idle }
+      - { t: 0.8752, x: 0.83, z: -4.65, y: 0, action: idle }
+      - { t: 0.9167, x: -3.21, z: 1.89, action: run, look: { x: -1.6, z: 0.7 } }
+      - { t: 0.93, x: -3.21, z: 1.89, action: fight, look: { x: -4.81, z: 3.08 } }
+      - { t: 0.945, x: -3.21, z: 1.89, action: idle, look: { x: -1.6, z: 0.7 } }
+      - { t: 1.0, x: -3.21, z: 1.89, action: talk, look: { x: -1.6, z: 0.7 } }
   - characterId: ori
+    becomes:
+      - { t: 0.3508, model: props/cocoon/cocoon.glb }
+      - { t: 0.847 }
     keyframes:
-      - { t: 0, x: 5.55, z: 5.14, action: walk }
-      - { t: 0.128, x: 1.88, z: 1.5, action: walk }
-      - { t: 0.149, x: 2.04, z: 1.47, action: run }
-      - { t: 0.262, x: -0.96, z: -2, action: run }
-      - { t: 0.303, x: -4.26, z: -5.06, action: hide }
-      - { t: 0.882, x: -4, z: -4.5, action: hide }
-      - { t: 0.907, x: -4.27, z: -5.36, action: idle }
-      - { t: 0.958, x: -0.39, z: -1.6, action: idle }
-      - { t: 1, x: -0.05, z: -0.81, action: talk }
+      - { t: 0.0, x: 12.3, z: 12.1, action: walk }
+      - { t: 0.074, x: 7.8, z: 7.6, action: walk }
+      - { t: 0.1086, x: 5.7, z: 5.5, action: walk }
+      - { t: 0.14, x: 3.89, z: 3.49, action: walk }
+      - { t: 0.159, x: 3.89, z: 3.49, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.1828, x: -0.8, z: 2.15, action: run, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.208, x: -0.8, z: 2.15, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2317, x: -2.2, z: 1.05, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.254, x: -2.2, z: 1.05, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2777, x: -3.6, z: -0.05, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.282, x: -3.6, z: -0.05, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2996, x: -4.11, z: -3.34, action: run }
+      - { t: 0.3508, x: -4.11, z: -3.34, y: 0, action: idle }
+      - { t: 0.3618, x: -4.11, z: -3.34, y: 1.16, action: idle }
+      - { t: 0.847, x: -4.11, z: -3.34, y: 1.16, action: idle }
+      - { t: 0.85, x: -4.11, z: -3.34, y: 0, action: idle }
+      - { t: 0.8741, x: -3.58, z: 1.01, action: run, look: { x: -1.6, z: 0.7 } }
+      - { t: 0.93, x: -3.58, z: 1.01, action: fight, look: { x: -5.55, z: 1.32 } }
+      - { t: 0.945, x: -3.58, z: 1.01, action: idle, look: { x: -1.6, z: 0.7 } }
+      - { t: 1.0, x: -3.58, z: 1.01, action: talk, look: { x: -1.6, z: 0.7 } }
   - characterId: oin
+    becomes:
+      - { t: 0.3526, model: props/cocoon/cocoon.glb }
+      - { t: 0.8428 }
     keyframes:
-      - { t: 0, x: 6.33, z: 5.19, action: walk }
-      - { t: 0.128, x: 2.6, z: 1.4, action: walk }
-      - { t: 0.149, x: 2.72, z: 1.46, action: run }
-      - { t: 0.262, x: 0.1, z: -0.36, action: run }
-      - { t: 0.303, x: -3.09, z: 0.18, action: hide }
-      - { t: 0.882, x: -3.2, z: -0.5, action: hide }
-      - { t: 0.907, x: -2.99, z: 0.54, action: idle }
-      - { t: 0.958, x: 0.87, z: 0.22, action: idle }
-      - { t: 1, x: 0.55, z: -0.59, action: talk }
+      - { t: 0.0, x: 12.86, z: 12.66, action: walk }
+      - { t: 0.0833, x: 7.8, z: 7.6, action: walk }
+      - { t: 0.1179, x: 5.7, z: 5.5, action: walk }
+      - { t: 0.14, x: 4.43, z: 4.09, action: walk }
+      - { t: 0.1605, x: 4.43, z: 4.09, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.184, x: 0, z: 2.15, action: run, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.208, x: 0, z: 2.15, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2317, x: -1.4, z: 1.05, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.254, x: -1.4, z: 1.05, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2777, x: -2.8, z: -0.05, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.282, x: -2.8, z: -0.05, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2965, x: -3.31, z: -2.75, action: run }
+      - { t: 0.3526, x: -3.31, z: -2.75, y: 0, action: idle }
+      - { t: 0.3636, x: -3.31, z: -2.75, y: 1.09, action: idle }
+      - { t: 0.8428, x: -3.31, z: -2.75, y: 1.09, action: idle }
+      - { t: 0.8458, x: -3.31, z: -2.75, y: 0, action: idle }
+      - { t: 0.8767, x: 0.08, z: 1.78, action: run, look: { x: -1.6, z: 0.7 } }
+      - { t: 0.93, x: 0.08, z: 1.78, action: fight, look: { x: 1.77, z: 2.86 } }
+      - { t: 0.945, x: 0.08, z: 1.78, action: idle, look: { x: -1.6, z: 0.7 } }
+      - { t: 1.0, x: 0.08, z: 1.78, action: talk, look: { x: -1.6, z: 0.7 } }
   - characterId: gloin
+    becomes:
+      - { t: 0.3544, model: props/cocoon/cocoon.glb }
+      - { t: 0.8386 }
     keyframes:
-      - { t: 0, x: 3.89, z: 5.97, action: walk }
-      - { t: 0.128, x: 0.26, z: 2.26, action: walk }
-      - { t: 0.149, x: 0.25, z: 2.4, action: run }
-      - { t: 0.262, x: -2.21, z: 0.51, action: run }
-      - { t: 0.303, x: -1.91, z: -1.36, action: hide }
-      - { t: 0.882, x: -1.83, z: -0.85, action: hide }
-      - { t: 0.907, x: -1.33, z: -1.22, action: idle }
-      - { t: 0.958, x: -1.74, z: 1.11, action: idle }
-      - { t: 1, x: -1.46, z: 0.25, action: talk }
+      - { t: 0.0, x: 13.43, z: 13.23, action: walk }
+      - { t: 0.0926, x: 7.8, z: 7.6, action: walk }
+      - { t: 0.1272, x: 5.7, z: 5.5, action: walk }
+      - { t: 0.14, x: 4.96, z: 4.68, action: walk }
+      - { t: 0.1635, x: 4.96, z: 4.68, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.1828, x: 0.8, z: 2.15, action: run, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.208, x: 0.8, z: 2.15, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2317, x: -0.6, z: 1.05, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.254, x: -0.6, z: 1.05, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2777, x: -2, z: -0.05, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.282, x: -2, z: -0.05, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2936, x: -2.5, z: -2.2, action: run }
+      - { t: 0.3544, x: -2.5, z: -2.2, y: 0, action: idle }
+      - { t: 0.3654, x: -2.5, z: -2.2, y: 1.06, action: idle }
+      - { t: 0.8386, x: -2.5, z: -2.2, y: 1.06, action: idle }
+      - { t: 0.8416, x: -2.5, z: -2.2, y: 0, action: idle }
+      - { t: 0.8689, x: -1.53, z: 2.7, action: run, look: { x: -1.6, z: 0.7 } }
+      - { t: 0.93, x: -1.53, z: 2.7, action: fight, look: { x: -1.47, z: 4.7 } }
+      - { t: 0.945, x: -1.53, z: 2.7, action: idle, look: { x: -1.6, z: 0.7 } }
+      - { t: 1.0, x: -1.53, z: 2.7, action: talk, look: { x: -1.6, z: 0.7 } }
   - characterId: bifur
+    becomes:
+      - { t: 0.3562, model: props/cocoon/cocoon.glb }
+      - { t: 0.8344 }
     keyframes:
-      - { t: 0, x: 4.74, z: 5.84, action: walk }
-      - { t: 0.128, x: 1.09, z: 2.2, action: walk }
-      - { t: 0.149, x: 1.03, z: 2.39, action: run }
-      - { t: 0.262, x: -1.44, z: -0.11, action: run }
-      - { t: 0.303, x: -5.36, z: -1.84, action: hide }
-      - { t: 0.882, x: -5, z: -2, action: hide }
-      - { t: 0.907, x: -5.34, z: -1.58, action: idle }
-      - { t: 0.958, x: -0.62, z: 0.39, action: idle }
-      - { t: 1, x: -0.81, z: 0.23, action: talk }
+      - { t: 0.0, x: 13.99, z: 13.79, action: walk }
+      - { t: 0.1019, x: 7.8, z: 7.6, action: walk }
+      - { t: 0.14, x: 5.5, z: 5.28, action: walk }
+      - { t: 0.1635, x: 5.5, z: 5.28, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.1833, x: 1.6, z: 2.15, action: run, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.208, x: 1.6, z: 2.15, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2317, x: 0.2, z: 1.05, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.254, x: 0.2, z: 1.05, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2777, x: -1.2, z: -0.05, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.282, x: -1.2, z: -0.05, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2911, x: -1.7, z: -1.71, action: run }
+      - { t: 0.3562, x: -1.7, z: -1.71, y: 0, action: idle }
+      - { t: 0.3672, x: -1.7, z: -1.71, y: 1.03, action: idle }
+      - { t: 0.8344, x: -1.7, z: -1.71, y: 1.03, action: idle }
+      - { t: 0.8374, x: -1.7, z: -1.71, y: 0, action: idle }
+      - { t: 0.861, x: -0.61, z: 2.44, action: run, look: { x: -1.6, z: 0.7 } }
+      - { t: 0.93, x: -0.61, z: 2.44, action: fight, look: { x: 0.38, z: 4.18 } }
+      - { t: 0.945, x: -0.61, z: 2.44, action: idle, look: { x: -1.6, z: 0.7 } }
+      - { t: 1.0, x: -0.61, z: 2.44, action: talk, look: { x: -1.6, z: 0.7 } }
   - characterId: bofur
+    becomes:
+      - { t: 0.358, model: props/cocoon/cocoon.glb }
+      - { t: 0.8302 }
     keyframes:
-      - { t: 0, x: 5.3, z: 6.35, action: walk }
-      - { t: 0.128, x: 1.87, z: 2.34, action: walk }
-      - { t: 0.149, x: 2.02, z: 2.35, action: run }
-      - { t: 0.262, x: -0.54, z: -0.27, action: run }
-      - { t: 0.303, x: -0.87, z: -5.11, action: hide }
-      - { t: 0.882, x: -1.4, z: -5.2, action: hide }
-      - { t: 0.907, x: -0.43, z: -5.19, action: idle }
-      - { t: 0.958, x: 0.23, z: 0.14, action: idle }
-      - { t: 1, x: -0.15, z: 0.54, action: talk }
+      - { t: 0.0, x: 14.56, z: 14.36, action: walk }
+      - { t: 0.1112, x: 7.8, z: 7.6, action: walk }
+      - { t: 0.14, x: 6.05, z: 5.85, action: walk }
+      - { t: 0.165, x: 6.05, z: 5.85, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.1856, x: 2.4, z: 2.15, action: run, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.208, x: 2.4, z: 2.15, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2317, x: 1, z: 1.05, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.254, x: 1, z: 1.05, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2777, x: -0.4, z: -0.05, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.282, x: -0.4, z: -0.05, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2889, x: -0.89, z: -1.27, action: run }
+      - { t: 0.358, x: -0.89, z: -1.27, y: 0, action: idle }
+      - { t: 0.369, x: -0.89, z: -1.27, y: 1.01, action: idle }
+      - { t: 0.8302, x: -0.89, z: -1.27, y: 1.01, action: idle }
+      - { t: 0.8332, x: -0.89, z: -1.27, y: 0, action: idle }
+      - { t: 0.8474, x: 0.39, z: 0.87, action: run, look: { x: -1.6, z: 0.7 } }
+      - { t: 0.93, x: 0.39, z: 0.87, action: fight, look: { x: 2.38, z: 1.05 } }
+      - { t: 0.945, x: 0.39, z: 0.87, action: idle, look: { x: -1.6, z: 0.7 } }
+      - { t: 1.0, x: 0.39, z: 0.87, action: talk, look: { x: -1.6, z: 0.7 } }
   - characterId: bombur
+    becomes:
+      - { t: 0.3598, model: props/cocoon/cocoon.glb }
+      - { t: 0.826 }
     keyframes:
-      - { t: 0, x: 6.68, z: 5.77, action: walk, thought: { en: "I dreamed of a feast. And I wake to nothing to eat.", es: "He soñado con un banquete. Y despierto sin nada que comer." } }
-      - { t: 0.128, x: 2.85, z: 2.06, action: walk }
-      - { t: 0.149, x: 2.79, z: 2.26, action: run }
-      - { t: 0.262, x: 0.71, z: -0.04, action: run }
-      - { t: 0.303, x: -2.22, z: -2.16, action: hide }
-      - { t: 0.882, x: -2.43, z: -2.45, action: hide }
-      - { t: 0.907, x: -2.12, z: -2.37, action: idle }
-      - { t: 0.958, x: 1.49, z: 0.49, action: idle }
-      - { t: 1, x: 0.55, z: 0.36, action: talk }
+      - { t: 0.0, x: 15.13, z: 14.93, action: walk }
+      - { t: 0.1206, x: 7.8, z: 7.6, action: walk, thought: { en: "I dreamed of a feast. And I wake to nothing to eat.", es: "He soñado con un banquete. Y despierto sin nada que comer." } }
+      - { t: 0.14, x: 6.62, z: 6.42, action: walk }
+      - { t: 0.1665, x: 6.62, z: 6.42, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.1881, x: 3.2, z: 2.15, action: run, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.208, x: 3.2, z: 2.15, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2317, x: 1.8, z: 1.05, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.254, x: 1.8, z: 1.05, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2777, x: 0.4, z: -0.05, action: walk, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.282, x: 0.4, z: -0.05, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.287, x: -0.08, z: -0.86, action: run }
+      - { t: 0.3598, x: -0.08, z: -0.86, y: 0, action: idle }
+      - { t: 0.3708, x: -0.08, z: -0.86, y: 0.92, action: idle }
+      - { t: 0.826, x: -0.08, z: -0.86, y: 0.92, action: idle }
+      - { t: 0.829, x: -0.08, z: -0.86, y: 0, action: idle }
+      - { t: 0.8518, x: -2.47, z: 2.5, action: run, look: { x: -1.6, z: 0.7 } }
+      - { t: 0.93, x: -2.47, z: 2.5, action: fight, look: { x: -3.34, z: 4.3 } }
+      - { t: 0.945, x: -2.47, z: 2.5, action: idle, look: { x: -1.6, z: 0.7 } }
+      - { t: 1.0, x: -2.47, z: 2.5, action: talk, look: { x: -1.6, z: 0.7 } }
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
     keyframes:
-      - { t: 0, x: 5.83, z: 5.65, action: walk, thought: { en: "The path is so dark and so long.", es: "El sendero es oscuro y larguísimo." } }
-      - { t: 0.149, x: 2.42, z: 2.82, action: walk, thought: { en: "Wait! Where have they all gone?", es: "¡Esperad! ¿Adónde se han ido?" } }
-      - { t: 0.262, x: 2, z: 1.51, action: hide }
-      - { t: 0.303, x: 2, z: 1.5, action: fight, thought: { en: "A spider! Please, not alone.", es: "¡Una araña! Por favor, no solo." } }
-      - { t: 0.457, x: 2, z: 1.5, action: fight }
-      - { t: 0.478, x: 2, z: 1.5, action: talk, thought: { en: "You are called Sting now. I like you.", es: "Ahora te llamas Dardo. Me gustas." } }
-      - { t: 0.605, x: 0.15, z: -1.23, action: walk, thought: { en: "There they hang in a row, like parcels.", es: "Ahí cuelgan en fila, como fardos." } }
-      - { t: 0.694, x: -2.15, z: -1.83, action: hide }
-      - { t: 0.718, x: -0.78, z: -1.04, action: run }
-      - { t: 0.762, x: 4, z: -3, action: run, thought: { en: "Over here, you lumbering lumps! Come and find me!", es: "¡Aquí, pelmazos patosos! ¡Venid a buscarme!" } }
-      - { t: 0.805, x: 3, z: -2.5, action: walk }
-      - { t: 0.86, x: -2.52, z: -1.73, action: run }
-      - { t: 0.882, x: -2.86, z: -1.85, action: fight, thought: { en: "Quick, cut them free!", es: "¡Rápido, a cortar las ataduras!" } }
-      - { t: 0.941, x: -0.92, z: -0.9, action: idle }
-      - { t: 1, x: 0.08, z: -0.04, action: idle, thought: { en: "We are out. But we have lost Thorin.", es: "Salimos. Pero hemos perdido a Thorin." } }
+      - { t: 0.0, x: 16.4, z: 16.2, action: walk }
+      - { t: 0.1502, x: 7.8, z: 7.6, action: walk, thought: { en: "The path is so dark and so long.", es: "El sendero es oscuro y larguísimo." } }
+      - { t: 0.1869, x: 5.7, z: 5.5, action: walk, thought: { en: "Wait! Where have they all gone?", es: "¡Esperad! ¿Adónde se han ido?" } }
+      - { t: 0.2202, x: 3.9, z: 3.5, action: walk }
+      - { t: 0.2525, x: 2.1, z: 1.6, action: walk }
+      - { t: 0.26, x: 2.2, z: 1, action: walk }
+      - { t: 0.272, x: 2.2, z: 1, action: sleep, look: { x: 1.5, z: 1.7 } }
+      - { t: 0.3, x: 2.2, z: 1, action: sleep, look: { x: 1.5, z: 1.7 } }
+      - { t: 0.311, x: 2.2, z: 1, action: fight, look: { x: 2.3, z: -1 }, thought: { en: "A spider! Please, not alone.", es: "¡Una araña! Por favor, no solo." } }
+      - { t: 0.44, x: 2.2, z: 1, action: fight, look: { x: 2.3, z: -1 } }
+      - { t: 0.465, x: 2.2, z: 1, action: talk, look: { x: 2.3, z: -1 }, thought: { en: "You are called Sting now. I like you.", es: "Ahora te llamas Dardo. Me gustas." } }
+      - { t: 0.566, x: 2.2, z: 1, action: idle, look: { x: 1, z: -0.2 } }
+      - { t: 0.5855, x: 1, z: -0.2, action: walk }
+      - { t: 0.62, x: 1, z: -0.2, action: idle, look: { x: -1.5, z: -2 }, thought: { en: "There they hang in a row, like parcels.", es: "Ahí cuelgan en fila, como fardos." } }
+      - { t: 0.718, x: 1, z: -0.2, action: idle, look: { x: -1.5, z: -2 }, unseen: true }
+      - { t: 0.726, x: 1, z: -0.2, action: idle }
+      - { t: 0.7517, x: 4.3, z: -2.2, action: run }
+      - { t: 0.77, x: 4.3, z: -2.2, action: fight, look: { x: 5.4, z: -3.4 }, thought: { en: "Over here, you lumbering lumps! Come and find me!", es: "¡Aquí, pelmazos patosos! ¡Venid a buscarme!" } }
+      - { t: 0.79, x: 4.3, z: -2.2, action: fight, look: { x: 5.4, z: -3.4 } }
+      - { t: 0.8245, x: 0.31, z: -1.5, action: run, thought: { en: "Quick, cut them free!", es: "¡Rápido, a cortar las ataduras!" } }
+      - { t: 0.8287, x: -0.5, z: -1.91, action: run }
+      - { t: 0.8329, x: -1.31, z: -2.35, action: run }
+      - { t: 0.8371, x: -2.11, z: -2.84, action: run }
+      - { t: 0.8413, x: -2.92, z: -3.39, action: run }
+      - { t: 0.8455, x: -3.72, z: -3.98, action: run }
+      - { t: 0.8497, x: -3.98, z: -4.95, action: run }
+      - { t: 0.8539, x: -3.03, z: -4.95, action: run }
+      - { t: 0.8581, x: -2.08, z: -4.99, action: run }
+      - { t: 0.8623, x: -1.14, z: -5.08, action: run }
+      - { t: 0.8665, x: -0.19, z: -5.23, action: run }
+      - { t: 0.8707, x: 0.76, z: -5.4, action: run }
+      - { t: 0.884, x: 0.76, z: -5.4, action: fight, look: { x: 2.2, z: -3.2 }, unseen: false }
+      - { t: 0.9, x: 0.76, z: -5.4, action: idle }
+      - { t: 0.929, x: -1.19, z: -1.26, action: run }
+      - { t: 1.0, x: -1.19, z: -1.26, action: idle, look: { x: -1.6, z: 0.7 }, thought: { en: "We are out. But we have lost Thorin.", es: "Salimos. Pero hemos perdido a Thorin." } }
+camera:
+  - { t: 0, x: 0.25, z: 4.10, width: 18, portrait: 5.5 }
+  - { t: 0.14, x: 0.25, z: 4.10, width: 18, portrait: 5.5 }
+  - { t: 0.15, x: -0.05, z: 3.35, width: 17.5, portrait: 5.5 }
+  - { t: 0.2, x: -0.05, z: 3.35, width: 17.5, portrait: 5.5 }
+  - { t: 0.2, x: -1.50, z: 0.35, width: 11, portrait: 3.75 }
+  - { t: 0.285, x: -1.50, z: 0.35, width: 11, portrait: 3.75 }
+  - { t: 0.29, x: -2.31, z: -3.28, width: 8, portrait: 4 }
+  - { t: 0.303, x: 3.70, z: -1.51, width: 6.5, portrait: 4.75 }
+  - { t: 0.44, x: 3.70, z: -1.51, width: 6.5, portrait: 4.75 }
+  - { t: 0.45, x: 3.20, z: -2.61, width: 8, portrait: 5.5 }
+  - { t: 0.56, x: 3.20, z: -2.61, width: 8, portrait: 5.5 }
+  - { t: 0.57, x: -1.20, z: -0.71, width: 7.25, portrait: 2.75 }
+  - { t: 0.605, x: -1.20, z: -0.71, width: 7.25, portrait: 2.75 }
+  - { t: 0.61, x: 0.90, z: -4.65, width: 11.75, portrait: 7 }
+  - { t: 0.718, x: 0.90, z: -4.65, width: 11.75, portrait: 7 }
+  - { t: 0.72, x: 2.42, z: -2.50, width: 6.5, portrait: 4.75 }
+  - { t: 0.8, x: 2.42, z: -2.50, width: 6.5, portrait: 4.75 }
+  - { t: 0.826, x: -0.86, z: -2.65, width: 13.25, portrait: 7.5 }
+  - { t: 0.88, x: -0.86, z: -2.65, width: 13.25, portrait: 7.5 }
+  - { t: 0.89, x: -0.83, z: -1.40, width: 9, portrait: 6.25 }
+  - { t: 1, x: -0.83, z: -1.40, width: 9, portrait: 6.25 }
