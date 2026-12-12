@@ -134,6 +134,7 @@ tracks:
 set: kits/gollums-lake/gollums-lake.glb
 # Underground and dark the whole way (the brief's hour); the grade is `underground`
 # (`src/scene/grade.ts`), the place's own. The boats: one moored at a time.
+grade: cave
 light:
   - { t: 0, preset: night }
 # The camera looks down from the south-east and the lake is to the left of the screen. On a phone

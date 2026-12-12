@@ -53,6 +53,9 @@ export const GRADES: Record<string, Grade> = {
   mountain: { tint: '#c6ccd8', amount: 0.16, sun: 0.96, ambient: 0.9, saturation: 0.86, fog: 1.25 },
   // Under the mountains: no sky worth the name, and what light there is comes from the lamps.
   underground: { tint: '#4a4452', amount: 0.32, sun: 0.5, ambient: 0.62, saturation: 0.78, fog: 1.5, fill: 1.9 },
+  // Two caves a visitor has to see figures in on a phone (staging `grade: cave`, Riddles in the Dark and the Goblin-town flight, #420):
+  // the underground's own tint and greyness, with the sun, the sky and the soft second light lifted a little more than batch 1 lifted night.
+  cave: { tint: '#4a4452', amount: 0.28, sun: 0.75, ambient: 0.9, saturation: 0.82, fog: 1.3, fill: 2.9 },
   // Snow country (staging `grade: winter`, Yule at Beorn's): the place's own grade would warm the snow; this keeps it cool.
   winter: { tint: '#c4d4ec', amount: 0.16, sun: 1, ambient: 1.04, saturation: 0.92, fog: 1.1 },
   // Mordor: nothing here is comfortable, and the air is full of what the mountain throws up.

@@ -56,13 +56,15 @@ kit:
 # The shot (#28): in with them along the path, wide for the unloading (the watcher is at the
 # forest's edge), close on the parting, held on Gandalf's horse for the warning, then after the
 # company as it files under the arch.
+# On a phone (390x844) `portrait` holds a column of the forest edge close enough to tell the company apart (#420, batch 2 review: it was a third wider,
+# 5.2 for the halt); a test holds every member of it whole on the screen from the arrival to the warning.
 camera:
-  - { t: 0, x: 3.9, z: 3.3, width: 9.6, portrait: 5.6 }
-  - { t: 0.12, x: 2.6, z: 1.8, width: 8.6, portrait: 5.2 }
-  - { t: 0.2, x: 2.4, z: 0.4, width: 12.5, portrait: 6.4 }
-  - { t: 0.34, x: 2.6, z: 1.0, width: 10, portrait: 6 }
-  - { t: 0.4, x: 1.9, z: 1.6, width: 8.8, portrait: 5.2 }
-  - { t: 0.58, x: 1.9, z: 1.6, width: 8.8, portrait: 5.2 }
+  - { t: 0, x: 3.9, z: 3.3, width: 9.6, portrait: 4.2 }
+  - { t: 0.12, x: 2.6, z: 1.8, width: 8.6, portrait: 4.4 }
+  - { t: 0.2, x: 2.4, z: 0.4, width: 12.5, portrait: 5.6 }
+  - { t: 0.34, x: 2.6, z: 1.0, width: 10, portrait: 5.2 }
+  - { t: 0.4, x: 1.9, z: 1.6, width: 8.8, portrait: 3.9 }
+  - { t: 0.58, x: 1.9, z: 1.6, width: 8.8, portrait: 3.9 }
   - { t: 0.66, x: 3.4, z: 0.4, width: 9.4, portrait: 6.2 }
   - { t: 0.8, x: 3.4, z: 0.4, width: 9.4, portrait: 6.2 }
   - { t: 1, x: -1.4, z: -1.8, width: 10.6, portrait: 6.8 }
