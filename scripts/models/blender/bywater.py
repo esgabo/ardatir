@@ -213,7 +213,7 @@ def bank_colour(x, z, seed):
 
 def banks():
     """The grassy banks over the hobbit-holes, and their fronts with the doors and windows."""
-    p = Painted()
+    p = Painted(tuned=True)
     nx, nz = round(2 * HALF / STEP), round(2 * HALF / STEP)
     xs = [-HALF + 2 * HALF * i / nx for i in range(nx + 1)]
     zs = [-HALF + 2 * HALF * j / nz for j in range(nz + 1)]
@@ -275,7 +275,7 @@ def banks():
 
 def water_surface():
     """The Water: the channel and the Pool as one sheet, and the fall off the east edge."""
-    p = Painted()
+    p = Painted(tuned=True)
     deep = hexc('#3c7fa6')
     shallow = hexc('#67b2cf')
     nx = round(2 * HALF / 0.45)

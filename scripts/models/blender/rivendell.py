@@ -163,7 +163,7 @@ def ground_colour(x, z, seed):
 
 def cliff():
     """The valley wall behind the river, as its own mesh over the ground."""
-    p = Painted()
+    p = Painted(tuned=True)
     n = round(2 * HALF / STEP)
     xs = [-HALF + 2 * HALF * i / n for i in range(n + 1)]
     zs = [-HALF + 2 * HALF * j / n for j in range(n + 1)]
@@ -189,7 +189,7 @@ def cliff():
 
 def water_surface():
     """The Bruinen, one sheet across the gorge."""
-    p = Painted()
+    p = Painted(tuned=True)
     deep = hexc('#2f6f94')
     shallow = hexc('#5aa6c6')
     n = round(2 * HALF / 0.42)

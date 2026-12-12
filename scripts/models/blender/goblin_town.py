@@ -216,7 +216,7 @@ def lid_colour(x, z, seed):
 
 def lid(name, member):
     """A slab of rock over the cells where `member(x, z)` holds, with its cut sides down to the rock."""
-    p = Painted()
+    p = Painted(tuned=True)
     n = round(2 * HALF / STEP)
     xs = [-HALF + 2 * HALF * i / n for i in range(n + 1)]
     zs = [-HALF + 2 * HALF * j / n for j in range(n + 1)]
@@ -551,7 +551,7 @@ def main():
 def painted_part(name, parts):
     """Parts of many colours as one painted mesh: a part the site hides is drawn as exported, so
     each material of it would be a draw call of its own."""
-    painted = Painted()
+    painted = Painted(tuned=True)
     for part in parts:
         colour = tuple(part.mat.diffuse_color[:3])
         for face in part.bm.faces:

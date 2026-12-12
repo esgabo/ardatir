@@ -674,7 +674,7 @@ def hedge_snow():
 def painted_part(name, parts):
     """Parts of many colours as one painted mesh: a part the site hides is drawn as exported, so
     each material of it would be a draw call of its own."""
-    painted = kit.Painted()
+    painted = kit.Painted(tuned=True)
     for part in parts:
         colour = tuple(part.mat.diffuse_color[:3])
         for face in part.bm.faces:
