@@ -723,7 +723,10 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
   // A kit lands before its event's staging does (#242): these still have the text issue's
   // placeholder tracks, timed for no particular ground. The staging issue retimes them and takes
   // its event out of this list; nothing else leaves it.
-  const AWAITING_STAGING = ['gandalf-leaves-the-company']; // #291
+  const AWAITING_STAGING = [
+  'gandalf-leaves-the-company', // #291
+  'rescued-by-the-eagles', // #290
+];
 
   // The list is for what is off pace and nobody has retimed yet. When #291 stages Gandalf's leave-taking,
   // this fails: delete the id from AWAITING_STAGING (and this guard with it, if it is empty).
