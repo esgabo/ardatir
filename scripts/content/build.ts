@@ -815,7 +815,7 @@ export function buildContent(contentDir: string): BuildResult {
           if (b.t <= before) R.error(sf, `${what}.t: must rise`);
           before = b.t;
           keys(sf, b, ['t', 'model'], what);
-          const m = b.model === undefined ? undefined : readModel(R, sf, b.model, `${what}.model`, assetsDir, copies, 'characters');
+          const m = b.model === undefined ? undefined : readModel(R, sf, b.model, `${what}.model`, assetsDir, copies, ['characters', 'props']);
           if (b.model === undefined || m) (becomes ??= []).push({ t: b.t, ...m ? { model: m } : {} });
         });
       }

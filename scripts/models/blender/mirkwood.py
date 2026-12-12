@@ -29,7 +29,7 @@ Our own design, from The Hobbit, chapter 8, and the scene brief at the top of th
     spiders' side), clear of every place the staging stands anybody.
   * The spiders' ground: a level patch of dry leaves along the north-east with no trunk on it,
     where a small army stands below the bundles and comes in from the east (#253).
-  * The tree Bilbo dozes against: a great trunk beside the way in.
+  * The tree Bilbo dozes against: a great trunk off the path beside the way in.
 
 No lamp and no door: this is the dark, and the feast's fires are the only light. The place's grade is
 `mirkwood` (`src/scene/grade.ts`), which is what makes the trees dark.
@@ -80,17 +80,33 @@ FLAME = glow('glow-fire-tongue', '#ff6418', 1.3)
 
 CLEARING = (-2.3, -2.4, 2.7)                      # centre x, z and radius of the feast's floor
 BOUGH_TREE = (-5.3, -4.2)                         # the great tree whose limb reaches over the clearing
-BILBO_TREE = (3.0, 2.15)                          # the trunk Bilbo dozes against
+BILBO_TREE = (2.9, 0.3)                           # the trunk Bilbo dozes against: beside the way in, clear of it (#292)
 SPIDERS = (3.2, -4.3, 3.7, 1.7)                   # the level ground the spiders stand on (cx, cz, rx, rz)
 PATH = [(7.8, 7.6), (5.7, 5.5), (3.9, 3.5), (2.1, 1.6), (0.6, 0.0)]
-FIRES = [(-4.5, -2.4), (-0.1, -2.4), (-2.3, -4.2)]  # the fire-pits' places
+FIRES = [(-4.5, -2.4), (-0.1, -2.4), (-0.3, -3.6)]   # the fire-pits' places: none under a hanging point (#292)
 TABLE = (-2.3, -2.4)                              # the middle of the long table
 
 
 def staged_points():
+    """Where the staging stands anybody, and every stretch it walks between two of those places
+    (sampled every 0.4), so no trunk grows on a way a figure or a host takes (#292). Read as text:
+    a keyframe line is `- { t: .., x: .., z: .. }`, and a new track or army starts a new walk."""
     text = STAGING.read_text() if STAGING.exists() else ''
-    return [(float(a), float(b)) for a, b in re.findall(r'x: (-?[\d.]+), z: (-?[\d.]+)', text)
-            if abs(float(a)) < 9 and abs(float(b)) < 9]
+    out, prev = [], None
+    for line in text.splitlines():
+        if re.match(r'\s*- (characterId|faction):', line):
+            prev = None
+            continue
+        m = re.search(r'\bt: [\d.]+, x: (-?[\d.]+), z: (-?[\d.]+)', line)
+        if not m or 'width:' in line:
+            continue
+        here = (float(m.group(1)), float(m.group(2)))
+        if prev is not None:
+            n = max(1, int(math.dist(prev, here) / 0.4))
+            out += [(prev[0] + (here[0] - prev[0]) * k / n, prev[1] + (here[1] - prev[1]) * k / n) for k in range(1, n)]
+        out.append(here)
+        prev = here
+    return [p for p in out if abs(p[0]) < 9 and abs(p[1]) < 9]
 
 
 KEEP = staged_points()      # where the staging stands people: nothing is built on them
