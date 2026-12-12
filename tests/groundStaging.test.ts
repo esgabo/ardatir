@@ -732,6 +732,7 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
   // its event out of this list; nothing else leaves it.
   const AWAITING_STAGING = [
   'spiders-of-mirkwood', // #292
+  'barrels-out-of-bond', // #294
 ];
 
   // The list is for what is off pace and nobody has retimed yet. When #292 stages the spiders,
