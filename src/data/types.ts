@@ -814,6 +814,8 @@ export interface EventDetail extends EventSummary {
   set?: string;
   /** How the light changes through the event (staging.yaml `light`); without it, a fixed day. */
   light?: LightKey[];
+  /** A grade (src/scene/grade.ts) for this event in place of its place's own: Yule's snow is cool, the summer visit is not. */
+  grade?: string;
   /** How the view is framed through the event (staging.yaml `camera`); without it, the whole tile. */
   camera?: CameraKey[];
   /** Covers the set lifts away (staging.yaml `reveal`); without it, the place stays shut. */

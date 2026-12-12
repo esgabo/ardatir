@@ -29,6 +29,8 @@ duration: 70
 set: kits/beorn/beorns-house.glb
 # Midwinter: a grey afternoon on the road home, then the long night of the feast, and the
 # morning in spring when the two of them walk west again.
+# The snow is cool: the Shire's warm grade would tint it gold (#393).
+grade: winter
 light:
   - { t: 0, preset: day }
   - { t: 0.2, preset: day }

@@ -10,7 +10,7 @@
 //
 // A place with no grade of its own gets `plain`, which is exactly the light as it was.
 
-import { desaturate, lerpColour, type Light } from './lighting';
+import { desaturate, lerpColour, type Light } from './lighting.ts';
 
 export interface Grade {
   /** The colour this place pulls its light toward, and how far (0 leaves it alone). */
@@ -53,6 +53,8 @@ export const GRADES: Record<string, Grade> = {
   mountain: { tint: '#c6ccd8', amount: 0.16, sun: 0.96, ambient: 0.9, saturation: 0.86, fog: 1.25 },
   // Under the mountains: no sky worth the name, and what light there is comes from the lamps.
   underground: { tint: '#4a4452', amount: 0.32, sun: 0.5, ambient: 0.62, saturation: 0.78, fog: 1.5, fill: 1.9 },
+  // Snow country (staging `grade: winter`, Yule at Beorn's): the place's own grade would warm the snow; this keeps it cool.
+  winter: { tint: '#c4d4ec', amount: 0.16, sun: 1, ambient: 1.04, saturation: 0.92, fog: 1.1 },
   // Mordor: nothing here is comfortable, and the air is full of what the mountain throws up.
   mordor: { tint: '#6b4a3a', amount: 0.32, sun: 0.8, ambient: 0.7, saturation: 0.55, fog: 1.8, fill: 1.35 },
 };
