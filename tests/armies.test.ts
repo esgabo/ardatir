@@ -164,6 +164,37 @@ describe('a crowd that bears no arms (#286)', () => {
   });
 });
 
+describe('a file of foot soldiers, `abreast` (#293)', () => {
+  const spread = (extra: Partial<Army>, size: Army['size'] = 'small') => {
+    const made = createArmies([{ ...still('woodmen', 0, 0, size), ...extra }], factions, new THREE.Group(), 1, { banners: false });
+    made.update(0, 0);
+    const [, headMesh] = meshesOf(made.group).figures;
+    const m = new THREE.Matrix4(), at: THREE.Vector3[] = [];
+    for (let k = 0; k < headMesh.count; k++) { headMesh.getMatrixAt(k, m); at.push(new THREE.Vector3().setFromMatrixPosition(m)); }
+    const range = (f: (v: THREE.Vector3) => number) => Math.max(...at.map(f)) - Math.min(...at.map(f));
+    return { count: at.length, across: range((v) => v.x), deep: range((v) => v.z) };
+  };
+
+  it('stands in ranks of that many, the same figures drawn longer than wide', () => {
+    const wide = spread({}), file = spread({ abreast: 2 });
+    expect(file.count).toBe(wide.count);
+    // Two abreast is one spacing (0.36) across, give or take the ragged jitter; six ranks are about two units long.
+    expect(file.across).toBeLessThan(0.36 + 0.36 * 0.35 + 1e-6);
+    expect(file.deep).toBeGreaterThan(1.5);
+    expect(wide.across).toBeGreaterThan(1.8);
+    expect(wide.deep).toBeLessThan(0.6);
+  });
+
+  it('is capped by the figures there are, and a single file is one abreast', () => {
+    expect(spread({ abreast: 40 }).deep).toBeLessThan(0.36 * 0.35 + 1e-6); // one rank: only the jitter
+    expect(spread({ abreast: 1 }).across).toBeLessThan(0.36 * 0.35 + 1e-6);
+  });
+
+  it('is left alone where figures are not in ranks: a gathering, a pack', () => {
+    expect(spread({ unarmed: true, abreast: 2 })).toEqual(spread({ unarmed: true }));
+  });
+});
+
 describe('a spider army', () => {
   const built = (id: string) => meshesOf(createArmies([still(id)], factions, new THREE.Group(), 1, { banners: true }).group);
 

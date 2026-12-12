@@ -135,7 +135,7 @@ export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)
 }
 
 /** Slots of a block, centred, in the army's own frame (x across the front, z towards the front). Pure. */
-function formation(n: number, look: Look, seed: number): { x: number; z: number; phase: number; size: number; turn: number }[] {
+function formation(n: number, look: Look, seed: number, abreast?: number): { x: number; z: number; phase: number; size: number; turn: number }[] {
   const out: { x: number; z: number; phase: number; size: number; turn: number }[] = [];
   const vary = (k: number) => ({ size: look.guests ? 0.92 + hash(k, 6, seed) * 0.16 : 1, turn: look.guests ? (hash(k, 8, seed) - 0.5) * 1.3 : 0 });
   const s = look.spacing;
@@ -153,7 +153,8 @@ function formation(n: number, look: Look, seed: number): { x: number; z: number;
     if (near < need) for (const o of out) { o.x *= need / near; o.z *= need / near; }
   } else if (look.body === 'foot') {
     // Ranks wider than deep, a little ragged.
-    const cols = Math.ceil(Math.sqrt(n * 2.2));
+    // A file asks for its own width (`abreast`, never more than there are figures).
+    const cols = abreast ? Math.min(abreast, n) : Math.ceil(Math.sqrt(n * 2.2));
     const rows = Math.ceil(n / cols);
     for (let k = 0; k < n; k++) {
       const r = Math.floor(k / cols), c = k % cols;
@@ -332,7 +333,7 @@ export function createArmies(
     const look = looks[n];
     const count = Math.max(3, Math.round(wanted[n] * scale));
     const seed = eventSeed * 31 + [...army.faction].reduce((s, ch) => s + ch.charCodeAt(0), 0) + n * 101;
-    const slots = formation(count, look, seed);
+    const slots = formation(count, look, seed, army.abreast);
     const color = new THREE.Color(f?.color ?? '#888888');
     const geo: { body: THREE.BufferGeometry; head: THREE.BufferGeometry; spear?: THREE.BufferGeometry } =
       look.body === 'wolf' ? wolfGeometry(look) : look.body === 'eagle' ? eagleGeometry()
