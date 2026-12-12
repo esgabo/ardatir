@@ -81,6 +81,7 @@ CELLAR_FLAG = lp.material('cellar_flag', '#7d7468')
 PEWTER = lp.material('pewter', '#9a9ea0')
 LAMP_IRON = lp.material('lamp_iron', '#3b3a38', roughness=0.5, metallic=0.5)
 KEY_IRON = lp.material('key_iron', '#2f2e2c', roughness=0.5, metallic=0.5)
+BELT = lp.material('belt', '#4a3626')
 GRATE = lp.material('grate', '#44423f', roughness=0.5, metallic=0.5)
 EMBER = lp.material('ember', '#b8441f')
 STREAM = lp.material('stream', '#1c3a46', roughness=0.08, metallic=0.3)
@@ -481,11 +482,17 @@ def great_doors():
     bucket = []
     into(bucket)
     hinge = x - 0.7
-    bx((x, y + 1.1, z), (1.38, 2.2, 0.12), HALL_STONE_DARK)                          # the leaf, along +x
+    bx((x - 0.345, y + 1.1, z), (0.69, 2.2, 0.12), HALL_STONE_DARK)                  # the west leaf, along +x
     for k in range(3):
-        bx((x, y + 0.45 + 0.7 * k, z + 0.07), (1.34, 0.08, 0.04), LAMP_IRON)         # iron straps
-    bl((x + 0.55, y + 1.05, z + 0.1), (0.07, 0.07, 0.04), PEWTER, subdiv=0)
+        bx((x - 0.345, y + 0.45 + 0.7 * k, z + 0.07), (0.65, 0.08, 0.04), LAMP_IRON)  # iron straps
+    bl((x - 0.1, y + 1.05, z + 0.1), (0.07, 0.07, 0.04), PEWTER, subdiv=0)
     out_of()
+    # the east leaf stands open for good against its jamb (the door system swings one leaf along +x)
+    ex = x + 0.69
+    bx((ex, y + 1.1, z - 0.36), (0.12, 2.2, 0.69), HALL_STONE_DARK)
+    for k in range(3):
+        bx((ex + 0.07, y + 0.45 + 0.7 * k, z - 0.36), (0.04, 0.08, 0.65), LAMP_IRON)
+    bl((ex + 0.1, y + 1.05, z - 0.1), (0.04, 0.07, 0.07), PEWTER, subdiv=0)
     return hinge_object('door-great', bucket, (hinge, y, z))
 
 
@@ -498,19 +505,31 @@ def torches(spots):
         y = base_height(x, z) + 1.35
         add(lp.cone(P(wx, y, wz), P(wx - math.cos(a) * 0.12, y + 0.5, wz - math.sin(a) * 0.12), 0.035, sides=5), LAMP_IRON)
         bl((wx, y + 0.55, wz), (0.07, 0.08, 0.07), OAK_DARK, subdiv=0)
-        add(lp.cone(P(wx, y + 0.55, wz), P(wx, y + 0.85, wz), 0.07, sides=4), GLOW_LAMP)
+        add(lp.cone(P(wx, y + 0.55, wz), P(wx, y + 0.85, wz), 0.07, sides=4), GLOW_FIRE)
         lights.append((wx, y + 0.75, wz))
     return lights
 
 
 def lanterns(spots):
-    """Lanterns hanging on a chain from a bracket or a beam."""
+    """Lanterns on an iron lamp-post with an arm, so they hang from something that stays when the lid lifts.
+    `spots` are (x, z) of the post's foot; the arm reaches 0.45 to the west. The flame is a fire (lit by
+    the hearth), like the torches'."""
     lights = []
-    for x, y, z in spots:
-        add(lp.cone(P(x, y, z), P(x, y + 0.6, z), 0.015, sides=3), LAMP_IRON)
-        bx((x, y - 0.16, z), (0.2, 0.3, 0.2), LAMP_IRON)
-        bl((x, y - 0.16, z), (0.1, 0.12, 0.1), GLOW_LAMP, subdiv=0)
-        lights.append((x, y - 0.16, z))
+    for x, z in spots:
+        y0 = base_height(x, z)
+        top = y0 + 1.7
+        add(lp.cone(P(x, y0, z), P(x, top, z), 0.04, sides=5), LAMP_IRON)
+        bx((x, y0 + 0.08, z), (0.2, 0.16, 0.2), HALL_STONE_DARK)
+        bx((x - 0.22, top, z), (0.5, 0.04, 0.04), LAMP_IRON)                         # the arm
+        lx = x - 0.45
+        add(lp.cone(P(lx, top, z), P(lx, top - 0.18, z), 0.012, sides=3), LAMP_IRON)  # the chain
+        bx((lx, top - 0.18, z), (0.22, 0.04, 0.22), LAMP_IRON)                      # the cap
+        bx((lx, top - 0.46, z), (0.22, 0.04, 0.22), LAMP_IRON)                      # the base
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                bx((lx + sx * 0.1, top - 0.32, z + sz * 0.1), (0.03, 0.28, 0.03), LAMP_IRON)
+        bl((lx, top - 0.32, z), (0.16, 0.22, 0.16), GLOW_FIRE, subdiv=0)           # the flame, seen between the posts
+        lights.append((lx, top - 0.32, z))
     return lights
 
 
@@ -531,6 +550,7 @@ def hall_things():
 
 CELL_W = 0.8
 CELL_XS = [0.3 + CELL_W * k for k in range(7)]                          # the partitions' x
+CURB = 0.4                                                                # what the camera looks over, in front
 SIDES = ((-4.0, -5.4, 1), (-2.8, -1.4, -1))                              # (passage edge z, cell back z, dir)
 
 
@@ -542,9 +562,11 @@ def cells():
             x0, x1 = CELL_XS[k], CELL_XS[k + 1]
             xc = (x0 + x1) / 2
             y = base_height(xc, (edge + back) / 2)
-            for xp in (x0,) + ((x1,) if k == 5 else ()):                  # partitions: low cut-away walls
-                bx((xp, y + 0.65, (edge + back) / 2), (0.14, 1.3, abs(edge - back)), CELL_STONE)
-            bx((xc, y + 0.65, back + 0.04 * dirn * -1), (CELL_W, 1.3, 0.12), CELL_STONE)    # the back wall
+            for xp in (x0,) + ((x1,) if k == 5 else ()):                  # partitions: a curb the camera sees over
+                bx((xp, y + CURB / 2, (edge + back) / 2), (0.14, CURB, abs(edge - back)), CELL_STONE)
+            # the back wall: tall behind the north row, a curb on the camera's side (the south row)
+            wall_h = CURB if dirn < 0 else 1.3
+            bx((xc, y + wall_h / 2, back + 0.04 * dirn * -1), (CELL_W, wall_h, 0.12), CELL_STONE)
             # the front: a barred panel on one side and a stone post, the door gap beside it
             fx = xc - 0.2
             bx((x0 + 0.12, y + 0.7, edge), (0.1, 1.4, 0.12), LAMP_IRON)
@@ -561,13 +583,13 @@ def cells():
     # Thorin's cell: deeper, behind a heavier door at the passage's end
     y = base_height(5.9, -3.4)
     for s in (-1, 1):
-        bx((5.05, y + 0.95, -3.4 + s * 0.62), (0.22, 1.9, 0.26), HALL_STONE_DARK)
-    bx((5.05, y + 2.0, -3.4), (0.22, 0.24, 1.5), HALL_STONE_DARK)
+        bx((5.05, y + 0.5, -3.4 + s * 0.62), (0.22, 1.0, 0.26), HALL_STONE_DARK)     # low posts: the camera sees over them
+    bx((5.05, y + 1.05, -3.4), (0.22, 0.12, 1.5), HALL_STONE_DARK)                  # a sill-high bar across
     bx((5.0, y + 0.7, -3.88), (0.08, 1.4, 0.54), OAK_DARK)                    # the door, open against the post
     for q in range(4):
-        bx((5.0, y + 0.95, -3.0 + 0.1 * q - 0.15), (0.03, 1.5, 0.03), GRATE)
+        bx((5.0, y + 0.55, -3.0 + 0.1 * q - 0.15), (0.03, 1.1, 0.03), GRATE)
     bx((6.0, y + 0.03, -3.4), (1.1, 0.06, 1.2), STRAW)
-    bx((6.55, y + 0.65, -3.4), (0.12, 1.3, 2.6), CELL_STONE)
+    bx((6.55, y + CURB / 2, -3.4), (0.12, CURB, 2.6), CELL_STONE)                  # the east wall, camera's side: a curb
 
 
 # --- the cellars ------------------------------------------------------------------------------------
@@ -575,7 +597,6 @@ def cells():
 TABLE = (-0.9, 1.85)
 TRAPDOOR = (3.9, 1.6)         # the middle of the opening; it is 1.6 x 1.2
 GATE_Z = 3.35
-KEYS = (TABLE[0] + 0.1, TABLE[1] - 0.05)
 
 
 def cask(x, z, upright=True, rot=0.0, seed=0):
@@ -630,7 +651,8 @@ def barrels_and_racks():
 
 
 def table_and_keys():
-    """The butler's table: a jug, cups, and the ring of keys (`sink-keys`, a part the staging takes down)."""
+    """The butler's table: a jug, cups, the captain's chair with his belt and, on it, the ring of keys
+    (`sink-keys`, a part the staging takes down)."""
     x, z = TABLE
     y = base_height(x, z)
     bx((x, y + 0.5, z), (1.5, 0.08, 0.75), OAK_CARVED)
@@ -644,20 +666,28 @@ def table_and_keys():
     for k in range(3):
         cyl((x + 0.1 + 0.18 * k, y + 0.54, z - 0.15 + 0.1 * (k % 2)), 0.05, 0.08, PEWTER, sides=6)
     bl((x + 0.55, y + 0.56, z + 0.2), (0.15, 0.05, 0.1), BREAD, subdiv=0)
-    # the keys: a ring on the table's corner nearest the trapdoor
+    # the captain's chair at the table's east end, his belt hung over its back, and on the belt the ring of
+    # keys (`sink-keys`: ch. 9 has Bilbo slip them from the captain's belt)
+    cx = x + 1.0
+    bx((cx, y + 0.42, z), (0.42, 0.05, 0.42), OAK_CARVED)
+    for sx in (-0.17, 0.17):
+        for sz in (-0.17, 0.17):
+            bx((cx + sx, y + 0.2, z + sz), (0.05, 0.4, 0.05), OAK_DARK)
+    bx((cx + 0.19, y + 0.82, z), (0.05, 0.74, 0.44), OAK_CARVED)                    # the high back
+    bx((cx + 0.19, y + 1.22, z), (0.07, 0.08, 0.5), OAK_DARK)
+    bx((cx + 0.15, y + 0.78, z), (0.05, 0.14, 0.4), BELT)                           # the belt over the back
+    bx((cx + 0.15, y + 0.5, z - 0.1), (0.05, 0.34, 0.07), BELT)                     # its tail
+    bl((cx + 0.14, y + 0.7, z + 0.0), (0.03, 0.08, 0.1), PEWTER, subdiv=0)          # the buckle
     keys = []
     into(keys)
-    kx, kz = KEYS
-    ring_y = y + 0.57
-    bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=0.09, radius2=0.09, depth=0.02)
-    bmesh.ops.transform(bm, matrix=Matrix.Translation(P(kx, ring_y, kz)), verts=bm.verts)
-    add(bm, KEY_IRON)
-    for k in range(5):
-        a = 6.283 * k / 5
-        ex, ez = kx + math.cos(a) * 0.19, kz + math.sin(a) * 0.19
-        bx((ex, ring_y, ez), (0.05, 0.02, 0.2), KEY_IRON, rot=-a)
-        bl((ex + math.cos(a) * 0.11, ring_y, ez + math.sin(a) * 0.11), (0.05, 0.02, 0.05), KEY_IRON, subdiv=0)
+    ring_z = z + 0.12
+    ring_x = cx + 0.11
+    ring_y = y + 0.64
+    cyl((ring_x, ring_y, ring_z), 0.07, 0.02, KEY_IRON, sides=8, axis='x')           # the ring, edge on
+    for k in range(4):
+        kz = ring_z + (k - 1.5) * 0.045
+        bx((ring_x + 0.01, ring_y - 0.15 - 0.02 * (k % 2), kz), (0.015, 0.22, 0.025), KEY_IRON)
+        bl((ring_x + 0.01, ring_y - 0.27 - 0.02 * (k % 2), kz), (0.02, 0.05, 0.05), KEY_IRON, subdiv=0)
     out_of()
     return painted_part('sink-keys', keys)
 
@@ -693,7 +723,7 @@ def water_gate():
     for x0, x1 in ((-1.9, 3.0), (4.8, 6.4)):                              # the wall it stands in
         for k in range(int((x1 - x0) / 0.45)):
             xx = x0 + 0.45 * (k + 0.5)
-            h = 0.75 + 0.1 * ((k * 7) % 3)
+            h = 0.3 + 0.05 * ((k * 7) % 3)                                   # a curb: the camera looks over it
             bx((xx, base_height(xx, z) + h / 2 - 0.05, z), (0.46, h, 0.55), HALL_STONE_DARK if k % 2 else HALL_STONE)
     # the portcullis: drawn up into the arch's head, its points clear of the water
     for k in range(7):
@@ -806,7 +836,7 @@ def main():
     door = great_doors()
     hall_lamps = torches([(-6.15, -3.3, 180), (-6.15, -1.3, 180), (-3.6, -6.2, 270), (-0.9, -5.6, 0)])
     cell_lamps = torches([(2.7, -5.45, 270), (2.7, -1.3, 90)])
-    cellar_lamps = lanterns([(-0.1, 1.55 + FLOOR + 0.6, 2.15), (3.1, 1.9 + FLOOR + 0.5, 3.1)])
+    cellar_lamps = lanterns([(0.9, 2.95), (5.6, 1.0)])
     lamp_spots = hall_lamps + cell_lamps + cellar_lamps
     water()
 
