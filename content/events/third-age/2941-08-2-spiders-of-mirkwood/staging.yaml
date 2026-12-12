@@ -33,30 +33,66 @@ stage: diorama
 duration: 79
 set: kits/mirkwood/mirkwood.glb
 light:
-  # hunger evening; the feast's fires show and vanish through lights (night between them, the fire's own hour while they stand);
+  # hunger evening; the feast's fires are the light of lights (night between them: when they go out it is dark);
   # web to rescue a dim grey dusk under the trees; thorin night.
   - { t: 0, preset: evening }
   - { t: 0.09, preset: evening }
-  - { t: 0.12, preset: firelight }
-  - { t: 0.2, preset: firelight }
-  - { t: 0.208, preset: night }
-  - { t: 0.226, preset: night }
-  - { t: 0.234, preset: firelight }
-  - { t: 0.254, preset: firelight }
-  - { t: 0.262, preset: night }
+  - { t: 0.12, preset: night }
+  - { t: 0.29, preset: night }
   - { t: 0.303, preset: dusk }
   - { t: 0.86, preset: dusk }
   - { t: 0.882, preset: night }
 kit:
-  # The elves' feast stands in the clearing and goes under each time the dwarves reach it (amount 0 is there, 1 is gone); it does not come back.
+  # The elves' feast stands in the clearing and goes under three times as the dwarves reach for it (amount 0 is there, 1 is gone);
+  # its three fires burn while it stands and go out with it, and their light with them. It does not come back.
   - { t: 0, part: sink-feast, amount: 0 }
-  - { t: 0.2, part: sink-feast, amount: 0 }
-  - { t: 0.208, part: sink-feast, amount: 1 }
-  - { t: 0.226, part: sink-feast, amount: 1 }
-  - { t: 0.234, part: sink-feast, amount: 0 }
+  - { t: 0.18, part: sink-feast, amount: 0 }
+  - { t: 0.188, part: sink-feast, amount: 1 }
+  - { t: 0.2, part: sink-feast, amount: 1 }
+  - { t: 0.208, part: sink-feast, amount: 0 }
+  - { t: 0.226, part: sink-feast, amount: 0 }
+  - { t: 0.234, part: sink-feast, amount: 1 }
+  - { t: 0.246, part: sink-feast, amount: 1 }
   - { t: 0.254, part: sink-feast, amount: 0 }
-  - { t: 0.262, part: sink-feast, amount: 1 }
+  - { t: 0.274, part: sink-feast, amount: 0 }
+  - { t: 0.282, part: sink-feast, amount: 1 }
   - { t: 1, part: sink-feast, amount: 1 }
+  - { t: 0, part: burn-fire-a, amount: 1 }
+  - { t: 0.18, part: burn-fire-a, amount: 1 }
+  - { t: 0.188, part: burn-fire-a, amount: 0 }
+  - { t: 0.2, part: burn-fire-a, amount: 0 }
+  - { t: 0.208, part: burn-fire-a, amount: 1 }
+  - { t: 0.226, part: burn-fire-a, amount: 1 }
+  - { t: 0.234, part: burn-fire-a, amount: 0 }
+  - { t: 0.246, part: burn-fire-a, amount: 0 }
+  - { t: 0.254, part: burn-fire-a, amount: 1 }
+  - { t: 0.274, part: burn-fire-a, amount: 1 }
+  - { t: 0.282, part: burn-fire-a, amount: 0 }
+  - { t: 1, part: burn-fire-a, amount: 0 }
+  - { t: 0, part: burn-fire-b, amount: 1 }
+  - { t: 0.18, part: burn-fire-b, amount: 1 }
+  - { t: 0.188, part: burn-fire-b, amount: 0 }
+  - { t: 0.2, part: burn-fire-b, amount: 0 }
+  - { t: 0.208, part: burn-fire-b, amount: 1 }
+  - { t: 0.226, part: burn-fire-b, amount: 1 }
+  - { t: 0.234, part: burn-fire-b, amount: 0 }
+  - { t: 0.246, part: burn-fire-b, amount: 0 }
+  - { t: 0.254, part: burn-fire-b, amount: 1 }
+  - { t: 0.274, part: burn-fire-b, amount: 1 }
+  - { t: 0.282, part: burn-fire-b, amount: 0 }
+  - { t: 1, part: burn-fire-b, amount: 0 }
+  - { t: 0, part: burn-fire-c, amount: 1 }
+  - { t: 0.18, part: burn-fire-c, amount: 1 }
+  - { t: 0.188, part: burn-fire-c, amount: 0 }
+  - { t: 0.2, part: burn-fire-c, amount: 0 }
+  - { t: 0.208, part: burn-fire-c, amount: 1 }
+  - { t: 0.226, part: burn-fire-c, amount: 1 }
+  - { t: 0.234, part: burn-fire-c, amount: 0 }
+  - { t: 0.246, part: burn-fire-c, amount: 0 }
+  - { t: 0.254, part: burn-fire-c, amount: 1 }
+  - { t: 0.274, part: burn-fire-c, amount: 1 }
+  - { t: 0.282, part: burn-fire-c, amount: 0 }
+  - { t: 1, part: burn-fire-c, amount: 0 }
 narration:
   hunger: 0
   lights: 0.149
