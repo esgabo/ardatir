@@ -10,7 +10,9 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { Beast, EventDetail } from '../src/data/types.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
+import { framingAt, inFrame } from '../src/scene/framing.ts';
 import { kitAt } from '../src/scene/kitState.ts';
+import { flameGlow, flameSize } from '../src/scene/sets.ts';
 import { parseModel } from '../src/scene/models.ts';
 import { onTile, poseHeight, samplePose, unseenAt } from '../src/timeline.ts';
 import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable } from './helpers/scene.ts';
@@ -40,6 +42,8 @@ const FIRS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `burn-firs-${n}`);
 // The glade's trunks (scripts/models/blender/fir_glade.py: the foot of each burning tree, read off
 // its `fx-fire-firs-<n>` marker) and the tile's ground.
 let trunks: { x: number; z: number }[] = [];
+/** Each fir's flames as the kit builds them: where they stand and how far up they reach. */
+let flames: { x: number; z: number; foot: number; top: number }[] = [];
 let ground = (_x: number, _z: number) => 0;
 beforeAll(async () => {
   const b = fs.readFileSync(path.join(root, 'assets/kits/eyrie/fir-glade.glb'));
@@ -51,6 +55,11 @@ beforeAll(async () => {
     return { x: p.x, z: p.z };
   });
   ground = (x, z) => groundHeight(tile, x, z);
+  flames = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
+    const box = new THREE.Box3().setFromObject(tile.getObjectByName(`flames-firs-${n}`)!);
+    const c = box.getCenter(new THREE.Vector3());
+    return { x: c.x, z: c.z, foot: box.min.y, top: box.max.y };
+  });
 });
 
 describe('the order of the scene', () => {
@@ -113,6 +122,27 @@ describe('the order of the scene', () => {
     }
   });
 
+  it('eagles: the firs are seen to burn, in frame, while the company is lifted out of them', () => {
+    // ch. 6 has the trees burning when the eagles take the company from them: at every lift the
+    // fir's tongues stand most of their height, shine, and are inside the shot (a test of amounts
+    // alone passed while nothing could be seen, the review of PR 400)
+    for (const t of [0.505, 0.55, 0.6, 0.625, 0.65]) {
+      const shot = framingAt(scene.camera, t);
+      for (const [i, part] of FIRS.entries()) {
+        const amount = kitAt(scene.kit, t).get(part) ?? 0;
+        expect(amount, `fir ${i + 1} burns at ${t}`).toBeGreaterThan(0.3);
+        expect(flameSize(amount).up, `fir ${i + 1}'s tongues at ${t} stand most of their height`).toBeGreaterThanOrEqual(0.8);
+        expect(flameSize(amount).across, `fir ${i + 1}'s tongues at ${t} keep their footprint`).toBeGreaterThanOrEqual(0.8);
+        expect(flameGlow(amount), `fir ${i + 1}'s tongues at ${t} shine`).toBeGreaterThanOrEqual(0.65);
+        const f = flames[i];
+        expect(f.top - f.foot, `fir ${i + 1}'s tongues are a tree's height`).toBeGreaterThan(2);
+        expect(inFrame(shot, f.x, f.z, 0.5), `fir ${i + 1}'s flames are in the shot at ${t}`).toBe(true);
+      }
+    }
+    // and nothing burns before the wood is piled, so the tongues come with the fire
+    expect(flameGlow(0)).toBe(0);
+  });
+
   it('eagles: thirteen eagles carry the thirteen, one each, and the Lord carries Gandalf', () => {
     expect(scene.beasts).toHaveLength(13);
     expect(scene.beasts!.map((b) => b.rider).sort()).toEqual([...DWARVES].sort());
@@ -141,15 +171,29 @@ describe('the order of the scene', () => {
     expect(at('lord-of-the-eagles', tLeave).action).toBe('fly');
   });
 
-  it('eagles: Bilbo is lifted with Dori, hanging from his eagle', () => {
+  it('eagles: Bilbo hangs under Dori\u2019s eagle, his head at its talons, and is brought there at a gentle pace', () => {
     const dori = beast('eagle-dori');
-    const t = mountOf(dori) + 0.02;
-    const b = at('bilbo', t), d = at('dori', t);
-    expect(apart(b, d), 'Bilbo is within reach of Dori').toBeLessThan(1.6);
-    expect(poseHeight(b, ground), 'Bilbo hangs lower than Dori').toBeLessThan(poseHeight(d, ground));
-    expect(b.action).toBe('sit');
-    // nobody is lifted before Dori's turn, and Bilbo is still in the tree until then
-    expect(at('bilbo', mountOf(dori) - 0.01).moving).toBe(false);
+    const e = (t: number) => beastAt(dori, t);
+    const lift = mountOf(dori);
+    for (const t of [lift + 0.004, lift + 0.01, lift + 0.02]) {
+      const b = at('bilbo', t), d = at('dori', t);
+      // directly under the body, and below it: his head (about half a metre of a seated hobbit) at its talons
+      expect(apart(b, e(t)), `Bilbo is under the eagle at ${t}`).toBeLessThan(0.35);
+      expect(poseHeight(b, ground) + 0.5, `Bilbo's head is at the talons at ${t}`).toBeLessThanOrEqual(poseHeight(e(t), ground) + 0.05);
+      expect(poseHeight(d, ground) - poseHeight(b, ground), `Bilbo hangs below Dori at ${t}`).toBeGreaterThan(0.8);
+      expect(b.action).toBe('sit');
+    }
+    // nobody is lifted before Dori's turn, and Bilbo is in the tree until the eagle is there
+    expect(at('bilbo', mountOf(dori) - 0.02).moving).toBe(false);
+    // he is not flung across the glade: at most a stride a second from the tree to the eagle
+    // (the build's own 4.2 a second is the eagle's flight, which he then shares)
+    const SECONDS = scene.durationSeconds;
+    let worst = 0;
+    for (const t of between(lift - 0.02, lift - 0.0035)) {
+      const a = at('bilbo', t), b = at('bilbo', t + 1 / SECONDS / 4);
+      worst = Math.max(worst, Math.hypot(b.x - a.x, b.z - a.z, poseHeight(b, ground) - poseHeight(a, ground)) * 4);
+    }
+    expect(worst, 'Bilbo\u2019s speed to the eagle, tile units a second').toBeLessThan(1.5);
   });
 
   it('eagles: Bilbo thinks after what he answers (lesson 3)', () => {
@@ -213,6 +257,8 @@ describe('who is in sight, on a monitor and a phone', () => {
     [0.12, ['bilbo', 'gandalf', 'thorin']],
     [0.3, ['bilbo', 'dori', 'fili']],
     [0.45, ['thorin', 'gandalf', 'dori']],
+    [0.51, ['lord-of-the-eagles', 'gandalf']],
+    [0.64, ['dori', 'bilbo']],
   ] as const)('t = %s: the people the passage is about are in the shot, on a monitor and a phone', (t, ids) => {
     expectInFrame(scene, t, ids);
     expectOnPhone(scene, t, ids);

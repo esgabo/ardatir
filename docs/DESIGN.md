@@ -1657,7 +1657,10 @@ scrubbing back raises the town again. The build checks every name against the ki
 
 - **Burning.** The part's own materials darken towards a charred tint. Under a `burn-` part a
   `glow-fire*` surface is the fire itself: it is not there until the part catches, and grows from
-  the foot of its object as the amount rises. Grown, not faded: a see-through flame would be a
+  the foot of its object as the amount rises, from four fifths of its height and footprint at the
+  first spark to all of it (`flameSize`, `flameGlow` in `src/scene/sets.ts`): a flame shrunk into
+  the shape it burns on, which is what a straight scale does, is inside the canopy of a tree and
+  is not seen at the amounts the story wants (#290). Grown, not faded: a see-through flame would be a
   second kind of material, compiled and sorted in the middle of the scene. Smoke from its
   `fx-smoke*` is darker and thickens with the amount; its windows and lamps go out.
 - **Ruins** are a part held at 1 from the first moment. One number drives the char and the fire,
