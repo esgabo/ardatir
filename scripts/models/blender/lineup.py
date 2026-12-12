@@ -2,6 +2,7 @@
 
     blender --background --python scripts/models/blender/lineup.py -- <out.png> [--spacing=0.62] [--elevation=14] [--pose] [--clip=play:0] [--turn=50] <a.glb> <b.glb> ...
 
+`--clips=walk:12,sit:10` gives each file its own clip, `--lifts=0,0.2` raises each file (a rider on a barrel, with `--spacing=0`).
 `--clip=<name>:<frame>` lines them all up at that frame of that clip. Raise `--elevation` for
 figures lying down (`--clip=sleep:0`, `lie:0`), which are all but edge-on from the front.
 
@@ -26,15 +27,18 @@ scene = bpy.context.scene
 spacing = float(next((a.split('=')[1] for a in args if a.startswith('--spacing=')), 0.62))
 clip = next((a.split('=')[1] for a in args if a.startswith('--clip=')), None)
 scales = next((a.split('=')[1].split(',') for a in args if a.startswith('--scales=')), None)
+clips = next((a.split('=')[1].split(',') for a in args if a.startswith('--clips=')), None)
+lifts = next((a.split('=')[1].split(',') for a in args if a.startswith('--lifts=')), None)
 turn = float(next((a.split('=')[1] for a in args if a.startswith('--turn=')), 0))
 files = [f for f in files if not f.startswith('--')]
 for i, f in enumerate(files):
     before = set(scene.objects)
     actions_before = set(bpy.data.actions)
     bpy.ops.import_scene.gltf(filepath=f)
-    if clip:
+    one = clips[i] if clips else clip
+    if one:
         # each import brings its own actions, renamed play.001 and so on after the first
-        name = clip.split(':')[0]
+        name = one.split(':')[0]
         action = next(a for a in set(bpy.data.actions) - actions_before if a.name.split('.')[0] == name)
         for o in set(scene.objects) - before:
             if o.type == 'ARMATURE':
@@ -54,11 +58,13 @@ for i, f in enumerate(files):
         if o.parent is None:
             o.location.x += (i - (len(files) - 1) / 2) * spacing
             o.scale *= k
+            if lifts:
+                o.location.z += float(lifts[i])
             if turn:
                 o.rotation_mode = 'XYZ'
                 o.rotation_euler.z += math.radians(turn)
 # the rest pose, not whichever clip the importer left playing (unless --pose: a model's own first frame)
-for o in ([] if '--pose' in args or clip else scene.objects):
+for o in ([] if '--pose' in args or clip or clips else scene.objects):
     if o.type == 'ARMATURE':
         if o.animation_data:
             o.animation_data.action = None
@@ -68,7 +74,7 @@ for o in ([] if '--pose' in args or clip else scene.objects):
             pb.location = (0, 0, 0)
             # a dwarf's instrument is only there in `play`
             pb.scale = (0, 0, 0) if pb.name.startswith('instrument') else (1, 1, 1)
-scene.frame_set(int(clip.split(':')[1]) if clip else 0)
+scene.frame_set(int((clip or (clips[0] if clips else '')).split(':')[1]) if clip or clips else 0)
 
 try:
     scene.render.engine = 'BLENDER_EEVEE'
