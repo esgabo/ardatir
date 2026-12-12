@@ -162,7 +162,7 @@ def ground_colour(x, z, seed):
 
 def crag():
     """The rock face at the back of the clearing, with the cave mouth cut into it."""
-    p = Painted()
+    p = Painted(tuned=True)
     n = round(2 * HALF / STEP)
     xs = [-HALF + 2 * HALF * i / n for i in range(n + 1)]
     zs = [-HALF + 2 * HALF * j / n for j in range(n + 1)]

@@ -1,13 +1,18 @@
 // What every kit's painted parts read as, packed (#410). `kit.Painted` used to write already-linear colours
 // into a byte colour layer, which Blender keeps as sRGB and the exporter converts to linear again, so every
 // painted part (a tile's terrain and earth sides, the lids, the burnable and sinking parts) was drawn about
-// ten times darker than its script says; the looks Gabriel signed off were tuned against that. The layer is
-// float now (#412) and `kit.tuned` carries the old tone on purpose, so the packed colours are what they were:
-// this table is the signed-off look, measured on the kits as they stood before the fix (the mean linear
-// colour of each part's vertices), and a part that drifts from it, brighter or darker, fails. Mirkwood
-// is the one kit that is not the old look throughout: its crowns, canopy, feast and ground are the
-// corrected colours of #292 (the canopy was black blocks), and only its earth sides are the old tone, so
-// they match every other tile's.
+// ten times darker than its script says. The layer is float now (#412) and `kit.tuned` carries the old tone
+// on purpose for the parts whose colours were tuned against it (terrain, earth sides, lids and the rest), so
+// the packed colours are what they were before #410. This table is those colours, measured on the kits as
+// they stood before the fix (the mean linear colour of each part's vertices), and a part that drifts from
+// it, brighter or darker, fails. It is the look as it stood, not a record of what was signed off: only the
+// Unexpected Party and the first look batch were.
+// The parts built at their stated colours instead (`tuned=False`) are the exceptions, each with its reason:
+//   * Mirkwood's crowns, canopy, feast and ground: the corrected colours of #292 (the canopy was black blocks);
+//     only its earth sides are in the old tone, so they match every other tile's.
+//   * the fir glade's burning firs and its heaps of wood: the rim firs beside them are flat materials of the
+//     same greens, and the ring was a tenth as bright (review of PR 414).
+//   * Gollum's two moored boats: they swap with `gollum-boat.glb`, so they are the model's own hull colours.
 import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
@@ -39,7 +44,7 @@ async function painted(file: string): Promise<Record<string, Rgb>> {
   return Object.fromEntries(Object.entries(sums).map(([k, s]) => [k, s.sum.map((v) => v / s.n) as Rgb]));
 }
 
-const SIGNED_OFF: Record<string, Record<string, Rgb>> = {
+const BEFORE_410: Record<string, Record<string, Rgb>> = {
   'assets/kits/shire/bag-end.glb': {
     'cover-hill': [0.0439, 0.1311, 0.0080],
     hill: [0.0645, 0.0329, 0.0063],
@@ -60,16 +65,16 @@ const SIGNED_OFF: Record<string, Record<string, Rgb>> = {
     terrain: [0.0269, 0.0241, 0.0163],
   },
   'assets/kits/eyrie/fir-glade.glb': {
-    'burn-firs-1': [0.0045, 0.0185, 0.0032],
-    'burn-firs-2': [0.0053, 0.0207, 0.0035],
-    'burn-firs-3': [0.0051, 0.0210, 0.0032],
-    'burn-firs-4': [0.0050, 0.0187, 0.0035],
-    'burn-firs-5': [0.0048, 0.0204, 0.0032],
-    'burn-firs-6': [0.0056, 0.0212, 0.0035],
-    'burn-firs-7': [0.0045, 0.0185, 0.0032],
-    'burn-firs-8': [0.0053, 0.0207, 0.0035],
+    'burn-firs-1': [0.0538, 0.1240, 0.0457],
+    'burn-firs-2': [0.0604, 0.1333, 0.0482],
+    'burn-firs-3': [0.0582, 0.1344, 0.0479],
+    'burn-firs-4': [0.0573, 0.1261, 0.0471],
+    'burn-firs-5': [0.0568, 0.1311, 0.0468],
+    'burn-firs-6': [0.0617, 0.1365, 0.0493],
+    'burn-firs-7': [0.0538, 0.1240, 0.0457],
+    'burn-firs-8': [0.0604, 0.1333, 0.0482],
     plinth: [0.0792, 0.0314, 0.0128],
-    'sink-wood': [0.0179, 0.0073, 0.0017],
+    'sink-wood': [0.1395, 0.0706, 0.0280],
     terrain: [0.0307, 0.0237, 0.0101],
   },
   'assets/kits/mirkwood/forest-gate.glb': {
@@ -87,8 +92,8 @@ const SIGNED_OFF: Record<string, Record<string, Rgb>> = {
   },
   'assets/kits/gollums-lake/gollums-lake.glb': {
     plinth: [0.0233, 0.0187, 0.0152],
-    'sink-boat-islet': [0.0356, 0.0138, 0.0059],
-    'sink-boat-landing': [0.0356, 0.0138, 0.0059],
+    'sink-boat-islet': [0.0553, 0.0335, 0.0197],
+    'sink-boat-landing': [0.0553, 0.0335, 0.0197],
     'sink-daylight': [0.0942, 0.1090, 0.1167],
     terrain: [0.0232, 0.0201, 0.0171],
   },
@@ -128,7 +133,7 @@ const SIGNED_OFF: Record<string, Record<string, Rgb>> = {
 const within = (got: number, want: number) => Math.abs(got - want) <= 0.004 + 0.03 * want;
 
 describe('the painted parts of every kit keep the look that was signed off', () => {
-  for (const [file, parts] of Object.entries(SIGNED_OFF)) {
+  for (const [file, parts] of Object.entries(BEFORE_410)) {
     it(`${file}: every painted part is listed, and its colours are the signed-off ones`, async () => {
       const got = await painted(file);
       expect(Object.keys(got).sort(), 'a painted part with no row here, or a row with no part').toEqual(Object.keys(parts).sort());
@@ -140,6 +145,32 @@ describe('the painted parts of every kit keep the look that was signed off', () 
     });
   }
 
+  it('the fir glade ring burns firs as green as the rim firs beside it, which are flat #3b6440', async () => {
+    // linear green of #3b6440 is 0.125; an untuned part keeps it, a tuned one comes out a tenth of it
+    const got = await painted('assets/kits/eyrie/fir-glade.glb');
+    for (let n = 1; n <= 8; n++) expect(got[`burn-firs-${n}`][1], `burn-firs-${n} green`).toBeGreaterThan(0.1);
+  });
+
+  it('Gollum’s moored boats are the colour of the boat model they swap with', async () => {
+    const bytes = fs.readFileSync(path.join(root, 'assets/characters/gollum/gollum-boat.glb'));
+    const gltf = await new GLTFLoader()
+      .setMeshoptDecoder(MeshoptDecoder)
+      .parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer, '');
+    let wood: THREE.Color | undefined;
+    gltf.scene.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+      if (m && m.name === 'wood') wood = m.color;
+    });
+    expect(wood, 'the boat model has a `wood` finish').toBeDefined();
+    const got = (await painted('assets/kits/gollums-lake/gollums-lake.glb'))['sink-boat-islet'];
+    // the hull's outside and its darker lining: between the lining's colour and the wood's
+    for (let k = 0; k < 3; k++) {
+      const w = [wood!.r, wood!.g, wood!.b][k];
+      expect(got[k], `channel ${'rgb'[k]}`).toBeGreaterThan(w * 0.5);
+      expect(got[k], `channel ${'rgb'[k]}`).toBeLessThanOrEqual(w * 1.05);
+    }
+  });
+
   it('every kit in assets/ is in the table', () => {
     const kits: string[] = [];
     const walk = (dir: string) => {
@@ -149,7 +180,7 @@ describe('the painted parts of every kit keep the look that was signed off', () 
       }
     };
     walk('assets/kits');
-    expect(kits.sort()).toEqual(Object.keys(SIGNED_OFF).sort());
+    expect(kits.sort()).toEqual(Object.keys(BEFORE_410).sort());
   });
 
   it('kit.py writes a float colour layer, as the exporter reads one as linear', () => {
