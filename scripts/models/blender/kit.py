@@ -217,7 +217,7 @@ class Painted:
 
     def __init__(self):
         self.bm = bmesh.new()
-        self.col = self.bm.loops.layers.color.new('Color')
+        self.col = self.bm.loops.layers.float_color.new('Color')   # linear floats: a byte layer is sRGB and the exporter would convert the (already linear) colour a second time
 
     def face(self, pts, rgb):
         vs = [self.bm.verts.new(p) for p in pts]
