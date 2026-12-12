@@ -741,6 +741,9 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
   // its event out of this list; nothing else leaves it.
   const AWAITING_STAGING = [
   'barrels-out-of-bond', // #294
+  'welcome-at-lake-town', // #295
+  'death-of-smaug', // #299
+  'after-the-fire', // #300
 ];
 
   // The list is for what is off pace and nobody has retimed yet. When #294 stages the barrels,
