@@ -549,7 +549,7 @@ describe('Gandalf\'s mark and its words (#227)', () => {
  * held on the old takes' lengths for the passages whose words have not changed, and on the same
  * reading rate for the others.
  */
-const OLD_TAKES = ['guests-of-beorn', 'yule-at-beorns', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company'];
+const OLD_TAKES = ['guests-of-beorn', 'yule-at-beorns', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'spiders-of-mirkwood'];
 
 function oldTakesClock(e: EventDetail, lang: Lang) {
   const events = path.join(root, 'content/events/third-age');
@@ -725,10 +725,9 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
   // its event out of this list; nothing else leaves it.
   const AWAITING_STAGING = [
   'rescued-by-the-eagles', // #290
-  'spiders-of-mirkwood', // #292
 ];
 
-  // The list is for what is off pace and nobody has retimed yet. When #290 stages the rescue (or #292 the spiders),
+  // The list is for what is off pace and nobody has retimed yet. When #290 stages the rescue,
   // this fails: delete the id from AWAITING_STAGING (and this guard with it, if it is empty).
   it.each(AWAITING_STAGING)('%s is still a kit event and still off pace: take it off AWAITING_STAGING once it is staged', (id) => {
     expect(events.map((e) => e.id)).toContain(id);

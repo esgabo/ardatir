@@ -60,7 +60,7 @@ export interface ModelReport {
  */
 export function readModel(
   R: ModelReport, file: string, v: unknown, what: string, assetsDir: string,
-  copies: { from: string; to: string }[], type?: AssetType,
+  copies: { from: string; to: string }[], type?: AssetType | readonly AssetType[],
 ): string | undefined {
   if (typeof v !== 'string' || !/^[a-z0-9-]+(\/[a-z0-9-]+)*\.glb$/.test(v)) {
     R.error(file, `${what}: a .glb path under assets/, like characters/bilbo/bilbo.glb (lowercase, no ..)`);
@@ -68,7 +68,7 @@ export function readModel(
   }
   const kind = v.split('/')[0];
   if (!Object.hasOwn(MODEL_BUDGETS, kind)) { R.error(file, `${what}: "${kind}/" is not an asset type (${Object.keys(MODEL_BUDGETS).join(', ')})`); return undefined; }
-  if (type && kind !== type) { R.error(file, `${what}: expected a model under ${type}/, got ${v}`); return undefined; }
+  if (type && ![type].flat().includes(kind as AssetType)) { R.error(file, `${what}: expected a model under ${[type].flat().join('/ or ')}/, got ${v}`); return undefined; }
   const src = path.join(assetsDir, v);
   if (!fs.existsSync(src)) { R.error(file, `${what}: assets/${v} not found (export it from Blender, then npm run model:pack; see docs/MODELS.md)`); return undefined; }
   const size = fs.statSync(src).size;
