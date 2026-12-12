@@ -92,7 +92,7 @@ describe('the order of the scene', () => {
     expect(bilbo.y).toBeLessThan(at('dori', passage('fire')).y - 0.45);
     expect(apart(bilbo, at('dori', passage('fire')))).toBeLessThan(2.5);
     const wargs = scene.armies!.find((a) => a.faction === 'wargs')!;
-    expect(onTile(samplePose({ characterId: 'wargs', keyframes: wargs.keyframes }, passage('wargs') + 0.1))).toBe(true);
+    expect(onTile(samplePose({ characterId: 'wargs', keyframes: wargs.keyframes as never }, passage('wargs') + 0.1))).toBe(true);
   });
 
   it('wargs: nobody runs through the goblins\' fire or the trees, and everybody runs at a pace the run clips keep up with', () => {
@@ -103,7 +103,7 @@ describe('the order of the scene', () => {
     const wood = (t: number) => kitAt(scene.kit, t).get('sink-wood') ?? 0;
     expect([wood(passage('fire')), wood(passage('fire') + 0.07)]).toEqual([1, 0]);
     const goblins = scene.armies!.find((a) => a.faction === 'goblins-of-the-misty-mountains')!;
-    const g = (t: number) => samplePose({ characterId: 'goblins', keyframes: goblins.keyframes }, t);
+    const g = (t: number) => samplePose({ characterId: 'goblins', keyframes: goblins.keyframes as never }, t);
     expect(onTile(g(passage('fire') - 0.01))).toBe(false);
     expect(onTile(g(passage('fire') + 0.07))).toBe(true);
     // nobody has left the trees yet
@@ -212,7 +212,7 @@ describe('the order of the scene', () => {
     for (const b of scene.beasts!) expect(onTile(beastAt(b, passage('eyrie') + 0.02)), `${b.id} is gone`).toBe(false);
     for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) expect(kitAt(scene.kit, passage('carrock')).get(FIRS[n - 1])).toBe(1);
     for (const a of scene.armies!) {
-      expect(onTile(samplePose({ characterId: a.faction, keyframes: a.keyframes }, passage('carrock'))), `${a.faction} has gone`).toBe(false);
+      expect(onTile(samplePose({ characterId: a.faction, keyframes: a.keyframes as never }, passage('carrock'))), `${a.faction} has gone`).toBe(false);
     }
   });
 });
