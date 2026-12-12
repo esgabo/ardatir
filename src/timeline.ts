@@ -87,15 +87,16 @@ export function samplePose(track: Track, t: number): Pose {
   // A move flies if the keyframe it is going to says so. Nobody walks seated or laid out, so one
   // who sits, or lies (a body borne to its tomb), at both ends is carried. Either leaves the
   // ground, and can go straight up.
-  const flies = b !== a && b.action === 'fly';
   const mounted = !!a.mounted;
+  // A rider on a beast that flies takes the beast's line (the build says which moves: `flown`).
+  const flies = b !== a && (b.action === 'fly' || (mounted && !!b.mounted && !!b.flown));
   const carried = b !== a && (a.action === 'sit' || a.action === 'lie') && b.action === a.action && !mounted;
   const moving = span > 0 && u < 1 && (Math.hypot(dx, dz) > 1e-3 || ((flies || carried) && Math.abs(by - ay) > 1e-3));
 
   let thought: LocalizedText | undefined;
   for (let k = 0; k <= i; k++) if (ks[k].thought) thought = ks[k].thought;
 
-  const gait = flies ? 'fly' : mounted ? 'sit' : carried ? a.action! : a.action === 'hide' && b.action === 'hide' ? 'hide' : b.action === 'run' ? 'run' : 'walk';
+  const gait = mounted ? 'sit' : flies ? 'fly' : carried ? a.action! : a.action === 'hide' && b.action === 'hide' ? 'hide' : b.action === 'run' ? 'run' : 'walk';
 
   const action = moving ? gait : (a.action ?? 'idle');
 

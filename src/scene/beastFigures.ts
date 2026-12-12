@@ -5,7 +5,7 @@
 
 import * as THREE from 'three';
 import type { Beast, Track } from '../data/types';
-import { actionMix, headingAt, onTile, samplePose, strideSeconds } from '../timeline';
+import { actionMix, headingAt, onTile, poseHeight, samplePose, strideSeconds } from '../timeline';
 import type { Spot } from './contact';
 import { clipLayers } from './modelClips';
 import type { ModelInstance } from './models';
@@ -72,12 +72,20 @@ export function createBeasts(beasts: readonly Beast[], base: string): Beasts {
         const pose = samplePose(track, t);
         object.visible = onTile(pose);
         if (!object.visible) continue;
-        const y = ground(pose.x, pose.z) + pose.y;
+        // On the ground: the ground and what it stands on. In the air (an eagle, #290): a straight line, as a flier's.
+        const y = poseHeight(pose, ground);
         object.position.set(pose.x, y, pose.z);
         object.rotation.y = headingAt(track, t, eventSeconds);
         model?.play(clipLayers(actionMix(track, t, eventSeconds), eventSeconds, t, strideSeconds(track, t, eventSeconds, () => STRIDE * height)));
-        atGround.push(object.position);
-        spots.push({ x: pose.x, y, z: pose.z, radius: height * 0.4 });
+        if (!pose.aloft) {
+          atGround.push(object.position);
+          spots.push({ x: pose.x, y, z: pose.z, radius: height * 0.4 });
+        } else {
+          // A flier's dark stays on the ground and shrinks to nothing a body's height up (dioramaStage.ts).
+          const below = ground(pose.x, pose.z);
+          const near = 1 - Math.max(0, y - below) / height;
+          if (near > 0) spots.push({ x: pose.x, y: below, z: pose.z, radius: height * 0.4 * near });
+        }
       }
     },
     dispose() {

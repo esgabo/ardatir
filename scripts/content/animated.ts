@@ -61,11 +61,12 @@ export function checkAnimated(
     }
   }
 
-  // A beast stands and walks, whatever its keyframes say.
+  // A beast stands and walks, whatever its keyframes say, and flies where they say it does.
   for (const beast of event.beasts ?? []) {
     const asset = beast.model.slice(MODELS_URL.length);
     const clips = clipNames(path.join(assetsDir, asset));
-    for (const clip of ['idle', 'walk']) if (!clips.has(clip)) say(`beast "${beast.id}" needs a "${clip}" clip in assets/${asset}`);
+    const wanted = beast.keyframes.some((k) => k.action === 'fly') ? ['idle', 'walk', 'fly'] : ['idle', 'walk'];
+    for (const clip of wanted) if (!clips.has(clip)) say(`beast "${beast.id}" needs a "${clip}" clip in assets/${asset}`);
   }
 
   if (options.recordings === false) return;

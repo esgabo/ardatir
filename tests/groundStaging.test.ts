@@ -148,7 +148,9 @@ describe('the kit events on their ground', () => {
       for (const track of e.tracks) {
         for (const t of SAMPLES) {
           const p = samplePose(track, t);
-          if (p.moving || !onTile(p) || p.action === 'sit' || p.action === 'play') continue;
+          // (A flier hanging in the air is not standing in anything: the rescue's eagles hover among
+          // the firs' boughs by necessity, and its own test holds them clear of the trunks.)
+          if (p.moving || !onTile(p) || p.action === 'sit' || p.action === 'play' || p.action === 'fly') continue;
           // Bilbo looks out of his own round door, with the bank of the hole in front of him.
           if (e.id === 'bilbo-runs-to-the-green-dragon' && track.characterId === 'bilbo' && t < 0.2) continue;
           const kit = kits.get(e.set!)!;
@@ -175,6 +177,8 @@ describe('the kit events on their ground', () => {
     for (const e of events) {
       const kit = kits.get(e.set!)!;
       for (const beast of e.beasts ?? []) {
+        // The parts below are a pony's; what flies is held to its own scene's test (the rescue's eagles).
+        if (beast.keyframes.some((k) => k.action === 'fly')) continue;
         for (const t of SAMPLES) {
           const p = samplePose({ characterId: beast.id, keyframes: beast.keyframes }, t);
           // Not at the very rim, where the tile's cut edge is all there is to be in.
@@ -215,7 +219,8 @@ describe('the kit events on their ground', () => {
         for (const t of SAMPLES) {
           const p = samplePose(track, t);
           // A mounted rider's seat is a pony's back, which no kit holds: its event's test has it (#283).
-          if (p.moving || p.mounted || (p.action !== 'sit' && p.action !== 'play')) continue;
+          // (Nor one carried off the tile and left there, unseen: Bilbo on the eagle's far side.)
+          if (p.moving || p.mounted || !onTile(p) || (p.action !== 'sit' && p.action !== 'play')) continue;
           const { feet, built } = at(e, track, t);
           sat++;
           const gap = (built?.y ?? -Infinity) - (feet + SIT_HIP[body] * height(track));
@@ -719,22 +724,7 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
     expect(runs.map((k) => k.characterId)).toEqual([]);
   });
 
-
-  // A kit lands before its event's staging does (#242): these still have the text issue's
-  // placeholder tracks, timed for no particular ground. The staging issue retimes them and takes
-  // its event out of this list; nothing else leaves it.
-  const AWAITING_STAGING = [
-  'rescued-by-the-eagles', // #290
-];
-
-  // The list is for what is off pace and nobody has retimed yet. When #290 stages the rescue,
-  // this fails: delete the id from AWAITING_STAGING (and this guard with it, if it is empty).
-  it.each(AWAITING_STAGING)('%s is still a kit event and still off pace: take it off AWAITING_STAGING once it is staged', (id) => {
-    expect(events.map((e) => e.id)).toContain(id);
-    expect(offPace(event(id)).length).toBeGreaterThan(0);
-  });
-
-  it.each(events.map((e) => e.id).filter((id) => !AWAITING_STAGING.includes(id)))(
+  it.each(events.map((e) => e.id))(
     '%s: walks are 1.0 to 1.6 m/s and runs 1.6 to 4.5, in every passage, muted or heard', (id) => {
       expect(walks(event(id)).length).toBeGreaterThan(0);
       expect(offPace(event(id))).toEqual([]);
