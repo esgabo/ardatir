@@ -440,7 +440,10 @@ def fires():
 
 
 def painted_part(name, items):
-    painted = kit.Painted()
+    """The colours here are the ones the script states (`tuned=False`, kit.py): the crowns were black
+    blocks under the old tone (#292), and the feast and the ground were corrected with them. Only the
+    tile's earth sides keep the tone every tile's have (#410)."""
+    painted = kit.Painted(tuned=False)
     for part in items:
         colour = tuple(part.mat.diffuse_color[:3])
         for face in part.bm.faces:
@@ -508,7 +511,7 @@ def main():
     out = Path(ARGS[ARGS.index('--out') + 1]) if '--out' in ARGS else ROOT / 'out' / 'models' / 'mirkwood.glb'
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    objs = [terrain(ground_colour), plinth()]
+    objs = [terrain(ground_colour, tuned=False), plinth()]
     fixed, hangs = bough()
     fixed += bilbos_tree()
     trees = wall(fixed)
