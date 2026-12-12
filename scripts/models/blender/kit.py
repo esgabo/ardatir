@@ -212,11 +212,27 @@ def in_ellipses(x, z, ellipses):
 # --- painted meshes (vertex colours) --------------------------------------------------------------
 
 
+def tuned(rgb):
+    """A painted colour as the signed-off looks drew it (#410).
+
+    Until #412 `Painted` wrote its already-linear colours into a byte layer, which Blender keeps as sRGB and
+    the exporter converts to linear again, so every painted part came out darker than its script says
+    (a meadow's linear green 0.43 as 0.15). The scripts' colours were tuned by eye against that output and
+    the scenes built on them were signed off, so the layer is float now and the same conversion is done
+    here, on purpose: a part's packed colours stay what they were. A part that was dark by mistake (the
+    Mirkwood crowns) is built `Painted(tuned=False)`: its colours are the ones its script states.
+    """
+    def lin(v):
+        return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+    return tuple(lin(v) for v in rgb)
+
+
 class Painted:
     """A bmesh whose faces each carry a colour (the site multiplies them by a white material)."""
 
-    def __init__(self):
+    def __init__(self, tuned=True):
         self.bm = bmesh.new()
+        self.tuned = tuned
         self.col = self.bm.loops.layers.float_color.new('Color')   # linear floats: a byte layer is sRGB and the exporter would convert the (already linear) colour a second time
 
     def face(self, pts, rgb):
@@ -225,6 +241,7 @@ class Painted:
             f = self.bm.faces.new(vs)
         except ValueError:
             return
+        rgb = tuned(rgb) if self.tuned else rgb
         for loop in f.loops:
             loop[self.col] = (*rgb, 1.0)
 
@@ -286,9 +303,9 @@ def grid_surface(painted, x0, x1, z0, z1, height, colour, seed):
     return xs, zs, H
 
 
-def terrain(colour, height=None):
-    """The walkable ground, one mesh named `terrain`."""
-    p = Painted()
+def terrain(colour, height=None, tuned=True):
+    """The walkable ground, one mesh named `terrain` (`tuned`: see `tuned()`)."""
+    p = Painted(tuned)
     grid_surface(p, -HALF, HALF, -HALF, HALF, height or ground, colour, 1)
     return finish_painted('terrain', p)
 
