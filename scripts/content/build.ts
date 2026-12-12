@@ -893,7 +893,7 @@ export function buildContent(contentDir: string): BuildResult {
     }
     if (crowded.length > 5) R.warn(sf, `and ${crowded.length - 5} more pairs of figures overlapping`);
 
-    const armies = readArmies(FC, sf, s.armies, r.summary, factionIds);
+    const armies = readArmies(FC, sf, s.armies, r.summary, factionIds, new Map(factions.map((x) => [x.id, x.kind])));
 
     // The place built for this event (a kit), and how its light changes from t = 0 to 1.
     const set = s.set === undefined ? undefined : readModel(R, sf, s.set, 'set', assetsDir, copies, 'kits');
