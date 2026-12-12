@@ -14,6 +14,8 @@
 //     same greens, and the ring was a tenth as bright (review of PR 414).
 //   * the Elvenking's cell doors (#293): barred leaves of the kit's own flat oak and iron, shown beside flat
 //     oak and iron posts, so they are the colours their script states.
+//   * Lake-town's quarters, hall and bridge planks (#276): houses whose walls, posts and shutters are painted in
+//     the same palette as the flat piles, decks and boats round them, so they are the colours their script states.
 //   * Gollum's two moored boats: they swap with `gollum-boat.glb`, so they are the model's own hull colours.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -134,6 +136,17 @@ const BEFORE_410: Record<string, Record<string, Rgb>> = {
   'assets/kits/bree/prancing-pony.glb': {
     plinth: [0.0858, 0.0323, 0.0120],
     terrain: [0.0684, 0.1269, 0.0144],
+  },
+  'assets/kits/lake-town/lake-town.glb': {
+    plinth: [0.0865, 0.0396, 0.0394],
+    'sink-bridge-planks': [0.1692, 0.0894, 0.0384],
+    'sink-e': [0.1809, 0.1270, 0.0696],
+    'sink-hall': [0.1561, 0.1039, 0.0629],
+    'sink-n': [0.1658, 0.1150, 0.0660],
+    'sink-ne': [0.1541, 0.1087, 0.0640],
+    'sink-nw': [0.1573, 0.1114, 0.0644],
+    'sink-w': [0.1351, 0.0912, 0.0495],
+    terrain: [0.0413, 0.0395, 0.0145],
   },
   'assets/kits/trollshaws/trolls-camp.glb': {
     crag: [0.0522, 0.0406, 0.0275],
