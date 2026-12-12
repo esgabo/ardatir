@@ -36,6 +36,37 @@ beats:
   fire: 0.32
   arrow: 0.64
   fall: 0.833
+set: kits/lake-town/lake-town.glb
+# Night, moonlit; the town's own fires from `fire` on. Each quarter catches in turn (`burn-<q>` 0 to 1),
+# the planks of the bridge go when Bard has it cut, and the quarters Smaug falls on founder in the lake.
+light:
+  - { t: 0, preset: night }
+kit:
+  - { t: 0, part: sink-bridge-planks, amount: 0 }
+  - { t: 0.124, part: sink-bridge-planks, amount: 0 }
+  - { t: 0.2, part: sink-bridge-planks, amount: 1 }
+  - { t: 0, part: burn-nw, amount: 0 }
+  - { t: 0.32, part: burn-nw, amount: 0 }
+  - { t: 0.5, part: burn-nw, amount: 1 }
+  - { t: 0, part: burn-n, amount: 0 }
+  - { t: 0.36, part: burn-n, amount: 0 }
+  - { t: 0.56, part: burn-n, amount: 1 }
+  - { t: 0, part: burn-w, amount: 0 }
+  - { t: 0.4, part: burn-w, amount: 0 }
+  - { t: 0.6, part: burn-w, amount: 1 }
+  - { t: 0, part: burn-ne, amount: 0 }
+  - { t: 0.42, part: burn-ne, amount: 0 }
+  - { t: 0.62, part: burn-ne, amount: 1 }
+  - { t: 0, part: burn-hall, amount: 0 }
+  - { t: 0.46, part: burn-hall, amount: 0 }
+  - { t: 0.66, part: burn-hall, amount: 1 }
+  - { t: 0, part: burn-e, amount: 0 }
+  - { t: 0.5, part: burn-e, amount: 0 }
+  - { t: 0.7, part: burn-e, amount: 1 }
+  - { t: 0.833, part: sink-w, amount: 0 }
+  - { t: 0.96, part: sink-w, amount: 1 }
+  - { t: 0.833, part: sink-hall, amount: 0 }
+  - { t: 0.96, part: sink-hall, amount: 1 }
 tracks:
   - characterId: smaug
     keyframes:
@@ -50,12 +81,12 @@ tracks:
       - { t: 0.833, x: 1.6, z: 0.8, action: hide }
   - characterId: bard
     keyframes:
-      - { t: 0, x: 4.6, z: 3.4, action: idle, thought: { en: "A golden glow in the north. I do not like it.", es: "Un resplandor dorado en el norte. No me gusta." } }
-      - { t: 0.124, x: 4.6, z: 3.4, action: talk, thought: { en: "That is no song come true. It is a dragon. Cut the bridge!", es: "Eso no es una canción hecha realidad. Es un dragón. ¡Cortad el puente!" } }
-      - { t: 0.32, x: 4.6, z: 3.4, action: fight, thought: { en: "Keep shooting! Every arrow counts.", es: "¡Seguid disparando! Cada flecha cuenta." } }
-      - { t: 0.478, x: 4.6, z: 3.4, action: idle, thought: { en: "One arrow left, and a thrush speaking in my ear.", es: "Una sola flecha, y un zorzal hablándome al oído." } }
-      - { t: 0.64, x: 4.6, z: 3.4, action: fight, thought: { en: "Left side of the chest, where the scales are gone.", es: "El lado izquierdo del pecho, donde faltan las escamas." } }
-      - { t: 0.833, x: 4.6, z: 3.4, action: idle, thought: { en: "It is done. The dragon is dead.", es: "Está hecho. El dragón ha muerto." } }
+      - { t: 0, x: 5.55, z: 3.4, action: idle, thought: { en: "A golden glow in the north. I do not like it.", es: "Un resplandor dorado en el norte. No me gusta." } }
+      - { t: 0.124, x: 5.55, z: 3.4, action: talk, thought: { en: "That is no song come true. It is a dragon. Cut the bridge!", es: "Eso no es una canción hecha realidad. Es un dragón. ¡Cortad el puente!" } }
+      - { t: 0.32, x: 5.55, z: 3.4, action: fight, thought: { en: "Keep shooting! Every arrow counts.", es: "¡Seguid disparando! Cada flecha cuenta." } }
+      - { t: 0.478, x: 5.55, z: 3.4, action: idle, thought: { en: "One arrow left, and a thrush speaking in my ear.", es: "Una sola flecha, y un zorzal hablándome al oído." } }
+      - { t: 0.64, x: 5.55, z: 3.4, action: fight, thought: { en: "Left side of the chest, where the scales are gone.", es: "El lado izquierdo del pecho, donde faltan las escamas." } }
+      - { t: 0.833, x: 5.55, z: 3.4, action: idle, thought: { en: "It is done. The dragon is dead.", es: "Está hecho. El dragón ha muerto." } }
   - characterId: the-master
     keyframes:
       - { t: 0, x: 0.5, z: 2.5, action: idle, thought: { en: "A glow in the north. The old songs coming true?", es: "Un resplandor en el norte. ¿Se cumplen las viejas canciones?" } }
