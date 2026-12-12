@@ -59,6 +59,7 @@ set: kits/goblin-town/goblin-town.glb
 # Underground the whole way: the storm is outside the cave mouth, the hall is lit by the goblins'
 # fires, and the rest is dark but for Glamdring (the brief's hours). The flash of Gandalf's staff is
 # one bright instant between two keys of night.
+grade: cave
 light:
   - { t: 0, preset: night }
   - { t: 0.402, preset: night }
