@@ -712,7 +712,7 @@ async function loadWorld(w: WorldView, startT?: number): Promise<void> {
   telling = arc ?? null;
   document.body.classList.add('world-open');
   document.body.classList.toggle('telling-open', !!arc);
-  document.body.classList.remove('foretold-stage');
+  document.body.classList.remove('foretold-stage', 'diorama-stage');
   // The voice readied by a press on the card is this telling's, unless another language was asked since.
   const readied = arc && ahead && ahead.lang === audioLang(arc) ? ahead : undefined;
   if (readied) ahead = undefined;
@@ -1266,6 +1266,7 @@ function renderStatic(): void {
   // What is foretold says so on the card, and the stage takes on its dream register (style.css).
   const foretold = isForetold(state.event);
   document.body.classList.toggle('foretold-stage', foretold);
+  document.body.classList.toggle('diorama-stage', state.event.stage === 'diorama');
   if (foretold) {
     const { by, source } = foretoldParts(state.event, L);
     $('event-date').replaceChildren(foretoldBadge(state.event, L) ?? '', h('span', { class: 'fl-by' }, ` ${by}`), h('span', { class: 'fl-src' }, source && ` ${source}`));

@@ -9,7 +9,7 @@ import { clipLayers, GAIT_PACE, lowered } from './modelClips';
 import { createDiorama, groundHeight } from './diorama';
 import { framingAt } from './framing';
 import { createContactShadows, type Spot } from './contact';
-import { gradeFor, graded } from './grade';
+import { GRADES, gradeFor, graded } from './grade';
 import { cuesBetween, type Walker } from '../sound/cues';
 import { heard, scapeFor } from '../sound/scape';
 import { FILL_FROM, fogRange, lightAt } from './lighting';
@@ -42,7 +42,7 @@ export function createDioramaStage(
   scene.background = new THREE.Color('#1b1e26');
 
   // The air of this place (grade.ts), on top of whatever light `t` asks for.
-  const grade = gradeFor(event.place);
+  const grade = event.grade ? GRADES[event.grade] ?? gradeFor(event.place) : gradeFor(event.place);
   const fog = new THREE.Fog('#1b1e26', 1, 2);
   scene.fog = fog;
 
