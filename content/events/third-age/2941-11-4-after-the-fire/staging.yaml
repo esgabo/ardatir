@@ -35,6 +35,21 @@ beats:
   master: 0.315
   elves: 0.66
   march: 0.84
+set: kits/lake-town/lake-town.glb
+# Dawn, then morning, then day. The town is gone: every quarter has foundered and the bridge has no
+# planks; what is left is the burnt piles, the streets' planking and the hall's stone hearth.
+light:
+  - { t: 0, preset: dawn }
+  - { t: 0.155, preset: morning }
+  - { t: 0.5, preset: day }
+kit:
+  - { t: 0, part: sink-nw, amount: 1 }
+  - { t: 0, part: sink-n, amount: 1 }
+  - { t: 0, part: sink-ne, amount: 1 }
+  - { t: 0, part: sink-w, amount: 1 }
+  - { t: 0, part: sink-e, amount: 1 }
+  - { t: 0, part: sink-hall, amount: 1 }
+  - { t: 0, part: sink-bridge-planks, amount: 1 }
 tracks:
   - characterId: bard
     keyframes:
