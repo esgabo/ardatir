@@ -191,7 +191,7 @@ def great_tree(side, seed):
         tip = (base[0] - SIDE[0] * side * (0.7 + 0.2 * k) + DIR[0] * 0.25 * (k - 1.5),
                base[1] + 0.35 + 0.1 * k,
                base[2] - SIDE[1] * side * (0.7 + 0.2 * k) + DIR[1] * 0.25 * (k - 1.5))
-        add(lp.cone(P(*base), P(*tip), 0.15 - 0.02 * k, sides=5), MIRK_BARK_PALE if k % 2 else MIRK_BARK)
+        add(lp.cone(P(*base), P(*tip), 0.15 - 0.02 * k, sides=5), MIRK_BARK)       # dark to the tips: pale ones read as birds on the sky (#291)
         for j in range(2):          # twigs off each bough
             a = rnd.uniform(0, 6.28)
             add(lp.cone(P(*tip), P(tip[0] + math.cos(a) * 0.35, tip[1] + 0.28, tip[2] + math.sin(a) * 0.35),
@@ -280,7 +280,7 @@ def wall():
     for _ in range(4000):
         if len(placed) >= 70:
             break
-        x, z = rnd.uniform(-HALF + 0.9, HALF - 0.9), rnd.uniform(-HALF + 0.9, HALF - 0.9)
+        x, z = rnd.uniform(-HALF + 1.2, HALF - 1.2), rnd.uniform(-HALF + 1.2, HALF - 1.2)
         f = forest_f(x, z)
         if f < 0.3 or rnd.random() > f ** 0.5:
             continue
@@ -302,7 +302,7 @@ def ferns_and_litter(trees):
     """Ferns and a litter of moulding leaves under the first trees; grass in the open."""
     rnd = lp.seeded(33)
     for k in range(120):
-        x, z = rnd.uniform(-HALF + 0.3, HALF - 0.3), rnd.uniform(-HALF + 0.3, HALF - 0.3)
+        x, z = rnd.uniform(-HALF + 1.2, HALF - 1.2), rnd.uniform(-HALF + 1.2, HALF - 1.2)
         f = forest_f(x, z)
         if f < 0.25 or path_d(x, z) < 0.75 or any(math.dist((x, z), p) < 0.4 for p in trees):
             continue
@@ -315,7 +315,7 @@ def ferns_and_litter(trees):
             bl((x + math.cos(a) * d, y + 0.08, z + math.sin(a) * d), (0.22, 0.08, 0.14),
                FERN if (k + j) % 3 else FERN_DARK, subdiv=0, rot=None)
     for k in range(80):
-        x, z = rnd.uniform(-HALF + 0.3, HALF - 0.3), rnd.uniform(-HALF + 0.3, HALF - 0.3)
+        x, z = rnd.uniform(-HALF + 1.2, HALF - 1.2), rnd.uniform(-HALF + 1.2, HALF - 1.2)
         if forest_f(x, z) < 0.3 or path_d(x, z) < 0.5:
             continue
         y = base_height(x, z)

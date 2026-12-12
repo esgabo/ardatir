@@ -6,7 +6,7 @@
 // the crowding check all see an ordinary track.
 
 import { type Beast, type Character, type Keyframe, type Track } from '../../src/data/types.ts';
-import { SIT_HIP, sitY } from '../../src/scene/seats.ts';
+import { seatBody, sitY } from '../../src/scene/seats.ts';
 import { headingAt, samplePose } from '../../src/timeline.ts';
 
 type Obj = Record<string, unknown>;
@@ -76,7 +76,8 @@ export function readBeasts(C: BeastContext, v: unknown, tracks: Track[]): { beas
     ridden.set(rider, beast.id);
     const who = C.character(rider);
     if (!who) return; // reported where the cast is read
-    if (!Object.hasOwn(SIT_HIP, who.kind)) { C.error(`${at}.rider: "${rider}" is a ${who.kind}, and only hobbits and dwarves have a seat`); return; }
+    const body = seatBody(who.kind);
+    if (!body) { C.error(`${at}.rider: "${rider}" is a ${who.kind}, and only hobbits, dwarves and wizards have a seat`); return; }
     if (!(typeof b.saddle === 'number' && b.saddle > 0 && b.saddle <= 2)) { C.error(`${at}.saddle: how high its back is above the ground, in tile units`); return; }
     const from = b.from ?? 0;
     if (!(typeof from === 'number' && from >= 0 && from <= 1)) { C.error(`${at}.from: when they mount, 0 to 1`); return; }
@@ -85,7 +86,7 @@ export function readBeasts(C: BeastContext, v: unknown, tracks: Track[]): { beas
     if (own.some((k) => k.t >= from)) { C.error(`${at}.rider: "${rider}" mounts at t = ${from}, and from then the beast says where they are; remove their keyframes from then on`); return; }
     if (from > 0 && !own.length) { C.error(`${at}.from: a rider who mounts after t = 0 needs keyframes of their own before it`); return; }
     beast.rider = rider;
-    const y = sitY(b.saddle, who.kind as keyof typeof SIT_HIP, who.scale ?? 1);
+    const y = sitY(b.saddle, body, who.scale ?? 1);
     const way = { characterId: beast.id, keyframes: kfs };
     const mount = (k: Keyframe): Keyframe => ({
       t: k.t, x: k.x, z: k.z, y: round(y + (k.y ?? 0)), action: 'sit', mounted: true, ...k.look ? { look: k.look } : {},
