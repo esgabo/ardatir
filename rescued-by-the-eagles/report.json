@@ -1,0 +1,1870 @@
+{
+ "base": "https://esgabo.github.io/ardatir/",
+ "shots": [
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0,
+   "name": "1280x800-en-high-t0.jpg",
+   "text": "Press play to begin",
+   "cap": {
+    "x": 298,
+    "y": 645.203125,
+    "w": 760,
+    "h": 50.796875,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.13,
+   "name": "1280x800-en-high-t0_13.jpg",
+   "text": "On the far side of the mountains, Bilbo found Gandalf and the dwarves arguing over whether to go back for him. Still invisible, he stepped right into their midst, and the dwarves looked at him with new respect.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.2,
+   "name": "1280x800-en-high-t0_2.jpg",
+   "text": "They hurried downhill until nightfall, and stumbled into a clearing where the wargs, the wild wolves, were gathering. With the howling all around them, they scrambled up into the trees.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.231,
+   "name": "1280x800-en-high-t0_231.jpg",
+   "text": "They hurried downhill until nightfall, and stumbled into a clearing where the wargs, the wild wolves, were gathering. With the howling all around them, they scrambled up into the trees.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.261,
+   "name": "1280x800-en-high-t0_261.jpg",
+   "text": "They hurried downhill until nightfall, and stumbled into a clearing where the wargs, the wild wolves, were gathering. With the howling all around them, they scrambled up into the trees.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.307,
+   "name": "1280x800-en-high-t0_307.jpg",
+   "text": "They hurried downhill until nightfall, and stumbled into a clearing where the wargs, the wild wolves, were gathering. With the howling all around them, they scrambled up into the trees.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.364,
+   "name": "1280x800-en-high-t0_364.jpg",
+   "text": "Gandalf hurled flaming pine cones down at the wolves. Then the goblins arrived, piled wood under the trees, and set them alight.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.439,
+   "name": "1280x800-en-high-t0_439.jpg",
+   "text": "Gandalf hurled flaming pine cones down at the wolves. Then the goblins arrived, piled wood under the trees, and set them alight.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.479,
+   "name": "1280x800-en-high-t0_479.jpg",
+   "text": "From his eyrie, the Lord of the Eagles had seen the fires. The great eagles swept down out of the night and plucked them from the burning branches, with Bilbo clinging to Dori's legs.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.595,
+   "name": "1280x800-en-high-t0_595.jpg",
+   "text": "From his eyrie, the Lord of the Eagles had seen the fires. The great eagles swept down out of the night and plucked them from the burning branches, with Bilbo clinging to Dori's legs.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.658,
+   "name": "1280x800-en-high-t0_658.jpg",
+   "text": "They spent the night on a high ledge of the eagles' eyrie, fed and safe. Gandalf had once healed the eagle lord of an arrow wound, and the eagles had not forgotten.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.785,
+   "name": "1280x800-en-high-t0_785.jpg",
+   "text": "They spent the night on a high ledge of the eagles' eyrie, fed and safe. Gandalf had once healed the eagle lord of an arrow wound, and the eagles had not forgotten.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.853,
+   "name": "1280x800-en-high-t0_853.jpg",
+   "text": "In the morning the eagles carried them far to the east and set them down on the Carrock, a great rock standing in the middle of the river.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.949,
+   "name": "1280x800-en-high-t0_949.jpg",
+   "text": "In the morning the eagles carried them far to the east and set them down on the Carrock, a great rock standing in the middle of the river.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 1,
+   "name": "1280x800-en-high-t1.jpg",
+   "text": "In the morning the eagles carried them far to the east and set them down on the Carrock, a great rock standing in the middle of the river.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0,
+   "name": "1280x800-es-high-t0.jpg",
+   "text": "Pulsa reproducir para comenzar",
+   "cap": {
+    "x": 298,
+    "y": 645.203125,
+    "w": 760,
+    "h": 50.796875,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.13,
+   "name": "1280x800-es-high-t0_13.jpg",
+   "text": "Al otro lado de las montañas, Bilbo encontró a Gandalf y a los enanos discutiendo si debían volver a buscarlo. Todavía invisible, se plantó en medio de ellos, y los enanos lo miraron con un nuevo respeto.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.2,
+   "name": "1280x800-es-high-t0_2.jpg",
+   "text": "Bajaron a toda prisa hasta que anocheció, y fueron a dar a un claro donde se reunían los wargos, los lobos salvajes. Con los aullidos a su alrededor, treparon a los árboles.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.231,
+   "name": "1280x800-es-high-t0_231.jpg",
+   "text": "Bajaron a toda prisa hasta que anocheció, y fueron a dar a un claro donde se reunían los wargos, los lobos salvajes. Con los aullidos a su alrededor, treparon a los árboles.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.261,
+   "name": "1280x800-es-high-t0_261.jpg",
+   "text": "Bajaron a toda prisa hasta que anocheció, y fueron a dar a un claro donde se reunían los wargos, los lobos salvajes. Con los aullidos a su alrededor, treparon a los árboles.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.307,
+   "name": "1280x800-es-high-t0_307.jpg",
+   "text": "Bajaron a toda prisa hasta que anocheció, y fueron a dar a un claro donde se reunían los wargos, los lobos salvajes. Con los aullidos a su alrededor, treparon a los árboles.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.364,
+   "name": "1280x800-es-high-t0_364.jpg",
+   "text": "Gandalf lanzó piñas en llamas contra los lobos. Entonces llegaron los trasgos, amontonaron leña bajo los árboles y les prendieron fuego.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.439,
+   "name": "1280x800-es-high-t0_439.jpg",
+   "text": "Gandalf lanzó piñas en llamas contra los lobos. Entonces llegaron los trasgos, amontonaron leña bajo los árboles y les prendieron fuego.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.479,
+   "name": "1280x800-es-high-t0_479.jpg",
+   "text": "Desde su nido, el Señor de las Águilas había visto el fuego. Las grandes águilas descendieron en la noche y los arrancaron de las ramas en llamas, con Bilbo agarrado a las piernas de Dori.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.595,
+   "name": "1280x800-es-high-t0_595.jpg",
+   "text": "Desde su nido, el Señor de las Águilas había visto el fuego. Las grandes águilas descendieron en la noche y los arrancaron de las ramas en llamas, con Bilbo agarrado a las piernas de Dori.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.658,
+   "name": "1280x800-es-high-t0_658.jpg",
+   "text": "Pasaron la noche en una alta cornisa del nido de las águilas, alimentados y a salvo. Gandalf había curado una vez al señor de las águilas de una herida de flecha, y las águilas no lo habían olvidado.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.785,
+   "name": "1280x800-es-high-t0_785.jpg",
+   "text": "Pasaron la noche en una alta cornisa del nido de las águilas, alimentados y a salvo. Gandalf había curado una vez al señor de las águilas de una herida de flecha, y las águilas no lo habían olvidado.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.853,
+   "name": "1280x800-es-high-t0_853.jpg",
+   "text": "Por la mañana, las águilas los llevaron muy lejos hacia el este y los dejaron en la Carroca, una gran roca que se alza en medio del río.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.949,
+   "name": "1280x800-es-high-t0_949.jpg",
+   "text": "Por la mañana, las águilas los llevaron muy lejos hacia el este y los dejaron en la Carroca, una gran roca que se alza en medio del río.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 1,
+   "name": "1280x800-es-high-t1.jpg",
+   "text": "Por la mañana, las águilas los llevaron muy lejos hacia el este y los dejaron en la Carroca, una gran roca que se alza en medio del río.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0,
+   "name": "390x844-en-high-t0.jpg",
+   "text": "Press play to begin",
+   "cap": {
+    "x": 12,
+    "y": 660.203125,
+    "w": 366,
+    "h": 43.796875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.13,
+   "name": "390x844-en-high-t0_13.jpg",
+   "text": "On the far side of the mountains, Bilbo found Gandalf and the dwarves arguing over whether to go back for him. Still invisible, he stepped right into their midst, and the dwarves looked at him with new respect.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.2,
+   "name": "390x844-en-high-t0_2.jpg",
+   "text": "They hurried downhill until nightfall, and stumbled into a clearing where the wargs, the wild wolves, were gathering. With the howling all around them, they scrambled up into the trees.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.231,
+   "name": "390x844-en-high-t0_231.jpg",
+   "text": "They hurried downhill until nightfall, and stumbled into a clearing where the wargs, the wild wolves, were gathering. With the howling all around them, they scrambled up into the trees.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.261,
+   "name": "390x844-en-high-t0_261.jpg",
+   "text": "They hurried downhill until nightfall, and stumbled into a clearing where the wargs, the wild wolves, were gathering. With the howling all around them, they scrambled up into the trees.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.307,
+   "name": "390x844-en-high-t0_307.jpg",
+   "text": "They hurried downhill until nightfall, and stumbled into a clearing where the wargs, the wild wolves, were gathering. With the howling all around them, they scrambled up into the trees.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.364,
+   "name": "390x844-en-high-t0_364.jpg",
+   "text": "Gandalf hurled flaming pine cones down at the wolves. Then the goblins arrived, piled wood under the trees, and set them alight.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.439,
+   "name": "390x844-en-high-t0_439.jpg",
+   "text": "Gandalf hurled flaming pine cones down at the wolves. Then the goblins arrived, piled wood under the trees, and set them alight.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.479,
+   "name": "390x844-en-high-t0_479.jpg",
+   "text": "From his eyrie, the Lord of the Eagles had seen the fires. The great eagles swept down out of the night and plucked them from the burning branches, with Bilbo clinging to Dori's legs.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.595,
+   "name": "390x844-en-high-t0_595.jpg",
+   "text": "From his eyrie, the Lord of the Eagles had seen the fires. The great eagles swept down out of the night and plucked them from the burning branches, with Bilbo clinging to Dori's legs.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.658,
+   "name": "390x844-en-high-t0_658.jpg",
+   "text": "They spent the night on a high ledge of the eagles' eyrie, fed and safe. Gandalf had once healed the eagle lord of an arrow wound, and the eagles had not forgotten.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.785,
+   "name": "390x844-en-high-t0_785.jpg",
+   "text": "They spent the night on a high ledge of the eagles' eyrie, fed and safe. Gandalf had once healed the eagle lord of an arrow wound, and the eagles had not forgotten.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.853,
+   "name": "390x844-en-high-t0_853.jpg",
+   "text": "In the morning the eagles carried them far to the east and set them down on the Carrock, a great rock standing in the middle of the river.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.949,
+   "name": "390x844-en-high-t0_949.jpg",
+   "text": "In the morning the eagles carried them far to the east and set them down on the Carrock, a great rock standing in the middle of the river.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 1,
+   "name": "390x844-en-high-t1.jpg",
+   "text": "In the morning the eagles carried them far to the east and set them down on the Carrock, a great rock standing in the middle of the river.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0,
+   "name": "390x844-es-high-t0.jpg",
+   "text": "Pulsa reproducir para comenzar",
+   "cap": {
+    "x": 12,
+    "y": 660.203125,
+    "w": 366,
+    "h": 43.796875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.13,
+   "name": "390x844-es-high-t0_13.jpg",
+   "text": "Al otro lado de las montañas, Bilbo encontró a Gandalf y a los enanos discutiendo si debían volver a buscarlo. Todavía invisible, se plantó en medio de ellos, y los enanos lo miraron con un nuevo respeto.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.2,
+   "name": "390x844-es-high-t0_2.jpg",
+   "text": "Bajaron a toda prisa hasta que anocheció, y fueron a dar a un claro donde se reunían los wargos, los lobos salvajes. Con los aullidos a su alrededor, treparon a los árboles.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.231,
+   "name": "390x844-es-high-t0_231.jpg",
+   "text": "Bajaron a toda prisa hasta que anocheció, y fueron a dar a un claro donde se reunían los wargos, los lobos salvajes. Con los aullidos a su alrededor, treparon a los árboles.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.261,
+   "name": "390x844-es-high-t0_261.jpg",
+   "text": "Bajaron a toda prisa hasta que anocheció, y fueron a dar a un claro donde se reunían los wargos, los lobos salvajes. Con los aullidos a su alrededor, treparon a los árboles.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.307,
+   "name": "390x844-es-high-t0_307.jpg",
+   "text": "Bajaron a toda prisa hasta que anocheció, y fueron a dar a un claro donde se reunían los wargos, los lobos salvajes. Con los aullidos a su alrededor, treparon a los árboles.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.364,
+   "name": "390x844-es-high-t0_364.jpg",
+   "text": "Gandalf lanzó piñas en llamas contra los lobos. Entonces llegaron los trasgos, amontonaron leña bajo los árboles y les prendieron fuego.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.439,
+   "name": "390x844-es-high-t0_439.jpg",
+   "text": "Gandalf lanzó piñas en llamas contra los lobos. Entonces llegaron los trasgos, amontonaron leña bajo los árboles y les prendieron fuego.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.479,
+   "name": "390x844-es-high-t0_479.jpg",
+   "text": "Desde su nido, el Señor de las Águilas había visto el fuego. Las grandes águilas descendieron en la noche y los arrancaron de las ramas en llamas, con Bilbo agarrado a las piernas de Dori.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.595,
+   "name": "390x844-es-high-t0_595.jpg",
+   "text": "Desde su nido, el Señor de las Águilas había visto el fuego. Las grandes águilas descendieron en la noche y los arrancaron de las ramas en llamas, con Bilbo agarrado a las piernas de Dori.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.658,
+   "name": "390x844-es-high-t0_658.jpg",
+   "text": "Pasaron la noche en una alta cornisa del nido de las águilas, alimentados y a salvo. Gandalf había curado una vez al señor de las águilas de una herida de flecha, y las águilas no lo habían olvidado.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.785,
+   "name": "390x844-es-high-t0_785.jpg",
+   "text": "Pasaron la noche en una alta cornisa del nido de las águilas, alimentados y a salvo. Gandalf había curado una vez al señor de las águilas de una herida de flecha, y las águilas no lo habían olvidado.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.853,
+   "name": "390x844-es-high-t0_853.jpg",
+   "text": "Por la mañana, las águilas los llevaron muy lejos hacia el este y los dejaron en la Carroca, una gran roca que se alza en medio del río.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.949,
+   "name": "390x844-es-high-t0_949.jpg",
+   "text": "Por la mañana, las águilas los llevaron muy lejos hacia el este y los dejaron en la Carroca, una gran roca que se alza en medio del río.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 1,
+   "name": "390x844-es-high-t1.jpg",
+   "text": "Por la mañana, las águilas los llevaron muy lejos hacia el este y los dejaron en la Carroca, una gran roca que se alza en medio del río.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "low",
+   "t": 0.609,
+   "name": "1280x800-en-low-t0_609.jpg",
+   "text": "From his eyrie, the Lord of the Eagles had seen the fires. The great eagles swept down out of the night and plucked them from the burning branches, with Bilbo clinging to Dori's legs.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "low",
+   "t": 1,
+   "name": "1280x800-en-low-t1.jpg",
+   "text": "In the morning the eagles carried them far to the east and set them down on the Carrock, a great rock standing in the middle of the river.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "low",
+   "t": 0.609,
+   "name": "390x844-en-low-t0_609.jpg",
+   "text": "From his eyrie, the Lord of the Eagles had seen the fires. The great eagles swept down out of the night and plucked them from the burning branches, with Bilbo clinging to Dori's legs.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "low",
+   "t": 1,
+   "name": "390x844-en-low-t1.jpg",
+   "text": "In the morning the eagles carried them far to the east and set them down on the Carrock, a great rock standing in the middle of the river.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  }
+ ],
+ "errors": [
+  "1280x800 en high: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "1280x800 es high: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "390x844 en high: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "390x844 es high: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "1280x800 en low: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "390x844 en low: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+ ],
+ "audio": []
+}

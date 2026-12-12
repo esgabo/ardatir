@@ -1,0 +1,2334 @@
+{
+ "base": "https://esgabo.github.io/ardatir/",
+ "shots": [
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0,
+   "name": "1280x800-en-high-t0.jpg",
+   "text": "Press play to begin",
+   "cap": {
+    "x": 298,
+    "y": 645.203125,
+    "w": 760,
+    "h": 50.796875,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.092,
+   "name": "1280x800-en-high-t0_092.jpg",
+   "text": "Bilbo came to his senses in total darkness, alone. Crawling along the tunnel floor, his hand closed on a small, cold ring, and without really knowing why, he slipped it into his pocket.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.141,
+   "name": "1280x800-en-high-t0_141.jpg",
+   "text": "His little elvish blade glowed faintly, giving him courage. He walked on and down, until his feet met icy water. A black lake lay in the roots of the mountain.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.218,
+   "name": "1280x800-en-high-t0_218.jpg",
+   "text": "His little elvish blade glowed faintly, giving him courage. He walked on and down, until his feet met icy water. A black lake lay in the roots of the mountain.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.26,
+   "name": "1280x800-en-high-t0_26.jpg",
+   "text": "Out on a dank rock in the lake lived Gollum, a thin creature with huge pale eyes who paddled about in a little boat, catching blind fish and talking to himself. He was hungry, and curious about this stranger.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.299,
+   "name": "1280x800-en-high-t0_299.jpg",
+   "text": "Out on a dank rock in the lake lived Gollum, a thin creature with huge pale eyes who paddled about in a little boat, catching blind fish and talking to himself. He was hungry, and curious about this stranger.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.357,
+   "name": "1280x800-en-high-t0_357.jpg",
+   "text": "Out on a dank rock in the lake lived Gollum, a thin creature with huge pale eyes who paddled about in a little boat, catching blind fish and talking to himself. He was hungry, and curious about this stranger.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.409,
+   "name": "1280x800-en-high-t0_409.jpg",
+   "text": "They agreed on a game of riddles: if Bilbo lost, Gollum would eat him; if he won, Gollum would show him the way out. Riddle followed riddle, each harder than the last.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.489,
+   "name": "1280x800-en-high-t0_489.jpg",
+   "text": "They agreed on a game of riddles: if Bilbo lost, Gollum would eat him; if he won, Gollum would show him the way out. Riddle followed riddle, each harder than the last.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.532,
+   "name": "1280x800-en-high-t0_532.jpg",
+   "text": "At last, stuck for a riddle, Bilbo wondered aloud what was in his pocket. Gollum took it for the next question, and Bilbo let it stand. It was hardly fair, but Gollum could not guess, and the game was lost.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.585,
+   "name": "1280x800-en-high-t0_585.jpg",
+   "text": "At last, stuck for a riddle, Bilbo wondered aloud what was in his pocket. Gollum took it for the next question, and Bilbo let it stand. It was hardly fair, but Gollum could not guess, and the game was lost.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.633,
+   "name": "1280x800-en-high-t0_633.jpg",
+   "text": "At last, stuck for a riddle, Bilbo wondered aloud what was in his pocket. Gollum took it for the next question, and Bilbo let it stand. It was hardly fair, but Gollum could not guess, and the game was lost.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.688,
+   "name": "1280x800-en-high-t0_688.jpg",
+   "text": "Gollum went to fetch his precious ring, meaning to vanish and catch the hobbit unseen. It was gone. As Bilbo fled, the ring slid onto his finger, and he was the one who vanished.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.723,
+   "name": "1280x800-en-high-t0_723.jpg",
+   "text": "Gollum went to fetch his precious ring, meaning to vanish and catch the hobbit unseen. It was gone. As Bilbo fled, the ring slid onto his finger, and he was the one who vanished.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.782,
+   "name": "1280x800-en-high-t0_782.jpg",
+   "text": "Gollum went to fetch his precious ring, meaning to vanish and catch the hobbit unseen. It was gone. As Bilbo fled, the ring slid onto his finger, and he was the one who vanished.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.833,
+   "name": "1280x800-en-high-t0_833.jpg",
+   "text": "At the way out, Gollum crouched in the passage. Bilbo could have used his sword, but he felt sorry for the wretched, lonely creature and could not do it. He leapt over Gollum and escaped, with a wail of hatred echoing behind him.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.91,
+   "name": "1280x800-en-high-t0_91.jpg",
+   "text": "At the way out, Gollum crouched in the passage. Bilbo could have used his sword, but he felt sorry for the wretched, lonely creature and could not do it. He leapt over Gollum and escaped, with a wail of hatred echoing behind him.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.942,
+   "name": "1280x800-en-high-t0_942.jpg",
+   "text": "At the way out, Gollum crouched in the passage. Bilbo could have used his sword, but he felt sorry for the wretched, lonely creature and could not do it. He leapt over Gollum and escaped, with a wail of hatred echoing behind him.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 1,
+   "name": "1280x800-en-high-t1.jpg",
+   "text": "At the way out, Gollum crouched in the passage. Bilbo could have used his sword, but he felt sorry for the wretched, lonely creature and could not do it. He leapt over Gollum and escaped, with a wail of hatred echoing behind him.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0,
+   "name": "1280x800-es-high-t0.jpg",
+   "text": "Pulsa reproducir para comenzar",
+   "cap": {
+    "x": 298,
+    "y": 645.203125,
+    "w": 760,
+    "h": 50.796875,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.092,
+   "name": "1280x800-es-high-t0_092.jpg",
+   "text": "Bilbo volvió en sí en la más completa oscuridad, solo. Arrastrándose por el suelo del túnel, su mano dio con un anillo pequeño y frío, y sin saber muy bien por qué, se lo guardó en el bolsillo.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.141,
+   "name": "1280x800-es-high-t0_141.jpg",
+   "text": "Su pequeña hoja élfica brillaba débilmente y le daba valor. Siguió caminando cuesta abajo, hasta que sus pies tocaron agua helada. Un lago negro se extendía en las raíces de la montaña.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.218,
+   "name": "1280x800-es-high-t0_218.jpg",
+   "text": "Su pequeña hoja élfica brillaba débilmente y le daba valor. Siguió caminando cuesta abajo, hasta que sus pies tocaron agua helada. Un lago negro se extendía en las raíces de la montaña.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.26,
+   "name": "1280x800-es-high-t0_26.jpg",
+   "text": "Sobre una roca húmeda en medio del lago vivía Gollum, una criatura flaca de enormes ojos pálidos que remaba en una barquita, pescando peces ciegos y hablando consigo mismo. Tenía hambre, y sentía curiosidad por aquel desconocido.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.299,
+   "name": "1280x800-es-high-t0_299.jpg",
+   "text": "Sobre una roca húmeda en medio del lago vivía Gollum, una criatura flaca de enormes ojos pálidos que remaba en una barquita, pescando peces ciegos y hablando consigo mismo. Tenía hambre, y sentía curiosidad por aquel desconocido.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.357,
+   "name": "1280x800-es-high-t0_357.jpg",
+   "text": "Sobre una roca húmeda en medio del lago vivía Gollum, una criatura flaca de enormes ojos pálidos que remaba en una barquita, pescando peces ciegos y hablando consigo mismo. Tenía hambre, y sentía curiosidad por aquel desconocido.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.409,
+   "name": "1280x800-es-high-t0_409.jpg",
+   "text": "Acordaron un juego de acertijos: si Bilbo perdía, Gollum se lo comería; si ganaba, Gollum le enseñaría la salida. Un acertijo seguía a otro, cada uno más difícil que el anterior.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.489,
+   "name": "1280x800-es-high-t0_489.jpg",
+   "text": "Acordaron un juego de acertijos: si Bilbo perdía, Gollum se lo comería; si ganaba, Gollum le enseñaría la salida. Un acertijo seguía a otro, cada uno más difícil que el anterior.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.532,
+   "name": "1280x800-es-high-t0_532.jpg",
+   "text": "Al final, sin más ideas, Bilbo se preguntó en voz alta qué tenía en el bolsillo. Gollum creyó que era el siguiente acertijo, y Bilbo lo dio por bueno. No era muy justo, pero Gollum no lo adivinó, y perdió el juego.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.585,
+   "name": "1280x800-es-high-t0_585.jpg",
+   "text": "Al final, sin más ideas, Bilbo se preguntó en voz alta qué tenía en el bolsillo. Gollum creyó que era el siguiente acertijo, y Bilbo lo dio por bueno. No era muy justo, pero Gollum no lo adivinó, y perdió el juego.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.633,
+   "name": "1280x800-es-high-t0_633.jpg",
+   "text": "Al final, sin más ideas, Bilbo se preguntó en voz alta qué tenía en el bolsillo. Gollum creyó que era el siguiente acertijo, y Bilbo lo dio por bueno. No era muy justo, pero Gollum no lo adivinó, y perdió el juego.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.688,
+   "name": "1280x800-es-high-t0_688.jpg",
+   "text": "Gollum fue a buscar su anillo, su tesoro, con la idea de volverse invisible y atrapar al hobbit sin ser visto. Había desaparecido. Mientras Bilbo huía, el anillo se le deslizó en el dedo, y fue él quien desapareció.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.723,
+   "name": "1280x800-es-high-t0_723.jpg",
+   "text": "Gollum fue a buscar su anillo, su tesoro, con la idea de volverse invisible y atrapar al hobbit sin ser visto. Había desaparecido. Mientras Bilbo huía, el anillo se le deslizó en el dedo, y fue él quien desapareció.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.782,
+   "name": "1280x800-es-high-t0_782.jpg",
+   "text": "Gollum fue a buscar su anillo, su tesoro, con la idea de volverse invisible y atrapar al hobbit sin ser visto. Había desaparecido. Mientras Bilbo huía, el anillo se le deslizó en el dedo, y fue él quien desapareció.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.833,
+   "name": "1280x800-es-high-t0_833.jpg",
+   "text": "Junto a la salida, Gollum estaba agazapado en el pasadizo. Bilbo podría haber usado su espada, pero sintió lástima de aquella criatura desdichada y solitaria, y no fue capaz. Saltó por encima de Gollum y escapó, mientras un grito de odio resonaba a sus espaldas.",
+   "cap": {
+    "x": 298,
+    "y": 552.8125,
+    "w": 760,
+    "h": 143.1875,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.91,
+   "name": "1280x800-es-high-t0_91.jpg",
+   "text": "Junto a la salida, Gollum estaba agazapado en el pasadizo. Bilbo podría haber usado su espada, pero sintió lástima de aquella criatura desdichada y solitaria, y no fue capaz. Saltó por encima de Gollum y escapó, mientras un grito de odio resonaba a sus espaldas.",
+   "cap": {
+    "x": 298,
+    "y": 552.8125,
+    "w": 760,
+    "h": 143.1875,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.942,
+   "name": "1280x800-es-high-t0_942.jpg",
+   "text": "Junto a la salida, Gollum estaba agazapado en el pasadizo. Bilbo podría haber usado su espada, pero sintió lástima de aquella criatura desdichada y solitaria, y no fue capaz. Saltó por encima de Gollum y escapó, mientras un grito de odio resonaba a sus espaldas.",
+   "cap": {
+    "x": 298,
+    "y": 552.8125,
+    "w": 760,
+    "h": 143.1875,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 1,
+   "name": "1280x800-es-high-t1.jpg",
+   "text": "Junto a la salida, Gollum estaba agazapado en el pasadizo. Bilbo podría haber usado su espada, pero sintió lástima de aquella criatura desdichada y solitaria, y no fue capaz. Saltó por encima de Gollum y escapó, mientras un grito de odio resonaba a sus espaldas.",
+   "cap": {
+    "x": 298,
+    "y": 552.8125,
+    "w": 760,
+    "h": 143.1875,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0,
+   "name": "390x844-en-high-t0.jpg",
+   "text": "Press play to begin",
+   "cap": {
+    "x": 12,
+    "y": 660.203125,
+    "w": 366,
+    "h": 43.796875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.092,
+   "name": "390x844-en-high-t0_092.jpg",
+   "text": "Bilbo came to his senses in total darkness, alone. Crawling along the tunnel floor, his hand closed on a small, cold ring, and without really knowing why, he slipped it into his pocket.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.141,
+   "name": "390x844-en-high-t0_141.jpg",
+   "text": "His little elvish blade glowed faintly, giving him courage. He walked on and down, until his feet met icy water. A black lake lay in the roots of the mountain.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.218,
+   "name": "390x844-en-high-t0_218.jpg",
+   "text": "His little elvish blade glowed faintly, giving him courage. He walked on and down, until his feet met icy water. A black lake lay in the roots of the mountain.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.26,
+   "name": "390x844-en-high-t0_26.jpg",
+   "text": "Out on a dank rock in the lake lived Gollum, a thin creature with huge pale eyes who paddled about in a little boat, catching blind fish and talking to himself. He was hungry, and curious about this stranger.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.299,
+   "name": "390x844-en-high-t0_299.jpg",
+   "text": "Out on a dank rock in the lake lived Gollum, a thin creature with huge pale eyes who paddled about in a little boat, catching blind fish and talking to himself. He was hungry, and curious about this stranger.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.357,
+   "name": "390x844-en-high-t0_357.jpg",
+   "text": "Out on a dank rock in the lake lived Gollum, a thin creature with huge pale eyes who paddled about in a little boat, catching blind fish and talking to himself. He was hungry, and curious about this stranger.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.409,
+   "name": "390x844-en-high-t0_409.jpg",
+   "text": "They agreed on a game of riddles: if Bilbo lost, Gollum would eat him; if he won, Gollum would show him the way out. Riddle followed riddle, each harder than the last.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.489,
+   "name": "390x844-en-high-t0_489.jpg",
+   "text": "They agreed on a game of riddles: if Bilbo lost, Gollum would eat him; if he won, Gollum would show him the way out. Riddle followed riddle, each harder than the last.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.532,
+   "name": "390x844-en-high-t0_532.jpg",
+   "text": "At last, stuck for a riddle, Bilbo wondered aloud what was in his pocket. Gollum took it for the next question, and Bilbo let it stand. It was hardly fair, but Gollum could not guess, and the game was lost.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.585,
+   "name": "390x844-en-high-t0_585.jpg",
+   "text": "At last, stuck for a riddle, Bilbo wondered aloud what was in his pocket. Gollum took it for the next question, and Bilbo let it stand. It was hardly fair, but Gollum could not guess, and the game was lost.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.633,
+   "name": "390x844-en-high-t0_633.jpg",
+   "text": "At last, stuck for a riddle, Bilbo wondered aloud what was in his pocket. Gollum took it for the next question, and Bilbo let it stand. It was hardly fair, but Gollum could not guess, and the game was lost.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.688,
+   "name": "390x844-en-high-t0_688.jpg",
+   "text": "Gollum went to fetch his precious ring, meaning to vanish and catch the hobbit unseen. It was gone. As Bilbo fled, the ring slid onto his finger, and he was the one who vanished.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.723,
+   "name": "390x844-en-high-t0_723.jpg",
+   "text": "Gollum went to fetch his precious ring, meaning to vanish and catch the hobbit unseen. It was gone. As Bilbo fled, the ring slid onto his finger, and he was the one who vanished.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.782,
+   "name": "390x844-en-high-t0_782.jpg",
+   "text": "Gollum went to fetch his precious ring, meaning to vanish and catch the hobbit unseen. It was gone. As Bilbo fled, the ring slid onto his finger, and he was the one who vanished.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.833,
+   "name": "390x844-en-high-t0_833.jpg",
+   "text": "At the way out, Gollum crouched in the passage. Bilbo could have used his sword, but he felt sorry for the wretched, lonely creature and could not do it. He leapt over Gollum and escaped, with a wail of hatred echoing behind him.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.91,
+   "name": "390x844-en-high-t0_91.jpg",
+   "text": "At the way out, Gollum crouched in the passage. Bilbo could have used his sword, but he felt sorry for the wretched, lonely creature and could not do it. He leapt over Gollum and escaped, with a wail of hatred echoing behind him.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.942,
+   "name": "390x844-en-high-t0_942.jpg",
+   "text": "At the way out, Gollum crouched in the passage. Bilbo could have used his sword, but he felt sorry for the wretched, lonely creature and could not do it. He leapt over Gollum and escaped, with a wail of hatred echoing behind him.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 1,
+   "name": "390x844-en-high-t1.jpg",
+   "text": "At the way out, Gollum crouched in the passage. Bilbo could have used his sword, but he felt sorry for the wretched, lonely creature and could not do it. He leapt over Gollum and escaped, with a wail of hatred echoing behind him.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0,
+   "name": "390x844-es-high-t0.jpg",
+   "text": "Pulsa reproducir para comenzar",
+   "cap": {
+    "x": 12,
+    "y": 660.203125,
+    "w": 366,
+    "h": 43.796875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.092,
+   "name": "390x844-es-high-t0_092.jpg",
+   "text": "Bilbo volvió en sí en la más completa oscuridad, solo. Arrastrándose por el suelo del túnel, su mano dio con un anillo pequeño y frío, y sin saber muy bien por qué, se lo guardó en el bolsillo.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.141,
+   "name": "390x844-es-high-t0_141.jpg",
+   "text": "Su pequeña hoja élfica brillaba débilmente y le daba valor. Siguió caminando cuesta abajo, hasta que sus pies tocaron agua helada. Un lago negro se extendía en las raíces de la montaña.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.218,
+   "name": "390x844-es-high-t0_218.jpg",
+   "text": "Su pequeña hoja élfica brillaba débilmente y le daba valor. Siguió caminando cuesta abajo, hasta que sus pies tocaron agua helada. Un lago negro se extendía en las raíces de la montaña.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.26,
+   "name": "390x844-es-high-t0_26.jpg",
+   "text": "Sobre una roca húmeda en medio del lago vivía Gollum, una criatura flaca de enormes ojos pálidos que remaba en una barquita, pescando peces ciegos y hablando consigo mismo. Tenía hambre, y sentía curiosidad por aquel desconocido.",
+   "cap": {
+    "x": 12,
+    "y": 541.21875,
+    "w": 366,
+    "h": 162.78125,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.299,
+   "name": "390x844-es-high-t0_299.jpg",
+   "text": "Sobre una roca húmeda en medio del lago vivía Gollum, una criatura flaca de enormes ojos pálidos que remaba en una barquita, pescando peces ciegos y hablando consigo mismo. Tenía hambre, y sentía curiosidad por aquel desconocido.",
+   "cap": {
+    "x": 12,
+    "y": 541.21875,
+    "w": 366,
+    "h": 162.78125,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.357,
+   "name": "390x844-es-high-t0_357.jpg",
+   "text": "Sobre una roca húmeda en medio del lago vivía Gollum, una criatura flaca de enormes ojos pálidos que remaba en una barquita, pescando peces ciegos y hablando consigo mismo. Tenía hambre, y sentía curiosidad por aquel desconocido.",
+   "cap": {
+    "x": 12,
+    "y": 541.21875,
+    "w": 366,
+    "h": 162.78125,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.409,
+   "name": "390x844-es-high-t0_409.jpg",
+   "text": "Acordaron un juego de acertijos: si Bilbo perdía, Gollum se lo comería; si ganaba, Gollum le enseñaría la salida. Un acertijo seguía a otro, cada uno más difícil que el anterior.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.489,
+   "name": "390x844-es-high-t0_489.jpg",
+   "text": "Acordaron un juego de acertijos: si Bilbo perdía, Gollum se lo comería; si ganaba, Gollum le enseñaría la salida. Un acertijo seguía a otro, cada uno más difícil que el anterior.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.532,
+   "name": "390x844-es-high-t0_532.jpg",
+   "text": "Al final, sin más ideas, Bilbo se preguntó en voz alta qué tenía en el bolsillo. Gollum creyó que era el siguiente acertijo, y Bilbo lo dio por bueno. No era muy justo, pero Gollum no lo adivinó, y perdió el juego.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.585,
+   "name": "390x844-es-high-t0_585.jpg",
+   "text": "Al final, sin más ideas, Bilbo se preguntó en voz alta qué tenía en el bolsillo. Gollum creyó que era el siguiente acertijo, y Bilbo lo dio por bueno. No era muy justo, pero Gollum no lo adivinó, y perdió el juego.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.633,
+   "name": "390x844-es-high-t0_633.jpg",
+   "text": "Al final, sin más ideas, Bilbo se preguntó en voz alta qué tenía en el bolsillo. Gollum creyó que era el siguiente acertijo, y Bilbo lo dio por bueno. No era muy justo, pero Gollum no lo adivinó, y perdió el juego.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.688,
+   "name": "390x844-es-high-t0_688.jpg",
+   "text": "Gollum fue a buscar su anillo, su tesoro, con la idea de volverse invisible y atrapar al hobbit sin ser visto. Había desaparecido. Mientras Bilbo huía, el anillo se le deslizó en el dedo, y fue él quien desapareció.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.723,
+   "name": "390x844-es-high-t0_723.jpg",
+   "text": "Gollum fue a buscar su anillo, su tesoro, con la idea de volverse invisible y atrapar al hobbit sin ser visto. Había desaparecido. Mientras Bilbo huía, el anillo se le deslizó en el dedo, y fue él quien desapareció.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.782,
+   "name": "390x844-es-high-t0_782.jpg",
+   "text": "Gollum fue a buscar su anillo, su tesoro, con la idea de volverse invisible y atrapar al hobbit sin ser visto. Había desaparecido. Mientras Bilbo huía, el anillo se le deslizó en el dedo, y fue él quien desapareció.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.833,
+   "name": "390x844-es-high-t0_833.jpg",
+   "text": "Junto a la salida, Gollum estaba agazapado en el pasadizo. Bilbo podría haber usado su espada, pero sintió lástima de aquella criatura desdichada y solitaria, y no fue capaz. Saltó por encima de Gollum y escapó, mientras un grito de odio resonaba a sus espaldas.",
+   "cap": {
+    "x": 12,
+    "y": 541.21875,
+    "w": 366,
+    "h": 162.78125,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.91,
+   "name": "390x844-es-high-t0_91.jpg",
+   "text": "Junto a la salida, Gollum estaba agazapado en el pasadizo. Bilbo podría haber usado su espada, pero sintió lástima de aquella criatura desdichada y solitaria, y no fue capaz. Saltó por encima de Gollum y escapó, mientras un grito de odio resonaba a sus espaldas.",
+   "cap": {
+    "x": 12,
+    "y": 541.21875,
+    "w": 366,
+    "h": 162.78125,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.942,
+   "name": "390x844-es-high-t0_942.jpg",
+   "text": "Junto a la salida, Gollum estaba agazapado en el pasadizo. Bilbo podría haber usado su espada, pero sintió lástima de aquella criatura desdichada y solitaria, y no fue capaz. Saltó por encima de Gollum y escapó, mientras un grito de odio resonaba a sus espaldas.",
+   "cap": {
+    "x": 12,
+    "y": 541.21875,
+    "w": 366,
+    "h": 162.78125,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 1,
+   "name": "390x844-es-high-t1.jpg",
+   "text": "Junto a la salida, Gollum estaba agazapado en el pasadizo. Bilbo podría haber usado su espada, pero sintió lástima de aquella criatura desdichada y solitaria, y no fue capaz. Saltó por encima de Gollum y escapó, mientras un grito de odio resonaba a sus espaldas.",
+   "cap": {
+    "x": 12,
+    "y": 541.21875,
+    "w": 366,
+    "h": 162.78125,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "low",
+   "t": 0,
+   "name": "1280x800-en-low-t0.jpg",
+   "text": "Press play to begin",
+   "cap": {
+    "x": 298,
+    "y": 645.203125,
+    "w": 760,
+    "h": 50.796875,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "low",
+   "t": 0.15,
+   "name": "1280x800-en-low-t0_15.jpg",
+   "text": "His little elvish blade glowed faintly, giving him courage. He walked on and down, until his feet met icy water. A black lake lay in the roots of the mountain.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 152.390625,
+    "b": 220.390625,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "low",
+   "t": 0,
+   "name": "390x844-en-low-t0.jpg",
+   "text": "Press play to begin",
+   "cap": {
+    "x": 12,
+    "y": 660.203125,
+    "w": 366,
+    "h": 43.796875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "low",
+   "t": 0.15,
+   "name": "390x844-en-low-t0_15.jpg",
+   "text": "His little elvish blade glowed faintly, giving him courage. He walked on and down, until his feet met icy water. A black lake lay in the roots of the mountain.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  }
+ ],
+ "errors": [
+  "1280x800 en high: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "1280x800 es high: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "390x844 en high: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "390x844 es high: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "1280x800 en low: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "390x844 en low: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+ ],
+ "audio": []
+}

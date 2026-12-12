@@ -1,0 +1,2566 @@
+{
+ "base": "https://esgabo.github.io/ardatir/",
+ "shots": [
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0,
+   "name": "1280x800-en-high-t0.jpg",
+   "text": "Press play to begin",
+   "cap": {
+    "x": 298,
+    "y": 645.203125,
+    "w": 760,
+    "h": 50.796875,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.137,
+   "name": "1280x800-en-high-t0_137.jpg",
+   "text": "High in the Misty Mountains, a thunderstorm broke over the pass, and stone-giants hurled rocks at one another across the valleys. The company crept into a cave that seemed dry and empty.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.167,
+   "name": "1280x800-en-high-t0_167.jpg",
+   "text": "High in the Misty Mountains, a thunderstorm broke over the pass, and stone-giants hurled rocks at one another across the valleys. The company crept into a cave that seemed dry and empty.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.211,
+   "name": "1280x800-en-high-t0_211.jpg",
+   "text": "But in the night a crack opened in the back wall. Bilbo woke and cried out, and goblins poured from the dark and dragged away the dwarves, the hobbit and the ponies.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.255,
+   "name": "1280x800-en-high-t0_255.jpg",
+   "text": "But in the night a crack opened in the back wall. Bilbo woke and cried out, and goblins poured from the dark and dragged away the dwarves, the hobbit and the ponies.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.286,
+   "name": "1280x800-en-high-t0_286.jpg",
+   "text": "But in the night a crack opened in the back wall. Bilbo woke and cried out, and goblins poured from the dark and dragged away the dwarves, the hobbit and the ponies.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.338,
+   "name": "1280x800-en-high-t0_338.jpg",
+   "text": "But in the night a crack opened in the back wall. Bilbo woke and cried out, and goblins poured from the dark and dragged away the dwarves, the hobbit and the ponies.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.37,
+   "name": "1280x800-en-high-t0_37.jpg",
+   "text": "But in the night a crack opened in the back wall. Bilbo woke and cried out, and goblins poured from the dark and dragged away the dwarves, the hobbit and the ponies.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.406,
+   "name": "1280x800-en-high-t0_406.jpg",
+   "text": "Only Gandalf escaped them. There was a flash of light, a few goblins fell, and the wizard was gone.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.43,
+   "name": "1280x800-en-high-t0_43.jpg",
+   "text": "Only Gandalf escaped them. There was a flash of light, a few goblins fell, and the wizard was gone.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.472,
+   "name": "1280x800-en-high-t0_472.jpg",
+   "text": "Only Gandalf escaped them. There was a flash of light, a few goblins fell, and the wizard was gone.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.507,
+   "name": "1280x800-en-high-t0_507.jpg",
+   "text": "Down and down they were driven, into the great cavern of the Great Goblin. When he saw Thorin's sword Orcrist, a blade the goblins feared and hated, he flew into a rage.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.62,
+   "name": "1280x800-en-high-t0_62.jpg",
+   "text": "Down and down they were driven, into the great cavern of the Great Goblin. When he saw Thorin's sword Orcrist, a blade the goblins feared and hated, he flew into a rage.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.681,
+   "name": "1280x800-en-high-t0_681.jpg",
+   "text": "Suddenly every fire went out, a sword blazed in the dark, and the Great Goblin fell dead. Gandalf had come back for them.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.762,
+   "name": "1280x800-en-high-t0_762.jpg",
+   "text": "Suddenly every fire went out, a sword blazed in the dark, and the Great Goblin fell dead. Gandalf had come back for them.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.805,
+   "name": "1280x800-en-high-t0_805.jpg",
+   "text": "He led them running through the tunnels with the goblins hard behind. In a scramble in the dark, Bilbo tumbled from Dori's back, struck his head on the rock, and was left lying behind.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.835,
+   "name": "1280x800-en-high-t0_835.jpg",
+   "text": "He led them running through the tunnels with the goblins hard behind. In a scramble in the dark, Bilbo tumbled from Dori's back, struck his head on the rock, and was left lying behind.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.868,
+   "name": "1280x800-en-high-t0_868.jpg",
+   "text": "He led them running through the tunnels with the goblins hard behind. In a scramble in the dark, Bilbo tumbled from Dori's back, struck his head on the rock, and was left lying behind.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.899,
+   "name": "1280x800-en-high-t0_899.jpg",
+   "text": "He led them running through the tunnels with the goblins hard behind. In a scramble in the dark, Bilbo tumbled from Dori's back, struck his head on the rock, and was left lying behind.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.932,
+   "name": "1280x800-en-high-t0_932.jpg",
+   "text": "He led them running through the tunnels with the goblins hard behind. In a scramble in the dark, Bilbo tumbled from Dori's back, struck his head on the rock, and was left lying behind.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 1,
+   "name": "1280x800-en-high-t1.jpg",
+   "text": "He led them running through the tunnels with the goblins hard behind. In a scramble in the dark, Bilbo tumbled from Dori's back, struck his head on the rock, and was left lying behind.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0,
+   "name": "1280x800-es-high-t0.jpg",
+   "text": "Pulsa reproducir para comenzar",
+   "cap": {
+    "x": 298,
+    "y": 645.203125,
+    "w": 760,
+    "h": 50.796875,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.137,
+   "name": "1280x800-es-high-t0_137.jpg",
+   "text": "En lo alto de las Montañas Nubladas, una tormenta estalló sobre el paso, y los gigantes de piedra se arrojaban rocas de un lado a otro de los valles. La compañía se metió en una cueva que parecía seca y vacía.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.167,
+   "name": "1280x800-es-high-t0_167.jpg",
+   "text": "En lo alto de las Montañas Nubladas, una tormenta estalló sobre el paso, y los gigantes de piedra se arrojaban rocas de un lado a otro de los valles. La compañía se metió en una cueva que parecía seca y vacía.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.211,
+   "name": "1280x800-es-high-t0_211.jpg",
+   "text": "Pero durante la noche se abrió una grieta en la pared del fondo. Bilbo se despertó y gritó, y de la oscuridad salieron trasgos que se llevaron a rastras a los enanos, al hobbit y a los poneys.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.255,
+   "name": "1280x800-es-high-t0_255.jpg",
+   "text": "Pero durante la noche se abrió una grieta en la pared del fondo. Bilbo se despertó y gritó, y de la oscuridad salieron trasgos que se llevaron a rastras a los enanos, al hobbit y a los poneys.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.286,
+   "name": "1280x800-es-high-t0_286.jpg",
+   "text": "Pero durante la noche se abrió una grieta en la pared del fondo. Bilbo se despertó y gritó, y de la oscuridad salieron trasgos que se llevaron a rastras a los enanos, al hobbit y a los poneys.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.338,
+   "name": "1280x800-es-high-t0_338.jpg",
+   "text": "Pero durante la noche se abrió una grieta en la pared del fondo. Bilbo se despertó y gritó, y de la oscuridad salieron trasgos que se llevaron a rastras a los enanos, al hobbit y a los poneys.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.37,
+   "name": "1280x800-es-high-t0_37.jpg",
+   "text": "Pero durante la noche se abrió una grieta en la pared del fondo. Bilbo se despertó y gritó, y de la oscuridad salieron trasgos que se llevaron a rastras a los enanos, al hobbit y a los poneys.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.406,
+   "name": "1280x800-es-high-t0_406.jpg",
+   "text": "Solo Gandalf se les escapó. Hubo un destello de luz, algunos trasgos cayeron, y el mago desapareció.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.43,
+   "name": "1280x800-es-high-t0_43.jpg",
+   "text": "Solo Gandalf se les escapó. Hubo un destello de luz, algunos trasgos cayeron, y el mago desapareció.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.472,
+   "name": "1280x800-es-high-t0_472.jpg",
+   "text": "Solo Gandalf se les escapó. Hubo un destello de luz, algunos trasgos cayeron, y el mago desapareció.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.507,
+   "name": "1280x800-es-high-t0_507.jpg",
+   "text": "Los llevaron hacia abajo, cada vez más hondo, hasta la gran caverna del Gran Trasgo. Cuando este vio la espada de Thorin, Orcrist, una hoja que los trasgos temían y odiaban, montó en cólera.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.62,
+   "name": "1280x800-es-high-t0_62.jpg",
+   "text": "Los llevaron hacia abajo, cada vez más hondo, hasta la gran caverna del Gran Trasgo. Cuando este vio la espada de Thorin, Orcrist, una hoja que los trasgos temían y odiaban, montó en cólera.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.681,
+   "name": "1280x800-es-high-t0_681.jpg",
+   "text": "De pronto se apagaron todos los fuegos, una espada brilló en la oscuridad y el Gran Trasgo cayó muerto. Gandalf había vuelto a buscarlos.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.762,
+   "name": "1280x800-es-high-t0_762.jpg",
+   "text": "De pronto se apagaron todos los fuegos, una espada brilló en la oscuridad y el Gran Trasgo cayó muerto. Gandalf había vuelto a buscarlos.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.805,
+   "name": "1280x800-es-high-t0_805.jpg",
+   "text": "Los guió a la carrera por los túneles, con los trasgos pisándoles los talones. En un forcejeo en la oscuridad, Bilbo cayó de la espalda de Dori, se golpeó la cabeza contra la roca y quedó tendido atrás.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.835,
+   "name": "1280x800-es-high-t0_835.jpg",
+   "text": "Los guió a la carrera por los túneles, con los trasgos pisándoles los talones. En un forcejeo en la oscuridad, Bilbo cayó de la espalda de Dori, se golpeó la cabeza contra la roca y quedó tendido atrás.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.868,
+   "name": "1280x800-es-high-t0_868.jpg",
+   "text": "Los guió a la carrera por los túneles, con los trasgos pisándoles los talones. En un forcejeo en la oscuridad, Bilbo cayó de la espalda de Dori, se golpeó la cabeza contra la roca y quedó tendido atrás.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.899,
+   "name": "1280x800-es-high-t0_899.jpg",
+   "text": "Los guió a la carrera por los túneles, con los trasgos pisándoles los talones. En un forcejeo en la oscuridad, Bilbo cayó de la espalda de Dori, se golpeó la cabeza contra la roca y quedó tendido atrás.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.932,
+   "name": "1280x800-es-high-t0_932.jpg",
+   "text": "Los guió a la carrera por los túneles, con los trasgos pisándoles los talones. En un forcejeo en la oscuridad, Bilbo cayó de la espalda de Dori, se golpeó la cabeza contra la roca y quedó tendido atrás.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 1,
+   "name": "1280x800-es-high-t1.jpg",
+   "text": "Los guió a la carrera por los túneles, con los trasgos pisándoles los talones. En un forcejeo en la oscuridad, Bilbo cayó de la espalda de Dori, se golpeó la cabeza contra la roca y quedó tendido atrás.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0,
+   "name": "390x844-en-high-t0.jpg",
+   "text": "Press play to begin",
+   "cap": {
+    "x": 12,
+    "y": 660.203125,
+    "w": 366,
+    "h": 43.796875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.137,
+   "name": "390x844-en-high-t0_137.jpg",
+   "text": "High in the Misty Mountains, a thunderstorm broke over the pass, and stone-giants hurled rocks at one another across the valleys. The company crept into a cave that seemed dry and empty.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.167,
+   "name": "390x844-en-high-t0_167.jpg",
+   "text": "High in the Misty Mountains, a thunderstorm broke over the pass, and stone-giants hurled rocks at one another across the valleys. The company crept into a cave that seemed dry and empty.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.211,
+   "name": "390x844-en-high-t0_211.jpg",
+   "text": "But in the night a crack opened in the back wall. Bilbo woke and cried out, and goblins poured from the dark and dragged away the dwarves, the hobbit and the ponies.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.255,
+   "name": "390x844-en-high-t0_255.jpg",
+   "text": "But in the night a crack opened in the back wall. Bilbo woke and cried out, and goblins poured from the dark and dragged away the dwarves, the hobbit and the ponies.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.286,
+   "name": "390x844-en-high-t0_286.jpg",
+   "text": "But in the night a crack opened in the back wall. Bilbo woke and cried out, and goblins poured from the dark and dragged away the dwarves, the hobbit and the ponies.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.338,
+   "name": "390x844-en-high-t0_338.jpg",
+   "text": "But in the night a crack opened in the back wall. Bilbo woke and cried out, and goblins poured from the dark and dragged away the dwarves, the hobbit and the ponies.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.37,
+   "name": "390x844-en-high-t0_37.jpg",
+   "text": "But in the night a crack opened in the back wall. Bilbo woke and cried out, and goblins poured from the dark and dragged away the dwarves, the hobbit and the ponies.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.406,
+   "name": "390x844-en-high-t0_406.jpg",
+   "text": "Only Gandalf escaped them. There was a flash of light, a few goblins fell, and the wizard was gone.",
+   "cap": {
+    "x": 12,
+    "y": 636.40625,
+    "w": 366,
+    "h": 67.59375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.43,
+   "name": "390x844-en-high-t0_43.jpg",
+   "text": "Only Gandalf escaped them. There was a flash of light, a few goblins fell, and the wizard was gone.",
+   "cap": {
+    "x": 12,
+    "y": 636.40625,
+    "w": 366,
+    "h": 67.59375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.472,
+   "name": "390x844-en-high-t0_472.jpg",
+   "text": "Only Gandalf escaped them. There was a flash of light, a few goblins fell, and the wizard was gone.",
+   "cap": {
+    "x": 12,
+    "y": 636.40625,
+    "w": 366,
+    "h": 67.59375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.507,
+   "name": "390x844-en-high-t0_507.jpg",
+   "text": "Down and down they were driven, into the great cavern of the Great Goblin. When he saw Thorin's sword Orcrist, a blade the goblins feared and hated, he flew into a rage.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.62,
+   "name": "390x844-en-high-t0_62.jpg",
+   "text": "Down and down they were driven, into the great cavern of the Great Goblin. When he saw Thorin's sword Orcrist, a blade the goblins feared and hated, he flew into a rage.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.681,
+   "name": "390x844-en-high-t0_681.jpg",
+   "text": "Suddenly every fire went out, a sword blazed in the dark, and the Great Goblin fell dead. Gandalf had come back for them.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.762,
+   "name": "390x844-en-high-t0_762.jpg",
+   "text": "Suddenly every fire went out, a sword blazed in the dark, and the Great Goblin fell dead. Gandalf had come back for them.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.805,
+   "name": "390x844-en-high-t0_805.jpg",
+   "text": "He led them running through the tunnels with the goblins hard behind. In a scramble in the dark, Bilbo tumbled from Dori's back, struck his head on the rock, and was left lying behind.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.835,
+   "name": "390x844-en-high-t0_835.jpg",
+   "text": "He led them running through the tunnels with the goblins hard behind. In a scramble in the dark, Bilbo tumbled from Dori's back, struck his head on the rock, and was left lying behind.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.868,
+   "name": "390x844-en-high-t0_868.jpg",
+   "text": "He led them running through the tunnels with the goblins hard behind. In a scramble in the dark, Bilbo tumbled from Dori's back, struck his head on the rock, and was left lying behind.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.899,
+   "name": "390x844-en-high-t0_899.jpg",
+   "text": "He led them running through the tunnels with the goblins hard behind. In a scramble in the dark, Bilbo tumbled from Dori's back, struck his head on the rock, and was left lying behind.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.932,
+   "name": "390x844-en-high-t0_932.jpg",
+   "text": "He led them running through the tunnels with the goblins hard behind. In a scramble in the dark, Bilbo tumbled from Dori's back, struck his head on the rock, and was left lying behind.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 1,
+   "name": "390x844-en-high-t1.jpg",
+   "text": "He led them running through the tunnels with the goblins hard behind. In a scramble in the dark, Bilbo tumbled from Dori's back, struck his head on the rock, and was left lying behind.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0,
+   "name": "390x844-es-high-t0.jpg",
+   "text": "Pulsa reproducir para comenzar",
+   "cap": {
+    "x": 12,
+    "y": 660.203125,
+    "w": 366,
+    "h": 43.796875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.137,
+   "name": "390x844-es-high-t0_137.jpg",
+   "text": "En lo alto de las Montañas Nubladas, una tormenta estalló sobre el paso, y los gigantes de piedra se arrojaban rocas de un lado a otro de los valles. La compañía se metió en una cueva que parecía seca y vacía.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.167,
+   "name": "390x844-es-high-t0_167.jpg",
+   "text": "En lo alto de las Montañas Nubladas, una tormenta estalló sobre el paso, y los gigantes de piedra se arrojaban rocas de un lado a otro de los valles. La compañía se metió en una cueva que parecía seca y vacía.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.211,
+   "name": "390x844-es-high-t0_211.jpg",
+   "text": "Pero durante la noche se abrió una grieta en la pared del fondo. Bilbo se despertó y gritó, y de la oscuridad salieron trasgos que se llevaron a rastras a los enanos, al hobbit y a los poneys.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.255,
+   "name": "390x844-es-high-t0_255.jpg",
+   "text": "Pero durante la noche se abrió una grieta en la pared del fondo. Bilbo se despertó y gritó, y de la oscuridad salieron trasgos que se llevaron a rastras a los enanos, al hobbit y a los poneys.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.286,
+   "name": "390x844-es-high-t0_286.jpg",
+   "text": "Pero durante la noche se abrió una grieta en la pared del fondo. Bilbo se despertó y gritó, y de la oscuridad salieron trasgos que se llevaron a rastras a los enanos, al hobbit y a los poneys.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.338,
+   "name": "390x844-es-high-t0_338.jpg",
+   "text": "Pero durante la noche se abrió una grieta en la pared del fondo. Bilbo se despertó y gritó, y de la oscuridad salieron trasgos que se llevaron a rastras a los enanos, al hobbit y a los poneys.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.37,
+   "name": "390x844-es-high-t0_37.jpg",
+   "text": "Pero durante la noche se abrió una grieta en la pared del fondo. Bilbo se despertó y gritó, y de la oscuridad salieron trasgos que se llevaron a rastras a los enanos, al hobbit y a los poneys.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.406,
+   "name": "390x844-es-high-t0_406.jpg",
+   "text": "Solo Gandalf se les escapó. Hubo un destello de luz, algunos trasgos cayeron, y el mago desapareció.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.43,
+   "name": "390x844-es-high-t0_43.jpg",
+   "text": "Solo Gandalf se les escapó. Hubo un destello de luz, algunos trasgos cayeron, y el mago desapareció.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.472,
+   "name": "390x844-es-high-t0_472.jpg",
+   "text": "Solo Gandalf se les escapó. Hubo un destello de luz, algunos trasgos cayeron, y el mago desapareció.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.507,
+   "name": "390x844-es-high-t0_507.jpg",
+   "text": "Los llevaron hacia abajo, cada vez más hondo, hasta la gran caverna del Gran Trasgo. Cuando este vio la espada de Thorin, Orcrist, una hoja que los trasgos temían y odiaban, montó en cólera.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.62,
+   "name": "390x844-es-high-t0_62.jpg",
+   "text": "Los llevaron hacia abajo, cada vez más hondo, hasta la gran caverna del Gran Trasgo. Cuando este vio la espada de Thorin, Orcrist, una hoja que los trasgos temían y odiaban, montó en cólera.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.681,
+   "name": "390x844-es-high-t0_681.jpg",
+   "text": "De pronto se apagaron todos los fuegos, una espada brilló en la oscuridad y el Gran Trasgo cayó muerto. Gandalf había vuelto a buscarlos.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.762,
+   "name": "390x844-es-high-t0_762.jpg",
+   "text": "De pronto se apagaron todos los fuegos, una espada brilló en la oscuridad y el Gran Trasgo cayó muerto. Gandalf había vuelto a buscarlos.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.805,
+   "name": "390x844-es-high-t0_805.jpg",
+   "text": "Los guió a la carrera por los túneles, con los trasgos pisándoles los talones. En un forcejeo en la oscuridad, Bilbo cayó de la espalda de Dori, se golpeó la cabeza contra la roca y quedó tendido atrás.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.835,
+   "name": "390x844-es-high-t0_835.jpg",
+   "text": "Los guió a la carrera por los túneles, con los trasgos pisándoles los talones. En un forcejeo en la oscuridad, Bilbo cayó de la espalda de Dori, se golpeó la cabeza contra la roca y quedó tendido atrás.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.868,
+   "name": "390x844-es-high-t0_868.jpg",
+   "text": "Los guió a la carrera por los túneles, con los trasgos pisándoles los talones. En un forcejeo en la oscuridad, Bilbo cayó de la espalda de Dori, se golpeó la cabeza contra la roca y quedó tendido atrás.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.899,
+   "name": "390x844-es-high-t0_899.jpg",
+   "text": "Los guió a la carrera por los túneles, con los trasgos pisándoles los talones. En un forcejeo en la oscuridad, Bilbo cayó de la espalda de Dori, se golpeó la cabeza contra la roca y quedó tendido atrás.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.932,
+   "name": "390x844-es-high-t0_932.jpg",
+   "text": "Los guió a la carrera por los túneles, con los trasgos pisándoles los talones. En un forcejeo en la oscuridad, Bilbo cayó de la espalda de Dori, se golpeó la cabeza contra la roca y quedó tendido atrás.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 1,
+   "name": "390x844-es-high-t1.jpg",
+   "text": "Los guió a la carrera por los túneles, con los trasgos pisándoles los talones. En un forcejeo en la oscuridad, Bilbo cayó de la espalda de Dori, se golpeó la cabeza contra la roca y quedó tendido atrás.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "low",
+   "t": 0.408,
+   "name": "1280x800-en-low-t0_408.jpg",
+   "text": "Only Gandalf escaped them. There was a flash of light, a few goblins fell, and the wizard was gone.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "low",
+   "t": 0.43,
+   "name": "1280x800-en-low-t0_43.jpg",
+   "text": "Only Gandalf escaped them. There was a flash of light, a few goblins fell, and the wizard was gone.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "low",
+   "t": 0.408,
+   "name": "390x844-en-low-t0_408.jpg",
+   "text": "Only Gandalf escaped them. There was a flash of light, a few goblins fell, and the wizard was gone.",
+   "cap": {
+    "x": 12,
+    "y": 636.40625,
+    "w": 366,
+    "h": 67.59375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "low",
+   "t": 0.43,
+   "name": "390x844-en-low-t0_43.jpg",
+   "text": "Only Gandalf escaped them. There was a flash of light, a few goblins fell, and the wizard was gone.",
+   "cap": {
+    "x": 12,
+    "y": 636.40625,
+    "w": 366,
+    "h": 67.59375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  }
+ ],
+ "errors": [
+  "1280x800 en high: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "1280x800 es high: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "390x844 en high: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "390x844 es high: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "1280x800 en low: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "390x844 en low: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+ ],
+ "audio": []
+}

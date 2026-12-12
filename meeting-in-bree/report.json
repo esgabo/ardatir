@@ -1,0 +1,2102 @@
+{
+ "base": "https://esgabo.github.io/ardatir/",
+ "shots": [
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0,
+   "name": "1280x800-en-high-t0.jpg",
+   "text": "Press play to begin",
+   "cap": {
+    "x": 298,
+    "y": 645.203125,
+    "w": 760,
+    "h": 50.796875,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.06,
+   "name": "1280x800-en-high-t0_06.jpg",
+   "text": "Gandalf had a worry he could not shake. If Sauron ever turned his eyes to the North, the dragon Smaug would be a terrible weapon in his hands.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.118,
+   "name": "1280x800-en-high-t0_118.jpg",
+   "text": "Gandalf had a worry he could not shake. If Sauron ever turned his eyes to the North, the dragon Smaug would be a terrible weapon in his hands.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.181,
+   "name": "1280x800-en-high-t0_181.jpg",
+   "text": "On the road near Bree, a dwarf caught up with him and greeted him. It was Thorin Oakenshield, exiled heir of the Lonely Mountain, and he too had been brooding over Erebor and the dragon.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.26,
+   "name": "1280x800-en-high-t0_26.jpg",
+   "text": "On the road near Bree, a dwarf caught up with him and greeted him. It was Thorin Oakenshield, exiled heir of the Lonely Mountain, and he too had been brooding over Erebor and the dragon.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.331,
+   "name": "1280x800-en-high-t0_331.jpg",
+   "text": "On the road near Bree, a dwarf caught up with him and greeted him. It was Thorin Oakenshield, exiled heir of the Lonely Mountain, and he too had been brooding over Erebor and the dragon.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.412,
+   "name": "1280x800-en-high-t0_412.jpg",
+   "text": "They went together to the Prancing Pony and talked late into the night. Thorin longed to win back his home and avenge his family; Gandalf saw a chance to rid the North of Smaug.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.465,
+   "name": "1280x800-en-high-t0_465.jpg",
+   "text": "They went together to the Prancing Pony and talked late into the night. Thorin longed to win back his home and avenge his family; Gandalf saw a chance to rid the North of Smaug.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.505,
+   "name": "1280x800-en-high-t0_505.jpg",
+   "text": "They went together to the Prancing Pony and talked late into the night. Thorin longed to win back his home and avenge his family; Gandalf saw a chance to rid the North of Smaug.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.53,
+   "name": "1280x800-en-high-t0_53.jpg",
+   "text": "They went together to the Prancing Pony and talked late into the night. Thorin longed to win back his home and avenge his family; Gandalf saw a chance to rid the North of Smaug.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.554,
+   "name": "1280x800-en-high-t0_554.jpg",
+   "text": "They went together to the Prancing Pony and talked late into the night. Thorin longed to win back his home and avenge his family; Gandalf saw a chance to rid the North of Smaug.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.58,
+   "name": "1280x800-en-high-t0_58.jpg",
+   "text": "They went together to the Prancing Pony and talked late into the night. Thorin longed to win back his home and avenge his family; Gandalf saw a chance to rid the North of Smaug.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.631,
+   "name": "1280x800-en-high-t0_631.jpg",
+   "text": "Thorin dreamed of marching with an army. Gandalf thought stealth would serve them better, and someone whose smell the dragon had never known. A hobbit, perhaps.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.745,
+   "name": "1280x800-en-high-t0_745.jpg",
+   "text": "Thorin dreamed of marching with an army. Gandalf thought stealth would serve them better, and someone whose smell the dragon had never known. A hobbit, perhaps.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.806,
+   "name": "1280x800-en-high-t0_806.jpg",
+   "text": "And he already had one in mind: a very respectable hobbit of the Shire named Bilbo Baggins, who hid, under his comfortable ways, a Tookish longing for the wide world.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.932,
+   "name": "1280x800-en-high-t0_932.jpg",
+   "text": "And he already had one in mind: a very respectable hobbit of the Shire named Bilbo Baggins, who hid, under his comfortable ways, a Tookish longing for the wide world.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 1,
+   "name": "1280x800-en-high-t1.jpg",
+   "text": "And he already had one in mind: a very respectable hobbit of the Shire named Bilbo Baggins, who hid, under his comfortable ways, a Tookish longing for the wide world.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0,
+   "name": "1280x800-es-high-t0.jpg",
+   "text": "Pulsa reproducir para comenzar",
+   "cap": {
+    "x": 298,
+    "y": 645.203125,
+    "w": 760,
+    "h": 50.796875,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.06,
+   "name": "1280x800-es-high-t0_06.jpg",
+   "text": "Gandalf tenía una preocupación de la que no lograba librarse. Si Sauron llegaba a fijarse en el Norte, el dragón Smaug sería un arma terrible en sus manos.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.118,
+   "name": "1280x800-es-high-t0_118.jpg",
+   "text": "Gandalf tenía una preocupación de la que no lograba librarse. Si Sauron llegaba a fijarse en el Norte, el dragón Smaug sería un arma terrible en sus manos.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.181,
+   "name": "1280x800-es-high-t0_181.jpg",
+   "text": "En el camino cerca de Bree, un enano lo alcanzó y lo saludó. Era Thorin Escudo de Roble, heredero en el exilio de la Montaña Solitaria, que también llevaba tiempo pensando en Erebor y en el dragón.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.26,
+   "name": "1280x800-es-high-t0_26.jpg",
+   "text": "En el camino cerca de Bree, un enano lo alcanzó y lo saludó. Era Thorin Escudo de Roble, heredero en el exilio de la Montaña Solitaria, que también llevaba tiempo pensando en Erebor y en el dragón.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.331,
+   "name": "1280x800-es-high-t0_331.jpg",
+   "text": "En el camino cerca de Bree, un enano lo alcanzó y lo saludó. Era Thorin Escudo de Roble, heredero en el exilio de la Montaña Solitaria, que también llevaba tiempo pensando en Erebor y en el dragón.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.412,
+   "name": "1280x800-es-high-t0_412.jpg",
+   "text": "Fueron juntos al Poney Pisador y hablaron hasta muy entrada la noche. Thorin anhelaba recuperar su hogar y vengar a los suyos; Gandalf vio la ocasión de librar al Norte de Smaug.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.465,
+   "name": "1280x800-es-high-t0_465.jpg",
+   "text": "Fueron juntos al Poney Pisador y hablaron hasta muy entrada la noche. Thorin anhelaba recuperar su hogar y vengar a los suyos; Gandalf vio la ocasión de librar al Norte de Smaug.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.505,
+   "name": "1280x800-es-high-t0_505.jpg",
+   "text": "Fueron juntos al Poney Pisador y hablaron hasta muy entrada la noche. Thorin anhelaba recuperar su hogar y vengar a los suyos; Gandalf vio la ocasión de librar al Norte de Smaug.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.53,
+   "name": "1280x800-es-high-t0_53.jpg",
+   "text": "Fueron juntos al Poney Pisador y hablaron hasta muy entrada la noche. Thorin anhelaba recuperar su hogar y vengar a los suyos; Gandalf vio la ocasión de librar al Norte de Smaug.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.554,
+   "name": "1280x800-es-high-t0_554.jpg",
+   "text": "Fueron juntos al Poney Pisador y hablaron hasta muy entrada la noche. Thorin anhelaba recuperar su hogar y vengar a los suyos; Gandalf vio la ocasión de librar al Norte de Smaug.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.58,
+   "name": "1280x800-es-high-t0_58.jpg",
+   "text": "Fueron juntos al Poney Pisador y hablaron hasta muy entrada la noche. Thorin anhelaba recuperar su hogar y vengar a los suyos; Gandalf vio la ocasión de librar al Norte de Smaug.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.631,
+   "name": "1280x800-es-high-t0_631.jpg",
+   "text": "Thorin soñaba con marchar al frente de un ejército. Gandalf pensaba que el sigilo les serviría mejor, y alguien cuyo olor el dragón no conociera. Un hobbit, quizá.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.745,
+   "name": "1280x800-es-high-t0_745.jpg",
+   "text": "Thorin soñaba con marchar al frente de un ejército. Gandalf pensaba que el sigilo les serviría mejor, y alguien cuyo olor el dragón no conociera. Un hobbit, quizá.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.806,
+   "name": "1280x800-es-high-t0_806.jpg",
+   "text": "Y ya tenía uno en mente: un hobbit muy respetable de la Comarca llamado Bilbo Bolsón, que escondía, bajo sus costumbres cómodas, unas ganas muy Tuk de ver mundo.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.932,
+   "name": "1280x800-es-high-t0_932.jpg",
+   "text": "Y ya tenía uno en mente: un hobbit muy respetable de la Comarca llamado Bilbo Bolsón, que escondía, bajo sus costumbres cómodas, unas ganas muy Tuk de ver mundo.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 1,
+   "name": "1280x800-es-high-t1.jpg",
+   "text": "Y ya tenía uno en mente: un hobbit muy respetable de la Comarca llamado Bilbo Bolsón, que escondía, bajo sus costumbres cómodas, unas ganas muy Tuk de ver mundo.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0,
+   "name": "390x844-en-high-t0.jpg",
+   "text": "Press play to begin",
+   "cap": {
+    "x": 12,
+    "y": 660.203125,
+    "w": 366,
+    "h": 43.796875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.06,
+   "name": "390x844-en-high-t0_06.jpg",
+   "text": "Gandalf had a worry he could not shake. If Sauron ever turned his eyes to the North, the dragon Smaug would be a terrible weapon in his hands.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.118,
+   "name": "390x844-en-high-t0_118.jpg",
+   "text": "Gandalf had a worry he could not shake. If Sauron ever turned his eyes to the North, the dragon Smaug would be a terrible weapon in his hands.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.181,
+   "name": "390x844-en-high-t0_181.jpg",
+   "text": "On the road near Bree, a dwarf caught up with him and greeted him. It was Thorin Oakenshield, exiled heir of the Lonely Mountain, and he too had been brooding over Erebor and the dragon.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.26,
+   "name": "390x844-en-high-t0_26.jpg",
+   "text": "On the road near Bree, a dwarf caught up with him and greeted him. It was Thorin Oakenshield, exiled heir of the Lonely Mountain, and he too had been brooding over Erebor and the dragon.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.331,
+   "name": "390x844-en-high-t0_331.jpg",
+   "text": "On the road near Bree, a dwarf caught up with him and greeted him. It was Thorin Oakenshield, exiled heir of the Lonely Mountain, and he too had been brooding over Erebor and the dragon.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.412,
+   "name": "390x844-en-high-t0_412.jpg",
+   "text": "They went together to the Prancing Pony and talked late into the night. Thorin longed to win back his home and avenge his family; Gandalf saw a chance to rid the North of Smaug.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.465,
+   "name": "390x844-en-high-t0_465.jpg",
+   "text": "They went together to the Prancing Pony and talked late into the night. Thorin longed to win back his home and avenge his family; Gandalf saw a chance to rid the North of Smaug.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.505,
+   "name": "390x844-en-high-t0_505.jpg",
+   "text": "They went together to the Prancing Pony and talked late into the night. Thorin longed to win back his home and avenge his family; Gandalf saw a chance to rid the North of Smaug.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.53,
+   "name": "390x844-en-high-t0_53.jpg",
+   "text": "They went together to the Prancing Pony and talked late into the night. Thorin longed to win back his home and avenge his family; Gandalf saw a chance to rid the North of Smaug.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.554,
+   "name": "390x844-en-high-t0_554.jpg",
+   "text": "They went together to the Prancing Pony and talked late into the night. Thorin longed to win back his home and avenge his family; Gandalf saw a chance to rid the North of Smaug.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.58,
+   "name": "390x844-en-high-t0_58.jpg",
+   "text": "They went together to the Prancing Pony and talked late into the night. Thorin longed to win back his home and avenge his family; Gandalf saw a chance to rid the North of Smaug.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.631,
+   "name": "390x844-en-high-t0_631.jpg",
+   "text": "Thorin dreamed of marching with an army. Gandalf thought stealth would serve them better, and someone whose smell the dragon had never known. A hobbit, perhaps.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.745,
+   "name": "390x844-en-high-t0_745.jpg",
+   "text": "Thorin dreamed of marching with an army. Gandalf thought stealth would serve them better, and someone whose smell the dragon had never known. A hobbit, perhaps.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.806,
+   "name": "390x844-en-high-t0_806.jpg",
+   "text": "And he already had one in mind: a very respectable hobbit of the Shire named Bilbo Baggins, who hid, under his comfortable ways, a Tookish longing for the wide world.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.932,
+   "name": "390x844-en-high-t0_932.jpg",
+   "text": "And he already had one in mind: a very respectable hobbit of the Shire named Bilbo Baggins, who hid, under his comfortable ways, a Tookish longing for the wide world.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 1,
+   "name": "390x844-en-high-t1.jpg",
+   "text": "And he already had one in mind: a very respectable hobbit of the Shire named Bilbo Baggins, who hid, under his comfortable ways, a Tookish longing for the wide world.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0,
+   "name": "390x844-es-high-t0.jpg",
+   "text": "Pulsa reproducir para comenzar",
+   "cap": {
+    "x": 12,
+    "y": 660.203125,
+    "w": 366,
+    "h": 43.796875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.06,
+   "name": "390x844-es-high-t0_06.jpg",
+   "text": "Gandalf tenía una preocupación de la que no lograba librarse. Si Sauron llegaba a fijarse en el Norte, el dragón Smaug sería un arma terrible en sus manos.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.118,
+   "name": "390x844-es-high-t0_118.jpg",
+   "text": "Gandalf tenía una preocupación de la que no lograba librarse. Si Sauron llegaba a fijarse en el Norte, el dragón Smaug sería un arma terrible en sus manos.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.181,
+   "name": "390x844-es-high-t0_181.jpg",
+   "text": "En el camino cerca de Bree, un enano lo alcanzó y lo saludó. Era Thorin Escudo de Roble, heredero en el exilio de la Montaña Solitaria, que también llevaba tiempo pensando en Erebor y en el dragón.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.26,
+   "name": "390x844-es-high-t0_26.jpg",
+   "text": "En el camino cerca de Bree, un enano lo alcanzó y lo saludó. Era Thorin Escudo de Roble, heredero en el exilio de la Montaña Solitaria, que también llevaba tiempo pensando en Erebor y en el dragón.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.331,
+   "name": "390x844-es-high-t0_331.jpg",
+   "text": "En el camino cerca de Bree, un enano lo alcanzó y lo saludó. Era Thorin Escudo de Roble, heredero en el exilio de la Montaña Solitaria, que también llevaba tiempo pensando en Erebor y en el dragón.",
+   "cap": {
+    "x": 12,
+    "y": 565.015625,
+    "w": 366,
+    "h": 138.984375,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.412,
+   "name": "390x844-es-high-t0_412.jpg",
+   "text": "Fueron juntos al Poney Pisador y hablaron hasta muy entrada la noche. Thorin anhelaba recuperar su hogar y vengar a los suyos; Gandalf vio la ocasión de librar al Norte de Smaug.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.465,
+   "name": "390x844-es-high-t0_465.jpg",
+   "text": "Fueron juntos al Poney Pisador y hablaron hasta muy entrada la noche. Thorin anhelaba recuperar su hogar y vengar a los suyos; Gandalf vio la ocasión de librar al Norte de Smaug.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.505,
+   "name": "390x844-es-high-t0_505.jpg",
+   "text": "Fueron juntos al Poney Pisador y hablaron hasta muy entrada la noche. Thorin anhelaba recuperar su hogar y vengar a los suyos; Gandalf vio la ocasión de librar al Norte de Smaug.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.53,
+   "name": "390x844-es-high-t0_53.jpg",
+   "text": "Fueron juntos al Poney Pisador y hablaron hasta muy entrada la noche. Thorin anhelaba recuperar su hogar y vengar a los suyos; Gandalf vio la ocasión de librar al Norte de Smaug.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.554,
+   "name": "390x844-es-high-t0_554.jpg",
+   "text": "Fueron juntos al Poney Pisador y hablaron hasta muy entrada la noche. Thorin anhelaba recuperar su hogar y vengar a los suyos; Gandalf vio la ocasión de librar al Norte de Smaug.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.58,
+   "name": "390x844-es-high-t0_58.jpg",
+   "text": "Fueron juntos al Poney Pisador y hablaron hasta muy entrada la noche. Thorin anhelaba recuperar su hogar y vengar a los suyos; Gandalf vio la ocasión de librar al Norte de Smaug.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.631,
+   "name": "390x844-es-high-t0_631.jpg",
+   "text": "Thorin soñaba con marchar al frente de un ejército. Gandalf pensaba que el sigilo les serviría mejor, y alguien cuyo olor el dragón no conociera. Un hobbit, quizá.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.745,
+   "name": "390x844-es-high-t0_745.jpg",
+   "text": "Thorin soñaba con marchar al frente de un ejército. Gandalf pensaba que el sigilo les serviría mejor, y alguien cuyo olor el dragón no conociera. Un hobbit, quizá.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.806,
+   "name": "390x844-es-high-t0_806.jpg",
+   "text": "Y ya tenía uno en mente: un hobbit muy respetable de la Comarca llamado Bilbo Bolsón, que escondía, bajo sus costumbres cómodas, unas ganas muy Tuk de ver mundo.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.932,
+   "name": "390x844-es-high-t0_932.jpg",
+   "text": "Y ya tenía uno en mente: un hobbit muy respetable de la Comarca llamado Bilbo Bolsón, que escondía, bajo sus costumbres cómodas, unas ganas muy Tuk de ver mundo.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 1,
+   "name": "390x844-es-high-t1.jpg",
+   "text": "Y ya tenía uno en mente: un hobbit muy respetable de la Comarca llamado Bilbo Bolsón, que escondía, bajo sus costumbres cómodas, unas ganas muy Tuk de ver mundo.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "low",
+   "t": 0.48,
+   "name": "1280x800-en-low-t0_48.jpg",
+   "text": "They went together to the Prancing Pony and talked late into the night. Thorin longed to win back his home and avenge his family; Gandalf saw a chance to rid the North of Smaug.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "low",
+   "t": 0.2,
+   "name": "1280x800-en-low-t0_2.jpg",
+   "text": "On the road near Bree, a dwarf caught up with him and greeted him. It was Thorin Oakenshield, exiled heir of the Lonely Mountain, and he too had been brooding over Erebor and the dragon.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "low",
+   "t": 0.48,
+   "name": "390x844-en-low-t0_48.jpg",
+   "text": "They went together to the Prancing Pony and talked late into the night. Thorin longed to win back his home and avenge his family; Gandalf saw a chance to rid the North of Smaug.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "low",
+   "t": 0.2,
+   "name": "390x844-en-low-t0_2.jpg",
+   "text": "On the road near Bree, a dwarf caught up with him and greeted him. It was Thorin Oakenshield, exiled heir of the Lonely Mountain, and he too had been brooding over Erebor and the dragon.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  }
+ ],
+ "errors": [
+  "1280x800 en high: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "1280x800 es high: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "390x844 en high: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "390x844 es high: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "1280x800 en low: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "390x844 en low: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+ ],
+ "audio": []
+}

@@ -1,0 +1,2102 @@
+{
+ "base": "https://esgabo.github.io/ardatir/",
+ "shots": [
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0,
+   "name": "1280x800-en-high-t0.jpg",
+   "text": "Press play to begin",
+   "cap": {
+    "x": 298,
+    "y": 645.203125,
+    "w": 760,
+    "h": 50.796875,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.057,
+   "name": "1280x800-en-high-t0_057.jpg",
+   "text": "After days of riding across the open lands, the company reached the edge of Mirkwood. A narrow path ran in under the trees and vanished into green-black gloom.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.129,
+   "name": "1280x800-en-high-t0_129.jpg",
+   "text": "After days of riding across the open lands, the company reached the edge of Mirkwood. A narrow path ran in under the trees and vanished into green-black gloom.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.198,
+   "name": "1280x800-en-high-t0_198.jpg",
+   "text": "As they had promised Beorn, they unloaded the ponies and sent them home. Something large seemed to be watching from the shadows, making sure they kept their word.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.259,
+   "name": "1280x800-en-high-t0_259.jpg",
+   "text": "As they had promised Beorn, they unloaded the ponies and sent them home. Something large seemed to be watching from the shadows, making sure they kept their word.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.327,
+   "name": "1280x800-en-high-t0_327.jpg",
+   "text": "As they had promised Beorn, they unloaded the ponies and sent them home. Something large seemed to be watching from the shadows, making sure they kept their word.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.367,
+   "name": "1280x800-en-high-t0_367.jpg",
+   "text": "As they had promised Beorn, they unloaded the ponies and sent them home. Something large seemed to be watching from the shadows, making sure they kept their word.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.397,
+   "name": "1280x800-en-high-t0_397.jpg",
+   "text": "Then came the parting they had dreaded. Gandalf was leaving them. He had urgent business far away to the south, and could go no further with them.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.521,
+   "name": "1280x800-en-high-t0_521.jpg",
+   "text": "Then came the parting they had dreaded. Gandalf was leaving them. He had urgent business far away to the south, and could go no further with them.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.588,
+   "name": "1280x800-en-high-t0_588.jpg",
+   "text": "His last advice was simple. Stay on the path, whatever you see or hear. If you leave it, you may never find it again.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.713,
+   "name": "1280x800-en-high-t0_713.jpg",
+   "text": "His last advice was simple. Stay on the path, whatever you see or hear. If you leave it, you may never find it again.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.745,
+   "name": "1280x800-en-high-t0_745.jpg",
+   "text": "His last advice was simple. Stay on the path, whatever you see or hear. If you leave it, you may never find it again.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.78,
+   "name": "1280x800-en-high-t0_78.jpg",
+   "text": "The wizard turned his horse and rode away. With heavy packs and heavier hearts, the hobbit and the dwarves stepped into the gloom of the forest.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.81,
+   "name": "1280x800-en-high-t0_81.jpg",
+   "text": "The wizard turned his horse and rode away. With heavy packs and heavier hearts, the hobbit and the dwarves stepped into the gloom of the forest.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.857,
+   "name": "1280x800-en-high-t0_857.jpg",
+   "text": "The wizard turned his horse and rode away. With heavy packs and heavier hearts, the hobbit and the dwarves stepped into the gloom of the forest.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.923,
+   "name": "1280x800-en-high-t0_923.jpg",
+   "text": "The wizard turned his horse and rode away. With heavy packs and heavier hearts, the hobbit and the dwarves stepped into the gloom of the forest.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "high",
+   "t": 1,
+   "name": "1280x800-en-high-t1.jpg",
+   "text": "The wizard turned his horse and rode away. With heavy packs and heavier hearts, the hobbit and the dwarves stepped into the gloom of the forest.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0,
+   "name": "1280x800-es-high-t0.jpg",
+   "text": "Pulsa reproducir para comenzar",
+   "cap": {
+    "x": 298,
+    "y": 645.203125,
+    "w": 760,
+    "h": 50.796875,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.057,
+   "name": "1280x800-es-high-t0_057.jpg",
+   "text": "Tras días cabalgando por tierras abiertas, la compañía llegó al linde del Bosque Negro. Un sendero estrecho se metía bajo los árboles y desaparecía en una penumbra verdinegra.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.129,
+   "name": "1280x800-es-high-t0_129.jpg",
+   "text": "Tras días cabalgando por tierras abiertas, la compañía llegó al linde del Bosque Negro. Un sendero estrecho se metía bajo los árboles y desaparecía en una penumbra verdinegra.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.198,
+   "name": "1280x800-es-high-t0_198.jpg",
+   "text": "Tal como habían prometido a Beorn, descargaron los poneys y los mandaron de vuelta. Algo grande parecía vigilar desde las sombras, para asegurarse de que cumplían su palabra.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.259,
+   "name": "1280x800-es-high-t0_259.jpg",
+   "text": "Tal como habían prometido a Beorn, descargaron los poneys y los mandaron de vuelta. Algo grande parecía vigilar desde las sombras, para asegurarse de que cumplían su palabra.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.327,
+   "name": "1280x800-es-high-t0_327.jpg",
+   "text": "Tal como habían prometido a Beorn, descargaron los poneys y los mandaron de vuelta. Algo grande parecía vigilar desde las sombras, para asegurarse de que cumplían su palabra.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.367,
+   "name": "1280x800-es-high-t0_367.jpg",
+   "text": "Tal como habían prometido a Beorn, descargaron los poneys y los mandaron de vuelta. Algo grande parecía vigilar desde las sombras, para asegurarse de que cumplían su palabra.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.397,
+   "name": "1280x800-es-high-t0_397.jpg",
+   "text": "Entonces llegó la despedida que temían. Gandalf se marchaba. Tenía un asunto urgente lejos, en el sur, y no podía acompañarlos más.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.521,
+   "name": "1280x800-es-high-t0_521.jpg",
+   "text": "Entonces llegó la despedida que temían. Gandalf se marchaba. Tenía un asunto urgente lejos, en el sur, y no podía acompañarlos más.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.588,
+   "name": "1280x800-es-high-t0_588.jpg",
+   "text": "Su último consejo fue sencillo. No os apartéis del sendero, veáis lo que veáis y oigáis lo que oigáis. Si lo abandonáis, puede que nunca volváis a encontrarlo.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.713,
+   "name": "1280x800-es-high-t0_713.jpg",
+   "text": "Su último consejo fue sencillo. No os apartéis del sendero, veáis lo que veáis y oigáis lo que oigáis. Si lo abandonáis, puede que nunca volváis a encontrarlo.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.745,
+   "name": "1280x800-es-high-t0_745.jpg",
+   "text": "Su último consejo fue sencillo. No os apartéis del sendero, veáis lo que veáis y oigáis lo que oigáis. Si lo abandonáis, puede que nunca volváis a encontrarlo.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.78,
+   "name": "1280x800-es-high-t0_78.jpg",
+   "text": "El mago dio la vuelta a su caballo y se alejó. Con las mochilas pesadas y el corazón aún más, el hobbit y los enanos se adentraron en la penumbra del bosque.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.81,
+   "name": "1280x800-es-high-t0_81.jpg",
+   "text": "El mago dio la vuelta a su caballo y se alejó. Con las mochilas pesadas y el corazón aún más, el hobbit y los enanos se adentraron en la penumbra del bosque.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.857,
+   "name": "1280x800-es-high-t0_857.jpg",
+   "text": "El mago dio la vuelta a su caballo y se alejó. Con las mochilas pesadas y el corazón aún más, el hobbit y los enanos se adentraron en la penumbra del bosque.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.923,
+   "name": "1280x800-es-high-t0_923.jpg",
+   "text": "El mago dio la vuelta a su caballo y se alejó. Con las mochilas pesadas y el corazón aún más, el hobbit y los enanos se adentraron en la penumbra del bosque.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "es",
+   "quality": "high",
+   "t": 1,
+   "name": "1280x800-es-high-t1.jpg",
+   "text": "El mago dio la vuelta a su caballo y se alejó. Con las mochilas pesadas y el corazón aún más, el hobbit y los enanos se adentraron en la penumbra del bosque.",
+   "cap": {
+    "x": 298,
+    "y": 614.40625,
+    "w": 760,
+    "h": 81.59375,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0,
+   "name": "390x844-en-high-t0.jpg",
+   "text": "Press play to begin",
+   "cap": {
+    "x": 12,
+    "y": 660.203125,
+    "w": 366,
+    "h": 43.796875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.057,
+   "name": "390x844-en-high-t0_057.jpg",
+   "text": "After days of riding across the open lands, the company reached the edge of Mirkwood. A narrow path ran in under the trees and vanished into green-black gloom.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.129,
+   "name": "390x844-en-high-t0_129.jpg",
+   "text": "After days of riding across the open lands, the company reached the edge of Mirkwood. A narrow path ran in under the trees and vanished into green-black gloom.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.198,
+   "name": "390x844-en-high-t0_198.jpg",
+   "text": "As they had promised Beorn, they unloaded the ponies and sent them home. Something large seemed to be watching from the shadows, making sure they kept their word.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.259,
+   "name": "390x844-en-high-t0_259.jpg",
+   "text": "As they had promised Beorn, they unloaded the ponies and sent them home. Something large seemed to be watching from the shadows, making sure they kept their word.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.327,
+   "name": "390x844-en-high-t0_327.jpg",
+   "text": "As they had promised Beorn, they unloaded the ponies and sent them home. Something large seemed to be watching from the shadows, making sure they kept their word.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.367,
+   "name": "390x844-en-high-t0_367.jpg",
+   "text": "As they had promised Beorn, they unloaded the ponies and sent them home. Something large seemed to be watching from the shadows, making sure they kept their word.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.397,
+   "name": "390x844-en-high-t0_397.jpg",
+   "text": "Then came the parting they had dreaded. Gandalf was leaving them. He had urgent business far away to the south, and could go no further with them.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.521,
+   "name": "390x844-en-high-t0_521.jpg",
+   "text": "Then came the parting they had dreaded. Gandalf was leaving them. He had urgent business far away to the south, and could go no further with them.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.588,
+   "name": "390x844-en-high-t0_588.jpg",
+   "text": "His last advice was simple. Stay on the path, whatever you see or hear. If you leave it, you may never find it again.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.713,
+   "name": "390x844-en-high-t0_713.jpg",
+   "text": "His last advice was simple. Stay on the path, whatever you see or hear. If you leave it, you may never find it again.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.745,
+   "name": "390x844-en-high-t0_745.jpg",
+   "text": "His last advice was simple. Stay on the path, whatever you see or hear. If you leave it, you may never find it again.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.78,
+   "name": "390x844-en-high-t0_78.jpg",
+   "text": "The wizard turned his horse and rode away. With heavy packs and heavier hearts, the hobbit and the dwarves stepped into the gloom of the forest.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.81,
+   "name": "390x844-en-high-t0_81.jpg",
+   "text": "The wizard turned his horse and rode away. With heavy packs and heavier hearts, the hobbit and the dwarves stepped into the gloom of the forest.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.857,
+   "name": "390x844-en-high-t0_857.jpg",
+   "text": "The wizard turned his horse and rode away. With heavy packs and heavier hearts, the hobbit and the dwarves stepped into the gloom of the forest.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 0.923,
+   "name": "390x844-en-high-t0_923.jpg",
+   "text": "The wizard turned his horse and rode away. With heavy packs and heavier hearts, the hobbit and the dwarves stepped into the gloom of the forest.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "high",
+   "t": 1,
+   "name": "390x844-en-high-t1.jpg",
+   "text": "The wizard turned his horse and rode away. With heavy packs and heavier hearts, the hobbit and the dwarves stepped into the gloom of the forest.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0,
+   "name": "390x844-es-high-t0.jpg",
+   "text": "Pulsa reproducir para comenzar",
+   "cap": {
+    "x": 12,
+    "y": 660.203125,
+    "w": 366,
+    "h": 43.796875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.057,
+   "name": "390x844-es-high-t0_057.jpg",
+   "text": "Tras días cabalgando por tierras abiertas, la compañía llegó al linde del Bosque Negro. Un sendero estrecho se metía bajo los árboles y desaparecía en una penumbra verdinegra.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.129,
+   "name": "390x844-es-high-t0_129.jpg",
+   "text": "Tras días cabalgando por tierras abiertas, la compañía llegó al linde del Bosque Negro. Un sendero estrecho se metía bajo los árboles y desaparecía en una penumbra verdinegra.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.198,
+   "name": "390x844-es-high-t0_198.jpg",
+   "text": "Tal como habían prometido a Beorn, descargaron los poneys y los mandaron de vuelta. Algo grande parecía vigilar desde las sombras, para asegurarse de que cumplían su palabra.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.259,
+   "name": "390x844-es-high-t0_259.jpg",
+   "text": "Tal como habían prometido a Beorn, descargaron los poneys y los mandaron de vuelta. Algo grande parecía vigilar desde las sombras, para asegurarse de que cumplían su palabra.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.327,
+   "name": "390x844-es-high-t0_327.jpg",
+   "text": "Tal como habían prometido a Beorn, descargaron los poneys y los mandaron de vuelta. Algo grande parecía vigilar desde las sombras, para asegurarse de que cumplían su palabra.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.367,
+   "name": "390x844-es-high-t0_367.jpg",
+   "text": "Tal como habían prometido a Beorn, descargaron los poneys y los mandaron de vuelta. Algo grande parecía vigilar desde las sombras, para asegurarse de que cumplían su palabra.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.397,
+   "name": "390x844-es-high-t0_397.jpg",
+   "text": "Entonces llegó la despedida que temían. Gandalf se marchaba. Tenía un asunto urgente lejos, en el sur, y no podía acompañarlos más.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.521,
+   "name": "390x844-es-high-t0_521.jpg",
+   "text": "Entonces llegó la despedida que temían. Gandalf se marchaba. Tenía un asunto urgente lejos, en el sur, y no podía acompañarlos más.",
+   "cap": {
+    "x": 12,
+    "y": 612.609375,
+    "w": 366,
+    "h": 91.390625,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.588,
+   "name": "390x844-es-high-t0_588.jpg",
+   "text": "Su último consejo fue sencillo. No os apartéis del sendero, veáis lo que veáis y oigáis lo que oigáis. Si lo abandonáis, puede que nunca volváis a encontrarlo.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.713,
+   "name": "390x844-es-high-t0_713.jpg",
+   "text": "Su último consejo fue sencillo. No os apartéis del sendero, veáis lo que veáis y oigáis lo que oigáis. Si lo abandonáis, puede que nunca volváis a encontrarlo.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.745,
+   "name": "390x844-es-high-t0_745.jpg",
+   "text": "Su último consejo fue sencillo. No os apartéis del sendero, veáis lo que veáis y oigáis lo que oigáis. Si lo abandonáis, puede que nunca volváis a encontrarlo.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.78,
+   "name": "390x844-es-high-t0_78.jpg",
+   "text": "El mago dio la vuelta a su caballo y se alejó. Con las mochilas pesadas y el corazón aún más, el hobbit y los enanos se adentraron en la penumbra del bosque.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.81,
+   "name": "390x844-es-high-t0_81.jpg",
+   "text": "El mago dio la vuelta a su caballo y se alejó. Con las mochilas pesadas y el corazón aún más, el hobbit y los enanos se adentraron en la penumbra del bosque.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.857,
+   "name": "390x844-es-high-t0_857.jpg",
+   "text": "El mago dio la vuelta a su caballo y se alejó. Con las mochilas pesadas y el corazón aún más, el hobbit y los enanos se adentraron en la penumbra del bosque.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 0.923,
+   "name": "390x844-es-high-t0_923.jpg",
+   "text": "El mago dio la vuelta a su caballo y se alejó. Con las mochilas pesadas y el corazón aún más, el hobbit y los enanos se adentraron en la penumbra del bosque.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "es",
+   "quality": "high",
+   "t": 1,
+   "name": "390x844-es-high-t1.jpg",
+   "text": "El mago dio la vuelta a su caballo y se alejó. Con las mochilas pesadas y el corazón aún más, el hobbit y los enanos se adentraron en la penumbra del bosque.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "low",
+   "t": 0,
+   "name": "1280x800-en-low-t0.jpg",
+   "text": "Press play to begin",
+   "cap": {
+    "x": 298,
+    "y": 645.203125,
+    "w": 760,
+    "h": 50.796875,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "1280x800",
+   "lang": "en",
+   "quality": "low",
+   "t": 0.2,
+   "name": "1280x800-en-low-t0_2.jpg",
+   "text": "As they had promised Beorn, they unloaded the ponies and sent them home. Something large seemed to be watching from the shadows, making sure they kept their word.",
+   "cap": {
+    "x": 298,
+    "y": 583.609375,
+    "w": 760,
+    "h": 112.390625,
+    "b": 696,
+    "r": 1058
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 96,
+    "y": 68,
+    "w": 320,
+    "h": 182.28125,
+    "b": 250.28125,
+    "r": 416
+   },
+   "vw": 1280,
+   "vh": 800,
+   "sx": 1280
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "low",
+   "t": 0,
+   "name": "390x844-en-low-t0.jpg",
+   "text": "Press play to begin",
+   "cap": {
+    "x": 12,
+    "y": 660.203125,
+    "w": 366,
+    "h": 43.796875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  },
+  {
+   "view": "390x844",
+   "lang": "en",
+   "quality": "low",
+   "t": 0.2,
+   "name": "390x844-en-low-t0_2.jpg",
+   "text": "As they had promised Beorn, they unloaded the ponies and sent them home. Something large seemed to be watching from the shadows, making sure they kept their word.",
+   "cap": {
+    "x": 12,
+    "y": 588.8125,
+    "w": 366,
+    "h": 115.1875,
+    "b": 704,
+    "r": 378
+   },
+   "overflow": false,
+   "overlaps": [],
+   "panel": {
+    "x": 12,
+    "y": 64,
+    "w": 366,
+    "h": 32,
+    "b": 96,
+    "r": 378
+   },
+   "vw": 390,
+   "vh": 844,
+   "sx": 390
+  }
+ ],
+ "errors": [
+  "1280x800 en high: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "1280x800 es high: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "390x844 en high: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "390x844 es high: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "1280x800 en low: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "390x844 en low: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+ ],
+ "audio": []
+}

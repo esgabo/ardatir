@@ -1,0 +1,47 @@
+
+> ardatir@0.1.0 content
+> node scripts/content/cli.ts
+
+content: 328 events (0 outline, 281 scripted, 47 staged, 0 animated), 402 characters, 120 places, 25 arcs (2 told over the map), 42 journeys, 15 factions, 2 map geographies
+  note     content/events/third-age/2941-04-26-unexpected-party/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (+song); npm run narration:render -- --changed
+  note     content/events/third-age/2941-04-26-unexpected-party/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (+song); npm run narration:render -- --changed
+  note     content/events/third-age/2941-04-27-bilbo-runs-to-the-green-dragon/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~relief ~away); npm run narration:render -- --changed
+  note     content/events/third-age/2941-04-27-bilbo-runs-to-the-green-dragon/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~relief ~away); npm run narration:render -- --changed
+  note     content/events/third-age/2941-07-1-captured-in-goblin-town/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~lost); npm run narration:render -- --changed
+  note     content/events/third-age/2941-07-1-captured-in-goblin-town/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~lost); npm run narration:render -- --changed
+  note     content/events/third-age/2941-07-2-riddles-in-the-dark/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~gollum ~pocket ~ring); npm run narration:render -- --changed
+  note     content/events/third-age/2941-07-2-riddles-in-the-dark/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~gollum ~pocket ~ring); npm run narration:render -- --changed
+  note     content/events/third-age/2941-07-4-guests-of-beorn/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~tale ~gifts); npm run narration:render -- --changed
+  note     content/events/third-age/2941-07-4-guests-of-beorn/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~tale ~gifts); npm run narration:render -- --changed
+  note     content/events/third-age/2941-08-1-gandalf-leaves-the-company/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~leaving); npm run narration:render -- --changed
+  note     content/events/third-age/2941-08-1-gandalf-leaves-the-company/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~leaving); npm run narration:render -- --changed
+  note     content/events/third-age/2941-08-2-spiders-of-mirkwood/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~sting); npm run narration:render -- --changed
+  note     content/events/third-age/2941-08-2-spiders-of-mirkwood/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~sting); npm run narration:render -- --changed
+  note     content/events/third-age/2941-09-22-welcome-at-lake-town/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~king); npm run narration:render -- --changed
+  note     content/events/third-age/2941-09-22-welcome-at-lake-town/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~king); npm run narration:render -- --changed
+  note     content/events/third-age/2941-11-1-bilbo-meets-smaug/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~tunnel ~hoard ~thrush); npm run narration:render -- --changed
+  note     content/events/third-age/2941-11-1-bilbo-meets-smaug/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~tunnel ~hoard ~thrush); npm run narration:render -- --changed
+  note     content/events/third-age/2941-11-2-not-at-home/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~stone ~mithril); npm run narration:render -- --changed
+  note     content/events/third-age/2941-11-2-not-at-home/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~stone ~mithril); npm run narration:render -- --changed
+  note     content/events/third-age/2941-11-4-after-the-fire/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~treasure); npm run narration:render -- --changed
+  note     content/events/third-age/2941-11-4-after-the-fire/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~treasure); npm run narration:render -- --changed
+  note     content/events/third-age/2941-11-5-the-gathering-of-the-clouds/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~roac ~arrow); npm run narration:render -- --changed
+  note     content/events/third-age/2941-11-5-the-gathering-of-the-clouds/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~roac ~arrow); npm run narration:render -- --changed
+  note     content/events/third-age/2941-11-6-the-arkenstone/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~gandalf ~back); npm run narration:render -- --changed
+  note     content/events/third-age/2941-11-6-the-arkenstone/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~gandalf ~back); npm run narration:render -- --changed
+  note     content/events/third-age/2941-11-7-battle-of-five-armies/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (-wrath ~brink ~charge ~eagles ~beorn ~cost); npm run narration:render -- --changed
+  note     content/events/third-age/2941-11-7-battle-of-five-armies/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (-wrath ~brink ~charge ~eagles ~beorn ~cost); npm run narration:render -- --changed
+  note     content/events/third-age/2941-11-8-thorins-farewell/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~wake ~camp ~wisdom); npm run narration:render -- --changed
+  note     content/events/third-age/2941-11-8-thorins-farewell/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~wake ~camp ~wisdom); npm run narration:render -- --changed
+  note     content/events/third-age/2941-11-9-thorin-is-laid-to-rest/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~sword); npm run narration:render -- --changed
+  note     content/events/third-age/2941-11-9-thorin-is-laid-to-rest/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~sword); npm run narration:render -- --changed
+  note     content/events/third-age/2941-12-yule-at-beorns/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~road ~peace ~chief); npm run narration:render -- --changed
+  note     content/events/third-age/2941-12-yule-at-beorns/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~road ~peace ~chief); npm run narration:render -- --changed
+  note     content/events/third-age/2942-05-01-return-to-rivendell/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~news); npm run narration:render -- --changed
+  note     content/events/third-age/2942-05-01-return-to-rivendell/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~news); npm run narration:render -- --changed
+  note     content/events/third-age/2942-05-the-troll-gold/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~trolls); npm run narration:render -- --changed
+  note     content/events/third-age/2942-05-the-troll-gold/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~trolls); npm run narration:render -- --changed
+  note     content/events/third-age/2942-06-22-the-auction-at-bag-end/audio/en.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~buy); npm run narration:render -- --changed
+  note     content/events/third-age/2942-06-22-the-auction-at-bag-end/audio/es.yaml: its words changed since it was recorded, so it is not played until it is re-recorded (~buy); npm run narration:render -- --changed
+recordings: 40 waiting to be re-recorded
+✓ content is valid
