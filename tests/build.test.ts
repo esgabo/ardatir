@@ -1037,7 +1037,11 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'recording start past its end', changes: [{ file: `${PARTY}/audio/en.yaml`, write: 'duration: 20\nstarts: { door: 0, tea: 25 }\n' }, { file: `${PARTY}/audio/en.mp3`, write: '' }], error: 'starts.tea: needs a second within the recording' },
 
   // Beasts (#283)
-  { name: 'a beast whose model is not a prop', changes: withBeasts(`  - { id: pony, model: ${TEST_MODEL}, keyframes: [ { t: 0, x: 3, z: 3 } ] }\n`), error: 'beasts[0].model: expected a model under props/' },
+  { name: 'a beast whose model is a kit', changes: withBeasts(`  - { id: pony, model: ${TEST_KIT}, keyframes: [ { t: 0, x: 3, z: 3 } ] }\n`), error: 'beasts[0].model: expected a model under props/ or characters/' },
+  { name: 'a beast that says something but flying', changes: withBeasts(`  - { id: eagle, model: ${TEST_MODEL}, keyframes: [ { t: 0, x: 3, z: 3 }, { t: 0.5, x: 4, z: 3, action: walk } ] }\n`), error: 'beasts[0].keyframes[1].action: only "fly" (a beast walks or stands as its keyframes move it)' },
+  { name: 'a beast that walks down out of the air', changes: withBeasts(`  - { id: eagle, model: ${TEST_MODEL}, keyframes: [ { t: 0, x: 3, z: 3, y: 2, action: fly }, { t: 0.5, x: 5, z: 3 } ] }\n`), error: 'beasts[0].keyframes[1]: walks down from the air' },
+  { name: 'a rider mounting in the middle of a flight', changes: [...withBeasts(`  - { id: eagle, model: ${TEST_MODEL}, rider: bilbo, saddle: 1.3, from: 0.5, keyframes: [ { t: 0, x: -3, z: 3, y: 2, action: fly }, { t: 1, x: 3, z: 3, y: 2, action: fly } ] }\n`), BEFORE_MOUNTING], error: 'beasts[0].from: they mount at one of its keyframes, not in the middle of a flight' },
+  { name: 'animated with a flying beast that cannot fly', changes: animatedBut(...withBeasts(`  - { id: eagle, model: ${PONY}, keyframes: [ { t: 0, x: -3, z: 3, y: 2, action: fly } ] }\n`), ponyModel('idle', 'walk')), error: `status "animated": beast "eagle" needs a "fly" clip in assets/${PONY}` },
   { name: 'a beast with no keyframes', changes: withBeasts(`  - { id: pony, model: ${PONY}, keyframes: [] }\n`), error: 'beasts[0]: expected { id, model, keyframes }' },
   { name: 'two beasts with one id', changes: withBeasts(beast() + beast('', 'pony', 'x: 5, z: 5')), error: 'beasts[1].id: "pony" is taken' },
   { name: 'a rider who is not in the event', changes: withBeasts(beast('    rider: mungo\n    saddle: 0.6\n')), error: 'beasts[0].rider: "mungo" is not in the event\'s characters' },
@@ -1296,6 +1300,36 @@ describe('beasts (#283)', () => {
   it('warns of a key it does not know', () => {
     const r = buildWith(withBeasts(beast('    colour: bay\n')));
     expect(r.warnings.join('\n')).toContain('unknown field "colour"');
+  });
+});
+
+describe('beasts that fly', () => {
+  const party = (r: BuildResult) => r.details.find((d) => d.id === 'the-party')!;
+  /** An eagle, a character's model, hovering over where Bilbo is at t = 0.5, then flying east with him. */
+  const EAGLE = `  - id: eagle\n    model: ${TEST_MODEL}\n    rider: bilbo\n    saddle: 1.3\n    from: 0.5\n    keyframes:\n`
+    + '      - { t: 0, x: -6, z: 0, y: 2, action: fly }\n      - { t: 0.5, x: 0, z: 0, y: 2, action: fly }\n      - { t: 0.9, x: 6, z: 0, y: 2.5, action: fly }\n';
+  const flying = () => buildWith([...withBeasts(EAGLE), BEFORE_MOUNTING]);
+
+  it('takes a model under characters/ and a `fly` that only the keyframe a move goes to says', () => {
+    const r = flying();
+    expect(r.errors).toEqual([]);
+    expect(party(r).beasts![0]).toMatchObject({ id: 'eagle', model: `data/models/${TEST_MODEL}`, rider: 'bilbo' });
+    expect(party(r).beasts![0].keyframes.map((k) => k.action)).toEqual(['fly', 'fly', 'fly']);
+    expect(party(r).payload.map((f) => f.src)).toContain(`data/models/${TEST_MODEL}`);
+  });
+
+  it('writes the rider the beast\'s way, and says which of their moves is a flight', () => {
+    const rider = party(flying()).tracks.find((t) => t.characterId === 'bilbo')!.keyframes;
+    // a hobbit's seat is 0.2 above the feet (SIT_HIP): the beast's y 2 and its back 1.3 less that
+    expect(rider.slice(-2)).toEqual([
+      { t: 0.5, x: 0, z: 0, y: 3.136, action: 'sit', mounted: true, look: { x: 1, z: 0 } },
+      { t: 0.9, x: 6, z: 0, y: 3.636, action: 'sit', mounted: true, flown: true },
+    ]);
+  });
+
+  it('flies a rider off the tile and never gets them down: there is nothing to land', () => {
+    expect(flying().errors).toEqual([]);
+    expect(flying().warnings.filter((w) => /eagle|bilbo/.test(w))).toEqual([]);
   });
 });
 

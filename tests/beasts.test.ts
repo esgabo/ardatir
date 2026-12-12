@@ -68,6 +68,35 @@ describe('a rider on a beast', () => {
   });
 });
 
+// An eagle with a dwarf on its back, over a bump (the rescue, #290): the same straight line for both.
+describe('a rider on a beast that flies', () => {
+  const bump = (x: number) => (Math.abs(x) < 1 ? 0.5 : 0);
+  const eagle: Track = { characterId: 'eagle', keyframes: [{ t: 0, x: -3, z: 0, y: 2, action: 'fly' }, { t: 0.5, x: -3, z: 0, y: 2, action: 'fly' }, { t: 1, x: 3, z: 0, y: 2, action: 'fly' }] };
+  const dori: Track = {
+    characterId: 'dori',
+    keyframes: [{ t: 0, x: -3, z: 0, y: 3.1, action: 'sit', mounted: true }, { t: 0.5, x: -3, z: 0, y: 3.1, action: 'sit', mounted: true }, { t: 1, x: 3, z: 0, y: 3.1, action: 'sit', mounted: true, flown: true }],
+  };
+
+  it('flies in a straight line over the bump, and its rider goes with it, neither dipping nor rising with the ground', () => {
+    const half = (track: Track) => poseHeight(samplePose(track, 0.75), bump);
+    expect(half(eagle)).toBeCloseTo(2);
+    expect(half(dori)).toBeCloseTo(3.1);
+    expect(samplePose(eagle, 0.75)).toMatchObject({ action: 'fly', moving: true, aloft: true });
+    expect(samplePose(dori, 0.75)).toMatchObject({ action: 'sit', moving: true, mounted: true, aloft: true });
+  });
+
+  it('keeps their height difference the same all the way, which a rider following the ground would not', () => {
+    for (const t of [0.55, 0.6, 0.7, 0.75, 0.8, 0.9]) {
+      expect(poseHeight(samplePose(dori, t), bump) - poseHeight(samplePose(eagle, t), bump), `t=${t}`).toBeCloseTo(1.1);
+    }
+  });
+
+  it('is on a pony\'s ground when the move is not a flight', () => {
+    const rides: Track = { characterId: 'bilbo', keyframes: [{ t: 0, x: -3, z: 0, y: 0.4, action: 'sit', mounted: true }, { t: 1, x: 3, z: 0, y: 0.4, action: 'sit', mounted: true }] };
+    expect(poseHeight(samplePose(rides, 0.5), bump)).toBeCloseTo(0.9);
+  });
+});
+
 describe('crowding with beasts', () => {
   const beast = (id: string, x: number, z: number, rider?: string): Beast => ({ id, model: 'p.glb', keyframes: [{ t: 0, x, z }], ...rider ? { rider } : {} });
   const stand = (characterId: string, x: number, z: number): Track => ({ characterId, keyframes: [{ t: 0, x, z }] });

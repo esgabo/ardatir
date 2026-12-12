@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { Character, EventDetail, Keyframe, Track } from '../src/data/types';
+import type { Beast, Character, EventDetail, Keyframe, Track } from '../src/data/types';
 import { createDioramaStage } from '../src/scene/dioramaStage';
 import { QUALITY } from '../src/scene/quality';
 import type { Stage } from '../src/scene/stage';
@@ -29,6 +29,12 @@ vi.mock('../src/scene/sets', () => ({
   }),
 }));
 
+// The beasts' models, stood in for: the loader needs a network.
+vi.mock('../src/scene/models', () => ({
+  loadModel: (url: string) => Promise.resolve(url.split('/').pop()!),
+  instantiate: (name: string) => ({ object: new THREE.Group().add(Object.assign(new THREE.Group(), { name })), clips: new Set(['idle', 'walk', 'fly']), play: () => 'idle', dispose() {} }),
+}));
+
 const key = (t: number, x: number, y: number, action: Keyframe['action']): Keyframe => ({ t, x, z: 0, y, action });
 const track = (characterId: string, ...keyframes: Keyframe[]): Track => ({ characterId, keyframes });
 const characters = new Map(['eagle', 'dwarf', 'bilbo'].map((id) => [id, { id, color: '#888' } as Character]));
@@ -40,7 +46,11 @@ const shadows = () => stage.scene.getObjectByName('contact-shadows')!.children
   .filter((d) => d.visible).map((d) => ({ x: +d.position.x.toFixed(2), y: +d.position.y.toFixed(2), width: +d.scale.x.toFixed(3) }));
 
 async function stageOf(...tracks: Track[]): Promise<void> {
-  const event = { id: 'x', place: 'trollshaws', set: 'data/models/x.glb', tracks, audioFiles: {} } as unknown as EventDetail;
+  return stageWith(tracks, []);
+}
+
+async function stageWith(tracks: Track[], beasts: Beast[]): Promise<void> {
+  const event = { id: 'x', place: 'trollshaws', set: 'data/models/x.glb', tracks, beasts, audioFiles: {} } as unknown as EventDetail;
   stage = createDioramaStage(event, characters, 'en', new Map(), { ...QUALITY.low, contactShadows: true });
   await stage.ready;
 }
@@ -108,5 +118,37 @@ describe('flight on the diorama', () => {
     await stageOf(track('bilbo', key(0, 3, 1, 'idle')));
     stage.update(0.5, AMBIENT, 20);
     expect(shadows()).toEqual([{ x: 3, y: 1.04, width: expect.any(Number) }]);
+  });
+});
+
+// An eagle that is a beast (#290): in the air like any flier, and its rider with it.
+describe('a flying beast on the diorama', () => {
+  const eagle: Beast = {
+    id: 'eagle', model: 'data/models/characters/lord-of-the-eagles/lord-of-the-eagles.glb', rider: 'dwarf',
+    keyframes: [{ t: 0, x: -3, z: 0, y: 1.5, action: 'fly' }, { t: 1, x: 3, z: 0, y: 1.5, action: 'fly' }],
+  };
+  const dwarf = track('dwarf', { ...key(0, -3, 2.9, 'sit'), mounted: true }, { ...key(1, 3, 2.9, 'sit'), mounted: true, flown: true });
+  const beastObject = () => stage.scene.getObjectByName('beast-eagle')!;
+
+  it('flies a level line over the bump, its rider on it, neither dipping', async () => {
+    await stageWith([dwarf], [eagle]);
+    for (const t of [0.25, 0.5, 0.75]) {
+      stage.update(t, AMBIENT, 20);
+      expect(beastObject().position.y, `eagle at ${t}`).toBeCloseTo(1.5, 6);
+      expect(figure('dwarf').position.y, `dwarf at ${t}`).toBeCloseTo(2.9, 6);
+    }
+  });
+
+  it('draws no dark under it high up, and opens no door for it', async () => {
+    await stageWith([dwarf, track('bilbo', key(0, 4, 0, 'idle'))], [eagle]);
+    stage.update(0.25, AMBIENT, 20);
+    expect(shadows().map((s) => s.x)).toEqual([4]);
+    expect(atDoors.map((p) => p.x)).toEqual([4]);
+  });
+
+  it('keeps a beast on the ground the way it was: its dark is under it', async () => {
+    await stageWith([], [{ id: 'pony', model: 'data/models/props/pony/pony.glb', keyframes: [{ t: 0, x: 3, z: 0 }, { t: 1, x: 3, z: 1 }] }]);
+    stage.update(0.5, AMBIENT, 20);
+    expect(shadows().map((s) => s.x)).toEqual([3]);
   });
 });

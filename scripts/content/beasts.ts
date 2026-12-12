@@ -15,7 +15,7 @@ const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !
 export interface BeastContext {
   error(msg: string): void;
   keys(o: Obj, allowed: string[], what: string): void;
-  /** A `model:` value under assets/props/, checked and copied; undefined after reporting why not. */
+  /** A `model:` value under assets/props/ or characters/, checked and copied; undefined after reporting why not. */
   model(v: unknown, what: string): string | undefined;
   /** Who is in the event. */
   cast: readonly string[];
@@ -54,12 +54,20 @@ export function readBeasts(C: BeastContext, v: unknown, tracks: Track[]): { beas
       if (!isObj(k) || typeof k.t !== 'number' || typeof k.x !== 'number' || typeof k.z !== 'number') { C.error(`${what}: needs t, x, z`); return; }
       if (k.t < lt || k.t < 0 || k.t > 1) C.error(`${what}: t must rise from 0 to 1`);
       lt = k.t;
-      C.keys(k, ['t', 'x', 'z', 'y', 'look'], what);
+      C.keys(k, ['t', 'x', 'z', 'y', 'look', 'action'], what);
+      // A beast walks or stands as its keyframes move it; the one thing it says is that it flies (#290).
+      if (k.action !== undefined && k.action !== 'fly') { C.error(`${what}.action: only "fly" (a beast walks or stands as its keyframes move it)`); return; }
       if (k.y !== undefined && !(typeof k.y === 'number' && k.y >= -1 && k.y <= 4)) C.error(`${what}.y: expected a height in tile units, -1 to 4`);
       const l = k.look;
       const look = isObj(l) && typeof l.x === 'number' && typeof l.z === 'number' ? { x: l.x, z: l.z } : undefined;
       if (l !== undefined && !look) C.error(`${what}.look: expected a point on the ground, { x, z }`);
-      kfs.push({ t: k.t, x: k.x, z: k.z, ...typeof k.y === 'number' && k.y !== 0 ? { y: k.y } : {}, ...look ? { look } : {} });
+      // As for a character's track: only the keyframe a move goes to says it flies, so one that
+      // leaves the air without saying so would walk down through it.
+      const from = kfs.at(-1);
+      if (from?.action === 'fly' && (from.y ?? 0) > 0 && k.action !== 'fly' && Math.hypot(k.x - from.x, k.z - from.z) > 1e-3) {
+        C.error(`${what}: walks down from the air; a move leaving a "fly" keyframe above the ground ends on "fly" (land with a "fly" keyframe where it comes down)`);
+      }
+      kfs.push({ t: k.t, x: k.x, z: k.z, ...typeof k.y === 'number' && k.y !== 0 ? { y: k.y } : {}, ...k.action ? { action: 'fly' as const } : {}, ...look ? { look } : {} });
     });
     if (!model || !kfs.length) return;
     const beast: Beast = { id: b.id, model, ...typeof b.scale === 'number' ? { scale: b.scale } : {}, keyframes: kfs };
@@ -81,6 +89,10 @@ export function readBeasts(C: BeastContext, v: unknown, tracks: Track[]): { beas
     if (!(typeof b.saddle === 'number' && b.saddle > 0 && b.saddle <= 2)) { C.error(`${at}.saddle: how high its back is above the ground, in tile units`); return; }
     const from = b.from ?? 0;
     if (!(typeof from === 'number' && from >= 0 && from <= 1)) { C.error(`${at}.from: when they mount, 0 to 1`); return; }
+    // Where a rider is the moment they mount is where the beast is; in the middle of a flight that is not on its line.
+    if (kfs.some((k, j) => j > 0 && k.action === 'fly' && kfs[j - 1].t < from && from < k.t && (Math.hypot(k.x - kfs[j - 1].x, k.z - kfs[j - 1].z) > 1e-3 || (k.y ?? 0) !== (kfs[j - 1].y ?? 0)))) {
+      C.error(`${at}.from: they mount at one of its keyframes, not in the middle of a flight`); return;
+    }
     const i0 = out.findIndex((tr) => tr.characterId === rider);
     const own = i0 < 0 ? [] : out[i0].keyframes;
     if (own.some((k) => k.t >= from)) { C.error(`${at}.rider: "${rider}" mounts at t = ${from}, and from then the beast says where they are; remove their keyframes from then on`); return; }
@@ -89,7 +101,7 @@ export function readBeasts(C: BeastContext, v: unknown, tracks: Track[]): { beas
     const y = sitY(b.saddle, body, who.scale ?? 1);
     const way = { characterId: beast.id, keyframes: kfs };
     const mount = (k: Keyframe): Keyframe => ({
-      t: k.t, x: k.x, z: k.z, y: round(y + (k.y ?? 0)), action: 'sit', mounted: true, ...k.look ? { look: k.look } : {},
+      t: k.t, x: k.x, z: k.z, y: round(y + (k.y ?? 0)), action: 'sit', mounted: true, ...k.action === 'fly' ? { flown: true } : {}, ...k.look ? { look: k.look } : {},
     });
     // Where the beast is as they mount, facing as it faces (a moment of no length: no turn left
     // over from their own steps once they are up).
