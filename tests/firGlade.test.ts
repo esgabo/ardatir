@@ -41,16 +41,17 @@ describe('the fir glade kit', () => {
       const part = scene.getObjectByName(name)!;
       const meshes: THREE.Mesh[] = [];
       part.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
-      expect(meshes.map((m) => (m.material as THREE.Material).name).sort(), name).toEqual(['glow-fire', 'painted']);
+      expect(meshes.map((m) => (m.material as THREE.Material).name).sort(), name).toEqual(['glow-fire-tongue', 'painted']);
       expect(scene.getObjectByName(`fx-fire-${name.slice(5)}`)?.parent?.name, name).toBe(name);
     }
   });
 
-  it('sets the firs alight one after another and shows the wood only from the piling', () => {
+  it('sets the firs alight one after another, wholly ablaze before the eagles lift anyone, with the wood hidden until the piling', () => {
     const at = (t: number, part: string) => kitAt(event.kit, t).get(part) ?? 0;
     for (const part of FIRS) expect([at(0.2, part), at(0.7, part)], part).toEqual([0, 1]);
-    expect(at(0.45, FIRS[0])).toBe(1);
-    expect(at(0.4, FIRS[7])).toBe(0);
-    expect([at(0.1, 'sink-wood'), at(0.5, 'sink-wood')]).toEqual([0, 1]);
+    for (const part of FIRS) expect(at(0.53, part), part).toBe(1);
+    expect(at(0.42, FIRS[7])).toBe(0);
+    // a sink part at 1 is sunk: hidden until the piling, then shown
+    expect([at(0.1, 'sink-wood'), at(0.5, 'sink-wood')]).toEqual([1, 0]);
   });
 });
