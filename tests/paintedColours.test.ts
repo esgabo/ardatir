@@ -1,0 +1,160 @@
+// What every kit's painted parts read as, packed (#410). `kit.Painted` used to write already-linear colours
+// into a byte colour layer, which Blender keeps as sRGB and the exporter converts to linear again, so every
+// painted part (a tile's terrain and earth sides, the lids, the burnable and sinking parts) was drawn about
+// ten times darker than its script says; the looks Gabriel signed off were tuned against that. The layer is
+// float now (#412) and `kit.tuned` carries the old tone on purpose, so the packed colours are what they were:
+// this table is the signed-off look, measured on the kits as they stood before the fix (the mean linear
+// colour of each part's vertices), and a part that drifts from it, brighter or darker, fails. Mirkwood
+// is the one kit that is not the old look throughout: its crowns, canopy, feast and ground are the
+// corrected colours of #292 (the canopy was black blocks), and only its earth sides are the old tone, so
+// they match every other tile's.
+import fs from 'node:fs';
+import path from 'node:path';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { describe, expect, it } from 'vitest';
+
+const root = path.resolve(import.meta.dirname, '..');
+
+type Rgb = [number, number, number];
+
+/** Mean linear colour of the vertices of each painted part, by the node the part is named for. */
+async function painted(file: string): Promise<Record<string, Rgb>> {
+  const bytes = fs.readFileSync(path.join(root, file));
+  const gltf = await new GLTFLoader()
+    .setMeshoptDecoder(MeshoptDecoder)
+    .parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer, '');
+  const sums: Record<string, { sum: Rgb; n: number }> = {};
+  gltf.scene.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    const c = mesh.isMesh ? mesh.geometry.getAttribute('color') : undefined;
+    if (!c) return;
+    let part = mesh as THREE.Object3D;
+    while (part.parent && part.parent !== gltf.scene) part = part.parent;
+    const s = (sums[part.name] ??= { sum: [0, 0, 0], n: 0 });
+    for (let i = 0; i < c.count; i++) for (let k = 0; k < 3; k++) s.sum[k] += c.getComponent(i, k);
+    s.n += c.count;
+  });
+  return Object.fromEntries(Object.entries(sums).map(([k, s]) => [k, s.sum.map((v) => v / s.n) as Rgb]));
+}
+
+const SIGNED_OFF: Record<string, Record<string, Rgb>> = {
+  'assets/kits/shire/bag-end.glb': {
+    'cover-hill': [0.0439, 0.1311, 0.0080],
+    hill: [0.0645, 0.0329, 0.0063],
+    plinth: [0.0842, 0.0339, 0.0116],
+    terrain: [0.0603, 0.1365, 0.0081],
+  },
+  'assets/kits/beorn/beorns-house.glb': {
+    plinth: [0.0821, 0.0318, 0.0124],
+    'sink-flowers': [0.3157, 0.1964, 0.1605],
+    terrain: [0.0375, 0.0882, 0.0081],
+  },
+  'assets/kits/elvenking-halls/elvenkings-halls.glb': {
+    'cover-cellar': [0.0416, 0.0381, 0.0242],
+    'cover-cells': [0.0368, 0.0379, 0.0190],
+    'cover-hall': [0.0429, 0.0403, 0.0244],
+    plinth: [0.0354, 0.0284, 0.0194],
+    'sink-keys': [0.0039, 0.0039, 0.0000],
+    terrain: [0.0269, 0.0241, 0.0163],
+  },
+  'assets/kits/eyrie/fir-glade.glb': {
+    'burn-firs-1': [0.0045, 0.0185, 0.0032],
+    'burn-firs-2': [0.0053, 0.0207, 0.0035],
+    'burn-firs-3': [0.0051, 0.0210, 0.0032],
+    'burn-firs-4': [0.0050, 0.0187, 0.0035],
+    'burn-firs-5': [0.0048, 0.0204, 0.0032],
+    'burn-firs-6': [0.0056, 0.0212, 0.0035],
+    'burn-firs-7': [0.0045, 0.0185, 0.0032],
+    'burn-firs-8': [0.0053, 0.0207, 0.0035],
+    plinth: [0.0792, 0.0314, 0.0128],
+    'sink-wood': [0.0179, 0.0073, 0.0017],
+    terrain: [0.0307, 0.0237, 0.0101],
+  },
+  'assets/kits/mirkwood/forest-gate.glb': {
+    plinth: [0.0914, 0.0329, 0.0114],
+    'sink-packs': [0.0517, 0.0141, 0.0039],
+    'sink-watcher': [0.0000, 0.0000, 0.0000],
+    terrain: [0.0598, 0.1205, 0.0089],
+  },
+  'assets/kits/goblin-town/goblin-town.glb': {
+    'cover-cave': [0.1433, 0.1381, 0.1253],
+    'cover-cavern': [0.0958, 0.0820, 0.0632],
+    plinth: [0.0541, 0.0391, 0.0259],
+    'sink-crack': [0.0265, 0.0216, 0.0152],
+    terrain: [0.0562, 0.0403, 0.0267],
+  },
+  'assets/kits/gollums-lake/gollums-lake.glb': {
+    plinth: [0.0233, 0.0187, 0.0152],
+    'sink-boat-islet': [0.0356, 0.0138, 0.0059],
+    'sink-boat-landing': [0.0356, 0.0138, 0.0059],
+    'sink-daylight': [0.0942, 0.1090, 0.1167],
+    terrain: [0.0232, 0.0201, 0.0171],
+  },
+  'assets/kits/shire/green-dragon.glb': {
+    banks: [0.0589, 0.1453, 0.0092],
+    plinth: [0.0914, 0.0350, 0.0100],
+    terrain: [0.0881, 0.1095, 0.0127],
+    water: [0.0039, 0.0450, 0.1363],
+  },
+  'assets/kits/rivendell/last-homely-house.glb': {
+    cliff: [0.1056, 0.0862, 0.0545],
+    plinth: [0.0800, 0.0320, 0.0124],
+    terrain: [0.0983, 0.1430, 0.0443],
+    water: [0.0062, 0.0659, 0.1667],
+  },
+  'assets/kits/mirkwood/mirkwood.glb': {
+    'cover-canopy': [0.0165, 0.0392, 0.0173],
+    crowns: [0.0165, 0.0392, 0.0173],
+    plinth: [0.0923, 0.0337, 0.0117],
+    'sink-feast': [0.4479, 0.3607, 0.2326],
+    terrain: [0.0655, 0.0567, 0.0249],
+  },
+  'assets/kits/bree/prancing-pony.glb': {
+    plinth: [0.0858, 0.0323, 0.0120],
+    terrain: [0.0684, 0.1269, 0.0144],
+  },
+  'assets/kits/trollshaws/trolls-camp.glb': {
+    crag: [0.0522, 0.0406, 0.0275],
+    plinth: [0.0801, 0.0331, 0.0121],
+    terrain: [0.0619, 0.0336, 0.0097],
+  },
+};
+
+// One code of an 8-bit colour is 0.0039: the packer keeps colours in bytes, so that is the least a part
+// can move without anything having changed. A part that was drawn through a second conversion, or
+// through none, is out by a factor of ten.
+const within = (got: number, want: number) => Math.abs(got - want) <= 0.004 + 0.03 * want;
+
+describe('the painted parts of every kit keep the look that was signed off', () => {
+  for (const [file, parts] of Object.entries(SIGNED_OFF)) {
+    it(`${file}: every painted part is listed, and its colours are the signed-off ones`, async () => {
+      const got = await painted(file);
+      expect(Object.keys(got).sort(), 'a painted part with no row here, or a row with no part').toEqual(Object.keys(parts).sort());
+      for (const [name, want] of Object.entries(parts)) {
+        for (let k = 0; k < 3; k++) {
+          expect(within(got[name][k], want[k]), `${file} ${name} channel ${'rgb'[k]}: ${got[name][k].toFixed(4)}, signed off ${want[k]}`).toBe(true);
+        }
+      }
+    });
+  }
+
+  it('every kit in assets/ is in the table', () => {
+    const kits: string[] = [];
+    const walk = (dir: string) => {
+      for (const e of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+        if (e.isDirectory()) walk(`${dir}/${e.name}`);
+        else if (e.name.endsWith('.glb')) kits.push(`${dir}/${e.name}`);
+      }
+    };
+    walk('assets/kits');
+    expect(kits.sort()).toEqual(Object.keys(SIGNED_OFF).sort());
+  });
+
+  it('kit.py writes a float colour layer, as the exporter reads one as linear', () => {
+    const kit = fs.readFileSync(path.join(root, 'scripts/models/blender/kit.py'), 'utf8');
+    expect(kit).toMatch(/layers\.float_color\.new\(/);
+    expect(kit).not.toMatch(/layers\.color\.new\(/);
+  });
+});
