@@ -355,10 +355,10 @@ def in_cellar(x, z):
     return z >= 0.05 and group_sd([CELLAR, HALL_CELLAR], x, z) < 0.9 and group_sd(OUTSIDE + [RIVER, BAY], x, z) > 0.2
 
 
-def painted_part(name, parts):
+def painted_part(name, parts, tuned=True):
     """Parts of many colours as one painted mesh: a part the site hides is drawn as exported, so
     each material of it would be a draw call of its own."""
-    painted = Painted(tuned=True)
+    painted = Painted(tuned=tuned)       # `tuned=False` for a composite of flat materials that stands beside flat ones (#410)
     for part in parts:
         colour = tuple(part.mat.diffuse_color[:3])
         for face in part.bm.faces:
@@ -599,7 +599,7 @@ def cells():
                 bx((gx, y + ry, edge), (0.4, 0.06, 0.06), OAK_DARK)
             bx((gx + 0.12, y + 0.62, edge + 0.04), (0.08, 0.1, 0.03), LAMP_IRON)             # the lock
             out_of()
-            doors.append(painted_part(f"sink-door-{'n' if dirn > 0 else 's'}{k}", shut))
+            doors.append(painted_part(f"sink-door-{'n' if dirn > 0 else 's'}{k}", shut, tuned=False))
             bx((xc, y + 0.04, (edge + back) / 2 + 0.15 * dirn), (0.5, 0.08, 0.5), STRAW if n % 2 else STRAW_DARK)
             if n % 3 == 0:
                 cyl((xc + 0.2, y, back + 0.3 * dirn), 0.07, 0.14, OAK_DARK, sides=6)
@@ -618,7 +618,7 @@ def cells():
         bx((4.97, y + ry, -3.52), (0.04, 0.07, 0.74), GRATE)
     bx((4.95, y + 0.55, -3.3), (0.03, 0.12, 0.1), LAMP_IRON)                         # the lock
     out_of()
-    doors.append(painted_part('sink-door-thorin', shut))
+    doors.append(painted_part('sink-door-thorin', shut, tuned=False))
     return doors
     bx((6.0, y + 0.03, -3.4), (1.1, 0.06, 1.2), STRAW)
     bx((6.55, y + CURB / 2, -3.4), (0.12, CURB, 2.6), CELL_STONE)                  # the east wall, camera's side: a curb

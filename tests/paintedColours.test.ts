@@ -12,6 +12,8 @@
 //     only its earth sides are in the old tone, so they match every other tile's.
 //   * the fir glade's burning firs and its heaps of wood: the rim firs beside them are flat materials of the
 //     same greens, and the ring was a tenth as bright (review of PR 414).
+//   * the Elvenking's cell doors (#293): barred leaves of the kit's own flat oak and iron, shown beside flat
+//     oak and iron posts, so they are the colours their script states.
 //   * Gollum's two moored boats: they swap with `gollum-boat.glb`, so they are the model's own hull colours.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -62,6 +64,19 @@ const BEFORE_410: Record<string, Record<string, Rgb>> = {
     'cover-hall': [0.0429, 0.0403, 0.0244],
     plinth: [0.0354, 0.0284, 0.0194],
     'sink-keys': [0.0039, 0.0039, 0.0000],
+    'sink-door-n0': [0.0614, 0.0405, 0.0301],
+    'sink-door-n1': [0.0614, 0.0405, 0.0301],
+    'sink-door-n2': [0.0614, 0.0405, 0.0301],
+    'sink-door-n3': [0.0614, 0.0405, 0.0301],
+    'sink-door-n4': [0.0614, 0.0405, 0.0301],
+    'sink-door-n5': [0.0614, 0.0405, 0.0301],
+    'sink-door-s0': [0.0614, 0.0405, 0.0301],
+    'sink-door-s1': [0.0614, 0.0405, 0.0301],
+    'sink-door-s2': [0.0614, 0.0405, 0.0301],
+    'sink-door-s3': [0.0614, 0.0405, 0.0301],
+    'sink-door-s4': [0.0614, 0.0405, 0.0301],
+    'sink-door-s5': [0.0614, 0.0405, 0.0301],
+    'sink-door-thorin': [0.0569, 0.0461, 0.0392],
     terrain: [0.0269, 0.0241, 0.0163],
   },
   'assets/kits/eyrie/fir-glade.glb': {
