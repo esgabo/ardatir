@@ -148,9 +148,11 @@ describe('the kit events on their ground', () => {
       for (const track of e.tracks) {
         for (const t of SAMPLES) {
           const p = samplePose(track, t);
-          // (A flier hanging in the air is not standing in anything: the rescue's eagles hover among
-          // the firs' boughs by necessity, and its own test holds them clear of the trunks.)
-          if (p.moving || !onTile(p) || p.action === 'sit' || p.action === 'play' || p.action === 'fly') continue;
+          if (p.moving || !onTile(p) || p.action === 'sit' || p.action === 'play') continue;
+          // (The Lord of the Eagles hanging in the air is not standing in anything: the rescue's
+          // eagles hover among the firs' boughs by necessity, and that scene's own test holds them
+          // clear of the trunks. Any other event's flier is checked like everyone.)
+          if (p.action === 'fly' && e.id === 'rescued-by-the-eagles') continue;
           // Bilbo looks out of his own round door, with the bank of the hole in front of him.
           if (e.id === 'bilbo-runs-to-the-green-dragon' && track.characterId === 'bilbo' && t < 0.2) continue;
           const kit = kits.get(e.set!)!;

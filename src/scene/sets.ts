@@ -50,6 +50,19 @@ const TILT = (8 * Math.PI) / 180;
 /** A burning part's own light on its flames, against the hearth's full 2 (`fireAt`). */
 const BLAZE = 2;
 
+/**
+ * How big a burning part's flames stand at an amount. They rise from their foot but keep their
+ * footprint, so a part half-burnt has tongues on its lower boughs and not a smaller copy of the
+ * whole shrunk towards its trunk (#290: a tree half-burnt must still be seen to burn).
+ */
+export function flameSize(burn: number): { across: number; up: number } {
+  return { across: 0.8 + 0.2 * burn, up: 0.8 + 0.2 * burn };
+}
+/** How much of a flame's glow a part has at an amount: a half-burnt part already shines. */
+export function flameGlow(burn: number): number {
+  return burn > 0 ? 0.55 + 0.45 * burn : 0;
+}
+
 /** The parts a thing of the kit belongs to, itself counted: the names that burn it and sink it. */
 interface Parted { burn: string[]; sink: string[] }
 
@@ -252,8 +265,10 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
     const toParent = o.parent!.matrixWorld.clone().invert();
     o.matrixAutoUpdate = false;
     const about = new THREE.Matrix4(), back = new THREE.Matrix4().makeTranslation(pivot.clone().negate());
-    return (turn: THREE.Quaternion, scale: number, drop: number) => {
-      about.compose(new THREE.Vector3(pivot.x, pivot.y - drop, pivot.z), turn, new THREE.Vector3().setScalar(scale));
+    const size = new THREE.Vector3();
+    return (turn: THREE.Quaternion, scale: number | { across: number; up: number }, drop: number) => {
+      if (typeof scale === 'number') size.setScalar(scale); else size.set(scale.across, scale.up, scale.across);
+      about.compose(new THREE.Vector3(pivot.x, pivot.y - drop, pivot.z), turn, size);
       o.matrix.multiplyMatrices(toParent, about).multiply(back).multiply(built);
       o.matrixWorldNeedsUpdate = true;
     };
@@ -312,7 +327,7 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
       const hearth = fireAt(light, room);
       for (const f of flames) {
         const burn = burnt(f.over);
-        f.move(upright, 0.2 + 0.8 * burn, 0);
+        f.move(upright, flameSize(burn), 0);
       }
       const flare = 0.85 + 0.15 * Math.sin(ambient * 9.1) * Math.sin(ambient * 5.3 + 1);
       for (const { mesh, over, covered, shadow, mats, flame } of surfaces) {
@@ -328,7 +343,7 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
           if (over.sink.length) mat.opacity = (covered ? mat.opacity : 1) * fade;
           const blazing = kind === 'fire' && over.burn.length > 0;
           if (over.burn.length && !blazing) mat.color.copy(color).lerp(CHAR, CHARRED * burn);
-          if (blazing) mat.emissiveIntensity = glow * BLAZE * burn * flare;
+          if (blazing) mat.emissiveIntensity = glow * BLAZE * flameGlow(burn) * flare;
           else if (kind === 'fire') mat.emissiveIntensity = glow * hearth.emissive * flare;
           else if (kind === 'lamp') mat.emissiveIntensity = glow * light.lamps * 1.6 * (1 - burn);
         }

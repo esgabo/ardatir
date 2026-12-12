@@ -11,15 +11,17 @@
 #   reunion (0-0.2): on the slope Gandalf and the dwarves argue in a ring; Bilbo, unseen (#251),
 #     walks in from the west edge, stands in their midst and takes the Ring off.
 #   wargs (0.2-0.364): the wargs (a large army) come in from the east; the fourteen run for the firs,
-#     those furthest east first, and climb: two to a tree on the far and side-on firs (the near ones
-#     hide their sitters from the camera), Dori alone on the tree Bilbo shares, lower down on its
-#     other side; everybody is up by 0.36.
+#     those furthest east first, and climb: two to a tree on all eight firs, Dori alone on the tree
+#     Bilbo shares, lower down on its other side; everybody is up by 0.36. Fili and Kili (fir 3) and
+#     Bombur (fir 2) are in the two firs nearest the camera, so their trunks and boughs hide them
+#     from the staged angle for much of the time; they are seen again as the eagles lift them.
 #   fire (0.364-0.479): the goblins (a medium army) come in from the west, circle the ring and pile the
 #     wood (hidden until piled, 0.4); each fir catches in turn from 0.406 and burns up (ch. 6: they
 #     are only part-burnt, about 0.3 to 0.75, when the eagles lift anyone, and wholly ablaze by 0.74).
 #   eagles (0.479-0.658): the Lord of the Eagles takes Gandalf first (0.505); thirteen eagles, the
 #     Lord's model smaller, take the dwarves one each, in five rounds, each along its own line in from
-#     off the tile and out again; Bilbo is lifted with Dori, hanging behind and below him.
+#     off the tile and out again; Bilbo is carried across to Dori's eagle
+#     as it hovers and hangs under its body, his head at its talons, by Dori's feet.
 #   eyrie (0.658-0.853): the tile is empty of the company; the wargs and goblins leave (0.74) and the
 #     firs burn on to the dawn; the camera lifts. The night on the ledge is told only.
 #   carrock (0.853-1): wider and to the east as the morning comes up; nothing of the company is left
@@ -38,10 +40,11 @@
 #   carry a rider that way. Each eagle hangs just inside its tree for 0.012 of t beside the dwarf and
 #   takes him on its back in an instant (a cut; no glide through the bough).
 #
-# Given up, and why: Bilbo hangs behind and below Dori's eagle but has no clip for hanging (a model
-#   limit: he sits, as a carried figure does); the eagles hang among the boughs, which they cannot
-#   help, so only their path to each tree is kept clear of every trunk; the sitters in the near firs
-#   are partly hidden by them from the staged angle (an effect of the kit's ring). What is left
+# Given up, and why: Bilbo has no clip for hanging from Dori's legs (a model limit: he is drawn
+#   sitting, as a carried figure is, under the eagle: a `hang` clip on the hobbit rig is a follow-up);
+#   the eagles hang among the boughs, which they cannot help, so only their path to each tree is kept
+#   clear of every trunk; the sitters in the near firs are partly hidden by them from the staged angle
+#   (an effect of the kit's ring, named above). What is left
 #   to `status: animated` is the sign-off (docs/ART.md, "Scene review") and the recordings,
 #   which are current for these words and wait for the one session (#243) like the others.
 stage: diorama
@@ -109,7 +112,14 @@ camera:
   - { t: 0.19, x: -4.9, z: 2.7, width: 10, portrait: 7 }
   - { t: 0.25, x: -1.0, z: 1.0, width: 11, portrait: 8.5 }
   - { t: 0.3, x: 0.3, z: 0.4, width: 11.5, portrait: 9.5 }
-  - { t: 0.7, x: 0.3, z: 0.4, width: 12, portrait: 10 }
+  - { t: 0.48, x: 0.3, z: 0.4, width: 12, portrait: 10 }
+  # the eagles passage closes on whoever is being lifted, on a phone most of all: the Lord and Gandalf at
+  # the east of the ring, then Dori and Bilbo (the lift of the last round) at the south-east
+  - { t: 0.5, x: 1.2, z: -0.2, width: 12.5, portrait: 8 }
+  - { t: 0.56, x: 1.2, z: -0.6, width: 12.5, portrait: 8 }
+  - { t: 0.6, x: 1.6, z: -2.0, width: 13.5, portrait: 5.8 }
+  - { t: 0.665, x: 1.6, z: -2.0, width: 13.5, portrait: 5.8 }
+  - { t: 0.72, x: 0.3, z: 0.4, width: 12, portrait: 10 }
   - { t: 0.853, x: 1.5, z: 0.6, width: 15, portrait: 12 }
   - { t: 1, x: 3, z: 1, width: 16, portrait: 13 }
 tracks:
@@ -243,12 +253,11 @@ tracks:
       - { t: 0.247, x: -0.5, z: -2.5, action: run }
       - { t: 0.255, x: 0.89, z: -3.15, action: run }
       - { t: 0.261, x: 1.39, z: -3.15, y: 0.81, action: sit, look: { x: 0.3, z: 0.2 }, thought: { en: "Wolves! Thank goodness Dori hauled me up.", es: "¡Lobos! Menos mal que Dori me subió." } }
-      - { t: 0.634, x: 1.39, z: -3.15, y: 0.81, action: sit }
-      - { t: 0.636, x: 0.4, z: -2.6, y: 0.71, action: sit }
-      - { t: 0.637, x: 1.45, z: -1.22, y: 1.31, action: sit, look: { x: 2.26, z: -2.65 } }
-      - { t: 0.646, x: 3.1, z: -3.73, y: 3.85, action: sit, thought: { en: "Higher than any tree. I am not going to look down.", es: "Más alto que cualquier árbol. No voy a mirar abajo." } }
-      - { t: 0.664, x: 6.23, z: -8.49, y: 3.15, action: sit }
-      - { t: 0.665, x: 6.23, z: -8.49, y: 3.15, action: idle }
+      - { t: 0.624, x: 1.39, z: -3.15, y: 0.81, action: sit }
+      - { t: 0.637, x: 2.05, z: -2.14, y: 0.44, action: sit, look: { x: 2.26, z: -2.65 } }
+      - { t: 0.646, x: 3.7, z: -4.65, y: 1.8, action: sit, thought: { en: "Higher than any tree. I am not going to look down.", es: "Más alto que cualquier árbol. No voy a mirar abajo." } }
+      - { t: 0.664, x: 6.83, z: -9.41, y: 2.3, action: sit }
+      - { t: 0.665, x: 6.83, z: -9.41, y: 2.3, action: idle }
   - characterId: lord-of-the-eagles
     keyframes:
       - { t: 0, x: 10.5, z: -0.66, y: 2.2, action: fly }
