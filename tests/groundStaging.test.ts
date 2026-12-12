@@ -725,9 +725,10 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
   // its event out of this list; nothing else leaves it.
   const AWAITING_STAGING = [
   'rescued-by-the-eagles', // #290
+  'spiders-of-mirkwood', // #292
 ];
 
-  // The list is for what is off pace and nobody has retimed yet. When #290 stages the rescue,
+  // The list is for what is off pace and nobody has retimed yet. When #290 stages the rescue (or #292 the spiders),
   // this fails: delete the id from AWAITING_STAGING (and this guard with it, if it is empty).
   it.each(AWAITING_STAGING)('%s is still a kit event and still off pace: take it off AWAITING_STAGING once it is staged', (id) => {
     expect(events.map((e) => e.id)).toContain(id);
