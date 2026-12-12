@@ -585,7 +585,7 @@ def cells():
     for s in (-1, 1):
         bx((5.05, y + 0.5, -3.4 + s * 0.62), (0.22, 1.0, 0.26), HALL_STONE_DARK)     # low posts: the camera sees over them
     bx((5.05, y + 1.05, -3.4), (0.22, 0.12, 1.5), HALL_STONE_DARK)                  # a sill-high bar across
-    bx((5.0, y + 0.7, -3.88), (0.08, 1.4, 0.54), OAK_DARK)                    # the door, open against the post
+    bx((5.0, y + 0.55, -3.88), (0.08, 1.1, 0.54), OAK_DARK)                   # the door, open against the post, as high as the posts and the bar
     for q in range(4):
         bx((5.0, y + 0.55, -3.0 + 0.1 * q - 0.15), (0.03, 1.1, 0.03), GRATE)
     bx((6.0, y + 0.03, -3.4), (1.1, 0.06, 1.2), STRAW)

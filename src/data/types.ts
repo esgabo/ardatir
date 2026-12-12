@@ -598,6 +598,8 @@ export interface Army {
   size: ArmySize;
   /** A gathering rather than a host (guests, townsfolk): no spears, and bare heads for helms. */
   unarmed?: boolean;
+  /** Foot soldiers in ranks this many across (a file, to go where a block would not fit); default a block wider than deep. */
+  abreast?: number;
   keyframes: ArmyKeyframe[];
 }
 
