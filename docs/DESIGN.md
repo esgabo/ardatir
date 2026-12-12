@@ -1394,6 +1394,19 @@ ground cannot say is that a character is standing **on** something the kit built
   glide, turn or cross-fade: the rider stands at the beast's flank until `from`, and in that
   instant is on its back, facing as it does. Horses with riders elsewhere (the
   Elvenking's hunt, Gandalf's) can use the same list.
+- **A beast may fly** (#290): the same list carries what flies and has a rider: its keyframes
+  say `action: fly` (the only action a beast keyframe may say; the model may be under `props/` or
+  `characters/`, so the rescue's eagles are the Lord of the Eagles' own model at a smaller `scale`).
+  The build writes the rider's keyframes from the beast's as for a pony and marks the ones a flight
+  arrives at `flown`, so the rider takes the beast's straight line through the air instead of
+  following the ground; it refuses a beast that goes from the air to the ground without a `fly`
+  keyframe, and a rider who mounts in the middle of a flight (`from` is at a keyframe). A flying
+  beast's dark thins out with its height, as a flier's does, and it opens no door. The pony's
+  parts in `tests/groundStaging.test.ts` are not asked of a flier: a hovering eagle among a fir's
+  boughs is held clear of the trunks by its own scene's test instead. Thirteen eagles for thirteen
+  dwarves are beasts rather than thirteen more characters, who would crowd the lanes and *Lives*
+  with creatures nobody follows; Gandalf's carrier, the Lord, is a character (docs/MODELS.md,
+  "Riders").
 - **Pace** (#222, #252): in the kit events walks are 1.0 to 1.6 m/s and runs 1.6 to 4.5, on the
   muted clock and on each recording (`tests/groundStaging.test.ts`). Flights have no band.
 - **Facing is `look`** (#108): a keyframe may name a point on the ground to face from then on.
