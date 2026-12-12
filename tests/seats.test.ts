@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
 import { parseModel, type Model } from '../src/scene/models.ts';
-import { SIT_HIP, sitY } from '../src/scene/seats.ts';
+import { SIT_HIP, seatBody, sitY } from '../src/scene/seats.ts';
 import { vertices } from './helpers/model.ts';
 
 const DWARVES = ['thorin', 'balin', 'dwalin', 'fili', 'kili', 'dori', 'nori', 'ori', 'oin', 'gloin', 'bifur', 'bofur', 'bombur'];
@@ -249,5 +249,13 @@ describe('the clips', () => {
     const poses = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9].map(at);
     const moved = Math.max(...poses.flatMap((p) => p.map((v, i) => Math.abs(v - poses[0][i]))));
     expect(moved).toBeGreaterThan(0.02);
+  });
+});
+
+describe('who has a seat to ride on (#291)', () => {
+  it('a wizard sits as a man does, an elf has no seat', () => {
+    expect(seatBody('wizard')).toBe('tallfolk');
+    expect(seatBody('hobbit')).toBe('hobbit');
+    expect(seatBody('elf')).toBeUndefined();
   });
 });

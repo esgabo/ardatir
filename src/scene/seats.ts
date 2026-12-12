@@ -16,6 +16,15 @@ export const FIGURE_HEIGHT = 0.82;
 export const SIT_HIP = { hobbit: 0.2, dwarf: 0.2, tallfolk: 0.25, troll: 0.14, gollum: 0.2, goblin: 0.17 } as const;
 
 /**
+ * Which body's seat a character of this kind sits on, if it has one: the rigs' own, and a wizard's
+ * is a man's (`wizard_rig.py` makes `SIT_HIP.tallfolk`, #291).
+ */
+export function seatBody(kind: string): keyof typeof SIT_HIP | undefined {
+  if (kind === 'wizard') return 'tallfolk';
+  return Object.hasOwn(SIT_HIP, kind) ? kind as keyof typeof SIT_HIP : undefined;
+}
+
+/**
  * The `y` that seats a figure: the seat's height above the walkable ground, less its seated hip
  * height. `scale` is the character's (`Character.scale`); everything is in tile units.
  */
