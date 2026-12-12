@@ -31,9 +31,9 @@ describe('the forest gate kit', () => {
 
   it('puts the packs down at the unloading and takes them up at the setting off, in an instant each', () => {
     const at = (t: number, part: string) => kitAt(event.kit, t).get(part) ?? 0;
-    expect([at(0.1, 'sink-packs'), at(0.2, 'sink-packs'), at(0.5, 'sink-packs'), at(0.77, 'sink-packs'), at(0.79, 'sink-packs')])
+    expect([at(0.1, 'sink-packs'), at(0.27, 'sink-packs'), at(0.5, 'sink-packs'), at(0.77, 'sink-packs'), at(0.78, 'sink-packs')])
       .toEqual([1, 0, 0, 0, 1]);
-    expect(at(0.1, 'sink-packs') + at(0.2, 'sink-packs')).toBe(1);   // no rise in between
+    expect(at(0.1, 'sink-packs') + at(0.27, 'sink-packs')).toBe(1);   // no rise in between
   });
 
   it('shows Beorn’s shape for the unloading only, not through the edge passage', () => {

@@ -11,11 +11,13 @@
 # Order: passage by passage (tests/gandalf-leaves-the-company.test.ts).
 #   edge: the company walks in from the near corner, a knot with the three ponies, and Gandalf leading
 #     his horse; they halt on the trampled ground west of the path, Gandalf and his horse east of it.
-#   ponies: the packs are put down (instant, `sink-packs`) and the ponies, unled, walk back to the
-#     corner; Beorn's shape shows at the forest's edge for this passage only.
+#   ponies: Bombur, Bifur and Ori go to the ponies and unload them; the heap of packs (instant,
+#     `sink-packs`) shows as the first of them reaches it; they go back to the company and the ponies,
+#     unled, walk back to the corner; Beorn's shape shows at the forest's edge for this passage only.
 #   leaving: Gandalf, by his horse, takes leave; Thorin and Bilbo stand nearest him.
-#   warning: he mounts (a cut, `from`) and rides a little way off, turns and calls back.
-#   into: he rides out of the tile east; the packs are taken up and the company files onto the path,
+#   warning: he walks the last half-stride to his horse, mounts (a cut, `from`) and rides a little way off, turns and calls back.
+#   into: he rides off across the open grass, away from the forest; the same three go back to the heap and take the
+#     packs up (the heap goes as the first reaches it) and the company files onto the path,
 #     Thorin first, one at a time, in single file under the arch (the way in is 1.4 wide: nobody is
 #     within a shoulder of a trunk, held by a test). The last few have only begun when it ends.
 #
@@ -27,6 +29,8 @@
 #   `horse-gandalf` is `pony-grey` at `scale` 1.2 (the pony model stands in; no horse model is
 #   planned). The kit has the packs (`sink-packs`) and Beorn's shape (`sink-watcher`) only.
 #
+# Model limit: the dwarf models have no packs to shoulder, so nobody is seen carrying a load; the heap
+#   shows and goes as somebody reaches it.
 # Heard: nothing of the story's own. Pace: muted, 1.0-1.6 m/s; its recordings are stale (`leaving` was
 #   reworded), so the old takes' clock stands in (OLD_TAKES in tests/groundStaging.test.ts).
 # Gap to `animated`: the recordings only (#243).
@@ -39,10 +43,10 @@ light:
 kit:
   # The heap of packs is put down at the unloading and taken up as they go in: instants, not a rise.
   - { t: 0, part: sink-packs, amount: 1 }
-  - { t: 0.198, part: sink-packs, amount: 1 }
-  - { t: 0.198, part: sink-packs, amount: 0 }
-  - { t: 0.78, part: sink-packs, amount: 0 }
-  - { t: 0.78, part: sink-packs, amount: 1 }
+  - { t: 0.2593, part: sink-packs, amount: 1 }   # Ori reaches the ponies with the first load
+  - { t: 0.2593, part: sink-packs, amount: 0 }
+  - { t: 0.772, part: sink-packs, amount: 0 }    # Bombur is back at the heap to take them up
+  - { t: 0.772, part: sink-packs, amount: 1 }
   # Beorn, a dark shape at the forest's edge, for the unloading (the ponies passage) only.
   - { t: 0, part: sink-watcher, amount: 1 }
   - { t: 0.198, part: sink-watcher, amount: 1 }
@@ -93,23 +97,23 @@ beasts:
     scale: 0.8
     keyframes:
       - { t: 0, x: 6.80, z: 5.10 }
-      - { t: 0.0403, x: 5.20, z: 3.40 }
-      - { t: 0.26, x: 5.20, z: 3.40 }
-      - { t: 0.329, x: 7.60, z: 6.40 }
+      - { t: 0.0502, x: 5.50, z: 2.50 }
+      - { t: 0.26, x: 5.50, z: 2.50 }
+      - { t: 0.3396, x: 7.60, z: 6.40 }
   - id: pony-dun
     model: props/pony/pony-dun.glb
     keyframes:
       - { t: 0, x: 6.85, z: 4.30 }
-      - { t: 0.0379, x: 5.60, z: 2.50 }
-      - { t: 0.27, x: 5.60, z: 2.50 }
-      - { t: 0.3488, x: 7.60, z: 6.40 }
+      - { t: 0.0495, x: 5.90, z: 1.60 }
+      - { t: 0.27, x: 5.90, z: 1.60 }
+      - { t: 0.3615, x: 7.60, z: 6.40 }
   - id: pony-grey
     model: props/pony/pony-grey.glb
     keyframes:
       - { t: 0, x: 6.80, z: 3.00 }
-      - { t: 0.0263, x: 6.20, z: 1.60 }
-      - { t: 0.28, x: 6.20, z: 1.60 }
-      - { t: 0.3699, x: 7.60, z: 6.40 }
+      - { t: 0.0465, x: 5.40, z: 0.70 }
+      - { t: 0.28, x: 5.40, z: 0.70 }
+      - { t: 0.3898, x: 7.60, z: 6.40 }
 tracks:
   - characterId: thorin
     keyframes:
@@ -118,7 +122,7 @@ tracks:
       - { t: 0.38, x: 0.48, z: 0.87, action: idle, look: { x: 2.17, z: 0.45 } }
       - { t: 0.62, x: 0.48, z: 0.87, action: idle, thought: { en: "We keep our promise. Ponies back, path ahead.", es: "Cumplimos la promesa. Poneys de vuelta, sendero adelante." }, look: { x: 6.0, z: -0.7 } }
       - { t: 0.8, x: 0.48, z: 0.87, action: idle }
-      - { t: 0.8183, x: 0.94, z: 0.16, action: walk }
+      - { t: 0.8154, x: 1.06, z: 0.27, action: walk }
       - { t: 0.8759, x: -1.26, z: -2.05, action: walk }
       - { t: 0.9144, x: -3.00, z: -3.20, action: walk }
       - { t: 0.9447, x: -4.30, z: -4.20, action: walk }
@@ -130,9 +134,8 @@ tracks:
       - { t: 0.0587, x: -0.48, z: 2.32, action: idle }
       - { t: 0.38, x: -0.48, z: 2.32, action: idle, look: { x: 2.17, z: 0.45 } }
       - { t: 0.62, x: -0.48, z: 2.32, action: idle, look: { x: 6.0, z: -0.7 } }
-      - { t: 0.932, x: -0.48, z: 2.32, action: idle }
-      - { t: 0.9876, x: 0.94, z: 0.16, action: walk }
-      - { t: 1.0, x: 0.47, z: -0.32, action: walk }
+      - { t: 0.956, x: -0.48, z: 2.32, action: idle }
+      - { t: 1.0, x: 1.17, z: 0.60, action: walk }
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
     keyframes:
@@ -142,6 +145,7 @@ tracks:
       - { t: 0.43, x: 1.27, z: 1.50, action: idle, thought: { en: "Gandalf, leaving? Now?", es: "¿Gandalf se va? ¿Ahora?" }, look: { x: 2.17, z: 0.45 } }
       - { t: 0.62, x: 1.27, z: 1.50, action: idle, look: { x: 6.0, z: -0.7 } }
       - { t: 0.804, x: 1.27, z: 1.50, action: idle }
+      - { t: 0.8103, x: 1.51, z: 1.25, action: walk }
       - { t: 0.84, x: 0.35, z: 0.14, action: walk, thought: { en: "I wish I were at home with a kettle.", es: "Ojalá estuviera en casa con una tetera." } }
       - { t: 0.8893, x: -1.54, z: -1.75, action: walk }
       - { t: 0.9273, x: -3.00, z: -3.20, action: walk }
@@ -154,105 +158,114 @@ tracks:
       - { t: 0.0587, x: -0.20, z: 1.69, action: idle }
       - { t: 0.38, x: -0.20, z: 1.69, action: idle, look: { x: 2.17, z: 0.45 } }
       - { t: 0.62, x: -0.20, z: 1.69, action: idle, look: { x: 6.0, z: -0.7 } }
-      - { t: 0.816, x: -0.20, z: 1.69, action: idle }
-      - { t: 0.8481, x: 0.66, z: 0.44, action: walk }
-      - { t: 0.9054, x: -1.54, z: -1.75, action: walk }
-      - { t: 0.9434, x: -3.00, z: -3.20, action: walk }
-      - { t: 0.9737, x: -4.30, z: -4.20, action: walk }
-      - { t: 1.0, x: -5.31, z: -5.21, action: walk }
+      - { t: 0.864, x: -0.20, z: 1.69, action: idle }
+      - { t: 0.8961, x: 0.66, z: 0.44, action: walk }
+      - { t: 0.9534, x: -1.54, z: -1.75, action: walk }
+      - { t: 1.0, x: -3.37, z: -3.48, action: walk }
   - characterId: fili
     keyframes:
       - { t: 0, x: 2.49, z: 5.57, action: walk }
       - { t: 0.0587, x: 0.09, z: 3.17, action: idle }
       - { t: 0.62, x: 0.09, z: 3.17, action: idle, look: { x: 6.0, z: -0.7 } }
-      - { t: 0.932, x: 0.09, z: 3.17, action: idle }
-      - { t: 0.9757, x: 1.72, z: 1.46, action: walk }
-      - { t: 1.0, x: 0.77, z: 0.55, action: walk }
+      - { t: 0.956, x: 0.09, z: 3.17, action: idle }
+      - { t: 1.0, x: 1.71, z: 1.45, action: walk }
   - characterId: kili
     keyframes:
       - { t: 0, x: 3.16, z: 4.62, action: walk }
       - { t: 0.0587, x: 0.76, z: 2.22, action: idle }
       - { t: 0.62, x: 0.76, z: 2.22, action: idle, look: { x: 6.0, z: -0.7 } }
-      - { t: 0.86, x: 0.76, z: 2.22, action: idle }
-      - { t: 0.8899, x: 1.88, z: 1.05, action: walk }
-      - { t: 0.9137, x: 0.94, z: 0.16, action: walk }
-      - { t: 0.9713, x: -1.26, z: -2.05, action: walk }
-      - { t: 1.0, x: -2.56, z: -2.91, action: walk }
+      - { t: 0.886, x: 0.76, z: 2.22, action: idle }
+      - { t: 0.9159, x: 1.88, z: 1.05, action: walk }
+      - { t: 0.9397, x: 0.94, z: 0.16, action: walk }
+      - { t: 1.0, x: -1.39, z: -2.13, action: walk }
   - characterId: dori
     keyframes:
       - { t: 0, x: 3.16, z: 5.96, action: walk }
       - { t: 0.0587, x: 0.76, z: 3.56, action: idle }
-      - { t: 0.932, x: 0.76, z: 3.56, action: idle }
-      - { t: 0.9798, x: 2.55, z: 1.69, action: walk }
-      - { t: 1.0, x: 1.75, z: 0.93, action: walk }
+      - { t: 0.956, x: 0.76, z: 3.56, action: idle }
+      - { t: 1.0, x: 2.41, z: 1.84, action: walk }
   - characterId: nori
     keyframes:
       - { t: 0, x: 3.44, z: 5.25, action: walk }
       - { t: 0.0587, x: 1.04, z: 2.85, action: idle }
-      - { t: 0.864, x: 1.04, z: 2.85, action: idle }
-      - { t: 0.8913, x: 2.06, z: 1.78, action: walk }
-      - { t: 0.9271, x: 0.66, z: 0.44, action: walk }
-      - { t: 0.9844, x: -1.54, z: -1.75, action: walk }
-      - { t: 1.0, x: -2.14, z: -2.35, action: walk }
+      - { t: 0.888, x: 1.04, z: 2.85, action: idle }
+      - { t: 0.9153, x: 2.06, z: 1.78, action: walk }
+      - { t: 0.9511, x: 0.66, z: 0.44, action: walk }
+      - { t: 1.0, x: -1.21, z: -1.43, action: walk }
   - characterId: ori
     keyframes:
       - { t: 0, x: 4.29, z: 4.69, action: walk }
       - { t: 0.0587, x: 1.89, z: 2.29, action: idle }
-      - { t: 0.804, x: 1.89, z: 2.29, action: idle }
-      - { t: 0.8204, x: 2.50, z: 1.65, action: walk }
-      - { t: 0.8603, x: 0.94, z: 0.16, action: walk }
-      - { t: 0.9178, x: -1.26, z: -2.05, action: walk }
-      - { t: 0.9563, x: -3.00, z: -3.20, action: walk }
-      - { t: 0.9866, x: -4.30, z: -4.20, action: walk }
-      - { t: 1.0, x: -4.81, z: -4.71, action: walk }
+      - { t: 0.205, x: 1.89, z: 2.29, action: idle }
+      - { t: 0.2593, x: 4.10, z: 0.60, action: walk }
+      - { t: 0.3293, x: 4.10, z: 0.60, action: idle }
+      - { t: 0.3837, x: 1.89, z: 2.29, action: walk }
+      - { t: 0.749, x: 1.89, z: 2.29, action: idle }
+      - { t: 0.799, x: 4.10, z: 0.60, action: walk }
+      - { t: 0.84, x: 4.10, z: 0.60, action: idle }
+      - { t: 0.8744, x: 2.81, z: 1.95, action: walk }
+      - { t: 0.9222, x: 0.94, z: 0.16, action: walk }
+      - { t: 0.9798, x: -1.26, z: -2.05, action: walk }
+      - { t: 1.0, x: -2.18, z: -2.65, action: walk }
   - characterId: oin
     keyframes:
       - { t: 0, x: 3.79, z: 6.74, action: walk }
       - { t: 0.0587, x: 1.39, z: 4.34, action: idle }
-      - { t: 0.932, x: 1.39, z: 4.34, action: idle }
-      - { t: 0.976, x: 2.86, z: 2.54, action: walk }
-      - { t: 1.0, x: 1.92, z: 1.65, action: walk }
+      - { t: 0.956, x: 1.39, z: 4.34, action: idle }
+      - { t: 1.0, x: 2.86, z: 2.54, action: walk }
   - characterId: gloin
     keyframes:
       - { t: 0, x: 4.34, z: 5.84, action: walk }
       - { t: 0.0587, x: 1.94, z: 3.44, action: idle }
-      - { t: 0.864, x: 1.94, z: 3.44, action: idle }
-      - { t: 0.8951, x: 3.10, z: 2.22, action: walk }
-      - { t: 0.9503, x: 0.94, z: 0.16, action: walk }
-      - { t: 1.0, x: -0.96, z: -1.74, action: walk }
+      - { t: 0.888, x: 1.94, z: 3.44, action: idle }
+      - { t: 0.9191, x: 3.10, z: 2.22, action: walk }
+      - { t: 0.9743, x: 0.94, z: 0.16, action: walk }
+      - { t: 1.0, x: -0.04, z: -0.83, action: walk }
   - characterId: bifur
     keyframes:
       - { t: 0, x: 4.78, z: 5.32, action: walk }
       - { t: 0.0587, x: 2.38, z: 2.92, action: idle }
-      - { t: 0.808, x: 2.38, z: 2.92, action: idle }
-      - { t: 0.8192, x: 2.80, z: 2.48, action: walk }
-      - { t: 0.8737, x: 0.66, z: 0.44, action: walk }
-      - { t: 0.9311, x: -1.54, z: -1.75, action: walk }
-      - { t: 0.9691, x: -3.00, z: -3.20, action: walk }
-      - { t: 1.0, x: -4.32, z: -4.22, action: walk }
+      - { t: 0.225, x: 2.38, z: 2.92, action: idle }
+      - { t: 0.2609, x: 3.55, z: 1.50, action: walk }
+      - { t: 0.3309, x: 3.55, z: 1.50, action: idle }
+      - { t: 0.3669, x: 2.38, z: 2.92, action: walk }
+      - { t: 0.7549, x: 2.38, z: 2.92, action: idle }
+      - { t: 0.788, x: 3.55, z: 1.50, action: walk }
+      - { t: 0.834, x: 3.55, z: 1.50, action: idle }
+      - { t: 0.8567, x: 2.70, z: 2.39, action: walk }
+      - { t: 0.9088, x: 0.66, z: 0.44, action: walk }
+      - { t: 0.9662, x: -1.54, z: -1.75, action: walk }
+      - { t: 1.0, x: -2.84, z: -3.04, action: walk }
   - characterId: bofur
     keyframes:
       - { t: 0, x: 5.00, z: 6.53, action: walk }
       - { t: 0.0587, x: 2.60, z: 4.13, action: idle }
-      - { t: 0.864, x: 2.60, z: 4.13, action: idle }
-      - { t: 0.8893, x: 3.50, z: 3.09, action: walk }
-      - { t: 0.9047, x: 2.86, z: 2.55, action: walk }
-      - { t: 0.961, x: 0.66, z: 0.44, action: walk }
-      - { t: 1.0, x: -0.83, z: -1.05, action: walk }
+      - { t: 0.888, x: 2.60, z: 4.13, action: idle }
+      - { t: 0.9133, x: 3.50, z: 3.09, action: walk }
+      - { t: 0.9287, x: 2.86, z: 2.55, action: walk }
+      - { t: 0.985, x: 0.66, z: 0.44, action: walk }
+      - { t: 1.0, x: 0.09, z: -0.13, action: walk }
   - characterId: bombur
     keyframes:
       - { t: 0, x: 5.46, z: 5.86, action: walk }
       - { t: 0.0587, x: 3.06, z: 3.46, action: idle }
-      - { t: 0.808, x: 3.06, z: 3.46, action: idle }
-      - { t: 0.8258, x: 3.69, z: 2.73, action: walk }
-      - { t: 0.8393, x: 3.14, z: 2.25, action: walk }
-      - { t: 0.8954, x: 0.94, z: 0.16, action: walk }
-      - { t: 0.9529, x: -1.26, z: -2.05, action: walk }
-      - { t: 1.0, x: -3.37, z: -3.48, action: walk }
+      - { t: 0.24, x: 3.06, z: 3.46, action: idle }
+      - { t: 0.2692, x: 4.00, z: 2.30, action: walk }
+      - { t: 0.3392, x: 4.00, z: 2.30, action: idle }
+      - { t: 0.3683, x: 3.06, z: 3.46, action: walk }
+      - { t: 0.7452, x: 3.06, z: 3.46, action: idle }
+      - { t: 0.772, x: 4.00, z: 2.30, action: walk }
+      - { t: 0.804, x: 4.00, z: 2.30, action: idle }
+      - { t: 0.8138, x: 3.65, z: 2.70, action: walk }
+      - { t: 0.8264, x: 3.14, z: 2.25, action: walk }
+      - { t: 0.8825, x: 0.94, z: 0.16, action: walk }
+      - { t: 0.94, x: -1.26, z: -2.05, action: walk }
+      - { t: 0.9785, x: -3.00, z: -3.20, action: walk }
+      - { t: 1.0, x: -3.92, z: -3.91, action: walk }
   - characterId: gandalf
     keyframes:
       - { t: 0.0, x: 4.57, z: 2.85, action: walk, thought: { en: "They are brave, and they have no idea what is in there.", es: "Son valientes, y no tienen idea de lo que hay ahí." } }
       - { t: 0.0565, x: 2.17, z: 0.45, action: idle, look: { x: 0.48, z: 0.87 } }
       - { t: 0.38, x: 2.17, z: 0.45, action: talk, look: { x: 0.48, z: 0.87 }, thought: { en: "Urgent business in the south. I cannot stay.", es: "Un asunto urgente en el sur. No puedo quedarme." } }
-      - { t: 0.588, x: 2.17, z: 0.45, action: talk, look: { x: 0.48, z: 0.87 }, thought: { en: "Stay on the path, whatever you hear.", es: "Quedaos en el sendero, oigáis lo que oigáis." } }
-      - { t: 0.597, x: 2.17, z: 0.45, action: idle, look: { x: 2.95, z: -0.33 } }
+      - { t: 0.586, x: 2.17, z: 0.45, action: talk, look: { x: 0.48, z: 0.87 }, thought: { en: "Stay on the path, whatever you hear.", es: "Quedaos en el sendero, oigáis lo que oigáis." } }
+      - { t: 0.597, x: 2.60, z: 0.02, action: walk, look: { x: 2.95, z: -0.33 } }
