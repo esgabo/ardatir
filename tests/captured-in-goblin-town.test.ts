@@ -307,6 +307,15 @@ describe('what is seen', () => {
     expectOnPhone(scene, t, ids);
   });
 
+  // the batch 2 review (#310): the camera ran on to the tunnel's mouth while Dori still waited for Bilbo, so
+  // his "Up on my back" thought, and Bilbo on a phone, were out of the shot
+  it('Dori and Bilbo are in the shot, on a monitor and a phone, from the flight until Dori sets off with him', () => {
+    for (const t of between(passage('lost'), 0.98)) {
+      expectInFrame(scene, t, ['dori', 'bilbo']);
+      expectOnPhone(scene, t, ['dori', 'bilbo']);
+    }
+  });
+
   it('at the end Bilbo is in the shot, lying where he fell', () => {
     expectInFrame(scene, 1, ['bilbo']);
     expectOnPhone(scene, 1, ['bilbo']);
