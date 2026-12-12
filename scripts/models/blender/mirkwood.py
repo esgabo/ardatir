@@ -14,14 +14,17 @@ Our own design, from The Hobbit, chapter 8, and the scene brief at the top of th
     almost no sky. The company comes in from the near corner along the elf-path (`walk`), a faint
     trodden way that ends at the clearing's edge, and leaves it there.
   * The clearing of the feast: a round floor of trodden earth on the north-west side, where the
-    elves' tables and fires show and vanish. All of it is one part, `sink-feast`: a painted mesh
-    (table, benches, platters, the fire-pits' stones and logs) with its flames as one `glow-fire`
-    object under it. The staging takes it under at amount 1, each time the dwarves come to it, and
-    keys the hour's `hearth` to match: the kit's one `fx-fire` marker (not under any part) is the
-    light the fires give, and `fx-fire-reach` stops it at the clearing's edge.
-  * The long bough: a great limb of the tree at the clearing's west reaches over the clearing at
-    about two and a half metres, with twelve hanging points on it marked `fx-hang-<n>` (nothing is
-    built under them: the cocoons are the figures' own `becomes`, #268).
+    elves' board and benches show and vanish: one part, `sink-feast` (a painted mesh), which the
+    staging takes under at amount 1. The three fire-pits' stones and logs stay (they are ground);
+    each fire is a `burn-fire-<a|b|c>` part of its own, flames only, with its `fx-fire-<k>` marker
+    under it, as in Goblin-town. The staging lights them (amount 1) and puts them out with the
+    feast, so the one fire light goes out with them and the clearing is dark. There is no plain
+    hearth marker.
+  * The great limbs: two limbs of the tree at the clearing's west reach over the clearing, one at
+    about two and a half metres and one a little lower and turned thirty degrees to the south, with
+    twelve hanging points marked `fx-hang-<n>`, six on each, never closer than 0.7 to each other,
+    so twelve cocoons hang without touching (nothing is built under them: the cocoons are the
+    figures' own `becomes`, #268). A silk roof is strung above each limb.
   * The webs: pale silk hung vertically between trunks along the north rim and the east (the
     spiders' side), clear of every place the staging stands anybody.
   * The spiders' ground: a level patch of dry leaves along the north-east with no trunk on it,
@@ -181,37 +184,60 @@ def mirk_tree(x, z, size, seed, girth=1.0, height=1.0):
     return r0
 
 
-def limb_point(t):
-    """A point `t` (0..1) along the great limb: out of the bough tree at about two and a half
-    metres, over the clearing, sagging a little at its end."""
+LIMBS = [(-5.0, 2.55, 0.12), (32.0, 2.3, -0.1)]   # heading in degrees from +x, height over the ground, a sag's sign
+LIMB_LEN = 6.4
+HANG_R = [1.4 + 0.95 * k for k in range(6)]        # where along each limb a bundle hangs
+
+
+def limb_point(limb, t):
+    """A point `t` (0..1) along one of the great limbs: out of the bough tree, over the clearing,
+    sagging a little."""
     bx, bz = BOUGH_TREE
-    y0 = base_height(bx, bz) + 2.55
-    x = bx + 0.4 + 5.6 * t
-    z = bz + 0.25 * math.sin(3.1 * t) - 0.3 * t
-    y = y0 + 0.15 * math.sin(3.1 * t) - 0.2 * t * t
+    heading, height, bend = LIMBS[limb]
+    h = math.radians(heading)
+    r = 0.35 + LIMB_LEN * t
+    x = bx + r * math.cos(h)
+    z = bz + r * math.sin(h) + 0.25 * math.sin(3.1 * t)
+    y = base_height(bx, bz) + height + bend * math.sin(3.1 * t) - 0.2 * t * t
     return (x, y, z)
 
 
 def bough():
-    """The great tree and the long limb the bundles hang from, with twelve marked hanging points."""
+    """The great tree and the two limbs the bundles hang from, with twelve marked hanging points."""
     bx, bz = BOUGH_TREE
     r0 = mirk_tree(bx, bz, 0.85, 700, girth=1.7)
     rnd = lp.seeded(55)
     segs = 12
-    pts = [limb_point(k / segs) for k in range(segs + 1)]
-    for k in range(segs):
-        add(lp.cone(P(*pts[k]), P(*pts[k + 1]), 0.2 * (1 - 0.65 * k / segs), sides=6), BARK if k % 2 else BARK_PALE)
-    for k in range(5):                         # twigs and a few black leaves along it
-        px_, py, pz = limb_point(0.3 + 0.12 * k)
-        a = rnd.uniform(0, 6.28)
-        add(lp.cone(P(px_, py, pz), P(px_ + math.cos(a) * 0.5, py + 0.35, pz + math.sin(a) * 0.5), 0.05, sides=4), BARK)
-        bl((px_ + math.cos(a) * 0.5, py + 0.4, pz + math.sin(a) * 0.5), (0.14, 0.08, 0.14), LEAF_DEEP, subdiv=0)
     marks = []
-    for k in range(12):
-        px_, py, pz = limb_point(0.1 + 0.8 * k / 11)
-        bl((px_, py - 0.2, pz), (0.07, 0.07, 0.07), SILK_DIM, subdiv=0)      # a knot of silk where each hangs
-        marks.append((f'fx-hang-{k + 1}', (px_, py - 0.22, pz)))
+    for limb in range(len(LIMBS)):
+        pts = [limb_point(limb, k / segs) for k in range(segs + 1)]
+        for k in range(segs):
+            add(lp.cone(P(*pts[k]), P(*pts[k + 1]), 0.2 * (1 - 0.65 * k / segs), sides=6), BARK if k % 2 else BARK_PALE)
+        for k in range(4):                         # twigs and a few black leaves along it
+            px_, py, pz = limb_point(limb, 0.55 + 0.1 * k + 0.05 * limb)
+            a = rnd.uniform(0, 6.28)
+            add(lp.cone(P(px_, py, pz), P(px_ + math.cos(a) * 0.5, py + 0.35, pz + math.sin(a) * 0.5), 0.05, sides=4), BARK)
+            bl((px_ + math.cos(a) * 0.5, py + 0.4, pz + math.sin(a) * 0.5), (0.14, 0.08, 0.14), LEAF_DEEP, subdiv=0)
+        for k, r in enumerate(HANG_R):
+            px_, py, pz = limb_point(limb, (r - 0.35) / LIMB_LEN)
+            bl((px_, py - 0.2, pz), (0.07, 0.07, 0.07), SILK_DIM, subdiv=0)      # a knot of silk where each hangs
+            marks.append((f'fx-hang-{limb * len(HANG_R) + k + 1}', (px_, py - 0.22, pz)))
+    for i, (_, a) in enumerate(marks):
+        for _, b in marks[i + 1:]:
+            assert math.hypot(a[0] - b[0], a[2] - b[2]) >= 0.7, 'two hanging points are closer than 0.7'
     return [(bx, bz, r0)], marks
+
+
+def limb_webs():
+    """A roof of silk strung above each limb, over the bundles: web between two points of the limb's
+    track, up where no figure stands."""
+    n = 0
+    for limb in range(len(LIMBS)):
+        for r0, r1 in ((1.8, 3.6), (3.9, 5.8)):
+            a, b = limb_point(limb, (r0 - 0.35) / LIMB_LEN), limb_point(limb, (r1 - 0.35) / LIMB_LEN)
+            web((a[0], a[2]), (b[0], b[2]), a[1] + 0.45, a[1] + 1.55, 800 + 10 * limb + n)
+            n += 1
+    return n
 
 
 def bilbos_tree():
@@ -244,7 +270,7 @@ def wall(fixed):
         if any(math.dist((x, z), (px_, pz)) < 0.7 + r for px_, pz, *_ in placed):
             continue
         # the limb's span and the clearing's rim are open air: nothing grows under the great limb
-        if min(math.dist((x, z), limb_point(t)[::2]) for t in (0.1, 0.3, 0.5, 0.7, 0.9)) < 0.9:
+        if min(math.dist((x, z), limb_point(l, t)[::2]) for l in range(len(LIMBS)) for t in (0.1, 0.3, 0.5, 0.7, 0.9)) < 0.9:
             continue
         placed.append((x, z, r))
         mirk_tree(x, z, size, 500 + len(placed))
@@ -270,13 +296,13 @@ def web(p0, p1, y0, y1, seed):
     n = 9
     for k in range(n):
         a = 6.283 * k / n + rnd.uniform(-0.1, 0.1)
-        add(lp.cone(P(*pt(a, 0.03)), P(*pt(a, 1.0)), 0.014, sides=3), SILK)
+        add(lp.cone(P(*pt(a, 0.03)), P(*pt(a, 1.0)), 0.02, sides=3), SILK)
     for ring in (0.35, 0.62, 0.88):
         for k in range(n):
             a0, a1 = 6.283 * k / n, 6.283 * (k + 1) / n
             sag = 0.03 * rnd.random()
             q0, q1 = pt(a0, ring), pt(a1, ring)
-            add(lp.cone(P(q0[0], q0[1] - sag, q0[2]), P(q1[0], q1[1] - sag, q1[2]), 0.011, sides=3), SILK_DIM)
+            add(lp.cone(P(q0[0], q0[1] - sag, q0[2]), P(q1[0], q1[1] - sag, q1[2]), 0.016, sides=3), SILK_DIM)
     # guy lines to the anchors, so it hangs from something
     for a in (0.0, math.pi):
         e = pt(a, 1.0)
@@ -326,7 +352,7 @@ def feast_part():
     """The elves' board, benches and fire-pits as one painted part, `sink-feast`, with its flames as
     one object under it (a part the site fades is drawn as exported, so each finish would be a draw
     call of its own, twice with shadows)."""
-    items, flames = [], []
+    items = []
     kit.into(items)
     tx, tz = TABLE
     gy = base_height(tx, tz)
@@ -348,7 +374,15 @@ def feast_part():
             bl((px_, gy + 0.8, pz), (0.12, 0.05, 0.12), PLATTER)
         else:
             bl((px_, gy + 0.8, pz), (0.045, 0.06, 0.045), GOBLET, subdiv=0)
-    for n, (fx, fz) in enumerate(FIRES):                                      # three fire-pits
+    kit.out_of()
+    return painted_part('sink-feast', items)
+
+
+def fires():
+    """The three fire-pits: stones and logs are ground, and each flame is a `burn-fire-<k>` part of its
+    own (the staging lights it at 1), with an `fx-fire-<k>` marker under it for the light."""
+    out, marks = [], []
+    for n, (fx, fz) in enumerate(FIRES):
         fy = base_height(fx, fz)
         for k in range(8):
             a = 6.283 * k / 8
@@ -357,18 +391,16 @@ def feast_part():
             a = 2.1 * k + n
             add(lp.cone(P(fx + math.cos(a) * 0.3, fy + 0.18, fz + math.sin(a) * 0.3),
                         P(fx - math.cos(a) * 0.3, fy + 0.22, fz - math.sin(a) * 0.3), 0.07, sides=5), LOG_C)
-        kit.into(flames)                                                      # tongues of fire
-        for k in range(4):
+        bucket = []
+        kit.into(bucket)
+        for k in range(4):                                                    # tongues of fire
             a = 1.6 * k
             bx0, bz0 = fx + math.cos(a) * 0.1, fz + math.sin(a) * 0.1
             add(lp.cone(P(bx0, fy + 0.2, bz0), P(bx0 + math.cos(a) * 0.04, fy + 0.7 + 0.12 * (k % 2), bz0), 0.11, sides=4), FLAME)
         kit.out_of()
-    kit.out_of()
-    part = painted_part('sink-feast', items)
-    flame = lp.finish('flames-feast', flames)
-    flame.parent = part
-    flame.matrix_parent_inverse = part.matrix_world.inverted()
-    return part, flame
+        out.append((f'burn-fire-{"abc"[n]}', bucket))
+        marks.append((f'fx-fire-{"abc"[n]}', (fx, fy + 0.5, fz)))
+    return out, marks
 
 
 def painted_part(name, items):
@@ -444,18 +476,23 @@ def main():
     fixed, hangs = bough()
     fixed += bilbos_tree()
     trees = wall(fixed)
-    n_webs = webs(trees)
+    n_webs = webs(trees) + limb_webs()
     floor_litter(trees)
     ways()
-    feast, flames = feast_part()
+    burning, fire_marks = fires()
+    feast = feast_part()
 
     decor = lp.finish('mirkwood', kit.parts)
-    objs += [walk_object(), decor, feast, flames]
+    objs += [walk_object(), decor, feast]
     tris = triangles(objs)
+    burn_objs = [lp.finish(name, bucket) for name, bucket in burning]
+    objs += burn_objs
     marks = [empty(name, at) for name, at in hangs]
-    cx, cz, cr = CLEARING
-    marks.append(empty('fx-fire', (cx, base_height(cx, cz) + 0.9, cz)))        # the feast's light, under no part
-    marks.append(empty('fx-fire-reach', (cx + cr + 1.0, base_height(cx, cz) + 0.9, cz + 0.6)))
+    for o, (name, at) in zip(burn_objs, fire_marks):
+        m = empty(name, at)
+        m.parent = o                       # a fire marker under a burn part is that part's own fire
+        m.matrix_parent_inverse = o.matrix_world.inverted()
+        marks.append(m)
 
     # what the staging stands people in the way of, as built
     for x, z in KEEP:
