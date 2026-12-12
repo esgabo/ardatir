@@ -143,8 +143,10 @@ def ground_colour(x, z, seed):
 
 def painted_part(name, items):
     """Parts of many colours as one painted mesh: a part the site tints and fades is drawn as
-    exported, so each finish would be a draw call of its own."""
-    painted = kit.Painted()
+    exported, so each finish would be a draw call of its own. Built at the colours the materials state
+    (`tuned=False`, kit.py): the rim firs are flat materials of the same three greens, so a ring fir that
+    went through `tuned` was a tenth as bright as its neighbour (#410, review of PR 414)."""
+    painted = kit.Painted(tuned=False)
     for part in items:
         colour = tuple(part.mat.diffuse_color[:3])
         for face in part.bm.faces:

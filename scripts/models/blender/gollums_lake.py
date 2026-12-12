@@ -233,8 +233,10 @@ HULL = [(0.520, 0.004, 0.075, 0.205),
         (-0.220, 0.168, 0.002, 0.140),
         (-0.380, 0.100, 0.020, 0.158),
         (-0.470, 0.004, 0.064, 0.188)]
-BOAT_WOOD = hexc('#6b5240')
-BOAT_LINING = hexc('#8a6c52')
+# The model's own hull colours (`wood` and `wood_in` in gollum.py): the moored boat is what `gollum-boat.glb`
+# swaps with, so it is built at them, untuned, and the swap shows no change of colour (#410).
+BOAT_WOOD = hexc('#4d3a2a')
+BOAT_LINING = hexc('#362a20')
 
 
 def boat_part(name, at):
@@ -252,7 +254,7 @@ def boat_part(name, at):
         return [(-w, v, top), (-w * 0.8, v, keel + (top - keel) * 0.28), (0, v, keel + inset),
                 (w * 0.8, v, keel + (top - keel) * 0.28), (w, v, top)]
 
-    p = Painted()
+    p = Painted(tuned=False)
     for inset, colour, flip in ((0.0, BOAT_WOOD, False), (0.016, BOAT_LINING, True)):
         rows = [[site(u, v * BOAT_S, w) for u, v, w in section(s[0], s[1], s[2], s[3], inset)] for s in HULL]
         for r0, r1 in zip(rows, rows[1:]):
@@ -262,7 +264,7 @@ def boat_part(name, at):
     # the thwart across the middle, and the gunwales' ends
     t = BOAT_S
     p.quad(site(-0.178 * t, 0.113 * t, 0.115 * t), site(0.178 * t, 0.113 * t, 0.115 * t),
-           site(0.178 * t, 0.023 * t, 0.115 * t), site(-0.178 * t, 0.023 * t, 0.115 * t), BOAT_LINING)
+           site(0.178 * t, 0.023 * t, 0.115 * t), site(-0.178 * t, 0.023 * t, 0.115 * t), BOAT_WOOD)
     return finish_painted(name, p)
 
 
@@ -296,7 +298,7 @@ def tunnel_mouth():
 def daylight():
     """The daylight that gets in at the back door, lying on the floor of the passage's end: a painted
     part (`sink-daylight`) the staging shows for the last passage only. Cells of the floor, lifted a hair."""
-    p = Painted()
+    p = Painted(tuned=True)
     n = round(2 * HALF / STEP)
     for i in range(n):
         for j in range(n):

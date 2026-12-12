@@ -354,7 +354,7 @@ def packs_part():
 
 
 def painted_part(name, items):
-    painted = kit.Painted()
+    painted = kit.Painted(tuned=True)
     for part in items:
         colour = tuple(part.mat.diffuse_color[:3])
         for face in part.bm.faces:

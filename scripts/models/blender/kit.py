@@ -213,14 +213,17 @@ def in_ellipses(x, z, ellipses):
 
 
 def tuned(rgb):
-    """A painted colour as the signed-off looks drew it (#410).
+    """A painted colour as it was drawn before #410: darkened by the double conversion, on purpose.
 
     Until #412 `Painted` wrote its already-linear colours into a byte layer, which Blender keeps as sRGB and
     the exporter converts to linear again, so every painted part came out darker than its script says
-    (a meadow's linear green 0.43 as 0.15). The scripts' colours were tuned by eye against that output and
-    the scenes built on them were signed off, so the layer is float now and the same conversion is done
-    here, on purpose: a part's packed colours stay what they were. A part that was dark by mistake (the
-    Mirkwood crowns) is built `Painted(tuned=False)`: its colours are the ones its script states.
+    (a meadow's linear green 0.43 as 0.15). The scripts' colours of terrain, earth sides and lids were
+    tuned by eye against that output and the scenes built on them were looked at and, in part, signed off,
+    so the layer is float now and the same conversion is done here for those: their packed colours stay what
+    they were. **A new part is not tuned** (`Painted(tuned=False)`, the default): its colours are the ones
+    its script states, which is what a flat material of the same colour beside it draws. A composite built
+    from `lp.material` colours that sits next to flat ones (the fir-glade's burning firs, Gollum's boats)
+    must be untuned, or it comes out about a tenth as bright as its neighbours.
     """
     def lin(v):
         return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
@@ -230,7 +233,7 @@ def tuned(rgb):
 class Painted:
     """A bmesh whose faces each carry a colour (the site multiplies them by a white material)."""
 
-    def __init__(self, tuned=True):
+    def __init__(self, tuned=False):
         self.bm = bmesh.new()
         self.tuned = tuned
         self.col = self.bm.loops.layers.float_color.new('Color')   # linear floats: a byte layer is sRGB and the exporter would convert the (already linear) colour a second time
@@ -304,7 +307,8 @@ def grid_surface(painted, x0, x1, z0, z1, height, colour, seed):
 
 
 def terrain(colour, height=None, tuned=True):
-    """The walkable ground, one mesh named `terrain` (`tuned`: see `tuned()`)."""
+    """The walkable ground, one mesh named `terrain`. `tuned` (see `tuned()`) is on: every tile's ground
+    was coloured against the old tone and a tile of a different one would not match its neighbours."""
     p = Painted(tuned)
     grid_surface(p, -HALF, HALF, -HALF, HALF, height or ground, colour, 1)
     return finish_painted('terrain', p)
@@ -334,7 +338,7 @@ def strata(y, surface, seed, x=0.0):
 
 def plinth():
     """The cut earth sides of the tile, in layers: soil, clay, sand, rock."""
-    p = Painted()
+    p = Painted(tuned=True)
     n = round(2 * HALF / STEP)
     rows = 14
     for side in ('N', 'S', 'W', 'E'):

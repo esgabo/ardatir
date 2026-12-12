@@ -161,8 +161,8 @@ def hill():
     with its round door and windows, and the cut east face with its earth strata: the two things
     that say *hobbit-hole*, and the diorama keeps them whether the lid is on or off.
     """
-    p = Painted()
-    lid = Painted()
+    p = Painted(tuned=True)
+    lid = Painted(tuned=True)
 
     def hill_colour(x, z, seed):
         h = hill_height(x, z)
