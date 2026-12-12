@@ -2,6 +2,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { MODEL_BUDGETS } from '../scripts/content/models.ts';
@@ -34,7 +35,7 @@ describe("the Elvenking's halls kit", () => {
     }
   });
 
-  it('lights all three braziers for both events, and has the keys on the table until Bilbo takes them', () => {
+  it('lights all three braziers for both events, and has the keys on the captain’s belt until Bilbo takes them', () => {
     for (const e of events) {
       for (const p of ['burn-brazier-a', 'burn-brazier-b', 'burn-brazier-c']) expect(kitAt(e.kit, 0.5).get(p)).toBe(1);
     }
@@ -42,5 +43,43 @@ describe("the Elvenking's halls kit", () => {
     expect(kitAt(barrels.kit, 0.05).get('sink-keys') ?? 0).toBe(0);
     expect(kitAt(barrels.kit, 0.99).get('sink-keys') ?? 0).toBe(1);
     expect(SAMPLES.some((t) => (kitAt(barrels.kit, t).get('sink-keys') ?? 0) > 0)).toBe(true);
+  });
+
+  // The brief's action is in the cells and the cellar, and the diorama looks from the south-east at
+  // 35° (ART.md lesson 4: `inFrame` passes a figure behind a wall). So from a standing dwarf's chest a
+  // line to the camera must meet nothing the kit builds (its lids are lifted by both stagings).
+  it('lets the camera see into every cell and over the cellar floor: nothing stands in the line of sight', async () => {
+    const bytes = fs.readFileSync(path.join(root, KIT));
+    const tile = (await parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer)).scene;
+    tile.updateMatrixWorld(true);
+    const solid: THREE.Object3D[] = [];
+    tile.children.forEach((o) => { if (!o.name.startsWith('cover-') && o.name !== 'walk' && !o.name.startsWith('door')) solid.push(o); });
+    const ground = new THREE.Raycaster();
+    const floorAt = (x: number, z: number) => {
+      const walk: THREE.Object3D[] = [];
+      tile.traverse((o) => { if (o.name === 'terrain' || o.name === 'walk') walk.push(o); });
+      ground.set(new THREE.Vector3(x, 10, z), new THREE.Vector3(0, -1, 0));
+      return ground.intersectObjects(walk, true)[0]?.point.y ?? NaN;
+    };
+    const el = (35 * Math.PI) / 180;
+    const toCamera = new THREE.Vector3(Math.cos(el) / Math.SQRT2, Math.sin(el), Math.cos(el) / Math.SQRT2);
+    const ray = new THREE.Raycaster();
+    // A cell's barred front is thin: a figure behind it is seen between the bars, so a station is hidden
+    // only when every one of a few lines across its width is stopped (a wall stops them all).
+    const across = new THREE.Vector3(1, 0, -1).normalize();
+    const blocked = (x: number, z: number, up = 0.8) => [-0.2, -0.1, 0, 0.1, 0.2].every((o) => {
+      ray.set(new THREE.Vector3(x + across.x * o, floorAt(x, z) + up, z + across.z * o), toCamera);
+      ray.far = 6;
+      return ray.intersectObjects(solid, true).length > 0;
+    });
+    const stations: [string, number, number][] = [];
+    for (let k = 0; k < 6; k++) {
+      const x = 0.3 + 0.8 * k + 0.4;
+      stations.push([`north cell ${k}`, x, -4.6], [`south cell ${k}`, x, -2.2]);
+    }
+    stations.push(['Thorin’s cell', 5.9, -3.4]);
+    for (const [x, z] of [[0.6, 1.6], [2.0, 2.2], [3.0, 1.6], [4.4, 2.4], [1.4, 2.6]]) stations.push([`cellar ${x},${z}`, x, z]);
+    const hidden = stations.filter(([, x, z]) => blocked(x, z)).map(([n]) => n);
+    expect(hidden).toEqual([]);
   });
 });
