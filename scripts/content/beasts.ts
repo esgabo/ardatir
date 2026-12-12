@@ -77,7 +77,7 @@ export function readBeasts(C: BeastContext, v: unknown, tracks: Track[]): { beas
     const who = C.character(rider);
     if (!who) return; // reported where the cast is read
     const body = seatBody(who.kind);
-    if (!body) { C.error(`${at}.rider: "${rider}" is a ${who.kind}, and only hobbits, dwarves and wizards have a seat`); return; }
+    if (!body) { C.error(`${at}.rider: "${rider}" is a ${who.kind}, and only hobbits, dwarves, men, elves, wizards, goblins, trolls and gollums have a seat`); return; }
     if (!(typeof b.saddle === 'number' && b.saddle > 0 && b.saddle <= 2)) { C.error(`${at}.saddle: how high its back is above the ground, in tile units`); return; }
     const from = b.from ?? 0;
     if (!(typeof from === 'number' && from >= 0 && from <= 1)) { C.error(`${at}.from: when they mount, 0 to 1`); return; }

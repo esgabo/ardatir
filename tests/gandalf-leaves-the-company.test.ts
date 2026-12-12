@@ -39,7 +39,6 @@ const PONIES = ['pony-bay', 'pony-dun', 'pony-grey'];
 // The kit's places (scripts/models/blender/forest_gate.py): the middle of the gate, the great
 // trees' roots (1.45 either side of it, across the path), and the way in.
 const ARCH = { x: -4.3, z: -4.2 };
-const PATH = [[7.6, 6.4], [5.2, 4.3], [3.0, 2.4], [0.8, 0.3], [-1.4, -1.9], [-3.0, -3.2], [ARCH.x, ARCH.z], [-5.5, -5.4], [-7.6, -7.4]] as [number, number][];
 
 describe('the order of the scene', () => {
   it('edge: the company comes in at the near corner, with the ponies and Gandalf’s horse, and halts', () => {
@@ -54,7 +53,7 @@ describe('the order of the scene', () => {
 
   it('ponies: the packs are put down, the ponies are sent back the way they came and are gone before Gandalf speaks', () => {
     const packs = (t: number) => kitAt(scene.kit, t).get('sink-packs') ?? 0;
-    expect([packs(passage('ponies') - 0.01), packs(passage('ponies') + 0.01)]).toEqual([1, 0]);
+    expect([packs(passage('ponies') - 0.01), packs(passage('ponies') + 0.07)]).toEqual([1, 0]);
     for (const id of PONIES) {
       const b = beast(id);
       expect(beastAt(b, passage('ponies') + 0.02).moving, `${id} stands to be unloaded`).toBe(false);
@@ -95,10 +94,34 @@ describe('the order of the scene', () => {
     const gate = (id: string) => SAMPLES.find((t) => t >= passage('into') && apart(at(id, t), ARCH) < 0.5) ?? Infinity;
     expect(gate('thorin')).toBeLessThan(1);
     for (const id of COMPANY.filter((c) => c !== 'thorin')) expect(gate(id), `${id} follows Thorin`).toBeGreaterThan(gate('thorin'));
-    // nobody has gone in before the packs are shouldered
-    for (const id of COMPANY) expect(at(id, passage('into') - 0.001).moving, `${id} waits for Gandalf to go`).toBe(false);
+    // nobody has gone in before the packs are taken up
+    const taken = changes('sink-packs')[1];
+    for (const id of COMPANY) expect(apart(at(id, taken), ARCH), `${id} is far from the arch when the packs go`).toBeGreaterThan(5);
     const packs = (t: number) => kitAt(scene.kit, t).get('sink-packs') ?? 0;
     expect([packs(passage('into') - 0.01), packs(passage('into') + 0.01)]).toEqual([0, 1]);
+  });
+});
+
+// The heap of packs shows and goes as someone reaches it (the review of PR 392): never from nowhere.
+const HEAP = { x: 4.5, z: 1.4 };   // forest_gate.py, PACKS
+const REACH = 1.2;
+function changes(part: string): number[] {
+  const keys = scene.kit!.filter((k) => k.part === part);
+  return keys.filter((k, i) => i > 0 && k.t === keys[i - 1].t && k.amount !== keys[i - 1].amount).map((k) => k.t);
+}
+describe('the heap of packs', () => {
+  it('shows once and goes once', () => expect(changes('sink-packs')).toHaveLength(2));
+  it.each([['appears', 0], ['vanishes', 1]])('%s with somebody within reach of it', (_, i) => {
+    const t = changes('sink-packs')[i];
+    const near = COMPANY.filter((id) => apart(at(id, t), HEAP) <= REACH);
+    expect(near.length, `at ${t} the nearest is ${Math.min(...COMPANY.map((id) => apart(at(id, t), HEAP))).toFixed(2)} away`).toBeGreaterThan(0);
+  });
+  it('is unloaded after the ponies passage begins and taken up before the file reaches the path', () => {
+    const [on, off] = changes('sink-packs');
+    expect(on).toBeGreaterThan(passage('ponies'));
+    expect(on).toBeLessThan(passage('leaving'));
+    expect(off).toBeGreaterThan(passage('warning'));
+    expect(off).toBeLessThanOrEqual(passage('into'));
   });
 });
 
@@ -119,7 +142,7 @@ describe('who is in sight, on a monitor and a phone', () => {
 });
 
 describe('the ponies and the horse', () => {
-  it('walk at a walking pace, muted and on the old take', () => {
+  it('walk at a walking pace on the muted clock', () => {
     const METRES = 1.05 / 0.82;
     const clock = new EventClock(scene, null);
     for (const b of scene.beasts!) {
@@ -191,5 +214,4 @@ describe('the file walks clear of the gate trees', () => {
     expect(under, 'someone goes in').toBeGreaterThan(0);
   });
 
-  void PATH;
 });

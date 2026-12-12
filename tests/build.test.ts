@@ -1042,7 +1042,7 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'two beasts with one id', changes: withBeasts(beast() + beast('', 'pony', 'x: 5, z: 5')), error: 'beasts[1].id: "pony" is taken' },
   { name: 'a rider who is not in the event', changes: withBeasts(beast('    rider: mungo\n    saddle: 0.6\n')), error: 'beasts[0].rider: "mungo" is not in the event\'s characters' },
   { name: 'a rider on two beasts', changes: [...withBeasts(beast(BILBO_RIDES) + beast(BILBO_RIDES, 'cob', 'x: 5, z: 5')), BEFORE_MOUNTING], error: 'beasts[1].rider: "bilbo" already rides "pony"' },
-  { name: 'a rider who cannot sit', changes: [...withBeasts(beast(BILBO_RIDES)), BEFORE_MOUNTING, { file: BILBO, replace: ['kind: hobbit', 'kind: elf'] }], error: 'beasts[0].rider: "bilbo" is a elf, and only hobbits, dwarves and wizards have a seat' },
+  { name: 'a rider who cannot sit', changes: [...withBeasts(beast(BILBO_RIDES)), BEFORE_MOUNTING, { file: BILBO, replace: ['kind: hobbit', 'kind: dragon'] }], error: 'beasts[0].rider: "bilbo" is a dragon, and only hobbits, dwarves, men, elves, wizards, goblins, trolls and gollums have a seat' },
   { name: 'a rider without a saddle', changes: [...withBeasts(beast('    rider: bilbo\n    from: 0.5\n')), BEFORE_MOUNTING], error: 'beasts[0].saddle: how high its back is' },
   { name: 'a mounting with no rider', changes: withBeasts(beast('    from: 0.5\n')), error: 'beasts[0]: `from` and `saddle` are for a `rider`' },
   { name: 'a rider with keyframes of their own after mounting', changes: withBeasts(beast(BILBO_RIDES)), error: 'beasts[0].rider: "bilbo" mounts at t = 0.5, and from then the beast says where they are; remove their keyframes from then on' },

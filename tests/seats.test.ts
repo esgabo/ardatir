@@ -253,9 +253,9 @@ describe('the clips', () => {
 });
 
 describe('who has a seat to ride on (#291)', () => {
-  it('a wizard sits as a man does, an elf has no seat', () => {
-    expect(seatBody('wizard')).toBe('tallfolk');
+  it('wizards, men and elves sit on the tallfolk rig; a dragon has no seat', () => {
+    for (const k of ['wizard', 'man', 'elf']) expect(seatBody(k)).toBe('tallfolk');
     expect(seatBody('hobbit')).toBe('hobbit');
-    expect(seatBody('elf')).toBeUndefined();
+    expect(seatBody('dragon')).toBeUndefined();
   });
 });

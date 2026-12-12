@@ -16,11 +16,11 @@ export const FIGURE_HEIGHT = 0.82;
 export const SIT_HIP = { hobbit: 0.2, dwarf: 0.2, tallfolk: 0.25, troll: 0.14, gollum: 0.2, goblin: 0.17 } as const;
 
 /**
- * Which body's seat a character of this kind sits on, if it has one: the rigs' own, and a wizard's
- * is a man's (`wizard_rig.py` makes `SIT_HIP.tallfolk`, #291).
+ * Which body's seat a character of this kind sits on, if it has one: the rigs' own, and a wizard's, a man's
+ * and an elf's are the tallfolk rig's (`wizard_rig.py` makes `SIT_HIP.tallfolk`, #291).
  */
 export function seatBody(kind: string): keyof typeof SIT_HIP | undefined {
-  if (kind === 'wizard') return 'tallfolk';
+  if (kind === 'wizard' || kind === 'man' || kind === 'elf') return 'tallfolk';
   return Object.hasOwn(SIT_HIP, kind) ? kind as keyof typeof SIT_HIP : undefined;
 }
 
