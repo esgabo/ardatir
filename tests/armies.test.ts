@@ -236,3 +236,44 @@ describe("the search's sides", () => {
     expect(listed).toContain('goblins-of-the-misty-mountains');
   });
 });
+
+describe('a single creature, and its fall (#292)', () => {
+  const one = (keyframes: Army['keyframes']): Army => ({ faction: 'spiders', size: 'one', keyframes });
+  const fell = one([{ t: 0, x: 3, z: 1 }, { t: 0.4, x: 3, z: 1, action: 'fight' }, { t: 0.5, x: 3, z: 1, action: 'fall' }]);
+
+  it('is one figure, a giant of its kind', () => {
+    const [body] = meshesOf(createArmies([one([{ t: 0, x: 0, z: 0 }])], factions, new THREE.Group(), 1, { banners: false }).group).figures;
+    const crowd = meshesOf(createArmies([still('spiders')], factions, new THREE.Group(), 1, { banners: false }).group).figures[0];
+    expect(body.count).toBe(1);
+    const s = new THREE.Vector3(), m = new THREE.Matrix4();
+    const made = createArmies([one([{ t: 0, x: 0, z: 0 }])], factions, new THREE.Group(), 1, { banners: false });
+    made.update(0, 0);
+    meshesOf(made.group).figures[0].getMatrixAt(0, m); m.decompose(new THREE.Vector3(), new THREE.Quaternion(), s);
+    expect(s.y).toBeGreaterThan(2);
+    expect(crowd.count).toBeGreaterThan(1);
+  });
+
+  it('goes down over the segment that ends at `fall`, and stays down', () => {
+    expect(sampleArmy(fell, 0.3).down).toBe(0);
+    expect(sampleArmy(fell, 0.4).down).toBe(0);
+    const mid = sampleArmy(fell, 0.45).down;
+    expect(mid).toBeGreaterThan(0);
+    expect(mid).toBeLessThan(1);
+    expect(sampleArmy(fell, 0.5).down).toBe(1);
+    expect(sampleArmy(fell, 1).down).toBe(1);
+    expect(sampleArmy(fell, 1)).toMatchObject({ x: 3, z: 1, moving: false });
+  });
+
+  it('is on its back, legs up, once it has fallen: rolled over, and lifted clear of the ground', () => {
+    const up = (t: number) => {
+      const made = createArmies([fell], factions, new THREE.Group(), 1, { banners: false });
+      made.update(t, 0);
+      const m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+      meshesOf(made.group).figures[0].getMatrixAt(0, m); m.decompose(p, q, s);
+      return { y: p.y, flipped: new THREE.Vector3(0, 1, 0).applyQuaternion(q).y };
+    };
+    expect(up(0.3).flipped).toBeGreaterThan(0.99);
+    expect(up(0.6).flipped).toBeLessThan(-0.99);
+    expect(up(0.6).y).toBeGreaterThan(up(0.3).y);
+  });
+});

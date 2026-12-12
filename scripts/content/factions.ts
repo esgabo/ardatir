@@ -99,6 +99,12 @@ export function readArmies(C: FactionContext, file: string, v: unknown, ev: Even
       kfs.push({ t: k.t, x: k.x, z: k.z, ...k.action ? { action: k.action as ArmyAction } : {} });
     });
     if (!kfs.length) C.error(file, `${what}: needs at least one keyframe`);
+    // `fall` is where it goes down: on the spot it stood at the keyframe before, and nothing follows it.
+    kfs.forEach((k, j) => {
+      if (k.action !== 'fall') return;
+      if (j !== kfs.length - 1) C.error(file, `${what}.keyframes[${j}]: nothing may follow a \`fall\` keyframe (the army stays down)`);
+      if (j > 0 && Math.hypot(k.x - kfs[j - 1].x, k.z - kfs[j - 1].z) > 0.05) C.error(file, `${what}.keyframes[${j}]: \`fall\` goes down where the army stood (same x, z as the keyframe before)`);
+    });
     if (a.unarmed !== undefined && typeof a.unarmed !== 'boolean') C.error(file, `${what}.unarmed: true or false`);
     armies.push({ faction: a.faction, size: String(a.size) as ArmySize, ...(a.unarmed === true ? { unarmed: true } : {}), keyframes: kfs });
   });
