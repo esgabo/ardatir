@@ -127,6 +127,12 @@ describe('bakeColours', () => {
     expect(await finishesOf(`characters/${id}/${id}.glb`)).toEqual(finishes);
   });
 
+  // The Lord of the Eagles (#265): every feather, the beak, the legs and the talons are colours of
+  // one matte finish, so he is one call however many feathers there are.
+  it('draws the Lord of the Eagles in one call', async () => {
+    expect(await finishesOf('characters/lord-of-the-eagles/lord-of-the-eagles.glb')).toEqual([CLOTH]);
+  });
+
   it.each([
     ['thorin-branch', [METAL, '0.60/0.00', CLOTH]],
     ['thorin-map', [METAL, CLOTH, '0.90/0.00']],
