@@ -223,9 +223,15 @@ describe('the kit events on their ground', () => {
           // A mounted rider's seat is a pony's back, which no kit holds: its event's test has it (#283).
           // (Nor one carried off the tile and left there, unseen: Bilbo on the eagle's far side.)
           if (p.moving || p.mounted || !onTile(p) || (p.action !== 'sit' && p.action !== 'play')) continue;
+          // Getting up or sitting down, the height changes under a `sit` that has not yet turned into the next action.
+          if (Math.abs(samplePose(track, Math.min(1, t + 0.0005)).y - p.y) > 1e-6) continue;
           const { feet, built } = at(e, track, t);
           sat++;
-          const gap = (built?.y ?? -Infinity) - (feet + SIT_HIP[body] * height(track));
+          // Nothing built above the ground to sit on: the ground is the seat (the dwarves resting on the
+          // bank in the Elvenking's halls, #293). A built thing below the ground is under it, not a seat.
+          const ground = groundHeight(kits.get(e.set!)!.tile, p.x, p.z);
+          const seat = built && built.y >= ground - 0.05 ? Math.max(built.y, ground) : ground;
+          const gap = seat - (feet + SIT_HIP[body] * height(track));
           if (Math.abs(gap) > 0.03 && !wrong.has(`${e.id}/${track.characterId}`)) {
             wrong.set(`${e.id}/${track.characterId}`, `${where(e, track, t, built?.of)}: the seat is ${gap.toFixed(2)} off`);
           }
