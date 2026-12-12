@@ -9,6 +9,8 @@ import { describe, expect, it } from 'vitest';
 import { MODEL_BUDGETS } from '../scripts/content/models.ts';
 import { parseModel, type Model } from '../src/scene/models.ts';
 import { FIGURE_HEIGHT, sitY } from '../src/scene/seats.ts';
+import { crowding } from '../src/timeline.ts';
+import type { Track } from '../src/data/types.ts';
 import { loadCharacter, posedBy } from './helpers/model.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -39,7 +41,7 @@ async function expectLoops(m: Promise<Model>, clip: string) {
 
 describe('the barrel', () => {
   it('is a small download with the two clips', async () => {
-    expect((await barrel).clips.map((c) => c.name).sort()).toEqual(['idle', 'walk']);
+    expect((await barrel).clips.map((c) => c.name).sort()).toEqual(['idle', 'sit', 'walk']);
     expect(size('props/barrel/barrel.glb')).toBeLessThanOrEqual(MODEL_BUDGETS.props);
   });
 
@@ -79,6 +81,48 @@ describe('the barrel', () => {
     }
     expect(Math.min(...tops), 'the saddle').toBeGreaterThan(SADDLE - 0.03);
     expect(Math.max(...tops), 'the saddle').toBeLessThan(SADDLE + 0.03);
+  });
+
+  // At a stop in the river it floats on its side too, never standing up out of the water; `sit` is
+  // the barrel's rest afloat (`idle` is upright, for the cellar and the quay).
+  it('sit rests on its side in the water, at the same level as walk', async () => {
+    await expectLoops(barrel, 'sit');
+    for (const f of moments) {
+      const box = posedBy(await barrel, 'sit', f).of(/./);
+      expect(box.getSize(new THREE.Vector3()).y, `${f}: on its side`).toBeLessThan(0.75);
+      expect(box.min.y, `${f}: half under the water`).toBeLessThan(-0.15);
+      expect(box.max.y, `${f}: its top where walk holds it`).toBeGreaterThan(SADDLE - 0.03);
+      expect(box.max.y).toBeLessThan(SADDLE + 0.03);
+    }
+  });
+});
+
+// The recipe in docs/MODELS.md "Barrels": Bilbo `sit` on a dwarf's own keyframes, at the saddle's
+// `y`. It must not trip the build's crowding check, or #294's `npm test` would fail on a warning.
+describe('the rider recipe', () => {
+  const scale = 1.3; // Thorin's
+  const top = SADDLE * FIGURE_HEIGHT * scale;
+  const y = sitY(top, 'hobbit', 1);
+  const ride = (action: 'walk' | 'sit'): Track[] => {
+    const ks = [{ t: 0, x: 0, z: 0 }, { t: 0.5, x: 4, z: 0 }, { t: 1, x: 8, z: 1 }];
+    return [
+      { characterId: 'thorin', keyframes: ks.map((k) => ({ ...k, action })) },
+      { characterId: 'bilbo', keyframes: ks.map((k) => ({ ...k, y, action: 'sit' as const })) },
+    ];
+  };
+  const found = (tracks: Track[]) => crowding(tracks, (id) => (id === 'thorin' ? scale : 1), 400).map((c) => `${c.a}|${c.b}`);
+
+  it('raises no crowding warning for the whole ride', () => {
+    expect(found(ride('walk'))).toEqual([]);
+    expect(found(ride('sit'))).toEqual([]); // and at a stop, the barrel resting on the water
+  });
+
+  it('still finds a standing figure through the dwarf, and one seated beside him', () => {
+    const [thorin] = ride('walk');
+    const stands = { characterId: 'bilbo', keyframes: thorin.keyframes.map((k) => ({ ...k, action: 'walk' as const })) };
+    expect(found([thorin, stands]), 'on the same ground, not riding').toEqual(['thorin|bilbo']);
+    const beside = { characterId: 'bilbo', keyframes: thorin.keyframes.map((k) => ({ ...k, x: k.x + 0.2, y, action: 'sit' as const })) };
+    expect(found([thorin, beside]), 'a seat in him is not a ride').toEqual(['thorin|bilbo']);
   });
 });
 
