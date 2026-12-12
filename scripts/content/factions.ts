@@ -106,10 +106,12 @@ export function readArmies(C: FactionContext, file: string, v: unknown, ev: Even
       if (j > 0 && Math.hypot(k.x - kfs[j - 1].x, k.z - kfs[j - 1].z) > 0.05) C.error(file, `${what}.keyframes[${j}]: \`fall\` goes down where the army stood (same x, z as the keyframe before)`);
     });
     if (a.unarmed !== undefined && typeof a.unarmed !== 'boolean') C.error(file, `${what}.unarmed: true or false`);
-    if (a.abreast !== undefined && !(Number.isInteger(a.abreast) && (a.abreast as number) >= 1 && (a.abreast as number) <= 12)) C.error(file, `${what}.abreast: a whole number from 1 to 12`);
+    const abreast = Number.isInteger(a.abreast) && (a.abreast as number) >= 1 && (a.abreast as number) <= 12 ? (a.abreast as number) : undefined;
+    if (a.abreast !== undefined && abreast === undefined) C.error(file, `${what}.abreast: a whole number from 1 to 12`);
+    if (abreast !== undefined && (a.unarmed === true || a.size === 'one')) C.warn(file, `${what}.abreast: does nothing on ${a.unarmed === true ? 'an unarmed gathering' : 'a single creature'}, which has no ranks`);
     armies.push({
       faction: a.faction, size: String(a.size) as ArmySize, ...(a.unarmed === true ? { unarmed: true } : {}),
-      ...(Number.isInteger(a.abreast) && (a.abreast as number) >= 1 && (a.abreast as number) <= 12 ? { abreast: a.abreast as number } : {}), keyframes: kfs,
+      ...(abreast !== undefined ? { abreast } : {}), keyframes: kfs,
     });
   });
   return armies;

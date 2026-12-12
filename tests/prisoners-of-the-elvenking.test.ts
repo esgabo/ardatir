@@ -12,6 +12,7 @@ import type { EventDetail } from '../src/data/types.ts';
 import { createArmies, sampleArmy } from '../src/scene/armies.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
 import { parseModel } from '../src/scene/models.ts';
+import { kitAt } from '../src/scene/kitState.ts';
 import { revealAt } from '../src/scene/reveal.ts';
 import { onTile, samplePose, unseenAt } from '../src/timeline.ts';
 import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable, expectSeated } from './helpers/scene.ts';
@@ -48,6 +49,20 @@ const THORIN_DOOR = { x: 5.05, z: -3.4 };
 const when = (id: string, from: number, is: (p: ReturnType<typeof at>) => boolean) => first((t) => t >= from && is(at(id, t)));
 /** The last moment a figure is where `is` says. */
 const lastWhere = (id: string, is: (p: ReturnType<typeof at>) => boolean) => [...SAMPLES].reverse().find((t) => is(at(id, t))) ?? NaN;
+
+describe('standing still', () => {
+  it('nobody stands on a walk key for more than a moment: a figure that stops is idle, not held on a frame of the walk', () => {
+    const stuck: string[] = [];
+    for (const tr of scene.tracks) {
+      tr.keyframes.forEach((k, i) => {
+        const next = tr.keyframes[i + 1];
+        // (A walk key is how a move is walked into; the idle key follows it at once.)
+        if (k.action === 'walk' && next && Math.hypot(next.x - k.x, next.z - k.z) < 1e-6 && (next.t - k.t) * scene.durationSeconds > 0.4) stuck.push(`${tr.characterId} at ${k.t}`);
+      });
+    }
+    expect(stuck).toEqual([]);
+  });
+});
 
 describe('the order of the scene', () => {
   it('thorin: Thorin is in his cell all along, the twelve sit worn out on the bank and Bilbo is behind them', () => {
@@ -160,6 +175,34 @@ describe('the order of the scene', () => {
     const dori = first((t) => /Alone behind a door/.test(at('dori', t).thought?.en ?? ''));
     expect(at('dori', dori).moving).toBe(false);
     expect(Math.abs(at('dori', dori).z + 3.4)).toBeGreaterThan(1.1);
+  });
+
+  // The kit's cell doors (`sink-door-n0..s5`, `sink-door-thorin`) are shut leaves that start shown (#293):
+  // the staging hides each until its dwarf is in his cell, and shows it in the instant he is. Thorin's is
+  // shut from the first moment. (Barrels Out of Bond, #294, keys them away when Bilbo opens them.)
+  it('cells: each cell’s door is shut behind its dwarf, never before he is in, and stays shut', () => {
+    const doorOf = (id: string) => {
+      const p = at(id, 1);
+      return `sink-door-${p.z < -3.4 ? 'n' : 's'}${Math.floor((p.x - 0.7) / 0.8 + 0.5)}`;
+    };
+    const parts = DWARVES.map(doorOf);
+    expect(new Set(parts).size, 'one door a dwarf').toBe(12);
+    const open = (part: string, t: number) => (kitAt(scene.kit, t).get(part) ?? 0) >= 0.99;
+    for (const id of DWARVES) {
+      const part = doorOf(id);
+      const inside = (t: number) => Math.abs(at(id, t).z + 3.4) > 0.9 && at(id, t).x > 0.3 && !at(id, t).moving;
+      const arrives = first((t) => t >= passage('cells') && inside(t));
+      const shut = first((t) => t >= passage('cells') && !open(part, t));
+      expect(shut, `${id}: ${part} is shut once he is in`).toBeGreaterThanOrEqual(arrives - 0.002);
+      expect(shut - arrives, `${id}: and soon`).toBeLessThan(0.03);
+      for (const t of between(0, shut - 0.0005)) expect(open(part, t), `${part} stands open at ${t}`).toBe(true);
+      for (const t of between(shut, 1)) expect(open(part, t), `${part} stays shut at ${t}`).toBe(false);
+    }
+    // so every door is shut at the end, and Thorin's all along (it has no key)
+    for (const part of parts) expect(open(part, 1), part).toBe(false);
+    expect(scene.kit?.some((k) => k.part === 'sink-door-thorin')).toBe(false);
+    // and it is shut before the story comes to Thorin's door
+    expect(Math.max(...parts.map((part) => first((t) => t >= passage('cells') && !open(part, t))))).toBeLessThan(passage('hope'));
   });
 
   it('wander: Bilbo goes down to the cellar, the lid lifted first, and takes his food at the butler’s table', () => {

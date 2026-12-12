@@ -78,8 +78,15 @@ describe("the Elvenking's halls kit", () => {
       stations.push([`north cell ${k}`, x, -4.6], [`south cell ${k}`, x, -2.2]);
     }
     stations.push(['Thorin’s cell', 5.9, -3.4]);
+    // The king's audience (#293): the twelve before his chair (the staging's three rows) and the king himself,
+    // seen over the row of pillars nearer the camera, which stands pier-high for that reason. The king's
+    // station is his lap, a seat's height (the dais top plus 0.46) above the floor and a little more.
+    for (const x of [-2.65, -3.95, -4.6]) for (const z of [-3.7, -3.05, -2.4]) stations.push([`audience ${x},${z}`, x, z]);
     for (const [x, z] of [[0.6, 1.6], [2.0, 2.2], [3.0, 1.6], [4.4, 2.4], [1.4, 2.6]]) stations.push([`cellar ${x},${z}`, x, z]);
     const hidden = stations.filter(([, x, z]) => blocked(x, z)).map(([n]) => n);
     expect(hidden).toEqual([]);
+    // From his chest, and from a standing dwarf's head, the audience is clear as well, and so is the king in his chair.
+    expect(stations.filter(([n, x, z]) => n.startsWith('audience') && blocked(x, z, 0.4)).map(([n]) => n)).toEqual([]);
+    expect([['king', -3.6, -5.35, 0.75], ['king’s lap', -3.6, -5.2, 0.55]].filter(([, x, z, up]) => blocked(x as number, z as number, up as number)).map(([n]) => n)).toEqual([]);
   });
 });
