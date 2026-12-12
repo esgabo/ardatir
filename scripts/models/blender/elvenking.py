@@ -619,9 +619,9 @@ def cells():
     bx((4.95, y + 0.55, -3.3), (0.03, 0.12, 0.1), LAMP_IRON)                         # the lock
     out_of()
     doors.append(painted_part('sink-door-thorin', shut, tuned=False))
-    return doors
     bx((6.0, y + 0.03, -3.4), (1.1, 0.06, 1.2), STRAW)
     bx((6.55, y + CURB / 2, -3.4), (0.12, CURB, 2.6), CELL_STONE)                  # the east wall, camera's side: a curb
+    return doors
 
 
 # --- the cellars ------------------------------------------------------------------------------------

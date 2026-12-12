@@ -48,6 +48,31 @@ describe("the Elvenking's halls kit", () => {
   // The brief's action is in the cells and the cellar, and the diorama looks from the south-east at
   // 35° (ART.md lesson 4: `inFrame` passes a figure behind a wall). So from a standing dwarf's chest a
   // line to the camera must meet nothing the kit builds (its lids are lifted by both stagings).
+  // The return of `cells()` once sat above Thorin's straw and east-wall curb, so neither was in the kit.
+  it("builds Thorin's cell straw and its camera-side curb", async () => {
+    const bytes = fs.readFileSync(path.join(root, KIT));
+    const tile = (await parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer)).scene;
+    tile.updateMatrixWorld(true);
+    const inBox = (x0: number, x1: number, z0: number, z1: number, height: (y: number) => boolean) => {
+      let n = 0;
+      tile.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh || o.name.startsWith('cover-')) return;
+        const pos = m.geometry.getAttribute('position');
+        const v = new THREE.Vector3();
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+          if (v.x > x0 && v.x < x1 && v.z > z0 && v.z < z1 && height(v.y)) n++;
+        }
+      });
+      return n;
+    };
+    // The curb is 0.12 thick at x 6.55, 2.6 long: some vertex lies on its outer face at the rim.
+    expect(inBox(6.49, 6.61, -4.7, -2.1, () => true)).toBeGreaterThan(8);
+    // The straw: a flat slab 1.1 by 1.2 at x 6.0, whose corners lie inside this box.
+    expect(inBox(5.4, 6.6, -4.05, -2.75, () => true)).toBeGreaterThan(8);
+  });
+
   it('lets the camera see into every cell and over the cellar floor: nothing stands in the line of sight', async () => {
     const bytes = fs.readFileSync(path.join(root, KIT));
     const tile = (await parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer)).scene;

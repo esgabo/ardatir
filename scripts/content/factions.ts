@@ -75,7 +75,7 @@ export function readSides(C: FactionContext, file: string, v: unknown, factionId
  * `{ faction, size, keyframes: [{ t, x, z, action? }] }`. In a battle (an event with `sides`) the
  * faction must be on one of them; in any other event it is a crowd, of any known faction.
  */
-export function readArmies(C: FactionContext, file: string, v: unknown, ev: EventSummary, factionIds: Set<string>): Army[] | undefined {
+export function readArmies(C: FactionContext, file: string, v: unknown, ev: EventSummary, factionIds: Set<string>, kinds: Map<string, string> = new Map()): Army[] | undefined {
   if (v === undefined) return undefined;
   if (!Array.isArray(v)) { C.error(file, 'armies: a list of { faction, size, keyframes }'); return undefined; }
   const onSides = ev.sides && new Set(ev.sides.flat());
@@ -108,7 +108,10 @@ export function readArmies(C: FactionContext, file: string, v: unknown, ev: Even
     if (a.unarmed !== undefined && typeof a.unarmed !== 'boolean') C.error(file, `${what}.unarmed: true or false`);
     const abreast = Number.isInteger(a.abreast) && (a.abreast as number) >= 1 && (a.abreast as number) <= 12 ? (a.abreast as number) : undefined;
     if (a.abreast !== undefined && abreast === undefined) C.error(file, `${what}.abreast: a whole number from 1 to 12`);
-    if (abreast !== undefined && (a.unarmed === true || a.size === 'one')) C.warn(file, `${what}.abreast: does nothing on ${a.unarmed === true ? 'an unarmed gathering' : 'a single creature'}, which has no ranks`);
+    // Ranks are a foot soldier's: a pack (wolves, wargs), a flight (eagles) and spiders are scattered, not drawn up.
+    const kind = kinds.get(a.faction as string);
+    const loose = kind !== undefined && ['wolf', 'warg', 'eagle', 'spider'].includes(kind);
+    if (abreast !== undefined && (a.unarmed === true || a.size === 'one' || loose)) C.warn(file, `${what}.abreast: does nothing on ${a.unarmed === true ? 'an unarmed gathering' : a.size === 'one' ? 'a single creature' : kind === 'eagle' ? 'a flight' : 'a pack'}, which has no ranks`);
     armies.push({
       faction: a.faction, size: String(a.size) as ArmySize, ...(a.unarmed === true ? { unarmed: true } : {}),
       ...(abreast !== undefined ? { abreast } : {}), keyframes: kfs,

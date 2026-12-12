@@ -1722,6 +1722,16 @@ describe('broken content', () => {
     expect(warned('\n    abreast: 2\n    unarmed: true')).toBe(true);
   });
 
+  it('warns that abreast does nothing on a pack or a flight too (#293)', () => {
+    for (const kind of ['wolf', 'eagle']) {
+      const r = buildWith([
+        { file: 'factions/bagginses.yaml', replace: ['kind: hobbit', `kind: ${kind}`] },
+        { file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: small\n    abreast: 2'] },
+      ]);
+      expect(r.warnings.some((w) => w.includes('armies[0].abreast: does nothing'))).toBe(true);
+    }
+  });
+
   // #253: `armies` outside battles are crowds (spiders in Mirkwood, guards in a hall).
   it('draws a crowd of any known faction in an event that is no battle, and calls it no battle of theirs', () => {
     const r = buildWith([{ file: `${PARTY}/event.yaml`, replace: ['sides: [ [ bagginses ], [ sackville-bagginses ] ]', ''] }]);
