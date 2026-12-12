@@ -1,0 +1,235 @@
+// "Rescued by the Eagles" (#290), read as the site reads it: who is where at each passage (the
+// scene's order, docs/ART.md "Lessons from the Unexpected Party"), the firs that catch only as the
+// eagles come (ch. 6), the thirteen eagles that carry the company, the Lord who carries Gandalf and
+// the one on which Bilbo hangs from Dori. Pure samplers on the real staging and the real kit.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import * as THREE from 'three';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { buildContent } from '../scripts/content/build.ts';
+import type { Beast, EventDetail } from '../src/data/types.ts';
+import { groundHeight } from '../src/scene/diorama.ts';
+import { kitAt } from '../src/scene/kitState.ts';
+import { parseModel } from '../src/scene/models.ts';
+import { onTile, poseHeight, samplePose, unseenAt } from '../src/timeline.ts';
+import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable } from './helpers/scene.ts';
+
+vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
+
+const root = path.resolve(import.meta.dirname, '..');
+const built = buildContent(path.join(root, 'content'));
+const scene = built.details.find((d) => d.id === 'rescued-by-the-eagles') as EventDetail;
+const scaleOf = (id: string) => built.index.characters.find((c) => c.id === id)?.scale ?? 1;
+
+const track = (id: string) => scene.tracks.find((t) => t.characterId === id)!;
+const at = (id: string, t: number) => samplePose(track(id), t);
+const beast = (id: string) => scene.beasts!.find((b) => b.id === id)!;
+const beastAt = (b: Beast, t: number) => samplePose({ characterId: b.id, keyframes: b.keyframes }, t);
+/** The moment a rider is on its beast: the build writes the rider's first `mounted` keyframe. */
+const mountOf = (b: Beast) => track(b.rider!).keyframes.find((k) => k.mounted)!.t;
+const passage = (id: string) => scene.narration.find((n) => n.id === id)!.t;
+const SAMPLES = Array.from({ length: 4001 }, (_, i) => i / 4000);
+const between = (from: number, to: number) => SAMPLES.filter((t) => t >= from && t <= to);
+const apart = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
+
+const DWARVES = ['thorin', 'balin', 'dwalin', 'fili', 'kili', 'dori', 'nori', 'ori', 'oin', 'gloin', 'bifur', 'bofur', 'bombur'];
+const CLIMBERS = [...DWARVES, 'gandalf'];
+const FIRS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `burn-firs-${n}`);
+
+// The glade's trunks (scripts/models/blender/fir_glade.py: the foot of each burning tree, read off
+// its `fx-fire-firs-<n>` marker) and the tile's ground.
+let trunks: { x: number; z: number }[] = [];
+let ground = (_x: number, _z: number) => 0;
+beforeAll(async () => {
+  const b = fs.readFileSync(path.join(root, 'assets/kits/eyrie/fir-glade.glb'));
+  const tile = new THREE.Group();
+  tile.add((await parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer)).scene);
+  tile.updateMatrixWorld(true);
+  trunks = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
+    const p = tile.getObjectByName(`fx-fire-firs-${n}`)!.getWorldPosition(new THREE.Vector3());
+    return { x: p.x, z: p.z };
+  });
+  ground = (x, z) => groundHeight(tile, x, z);
+});
+
+describe('the order of the scene', () => {
+  it('reunion: the argument is on the slope, Bilbo comes in unseen and takes the Ring off among them', () => {
+    const talkers = [...DWARVES, 'gandalf'];
+    for (const id of talkers) expect(at(id, 0.1).action, `${id} argues`).toBe('talk');
+    // he starts off the tile, and walks in at a walking pace, invisible
+    expect(onTile(at('bilbo', 0)), 'Bilbo is not on the tile yet').toBe(false);
+    expect(onTile(at('bilbo', 0.08))).toBe(true);
+    expect(unseenAt(track('bilbo'), 0.08, scene.durationSeconds)).toBeGreaterThan(0.9);
+    // the ring comes off once he stands in the midst of them, and not before
+    const off = track('bilbo').keyframes.find((k) => k.unseen === false)!;
+    const arrive = track('bilbo').keyframes.find((k) => /Still invisible/.test(k.thought?.en ?? ''))!;
+    expect(off.t).toBeGreaterThan(arrive.t);
+    expect(off.t).toBeLessThan(passage('wargs'));
+    expect(unseenAt(track('bilbo'), passage('wargs'), scene.durationSeconds)).toBe(0);
+    for (const id of talkers) expect(apart(at(id, off.t), at('bilbo', off.t)), `${id} is near Bilbo`).toBeLessThan(4.5);
+  });
+
+  it('wargs: they run for the trees one after another and are all up, sitting, before the goblins come', () => {
+    for (const id of CLIMBERS) {
+      expect(between(passage('wargs'), passage('fire')).some((t) => at(id, t).action === 'run'), `${id} runs`).toBe(true);
+      const p = at(id, passage('fire'));
+      expect(p.action, `${id} is up a tree`).toBe('sit');
+      expect(p.y, `${id} is on a bough`).toBeGreaterThan(0.9);
+    }
+    const bilbo = at('bilbo', passage('fire'));
+    expect([bilbo.action, bilbo.y]).toEqual(['sit', expect.any(Number)]);
+    // Bilbo hangs lower than Dori, in the same tree
+    expect(bilbo.y).toBeLessThan(at('dori', passage('fire')).y - 0.45);
+    expect(apart(bilbo, at('dori', passage('fire')))).toBeLessThan(2.5);
+    const wargs = scene.armies!.find((a) => a.faction === 'wargs')!;
+    expect(onTile(samplePose({ characterId: 'wargs', keyframes: wargs.keyframes }, passage('wargs') + 0.1))).toBe(true);
+  });
+
+  it('wargs: nobody runs through the goblins\' fire or the trees, and everybody runs at a pace the run clips keep up with', () => {
+    expect(between(passage('wargs'), passage('fire')).filter((t) => CLIMBERS.some((id) => at(id, t).moving && at(id, t).action !== 'run' && at(id, t).action !== 'sit' && at(id, t).action !== 'walk'))).toEqual([]);
+  });
+
+  it('fire: the goblins come out of the west and pile the wood, which shows only once piled', () => {
+    const wood = (t: number) => kitAt(scene.kit, t).get('sink-wood') ?? 0;
+    expect([wood(passage('fire')), wood(passage('fire') + 0.07)]).toEqual([1, 0]);
+    const goblins = scene.armies!.find((a) => a.faction === 'goblins-of-the-misty-mountains')!;
+    const g = (t: number) => samplePose({ characterId: 'goblins', keyframes: goblins.keyframes }, t);
+    expect(onTile(g(passage('fire') - 0.01))).toBe(false);
+    expect(onTile(g(passage('fire') + 0.07))).toBe(true);
+    // nobody has left the trees yet
+    for (const id of CLIMBERS) expect(at(id, passage('eagles') - 0.01).action, id).toBe('sit');
+  });
+
+  it('eagles: the firs are only part-burnt as the company is lifted out of them, and each tree has caught by then (ch. 6)', () => {
+    const burnt = (t: number, n: number) => kitAt(scene.kit, t).get(FIRS[n - 1]) ?? 0;
+    const lifts = scene.beasts!.map((b) => mountOf(b));
+    expect(Math.min(...lifts)).toBeGreaterThan(passage('eagles'));
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      expect(burnt(0.505, n), `fir ${n} when the first is lifted`).toBeLessThan(0.6);
+      expect(burnt(0.64, n), `fir ${n} when the last is lifted`).toBeLessThan(0.9);
+      expect(burnt(0.8, n), `fir ${n} once they are gone`).toBe(1);
+      expect(burnt(passage('fire') + 0.01, n), `fir ${n} before the piling is done`).toBe(0);
+    }
+  });
+
+  it('eagles: thirteen eagles carry the thirteen, one each, and the Lord carries Gandalf', () => {
+    expect(scene.beasts).toHaveLength(13);
+    expect(scene.beasts!.map((b) => b.rider).sort()).toEqual([...DWARVES].sort());
+    for (const b of scene.beasts!) {
+      expect(b.model).toMatch(/characters\/lord-of-the-eagles\/lord-of-the-eagles\.glb$/);
+      expect(b.keyframes.every((k) => k.action === 'fly'), `${b.id} only flies`).toBe(true);
+      // they come in from off the tile, hang by their tree and leave over the rim
+      expect(onTile(beastAt(b, 0)), `${b.id} is not on the tile before its time`).toBe(false);
+      expect(onTile(beastAt(b, 1)), `${b.id} is gone by the end`).toBe(false);
+      // the dwarf is in the tree until the eagle is there, then is on its back, and with it
+      const mount = mountOf(b);
+      expect(at(b.rider!, mount - 0.01).action).toBe('sit');
+      const before = at(b.rider!, mount - 0.005), after = at(b.rider!, mount + 0.005);
+      expect(apart(after, beastAt(b, mount + 0.005)), `${b.rider} rides ${b.id}`).toBeLessThan(0.05);
+      expect(apart(before, beastAt(b, mount - 0.005)), `${b.rider} is still in the tree`).toBeGreaterThan(0.3);
+    }
+    // the Lord comes for Gandalf first, and Gandalf is carried with him
+    const lord = track('lord-of-the-eagles');
+    const first = Math.min(...scene.beasts!.map((b) => mountOf(b)));
+    const lordHover = lord.keyframes.filter((k) => Math.abs(k.y ?? 0) > 0 && k.look);
+    expect(lordHover[0].t).toBeLessThan(first);
+    expect(at('gandalf', lordHover[0].t - 0.02).action).toBe('sit');
+    const tLeave = lordHover[lordHover.length - 1].t + 0.01;
+    expect(apart(at('gandalf', tLeave), at('lord-of-the-eagles', tLeave))).toBeLessThan(0.05);
+    expect(poseHeight(at('gandalf', tLeave), ground)).toBeGreaterThan(poseHeight(at('lord-of-the-eagles', tLeave), ground));
+    expect(at('lord-of-the-eagles', tLeave).action).toBe('fly');
+  });
+
+  it('eagles: Bilbo is lifted with Dori, hanging from his eagle', () => {
+    const dori = beast('eagle-dori');
+    const t = mountOf(dori) + 0.02;
+    const b = at('bilbo', t), d = at('dori', t);
+    expect(apart(b, d), 'Bilbo is within reach of Dori').toBeLessThan(1.6);
+    expect(poseHeight(b, ground), 'Bilbo hangs lower than Dori').toBeLessThan(poseHeight(d, ground));
+    expect(b.action).toBe('sit');
+    // nobody is lifted before Dori's turn, and Bilbo is still in the tree until then
+    expect(at('bilbo', mountOf(dori) - 0.01).moving).toBe(false);
+  });
+
+  it('eagles: Bilbo thinks after what he answers (lesson 3)', () => {
+    const when = (id: string, re: RegExp) => track(id).keyframes.find((k) => re.test(k.thought?.en ?? ''))!.t;
+    expect(when('bilbo', /Still invisible/)).toBeGreaterThan(when('bilbo', /walking for hours/));
+    expect(when('bilbo', /Wolves/)).toBeGreaterThan(passage('wargs'));
+    expect(when('bilbo', /Higher than any tree/)).toBeGreaterThan(mountOf(beast('eagle-dori')));
+    expect(when('lord-of-the-eagles', /not forgotten/)).toBeGreaterThan(passage('eagles'));
+    expect(when('gandalf', /Fire cones/)).toBeGreaterThan(passage('fire') - 0.001);
+  });
+
+  it('eyrie, carrock: the tile is empty of the company before the eyrie, and the fires burn on to the dawn', () => {
+    for (const id of [...CLIMBERS, 'bilbo', 'lord-of-the-eagles']) {
+      expect(onTile(at(id, passage('eyrie') + 0.02)), `${id} is gone`).toBe(false);
+    }
+    for (const b of scene.beasts!) expect(onTile(beastAt(b, passage('eyrie') + 0.02)), `${b.id} is gone`).toBe(false);
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) expect(kitAt(scene.kit, passage('carrock')).get(FIRS[n - 1])).toBe(1);
+    for (const a of scene.armies!) {
+      expect(onTile(samplePose({ characterId: a.faction, keyframes: a.keyframes }, passage('carrock'))), `${a.faction} has gone`).toBe(false);
+    }
+  });
+});
+
+describe('the eagles in the glade', () => {
+  it('an eagle’s body (a strip 0.26 either side of its middle) never meets a fir trunk (0.3 at the foot), in or out', () => {
+    const fliers = [...scene.beasts!.map((b) => ({ id: b.id, at: (t: number) => beastAt(b, t) })), { id: 'lord-of-the-eagles', at: (t: number) => at('lord-of-the-eagles', t) }];
+    const wrong: string[] = [];
+    for (const f of fliers) {
+      for (const t of SAMPLES) {
+        const p = f.at(t);
+        if (!onTile(p)) continue;
+        for (const [i, tr] of trunks.entries()) {
+          const d = apart(p, tr);
+          if (d < 0.7) { wrong.push(`${f.id} at t=${t} is ${d.toFixed(2)} from fir ${i + 1}`); break; }
+        }
+        if (wrong.length > 5) break;
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('each of the company is lifted from the tree they sat in, within reach of its bough', () => {
+    for (const b of scene.beasts!) {
+      const t = mountOf(b) - 0.002;
+      const p = beastAt(b, t), r = at(b.rider!, t);
+      expect(apart(p, r), `${b.rider} sits within a stride of ${b.id}`).toBeLessThan(1.6);
+      expect(trunks.some((tr) => apart(r, tr) < 1.5), `${b.rider} sits by a fir`).toBe(true);
+    }
+  });
+
+  it('nobody is lifted before the eagles passage begins, and the last is away before the eyrie', () => {
+    const froms = scene.beasts!.map((b) => mountOf(b));
+    expect(Math.min(...froms)).toBeGreaterThan(passage('eagles'));
+    expect(Math.max(...froms)).toBeLessThan(passage('eyrie'));
+  });
+});
+
+describe('who is in sight, on a monitor and a phone', () => {
+  it.each([
+    [0.02, ['thorin', 'gandalf', 'balin']],
+    [0.12, ['bilbo', 'gandalf', 'thorin']],
+    [0.3, ['bilbo', 'dori', 'fili']],
+    [0.45, ['thorin', 'gandalf', 'dori']],
+  ] as const)('t = %s: the people the passage is about are in the shot, on a monitor and a phone', (t, ids) => {
+    expectInFrame(scene, t, ids);
+    expectOnPhone(scene, t, ids);
+  });
+
+  it('can be read muted', () => expectReadable(scene));
+  it('has nobody standing in anybody, on level ground and on the kit\'s own', () => {
+    expectNoCrowding(scene);
+    expectNoCrowding(scene, undefined, ground);
+  });
+});
+
+describe('what the scene needs of a model', () => {
+  it('every track has a model that lives in the repository, and no track asks for the placeholder', () => {
+    for (const tr of scene.tracks) {
+      if (tr.model) expect(tr.model, tr.characterId).not.toBe('placeholder');
+      expect(scaleOf(tr.characterId), tr.characterId).toBeGreaterThan(0);
+    }
+  });
+});

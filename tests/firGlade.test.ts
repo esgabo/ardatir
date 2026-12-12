@@ -46,10 +46,16 @@ describe('the fir glade kit', () => {
     }
   });
 
-  it('sets the firs alight one after another, wholly ablaze before the eagles lift anyone, with the wood hidden until the piling', () => {
+  it('sets the firs alight one after another, part-burnt as the eagles lift the company, wholly ablaze after, with the wood hidden until the piling', () => {
     const at = (t: number, part: string) => kitAt(event.kit, t).get(part) ?? 0;
-    for (const part of FIRS) expect([at(0.2, part), at(0.7, part)], part).toEqual([0, 1]);
-    for (const part of FIRS) expect(at(0.53, part), part).toBe(1);
+    for (const part of FIRS) expect([at(0.2, part), at(0.75, part)], part).toEqual([0, 1]);
+    // ch. 6: the company's own trees are still only part-burnt when the eagles lift them (the first
+    // of them at 0.505, the last at 0.625), and the glade is wholly ablaze only once they are gone
+    for (const part of FIRS) {
+      expect(at(0.505, part), part).toBeLessThan(0.6);
+      expect(at(0.625, part), part).toBeLessThan(0.9);
+      expect(at(0.74, part), part).toBe(1);
+    }
     expect(at(0.42, FIRS[7])).toBe(0);
     // a sink part at 1 is sunk: hidden until the piling, then shown
     expect([at(0.1, 'sink-wood'), at(0.5, 'sink-wood')]).toEqual([1, 0]);

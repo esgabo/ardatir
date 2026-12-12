@@ -528,6 +528,12 @@ export interface Keyframe {
    * `y` is how high that back is above the ground under it.
    */
   mounted?: boolean;
+  /**
+   * Written by the build into a rider's keyframe when the beast's move to it is a flight: the
+   * rider takes the same straight line through the air, whatever the ground does below (an eagle
+   * and the dwarf on its back). Never authored.
+   */
+  flown?: boolean;
 }
 
 /** Every action a character's keyframe may name; the build rejects any other. */
@@ -551,13 +557,15 @@ export interface Track {
 }
 
 /**
- * A pony or a horse on a diorama (staging `beasts`): it stands, walks and may carry a rider,
- * whose track the build then writes from this one. Not a character: it has no page and no name.
- * It walks while its keyframes take it somewhere and stands otherwise, so they carry no action.
+ * A pony, a horse or an eagle on a diorama (staging `beasts`): it stands, walks or flies and may
+ * carry a rider, whose track the build then writes from this one. Not a character: it has no page
+ * and no name. It walks while its keyframes take it somewhere and stands otherwise, so they carry
+ * no action, except `fly` (#290): a move to a `fly` keyframe flies, a straight line through the
+ * air as a character's does, and it hovers, still flying, where it stays.
  */
 export interface Beast {
   id: string;
-  /** A model under data/models/props/, with `idle` and `walk` clips. */
+  /** A model under data/models/props/ or characters/, with `idle` and `walk` clips (and `fly` where it flies). */
   model: string;
   /** Its height against the model's own (1 by default). */
   scale?: number;

@@ -863,7 +863,12 @@ export function buildContent(contentDir: string): BuildResult {
     const read = readBeasts({
       error: (msg) => R.error(sf, msg),
       keys: (o, allowed, what) => keys(sf, o, allowed, what),
-      model: (v, what) => readModel(R, sf, v, what, assetsDir, copies, 'props'),
+      // A pony is a prop; an eagle that flies is a character's model, which is also its download (#290).
+      model: (v, what) => {
+        const kind = typeof v === 'string' ? v.split('/')[0] : undefined;
+        if (kind !== 'props' && kind !== 'characters') { R.error(sf, `${what}: expected a model under props/ or characters/, got ${String(v)}`); return undefined; }
+        return readModel(R, sf, v, what, assetsDir, copies, kind);
+      },
       cast: r.summary.characters,
       character: (id) => characters.find((c) => c.id === id),
     }, s.beasts, tracks);
