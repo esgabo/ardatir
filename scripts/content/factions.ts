@@ -83,7 +83,7 @@ export function readArmies(C: FactionContext, file: string, v: unknown, ev: Even
   v.forEach((a, i) => {
     const what = `armies[${i}]`;
     if (!isObj(a) || typeof a.faction !== 'string' || !Array.isArray(a.keyframes)) { C.error(file, `${what}: expected { faction, size, keyframes }`); return; }
-    C.keys(file, a, ['faction', 'size', 'unarmed', 'keyframes'], what);
+    C.keys(file, a, ['faction', 'size', 'unarmed', 'abreast', 'keyframes'], what);
     if (onSides && !onSides.has(a.faction)) C.error(file, `${what}: "${a.faction}" is not on the event's sides (event.yaml \`sides\`)`);
     else if (!factionIds.has(a.faction)) C.error(file, `${what}: unknown faction "${a.faction}"`);
     if (!(ARMY_SIZES as readonly string[]).includes(String(a.size))) C.error(file, `${what}.size: one of ${ARMY_SIZES.join(', ')}`);
@@ -106,7 +106,11 @@ export function readArmies(C: FactionContext, file: string, v: unknown, ev: Even
       if (j > 0 && Math.hypot(k.x - kfs[j - 1].x, k.z - kfs[j - 1].z) > 0.05) C.error(file, `${what}.keyframes[${j}]: \`fall\` goes down where the army stood (same x, z as the keyframe before)`);
     });
     if (a.unarmed !== undefined && typeof a.unarmed !== 'boolean') C.error(file, `${what}.unarmed: true or false`);
-    armies.push({ faction: a.faction, size: String(a.size) as ArmySize, ...(a.unarmed === true ? { unarmed: true } : {}), keyframes: kfs });
+    if (a.abreast !== undefined && !(Number.isInteger(a.abreast) && (a.abreast as number) >= 1 && (a.abreast as number) <= 12)) C.error(file, `${what}.abreast: a whole number from 1 to 12`);
+    armies.push({
+      faction: a.faction, size: String(a.size) as ArmySize, ...(a.unarmed === true ? { unarmed: true } : {}),
+      ...(Number.isInteger(a.abreast) && (a.abreast as number) >= 1 && (a.abreast as number) <= 12 ? { abreast: a.abreast as number } : {}), keyframes: kfs,
+    });
   });
   return armies;
 }

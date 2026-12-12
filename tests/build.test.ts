@@ -966,6 +966,8 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'army of a faction not on a battle\'s sides', changes: [{ file: 'factions/proudfoots.yaml', write: PROUDFOOTS }, { file: `${PARTY}/staging.yaml`, replace: ['faction: bagginses', 'faction: proudfoots'] }], error: 'armies[0]: "proudfoots" is not on the event\'s sides' },
   { name: 'army of an unknown faction outside a battle', changes: [{ file: `${PARTY}/event.yaml`, replace: ['sides: [ [ bagginses ], [ sackville-bagginses ] ]', ''] }, { file: `${PARTY}/staging.yaml`, replace: ['faction: bagginses', 'faction: proudfoots'] }], error: 'armies[0]: unknown faction "proudfoots"' },
   { name: 'army whose unarmed is not true or false', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: small\n    unarmed: 3'] }], error: 'armies[0].unarmed: true or false' },
+  { name: 'army whose abreast is not a whole number of at least one', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: small\n    abreast: 1.5'] }], error: 'armies[0].abreast: a whole number from 1 to 12' },
+  { name: 'army whose abreast is none', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: small\n    abreast: 0'] }], error: 'armies[0].abreast: a whole number from 1 to 12' },
   { name: 'army of an unknown size', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: huge'] }], error: 'armies[0].size: one of one, small, medium, large' },
   { name: 'army keyframes not rising', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['{ t: 0.5, x: -1', '{ t: -0.2, x: -1'] }], error: 'armies[0].keyframes[1]: t must rise from 0 to 1' },
   { name: 'army with an unknown action', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['action: walk }\n', 'action: talk }\n'] }], error: 'armies[0].keyframes[1].action: one of idle, walk, run, fight' },
@@ -1704,6 +1706,13 @@ describe('broken content', () => {
     expect(armies('\n    unarmed: true')[0].unarmed).toBe(true);
     expect(armies('\n    unarmed: false')[0]).not.toHaveProperty('unarmed');
     expect(armies('')[0]).not.toHaveProperty('unarmed');
+  });
+
+  it('carries how many abreast an army stands in (#293)', () => {
+    const armies = (add: string) => buildWith([{ file: `${PARTY}/staging.yaml`, replace: ['size: small', `size: small${add}`] }])
+      .details.find((d) => d.id === 'the-party')!.armies!;
+    expect(armies('\n    abreast: 2')[0].abreast).toBe(2);
+    expect(armies('')[0]).not.toHaveProperty('abreast');
   });
 
   // #253: `armies` outside battles are crowds (spiders in Mirkwood, guards in a hall).
