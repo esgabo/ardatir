@@ -31,40 +31,42 @@ stage: diorama
 duration: 77
 set: kits/eyrie/fir-glade.glb
 light:
-  - { t: 0, preset: dusk }
+  - { t: 0, preset: evening }
   - { t: 0.2, preset: dusk }
   - { t: 0.364, preset: night }
   - { t: 0.853, preset: night }
   - { t: 1, preset: morning }
 kit:
-  # The goblins pile wood at the feet of the firs and light it: the heaps appear with the passage, and each fir catches in turn.
-  - { t: 0, part: sink-wood, amount: 0 }
-  - { t: 0.364, part: sink-wood, amount: 0 }
-  - { t: 0.364, part: sink-wood, amount: 1 }
+  # The goblins pile wood at the feet of the firs and light it. `sink-*` amount 1 is sunk, so the heaps
+  # are hidden until the piling, then appear in one instant. Each fir catches in turn once the wood is
+  # down and is wholly ablaze before the eagles lift anyone (0.532).
+  - { t: 0, part: sink-wood, amount: 1 }
+  - { t: 0.4, part: sink-wood, amount: 1 }
+  - { t: 0.4, part: sink-wood, amount: 0 }
   - { t: 0, part: burn-firs-1, amount: 0 }
-  - { t: 0.392, part: burn-firs-1, amount: 0 }
-  - { t: 0.442, part: burn-firs-1, amount: 1 }
+  - { t: 0.416, part: burn-firs-1, amount: 0 }
+  - { t: 0.486, part: burn-firs-1, amount: 1 }
   - { t: 0, part: burn-firs-2, amount: 0 }
-  - { t: 0.404, part: burn-firs-2, amount: 0 }
-  - { t: 0.454, part: burn-firs-2, amount: 1 }
+  - { t: 0.422, part: burn-firs-2, amount: 0 }
+  - { t: 0.492, part: burn-firs-2, amount: 1 }
   - { t: 0, part: burn-firs-3, amount: 0 }
-  - { t: 0.416, part: burn-firs-3, amount: 0 }
-  - { t: 0.466, part: burn-firs-3, amount: 1 }
+  - { t: 0.428, part: burn-firs-3, amount: 0 }
+  - { t: 0.498, part: burn-firs-3, amount: 1 }
   - { t: 0, part: burn-firs-4, amount: 0 }
-  - { t: 0.428, part: burn-firs-4, amount: 0 }
-  - { t: 0.478, part: burn-firs-4, amount: 1 }
+  - { t: 0.434, part: burn-firs-4, amount: 0 }
+  - { t: 0.504, part: burn-firs-4, amount: 1 }
   - { t: 0, part: burn-firs-5, amount: 0 }
   - { t: 0.440, part: burn-firs-5, amount: 0 }
-  - { t: 0.490, part: burn-firs-5, amount: 1 }
+  - { t: 0.510, part: burn-firs-5, amount: 1 }
   - { t: 0, part: burn-firs-6, amount: 0 }
-  - { t: 0.452, part: burn-firs-6, amount: 0 }
-  - { t: 0.502, part: burn-firs-6, amount: 1 }
+  - { t: 0.446, part: burn-firs-6, amount: 0 }
+  - { t: 0.516, part: burn-firs-6, amount: 1 }
   - { t: 0, part: burn-firs-7, amount: 0 }
-  - { t: 0.464, part: burn-firs-7, amount: 0 }
-  - { t: 0.514, part: burn-firs-7, amount: 1 }
+  - { t: 0.452, part: burn-firs-7, amount: 0 }
+  - { t: 0.522, part: burn-firs-7, amount: 1 }
   - { t: 0, part: burn-firs-8, amount: 0 }
-  - { t: 0.476, part: burn-firs-8, amount: 0 }
-  - { t: 0.526, part: burn-firs-8, amount: 1 }
+  - { t: 0.458, part: burn-firs-8, amount: 0 }
+  - { t: 0.528, part: burn-firs-8, amount: 1 }
 narration:
   reunion: 0
   wargs: 0.2
