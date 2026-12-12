@@ -75,7 +75,7 @@ function triangles(root: THREE.Object3D): string[] {
   return out.sort();
 }
 
-const shipped = [...glbs('characters'), ...glbs('kits')];
+const shipped = [...glbs('characters'), ...glbs('kits'), ...glbs('props')];
 
 describe('bakeColours', () => {
   it('finds the shipped models', () => {
@@ -92,7 +92,7 @@ describe('bakeColours', () => {
     expect(is.findIndex((line, i) => line !== was[i])).toBe(-1);
   });
 
-  it.each(glbs('characters'))('draws %s in one call a finish', async (file) => {
+  it.each([...glbs('characters'), ...glbs('props')])('draws %s in one call a finish', async (file) => {
     const finishes = new Set(meshes(await asPacked(file)).map((m) => {
       const material = m.material as THREE.MeshStandardMaterial;
       return `${material.roughness}/${material.metalness}`;

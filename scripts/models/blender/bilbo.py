@@ -317,7 +317,8 @@ def head():
     return parts
 
 
-def build_mesh():
+def build_parts():
+    """Every part of him, not yet joined: bilbo-barrel.py adds the barrel he clings to."""
     parts = []
     # breeches: seat and thighs, to just below the knee
     parts.append(lp.Part('seat', lp.loft(body_rings(0.415, 0.525, grow=-0.004, levels=4), sides=12),
@@ -360,7 +361,11 @@ def build_mesh():
     parts.append(lp.Part('neck', limb((0, 0.006, 0.77), (0, 0.0, 0.87), [0.041, 0.04, 0.042], sides=8),
                          SKIN, lp.blend_weights([(0.8, 'neck'), (0.86, 'head')])))
     parts += head()
-    return lp.finish('bilbo', parts)
+    return parts
+
+
+def build_mesh():
+    return lp.finish('bilbo', build_parts())
 
 
 def main():
