@@ -223,8 +223,11 @@ describe('the kit events on their ground', () => {
           // A mounted rider's seat is a pony's back, which no kit holds: its event's test has it (#283).
           // (Nor one carried off the tile and left there, unseen: Bilbo on the eagle's far side.)
           if (p.moving || p.mounted || !onTile(p) || (p.action !== 'sit' && p.action !== 'play')) continue;
-          // Getting up or sitting down, the height changes under a `sit` that has not yet turned into the next action.
-          if (Math.abs(samplePose(track, Math.min(1, t + 0.0005)).y - p.y) > 1e-6) continue;
+          // Getting up or sitting down: a `sit` that has not yet turned into the next action, whose next key is
+          // not a `sit` and whose height is changing. A seated figure whose next key is another `sit` (a rider,
+          // or one drifting up or down while it rests) is still checked.
+          const next = track.keyframes.find((k) => k.t > t);
+          if (next && next.action !== 'sit' && next.action !== 'play' && Math.abs(samplePose(track, Math.min(1, t + 0.0005)).y - p.y) > 1e-6) continue;
           const { feet, built } = at(e, track, t);
           sat++;
           // Nothing built above the ground to sit on: the ground is the seat (the dwarves resting on the

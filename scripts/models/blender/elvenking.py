@@ -11,13 +11,15 @@ events' `staging.yaml`. The tile is a cut-away of the hill the king's halls are 
 with hollows, the front (south-east) low and the back (north-west) high, so the camera looks in.
 
   * The great hall at the north-west: a long hall of pillars, the king's carved wooden chair on a
-    dais at its north wall, two braziers, a rug down the middle, and the great stone doors in its
+    dais at its north wall, two braziers, a rug down the middle (the row of pillars nearer the camera is only pier-high, so the audience is seen over it), and the great stone doors in its
     south wall (one leaf, `door-great`, that swings while somebody is near).
   * Outside the doors, a bank of leaf-litter and moss between the hill and the Forest River, with a
     small stone bridge over it to the south bank (the line of prisoners crosses it).
   * East of the hall, a passage with the cells either side: twelve small ones and, at its end behind
-    a heavier door, Thorin's, deeper than the rest. Their doors stand open, as the build can't shut
-    them (docs/ASSETS.md).
+    a heavier door, Thorin's, deeper than the rest. Their doors are shut and barred, each a part
+    (`sink-door-n0..n5`, `sink-door-s0..s5`, `sink-door-thorin`) that starts shown: a staging in
+    which somebody is still to be locked in hides it until they are (*Prisoners*), one in which
+    the doors are opened keys it away (*Barrels Out of Bond*).
   * The cellars, south of the hall and the cells: racks of wine, rows of barrels, straw, the butler's
     table with a ring of keys (`sink-keys`, a part the staging takes down when Bilbo takes them), the
     great trapdoor standing open over the dark stream, and the water-gate, an arch with its
@@ -391,9 +393,18 @@ BRAZIERS = [(-5.35, -4.7), (-1.85, -4.7), (1.4, 1.0)]        # two in the hall, 
 PILLARS = [(x, z) for x in (-5.5, -1.9) for z in (-4.1, -2.5, -0.9)]
 
 
+PIER_H = 0.95         # the camera-side row stands this high: a pier, not a column the camera must look past
+
+
 def pillars():
     for k, (x, z) in enumerate(PILLARS):
         y = base_height(x, z)
+        if x > -3.0:      # the camera's side: its capitals stood between the lens and the king's audience (#293)
+            bx((x, y + 0.08, z), (0.62, 0.16, 0.62), HALL_STONE_DARK)                # plinth
+            add(lp.cone(P(x, y + 0.14, z), P(x, y + PIER_H - 0.1, z), 0.2, sides=8), PILLAR)
+            cyl((x, y + 0.5, z), 0.235, 0.1, PILLAR_BAND, sides=8)
+            cyl((x, y + PIER_H - 0.06, z), 0.3, 0.12, PILLAR_BAND, sides=8)           # a flat cap
+            continue
         bx((x, y + 0.08, z), (0.62, 0.16, 0.62), HALL_STONE_DARK)                    # plinth
         add(lp.cone(P(x, y + 0.14, z), P(x, y + CEIL - 0.1, z), 0.2, sides=8), PILLAR)  # a tapered shaft
         cyl((x, y + 0.7, z), 0.235, 0.12, PILLAR_BAND, sides=8)
@@ -555,7 +566,8 @@ SIDES = ((-4.0, -5.4, 1), (-2.8, -1.4, -1))                              # (pass
 
 
 def cells():
-    """Partitions between the cells, a barred front, an open door each, straw and a bucket."""
+    """Partitions between the cells, a barred front, a shut door each (a part), straw and a bucket."""
+    doors = []
     n = 0
     for edge, back, dirn in SIDES:
         for k in range(6):
@@ -574,8 +586,20 @@ def cells():
                 bx((fx + (q - 1) * 0.1, y + 0.65, edge), (0.03, 1.3, 0.03), GRATE)
             bx((fx, y + 1.3, edge), (0.34, 0.04, 0.04), GRATE)
             bx((fx, y + 0.7, edge), (0.34, 0.03, 0.03), GRATE)
-            # the door, standing open against the partition
-            bx((x1 - 0.03, y + 0.65, edge + 0.22 * dirn * -1), (0.05, 1.2, 0.36), OAK_DARK)
+            # the door, shut: a barred leaf in the gap beside the panel, a part the staging shows (`sink-door-*`)
+            # once its dwarf is in; as built it stands shut, as the second event starts them
+            shut = []
+            into(shut)
+            gx = xc + 0.16
+            for sx in (-0.19, 0.19):
+                bx((gx + sx, y + 0.65, edge), (0.05, 1.3, 0.06), OAK_DARK)
+            for q in range(3):
+                bx((gx + (q - 1) * 0.1, y + 0.65, edge), (0.03, 1.2, 0.03), GRATE)
+            for ry in (0.08, 0.7, 1.28):
+                bx((gx, y + ry, edge), (0.4, 0.06, 0.06), OAK_DARK)
+            bx((gx + 0.12, y + 0.62, edge + 0.04), (0.08, 0.1, 0.03), LAMP_IRON)             # the lock
+            out_of()
+            doors.append(painted_part(f"sink-door-{'n' if dirn > 0 else 's'}{k}", shut))
             bx((xc, y + 0.04, (edge + back) / 2 + 0.15 * dirn), (0.5, 0.08, 0.5), STRAW if n % 2 else STRAW_DARK)
             if n % 3 == 0:
                 cyl((xc + 0.2, y, back + 0.3 * dirn), 0.07, 0.14, OAK_DARK, sides=6)
@@ -585,9 +609,17 @@ def cells():
     for s in (-1, 1):
         bx((5.05, y + 0.5, -3.4 + s * 0.62), (0.22, 1.0, 0.26), HALL_STONE_DARK)     # low posts: the camera sees over them
     bx((5.05, y + 1.05, -3.4), (0.22, 0.12, 1.5), HALL_STONE_DARK)                  # a sill-high bar across
-    bx((5.0, y + 0.55, -3.88), (0.08, 1.1, 0.54), OAK_DARK)                   # the door, open against the post, as high as the posts and the bar
     for q in range(4):
         bx((5.0, y + 0.55, -3.0 + 0.1 * q - 0.15), (0.03, 1.1, 0.03), GRATE)
+    shut = []                                                                          # the door, shut across the gap between the post and the grate: `sink-door-thorin`
+    into(shut)
+    bx((5.0, y + 0.55, -3.52), (0.08, 1.1, 0.74), OAK_DARK)
+    for ry in (0.3, 0.85):
+        bx((4.97, y + ry, -3.52), (0.04, 0.07, 0.74), GRATE)
+    bx((4.95, y + 0.55, -3.3), (0.03, 0.12, 0.1), LAMP_IRON)                         # the lock
+    out_of()
+    doors.append(painted_part('sink-door-thorin', shut))
+    return doors
     bx((6.0, y + 0.03, -3.4), (1.1, 0.06, 1.2), STRAW)
     bx((6.55, y + CURB / 2, -3.4), (0.12, CURB, 2.6), CELL_STONE)                  # the east wall, camera's side: a curb
 
@@ -825,7 +857,7 @@ def main():
     rug()
     leaves()
     hall_things()
-    cells()
+    cell_doors = cells()
     barrels_and_racks()
     keys = table_and_keys()
     trapdoor()
@@ -841,7 +873,7 @@ def main():
     water()
 
     decor = lp.finish('elvenkings-halls', kit.parts)
-    objs += [walk_object(), decor, door, keys,
+    objs += [walk_object(), decor, door, keys, *cell_doors,
              lid('cover-hall', in_hall), lid('cover-cells', in_cells), lid('cover-cellar', in_cellar)]
     tris = triangles(objs)
 

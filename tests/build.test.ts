@@ -1715,6 +1715,13 @@ describe('broken content', () => {
     expect(armies('')[0]).not.toHaveProperty('abreast');
   });
 
+  it('warns that abreast does nothing where there are no ranks (#293)', () => {
+    const warned = (add: string) => buildWith([{ file: `${PARTY}/staging.yaml`, replace: ['size: small', `size: small${add}`] }])
+      .warnings.some((w) => w.includes('armies[0].abreast: does nothing'));
+    expect(warned('\n    abreast: 2')).toBe(false);
+    expect(warned('\n    abreast: 2\n    unarmed: true')).toBe(true);
+  });
+
   // #253: `armies` outside battles are crowds (spiders in Mirkwood, guards in a hall).
   it('draws a crowd of any known faction in an event that is no battle, and calls it no battle of theirs', () => {
     const r = buildWith([{ file: `${PARTY}/event.yaml`, replace: ['sides: [ [ bagginses ], [ sackville-bagginses ] ]', ''] }]);
