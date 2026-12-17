@@ -6,11 +6,10 @@ Writes `assets/characters/<id>/<id>.blend` and the raw exports `out/models/<id>.
 `npm run model:pack` then compresses each into assets/ (docs/MODELS.md). The rig and its clips are
 `bird_rig.py`, on the eagle rig's bones.
 
-From The Hobbit: the thrush (chapters 11, 14 and 15) is an enormous old thrush, nearly coal black,
-its pale yellow breast freckled with dark spots; it knocks a snail on the grey stone and
-understands the speech of the men of Dale. Roäc son of Carc (chapter 15) is a great raven, very
-old: getting blind, hardly able to fly, the top of his head bald. Everything else is our own, and
-chosen:
+From The Hobbit: the thrush (chapters 11, 14 and 15) is a very big old bird, black, with dark
+speckles on a yellow front; it cracks snails on the grey stone and follows the tongue of the men of
+Dale. Roäc son of Carc (chapter 15) is a large raven far on in years: his sight and his wings are
+failing and his crown has no feathers left. Everything else is our own, and chosen:
 
 - **Thrush.** A round breast, a short dull-gold bill, a pale ring round a bright eye so the face
   reads on black, a few yellow flecks on the shoulders, brown legs, a square-ended tail.
