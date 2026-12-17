@@ -600,6 +600,8 @@ export interface Army {
   unarmed?: boolean;
   /** Foot soldiers in ranks this many across (a file, to go where a block would not fit); default a block wider than deep. */
   abreast?: number;
+  /** How much bigger its figures are drawn, and stand apart (0.5–3; default 1): a town's people as tall as its named men. */
+  scale?: number;
   keyframes: ArmyKeyframe[];
 }
 

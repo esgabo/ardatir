@@ -83,7 +83,7 @@ export function readArmies(C: FactionContext, file: string, v: unknown, ev: Even
   v.forEach((a, i) => {
     const what = `armies[${i}]`;
     if (!isObj(a) || typeof a.faction !== 'string' || !Array.isArray(a.keyframes)) { C.error(file, `${what}: expected { faction, size, keyframes }`); return; }
-    C.keys(file, a, ['faction', 'size', 'unarmed', 'abreast', 'keyframes'], what);
+    C.keys(file, a, ['faction', 'size', 'unarmed', 'abreast', 'scale', 'keyframes'], what);
     if (onSides && !onSides.has(a.faction)) C.error(file, `${what}: "${a.faction}" is not on the event's sides (event.yaml \`sides\`)`);
     else if (!factionIds.has(a.faction)) C.error(file, `${what}: unknown faction "${a.faction}"`);
     if (!(ARMY_SIZES as readonly string[]).includes(String(a.size))) C.error(file, `${what}.size: one of ${ARMY_SIZES.join(', ')}`);
@@ -108,13 +108,15 @@ export function readArmies(C: FactionContext, file: string, v: unknown, ev: Even
     if (a.unarmed !== undefined && typeof a.unarmed !== 'boolean') C.error(file, `${what}.unarmed: true or false`);
     const abreast = Number.isInteger(a.abreast) && (a.abreast as number) >= 1 && (a.abreast as number) <= 12 ? (a.abreast as number) : undefined;
     if (a.abreast !== undefined && abreast === undefined) C.error(file, `${what}.abreast: a whole number from 1 to 12`);
+    const scale = typeof a.scale === 'number' && a.scale >= 0.5 && a.scale <= 3 ? a.scale : undefined;
+    if (a.scale !== undefined && scale === undefined) C.error(file, `${what}.scale: a number from 0.5 to 3`);
     // Ranks are a foot soldier's: a pack (wolves, wargs), a flight (eagles) and spiders are scattered, not drawn up.
     const kind = kinds.get(a.faction as string);
     const loose = kind !== undefined && ['wolf', 'warg', 'eagle', 'spider'].includes(kind);
-    if (abreast !== undefined && (a.unarmed === true || a.size === 'one' || loose)) C.warn(file, `${what}.abreast: does nothing on ${a.unarmed === true ? 'an unarmed gathering' : a.size === 'one' ? 'a single creature' : kind === 'eagle' ? 'a flight' : 'a pack'}, which has no ranks`);
+    if (abreast !== undefined && (a.size === 'one' || loose)) C.warn(file, `${what}.abreast: does nothing on ${a.size === 'one' ? 'a single creature' : kind === 'eagle' ? 'a flight' : 'a pack'}, which has no ranks`);
     armies.push({
       faction: a.faction, size: String(a.size) as ArmySize, ...(a.unarmed === true ? { unarmed: true } : {}),
-      ...(abreast !== undefined ? { abreast } : {}), keyframes: kfs,
+      ...(abreast !== undefined ? { abreast } : {}), ...(scale !== undefined ? { scale } : {}), keyframes: kfs,
     });
   });
   return armies;

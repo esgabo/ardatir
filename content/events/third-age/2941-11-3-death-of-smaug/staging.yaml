@@ -83,12 +83,12 @@ tracks:
       - { t: 0.833, x: 1.6, z: 0.8, action: hide }
   - characterId: bard
     keyframes:
-      - { t: 0, x: 5.55, z: 3.4, action: idle, thought: { en: "A golden glow in the north. I do not like it.", es: "Un resplandor dorado en el norte. No me gusta." } }
-      - { t: 0.124, x: 5.55, z: 3.4, action: talk, thought: { en: "That is no song come true. It is a dragon. Cut the bridge!", es: "Eso no es una canción hecha realidad. Es un dragón. ¡Cortad el puente!" } }
-      - { t: 0.32, x: 5.55, z: 3.4, action: fight, thought: { en: "Keep shooting! Every arrow counts.", es: "¡Seguid disparando! Cada flecha cuenta." } }
-      - { t: 0.478, x: 5.55, z: 3.4, action: idle, thought: { en: "One arrow left, and a thrush speaking in my ear.", es: "Una sola flecha, y un zorzal hablándome al oído." } }
-      - { t: 0.64, x: 5.55, z: 3.4, action: fight, thought: { en: "Left side of the chest, where the scales are gone.", es: "El lado izquierdo del pecho, donde faltan las escamas." } }
-      - { t: 0.833, x: 5.55, z: 3.4, action: idle, thought: { en: "It is done. The dragon is dead.", es: "Está hecho. El dragón ha muerto." } }
+      - { t: 0, x: 6.2, z: 3.4, action: idle, thought: { en: "A golden glow in the north. I do not like it.", es: "Un resplandor dorado en el norte. No me gusta." } }
+      - { t: 0.124, x: 6.2, z: 3.4, action: talk, thought: { en: "That is no song come true. It is a dragon. Cut the bridge!", es: "Eso no es una canción hecha realidad. Es un dragón. ¡Cortad el puente!" } }
+      - { t: 0.32, x: 6.2, z: 3.4, action: fight, thought: { en: "Keep shooting! Every arrow counts.", es: "¡Seguid disparando! Cada flecha cuenta." } }
+      - { t: 0.478, x: 6.2, z: 3.4, action: idle, thought: { en: "One arrow left, and a thrush speaking in my ear.", es: "Una sola flecha, y un zorzal hablándome al oído." } }
+      - { t: 0.64, x: 6.2, z: 3.4, action: fight, thought: { en: "Left side of the chest, where the scales are gone.", es: "El lado izquierdo del pecho, donde faltan las escamas." } }
+      - { t: 0.833, x: 6.2, z: 3.4, action: idle, thought: { en: "It is done. The dragon is dead.", es: "Está hecho. El dragón ha muerto." } }
   - characterId: the-master
     keyframes:
       - { t: 0, x: 0.5, z: 2.5, action: idle, thought: { en: "A glow in the north. The old songs coming true?", es: "Un resplandor en el norte. ¿Se cumplen las viejas canciones?" } }

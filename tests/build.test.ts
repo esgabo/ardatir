@@ -968,6 +968,8 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'army whose unarmed is not true or false', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: small\n    unarmed: 3'] }], error: 'armies[0].unarmed: true or false' },
   { name: 'army whose abreast is not a whole number of at least one', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: small\n    abreast: 1.5'] }], error: 'armies[0].abreast: a whole number from 1 to 12' },
   { name: 'army whose abreast is none', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: small\n    abreast: 0'] }], error: 'armies[0].abreast: a whole number from 1 to 12' },
+  { name: 'army scaled to nothing', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: small\n    scale: 0.2'] }], error: 'armies[0].scale: a number from 0.5 to 3' },
+  { name: 'army scaled by a word', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: small\n    scale: big'] }], error: 'armies[0].scale: a number from 0.5 to 3' },
   { name: 'army of an unknown size', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: huge'] }], error: 'armies[0].size: one of one, small, medium, large' },
   { name: 'army keyframes not rising', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['{ t: 0.5, x: -1', '{ t: -0.2, x: -1'] }], error: 'armies[0].keyframes[1]: t must rise from 0 to 1' },
   { name: 'army with an unknown action', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['action: walk }\n', 'action: talk }\n'] }], error: 'armies[0].keyframes[1].action: one of idle, walk, run, fight' },
@@ -1715,11 +1717,18 @@ describe('broken content', () => {
     expect(armies('')[0]).not.toHaveProperty('abreast');
   });
 
+  it('carries how big an army\'s figures are drawn (#295)', () => {
+    const armies = (add: string) => buildWith([{ file: `${PARTY}/staging.yaml`, replace: ['size: small', `size: small${add}`] }])
+      .details.find((d) => d.id === 'the-party')!.armies!;
+    expect(armies('\n    scale: 1.6')[0].scale).toBe(1.6);
+    expect(armies('')[0]).not.toHaveProperty('scale');
+  });
+
   it('warns that abreast does nothing where there are no ranks (#293)', () => {
     const warned = (add: string) => buildWith([{ file: `${PARTY}/staging.yaml`, replace: ['size: small', `size: small${add}`] }])
       .warnings.some((w) => w.includes('armies[0].abreast: does nothing'));
     expect(warned('\n    abreast: 2')).toBe(false);
-    expect(warned('\n    abreast: 2\n    unarmed: true')).toBe(true);
+    expect(warned('\n    abreast: 2\n    unarmed: true')).toBe(false); // a gathering lines up too (#295)
   });
 
   it('warns that abreast does nothing on a pack or a flight too (#293)', () => {

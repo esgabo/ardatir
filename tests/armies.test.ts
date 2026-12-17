@@ -190,8 +190,96 @@ describe('a file of foot soldiers, `abreast` (#293)', () => {
     expect(spread({ abreast: 1 }).across).toBeLessThan(0.36 * 0.35 + 1e-6);
   });
 
-  it('is left alone where figures are not in ranks: a gathering, a pack', () => {
-    expect(spread({ unarmed: true, abreast: 2 })).toEqual(spread({ unarmed: true }));
+  it('is left alone where figures are not in ranks: a pack', () => {
+    const pack = (extra: Partial<Army>) => {
+      const made = createArmies([{ ...still('spiders'), ...extra }], factions, new THREE.Group(), 1, { banners: false });
+      made.update(0, 0);
+      const [body] = meshesOf(made.group).figures;
+      const m = new THREE.Matrix4();
+      return Array.from({ length: body.count }, (_, k) => { body.getMatrixAt(k, m); return m.elements.join(); });
+    };
+    expect(pack({ abreast: 2 })).toEqual(pack({}));
+  });
+
+  // #295: a street crowd wants the width of the street, not a round cluster that spills into the lake.
+  it('lines up a gathering too, loosely, that many across and nobody in another', () => {
+    const rows = spread({ unarmed: true, abreast: 6 }), round = spread({ unarmed: true });
+    expect(rows.count).toBe(12);
+    expect(rows.across).toBeGreaterThan(rows.deep * 2.5);
+    expect(rows.deep).toBeLessThan(round.deep);
+    const made = createArmies([{ ...still('woodmen'), unarmed: true, abreast: 6 }], factions, new THREE.Group(), 1, { banners: false });
+    made.update(0, 0);
+    const [, headMesh] = meshesOf(made.group).figures;
+    const m = new THREE.Matrix4(), at: THREE.Vector3[] = [];
+    for (let k = 0; k < headMesh.count; k++) { headMesh.getMatrixAt(k, m); at.push(new THREE.Vector3().setFromMatrixPosition(m)); }
+    let near = Infinity;
+    for (let a = 0; a < at.length; a++) for (let b = a + 1; b < at.length; b++) near = Math.min(near, Math.hypot(at[a].x - at[b].x, at[a].z - at[b].z));
+    expect(near).toBeGreaterThanOrEqual(2 * 1.82 * 0.09 * 1.08);
+    // and not in ranks: each row stands half a step off the next, so no one is squarely behind another
+    const middles = [at.slice(0, 6), at.slice(6)].map((r) => r.reduce((s, p) => s + p.x, 0) / r.length);
+    expect(Math.abs(middles[0] - middles[1])).toBeGreaterThan(0.08);
+  });
+});
+
+// #295: a town's folk don't wear one uniform.
+describe('a gathering that lines a street (#295)', () => {
+  const coats = (extra: Partial<Army>) => {
+    const a = createArmies([{ ...still('woodmen'), unarmed: true, ...extra }], factions, new THREE.Group(), 1, { banners: false });
+    a.update(0, 0);
+    const [body] = meshesOf(a.group).figures;
+    const c = new THREE.Color(), light: number[] = [];
+    for (let k = 0; k < body.count; k++) { body.getColorAt(k, c); light.push(c.getHSL({ h: 0, s: 0, l: 0 }).l); }
+    return Math.max(...light) - Math.min(...light);
+  };
+  it('wears coats of clearly different shades, unlike a cluster of guests', () => {
+    expect(coats({ abreast: 4 })).toBeGreaterThan(0.1);
+    expect(coats({})).toBeLessThan(0.1);
+  });
+});
+
+// #295: a town's guard is one person, drawn as one.
+describe('a single guest (#295)', () => {
+  it('stands where its keyframes say, not off to one side as the first of a cluster would', () => {
+    const a = createArmies([{ ...still('woodmen', 0, 0, 'one'), unarmed: true }], factions, new THREE.Group(), 1, { banners: false });
+    a.update(0, 0);
+    const [body] = meshesOf(a.group).figures;
+    const m = new THREE.Matrix4(), p = new THREE.Vector3();
+    body.getMatrixAt(0, m);
+    p.setFromMatrixPosition(m);
+    expect(Math.hypot(p.x, p.z)).toBeLessThan(1e-6);
+  });
+});
+
+// #295: a crowd figure of a man is 0.74 tall, shorter than a dwarf; a town's people and its guards
+// stand as tall as the named men in them.
+describe('a scaled army (#295)', () => {
+  const made = (extra: Partial<Army>, size: Army['size'] = 'small') => {
+    const a = createArmies([{ ...still('woodmen', 0, 0, size), ...extra }], factions, new THREE.Group(), 1, { banners: false });
+    a.update(0, 0);
+    const [, headMesh] = meshesOf(a.group).figures;
+    const m = new THREE.Matrix4(), s = new THREE.Vector3(), at: THREE.Vector3[] = [], sizes: number[] = [];
+    for (let k = 0; k < headMesh.count; k++) {
+      headMesh.getMatrixAt(k, m); m.decompose(new THREE.Vector3(), new THREE.Quaternion(), s);
+      at.push(new THREE.Vector3().setFromMatrixPosition(m)); sizes.push(s.y);
+    }
+    const near = Math.min(...at.flatMap((a, i) => at.slice(i + 1).map((b) => Math.hypot(a.x - b.x, a.z - b.z))), Infinity);
+    return { sizes, near, at };
+  };
+
+  it('draws every figure that much bigger, and stands them that much further apart', () => {
+    for (const extra of [{}, { unarmed: true }, { unarmed: true, abreast: 6 }] as const) {
+      const plain = made(extra), big = made({ ...extra, scale: 1.6 });
+      plain.sizes.forEach((v, k) => expect(big.sizes[k]).toBeCloseTo(v * 1.6, 5));
+      expect(big.near).toBeCloseTo(plain.near * 1.6, 4);
+    }
+  });
+
+  it('makes a single figure a man of that size, not a giant', () => {
+    expect(made({ scale: 0.8 }, 'one').sizes).toEqual([expect.closeTo(2.4 * 0.8, 5)]);
+  });
+
+  it('stands a scaled figure on the ground', () => {
+    for (const p of made({ scale: 2 }).at) expect(p.y).toBeGreaterThanOrEqual(0);
   });
 });
 

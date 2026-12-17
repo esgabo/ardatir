@@ -100,11 +100,11 @@ describe('the Lake-town kit', () => {
     for (const part of QUARTERS) expect(kitAt(after.kit, 0.5).get(`burn-${part}`) ?? 0, `burn-${part} is never lit again`).toBe(0);
   });
 
-  it('lifts the hall’s roof for the feast and puts it back for the morning', () => {
+  it('lifts the hall’s roof as the company is led in, and leaves it off to see them out in the morning', () => {
     const lifted = (t: number) => welcome.reveal?.filter((k) => k.cover === 'roof').reduce((last, k) => (k.t <= t ? k.amount : last), 0);
     expect(lifted(0.3)).toBe(0);
     expect(lifted(0.7)).toBe(1);
-    expect(lifted(0.9)).toBe(0);
+    expect(lifted(0.9)).toBe(1);
   });
 
   // The camera looks from the south-east, so a house on that side would shut out the street. The market

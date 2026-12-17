@@ -29,9 +29,11 @@ back and its camera side is kept low:
     is left after the fire is the piles and the streets (decision on #276).
   * The Master's great hall (`sink-hall` > `burn-hall`), open on the camera's side (a low
     balustrade, so the feast can be seen over it) and under a roof that is `cover-roof`, which the
-    staging lifts to see the feast. Its floor is `walk`; inside are the high table and two long
-    tables with benches. The stone hearth at the back wall stays when the hall is gone.
-  * Boats: the Master's gilded one at the hall's quay, fishing boats at the town's edge.
+    staging lifts to see the feast. Its floor is `walk`; its door is in the north wall, open
+    (`DOORWAY`: nothing to swing, so nobody can be staged through a shut leaf, #295); inside are the
+    Master's chair and high table and two long tables running down the hall, a bench each side, with
+    aisles to walk between. The stone hearth at the back wall stays when the hall is gone.
+  * Boats: the Master's gilded one at a landing at the town's west end, fishing boats at its edges.
 
 Light: the windows are `glow-window` (they follow the lamps), the lanterns on the bridge and at the
 market `fx-lamp-*` under the part that carries them. The place's grade is `laketown`
@@ -102,7 +104,8 @@ DECK = 0.5                       # the top of every street, quay and floor of th
 CELL = 0.5
 TOWN = (-0.7, 6.8, -6.8, 1.15)   # x0, x1, z0, z1 of the streets' platform (the hall has its own below)
 POOL = (1.0, 3.4, -4.0, -1.9)    # the market pool: open water inside the town
-HALL = (1.2, 5.8, 1.45, 4.6)     # the Master's great hall: the floor and its walls
+HALL = (1.2, 6.6, 1.45, 5.6)     # the Master's great hall: the floor and its walls
+DOORWAY = (1.45, 2.55)           # x of the hall's door, at the west end of its north wall: open, its leaf swung out
 BRIDGE = (-3.4, -0.7, 0.3)       # x0, x1 and the line z of the long bridge
 BRIDGE_W = 0.8
 
@@ -118,8 +121,9 @@ QUARTERS = {
 }
 HALL_WALL_H = 1.5
 HALL_CURB = 0.45                 # the camera's side of the hall, which the feast is seen over
-HEARTH_AT = (3.6, 1.5)           # the stone hearth at the hall's back (north) wall
-PLACES = {'lanterns': [(-3.05, -0.35), (-1.2, -0.35), (4.1, -0.85), (2.2, 1.05)]}
+HEARTH_AT = (5.75, 1.75)           # the stone hearth at the hall's back (north) wall
+PLACES = {'lanterns': [(-3.05, -0.35), (-1.2, -0.35), (5.95, -1.5), (4.2, 0.95)]}
+QUAY = (-1.7, -0.7, -1.75, -0.75)   # x0, x1, z0, z1 of the landing at the town's west end, where the boats lie
 
 
 def staged_points():
@@ -294,7 +298,7 @@ def piles_and_decks():
             bx((x0, DECK - 0.1, z0 + CELL / 2), (0.06, 0.2, CELL), BEAM)
     # piles every metre under the platform and under the houses, down into the bed
     for gx in range(-1, 8):
-        for gz in range(-7, 5):
+        for gz in range(-7, 7):
             x, z = gx - 0.2, gz - 0.2
             if (inside(x, z, TOWN, 0.3) and not inside(x, z, POOL, -0.1)) or inside(x, z, HALL, 0.3):
                 if inside(x, z, (HALL[0], HALL[1], HALL[2], HALL[3]), 0.3) or True:
@@ -443,13 +447,18 @@ def hall():
     kit.into(body)
     bx(((x0 + x1) / 2, DECK - 0.06, (z0 + z1) / 2), (x1 - x0 + 0.1, 0.12, z1 - z0 + 0.1), BEAM)
     # north and west walls: tall, with lit windows; the camera's side (south, east) a balustrade
-    bx(((x0 + x1) / 2, DECK + HALL_WALL_H / 2, z0 + 0.06), (x1 - x0, HALL_WALL_H, 0.12), wc)
+    d0, d1 = DOORWAY
+    for a, b in ((x0, d0), (d1, x1)):
+        bx(((a + b) / 2, DECK + HALL_WALL_H / 2, z0 + 0.06), (b - a, HALL_WALL_H, 0.12), wc)
+    for px_ in (d0 - 0.05, d1 + 0.05):                                                # the door's posts and lintel
+        bx((px_, DECK + 0.78, z0 + 0.06), (0.1, 1.56, 0.18), trim)
+    bx(((d0 + d1) / 2, DECK + 1.57, z0 + 0.06), (d1 - d0 + 0.2, 0.1, 0.18), trim)
     bx((x0 + 0.06, DECK + HALL_WALL_H / 2, (z0 + z1) / 2), (0.12, HALL_WALL_H, z1 - z0), wc)
-    for cxp in (2.1, 3.2, 4.4, 5.3):
+    for cxp in (3.1, 4.9):
         bx((cxp, DECK + 0.9, z0 + 0.13), (0.34, 0.5, 0.04), WIN)
         bx((cxp - 0.22, DECK + 0.9, z0 + 0.14), (0.08, 0.56, 0.03), trim)
         bx((cxp + 0.22, DECK + 0.9, z0 + 0.14), (0.08, 0.56, 0.03), trim)
-    for cz_ in (2.4, 3.6):
+    for cz_ in (2.4, 3.6, 4.8):
         bx((x0 + 0.13, DECK + 0.9, cz_), (0.04, 0.5, 0.34), WIN)
     # the camera's side (south and east) is open: a low rail on short balusters, and a few tall posts that carry the roof
     for px_ in [x0 + k * (x1 - x0) / 3 for k in range(4)]:
@@ -458,43 +467,57 @@ def hall():
         bx((x1 - 0.06, DECK + HALL_WALL_H / 2, pz), (0.14, HALL_WALL_H, 0.14), trim)
     bx(((x0 + x1) / 2, DECK + HALL_CURB, z1 - 0.06), (x1 - x0, 0.08, 0.08), trim)
     bx((x1 - 0.06, DECK + HALL_CURB, (z0 + z1) / 2), (0.08, 0.08, z1 - z0), trim)
-    for px_ in [x0 + 0.3 + k * 0.4 for k in range(int((x1 - x0 - 0.3) / 0.4))]:
+    for px_ in [x0 + 0.3 + k * 0.4 for k in range(int((x1 - x0 - 0.3) / 0.4) + 1)]:
         bx((px_, DECK + HALL_CURB / 2, z1 - 0.06), (0.06, HALL_CURB, 0.06), trim)
     for pz in [z0 + 0.3 + k * 0.4 for k in range(int((z1 - z0 - 0.3) / 0.4))]:
         bx((x1 - 0.06, DECK + HALL_CURB / 2, pz), (0.06, HALL_CURB, 0.06), trim)
-    for gx in (x0 + 1.4, x0 + 3.0):                                                   # tie-beams across the hall, up under the roof
-        bx((gx, DECK + HALL_WALL_H + 0.08, (z0 + z1) / 2), (0.14, 0.14, z1 - z0), trim)
-    # the feast: the high table under the north wall, two long tables, benches, cloths, plates
-    def table(cx, cz, sx, sz, cloth=True):
+    # the feast (ch. 10): the Master's chair and high table under the north wall, two long tables running
+    # down the hall with a bench each side, and the food; the aisles between are wide enough to walk
+    def table(cx, cz, sx, sz):
         bx((cx, DECK + 0.46, cz), (sx, 0.08, sz), pm(TABLE_C))
-        if cloth:
-            bx((cx, DECK + 0.51, cz), (sx - 0.1, 0.02, sz - 0.1), pm(CLOTH_C))
-            bx((cx, DECK + 0.515, cz), (sx - 0.1, 0.02, 0.1), pm(RED_C))
+        bx((cx, DECK + 0.51, cz), (sx - 0.08, 0.02, sz - 0.08), pm(CLOTH_C))
+        bx((cx, DECK + 0.515, cz), (sx - 0.08, 0.02, 0.08) if sx > sz else (0.08, 0.02, sz - 0.08), pm(RED_C))
         for dx in (-1, 1):
             for dz in (-1, 1):
                 bx((cx + dx * (sx / 2 - 0.08), DECK + 0.22, cz + dz * (sz / 2 - 0.08)), (0.08, 0.44, 0.08), trim)
-    table(3.6, 2.15, 2.6, 0.55)
-    bx((3.6, DECK + 0.27, 1.75), (0.9, 0.55, 0.5), pm(BENCH_C))                          # the Master's chair, at its back
-    bx((3.6, DECK + 0.62, 1.58), (0.9, 0.75, 0.1), pm(BENCH_C))
-    bx((3.6, DECK + 0.78, 1.52), (0.9, 0.12, 0.08), pm(GOLD))
-    for cz_ in (3.0, 3.85):
-        table(3.6, cz_, 3.4, 0.5)
-    for cz_ in (2.62, 3.4, 4.23):
-        bx((3.6, DECK + 0.27, cz_), (3.4, 0.06, 0.26), pm(BENCH_C))
-        for dx in (-1.4, 0, 1.4):
-            bx((3.6 + dx, DECK + 0.13, cz_), (0.08, 0.26, 0.2), trim)
+
+    def plate(px_, pz, k):
+        cyl((px_, DECK + 0.52, pz), 0.07, 0.015, pm(GOLD) if k % 5 == 0 else wood('#b9a27c'), sides=7)
+        cyl((px_, DECK + 0.535, pz), 0.04, 0.03, wood('#c98a3f') if k % 2 else wood('#9b5a34'), sides=6)   # bread, meat
+        cyl((px_ + 0.02, DECK + 0.52, pz + 0.13), 0.028, 0.08, wood('#6f5a42'), sides=6)                  # a mug
+
+    bx((4.1, DECK + 0.27, 1.8), (0.8, 0.55, 0.45), pm(BENCH_C))                          # the Master's chair
+    bx((4.1, DECK + 0.62, 1.6), (0.8, 0.75, 0.1), pm(BENCH_C))
+    bx((4.1, DECK + 0.98, 1.6), (0.8, 0.1, 0.12), pm(GOLD))
+    table(4.1, 2.25, 1.4, 0.35)
+    plate(4.1, 2.22, 0)
+    cyl((3.6, DECK + 0.52, 2.25), 0.07, 0.2, pm(GOLD), sides=7)                          # the Master's jug
+    cyl((4.6, DECK + 0.52, 2.25), 0.11, 0.05, wood('#7d9c58'), sides=8)
+    n = 0
+    for tx in (3.1, 5.2):
+        table(tx, 4.225, 0.4, 2.45)
+        for cz_ in (3.25, 3.9, 4.55, 5.2):
+            for side in (-1, 1):
+                plate(tx + side * 0.09, cz_ - 0.05, n)
+                n += 1
+        for cz_ in (3.57, 4.87):
+            cyl((tx, DECK + 0.52, cz_), 0.06, 0.16, wood('#8a5a3c'), sides=7)            # jugs
+    for bench_x in (2.65, 3.55, 4.75, 5.65):
+        bx((bench_x, DECK + 0.27, 4.225), (0.24, 0.06, 2.45), pm(BENCH_C))
+        for dz in (-1.1, 0, 1.1):
+            bx((bench_x, DECK + 0.13, 4.225 + dz), (0.2, 0.26, 0.08), trim)
     kit.out_of()
     # lit windows as their own mesh
     kit.into(wins)
-    for cxp in (2.1, 3.2, 4.4, 5.3):
+    for cxp in (3.1, 4.9):
         bx((cxp, DECK + 0.9, z0 + 0.15), (0.3, 0.44, 0.02), WIN)
-    for cz_ in (2.4, 3.6):
+    for cz_ in (2.4, 3.6, 4.8):
         bx((x0 + 0.15, DECK + 0.9, cz_), (0.02, 0.44, 0.3), WIN)
     kit.out_of()
     # tongues along the hall's ridge and over its roof
     kit.into(flames)
     rnd = lp.seeded(5)
-    ridge = DECK + HALL_WALL_H + 0.85
+    ridge = DECK + HALL_WALL_H + 1.0
     for k in range(7):
         fx_ = x0 + 0.5 + (x1 - x0 - 1.0) * k / 6
         fz_ = (z0 + z1) / 2 + rnd.uniform(-0.45, 0.45)
@@ -511,6 +534,8 @@ def hall():
     gable_roof(x0, x1, z0, z1, DECK + HALL_WALL_H, ridge, pm(ROOF_C[0]), pm(tuple(c * 0.8 for c in ROOF_C[0])), over=0.28,
                axis='x', gable_mat=wc)
     bx(((x0 + x1) / 2, ridge + 0.1, (z0 + z1) / 2), (x1 - x0 + 0.5, 0.12, 0.2), pm(HALL_TRIM))
+    for gx in (x0 + 1.4, x0 + 3.4):                                                   # tie-beams, up under the roof
+        bx((gx, DECK + HALL_WALL_H + 0.08, (z0 + z1) / 2), (0.14, 0.14, z1 - z0), pm(HALL_TRIM))
     kit.out_of()
     roof = painted_part('cover-roof', roofs)
     link(roof, part)
@@ -519,7 +544,7 @@ def hall():
     link(part, sink)
     mark = empty('fx-fire-hall', ((x0 + x1) / 2, ridge, (z0 + z1) / 2))
     link(mark, part)
-    lamp = empty('fx-lamp-hall', (3.6, DECK + 1.1, 3.0))
+    lamp = empty('fx-lamp-hall', (4.15, DECK + 1.25, 3.9))
     link(lamp, part)
     return [sink, part, win, flame, roof, mark, lamp]
 
@@ -557,11 +582,11 @@ def pool_rails():
                 continue
             bx((xp, DECK + 0.25, zz), (0.08, 0.5, 0.08), WOOD_DARK)
     bx(((x0 + x1) / 2, DECK + 0.5, z0 - 0.06), (x1 - x0, 0.06, 0.06), WOOD_DARK)
-    # a market pump-house stone: a well-head of barrels and a hoist at the pool's south edge
-    for k, (bxp, bzp) in enumerate(((1.35, -1.6), (1.7, -1.55), (2.05, -1.62), (1.5, -1.3), (1.9, -1.25))):
+    # barrels at the pool's east side and a hoist at its south edge, clear of where the town gathers
+    for k, (bxp, bzp) in enumerate(((3.75, -2.6), (3.75, -2.95), (3.75, -3.3), (4.05, -2.8), (4.05, -3.15))):
         barrel_up(bxp, DECK, bzp)
-    bx((3.0, DECK + 0.6, -1.75), (0.1, 1.2, 0.1), WOOD_DARK)
-    bx((2.75, DECK + 1.15, -1.75), (0.6, 0.08, 0.08), WOOD_DARK)
+    bx((2.45, DECK + 0.6, -1.75), (0.1, 1.2, 0.1), WOOD_DARK)
+    bx((2.2, DECK + 1.15, -1.75), (0.6, 0.08, 0.08), WOOD_DARK)
 
 
 def barrel_up(x, y, z, r=0.14, h=0.34):
@@ -606,7 +631,7 @@ def boat(cx, cz, heading, length, width, hull, trim=None):
             for k in range(4):
                 u0, w0, _, t0 = stations[k]
                 u1, w1, _, t1 = stations[k + 1]
-                add(lp.cone(P(*(site(u0, s * w0, t0 + 0.02))), P(*(site(u1, s * w1, t1 + 0.02))), 0.025, sides=4), trim)
+                add(lp.cone(site(u0, s * w0, t0 + 0.02), site(u1, s * w1, t1 + 0.02), 0.025, sides=4), trim)
     bx((cx, WATER + 0.1, cz), (min(width, 0.2), 0.04, width * 0.7), BOAT_IN, rot=-heading)
 
 
@@ -748,7 +773,7 @@ def shore_things():
         r = rnd.uniform(0.05, 0.16)
         rock((x, base_height(x, z) + r * 0.15, z), r, 100 + n, mat=SHINGLE_C if n % 2 else SHINGLE_D, moss=False)
         n += 1
-    for k, (x, z) in enumerate(((-6.4, -5.6), (-5.6, -3.8), (-6.2, -1.2), (-5.9, 6.1), (-6.6, 4.4), (-1.0, 6.2), (1.8, 6.3), (3.5, 6.2))):
+    for k, (x, z) in enumerate(((-6.4, -5.6), (-5.6, -3.8), (-6.2, -1.2), (-5.9, 6.1), (-6.6, 4.4), (-1.0, 6.2))):
         if land_sd(x, z) < -0.8 and not any(math.dist((x, z), p) < 0.9 for p in KEEP):
             tree(x, z, size=1.1 - 0.1 * (k % 3), kind='willow' if k % 2 else 'poplar', seed=k)
     tufts(120, 6, lambda x, z: land_sd(x, z) < -1.3 and not any(math.dist((x, z), p) < 0.3 for p in KEEP))
@@ -761,21 +786,41 @@ def shore_things():
         add(lp.cone(P(x, WATER - 0.1, z), P(x + 0.04, WATER + 0.55, z), 0.03, sides=3), LEAF_GOLD if k % 2 else LEAF)
 
 
+def landing():
+    """A few steps of planking out from the town's west end, down to the boats: walked on."""
+    x0, x1, z0, z1 = QUAY
+    into(walk_parts)
+    for k in range(4):
+        a, b = z0 + (z1 - z0) * k / 4, z0 + (z1 - z0) * (k + 1) / 4
+        bm = bmesh.new()
+        vs = [bm.verts.new(P(x, DECK, z)) for x, z in ((x0, a), (x0, b), (x1, b), (x1, a))]
+        bm.faces.new(vs)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        for f in bm.faces:
+            if f.normal.z < 0:
+                f.normal_flip()
+        add(bm, DECK_A if k % 2 else DECK_B)
+    out_of()
+    for x in (x0 + 0.06, (x0 + x1) / 2):
+        for z in (z0 + 0.06, z1 - 0.06):
+            add(lp.cone(P(x, base_height(x, z) - 0.05, z), P(x, DECK - 0.01, z), 0.07, sides=6), PILE)
+
+
 def boats():
-    boat(-1.1, 4.0, 0.2, 1.7, 0.62, GILDED, GILDED)                       # the Master's gilded boat, at the hall's south quay
-    boat(6.4, 3.0, 1.9, 1.5, 0.55, BOAT_HULL_B)
+    boat(-2.05, -1.3, math.pi / 2, 1.7, 0.62, GILDED, GILDED)             # the Master's gilded boat, at the landing
+    boat(6.4, 6.4, 1.9, 1.5, 0.55, BOAT_HULL_B)
     boat(-1.0, -2.4, 0.4, 1.4, 0.55, BOAT_HULL)
     boat(0.6, 3.9, 0.0, 1.3, 0.5, BOAT_HULL)
 
 
 def nets_and_stacks():
     # fish racks and net frames at the east shed, barrels stacked at the market, crates on the quay
-    for z in (-1.7, 1.55):
+    for z in (-1.7, 1.2):
         bx((6.2, DECK + 0.45, z), (0.08, 0.9, 0.08), WOOD_DARK)
-    bx((6.2, DECK + 0.85, -0.1), (0.08, 0.08, 3.3), WOOD_DARK)
-    for k in range(7):
+    bx((6.2, DECK + 0.85, -0.25), (0.08, 0.08, 2.95), WOOD_DARK)
+    for k in range(6):
         bx((6.2, DECK + 0.62, -1.5 + 0.5 * k), (0.04, 0.4, 0.08), STEEL)
-    for k, (x, z) in enumerate(((0.9, 0.9), (1.15, 0.95), (1.0, 1.15))):
+    for k, (x, z) in enumerate(((4.55, 0.85), (4.8, 0.9), (4.65, 1.05))):
         barrel_up(x, DECK, z)
 
 
@@ -828,6 +873,7 @@ def main():
     raft_and_landing()
     guard_house()
     shore_things()
+    landing()
     boats()
     nets_and_stacks()
     water()
