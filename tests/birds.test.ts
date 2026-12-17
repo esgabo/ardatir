@@ -118,8 +118,8 @@ describe.each(BIRDS)('%s', (id) => {
   });
 });
 
-// Ch. 11: a thrush "nearly coal black, its pale yellow breast freckled with dark spots". Ch. 15:
-// Roäc, old, grown grey, the top of his head bald.
+// From the book: the thrush is black with a spotted yellow front (ch. 11); Roäc is a very old raven
+// with no feathers left on his crown (ch. 15). His grey is ours.
 describe('silhouette and colour', () => {
   it('gives the thrush a pale yellow breast on a black back', async () => {
     const { all } = posedBy(await models.thrush);
