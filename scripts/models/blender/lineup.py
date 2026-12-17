@@ -52,8 +52,11 @@ for i, f in enumerate(files):
     k = 1.0
     if scales:
         # the rest pose's height, as the site measures it, before any clip is on the armature
-        # skinned meshes only: the importer adds a 2 m icosphere as the bones' shape
-        zs = [(o.matrix_world @ v.co).z for o in new if o.type == 'MESH' and o.find_armature() for v in o.data.vertices]
+        # a rigged model is measured by its skinned meshes, since the importer adds a 2 m icosphere as
+        # the bones' shape; a prop has no armature (and gets no icosphere), so all its meshes count
+        meshes = [o for o in new if o.type == 'MESH']
+        meshes = [o for o in meshes if o.find_armature()] or meshes
+        zs = [(o.matrix_world @ v.co).z for o in meshes for v in o.data.vertices]
         k = float(scales[i]) * 1.05 / (max(zs) - min(zs))
     for o in new:
         if o.parent is None:
