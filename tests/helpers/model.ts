@@ -66,3 +66,17 @@ export function posedBy(model: Model, clip?: string, f = 0) {
   const of = (bones: RegExp) => new THREE.Box3().setFromPoints(all.filter((v) => bones.test(v.bone)).map((v) => v.p));
   return { all, of, turns };
 }
+
+/** The model's faces as index triples into `posedBy(model).all`, the same for every pose. */
+export function faces(model: Model): [number, number, number][] {
+  const out: [number, number, number][] = [];
+  let offset = 0;
+  model.scene.traverse((o) => {
+    const mesh = o as THREE.SkinnedMesh;
+    if (!mesh.isSkinnedMesh) return;
+    const index = mesh.geometry.index!;
+    for (let i = 0; i < index.count; i += 3) out.push([offset + index.getX(i), offset + index.getX(i + 1), offset + index.getX(i + 2)]);
+    offset += mesh.geometry.getAttribute('position').count;
+  });
+  return out;
+}
