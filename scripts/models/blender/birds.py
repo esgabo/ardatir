@@ -21,6 +21,10 @@ Both are drawn somewhat bigger than life so they read on a tile (Gabriel, #242):
 thrush `scale: 0.32` and Roäc `scale: 0.5`. No film or series bird was looked at.
 
 Low-poly and flat-shaded, one finish each (every feather a colour), so each is one draw call.
+
+`--snail` writes `out/models/thrush-snail.glb` alone: the thrush with a snail in its bill, for the
+secret door (#296): perched (`idle`), flying in (`fly`) and knocking the snail on its stone
+(`fight`).
 """
 
 import math
@@ -244,7 +248,20 @@ def tail(J, m, roac):
     return parts
 
 
-def build(who, out_dir):
+SNAIL_CLIPS = ('idle', 'fly')   # and `fight`, the knock
+
+
+def snail_parts(J, m, roac):
+    """A grey-brown snail held in the bill's tip: the shell's whorl, a smaller turn and its mouth."""
+    at = J['snail']
+    return [lp.Part('shell', lp.blob(at, (0.060, 0.060, 0.060), subdiv=1), m['shell'], 'snail'),
+            lp.Part('whorl', lp.blob(at + Vector((0.040, 0.012, 0.012)), (0.038, 0.038, 0.038), subdiv=1), m['shell2'], 'snail'),
+            lp.Part('spire', lp.cone(at + Vector((0.064, 0.012, 0.012)), at + Vector((0.100, 0.020, 0.030)), 0.020, sides=5),
+                    m['shell2'], 'snail'),
+            lp.Part('foot', lp.blob(at + Vector((-0.012, -0.010, -0.052)), (0.030, 0.050, 0.022), subdiv=1), m['flesh'], 'snail')]
+
+
+def build(who, out_dir, snail=False):
     spec = BIRDS[who]
     lp.reset_scene()  # before any material: a reset would delete them
     m = {name: lp.material(f'{who}-{name}', colour) for name, colour in spec['colours'].items()}
@@ -252,6 +269,13 @@ def build(who, out_dir):
     roac = who == 'roac'
     parts = (body(J, m, roac) + head(J, m, roac) + legs(J, m) + tail(J, m, roac)
              + wing_parts(J, m, 1, roac) + wing_parts(J, m, -1, roac))
+    bones, stem = rig.BONES, who
+    if snail:
+        stem, bones = f'{who}-snail', dict(rig.BONES, snail=('snail', 'snail_tip', 'head'))
+        tip = J['chin'] + Vector((0, -0.03, -0.012))
+        J['snail'], J['snail_tip'] = tip, tip + Vector((0, -0.08, 0))
+        m.update({k: lp.material(f'{who}-{k}', c) for k, c in (('shell', '#b0946a'), ('shell2', '#6f5538'), ('flesh', '#c9b98f'))})
+        parts += snail_parts(J, m, roac)
 
     # stand it on the ground, then make it as tall as content draws it
     low = min(v.co.z for p in parts for v in p.bm.verts)
@@ -263,26 +287,34 @@ def build(who, out_dir):
     for name in J:
         J[name] = (J[name] - Vector((0, 0, low))) * k
 
-    arm = base.build_armature(who, J, rig.BONES)
-    mesh = lp.finish(who, parts)
+    arm = base.build_armature(stem, J, bones)
+    mesh = lp.finish(stem, parts)
     base.bind(mesh, arm)
-    made = base.make_clips(arm, bird_rig.clips(spec['height'], **spec['clips']), J)
+    table = bird_rig.clips(spec['height'], **spec['clips'])
+    if snail:
+        table = {c: table[c] for c in SNAIL_CLIPS}
+        table['fight'] = (bird_rig.KNOCK_SECONDS, bird_rig.pose_knock(spec['height']))
+    made = base.make_clips(arm, table, J)
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
     print(f'{who}: {spec["height"]:.2f} m, {tris} triangles, {len(arm.data.bones)} bones, clips: '
           + ', '.join(f'{n} ({f} frames)' for n, f in made))
-    blend = ROOT / 'assets' / 'characters' / who / f'{who}.blend'
-    blend.parent.mkdir(parents=True, exist_ok=True)
-    bpy.context.preferences.filepaths.save_version = 0
-    bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
-    out = out_dir / f'{who}.glb'
+    out = out_dir / f'{stem}.glb'
+    if not snail:
+        blend = ROOT / 'assets' / 'characters' / who / f'{who}.blend'
+        blend.parent.mkdir(parents=True, exist_ok=True)
+        bpy.context.preferences.filepaths.save_version = 0
+        bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
     base.export_glb(out, [arm, mesh])
-    print(f'wrote {out} and {blend}')
+    print(f'wrote {out}')
 
 
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     out_dir = Path(args[args.index('--out') + 1]) if '--out' in args else ROOT / 'out' / 'models'
     out_dir.mkdir(parents=True, exist_ok=True)
+    if '--snail' in args:
+        build('thrush', out_dir, snail=True)
+        return
     for who in [args[args.index('--only') + 1]] if '--only' in args else BIRDS:
         build(who, out_dir)
 
