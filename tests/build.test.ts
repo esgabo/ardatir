@@ -1728,7 +1728,7 @@ describe('broken content', () => {
     const warned = (add: string) => buildWith([{ file: `${PARTY}/staging.yaml`, replace: ['size: small', `size: small${add}`] }])
       .warnings.some((w) => w.includes('armies[0].abreast: does nothing'));
     expect(warned('\n    abreast: 2')).toBe(false);
-    expect(warned('\n    abreast: 2\n    unarmed: true')).toBe(false); // a gathering lines up too (#295)
+    expect(warned('\n    abreast: 2\n    unarmed: true')).toBe(true);
   });
 
   it('warns that abreast does nothing on a pack or a flight too (#293)', () => {

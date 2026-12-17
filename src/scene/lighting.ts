@@ -60,6 +60,9 @@ export const LIGHTS: Record<LightPreset, Light> = {
   // Dark but for the fire: no sun or moon, the lamps nearly out, and a low warm second light
   // where night has its blue one, so faces away from the hearth can still be read.
   firelight: { sun: '#ff9a52', sunIntensity: 0, sunFrom: [-4, 12, -6], sky: '#9a5c3c', ground: '#221614', hemiIntensity: 0.42, background: '#0f0b0d', fill: '#e8a474', fillIntensity: 0.75, lamps: 0.15, hearth: 1, fireflies: 0, fog: '#1d1416', fogDepth: 0.42 },
+  // A feast by firelight: the fire's own colours and no sun, with the fill and the sky well up, so that
+  // a whole hall at table can be seen and not only those nearest the hearth (#295). The lamps burn too.
+  feast: { sun: '#ff9a52', sunIntensity: 0, sunFrom: [-4, 12, -6], sky: '#b4704a', ground: '#2e1e1a', hemiIntensity: 0.75, background: '#140e10', fill: '#f2b484', fillIntensity: 1.2, lamps: 0.6, hearth: 1, fireflies: 0, fog: '#241a1b', fogDepth: 0.36 },
 };
 
 function hex(c: string): [number, number, number] {
