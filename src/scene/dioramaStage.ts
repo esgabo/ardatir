@@ -89,7 +89,7 @@ export function createDioramaStage(
 
   // Armies and crowds: blocks of small figures in their factions' colours (named characters keep
   // their tracks). Only a battle's fly banners.
-  const armies = event.armies?.length ? createArmies(event.armies, factions, diorama, seed, { banners: !!event.sides }) : undefined;
+  const armies = event.armies?.length ? createArmies(event.armies, factions, diorama, seed, { banners: !!event.sides, seconds: event.durationSeconds }) : undefined;
   if (armies) scene.add(armies.group);
 
   // Ponies and horses (staging `beasts`).

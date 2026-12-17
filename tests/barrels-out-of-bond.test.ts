@@ -68,6 +68,11 @@ const RELEASED = [['balin', 'dwalin'], ['fili', 'kili'], ['dori', 'nori'], ['ori
 const KEYS = { x: 0.06, z: 2.47 };
 const CHAIR = { x: -0.05, z: 2.35 };
 
+/** The floor of every room (elvenking.py, FLOOR). */
+const FLOOR = 0.5;
+/** The kit as built, for armies to stand on, and its standing things (no lids, fires or ground). */
+let tileGroup: THREE.Group;
+let furniture: THREE.Mesh[];
 /** The kit as packed: where the rock's floor and the stream's bed are (`terrain`). */
 let terrainAt: (x: number, z: number) => number;
 /** How high a figure is drawn at t: over the kit's `terrain` and `walk`, as the site has it. */
@@ -119,6 +124,9 @@ beforeAll(async () => {
     for (const m of [o.material].flat()) m.side = THREE.DoubleSide;
     stone.push(o);
   });
+  furniture = stone;
+  tileGroup = new THREE.Group();
+  tileGroup.add(tile);
   inStream = [];
   for (let x = -6.9; x < 5; x += GRID) for (let z = 2.2; z < 6.3; z += GRID) {
     if (!(terrainAt(x, z) < WET)) continue;
@@ -145,15 +153,38 @@ describe('the order of the scene', () => {
     expect(track('bilbo').keyframes.some((k) => k.action === 'hide')).toBe(false);
   });
 
-  it('cellars: the butler and the captain of the guard stand at their table, the same all scene', () => {
+  it('cellars: the butler and the captain of the guard sleep at their table, on its north stools, all scene (#425)', () => {
     expect(scene.armies?.length).toBe(6);
     const [butler, captain] = scene.armies!;
-    for (const guard of [butler, captain]) {
-      expect(guard.keyframes.every((k) => k.action === 'idle')).toBe(true);
-      expect(guard.keyframes.every((k) => k.x === guard.keyframes[0].x && k.z === guard.keyframes[0].z)).toBe(true);
+    for (const [guard, x] of [[butler, -1.5], [captain, -0.6]] as const) {
+      expect(guard.keyframes).toHaveLength(1);
+      // the kit's stools and table (elvenking.py, TABLE): seats 0.32 high, the top 0.54
+      expect(guard.keyframes[0]).toMatchObject({ x, z: 1.65, action: 'sleeping', look: { x, z: 2.35 }, seat: 0.32, table: 0.54 });
     }
-    expect(apart(butler.keyframes[0], { x: -1.132, z: 1.48 })).toBeLessThan(0.1);
-    expect(apart(captain.keyframes[0], CHAIR)).toBeLessThan(0.8);
+  });
+
+  it('wine: what rests on the table rests on it: nobody\'s head or arms sink into the top, the cups or the jug (#425)', () => {
+    const made = createArmies(scene.armies!.slice(0, 2), new Map(built.index.factions.map((f) => [f.id, f])), tileGroup, 1, { banners: false, seconds: scene.durationSeconds });
+    const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0);
+    const sunk: string[] = [];
+    let over = 0;
+    for (const t of [passage('wine'), passage('wine') + 2 / scene.durationSeconds]) {
+      made.update(t, 0);
+      for (const mesh of made.group.children as THREE.InstancedMesh[]) {
+        const m4 = new THREE.Matrix4(); mesh.getMatrixAt(0, m4);
+        const corners = mesh.geometry.getAttribute('position');
+        for (let k = 0; k < corners.count; k++) {
+          const p = new THREE.Vector3().fromBufferAttribute(corners, k).applyMatrix4(m4);
+          if (p.z < 2.0 || p.y < FLOOR + 0.4) continue;   // (what reaches out over the table; the legs go under it)
+          over++;
+          ray.set(new THREE.Vector3(p.x, FLOOR + 1.5, p.z), down);
+          const top = ray.intersectObjects(furniture, false)[0]?.point.y;
+          if (top !== undefined && p.y < top - 0.012) sunk.push(`(${p.x.toFixed(2)}, ${p.y.toFixed(2)}, ${p.z.toFixed(2)}) under ${top.toFixed(2)}`);
+        }
+      }
+    }
+    expect(over, 'their arms and heads are over the table').toBeGreaterThan(100);
+    expect(sunk).toEqual([]);
   });
 
   it('wine: he reaches the captain\'s chair, and only then are the keys taken; he does not stand in the chair', () => {
@@ -277,7 +308,7 @@ describe('the order of the scene', () => {
 // The review of PR 423 (#426): the action must come on the words that tell it, and the packing must
 // be done before the elves come.
 describe('the order of the action against the words (#426)', () => {
-  /** The elves who are awake: every army but the butler and the captain, who doze at their table (#425). */
+  /** The elves who are awake: every army but the butler and the captain, asleep at their table (#425). */
   const awake = () => (scene.armies ?? []).slice(2);
   /** The moment each dwarf is shut in his barrel. */
   const packedAt = () => DWARVES.map((id) => track(id).becomes!.find((b) => b.model === BARREL)!.t);

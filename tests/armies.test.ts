@@ -481,3 +481,58 @@ describe('a single creature, and its fall (#292)', () => {
     expect(up(0.6).y).toBeGreaterThan(up(0.3).y);
   });
 });
+
+// Asleep at a table (#425): a figure seated on a stool, its head on its folded arms, breathing on
+// the event's clock.
+describe('an army asleep at a table', () => {
+  const SEAT = 0.32, TABLE = 0.54, SECONDS = 76;
+  const dozing: Army = {
+    faction: 'goblins', size: 'one', unarmed: true, scale: 0.8,
+    keyframes: [{ t: 0, x: 1, z: 1, action: 'sleeping', look: { x: 1, z: 3 }, seat: SEAT, table: TABLE }],
+  };
+  const factions = new Map<string, Faction>([['goblins', { id: 'goblins', name: { en: 'Goblins' }, color: '#4a6a3a', kind: 'elf', summary: { en: '.' }, leaders: [] }]]);
+  const made = () => createArmies([dozing], factions, new THREE.Group(), 1, { banners: false, seconds: SECONDS });
+  /** Every vertex of every mesh, in the world, after drawing `t`. */
+  const drawn = (a: ReturnType<typeof made>, t: number, ambient = 0) => {
+    a.update(t, ambient);
+    const out: THREE.Vector3[] = [];
+    for (const mesh of a.group.children as THREE.InstancedMesh[]) {
+      const m = new THREE.Matrix4(); mesh.getMatrixAt(0, m);
+      const at = mesh.geometry.getAttribute('position');
+      for (let k = 0; k < at.count; k++) out.push(new THREE.Vector3().fromBufferAttribute(at, k).applyMatrix4(m));
+    }
+    return out;
+  };
+
+  it('sleeps at every moment, facing what it is told to', () => {
+    for (const t of [0, 0.3, 1]) {
+      expect(sampleArmy(dozing, t)).toMatchObject({ x: 1, z: 1, action: 'sleeping', moving: false });
+      expect(sampleArmy(dozing, t).heading).toBeCloseTo(0);
+    }
+  });
+
+  it('sits on its stool with its head and folded arms on the table, ahead of it', () => {
+    const points = drawn(made(), 0);
+    expect(Math.min(...points.map((p) => p.y))).toBeGreaterThan(-0.01);           // feet on the floor
+    expect(Math.max(...points.map((p) => p.y))).toBeLessThan(TABLE + 0.45);       // slumped, not upright (a standing figure is 1.5)
+    // what reaches out over the table (more than 0.34 ahead) rests on its top and never sinks into it
+    const over = points.filter((p) => p.z - 1 > 0.34);
+    expect(over.length).toBeGreaterThan(20);
+    expect(Math.min(...over.map((p) => p.y))).toBeGreaterThan(TABLE - 0.005);
+    expect(Math.min(...over.map((p) => p.y))).toBeLessThan(TABLE + 0.02);
+    // the seat carries the hips
+    const hips = points.filter((p) => Math.abs(p.z - 1) < 0.08 && p.y < TABLE);
+    expect(Math.min(...hips.filter((p) => p.y > SEAT - 0.05).map((p) => p.y))).toBeLessThan(SEAT + 0.03);
+  });
+
+  it('breathes on the event\'s clock: the back and head rise and fall, the legs and arms stay put', () => {
+    const a = made();
+    const start = drawn(a, 0), half = drawn(a, 2 / SECONDS), again = drawn(a, 0, 7.3);
+    start.forEach((p, i) => expect(again[i].distanceTo(p)).toBeLessThan(1e-9));   // t alone, never `ambient`
+    const moved = start.map((p, i) => half[i].y - p.y);
+    expect(Math.max(...moved)).toBeGreaterThan(0.008);
+    expect(Math.max(...moved)).toBeLessThan(0.04);
+    start.forEach((p, i) => { if (p.z - 1 > 0.34 && p.y < TABLE + 0.06) expect(half[i].y).toBeCloseTo(p.y); });
+    start.forEach((p, i) => { if (p.y < 0.2) expect(half[i].y).toBeCloseTo(p.y); });
+  });
+});
