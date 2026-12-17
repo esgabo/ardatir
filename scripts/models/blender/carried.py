@@ -1,11 +1,16 @@
-"""What a figure shows in its hands: a sword, or a map. A carried thing is a variant of the figure's
-model (#256), so a staging picks it with `becomes`; the figure's usual model is left as it is.
+"""What a figure shows in its hands: a sword, a map, a pick or a key. A carried thing is a variant of
+the figure's model (#256), so a staging picks it with `becomes`; the figure's usual model is left as
+it is.
 
-The thing is skinned to one bone, `prop`, under the left hand. It is modelled hanging forward from
-the hand, so that however long, it never changes how tall the figure stands, and every clip of the
-variant turns the bone to where it is shown. Only `idle`, `walk` and `talk` are kept: what a figure
-does while holding something, and each clip is bytes a visitor downloads.
+The thing is skinned to one bone, `prop`, under one hand. It is modelled hanging forward from the
+hand, so that however long, it never changes how tall the figure stands, and every clip of the
+variant turns the bone to where it is shown. A variant keeps only the clips its scene plays (`CLIPS`
+and what a pick or a key adds): each is bytes a visitor downloads.
+
+A pick is swung two-handed in `fight`, and a key is put in a lock and turned in `fight` (#296).
 """
+
+import math
 
 import bmesh
 from mathutils import Vector
@@ -20,14 +25,14 @@ def _hand(j, s='L'):
     return j[f'wrist.{s}'] + (j[f'hand_tip.{s}'] - j[f'wrist.{s}']) * 0.52
 
 
-def joints(j):
-    """`j` plus the prop bone's: at the left hand."""
-    grip = _hand(j)
+def joints(j, side='L'):
+    """`j` plus the prop bone's: at one hand (the left, unless said)."""
+    grip = _hand(j, side)
     return {**j, 'prop': grip, 'prop_tip': grip + Vector((0, -0.12, 0))}
 
 
-def bones(rig_bones):
-    return {**rig_bones, 'prop': ('prop', 'prop_tip', 'hand.L')}
+def bones(rig_bones, side='L'):
+    return {**rig_bones, 'prop': ('prop', 'prop_tip', f'hand.{side}')}
 
 
 def _box(centre, size, mat, name):
@@ -143,6 +148,121 @@ def holding(fn, j, rig_bones, width, forward, up):
     return pose_fn
 
 
-def clips(table, wrap):
+def clips(table, wrap, keep=CLIPS):
     """The clips a figure with something in its hands plays."""
-    return {name: (seconds, wrap(fn)) for name, (seconds, fn) in table.items() if name in CLIPS}
+    return {name: (seconds, wrap(fn)) for name, (seconds, fn) in table.items() if name in keep}
+
+
+# --- the pick ----------------------------------------------------------------------------------
+
+PICK_CLIPS = ('idle', 'walk')   # and `fight`: the strike, which `picking` makes
+PICK_SECONDS = 1.4              # one blow; the stone is struck at `STRIKE` of it
+STRIKE = 0.7
+
+
+def pick(j, length=0.62):
+    """A miner's pick, its haft lying forward (-Y) from the grip at rest, the iron head crosswise at
+    the far end with a point up and a point down."""
+    wood = lp.material('pick_wood', '#6a4a2c')                       # the cloth's finish
+    iron = lp.material('pick_iron', '#8d9096', **lp.METAL)          # and the metal's: two, as every dwarf
+    g = j['prop']
+
+    def at(y, z=0.0):
+        return (g.x, g.y - y, g.z + z)
+
+    parts = [lp.Part('haft', lp.limb(at(-0.10), at(length), [0.022, 0.024], sides=6), wood, 'prop'),
+             _box(at(length), (0.075, 0.075, 0.085), iron, 'eye')]
+    for name, sgn in (('point_up', 1), ('point_down', -1)):
+        parts.append(lp.Part(name, lp.limb(at(length, sgn * 0.03), at(length - 0.07, sgn * 0.23), [0.034, 0.005], sides=5),
+                             iron, 'prop'))
+    return parts
+
+
+def _smooth(x):
+    return x * x * (3 - 2 * x)
+
+
+def _grip(pose, j, rig_bones, side, at, pole):
+    """Put the middle of `side`'s hand at `at`, the hand kept as it rests."""
+    wrist = Vector(at) - (_hand(j, side) - j[f'wrist.{side}'])
+    base.reach(pose, j, f'upper_arm.{side}', f'forearm.{side}', wrist, pole, rig_bones)
+    base.hold(pose, j, f'hand.{side}', bones=rig_bones)
+
+
+def picking(fn, j, rig_bones):
+    """`fn` (the rig's blow, for its planted feet and leaning body) with both hands on the pick: lifted
+    over the shoulder, brought down to the stone at `STRIKE` of the loop, and held there a beat."""
+    arm = (j['shoulder.L'] - j['elbow.L']).length + (j['elbow.L'] - j['wrist.L']).length
+
+    def pose_fn(p, joints_):
+        pose = fn(p, joints_)
+        u = p % 1.0
+        if u < STRIKE - 0.2:
+            k = _smooth(u / (STRIKE - 0.2))          # up
+        elif u < STRIKE:
+            k = 1 - ((u - (STRIKE - 0.2)) / 0.2) ** 2  # and down, faster at the end
+        else:
+            k = 0.0                                  # on the stone
+        shoulder, _ = base.placed(pose, j, 'upper_arm.L', rig_bones)
+        other, _ = base.placed(pose, j, 'upper_arm.R', rig_bones)
+        mid = (shoulder + other) / 2
+        low = Vector((0.03, mid.y - 0.78 * arm, mid.z - 0.28 * arm))
+        high = Vector((0.06, mid.y - 0.18 * arm, mid.z + 0.62 * arm))
+        grip = low.lerp(high, k)
+        angle = math.radians(-4 + 112 * k)           # the haft above level
+        along = Vector((0, -math.cos(angle), math.sin(angle)))
+        _grip(pose, j, rig_bones, 'L', grip, (1, 0.3, -0.4))
+        _grip(pose, j, rig_bones, 'R', grip + along * 0.17, (-1, 0.3, -0.4))
+        base.hold(pose, j, 'prop', (-math.degrees(angle), 0, 0), rig_bones)
+        return pose
+    return pose_fn
+
+
+# --- the key -----------------------------------------------------------------------------------
+
+KEY_CLIPS = ('idle', 'walk', 'run')   # and `fight`: the key turned in its lock, which `turning` makes
+KEY_SECONDS = 2.4
+
+
+def key(j, length=0.24):
+    """Thror's key, drawn bigger than life so that it reads (as the thrush is): a ring in the hand, a
+    shank forward (-Y) of it, two wards at its end."""
+    gold = lp.material('key_gold', '#e8b640', **lp.METAL)
+    g = j['prop']
+
+    def at(y, x=0.0, z=0.0):
+        return (g.x + x, g.y - y, g.z + z)
+
+    parts = [lp.Part('shank', lp.limb(at(-0.01), at(length), [0.017, 0.017], sides=6), gold, 'prop'),
+             _box(at(length - 0.012, z=-0.038), (0.02, 0.024, 0.06), gold, 'ward'),
+             _box(at(length - 0.056, z=-0.030), (0.02, 0.02, 0.044), gold, 'ward_low')]
+    ring = [(math.cos(a) * 0.05, math.sin(a) * 0.05) for a in (math.radians(60 * k) for k in range(6))]
+    for k, (a, b) in enumerate(zip(ring, ring[1:] + ring[:1])):
+        parts.append(lp.Part(f'bow{k}', lp.limb(at(-0.04 + a[0], z=a[1]), at(-0.04 + b[0], z=b[1]), [0.016, 0.016], sides=5),
+                             gold, 'prop'))
+    return parts
+
+
+def turning(fn, j, rig_bones, forward, up):
+    """`fn` (standing) with the right hand holding the key out at the lock and turning it: `forward`
+    and `up` are where its hand is, in metres, ahead of the body and above the ground."""
+    def pose_fn(p, joints_):
+        pose = fn(p, joints_)
+        _grip(pose, j, rig_bones, 'R', (0.0, -forward, up), (-1, 0.3, -0.6))
+        base._arm(pose, 'L', 12, 25, out=12)
+        base.hold(pose, j, 'prop', (0, 55 * math.sin(2 * math.pi * p), 0), rig_bones)
+        return pose
+    return pose_fn
+
+
+def carrying(fn, j, rig_bones):
+    """`fn` with the key held up before the right shoulder, to be seen."""
+    arm = (j['shoulder.R'] - j['elbow.R']).length + (j['elbow.R'] - j['wrist.R']).length
+
+    def pose_fn(p, joints_):
+        pose = fn(p, joints_)
+        shoulder, _ = base.placed(pose, j, 'upper_arm.R', rig_bones)
+        _grip(pose, j, rig_bones, 'R', shoulder + Vector((-0.05, -0.75, -0.22)) * arm, (-1, 0.3, -0.6))
+        base.hold(pose, j, 'prop', (-35, 0, 0), rig_bones)
+        return pose
+    return pose_fn
