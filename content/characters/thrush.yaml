@@ -1,0 +1,10 @@
+id: thrush
+name: { en: The old thrush, es: El viejo zorzal }
+kind: thrush
+summary:
+  en: "A great old thrush of the Lonely Mountain, whose speech the men of Dale once understood; it hears where the dragon's armour is bare and takes the word to Bard."
+  es: "Un gran zorzal viejo de la Montaña Solitaria, cuya lengua entendieron en otro tiempo los hombres de Valle; oye dónde está desnuda la coraza del dragón y lleva la noticia a Bardo."
+color: "#3a3430"
+# Drawn bigger than life (a thrush is a fifth of a hobbit's height) so it reads on a tile (#242, #267).
+scale: 0.32
+model: characters/thrush/thrush.glb

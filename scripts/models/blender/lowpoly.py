@@ -189,6 +189,40 @@ def cone(base, tip, radius, sides=5):
     return bm
 
 
+def prism(origin, d, n, c, outline, thick=0.012, offset=0.0):
+    """A flat plate: the convex `outline` of (s, w) points in the plane of d and c, `thick` either
+    side of `offset` along n."""
+    bm = bmesh.new()
+
+    def at(s, w, t):
+        return origin + d * s + c * w + n * t
+
+    top = [bm.verts.new(at(s, w, offset + thick)) for s, w in outline]
+    bottom = [bm.verts.new(at(s, w, offset - thick)) for s, w in outline]
+    k = len(outline)
+    bm.faces.new(top)
+    bm.faces.new(list(reversed(bottom)))
+    for i in range(k):
+        bm.faces.new((top[i], top[(i + 1) % k], bottom[(i + 1) % k], bottom[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def feather_outline(root_s, root_w, length, width, angle):
+    """A feather as a plate's outline: it starts at (root_s, root_w), runs `length` along a direction
+    `angle` degrees from straight along the bone towards the trailing edge, and tapers to a point
+    after a blunt shoulder."""
+    a = math.radians(angle)
+    e = (math.cos(a), -math.sin(a))     # along the feather, in (s, w)
+    f = (math.sin(a), math.cos(a))      # across it
+
+    def pt(along, across):
+        return (root_s + e[0] * along + f[0] * across, root_w + e[1] * along + f[1] * across)
+
+    h = width / 2
+    return [pt(0, h), pt(0.78 * length, 0.8 * h), pt(length, 0), pt(0.78 * length, -0.8 * h), pt(0, -h)]
+
+
 def solidify(bm, thickness):
     """Give an open shell some thickness, outward."""
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
