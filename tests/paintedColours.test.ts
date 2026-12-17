@@ -16,7 +16,8 @@
 //     oak and iron posts, so they are the colours their script states.
 //   * Lake-town's quarters, hall and bridge planks (#276, the hall rebuilt with its feast in #295): houses whose walls, posts and shutters are painted in
 //     the same palette as the flat piles, decks and boats round them, so they are the colours their script states.
-//   * the secret door's leaves and the flake over its keyhole (#277): flush in a flat wall of the same colour.
+//   * the secret door's leaves and the flake over its keyhole (#277): flush in a flat wall of the same colour;
+//     and its three lying picks (#296), flat wood and iron.
 //   * Gollum's two moored boats: they swap with `gollum-boat.glb`, so they are the model's own hull colours.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -59,6 +60,9 @@ const BEFORE_410: Record<string, Record<string, Rgb>> = {
     'sink-door-a2': [0.0671, 0.0627, 0.0545],
     'sink-door-open': [0.0671, 0.0627, 0.0545],
     'sink-flake': [0.2745, 0.2549, 0.2314],
+    'sink-pick-dwalin': [0.0774, 0.0520, 0.0406],
+    'sink-pick-gloin': [0.0774, 0.0520, 0.0406],
+    'sink-pick-thorin': [0.0774, 0.0520, 0.0406],
     terrain: [0.0732, 0.0754, 0.0237],
   },
   'assets/kits/shire/bag-end.glb': {

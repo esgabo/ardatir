@@ -255,6 +255,9 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
     mesh.material = Array.isArray(mesh.material) ? mats.map((m) => m.mat) : mats[0].mat;
     const flame = over.burn.length > 0 && mats.every((m) => m.kind === 'fire');
     if (flame) mesh.castShadow = false;
+    // A see-through flame writes no depth, so it is drawn after the see-through parts (a part that
+    // can sink is one): drawn first, a part behind it painted over it (the secret door's ray, #296).
+    if (flame && mats.every((m) => m.mat.transparent)) mesh.renderOrder = 1;
     surfaces.push({ mesh, over, covered, shadow: mesh.castShadow, mats, flame });
   });
 

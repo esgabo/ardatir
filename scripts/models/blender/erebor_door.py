@@ -18,6 +18,7 @@ below, and the mountain's burnt flanks falling away to the west and south.
     from t = 0. No node is named `door*`: the site swings those open for whoever walks up, and the
     company picks at this wall for days before the key turns.
   * A low step of rock off to the west, where Bilbo sits looking out while the others try the wall.
+  * `sink-pick-<dwarf>` are the picks lying at the wall, one a striker, shown while he has none.
   * `sink-flake` covers the keyhole; `burn-ray` is the last light of Durin's Day: the ray on the
     wall and the ember rim round the keyhole (`glow-fire`), with `fx-fire-ray` in front of the wall.
     Key it 0 or 1 only: a flame grows from its foot, so a half-burnt ray would miss the keyhole.
@@ -60,6 +61,9 @@ STONE_AT = (-1.1, -2.9)
 STONE_TOP = 0.32
 STEP_AT = (-3.7, 0.9)          # Bilbo's step, off to the west of the door, long north to south
 STEP_TOP = 0.2
+# x, z and heading of each pick where it lies: in front of its striker, clear of the door and of the
+# places where anybody stands
+PICKS = {'thorin': (-0.62, -4.5, 0.12), 'dwalin': (-2.42, -4.5, -0.15), 'gloin': (1.97, -4.5, 0.15)}
 PATH = [(5.3, 7.0), (5.0, 5.7), (4.2, 4.4), (3.0, 3.2)]
 
 # --- colours -----------------------------------------------------------------------------------
@@ -287,7 +291,9 @@ def ray():
     bucket = []
     into(bucket)
     z = WALL_Z + 0.014
-    (x0, y0), (x1, y1) = (-2.65, 2.65), (kx, ky)
+    (x0, y0) = (-2.65, 2.65)
+    short = 0.07 / math.hypot(kx - x0, ky - y0)            # it ends on the rim, and the hole stays dark
+    (x1, y1) = (kx + (x0 - kx) * short, ky + (y0 - ky) * short)
     length = math.hypot(x1 - x0, y1 - y0)
     nx, ny = -(y1 - y0) / length, (x1 - x0) / length              # across the band
     for k, (name, colour, alpha, high, low) in enumerate(RAY):
@@ -403,12 +409,21 @@ PATH_STONE = lp.material('path_stone', '#a39478', roughness=1.0)
 
 
 def picks():
-    """Two picks, thrown down by the wall."""
-    for k, (x, z, a) in enumerate(((-2.55, -4.35, 0.5), (2.55, -4.4, -0.8))):
+    """The three strikers' picks, each lying between its dwarf's place and the wall: a part of its own,
+    hidden while that dwarf has it in hand (the model variant swaps in the same instant)."""
+    lying = []
+    for name, (x, z, a) in PICKS.items():
+        bucket = []
+        into(bucket)
         y = base_height(x, z)
-        dx, dz = math.cos(a) * 0.3, math.sin(a) * 0.3
-        add(lp.cone(P(x - dx, y + 0.04, z - dz), P(x + dx, y + 0.06, z + dz), 0.026, sides=5), WOOD_DARK)
-        bx((x + dx, y + 0.06, z + dz), (0.05, 0.05, 0.34), IRON, rot=-a)
+        dx, dz = math.cos(a) * 0.25, math.sin(a) * 0.25
+        add(lp.cone(P(x - dx, y + 0.04, z - dz), P(x + dx, y + 0.06, z + dz), 0.022, sides=5), WOOD_DARK)
+        bx((x + dx, y + 0.06, z + dz), (0.05, 0.05, 0.28), IRON, rot=-a)
+        out_of()
+        lying.append(painted_part(f'sink-pick-{name}', bucket))
+        for part in bucket:
+            part.bm.free()
+    return lying
 
 
 def scrub():
@@ -448,7 +463,6 @@ def main():
     thrush_stone()
     step()
     path()
-    picks()
     tufts(260, 9, lambda x, z: outside(x, z) < 0.1 and z > -3.6 and clear(x, z, 0.35)
           and math.dist((x, z), STONE_AT) > 0.7 and math.dist((x, z), STEP_AT) > 0.85 and polyline_dist(PATH, x, z)[0] > 0.6)
     scrub()
@@ -459,7 +473,7 @@ def main():
     for part in shut + swung:
         part.bm.free()
     light = ray()
-    objs += [walk_object(), decor, *leaves, flake()]
+    objs += [walk_object(), decor, *leaves, flake(), *picks()]
     tris = triangles(objs + [light])
 
     mark = empty('fx-fire-ray', (*KEYHOLE, WALL_Z + 1.1))    # its glow on the keyhole, stood off so it does not burn the rock yellow

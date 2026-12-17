@@ -218,6 +218,36 @@ def picking(fn, j, rig_bones):
     return pose_fn
 
 
+# --- the push ----------------------------------------------------------------------------------
+
+PUSH_CLIPS = ('idle', 'walk')   # and `fight`: the heave against the door
+PUSH_SECONDS = 1.6
+
+
+def pushing(fn, j, rig_bones, stance=True):
+    """`fn` with both palms out ahead at chest height, against a door. `stance` leans the body in over
+    one bent leg, heaving once a loop; without it (the walk) the legs are `fn`'s own."""
+    arm = (j['shoulder.L'] - j['elbow.L']).length + (j['elbow.L'] - j['wrist.L']).length
+
+    def pose_fn(p, joints_):
+        pose = fn(p, joints_)
+        heave = 0.5 - 0.5 * math.cos(2 * math.pi * p) if stance else 0.0
+        if stance:
+            pose['hips_loc'] = (0, -0.03 - 0.02 * heave, -0.05)
+            pose['spine'] = (14 + 4 * heave, 0, 0)
+            pose['chest'] = (8, 0, 0)
+            pose['neck'] = (-8, 0, 0)
+            pose['head'] = (-10, 0, 0)
+            base._leg(pose, 'L', -30, 34, spread=-6)
+            base._leg(pose, 'R', 22, 12, spread=6)
+        for side, sgn in (('L', 1), ('R', -1)):
+            shoulder, _ = base.placed(pose, j, f'upper_arm.{side}', rig_bones)
+            _grip(pose, j, rig_bones, side, shoulder + Vector((-0.12 * sgn, -0.95, -0.08)) * arm, (sgn, 0.4, -0.6))
+            base.hold(pose, j, f'hand.{side}', (-70, 0, 0), rig_bones)
+        return pose
+    return pose_fn
+
+
 # --- the key -----------------------------------------------------------------------------------
 
 KEY_CLIPS = ('idle', 'walk', 'run')   # and `fight`: the key turned in its lock, which `turning` makes
