@@ -14,6 +14,7 @@
 //     same greens, and the ring was a tenth as bright (review of PR 414).
 //   * the Elvenking's cell doors (#293): barred leaves of the kit's own flat oak and iron, shown beside flat
 //     oak and iron posts, so they are the colours their script states.
+//   * the secret door's leaves and the flake over its keyhole (#277): flush in a flat wall of the same colour.
 //   * Gollum's two moored boats: they swap with `gollum-boat.glb`, so they are the model's own hull colours.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,6 +48,17 @@ async function painted(file: string): Promise<Record<string, Rgb>> {
 }
 
 const BEFORE_410: Record<string, Record<string, Rgb>> = {
+  'assets/kits/erebor/secret-door.glb': {
+    plinth: [0.0953, 0.0799, 0.0552],
+    // The leaves are untuned, their wall's own colour; the low means are the keyhole's many dark corners
+    // (most of all on the shut leaf, which is a bare face of four).
+    'sink-door-shut': [0.0200, 0.0191, 0.0143],
+    'sink-door-a1': [0.0671, 0.0627, 0.0545],
+    'sink-door-a2': [0.0671, 0.0627, 0.0545],
+    'sink-door-open': [0.0671, 0.0627, 0.0545],
+    'sink-flake': [0.2745, 0.2549, 0.2314],
+    terrain: [0.0732, 0.0754, 0.0237],
+  },
   'assets/kits/shire/bag-end.glb': {
     'cover-hill': [0.0439, 0.1311, 0.0080],
     hill: [0.0645, 0.0329, 0.0063],

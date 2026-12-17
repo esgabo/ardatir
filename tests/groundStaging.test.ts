@@ -47,6 +47,7 @@ const WALKED: Record<string, RegExp> = {
   'last-homely-house': /^(pale_stone_dark|stone)$/,
   'beorns-house': /^(stone_warm|wood_dark)$/,
   'prancing-pony': /^(road_earth|flag|stone)$/,
+  'secret-door': /^path_stone$/,
 };
 const PROPS = /^(pony|hedge|thorn)/;
 
@@ -739,7 +740,21 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
     expect(runs.map((k) => k.characterId)).toEqual([]);
   });
 
-  it.each(events.map((e) => e.id))(
+  // A kit lands before its event's staging does (#242): these still have the text issue's
+  // placeholder tracks, timed for no particular ground. The staging issue retimes them and takes
+  // its event out of this list; nothing else leaves it.
+  const AWAITING_STAGING = [
+    'the-secret-door', // #296
+  ];
+
+  // The list is for what is off pace and nobody has retimed yet. When #296 stages the door,
+  // this fails: delete the id from AWAITING_STAGING (and this guard with it, if it is empty).
+  it.each(AWAITING_STAGING)('%s is still a kit event and still off pace: take it off AWAITING_STAGING once it is staged', (id) => {
+    expect(events.map((e) => e.id)).toContain(id);
+    expect(offPace(event(id)).length).toBeGreaterThan(0);
+  });
+
+  it.each(events.map((e) => e.id).filter((id) => !AWAITING_STAGING.includes(id)))(
     '%s: walks are 1.0 to 1.6 m/s and runs 1.6 to 4.5, in every passage, muted or heard', (id) => {
       expect(walks(event(id)).length).toBeGreaterThan(0);
       expect(offPace(event(id))).toEqual([]);
