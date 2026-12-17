@@ -118,6 +118,7 @@ RIVER_PTS = [(-7.6, 4.85), (-4.5, 4.75), (-2.0, 4.3), (0.5, 4.6), (3.5, 4.4), (6
 RIVER = ('band', RIVER_PTS, 0.95)
 BAY = ('ellipse', 2.9, 5.75, 1.5, 0.75)
 BRIDGE_X = -3.5
+TOW = [(7.9, 6.85), (-0.6, 6.85)]                    # the far bank's path: the raft elves come along it, two abreast
 
 INDOORS = [HALL, HALL_DOOR, HALL_CELLAR, PASSAGE, CELLS_N, CELLS_S, THORIN, CELLAR]
 WET = [POOL, CHANNEL, RIVER, BAY]
@@ -765,19 +766,20 @@ def water_gate():
 
 
 def bridge():
-    """A small stone bridge over the river, near the doors: the deck is walked on."""
+    """A small stone bridge over the river, near the doors: the deck is walked on, and the river runs under it."""
     x = BRIDGE_X
     z0, z1 = 2.8, 6.2
     top_ = BANK + 0.16
     into(walk_parts)
     strip([(x, z0), (x, (z0 + z1) / 2), (x, z1)], 0.62, HALL_STONE_WARM, lift=top_ - BANK, height=lambda a, b: BANK, wobble=0.0)
     out_of()
-    bx((x, BANK - 0.2, 4.75), (1.3, 0.7, 2.6), HALL_STONE_DARK)                    # the arch's body
-    bx((x, BANK + 0.04, 4.75), (1.3, 0.2, 2.9), HALL_STONE)
+    # open between its two abutments: the barrels go under, two abreast, the tops of them at about 0.05
+    for a, b in ((3.45, 3.78), (5.34, 6.05)):
+        bx((x, BANK - 0.24, (a + b) / 2), (1.3, 0.78, b - a), HALL_STONE_DARK)
+    bx((x, BANK + 0.08, 4.75), (1.3, 0.12, 2.9), HALL_STONE)
     for s in (-1, 1):
         for z in (3.7, 4.2, 4.75, 5.3, 5.8):
             bx((x + s * 0.62, top_ + 0.14, z), (0.14, 0.32, 0.4), HALL_STONE_DARK if int(z * 10) % 2 else HALL_STONE)
-    bx((x, BED + 0.1, 4.75), (0.4, 0.2, 0.4), HALL_STONE_DARK)
 
 
 def trees_and_banks():
@@ -795,20 +797,20 @@ def trees_and_banks():
             continue
         tree(x, z, size=rnd.uniform(0.9, 1.35), kind='gold' if n % 2 else 'oak', seed=100 + n)
         n += 1
-    for x in (-6.6, -5.8, -2.0, 0.4, 3.6, 6.4):                   # the far bank
+    for x in (-6.6, -5.8, -2.0, 0.4, 6.4):                        # the far bank (none at the bay: it would stand before the raft)
         if clear(x, 6.45, 0.8):
             tree(x, 6.5, size=0.95, kind='oak', seed=200 + int(x * 10))
     for k in range(18):                                            # stones on the banks, wet at the water
         x, z = rnd.uniform(-6.8, 6.8), rnd.uniform(0.4, 6.9)
         if not (0.05 < group_sd([RIVER, BAY], x, z) < 1.1) or not clear(x, z, 0.5) or group_sd([CELLAR], x, z) < 0.5:
             continue
-        if abs(x - BRIDGE_X) < 0.9:
+        if abs(x - BRIDGE_X) < 0.9 or polyline_dist(TOW, x, z)[0] < 0.5:
             continue
         r = rnd.uniform(0.07, 0.17)
         rock((x, base_height(x, z) + r * 0.25, z), r, 300 + k, mat=HALL_STONE_DARK if k % 2 else HALL_STONE_WARM, moss=k % 3 == 0)
     for k in range(10):                                            # reeds in the bay and at the gate's mouth
         x, z = rnd.uniform(1.3, 4.5), rnd.uniform(6.2, 6.8)
-        if _sd(BAY, x, z) > 0.4 or not clear(x, z, 0.4):
+        if _sd(BAY, x, z) > 0.4 or not clear(x, z, 0.4) or polyline_dist(TOW, x, z)[0] < 0.4:
             continue
         for q in range(3):
             add(lp.cone(P(x + 0.04 * q, base_height(x, z), z), P(x + 0.04 * q + 0.03, base_height(x, z) + 0.55, z + 0.03), 0.02, sides=3), MOSSY_MAT)
