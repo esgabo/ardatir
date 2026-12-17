@@ -11,14 +11,17 @@ import * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { EventDetail, Track } from '../src/data/types.ts';
+import { createArmies } from '../src/scene/armies.ts';
 import { framingAt, inFrame, onScreen, PHONE_ASPECT, PHONE_CHROME } from '../src/scene/framing.ts';
 import { gradeFor, graded } from '../src/scene/grade.ts';
+import { heightField } from '../src/scene/ground.ts';
 import { kitAt } from '../src/scene/kitState.ts';
 import { lightAt, LIGHTS } from '../src/scene/lighting.ts';
-import { parseModel } from '../src/scene/models.ts';
+import { clipLayers, GAIT_PACE } from '../src/scene/modelClips.ts';
+import { instantiate, parseModel } from '../src/scene/models.ts';
 import { FIGURE_HEIGHT, sitY } from '../src/scene/seats.ts';
-import { headingAt, modelAt, onTile, samplePose, unseenAt } from '../src/timeline.ts';
-import { posedBy } from './helpers/model.ts';
+import { actionMix, headingAt, modelAt, onTile, poseHeight, samplePose, strideSeconds, unseenAt } from '../src/timeline.ts';
+import { posedBy, vertices } from './helpers/model.ts';
 import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable } from './helpers/scene.ts';
 
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
@@ -57,8 +60,8 @@ const DWARVES = ['balin', 'dwalin', 'fili', 'kili', 'dori', 'nori', 'ori', 'oin'
 const BARREL = 'data/models/props/barrel/barrel.glb';
 const ASTRIDE = 'data/models/characters/bilbo/bilbo-astride.glb';
 const isBarrel = (id: string, t: number) => modelAt(track(id), t) === BARREL;
-/** The order the elves tip them through the trapdoor, Balin's last (ch. 9: Bilbo goes after the last one). */
-const TIPPED = ['thorin', 'bifur', 'bombur', 'gloin', 'bofur', 'ori', 'oin', 'nori', 'kili', 'dori', 'fili', 'dwalin', 'balin'];
+/** The order the elves tip them through the trapdoor: the nearest the pool first, Balin's last (ch. 9: Bilbo goes after the last one). */
+const TIPPED = ['oin', 'kili', 'bifur', 'dori', 'bofur', 'fili', 'bombur', 'nori', 'gloin', 'dwalin', 'thorin', 'ori', 'balin'];
 /** The cells in the order the keys are turned: a pair of doors at each stop, Balin and then Thorin last. */
 const RELEASED = [['balin', 'dwalin'], ['fili', 'kili'], ['dori', 'nori'], ['ori', 'oin'], ['gloin', 'bofur'], ['bifur', 'bombur'], ['thorin']];
 /** The ring of keys on the captain's chair (`sink-keys`), and where the chair's seat is. */
@@ -67,10 +70,19 @@ const CHAIR = { x: -0.05, z: 2.35 };
 
 /** The kit as packed: where the rock's floor and the stream's bed are (`terrain`). */
 let terrainAt: (x: number, z: number) => number;
+/** How high a figure is drawn at t: over the kit's `terrain` and `walk`, as the site has it. */
+let feetAt: (id: string, t: number) => number;
 /** Each cell door as the kit has it: the ground its barred leaf stands on (`sink-door-*`, shut until a key hides it). */
 let doors: Map<string, THREE.Box3>;
 /** A barrel seen from above in each clip, as its mesh is: the hull of its corners, in barrel heights, +z ahead. */
 let footprint: Record<'idle' | 'walk' | 'sit', Point[]>;
+/** A barrel going over, from standing to lying: what the site draws of it as the one clip fades into the other. */
+let goingOver: (id: string, t: number) => Point[];
+/** What the kit builds in and over the stream: the heights of its stone's faces at each point, on a grid `GRID` apart. */
+let inStream: { x: number; z: number; ys: number[] }[];
+const GRID = 0.1;
+/** How high and how deep a barrel lies in the water, in barrel heights from its surface. */
+let cask: { top: number; bottom: number };
 
 beforeAll(async () => {
   const bytes = fs.readFileSync(path.join(root, 'assets/kits/elvenking-halls/elvenkings-halls.glb'));
@@ -81,18 +93,42 @@ beforeAll(async () => {
   const names: string[] = [];
   tile.traverse((o) => { if (o.name.startsWith('sink-door-')) names.push(o.name); });
   doors = new Map(names.map((name) => [name, new THREE.Box3().setFromObject(tile.getObjectByName(name)!)]));
-  const cask = fs.readFileSync(path.join(root, 'assets/props/barrel/barrel.glb'));
-  const barrel = await parseModel(cask.buffer.slice(cask.byteOffset, cask.byteOffset + cask.byteLength) as ArrayBuffer);
+  const oak = fs.readFileSync(path.join(root, 'assets/props/barrel/barrel.glb'));
+  const barrel = await parseModel(oak.buffer.slice(oak.byteOffset, oak.byteOffset + oak.byteLength) as ArrayBuffer);
   const measure = (clip: 'idle' | 'walk' | 'sit') =>
     hull([0, 0.25, 0.5, 0.75].flatMap((f) => posedBy(barrel, clip, f).all.map((v): Point => [v.p.x, v.p.z])));
   footprint = { idle: measure('idle'), walk: measure('walk'), sit: measure('sit') };
-  const ray = new THREE.Raycaster();
-  terrainAt = (x, z) => {
-    ray.set(new THREE.Vector3(x, 10, z), new THREE.Vector3(0, -1, 0));
-    return ray.intersectObjects(terrain, true)[0]?.point.y ?? NaN;
+  const drawnCask = instantiate(barrel, 1);
+  goingOver = (id, t) => {
+    const seconds = scene.durationSeconds;
+    const strides = strideSeconds(track(id), t, seconds, (a) => (GAIT_PACE[a] ?? 0) * FIGURE_HEIGHT * scaleOf(id));
+    drawnCask.play(clipLayers(actionMix(track(id), t, seconds), seconds, t, strides));
+    return hull(vertices(drawnCask.object).map((v): Point => [v.p.x, v.p.z]));
   };
+  const ray = new THREE.Raycaster();
+  const soil = heightField(...terrain), ground = heightField(...terrain, tile.getObjectByName('walk')!);
+  terrainAt = (x, z) => soil(x, z) ?? NaN;
+  feetAt = (id, t) => poseHeight(at(id, t), (x, z) => ground(x, z) ?? 0);
+  const afloat = [0, 0.25, 0.5, 0.75].flatMap((f) => posedBy(barrel, 'sit', f).all.map((v) => v.p.y));
+  cask = { top: Math.max(...afloat), bottom: Math.min(...afloat) };
+  const stone: THREE.Mesh[] = [];
+  tile.traverse((o) => {
+    let lifted = false;                                                        // the lids, the fires and the ground itself
+    for (let of: THREE.Object3D | null = o; of; of = of.parent) lifted ||= /^(cover-|burn-|terrain)/.test(of.name);
+    if (!(o instanceof THREE.Mesh) || lifted) return;
+    for (const m of [o.material].flat()) m.side = THREE.DoubleSide;
+    stone.push(o);
+  });
+  inStream = [];
+  for (let x = -6.9; x < 5; x += GRID) for (let z = 2.2; z < 6.3; z += GRID) {
+    if (!(terrainAt(x, z) < WET)) continue;
+    ray.set(new THREE.Vector3(x, -2, z), new THREE.Vector3(0, 1, 0));
+    const ys = ray.intersectObjects(stone, false).map((h) => h.point.y).filter((y) => Math.abs(y - STREAM) > 0.02);   // (but for the water)
+    if (ys.length) inStream.push({ x, z, ys });
+  }
 });
 
+const STREAM = -0.3;  // the river's level (elvenking.py, WATER)
 const WET = -0.1;     // the bed below this is under the water
 /** The hollows are walked on: the floor is 0.5 and the banks 0.1; the rock between them is higher. */
 const walkable = (x: number, z: number) => { const y = terrainAt(x, z); return y > 0.05 && y < 0.6; };
@@ -170,7 +206,7 @@ describe('the order of the scene', () => {
     for (let i = 1; i < sorted.length; i++) expect(sorted[i].t - sorted[i - 1].t, 'a barrel at a time').toBeGreaterThan(0.002);
   });
 
-  it('last: the elves tip them through the trapdoor, Thorin\'s first and Balin\'s the last, one after another', () => {
+  it('last: the elves tip them through the trapdoor, the nearest the pool first and Balin\'s the last, one after another', () => {
     const dropped = (id: string) => first((t) => isBarrel(id, t) && at(id, t).x >= 3.5 && at(id, t).y < 0.1);
     const times = TIPPED.map(dropped);
     for (const t of times) expect(Number.isFinite(t)).toBe(true);
@@ -297,6 +333,14 @@ describe('the order of the action against the words (#426)', () => {
     for (const [i, t] of drops.entries()) expect(t, TIPPED[i]).toBeLessThan(passage('river'));
   });
 
+  it('he sees nobody is left to pack him as the words say it, and there is time to read it', () => {
+    const left = (t: number) => /Nobody left to pack me/.test(at('bilbo', t).thought?.en ?? '');
+    const from = first(left), until = first((t) => !left(t), from);
+    expect(from).toBeGreaterThan(passage('last') + 0.05);      // the elves are at the barrels first
+    expect(from).toBeLessThan(0.6);
+    expect((until - from) * scene.durationSeconds).toBeGreaterThan(3);
+  });
+
   it('Bilbo gets astride in the passage that tells him grabbing the last one', () => {
     const astride = track('bilbo').becomes!.find((b) => b.model === ASTRIDE)!.t;
     expect(astride).toBeGreaterThanOrEqual(passage('last'));
@@ -365,7 +409,8 @@ function barrelShape(id: string, t: number): Point[] | undefined {
   const p = at(id, t);
   const drawn = FIGURE_HEIGHT * scaleOf(id);
   const h = headingAt(track(id), t, scene.durationSeconds);
-  return footprint[p.action === 'idle' ? 'idle' : p.action === 'walk' ? 'walk' : 'sit']
+  const changing = actionMix(track(id), t, scene.durationSeconds).w < 1;
+  return (changing ? goingOver(id, t) : footprint[p.action === 'idle' ? 'idle' : p.action === 'walk' ? 'walk' : 'sit'])
     .map(([x, z]): Point => [p.x + drawn * (x * Math.cos(h) + z * Math.sin(h)), p.z + drawn * (z * Math.cos(h) - x * Math.sin(h))]);
 }
 /** Separating axes: two hulls share ground only if no side of either parts them (a hair's touch is let be). */
@@ -376,6 +421,11 @@ const overlap = (a: Point[], b: Point[]) => [a, b].every((hulled) => hulled.ever
   const u = span(a), v = span(b);
   return Math.min(Math.max(...u), Math.max(...v)) - Math.max(Math.min(...u), Math.min(...v)) > 0.01;
 }));
+/** Whether a point of the ground is under a hull. */
+const covers = (shape: Point[], x: number, z: number) => {
+  const side = shape.map((p, i) => { const q = shape[(i + 1) % shape.length]; return (q[0] - p[0]) * (z - p[1]) - (q[1] - p[1]) * (x - p[0]); });
+  return side.every((s) => s > 0) || side.every((s) => s < 0);
+};
 /** On the water: down at the river's level, on its side, over the bed. */
 const onWater = (id: string, t: number) => { const p = at(id, t); return p.y < 0.1 && p.action !== 'idle' && terrainAt(p.x, p.z) < WET; };
 
@@ -384,12 +434,13 @@ describe('the barrels on the cellar floor (#426)', () => {
     const touching = new Map<string, number>();
     let most = 0;
     for (const t of SAMPLES) {
-      const floor = DWARVES.flatMap((id) => { const shape = barrelShape(id, t); return shape && !onWater(id, t) ? [{ id, shape }] : []; });
-      most = Math.max(most, floor.length);
+      const floor = DWARVES.flatMap((id) => { const shape = barrelShape(id, t); return shape ? [{ id, shape, floor: !onWater(id, t) }] : []; });
+      most = Math.max(most, floor.filter((b) => b.floor).length);
       for (let i = 0; i < floor.length; i++) {
         for (let j = i + 1; j < floor.length; j++) {
           const pair = `${floor[i].id} and ${floor[j].id}`;
-          if (!touching.has(pair) && overlap(floor[i].shape, floor[j].shape)) touching.set(pair, t);
+          // (two on the water are the river's test, below; one going in and one behind it are this one's)
+          if ((floor[i].floor || floor[j].floor) && !touching.has(pair) && overlap(floor[i].shape, floor[j].shape)) touching.set(pair, t);
         }
       }
     }
@@ -415,6 +466,34 @@ describe('the barrels on the river (#426)', () => {
     }
     expect(most, 'all thirteen are on the water together').toBe(13);
     expect([...touching]).toEqual([]);
+  });
+
+  it('they float at the river\'s level all the way, under the bridge as well (its deck is ground too)', () => {
+    const off = new Map<string, string>();
+    for (const t of SAMPLES) for (const id of DWARVES) {
+      if (!onWater(id, t) || at(id, t).z < 3.6) continue;                      // (out of the channel)
+      const y = feetAt(id, t);
+      if (Math.abs(y - STREAM) > 0.03 && !off.has(id)) off.set(id, `${id} at ${t}: ${y.toFixed(2)} at x ${at(id, t).x.toFixed(2)}`);
+    }
+    expect([...off.values()]).toEqual([]);
+  });
+
+  it('they go under the bridge and the water-gate, not through the stone', () => {
+    const through = new Map<string, string>();
+    const under = new Set<string>();
+    for (const t of SAMPLES.filter((_, i) => i % 4 === 0)) for (const id of DWARVES) {
+      const shape = afloat(id, t);
+      if (!shape) continue;
+      const drawn = FIGURE_HEIGHT * scaleOf(id), feet = feetAt(id, t), top = feet + cask.top * drawn, bottom = feet + cask.bottom * drawn;
+      for (const s of inStream) {
+        if (Math.abs(s.x - at(id, t).x) > 1 || Math.abs(s.z - at(id, t).z) > 1 || !covers(shape, s.x, s.z)) continue;
+        under.add(id);
+        const hit = s.ys.find((y) => y > bottom && y < top + 0.02);             // (and a finger's breadth to spare)
+        if (hit !== undefined && !through.has(id)) through.set(id, `${id} at ${t}, (${s.x.toFixed(1)}, ${s.z.toFixed(1)}): stone at ${hit.toFixed(2)}, the barrel from ${bottom.toFixed(2)} to ${top.toFixed(2)}`);
+      }
+    }
+    expect(under.size, 'the water-gate is over every barrel as it goes out').toBe(13);
+    expect([...through.values()]).toEqual([]);
   });
 
   it('they are still drifting while the river is told', () => {
@@ -443,7 +522,112 @@ describe('dawn (#426)', () => {
   });
 });
 
+/**
+ * The elves are armies, which the build's crowding check never asks about; and a lone one is drawn
+ * off its keyframe (its slot in the block) and a head taller than a dwarf, so its place and its
+ * outline are read back from what the site draws.
+ */
+describe('nobody goes through an elf, or through anybody (#426, the review of PR 429)', () => {
+  const ELVES = ['the butler', 'the captain', 'the first tipping elf', 'the second tipping elf', 'a raft elf', 'the other raft elf'];
+  /** Each elf on the tile at t: the ground its body covers. */
+  let elvesAt: (t: number) => { name: string; shape: Point[] }[];
+  /** A figure on its feet, standing easy: the ground it covers, +z ahead, as it is drawn. */
+  const standing = new Map<string, Point[]>();
+
+  beforeAll(async () => {
+    const seed = [...scene.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;       // dioramaStage.ts
+    const made = createArmies(scene.armies!, new Map(built.index.factions.map((f) => [f.id, f])), new THREE.Group(), seed, { banners: false });
+    // An army is its bodies, its heads and, armed, its spears; only the bodies take the faction's colour per figure.
+    const bodies = made.group.children.filter((m): m is THREE.InstancedMesh => (m as THREE.InstancedMesh).instanceColor != null);
+    expect(bodies).toHaveLength(ELVES.length);
+    const m4 = new THREE.Matrix4(), v = new THREE.Vector3();
+    elvesAt = (t) => {
+      made.update(t, 0);
+      return bodies.flatMap((mesh, i) => {
+        mesh.getMatrixAt(0, m4);
+        if (m4.elements[0] === 0 && m4.elements[2] === 0) return [];                     // off the tile: not drawn
+        const at = mesh.geometry.getAttribute('position');
+        return [{ name: ELVES[i], shape: hull(Array.from({ length: at.count }, (_, k): Point => { v.fromBufferAttribute(at, k).applyMatrix4(m4); return [v.x, v.z]; })) }];
+      });
+    };
+    for (const tr of scene.tracks) {
+      const url = tr.model ?? built.index.characters.find((c) => c.id === tr.characterId)!.model!;
+      const bytes = fs.readFileSync(path.join(root, url.replace('data/models/', 'assets/')));
+      const model = await parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
+      standing.set(tr.characterId, hull(posedBy(model, 'idle').all.map((w): Point => [w.p.x, w.p.z])));
+    }
+  });
+
+  /** A walker's own outline, turned the way it goes (a barrel's is its own, below). */
+  const walkerShape = (id: string, t: number): Point[] | undefined => {
+    const p = at(id, t);
+    if (!onTile(p) || isBarrel(id, t) || modelAt(track(id), t) === ASTRIDE) return undefined;
+    const drawn = FIGURE_HEIGHT * scaleOf(id), h = headingAt(track(id), t, scene.durationSeconds);
+    return standing.get(id)!.map(([x, z]): Point => [p.x + drawn * (x * Math.cos(h) + z * Math.sin(h)), p.z + drawn * (z * Math.cos(h) - x * Math.sin(h))]);
+  };
+  /** Who is in an elf, at any of the moments: `who in whom`, with the first moment of each. */
+  const inAnElf = (shapeOf: (id: string, t: number) => Point[] | undefined) => {
+    const met = new Map<string, number>();
+    let looked = 0;
+    for (const t of SAMPLES) {
+      const elves = elvesAt(t);
+      for (const id of ['bilbo', ...DWARVES]) {
+        const shape = shapeOf(id, t);
+        if (!shape) continue;
+        for (const elf of elves) {
+          looked++;
+          const pair = `${id} in ${elf.name}`;
+          if (!met.has(pair) && overlap(shape, elf.shape)) met.set(pair, t);
+        }
+      }
+    }
+    expect(looked).toBeGreaterThan(10000);
+    return [...met].map(([pair, t]) => `${pair} at ${t}`);
+  };
+
+  it('the dwarves and Bilbo go round the butler and the captain asleep at their table, and round every other elf', () => {
+    expect(inAnElf(walkerShape)).toEqual([]);
+  });
+
+  it('no barrel, standing or rolling, is in an elf', () => {
+    expect(inAnElf(barrelShape)).toEqual([]);
+  });
+
+  it('the dwarves and Bilbo are in nobody, and in no barrel, as they are drawn', () => {
+    const met = new Map<string, number>();
+    for (const t of SAMPLES) {
+      const all = ['bilbo', ...DWARVES].flatMap((id) => { const shape = walkerShape(id, t) ?? barrelShape(id, t); return shape ? [{ id, shape, p: at(id, t) }] : []; });
+      all.forEach((a, i) => all.slice(i + 1).forEach((b) => {
+        if (isBarrel(a.id, t) && isBarrel(b.id, t)) return;                     // (the barrels' own tests)
+        const pair = `${a.id} and ${b.id}`;
+        if (apart(a.p, b.p) < 1.2 && !met.has(pair) && overlap(a.shape, b.shape)) met.set(pair, t);
+      }));
+    }
+    expect([...met].map(([pair, t]) => `${pair} at ${t}`)).toEqual([]);
+  });
+
+  it('no elf is in another', () => {
+    const met = new Set<string>();
+    for (const t of SAMPLES) {
+      const elves = elvesAt(t);
+      elves.forEach((a, i) => elves.slice(i + 1).forEach((b) => { if (overlap(a.shape, b.shape)) met.add(`${a.name} and ${b.name}`); }));
+    }
+    expect([...met]).toEqual([]);
+  });
+});
+
 describe('where they stand', () => {
+  it('no barrel on the cellar floor is in its south wall', () => {
+    // The curb on the camera's side (elvenking.py, the cellar's south edge): its face, on the packed kit.
+    const FACE = 3.05;
+    const wrong = new Set<string>();
+    for (const t of SAMPLES) for (const id of DWARVES) {
+      const shape = barrelShape(id, t);
+      if (shape && at(id, t).x < 2.95 && !onWater(id, t) && Math.max(...shape.map(([, z]) => z)) > FACE + 0.01) wrong.add(id);
+    }
+    expect([...wrong]).toEqual([]);
+  });
+
   it('nobody on foot is in the rock or on the water, and nobody afloat is on dry floor', () => {
     const wrong = new Set<string>();
     for (const t of SAMPLES.filter((_, i) => i % 4 === 0)) {
