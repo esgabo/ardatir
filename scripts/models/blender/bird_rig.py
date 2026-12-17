@@ -87,6 +87,38 @@ def pose_idle(quick):
     return pose_fn
 
 
+KNOCK_SECONDS = 0.8   # one knock of the thrush's snail on its stone; it strikes at `KNOCK_AT` of it
+KNOCK_AT = 0.5
+
+
+def pose_knock(height, depth=1.3):
+    """The thrush at its snail (ch. 11): the head lifted, then brought down hard on the stone and
+    held a beat. `depth` is how far down: at 1.3 the snail just meets the ground, and more lifts it
+    again as the head tucks under."""
+    def pose_fn(p, j):
+        u = p % 1.0
+        if u < 0.3:
+            k = 0.0                                          # up, looking
+        elif u < KNOCK_AT:
+            k = ((u - 0.3) / (KNOCK_AT - 0.3)) ** 2          # down, faster at the end
+        elif u < 0.62:
+            k = 1.0                                          # on the stone
+        else:
+            k = 1 - eagle._smooth((u - 0.62) / 0.38)         # and up again
+        d = k * depth
+        pose = {
+            'hips_loc': (0, 0, -0.07 * height * d),
+            'hips': (30 * d, 0, 0),
+            'neck': (34 * d - 10 * (1 - k), 0, 0),
+            'head': (30 * d - 8 * (1 - k), 0, 0),
+            'jaw': (0, 0, 0),
+            'tail': (-20 * d, 0, 0),
+        }
+        eagle._stand(pose, j)
+        return pose
+    return pose_fn
+
+
 def clips(height, idle_seconds, talk_seconds, fly_seconds, quick):
     """Clip name -> (seconds, pose function), for a bird `height` m tall as it stands perched. A
     small bird's clips are quick and an old one's slow: `quick` is how much of the idle loop a turn
