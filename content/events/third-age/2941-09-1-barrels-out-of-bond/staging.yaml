@@ -23,8 +23,8 @@
 #     Each pair come to their doorways as he gets there, then run (about 2.2 m/s) to their own places
 #     spread over the cellar floor, where Bilbo goes from one to the next and packs each (a cut:
 #     `becomes`, no lid is shown shut). The floor is filled from its far side, so the way in stays north
-#     of the two asleep at their table: an elf is an army, drawn a head taller than a dwarf and a little
-#     off his keyframe, and nobody goes through one. A full barrel stands where its dwarf was packed; no
+#     of the two asleep at their table: an elf is an army, drawn a head taller than a dwarf (and, armed, a
+#     little off his keyframe), and nobody goes through one. A full barrel stands where its dwarf was packed; no
 #     two on the floor are ever in each other. Every lid is on before an elf comes (#426).
 #   last: two elves, waiting on the bank outside until then, come in through the great doors and tip the
 #     barrels through the trapdoor, the nearest the pool first and Balin's last: each goes over forwards
@@ -672,13 +672,13 @@ armies:
     size: one
     unarmed: true
     keyframes:
-      - { t: 0, x: -1.05, z: 1.65, action: idle }
+      - { t: 0, x: -1.132, z: 1.48, action: idle }
   # the captain of the guard, by his chair
   - faction: elves-of-mirkwood
     size: one
     unarmed: true
     keyframes:
-      - { t: 0, x: -0.05, z: 1.7, action: idle }
+      - { t: 0, x: -0.243, z: 1.66, action: idle }
   # the elves who tip the barrels through the trapdoor: outdoors on the bank until the last lid is on
   - faction: elves-of-mirkwood
     size: one
