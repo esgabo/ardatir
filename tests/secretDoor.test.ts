@@ -23,6 +23,8 @@ const WALL_Z = -4.8;                               // the smooth wall's face
 const DOOR = { x0: 0.05, x1: 0.8, height: 1.2 };   // three feet by five (ch. 11)
 const KEYHOLE = { x: 0.23, y: 0.72 };              // three feet from the ground, by the leaf's free edge
 const STONE = { x: -1.1, z: -2.9, top: 0.32 };     // the grey stone the thrush knocks on
+const STEP = { x: -3.7, z: 0.9, top: 0.2 };       // the step Bilbo sits on, looking west
+const EDGE = 7;                                     // the tile is 14 units across
 const LEAVES = ['sink-door-shut', 'sink-door-a1', 'sink-door-a2', 'sink-door-open'];
 
 const events = details.filter((d) => d.set === SET);
@@ -184,6 +186,60 @@ describe('the secret door kit', () => {
     }
     expect(looked).toBeGreaterThan(40);
     expect(hidden).toEqual([]);
+  });
+
+  it('has a low step off to the west of the door for Bilbo to sit on, looking out', () => {
+    const meshes = shown(['sink-door-shut']);
+    const down = (x: number, z: number) => new THREE.Raycaster(new THREE.Vector3(x, 5, z), new THREE.Vector3(0, -1, 0)).intersectObjects(meshes, false)[0];
+    // flat enough for a seat: the same height either way along it
+    for (const z of [STEP.z - 0.4, STEP.z, STEP.z + 0.4]) {
+      const hit = down(STEP.x, z);
+      expect((hit.object as THREE.Mesh).material, `z=${z}`).toMatchObject({ name: 'step_rock' });
+      expect(hit.point.y).toBeCloseTo(STEP.top, 2);
+    }
+    expect(DOOR.x0 - STEP.x).toBeGreaterThan(2);                 // nowhere near the doorway, so it marks nothing
+    const head = new THREE.Vector3(STEP.x, STEP.top + 0.45, STEP.z);
+    expect(firstFromCamera(head, meshes)).toBeUndefined();
+    expect(new THREE.Raycaster(head, new THREE.Vector3(-1, 0, 0)).intersectObjects(meshes, false)).toEqual([]);
+  });
+
+  it('keeps every rock on the tile and above the foot of its cut sides', () => {
+    const floor = box('plinth').min.y;
+    const size = new THREE.Box3().setFromObject(tile, true);
+    for (const v of [-size.min.x, size.max.x, -size.min.z, size.max.z]) expect(v).toBeLessThanOrEqual(EDGE + 0.001);
+    expect(size.min.y).toBeGreaterThanOrEqual(floor - 0.001);
+  });
+
+  it('casts no shadow of the flake: one-sided, so the sun on the wall draws nothing round the keyhole', () => {
+    for (const m of meshesUnder(node('sink-flake'))) expect((m.material as THREE.Material).side).toBe(THREE.FrontSide);
+  });
+
+  it('draws the last ray soft, with its glow on the keyhole', () => {
+    const at = node('fx-fire-ray').getWorldPosition(new THREE.Vector3());
+    expect(Math.hypot(at.x - KEYHOLE.x, at.y - KEYHOLE.y)).toBeLessThan(0.1);
+    // every part of the band is see-through; only the rim round the hole is solid
+    const mats = meshesUnder(node('burn-ray')).map((m) => m.material as THREE.Material);
+    const band = mats.filter((m) => m.name.startsWith('glow-fire-ray'));
+    expect(band.length).toBeGreaterThan(1);
+    for (const m of band) {
+      expect(m.transparent).toBe(true);
+      expect(m.opacity).toBeLessThan(0.5);
+    }
+  });
+
+  it('thins the path out where it ends in the grass', () => {
+    const across = (x: number, z: number) => {
+      // across the path's last stretch, which runs north-west
+      const side = new THREE.Vector3(1, 0, -1).normalize();
+      let wide = 0;
+      for (let s = -0.8; s <= 0.8; s += 0.02) {
+        const from = new THREE.Vector3(x, 3, z).addScaledVector(side, s);
+        if (new THREE.Raycaster(from, new THREE.Vector3(0, -1, 0)).intersectObjects(meshesUnder(node('walk')), false).length) wide += 0.02;
+      }
+      return wide;
+    };
+    expect(across(4.6, 4.8)).toBeGreaterThan(0.6);
+    expect(across(3.1, 3.3)).toBeLessThan(0.35);
   });
 
   it('keeps every staged figure out of the cliff', () => {
