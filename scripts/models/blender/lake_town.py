@@ -654,14 +654,83 @@ def guard_house():
 
 
 def lanterns():
-    marks = []
-    for k, (x, z) in enumerate(PLACES['lanterns']):
+    """The lamp posts, their glass and their lights are one part, `sink-lanterns`, so the burnt town's
+    lanterns are out (After the Fire keys it under)."""
+    posts, glass = [], []
+    spots = []
+    for x, z in PLACES['lanterns']:
         y = bridge_y(x) if x < BRIDGE[1] else DECK
+        kit.into(posts)
         bx((x, y + 0.7, z), (0.07, 1.4, 0.07), WOOD_DARK)
         bx((x, y + 1.45, z), (0.26, 0.04, 0.26), LANTERN)
+        kit.out_of()
+        kit.into(glass)
         bx((x, y + 1.35, z), (0.18, 0.18, 0.18), GLOW_LAMP)
-        marks.append(empty(f'fx-lamp-{k}', (x, y + 1.35, z)))
-    return marks
+        kit.out_of()
+        spots.append((x, y + 1.35, z))
+    part = painted_part('sink-lanterns', posts)
+    panes = lp.finish('windows-lanterns', glass)
+    link(panes, part)
+    marks = [empty(f'fx-lamp-{k}', at) for k, at in enumerate(spots)]
+    for m in marks:
+        link(m, part)
+    return [part, panes, *marks]
+
+
+# The survivors' camp of ch. 14, on the western bank, clear of the trees and of the ways the figures
+# walk: (x, z, ridge direction, canvas). The first stand from the first morning; the rest are put up
+# during the march.
+CAMP = [(-5.6, 0.9, 'x', '#b3a27c'), (-5.7, 4.5, 'z', '#8f7a58'), (-4.3, 5.4, 'x', '#7d8578')]
+SHELTERS = [(-5.7, -2.4, 'z', '#a08c66'), (-4.0, -3.7, 'x', '#b3a27c'), (-3.9, 6.5, 'x', '#8f7a58')]
+CAMP_FIRES = [(-4.5, 1.4), (-4.7, 3.9)]
+
+
+def shelter(x, z, axis, canvas):
+    """A rough ridge tent of cloth or hide over a pole, its end toward the camera dark and open."""
+    y = base_height(x, z)
+    w, d = (1.1, 0.85) if axis == 'x' else (0.85, 1.1)
+    cloth = lp.material('p_' + canvas, canvas)
+    gable_roof(x - w / 2, x + w / 2, z - d / 2, z + d / 2, y, y + 0.62, cloth, cloth, over=0.04, axis=axis, gable_mat=pm(DOOR_C))
+    for end in (-1, 1):
+        px_, pz = (x + end * (w / 2 + 0.06), z) if axis == 'x' else (x, z + end * (d / 2 + 0.06))
+        bx((px_, y + 0.36, pz), (0.06, 0.76, 0.06), WOOD_DARK)
+
+
+def camp():
+    """`sink-camp` (the first tents, the fires' stones and logs, bundles saved from the town), `sink-shelters`
+    (put up later) and `burn-camp` (the flames, with their `fx-fire-camp` light). The kit has them built,
+    so the two events before the fire key them away (as they do not light the camp's fires)."""
+    first, later, flames = [], [], []
+    kit.into(first)
+    for spot in CAMP:
+        shelter(*spot)
+    for n, (fx, fz) in enumerate(CAMP_FIRES):
+        y = base_height(fx, fz)
+        for k in range(6):
+            a = k * math.pi / 3
+            rock((fx + math.cos(a) * 0.24, y + 0.03, fz + math.sin(a) * 0.24), 0.08, 300 + 10 * n + k, mat=SHINGLE_D, moss=False)
+        for a in (0.4, 2.0):
+            add(lp.cone(P(fx + math.cos(a) * 0.2, y + 0.05, fz + math.sin(a) * 0.2),
+                        P(fx - math.cos(a) * 0.2, y + 0.08, fz - math.sin(a) * 0.2), 0.05, sides=5), LOG)
+    for k, (x, z) in enumerate(((-4.9, 0.6), (-5.1, 4.1), (-4.1, 4.7))):
+        bx((x, base_height(x, z) + 0.1, z), (0.3, 0.2, 0.22), pm((RED_C, CLOTH_C, BENCH_C)[k]), rot=0.5 * k)
+    kit.out_of()
+    kit.into(later)
+    for spot in SHELTERS:
+        shelter(*spot)
+    kit.out_of()
+    kit.into(flames)
+    for fx, fz in CAMP_FIRES:
+        y = base_height(fx, fz)
+        for k in range(3):
+            x = fx - 0.09 + 0.09 * k
+            add(lp.cone(P(x, y + 0.06, fz), P(x, y + 0.34 + 0.08 * (k % 2), fz), 0.09, sides=4), FLAME)
+    kit.out_of()
+    fire = lp.finish('burn-camp', flames)
+    mid = [sum(f[i] for f in CAMP_FIRES) / len(CAMP_FIRES) for i in (0, 1)]
+    mark = empty('fx-fire-camp', (mid[0], base_height(*mid) + 0.45, mid[1]))
+    link(mark, fire)
+    return [painted_part('sink-camp', first), painted_part('sink-shelters', later), fire, mark]
 
 
 def shore_things():
@@ -774,6 +843,7 @@ def main():
         seed += 7
     parts += hall()
     parts += hearth_fire
+    parts += camp()
     # the one smoke marker: on the largest quarter
     smoke = empty('fx-smoke-town', (centroids['n'][0], centroids['n'][2] + 0.0, centroids['n'][1]))
     smoke.location = P(centroids['n'][0], centroids['n'][1] + 0.4, centroids['n'][2])

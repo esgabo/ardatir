@@ -64,6 +64,30 @@ describe('the Lake-town kit', () => {
     for (const t of SAMPLES) for (const e of [smaug, after]) expect(hearth(e, t)).toBe(0);
   });
 
+  it('has a camp on the shore for After the Fire alone: tents and low fires at dawn, more shelters in the march', async () => {
+    const scene = await tile();
+    for (const n of ['sink-camp', 'sink-shelters', 'burn-camp']) expect(scene.getObjectByName(n), n).toBeDefined();
+    expect(scene.getObjectByName('fx-fire-camp')?.parent?.name).toBe('burn-camp');
+    for (const t of SAMPLES) {
+      for (const e of [welcome, smaug]) {
+        const at = kitAt(e.kit, t);
+        expect([at.get('sink-camp'), at.get('sink-shelters'), at.get('burn-camp') ?? 0], `${e.id} ${t}`).toEqual([1, 1, 0]);
+      }
+      expect(kitAt(after.kit, t).get('sink-camp') ?? 0).toBe(0);
+      expect(kitAt(after.kit, t).get('burn-camp')).toBeGreaterThan(0);
+    }
+    const march = after.narration.find((n) => n.id === 'march')!.t;
+    expect(kitAt(after.kit, march).get('sink-shelters')).toBe(1);
+    expect(kitAt(after.kit, 1).get('sink-shelters')).toBe(0);
+  });
+
+  it('has no lantern left in the burnt town', async () => {
+    const scene = await tile();
+    for (let k = 0; k < 4; k++) expect(scene.getObjectByName(`fx-lamp-${k}`)?.parent?.name, `fx-lamp-${k}`).toBe('sink-lanterns');
+    for (const t of SAMPLES) expect(kitAt(welcome.kit, t).get('sink-lanterns') ?? 0).toBe(0);
+    expect(kitAt(after.kit, 0).get('sink-lanterns')).toBe(1);
+  });
+
   it('cuts the bridge before the warning is over, and has Smaug fall on the quarters round the street', () => {
     expect(kitAt(smaug.kit, 0.1).get('sink-bridge-planks') ?? 0).toBe(0);
     expect(kitAt(smaug.kit, 0.3).get('sink-bridge-planks')).toBe(1);

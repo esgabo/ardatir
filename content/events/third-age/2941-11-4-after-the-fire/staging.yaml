@@ -37,7 +37,8 @@ beats:
   march: 0.84
 set: kits/lake-town/lake-town.glb
 # Dawn, then morning, then day. The town is gone: every quarter has foundered and the bridge has no
-# planks; what is left is the burnt piles, the streets' planking and the hall's stone hearth.
+# planks or lanterns; what is left is the burnt piles, the streets' planking and the hall's stone hearth,
+# and on the western bank the survivors' camp.
 light:
   - { t: 0, preset: dawn }
   - { t: 0.155, preset: morning }
@@ -50,6 +51,12 @@ kit:
   - { t: 0, part: sink-e, amount: 1 }
   - { t: 0, part: sink-hall, amount: 1 }
   - { t: 0, part: sink-bridge-planks, amount: 1 }
+  - { t: 0, part: sink-lanterns, amount: 1 }
+  # The camp: the first tents and two small fires from dawn, more shelters put up in the march.
+  - { t: 0, part: burn-camp, amount: 0.4 }
+  - { t: 0, part: sink-shelters, amount: 1 }
+  - { t: 0.84, part: sink-shelters, amount: 1 }
+  - { t: 0.92, part: sink-shelters, amount: 0 }
 tracks:
   - characterId: bard
     keyframes:
