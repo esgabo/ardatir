@@ -11,7 +11,8 @@ import { hash } from './util';
  * calls per army, one more for a banner in a battle), moving along its keyframes. Where every
  * figure stands is a pure function of the event time `t`; the formation's jitter is seeded by the
  * army, and `ambient` only adds the bob of marching, the scuttle of spiders, the jostle of
- * fighting and the beat of wings. A figure off the tile is offstage: not drawn.
+ * fighting and the beat of wings. A figure off the tile is offstage: not drawn. An army's
+ * `scale` draws its figures that much bigger, standing that much further apart (#295).
  */
 
 type Body = 'foot' | 'wolf' | 'eagle' | 'spider';
@@ -143,10 +144,24 @@ function formation(n: number, look: Look, seed: number, abreast?: number): { x: 
   const out: { x: number; z: number; phase: number; size: number; turn: number }[] = [];
   const vary = (k: number) => ({ size: look.guests ? 0.92 + hash(k, 6, seed) * 0.16 : 1, turn: look.guests ? (hash(k, 8, seed) - 0.5) * 1.3 : 0 });
   const s = look.spacing;
-  if (look.guests) {
+  if (look.guests && abreast) {
+    // A gathering that lines a street: loose rows of that many, each half a step off the next so it
+    // is no rank and file, nobody nearer than shoulders allow.
+    const cols = Math.min(abreast, n), rows = Math.ceil(n / cols), apart = GUEST_APART * look.girth * 1.2;
+    for (let k = 0; k < n; k++) {
+      const r = Math.floor(k / cols), c = k % cols;
+      const inRow = r === rows - 1 ? n - r * cols : cols;
+      out.push({
+        x: (c - (inRow - 1) / 2 + (r % 2 ? 0.15 : -0.15)) * apart + (hash(k, 1, seed) - 0.5) * apart * 0.16,
+        z: ((rows - 1) / 2 - r) * apart + (hash(k, 2, seed) - 0.5) * apart * 0.16,
+        phase: hash(k, 3, seed) * Math.PI * 2, ...vary(k),
+      });
+    }
+  } else if (look.guests) {
     // A gathering: a loose cluster, denser at the heart, nobody in a rank.
     for (let k = 0; k < n; k++) {
-      const r = s * 0.78 * Math.sqrt(k + 0.5), a = k * 2.39996 + hash(k, 4, seed);
+      // One guest alone is where its keyframes say.
+      const r = n === 1 ? 0 : s * 0.78 * Math.sqrt(k + 0.5), a = k * 2.39996 + hash(k, 4, seed);
       out.push({ x: Math.cos(a) * r, z: Math.sin(a) * r * 0.85, phase: hash(k, 5, seed) * Math.PI * 2, ...vary(k) });
     }
     // Shoulders are the widest part (half-width 1.82 girth at the tallest size), so no two
@@ -337,7 +352,8 @@ export function createArmies(
     const look = looks[n];
     const count = army.size === 'one' ? 1 : Math.max(3, Math.round(wanted[n] * scale));
     const seed = eventSeed * 31 + [...army.faction].reduce((s, ch) => s + ch.charCodeAt(0), 0) + n * 101;
-    const slots = formation(count, look, seed, army.abreast);
+    const big = army.scale ?? 1;
+    const slots = formation(count, { ...look, spacing: look.spacing * big, girth: look.girth * big }, seed, army.abreast);
     const color = new THREE.Color(f?.color ?? '#888888');
     const geo: { body: THREE.BufferGeometry; head: THREE.BufferGeometry; spear?: THREE.BufferGeometry } =
       look.body === 'wolf' ? wolfGeometry(look) : look.body === 'eagle' ? eagleGeometry()
@@ -349,7 +365,12 @@ export function createArmies(
     const meshes = [new THREE.InstancedMesh(geo.body, bodyMat, count), new THREE.InstancedMesh(geo.head, headMat, count)];
     if (geo.spear) meshes.push(new THREE.InstancedMesh(geo.spear, new THREE.MeshStandardMaterial({ color: '#4a3a2a', flatShading: true }), count));
     const tmp = new THREE.Color();
-    for (let k = 0; k < count; k++) meshes[0].setColorAt(k, tmp.copy(color).offsetHSL(0, 0, (hash(k, 7, seed) - 0.5) * 0.08));
+    // A street's folk (a gathering in rows) wear coats of their own: shades, and a little hue, apart.
+    const street = look.guests && army.abreast !== undefined;
+    for (let k = 0; k < count; k++) {
+      const hue = street ? (hash(k, 9, seed) - 0.5) * 0.16 : 0;
+      meshes[0].setColorAt(k, tmp.copy(color).offsetHSL(hue, 0, (hash(k, 7, seed) - 0.5) * (street ? 0.22 : 0.08)));
+    }
     for (const m of meshes) {
       m.castShadow = true;
       m.frustumCulled = false; // instances move far from the geometry's own bounds
@@ -420,7 +441,7 @@ export function createArmies(
             yaw += Math.sin(ambient * 2.1 + slot.phase) * 0.35;
           }
           const ground = sampleGround(diorama, x, z);
-          const big = b.army.size === 'one' ? ONE_SCALE : 1;
+          const big = (b.army.size === 'one' ? ONE_SCALE : 1) * (b.army.scale ?? 1);
           // A creature that has fallen is on its back, legs in the air: rolled over its long axis, and lifted
           // by what the roll puts under the ground.
           if (s.down > 0) y += b.look.height * 1.25 * big * s.down;

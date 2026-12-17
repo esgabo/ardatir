@@ -14,7 +14,7 @@
 //     same greens, and the ring was a tenth as bright (review of PR 414).
 //   * the Elvenking's cell doors (#293): barred leaves of the kit's own flat oak and iron, shown beside flat
 //     oak and iron posts, so they are the colours their script states.
-//   * Lake-town's quarters, hall and bridge planks (#276): houses whose walls, posts and shutters are painted in
+//   * Lake-town's quarters, hall and bridge planks (#276, the hall rebuilt with its feast in #295): houses whose walls, posts and shutters are painted in
 //     the same palette as the flat piles, decks and boats round them, so they are the colours their script states.
 //   * the secret door's leaves and the flake over its keyhole (#277): flush in a flat wall of the same colour.
 //   * Gollum's two moored boats: they swap with `gollum-boat.glb`, so they are the model's own hull colours.
@@ -154,7 +154,7 @@ const BEFORE_410: Record<string, Record<string, Rgb>> = {
     'sink-bridge-planks': [0.1692, 0.0894, 0.0384],
     'sink-camp': [0.2727, 0.2298, 0.1464],
     'sink-e': [0.1809, 0.1270, 0.0696],
-    'sink-hall': [0.1561, 0.1039, 0.0629],
+    'sink-hall': [0.1976, 0.1250, 0.0668],
     'sink-lanterns': [0.0588, 0.0314, 0.0235],
     'sink-n': [0.1658, 0.1150, 0.0660],
     'sink-ne': [0.1541, 0.1087, 0.0640],
