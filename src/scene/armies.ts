@@ -213,6 +213,10 @@ function guestGeometry(look: Look): { body: THREE.BufferGeometry; head: THREE.Bu
 /** Seconds of event time for one of a sleeper's breaths, and how far the back rises with it. */
 const BREATH_SECONDS = 4;
 const BREATH = 0.022;
+/** How a sleeper's head lies: bowed forward, turned a little aside and tipped onto its cheek. */
+const DOZE_HEAD = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.25, 0.35, 0.5, 'YXZ'));
+/** The height the sleeper's legs are drawn for (an elf's at 0.8): others' are in proportion. */
+const DOZE_HEIGHT = 0.78 * 2.4 * 0.8;
 
 /** Marks how much of a breath each corner of a part takes (0 still, 1 the whole rise). */
 function breathes(g: THREE.BufferGeometry, weight: number): THREE.BufferGeometry {
@@ -231,11 +235,16 @@ function sleepingGeometry(look: Look, big: number, seat: number, table: number):
   const part = (geo: THREE.BufferGeometry, tone: number, weight = 0) => breathes(toned(geo, tone), weight);
   const skull = h * 0.085;
   const head = v(0, table + 0.07 + skull, 0.42);
+  /** A part of the head, made round its middle, laid as the head lies. */
+  const laid = (geo: THREE.BufferGeometry) => geo.applyQuaternion(DOZE_HEAD).translate(head.x, head.y, head.z);
 
+  // Thighs and shins as long as the figure: a short one's feet hang above the floor.
+  const leg = h / DOZE_HEIGHT;
+  const knee = 0.2 * leg, foot = Math.max(0.04, seat + 0.08 - 0.36 * leg);
   const legs = [-1, 1].flatMap((s) => [
-    part(limb(v(s * g * 0.55, seat + 0.07, 0), v(s * g * 0.6, seat + 0.08, 0.2), 0.065, 0.055), 0.28),
-    part(limb(v(s * g * 0.6, seat + 0.08, 0.2), v(s * g * 0.65, 0.04, 0.24), 0.052, 0.04), 0.28),
-    part(new THREE.BoxGeometry(g * 0.55, 0.05, 0.13).translate(s * g * 0.65, 0.025, 0.27), 0.2),
+    part(limb(v(s * g * 0.55, seat + 0.07, 0), v(s * g * 0.6, seat + 0.08, knee), 0.065 * leg, 0.055 * leg), 0.28),
+    part(limb(v(s * g * 0.6, seat + 0.08, knee), v(s * g * 0.65, foot, knee + 0.04 * leg), 0.052 * leg, 0.04 * leg), 0.28),
+    part(new THREE.BoxGeometry(g * 0.55, 0.05 * leg, 0.13 * leg).translate(s * g * 0.65, foot - 0.015 * leg, knee + 0.07 * leg), 0.2),
   ]);
   const back = part(limb(v(0, seat + 0.07, -0.02), v(0, table + 0.1, 0.22), 0.1, 0.12).scale(1.4, 1, 1), 1, 0.6);
   const shoulders = part(new THREE.CylinderGeometry(g * 0.7, g * 0.75, g * 0.55, 6).scale(1.5, 1, 0.75).translate(0, table + 0.1, 0.22), 1, 1);
@@ -247,14 +256,15 @@ function sleepingGeometry(look: Look, big: number, seat: number, table: number):
       part(limb(elbow, v(-s * g * 0.5, table + (s > 0 ? 0.062 : 0.042), 0.43 + s * 0.025), 0.042, 0.034), 0.82),
     ];
   });
-  const hood = part(new THREE.IcosahedronGeometry(skull * 1.08, 0).scale(1, 0.82, 1).translate(head.x, head.y + skull * 0.34, head.z - skull * 0.36), 0.55, 1);
+  // The hood: round the skull and drawn down over its brow, so only the face below shows.
+  const hood = part(laid(new THREE.IcosahedronGeometry(skull * 1.2, 0).translate(0, skull * 0.55, -skull * 0.05)), 0.55, 1);
   const body = mergeGeometries([...legs, back, shoulders, ...arms, hood])!;
 
-  // The face, turned on its side toward whoever looks, and the hands at the ends of the arms.
-  const face = breathes(new THREE.IcosahedronGeometry(skull, 0).translate(head.x, head.y, head.z), 1);
-  const hands = [-1, 1].map((s) => breathes(new THREE.IcosahedronGeometry(0.036, 0).translate(-s * g * 0.62, table + (s > 0 ? 0.062 : 0.042), 0.43 + s * 0.025), 0));
-  for (const a of [face, ...hands]) a.deleteAttribute('uv');
-  return { body, head: mergeGeometries([face, ...hands])! };
+  // The face, and one hand lying over the other arm; the other is tucked under it, out of sight.
+  const face = breathes(laid(new THREE.IcosahedronGeometry(skull, 0)), 1);
+  const hand = breathes(new THREE.IcosahedronGeometry(0.036, 0).translate(-g * 0.62, table + 0.062, 0.455), 0);
+  for (const a of [face, hand]) a.deleteAttribute('uv');
+  return { body, head: mergeGeometries([face, hand])! };
 }
 
 function footGeometry(look: Look): { body: THREE.BufferGeometry; head: THREE.BufferGeometry; spear?: THREE.BufferGeometry } {

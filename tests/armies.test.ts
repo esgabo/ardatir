@@ -525,6 +525,37 @@ describe('an army asleep at a table', () => {
     expect(Math.min(...hips.filter((p) => p.y > SEAT - 0.05).map((p) => p.y))).toBeLessThan(SEAT + 0.03);
   });
 
+  it('shows no skin through its hood: every corner of the skull above the brow is inside it, breathing too', () => {
+    const made1 = made();
+    const [body, head] = made1.group.children as THREE.InstancedMesh[];
+    // The head's first twenty faces are the skull, the body's last twenty the hood (icosahedra).
+    const corners = (m: THREE.InstancedMesh, from: number) => Array.from({ length: 60 }, (_, k) => new THREE.Vector3().fromBufferAttribute(m.geometry.attributes.position, from + k));
+    const plain = new THREE.IcosahedronGeometry(1, 0).attributes.position;
+    for (const t of [0, 1 / SECONDS, 2 / SECONDS]) {
+      made1.update(t, 0);
+      const skull = corners(head, 0), hood = corners(body, body.geometry.attributes.position.count - 60);
+      const faces = Array.from({ length: 20 }, (_, f) => new THREE.Plane().setFromCoplanarPoints(hood[f * 3], hood[f * 3 + 1], hood[f * 3 + 2]));
+      // Above the brow is the upper part of the skull as it lies, however the head is turned.
+      const crown = skull.filter((_, k) => plain.getY(k) > 0.3);
+      expect(crown.length).toBeGreaterThan(10);
+      expect(Math.max(...crown.map((p) => Math.max(...faces.map((f) => f.distanceToPoint(p)))))).toBeLessThan(-0.003);
+      // and the face below it is there to see
+      expect(skull.some((p) => faces.some((f) => f.distanceToPoint(p) > 0.02))).toBe(true);
+    }
+  });
+
+  it('has legs as long as its height: a hobbit\'s reach less far than an elf\'s, and dangle', () => {
+    const legs = (kind: string) => {
+      const a = createArmies([dozing], new Map([['goblins', { ...factions.get('goblins')!, kind }]]), new THREE.Group(), 1, { banners: false, seconds: SECONDS });
+      const low = drawn(a, 0).filter((p) => p.y < SEAT - 0.03);
+      return { reach: Math.max(...low.map((p) => p.z - 1)), foot: Math.min(...low.map((p) => p.y)) };
+    };
+    const elf = legs('elf'), hobbit = legs('hobbit');
+    expect(elf.foot).toBeLessThan(0.02);
+    expect(hobbit.reach).toBeLessThan(elf.reach * 0.75);
+    expect(hobbit.foot).toBeGreaterThan(0.08);
+  });
+
   it('breathes on the event\'s clock: the back and head rise and fall, the legs and arms stay put', () => {
     const a = made();
     const start = drawn(a, 0), half = drawn(a, 2 / SECONDS), again = drawn(a, 0, 7.3);
