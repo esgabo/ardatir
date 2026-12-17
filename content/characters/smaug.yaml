@@ -7,6 +7,6 @@ summary:
   es: El gran dragón de fuego que tomó la Montaña Solitaria y yace sobre su tesoro.
 color: "#9a2a1a"
 model: characters/smaug/smaug.glb
-# Not true to size: on a tile 14 units across he is made to fill about a third of it (Gabriel, #242),
-# some five units from nose to tail (scripts/models/blender/smaug.py).
-scale: 2.7
+# Not true to size: he is made to fill about a third of the scene (Gabriel, #242), between six and
+# seven units from nose to tail on a tile 14 across (scripts/models/blender/smaug.py).
+scale: 3.5

@@ -395,10 +395,10 @@ def held_only(bone):
 
 
 # what `settle` takes the middle of: not the arms, nor what hangs or is carried
-_TRUNK = ('hips', 'spine', 'chest', 'neck', 'head', 'thigh', 'shin', 'foot', 'body', 'tail')
+_TRUNK = ('hips', 'spine', 'chest', 'neck', 'head', 'thigh', 'shin', 'foot')
 
 
-def settle(arm, fn, joints):
+def settle(arm, fn, joints, trunk_bones=_TRUNK):
     """`fn`, a lying pose, moved so that its first frame rests on the ground with the middle of
     the trunk over the origin. One move for the whole clip, so a breath stays a breath."""
     mesh = next(o for o in arm.children if o.type == 'MESH')
@@ -418,7 +418,7 @@ def settle(arm, fn, joints):
             continue
         co = to_rig @ v.co
         low.append(co.z)
-        if bone.startswith(_TRUNK):
+        if bone.startswith(trunk_bones):
             trunk.append(co)
     seen.to_mesh_clear()
     move = Vector((-(min(c.x for c in trunk) + max(c.x for c in trunk)) / 2,
@@ -500,11 +500,12 @@ def with_cloak(table):
     return out
 
 
-def make_clips(arm, table, joints):
+def make_clips(arm, table, joints, trunk_extra=()):
     """One action per clip in `table` (name -> (seconds, pose function)), keyed on every frame, looping exactly."""
     arm.animation_data_create()
     # lying down is settled onto the ground first, while no action is on the armature
-    table = {name: (seconds, settle(arm, fn, joints) if name in ('sleep', 'lie') else fn)
+    # `trunk_extra`: the bones a rig also has in its trunk (a dragon's body and tail)
+    table = {name: (seconds, settle(arm, fn, joints, _TRUNK + tuple(trunk_extra)) if name in ('sleep', 'lie') else fn)
              for name, (seconds, fn) in table.items()}
     made = []
     for name, (seconds, fn) in table.items():

@@ -32,6 +32,29 @@ const TILE = 14;
 const units = (of: number) => of * 0.82 * character().scale!;
 const hex = (c: THREE.Color) => `#${c.getHexString()}`;
 
+/** Every triangle carried by a bone `keep` takes, posed at rest, in the model's own metres. */
+async function triangles(keep: (bone: string) => boolean) {
+  const out: { t: THREE.Triangle; colour: string }[] = [];
+  const m = await smaug;
+  m.scene.updateMatrixWorld(true);
+  m.scene.traverse((o) => {
+    const mesh = o as THREE.SkinnedMesh;
+    if (!mesh.isSkinnedMesh) return;
+    const g = mesh.geometry, joint = g.getAttribute('skinIndex'), baked = g.getAttribute('color');
+    const material = mesh.material as THREE.MeshStandardMaterial;
+    const count = g.index?.count ?? g.getAttribute('position').count;
+    for (let i = 0; i < count; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => g.index?.getX(i + k) ?? i + k);
+      if (!keep(mesh.skeleton.bones[joint.getX(a!)]!.name)) continue;
+      const at = (v: number) => mesh.getVertexPosition(v, new THREE.Vector3()).applyMatrix4(mesh.matrixWorld);
+      const colour = material.color.clone();
+      if (material.vertexColors) colour.multiply(new THREE.Color().fromBufferAttribute(baked as THREE.BufferAttribute, a!));
+      out.push({ t: new THREE.Triangle(at(a!), at(b!), at(c!)), colour: hex(colour) });
+    }
+  });
+  return out;
+}
+
 describe('what content draws him with', () => {
   it('links him to his own model, and every event he is in downloads it', () => {
     const model = 'data/models/characters/smaug/smaug.glb';
@@ -41,15 +64,16 @@ describe('what content draws him with', () => {
     }
   });
 
-  // Gabriel (#242): he cannot be true to size on a tile, so he fills about a third of it.
-  it('is about a third of the tile long, and no wider in the air than half of it', async () => {
+  // Gabriel (#242): he cannot be true to size on a tile, so he fills about a third of the scene. The
+  // tile is seen corner on, so that takes about half its width nose to tail (review of #438).
+  it('fills about a third of the scene: half the tile long, a little more tip to tip', async () => {
     const m = await smaug;
     const long = units(size(box(body(posedBy(m, 'idle').all))).z);
-    expect(long, 'nose to tail').toBeGreaterThan(0.3 * TILE);
-    expect(long, 'nose to tail').toBeLessThan(0.4 * TILE);
+    expect(long, 'nose to tail').toBeGreaterThan(0.45 * TILE);
+    expect(long, 'nose to tail').toBeLessThan(0.52 * TILE);
     const span = Math.max(...MOMENTS.map((f) => units(size(posedBy(m, 'fly', f).of(WINGS)).x)));
-    expect(span, 'tip to tip').toBeGreaterThan(0.33 * TILE);
-    expect(span, 'tip to tip').toBeLessThan(0.5 * TILE);
+    expect(span, 'tip to tip').toBeGreaterThan(0.52 * TILE);
+    expect(span, 'tip to tip').toBeLessThan(0.6 * TILE);
   });
 
   it('dwarfs a hobbit: his head alone is as long as one is tall', async () => {
@@ -133,22 +157,64 @@ describe('his look', () => {
     expect(under.some((v) => v.metalness > 0.5 && hex(v.color) === '#e8b530'), 'gold, in metal').toBe(true);
   });
 
-  it('has one bare patch, on the left of his breast, with no jewel on it', async () => {
+  const BARE = '#7d5a50';
+  const JEWELS = ['#c0203a', '#1f9e5a', '#2f5fd0', '#eaf4ff', '#e8b530'];
+
+  /** The bare patch, its middle, the way out of his breast there, and its rim: the corners it shares
+   * with the belly round it. */
+  async function bareHollow() {
     const at = posedBy(await smaug);
-    const bare = at.all.filter((v) => hex(v.color) === '#c9857e');
+    const bare = at.all.filter((v) => hex(v.color) === BARE);
+    const belly = at.all.filter((v) => ['#e4c493', '#d3ac76'].includes(hex(v.color)));
+    const rim = bare.filter((v) => belly.some((b) => b.p.distanceTo(v.p) < 1e-3));
+    const mean = (vs: Vertex[]) => vs.reduce((sum, v) => sum.add(v.p), new THREE.Vector3()).divideScalar(vs.length);
+    const middle = mean(rim.length ? rim : bare);
+    const out = new THREE.Vector3(), ab = new THREE.Vector3(), ac = new THREE.Vector3();
+    for (const { t, colour } of await triangles(() => true)) {
+      if (colour === BARE) out.add(ab.subVectors(t.b, t.a).cross(ac.subVectors(t.c, t.a)));
+    }
+    out.normalize();
+    return { at, bare, rim, middle, out };
+  }
+
+  it('has one bare patch, on the left of his breast: small, dull, and with no jewel in it', async () => {
+    const { at, bare, middle } = await bareHollow();
     expect(bare.length).toBeGreaterThan(0);
     for (const v of bare) expect(v.p.x, 'on the left').toBeGreaterThan(0.01);
-    const patch = box(bare), middle = centre(patch);
-    expect(units(Math.max(size(patch).x, size(patch).y)), 'big enough to see').toBeGreaterThan(0.25);
-    expect(units(Math.max(size(patch).x, size(patch).y)), 'and small enough to miss').toBeLessThan(0.7);
-    const jewels = at.all.filter((v) => ['#c0203a', '#1f9e5a', '#2f5fd0', '#eaf4ff', '#e8b530'].includes(hex(v.color)));
+    const across = units(Math.max(size(box(bare)).x, size(box(bare)).y, size(box(bare)).z));
+    expect(across, 'big enough to see').toBeGreaterThan(0.25);
+    expect(across, 'and small enough to miss').toBeLessThan(0.55);
+    const hsl = bare[0]!.color.getHSL({ h: 0, s: 0, l: 0 }, THREE.SRGBColorSpace);
+    expect(hsl.s, 'dull').toBeLessThan(0.3);
+    expect(hsl.l, 'darker than the belly round it').toBeLessThan(0.45);
+    const jewels = at.all.filter((v) => JEWELS.includes(hex(v.color)));
     for (const j of jewels) expect(units(j.p.distanceTo(middle)), hex(j.color)).toBeGreaterThan(0.12);
+  });
+
+  it('is a hollow: its floor lies under the belly that rims it', async () => {
+    const { bare, rim, middle, out } = await bareHollow();
+    expect(rim.length, 'closed against the belly').toBeGreaterThan(5);
+    const deepest = Math.min(...bare.map((v) => v.p.clone().sub(middle).dot(out)));
+    expect(units(deepest)).toBeLessThan(-0.05);
+  });
+
+  it('is a gap in the crust: gems and gold lie close all round it', async () => {
+    const { at, middle, out } = await bareHollow();
+    const across = new THREE.Vector3(0, 1, 0).cross(out).normalize();
+    const up = out.clone().cross(across);
+    const quarters = new Set<string>();
+    for (const v of at.all) {
+      if (!JEWELS.includes(hex(v.color))) continue;
+      const d = v.p.clone().sub(middle);
+      if (units(d.length()) < 0.5) quarters.add(`${d.dot(across) > 0} ${d.dot(up) > 0}`);
+    }
+    expect([...quarters].sort()).toEqual(['false false', 'false true', 'true false', 'true true']);
   });
 
   it('shows that patch to a viewer in front of him on his left: nothing stands before it', async () => {
     const m = await smaug;
     const at = posedBy(m);
-    const middle = centre(box(at.all.filter((v) => hex(v.color) === '#c9857e')));
+    const middle = centre(box(at.all.filter((v) => hex(v.color) === BARE)));
     const towards = new THREE.Vector3(0.75, 0.2, 0.65).normalize();
     // A foreleg or a wing before the patch would be a vertex near the sight line, out past it.
     const before = at.all.filter((v) => /^(upper|lower|paw|wing)/.test(v.bone)).filter((v) => {
@@ -280,6 +346,20 @@ describe('his fire', () => {
     expect(Math.min(...reach.map((r) => r.long)), 'and drawn in again').toBeLessThan(0.05);
   });
 
+  // GLTFLoader gives a mesh one material, but three allows a list: that must not stop a figure loading.
+  it('is told apart even on a mesh with a list of materials', () => {
+    const material = (name: string) => Object.assign(new THREE.MeshStandardMaterial(), { name });
+    const scene = new THREE.Group();
+    const geometry = new THREE.BoxGeometry(1, 1, 1);
+    scene.add(new THREE.Mesh(geometry, [material('glow-fire-core'), material('glow-fire-outer')]));
+    scene.add(new THREE.Mesh(geometry, [material('baked'), material('glow-fire-outer')]));
+    const instance = instantiate({ scene, clips: [], box: new THREE.Box3().setFromObject(scene) }, 1);
+    const shadows: boolean[] = [];
+    instance.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) shadows.push((o as THREE.Mesh).castShadow); });
+    expect(shadows).toEqual([false, true]);
+    instance.dispose();
+  });
+
   it('shines by itself and casts no shadow', async () => {
     const instance = instantiate(await smaug, 2);
     const meshes: THREE.Mesh[] = [];
@@ -296,32 +376,9 @@ describe('his fire', () => {
 });
 
 describe('his head', () => {
-  /** Every triangle the head bone carries, posed at rest, in the model's own metres. */
-  async function headTriangles() {
-    const out: { t: THREE.Triangle; colour: string }[] = [];
-    const m = await smaug;
-    m.scene.updateMatrixWorld(true);
-    m.scene.traverse((o) => {
-      const mesh = o as THREE.SkinnedMesh;
-      if (!mesh.isSkinnedMesh) return;
-      const g = mesh.geometry, joint = g.getAttribute('skinIndex'), baked = g.getAttribute('color');
-      const material = mesh.material as THREE.MeshStandardMaterial;
-      const count = g.index?.count ?? g.getAttribute('position').count;
-      for (let i = 0; i < count; i += 3) {
-        const [a, b, c] = [0, 1, 2].map((k) => g.index?.getX(i + k) ?? i + k);
-        if (mesh.skeleton.bones[joint.getX(a!)]!.name !== 'head') continue;
-        const at = (v: number) => mesh.getVertexPosition(v, new THREE.Vector3()).applyMatrix4(mesh.matrixWorld);
-        const colour = material.color.clone();
-        if (material.vertexColors) colour.multiply(new THREE.Color().fromBufferAttribute(baked as THREE.BufferAttribute, a!));
-        out.push({ t: new THREE.Triangle(at(a!), at(b!), at(c!)), colour: hex(colour) });
-      }
-    });
-    return out;
-  }
-
   // A brow or a frill spike that only comes near the skull hangs in the air when seen close.
   it('has every brow and frill spike rooted in his skull or jaw', async () => {
-    const all = await headTriangles();
+    const all = await triangles((bone) => bone === 'head');
     const skin = all.filter((f) => f.colour === '#a4301c' || f.colour === '#d3ac76').map((f) => f.t);
     const pieces = connected(all.filter((f) => f.colour === '#dc942c').map((f) => f.t));
     expect(pieces.length, 'two brows and six frill spikes').toBe(8);

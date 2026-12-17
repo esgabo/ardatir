@@ -15,14 +15,15 @@ else is our own, and chosen:
 
 - **His colours.** A deep red hide lighter and more golden along the flanks, a ridge of gold spines
   from neck to tail, dark wine-red wing membranes, ivory horns, a pale gold belly; rubies,
-  emeralds, sapphires and white stones set among coins. The bare patch is soft rose skin, sunk in the
-  breast inside a jagged dark edge of broken scales, so that it reads as a gap in all that glitter.
+  emeralds, sapphires and white stones set among coins. The bare patch is a small ragged hollow of
+  dull skin in the breast, the jewels close round it, so that it reads as a gap in all that glitter.
 - **His shape.** A long narrow head with two swept-back horns and a frill of spines at the jaw, a
   long neck carried in an S, a low heavy body, a tail ending in a flat spearhead. No film, series
   or published drawing was looked at, and he is not the two-legged wyvern of the films.
 - **His size.** He cannot be true to size on a tile 14 units across, so he is made to **fill about
-  a third of its width** (Gabriel, #242): some two and a quarter times as long as he stands tall,
-  and drawn by content at `scale: 2.7`, about five units from nose to tail and some six from wing
+  a third of the scene** (Gabriel, #242): the tile is seen corner on, so that is about half its
+  width nose to tail. He is some two and a quarter times as long as he stands tall, and drawn by
+  content at `scale: 3.5`, between six and seven units from nose to tail and about eight from wing
   tip to wing tip.
 
 Low-poly and flat-shaded. Cloth-like hide and one metal (the gold) as every figure; his eyes shine
@@ -58,8 +59,7 @@ HORN = lp.material('horn', '#e6d2a4')
 CLAW = lp.material('claw', '#2b1d18')
 MOUTH = lp.material('mouth', '#4a1410')
 TOOTH = lp.material('tooth', '#efe6cf')
-BARE = lp.material('bare', '#c9857e')          # the bare patch: naked skin
-SCAR = lp.material('scar', '#5a1a16')          # the broken edge of the scales round it
+BARE = lp.material('bare', '#7d5a50')          # the bare patch: naked skin, dull beside the gems
 RUBY = lp.material('ruby', '#c0203a')
 EMERALD = lp.material('emerald', '#1f9e5a')
 SAPPHIRE = lp.material('sapphire', '#2f5fd0')
@@ -179,20 +179,22 @@ def surface(s, a, out=1.0):
     return p, n
 
 
-def strip(s_values, a_values, out, pick):
-    """A skin over the backbone, one bmesh per material: `pick(i, k)` says which."""
+def strip(s_values, a_values, out, pick, hole=None, warp=None):
+    """A skin over the backbone, one bmesh per material: `pick(s, a)`, at the middle of a face, says
+    which. `hole` (s0, s1, a0, a1) is left open; `warp` moves some corners elsewhere on the skin."""
     meshes = {}
-    for i, (s0, s1) in enumerate(zip(s_values, s_values[1:])):
-        for k, (a0, a1) in enumerate(zip(a_values, a_values[1:])):
-            mat = pick(i, k)
-            if mat is None:
+    for s0, s1 in zip(s_values, s_values[1:]):
+        for a0, a1 in zip(a_values, a_values[1:]):
+            s_mid, a_mid = (s0 + s1) / 2, (a0 + a1) / 2
+            if hole and hole[0] < s_mid < hole[1] and hole[2] < a_mid < hole[3]:
                 continue
+            mat = pick(s_mid, a_mid)
             bm, seen = meshes.setdefault(mat.name, (bmesh.new(), {}))
 
             def vert(s, a):
                 key = (round(s, 4), round(a, 4))
                 if key not in seen:
-                    seen[key] = bm.verts.new(surface(s, a, out)[0])
+                    seen[key] = bm.verts.new(surface(*(warp or {}).get((s, a), (s, a)), out)[0])
                 return seen[key]
 
             bm.faces.new((vert(s0, a0), vert(s0, a1), vert(s1, a1), vert(s1, a0)))
@@ -203,13 +205,20 @@ def steps(first, last, n):
     return [first + (last - first) * i / n for i in range(n + 1)]
 
 
+def with_lines(values, lines):
+    """`values` and `lines` in order, a value that nearly repeats a line giving way to it."""
+    return sorted([v for v in values if all(abs(v - line) > 0.02 for line in lines)] + list(lines))
+
+
 def backbone():
     """The tube itself: deep red above, a lighter band along the flanks."""
     sides = 12
-    a = steps(0, 2 * math.pi, sides)
-    s = steps(0, len(SPINE) - 1, 2 * (len(SPINE) - 1))
+    # open behind the bare hollow, well clear of its rim: the belly covers the edge of the opening
+    hole = (BARE_S[0] - 0.15, BARE_S[1] + 0.15, BARE_A[0] - math.radians(4), BARE_A[1] + math.radians(4))
+    a = with_lines(steps(0, 2 * math.pi, sides), hole[2:])
+    s = with_lines(steps(0, len(SPINE) - 1, 2 * (len(SPINE) - 1)), hole[:2])
     mats = {HIDE.name: HIDE, FLANK.name: FLANK}
-    meshes = strip(s, a, 1.0, lambda i, k: FLANK if k in (2, 3, 8, 9) else HIDE)
+    meshes = strip(s, a, 1.0, lambda _, a: FLANK if int(a / (2 * math.pi / sides)) in (2, 3, 8, 9) else HIDE, hole)
     parts = []
     for name, (bm, _) in meshes.items():
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -217,57 +226,65 @@ def backbone():
     return parts
 
 
+# The bare patch: a hollow on the front of his left breast, ahead of the foreleg. The belly is left
+# open there, from BARE_S[0] to BARE_S[1] along him and BARE_A[0] to BARE_A[1] round, and a shallow
+# cup of naked skin closes the opening.
+BARE_S = (10.0, 10.95)
+BARE_A = (math.radians(24), math.radians(62))
+BARE_MID = (sum(BARE_S) / 2, sum(BARE_A) / 2)
+BELLY_OUT = 1.045
+BELLY_S = with_lines(steps(5.0, 14.0, 22), BARE_S)
+BELLY_A = with_lines(steps(-math.radians(72), math.radians(72), 6), BARE_A)
+
+
+def from_middle(s, a, k):
+    """(s, a) moved to `k` times as far from the middle of the patch."""
+    return BARE_MID[0] + (s - BARE_MID[0]) * k, BARE_MID[1] + (a - BARE_MID[1]) * k
+
+
+def bare_rim():
+    """The corners of the belly round the opening, in order, and where each is moved to: corners cut
+    and edges uneven, so that the gap is ragged and not a window."""
+    ss = [s for s in BELLY_S if BARE_S[0] <= s <= BARE_S[1]]
+    aa = [a for a in BELLY_A if BARE_A[0] <= a <= BARE_A[1]]
+    loop = ([(ss[0], a) for a in aa[:-1]] + [(s, aa[-1]) for s in ss[:-1]] +
+            [(ss[-1], a) for a in aa[:0:-1]] + [(s, aa[0]) for s in ss[:0:-1]])
+    ragged = lp.seeded(8)
+    warp = {}
+    for s, a in loop:
+        corner = s in BARE_S and a in BARE_A
+        warp[(s, a)] = from_middle(s, a, 0.76 if corner else ragged.uniform(0.9, 1.1))
+    return loop, warp
+
+
 def belly():
-    """The pale underside, in bands, from under the hips to the throat."""
-    a = steps(-math.radians(72), math.radians(72), 6)
-    meshes = strip(steps(5.0, 14.0, 22), a, 1.045, lambda i, k: BELLY if i % 2 == 0 else BELLY2)
+    """The pale underside, in bands, from under the hips to the throat, open at the bare hollow."""
+    def band(s, _):
+        return BELLY if int((s - 5.0) / (9.0 / 22)) % 2 == 0 else BELLY2
+
+    hole = (*BARE_S, *BARE_A)
+    meshes = strip(BELLY_S, BELLY_A, BELLY_OUT, band, hole, bare_rim()[1])
     mats = {BELLY.name: BELLY, BELLY2.name: BELLY2}
     return [lp.Part(f'belly.{name}', bm, mats[name], chain_weights) for name, (bm, _) in meshes.items()]
 
 
-# the bare patch: on the front of his left breast, ahead of the foreleg
-PATCH_S, PATCH_A = 10.45, math.radians(50)
-PATCH_HALF_S, PATCH_HALF_A = 0.85, math.radians(40)
-
-
 def patch():
-    """Bare skin, ragged at the edge, with a broken rim of hide round it."""
-    parts = []
-    mid = surface(PATCH_S, PATCH_A, 1.058)[0]           # sunk: it is in the hollow of the breast
+    """Bare skin in the hollow: a cup from the belly's opening down to a floor under the scales."""
+    loop, warp = bare_rim()
     bm = bmesh.new()
-    centre = bm.verts.new(mid)
-    n = 11
-    ragged = lp.seeded(8)
-    ring = []
-    for i in range(n):
-        t = 2 * math.pi * i / n
-        r = ragged.uniform(0.82, 1.0)
-        ring.append((PATCH_S + PATCH_HALF_S * r * math.cos(t), PATCH_A + PATCH_HALF_A * r * math.sin(t)))
-    half = [bm.verts.new(surface((s + PATCH_S) / 2, (a + PATCH_A) / 2, 1.064)[0]) for s, a in ring]
-    edge = [bm.verts.new(surface(s, a, 1.082)[0]) for s, a in ring]
-    for i in range(n):
-        j = (i + 1) % n
-        bm.faces.new((centre, half[i], half[j]))
-        bm.faces.new((half[i], edge[i], edge[j], half[j]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    parts.append(lp.Part('bare', bm, BARE, chain_weights))
-    # the scales round it are broken off short: one jagged dark edge
-    def out_from(k, s, a):
-        return surface(PATCH_S + (s - PATCH_S) * k, PATCH_A + (a - PATCH_A) * k, 1.078)[0]
-
-    bm = bmesh.new()
-    inner = [bm.verts.new(surface(s, a, 1.083)[0]) for s, a in ring]
-    between = [((s + ring[(i + 1) % n][0]) / 2, (a + ring[(i + 1) % n][1]) / 2) for i, (s, a) in enumerate(ring)]
-    low = [bm.verts.new(out_from(1.07, s, a)) for s, a in ring]
-    tips = [bm.verts.new(out_from(1.34, s, a)) for s, a in between]
-    for i in range(n):
-        j = (i + 1) % n
-        bm.faces.new((inner[i], low[i], tips[i]))
-        bm.faces.new((inner[i], tips[i], inner[j]))
-        bm.faces.new((inner[j], tips[i], low[j]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    parts.append(lp.Part('scar', bm, SCAR, chain_weights))
-    return parts, mid
+    rim = [bm.verts.new(surface(*warp[at], BELLY_OUT)[0]) for at in loop]
+    floor = [bm.verts.new(surface(*from_middle(*warp[at], 0.55), 0.86)[0]) for at in loop]
+    centre = bm.verts.new(surface(*BARE_MID, 0.82)[0])
+    for i in range(len(loop)):
+        j = (i + 1) % len(loop)
+        bm.faces.new((rim[i], rim[j], floor[j], floor[i]))
+        bm.faces.new((floor[i], floor[j], centre))
+    # an open cup: see that it faces out of him
+    bm.normal_update()
+    out = surface(*BARE_MID)[1]
+    if sum(f.normal.dot(out) for f in bm.faces) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    return [lp.Part('bare', bm, BARE, chain_weights)]
 
 
 def gem(p, out, r, squash):
@@ -285,19 +302,13 @@ def gem(p, out, r, squash):
     return bm
 
 
-def treasure(patch_middle):
-    """Gems and coins stuck over his underside, anywhere but the bare patch."""
+def treasure():
+    """Gems and coins stuck over his underside, close round the bare patch and never in it."""
     rnd = lp.seeded(21)
     stones = (RUBY, EMERALD, SAPPHIRE, DIAMOND)
     parts, placed = [], []
-    want = 150
-    for _ in range(4000):
-        if len(placed) == want:
-            break
-        s, a = rnd.uniform(5.3, 11.6), rnd.uniform(-math.radians(70), math.radians(70))
-        p, out = surface(s, a, 1.055)
-        if (p - patch_middle).length < 0.37 or any((p - q).length < 0.095 for q in placed):
-            continue
+
+    def lay(p, out):
         placed.append(p)
         k = len(placed)
         if k % 2:
@@ -305,6 +316,21 @@ def treasure(patch_middle):
         else:
             parts.append(lp.Part(f'gem{k}', gem(p, out, rnd.uniform(0.055, 0.092), 1.0), stones[(k // 2) % 4],
                                  chain_weights))
+
+    # the crust stands close round the gap, so that it shows as one
+    loop, warp = bare_rim()
+    for at in loop:
+        lay(*surface(*from_middle(*warp[at], 1.4), 1.055))
+    clear_s, clear_a = 0.3, math.radians(11)
+    for _ in range(4000):
+        if len(placed) == 150:
+            break
+        s, a = rnd.uniform(5.3, 11.6), rnd.uniform(-math.radians(70), math.radians(70))
+        p, out = surface(s, a, 1.055)
+        in_gap = BARE_S[0] - clear_s < s < BARE_S[1] + clear_s and BARE_A[0] - clear_a < a < BARE_A[1] + clear_a
+        if in_gap or any((p - q).length < 0.095 for q in placed):
+            continue
+        lay(p, out)
     return parts
 
 
@@ -527,8 +553,7 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
 
     arm = base.build_armature('smaug', J, rig.BONES)
-    bare, middle = patch()
-    parts = backbone() + belly() + bare + treasure(middle) + spines() + head() + legs()
+    parts = backbone() + belly() + patch() + treasure() + spines() + head() + legs()
     for side, s in rig.SIDES:
         parts += wing(side, s)
     flames = fire()
@@ -542,7 +567,7 @@ def main():
     ys = [v.co.y for v in mesh.data.vertices]
     zs = [v.co.z for v in mesh.data.vertices]
     height = max(zs) - min(zs)   # as the site measures it
-    made = base.make_clips(arm, rig.clips(height), J)
+    made = base.make_clips(arm, rig.clips(height), J, trunk_extra=('body', 'tail'))
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
     print(f'smaug: {height:.2f} m, rest y {min(ys):.2f}..{max(ys):.2f}, {tris} triangles, '
           f'{len(arm.data.bones)} bones, clips: ' + ', '.join(f'{n} ({f} frames)' for n, f in made))
