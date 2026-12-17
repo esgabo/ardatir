@@ -15,9 +15,9 @@
 # Order: passage by passage.
 #   cellars: Bilbo, wearing the ring throughout (#251: unseen), comes down from the hall into the
 #     cellar and watches the table.
-#   wine: the butler and the captain of the guard are at the table with their jug, dozing (they stay
-#     standing there, as `size: one` armies: the platform has no sleeping elf yet, see the PR); Bilbo
-#     takes the keys from the chair and goes back up through the hall to the cells.
+#   wine: the butler and the captain of the guard are asleep on the two stools at the north side of
+#     their table, heads on their arms by the jug (`size: one` armies, `sleeping`, #425; they sleep the
+#     whole scene); Bilbo takes the keys from the chair and goes back up through the hall to the cells.
 #   barrels: he goes along the passage, a pair of doors at each stop (Balin's first, Thorin's last, at
 #     the end), each door gone in the instant he turns its key (`sink-door-*`, shut until then; #426).
 #     Each pair come to their doorways as he gets there, then run (about 2.2 m/s) to their own places
@@ -41,7 +41,7 @@
 #
 # Cast: bilbo (characters/bilbo/bilbo-travel.glb, then bilbo-astride.glb when he rides) and the thirteen
 #   dwarves (characters/<id>/<id>.glb), each becoming props/barrel/barrel.glb (`becomes`, #268, #256).
-#   Crowds (#253, elves-of-mirkwood, `size: one`): the butler and the captain (unarmed), two elves
+#   Crowds (#253, elves-of-mirkwood, `size: one`): the butler and the captain (unarmed, `sleeping`), two elves
 #   at the trapdoor and two on the far bank. Props: the kit's table, chair, trapdoor, water-gate and
 #   the ring of keys (`sink-keys`, taken in the wine passage).
 stage: diorama
@@ -667,18 +667,20 @@ tracks:
       - { t: 0.69474, x: 0.1, z: 4.2, y: 0, action: sit }
       - { t: 0.84737, x: -2.9, z: 4.2, y: -0.56, action: sit }
 armies:
-  # the butler, at the table with the jug
+  # the butler, asleep on a stool at the north side of the table, head on his arms (#425)
   - faction: elves-of-mirkwood
     size: one
     unarmed: true
+    scale: 0.8
     keyframes:
-      - { t: 0, x: -1.132, z: 1.48, action: idle }
-  # the captain of the guard, by his chair
+      - { t: 0, x: -1.5, z: 1.65, action: sleeping, look: { x: -1.5, z: 2.35 }, seat: 0.32, table: 0.54 }
+  # the captain of the guard, asleep on the other stool; his chair stands empty, his belt and keys on its back
   - faction: elves-of-mirkwood
     size: one
     unarmed: true
+    scale: 0.8
     keyframes:
-      - { t: 0, x: -0.243, z: 1.66, action: idle }
+      - { t: 0, x: -0.6, z: 1.65, action: sleeping, look: { x: -0.6, z: 2.35 }, seat: 0.32, table: 0.54 }
   # the elves who tip the barrels through the trapdoor: outdoors on the bank until the last lid is on
   - faction: elves-of-mirkwood
     size: one
