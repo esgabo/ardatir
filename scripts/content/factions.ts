@@ -113,7 +113,7 @@ export function readArmies(C: FactionContext, file: string, v: unknown, ev: Even
     // Ranks are a foot soldier's: a pack (wolves, wargs), a flight (eagles) and spiders are scattered, not drawn up.
     const kind = kinds.get(a.faction as string);
     const loose = kind !== undefined && ['wolf', 'warg', 'eagle', 'spider'].includes(kind);
-    if (abreast !== undefined && (a.size === 'one' || loose)) C.warn(file, `${what}.abreast: does nothing on ${a.size === 'one' ? 'a single creature' : kind === 'eagle' ? 'a flight' : 'a pack'}, which has no ranks`);
+    if (abreast !== undefined && (a.unarmed === true || a.size === 'one' || loose)) C.warn(file, `${what}.abreast: does nothing on ${a.unarmed === true ? 'an unarmed gathering' : a.size === 'one' ? 'a single creature' : kind === 'eagle' ? 'a flight' : 'a pack'}, which has no ranks`);
     armies.push({
       faction: a.faction, size: String(a.size) as ArmySize, ...(a.unarmed === true ? { unarmed: true } : {}),
       ...(abreast !== undefined ? { abreast } : {}), ...(scale !== undefined ? { scale } : {}), keyframes: kfs,

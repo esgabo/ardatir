@@ -1,8 +1,9 @@
 // "A Welcome at Lake-town" (#295), read as the site reads it: who is where at each passage (the
 // scene's order, docs/ART.md "Lessons from the Unexpected Party"), that Bilbo lets the thirteen out of
 // their barrels one at a time, that the guard of the bridge leads Thorin in by the hall's door before
-// the others are fetched, that the townsfolk gather to sing and Thorin steps among them, that all
-// fourteen are at table for the feast and file out to the boats after the Master; that nobody, named
+// the others are fetched, that the townsfolk come in from the side streets to sing and Thorin steps
+// among them, that all fourteen are at table as the feast starts, Thorin in the Master's chair, in a
+// firelight they can be seen by, and file out to the boats after the Master; that nobody, named
 // or in a crowd, walks through the kit, over a bench, on the water or through another; and that the
 // shot holds them on a monitor and on a phone. Pure samplers on the real staging and the packed kit.
 
@@ -15,6 +16,8 @@ import type { EventDetail } from '../src/data/types.ts';
 import { createArmies } from '../src/scene/armies.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
 import { framingAt, onScreen, PHONE_ASPECT, PHONE_CHROME } from '../src/scene/framing.ts';
+import { gradeFor, graded } from '../src/scene/grade.ts';
+import { lightAt, type Light } from '../src/scene/lighting.ts';
 import { kitAt } from '../src/scene/kitState.ts';
 import { parseModel } from '../src/scene/models.ts';
 import { revealAt } from '../src/scene/reveal.ts';
@@ -50,7 +53,14 @@ const isBarrel = (id: string, t: number) => modelAt(track(id), t) === BARREL;
 const HALL = { x0: 1.2, x1: 6.6, z0: 1.45, z1: 5.6 };
 const DOOR = { x0: 1.45, x1: 2.55 };
 /** The seat of the Master's chair. */
-const CHAIR = new THREE.Box3(new THREE.Vector3(3.69, 0.4, 1.5), new THREE.Vector3(4.51, 1.56, 2.04));
+const CHAIR = new THREE.Box3(new THREE.Vector3(4.44, 0.4, 1.5), new THREE.Vector3(5.26, 1.56, 2.04));
+/** The stool at the high table's east end, the Master's once the chair is given up. */
+const STOOL = new THREE.Box3(new THREE.Vector3(5.64, 0.4, 2.09), new THREE.Vector3(5.96, 0.82, 2.41));
+const inChair = (p: { x: number; z: number }) => Math.abs(p.x - 4.85) < 0.15 && p.z > 1.65 && p.z < 1.95;
+/** The high table, under the north wall: whoever sits this near it sits at it. */
+const atHighTable = (p: { x: number; z: number }) => p.x > 2.6 && p.x < 5.9 && p.z < 2.4;
+/** The market south of the pool, between the town's west end and the eastern houses. */
+const inMarket = (p: { x: number; z: number }) => p.x > -0.7 && p.x < 5.7 && p.z > -2.05 && p.z < 1.15;
 const BENCHES = [2.65, 3.55, 4.75, 5.65].map((x) => ({ x0: x - 0.12, x1: x + 0.12, z0: 2.9, z1: 5.45 }));
 /** Where the boats are moored, at the town's west end. */
 const QUAY = { x: -1.35, z: -1.25 };
@@ -59,9 +69,12 @@ const inHall = (p: { x: number; z: number }) => p.x > HALL.x0 && p.x < HALL.x1 &
 const sitting = (id: string, t: number) => at(id, t).action === 'sit' && !at(id, t).moving;
 const onBench = (id: string, t: number) => sitting(id, t) && inHall(at(id, t));
 
-// The guards are the two single figures, the townsfolk the two knots of unarmed people.
-const guards = scene.armies!.filter((a) => a.size === 'one');
-const town = scene.armies!.filter((a) => a.size !== 'one');
+// The first two armies are the guards of the bridge; the rest are the townsfolk, one figure each.
+const guards = scene.armies!.slice(0, 2);
+const town = scene.armies!.slice(2);
+/** How much bigger than one figure of a crowd an army's figures are drawn (src/scene/armies.ts). */
+const bigness = (a: (typeof guards)[number]) => (a.size === 'one' ? 2.4 : 1) * (a.scale ?? 1);
+const townsman = (a: (typeof guards)[number], t: number) => samplePose({ characterId: 'townsman', keyframes: a.keyframes as never }, t);
 
 interface Face { of: string; triangle: THREE.Triangle; box: THREE.Box3 }
 let tile: THREE.Group;
@@ -137,9 +150,13 @@ describe('the order of the scene', () => {
       expect(p.x, `${id} on the shingle`).toBeLessThan(-3.6);
     }
     expect(isBarrel('bilbo', 0)).toBe(false);
-    expect(scene.armies!.length).toBe(4);
-    expect(guards).toHaveLength(2);
-    expect(town).toHaveLength(2);
+    expect(guards.map((a) => a.size)).toEqual(['one', 'one']);
+    expect(town.length).toBeGreaterThanOrEqual(10);
+  });
+
+  it('barrels: Thorin is let out first, then the two young ones (ch. 10)', () => {
+    const order = [...DWARVES].sort((a, b) => first((t) => !isBarrel(a, t)) - first((t) => !isBarrel(b, t)));
+    expect(order.slice(0, 3)).toEqual(['thorin', 'fili', 'kili']);
   });
 
   it('barrels: Bilbo breaks them open one at a time, standing by each, a crack as it goes, and each dwarf crawls out and sits', () => {
@@ -202,19 +219,45 @@ describe('the order of the scene', () => {
     for (const id of ['fili', 'kili']) expect(inHall(at(id, passage('songs') + sec(0.5))), id).toBe(true);
   });
 
-  it('songs: the townsfolk gather to sing, and Thorin steps out among them and back', () => {
+  it('songs: the townsfolk come in from the side streets once the news is out, to sing', () => {
+    const songs = passage('songs'), there = songs + sec(4);
+    for (const [n, a] of town.entries()) {
+      for (const t of SAMPLES.filter((t) => t <= passage('king'))) expect(inMarket(townsman(a, t)), `townsperson ${n} is in the market at ${t}, before the news`).toBe(false);
+      expect(apart(townsman(a, passage('king')), townsman(a, there)), `townsperson ${n} walks in`).toBeGreaterThan(1.5);
+      expect(inMarket(townsman(a, there)), `townsperson ${n} is in the market for the songs`).toBe(true);
+    }
+    // not all at once: they come in as the news spreads
+    const comes = town.map((a) => first((t) => inMarket(townsman(a, t))));
+    expect((Math.max(...comes) - Math.min(...comes)) * SECONDS).toBeGreaterThan(2.5);
+  });
+
+  it('feast to morning: the market empties again', () => {
+    for (const t of SAMPLES.filter((t) => t >= passage('master'))) {
+      for (const [n, a] of town.entries()) expect(inMarket(townsman(a, t)), `townsperson ${n} at ${t}`).toBe(false);
+    }
+  });
+
+  it('songs: Thorin steps out among them and back', () => {
     const songs = passage('songs'), feast = passage('feast');
-    for (const a of town) expect(a.keyframes.some((k) => k.action === 'walk' && k.t > songs - sec(1) && k.t < songs + sec(5)), 'a knot gathers').toBe(true);
     const out = first((t) => !inHall(at('thorin', t)) && at('thorin', t).z < 0.6, songs);
     expect(out).toBeLessThan(songs + sec(4));
     const t = first((t) => !at('thorin', t).moving, out);
-    const knots = [0, 1].map((n) => {
-      const figures = crowdsAt(t).filter((f) => scene.armies![f.army] === town[n]);
-      return figures.reduce((s, f) => s + f.x, 0) / figures.length;
-    }).sort((a, b) => a - b);
-    expect(at('thorin', t).x, 'between the two knots').toBeGreaterThan(knots[0]);
-    expect(at('thorin', t).x).toBeLessThan(knots[1]);
+    const near = town.map((a) => townsman(a, t)).filter((p) => apart(p, at('thorin', t)) < 2.2);
+    expect(near.some((p) => p.x < at('thorin', t).x), 'townsfolk to their left').toBe(true);
+    expect(near.some((p) => p.x > at('thorin', t).x), 'and to their right').toBe(true);
     expect(first((s) => inHall(at('thorin', s)), t), 'and back in before the feast').toBeLessThan(feast);
+  });
+
+  it('the townsfolk are the size of the guards, who are their own people', () => {
+    for (const a of [...town, guards[1]]) expect(bigness(a)).toBeCloseTo(bigness(guards[0]), 1);
+  });
+
+  it('king: the second guard walks to the shingle and fetches the ten', () => {
+    const guardAt = (t: number) => townsman(guards[1], t);
+    const rises = Math.min(...TEN.map((id) => first((t) => at(id, t).action !== 'sit', passage('town'))));
+    expect(rises).toBeGreaterThan(passage('king'));
+    expect(apart(guardAt(rises), guardAt(passage('king'))), 'the guard has walked over').toBeGreaterThan(1.5);
+    expect(Math.min(...TEN.map((id) => apart(guardAt(rises), at(id, rises)))), 'and is among them as the first gets up').toBeLessThan(1.2);
   });
 
   it('songs: the ten walk up from the shore, over the bridge and through the singing, in by the door', () => {
@@ -222,21 +265,68 @@ describe('the order of the scene', () => {
       const left = first((t) => apart(at(id, t), at(id, 0)) > 0.2);
       const overBridge = first((t) => at(id, t).x > -2 && Math.abs(at(id, t).z - 0.35) < 0.3);
       const enters = first((t) => inHall(at(id, t)));
-      expect(left, `${id} stays put until Thorin has gone over the bridge`).toBeGreaterThan(first((t) => at('thorin', t).x > -0.7));
+      expect(left, `${id} stays put until Thorin has named himself`).toBeGreaterThan(first((t) => at('thorin', t).action === 'talk') + sec(1.5));
       expect(overBridge).toBeGreaterThan(left);
       expect(enters, `${id} comes in during the songs`).toBeGreaterThan(passage('songs'));
       expect(enters).toBeLessThan(passage('feast'));
-      expect(enters, `${id} comes in after Thorin`).toBeGreaterThan(first((t) => inHall(at('thorin', t)), passage('songs') + sec(4)));
+      expect(enters, `${id} comes in after Thorin`).toBeGreaterThan(first((t) => inHall(at('thorin', t))));
     }
   });
 
-  it('feast: all fourteen are at table within a few seconds of it, and stay until the Master rises', () => {
-    const from = passage('feast') + sec(4.5);
-    for (const t of SAMPLES.filter((t) => t >= from && t < passage('master'))) {
+  it('feast: all fourteen are seated as the passage starts, and stay until the Master rises', () => {
+    for (const t of SAMPLES.filter((t) => t >= passage('feast') && t < passage('master'))) {
       for (const id of COMPANY) expect(onBench(id, t), where(id, t, at(id, t))).toBe(true);
-      expect(sitting('the-master', t)).toBe(true);
+      expect(sitting('the-master', t), where('the-master', t, at('the-master', t))).toBe(true);
     }
     expect(kitAt(scene.kit, passage('feast') + sec(2)).get('burn-hearth')).toBeGreaterThan(0);
+  });
+
+  it('feast: Thorin has the Master’s own chair, with Fíli, Kíli, Bilbo and the Master beside them at the high table', () => {
+    for (const t of SAMPLES.filter((t) => t >= passage('feast') && t < passage('master'))) {
+      expect(inChair(at('thorin', t)), where('thorin', t, at('thorin', t))).toBe(true);
+      expect(inChair(at('the-master', t))).toBe(false);
+      for (const id of ['thorin', 'fili', 'kili', 'bilbo', 'the-master']) expect(atHighTable(at(id, t)), where(id, t, at(id, t))).toBe(true);
+      for (const id of TEN) expect(atHighTable(at(id, t)), where(id, t, at(id, t))).toBe(false);
+    }
+    // the chair is the Master's until they give it up
+    expect(inChair(at('the-master', passage('songs'))), 'the Master has it as the songs begin').toBe(true);
+    const leaves = first((t) => !inChair(at('the-master', t)));
+    expect(leaves).toBeLessThan(first((t) => inChair(at('thorin', t))));
+  });
+
+  it('feast: an evening by firelight, but every figure can be seen', () => {
+    // What reaches a figure (tests/lookBatch1.test.ts); #420 took the caves to 0.69 from 0.42.
+    const lum = (c: string) => {
+      const n = parseInt(c.slice(1), 16);
+      const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const onFigure = (l: Light) => l.hemiIntensity * lum(l.sky) + l.fillIntensity * lum(l.fill) + 0.5 * l.sunIntensity * lum(l.sun);
+    const red = (c: string) => parseInt(c.slice(1, 3), 16), blue = (c: string) => parseInt(c.slice(5, 7), 16);
+    for (const t of SAMPLES.filter((t) => t >= passage('feast') + sec(1.5) && t < passage('master') - sec(1.5))) {
+      const l = graded(lightAt(scene.light, t), gradeFor(scene.place));
+      expect(onFigure(l), `t ${t}`).toBeGreaterThan(0.72);
+      expect(onFigure(l), `t ${t} is an evening`).toBeLessThan(1.2);
+      expect(l.sunIntensity, 'no sun').toBe(0);
+      expect(l.hearth).toBe(1);
+      expect(red(l.fill), 'warm').toBeGreaterThan(blue(l.fill));
+    }
+  });
+
+  it('feast: nothing of the hall stands between the camera and anyone at table', () => {
+    const t = 0.8;
+    const toCamera = new THREE.Vector3(1, 1, 1).normalize();
+    const hidden: string[] = [];
+    for (const id of [...COMPANY, 'the-master']) {
+      const p = at(id, t), feet = poseHeight(p, ground);
+      // the head and the shoulders
+      const blocked = [0.55, 0.72].filter((h) => {
+        const ray = new THREE.Ray(new THREE.Vector3(p.x, feet + h * height(id), p.z), toCamera);
+        return faces.some((f) => ray.intersectTriangle(f.triangle.a, f.triangle.b, f.triangle.c, false, new THREE.Vector3()) !== null);
+      });
+      if (blocked.length) hidden.push(where(id, t, p));
+    }
+    expect(hidden).toEqual([]);
   });
 
   it('master: they stand apart from the table, then go first to the boats, and the company files out after them', () => {
@@ -260,6 +350,20 @@ describe('the order of the scene', () => {
     expect(at('the-master', arrives).moving).toBe(false);
   });
 
+  it('master: the company is still on its way as the words end, nobody left standing in the hall', () => {
+    const t = 1 - sec(0.6);
+    for (const id of COMPANY) {
+      const p = at(id, t);
+      expect(p.moving || (!inHall(p) && apart(p, QUAY) < 2.4), `${where(id, t, p)} has stopped short`).toBe(true);
+    }
+  });
+
+  it('the phone comes a quarter closer or more where the company is the subject', () => {
+    for (const [t, before] of [[0, 5.4], [0.05, 5.4], [0.2, 5.4], [passage('feast') + sec(4.5), 4.6], [0.75, 4.6], [0.8, 4.6]]) {
+      expect(framingAt(scene.camera, t)!.portrait! / before, `t ${t}`).toBeLessThanOrEqual(0.75);
+    }
+  });
+
   it('thoughts come after what they answer', () => {
     const when = (id: string, re: RegExp) => first((t) => re.test(at(id, t).thought?.en ?? ''));
     expect(when('bombur', /Hot food/)).toBeGreaterThanOrEqual(first((t) => onBench('bombur', t)));
@@ -272,8 +376,10 @@ describe('the order of the scene', () => {
 
   it('can be read muted, and seats everyone on their seat with a look', () => {
     expectReadable(scene);
-    expectSeated(scene, COMPANY, passage('feast') + sec(4.5), passage('master'), { body: 'dwarf', height: 0.3 });
-    expectSeated(scene, ['the-master'], 0, passage('master'), { body: 'tallfolk', height: 0.545 });
+    expectSeated(scene, COMPANY.filter((id) => id !== 'thorin'), passage('feast'), passage('master'), { body: 'dwarf', height: 0.3 });
+    expectSeated(scene, ['thorin'], passage('feast'), passage('master'), { body: 'dwarf', height: 0.545 });
+    expectSeated(scene, ['the-master'], 0, passage('songs'), { body: 'tallfolk', height: 0.545 });
+    expectSeated(scene, ['the-master'], passage('feast'), passage('master'), { body: 'tallfolk', height: 0.3 });
     expectSeated(scene, DWARVES, sec(14), passage('town') + sec(2), { body: 'dwarf', height: 0 });
   });
 });
@@ -310,9 +416,10 @@ describe('where they stand', () => {
     for (const t of COARSE) for (const tr of scene.tracks) {
       const p = samplePose(tr, t);
       if (!p.moving) continue;
-      // The Master slides out of their own chair sideways, through its seat.
-      const chair = tr.characterId === 'the-master' ? CHAIR : undefined;
-      const found = crossing(p.x, p.z, poseHeight(p, ground), 0.13 * height(tr.characterId), 0.34, 0.65 * height(tr.characterId), chair);
+      // The Master slides out of their own chair, through its seat, and Thorin slides into it; the Master
+      // then sits down onto the stool at the table's end.
+      const own = tr.characterId === 'thorin' ? CHAIR : tr.characterId === 'the-master' ? (p.x > 5.5 ? STOOL : CHAIR) : undefined;
+      const found = crossing(p.x, p.z, poseHeight(p, ground), 0.13 * height(tr.characterId), 0.34, 0.65 * height(tr.characterId), own);
       if (found && !wrong.has(`${tr.characterId}/${found.of}`)) wrong.set(`${tr.characterId}/${found.of}`, `${where(tr.characterId, t, p)} into ${found.of}`);
     }
     expect([...wrong.values()]).toEqual([]);
@@ -338,7 +445,8 @@ describe('where they stand', () => {
     const wrong = new Map<string, string>();
     for (const t of SAMPLES.filter((_, i) => i % 16 === 0)) {
       const figures = crowdsAt(t);
-      expect(figures.length).toBeGreaterThan(20);
+      // the two guards always; the townsfolk once they are on the tile
+      expect(figures.length).toBeGreaterThanOrEqual(t > passage('songs') + sec(4) && t < passage('feast') - sec(1) ? 12 : 2);
       for (const [n, f] of figures.entries()) {
         const at = `army ${f.army} at t = ${t.toFixed(3)} (${f.x.toFixed(2)}, ${f.z.toFixed(2)})`;
         if (!(ground(f.x, f.z) > 0.05)) wrong.set(`water ${f.army}`, `${at} is on the water`);
@@ -349,7 +457,7 @@ describe('where they stand', () => {
           if (apart(p, f) < f.radius + 0.22 * scaleOf(tr.characterId) * 0.8) wrong.set(`${f.army} ${tr.characterId}`, `${at} is in ${tr.characterId}`);
         }
         for (const g of figures.slice(n + 1)) {
-          if (g.army !== f.army && apart(f, g) < f.radius + g.radius) wrong.set(`${f.army}/${g.army}`, `${at} is in army ${g.army}`);
+          if (apart(f, g) < f.radius + g.radius) wrong.set(`${f.army}/${g.army}`, `${at} is in army ${g.army}`);
         }
       }
     }
@@ -366,11 +474,11 @@ describe('the shot', () => {
     if (t < passage('king')) return ['thorin', 'bilbo'];
     if (t < passage('songs')) return ['thorin', 'fili', 'kili'];
     if (t < passage('feast')) return ['thorin'];
-    if (t < passage('master')) return [...COMPANY, 'the-master'];
+    if (t < passage('master')) return [...COMPANY, 'the-master']; 
     return ['the-master', 'thorin'];
   };
   const moments = [0, 0.05, 0.1, 0.15, 0.199, passage('town'), 0.27, 0.33, passage('king'), 0.4, 0.43, 0.46, 0.49, 0.52,
-    passage('songs'), 0.57, 0.6, 0.64, passage('feast') + sec(4.5), 0.75, 0.8, passage('master'), 0.85, 0.88, 0.92, 0.96, 1];
+    passage('songs'), 0.57, 0.6, 0.64, passage('feast'), passage('feast') + sec(4.5), 0.75, 0.8, passage('master'), 0.85, 0.88, 0.92, 0.96, 1];
 
   it.each(moments)('holds the story on a monitor at t = %f', (t) => expectInFrame(scene, t, story(t)));
   it.each(moments)('and whole on a phone at t = %f', (t) => expectOnPhone(scene, t, story(t)));
@@ -387,6 +495,7 @@ describe('the shot', () => {
     const shot = framingAt(scene.camera, t)!;
     const singing = crowdsAt(t).filter((f) => town.includes(scene.armies![f.army]));
     const seen = singing.filter((f) => onScreen(shot, f.x, f.z, 1280 / 800, 0, { top: 0.1, bottom: 0.3 }));
+    expect(singing.length).toBeGreaterThanOrEqual(10);
     expect(seen.length).toBeGreaterThan(singing.length * 0.75);
     const phone = singing.filter((f) => onScreen(shot, f.x, f.z, PHONE_ASPECT, 0, PHONE_CHROME));
     expect(phone.length).toBeGreaterThan(singing.length * 0.5);

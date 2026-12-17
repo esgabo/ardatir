@@ -144,20 +144,7 @@ function formation(n: number, look: Look, seed: number, abreast?: number): { x: 
   const out: { x: number; z: number; phase: number; size: number; turn: number }[] = [];
   const vary = (k: number) => ({ size: look.guests ? 0.92 + hash(k, 6, seed) * 0.16 : 1, turn: look.guests ? (hash(k, 8, seed) - 0.5) * 1.3 : 0 });
   const s = look.spacing;
-  if (look.guests && abreast) {
-    // A gathering that lines a street: loose rows of that many, each half a step off the next so it
-    // is no rank and file, nobody nearer than shoulders allow.
-    const cols = Math.min(abreast, n), rows = Math.ceil(n / cols), apart = GUEST_APART * look.girth * 1.2;
-    for (let k = 0; k < n; k++) {
-      const r = Math.floor(k / cols), c = k % cols;
-      const inRow = r === rows - 1 ? n - r * cols : cols;
-      out.push({
-        x: (c - (inRow - 1) / 2 + (r % 2 ? 0.15 : -0.15)) * apart + (hash(k, 1, seed) - 0.5) * apart * 0.16,
-        z: ((rows - 1) / 2 - r) * apart + (hash(k, 2, seed) - 0.5) * apart * 0.16,
-        phase: hash(k, 3, seed) * Math.PI * 2, ...vary(k),
-      });
-    }
-  } else if (look.guests) {
+  if (look.guests) {
     // A gathering: a loose cluster, denser at the heart, nobody in a rank.
     for (let k = 0; k < n; k++) {
       // One guest alone is where its keyframes say.
@@ -365,11 +352,11 @@ export function createArmies(
     const meshes = [new THREE.InstancedMesh(geo.body, bodyMat, count), new THREE.InstancedMesh(geo.head, headMat, count)];
     if (geo.spear) meshes.push(new THREE.InstancedMesh(geo.spear, new THREE.MeshStandardMaterial({ color: '#4a3a2a', flatShading: true }), count));
     const tmp = new THREE.Color();
-    // A street's folk (a gathering in rows) wear coats of their own: shades, and a little hue, apart.
-    const street = look.guests && army.abreast !== undefined;
+    // A person who is an army of their own wears a coat of their own: a shade, and a little hue, apart.
+    const own = look.guests && army.size === 'one';
     for (let k = 0; k < count; k++) {
-      const hue = street ? (hash(k, 9, seed) - 0.5) * 0.16 : 0;
-      meshes[0].setColorAt(k, tmp.copy(color).offsetHSL(hue, 0, (hash(k, 7, seed) - 0.5) * (street ? 0.22 : 0.08)));
+      const hue = own ? (hash(k, 9, seed) - 0.5) * 0.16 : 0;
+      meshes[0].setColorAt(k, tmp.copy(color).offsetHSL(hue, 0, (hash(k, 7, seed) - 0.5) * (own ? 0.22 : 0.08)));
     }
     for (const m of meshes) {
       m.castShadow = true;

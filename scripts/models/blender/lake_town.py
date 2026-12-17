@@ -121,8 +121,12 @@ QUARTERS = {
 }
 HALL_WALL_H = 1.5
 HALL_CURB = 0.45                 # the camera's side of the hall, which the feast is seen over
-HEARTH_AT = (5.75, 1.75)           # the stone hearth at the hall's back (north) wall
-PLACES = {'lanterns': [(-3.05, -0.35), (-1.2, -0.35), (5.95, -1.5), (4.2, 0.95)]}
+HEARTH_AT = (6.0, 1.75)            # the stone hearth at the hall's back (north) wall, clear of the high table's end
+CHAIR_X = 4.85                     # the great chair, under the north window
+HIGH_STOOLS = ((3.35, 1.8), (4.1, 1.8), (2.75, 2.25), (5.8, 2.25))   # behind the high table, and at its ends
+PLACES = {'lanterns': [(-3.05, -0.35), (-1.2, -0.35), (5.95, -2.3), (4.2, 0.95)]}
+# A street that leaves the town eastward and runs off the tile's edge: the townsfolk come in along it (#295).
+EAST_STREET = (6.8, 7.25, -2.3, -1.05)
 QUAY = (-1.7, -0.7, -1.75, -0.75)   # x0, x1, z0, z1 of the landing at the town's west end, where the boats lie
 
 
@@ -282,7 +286,21 @@ def piles_and_decks():
                 if f.normal.z < 0:
                     f.normal_flip()
             add(bm, DECK_A if (j + i // 3) % 2 else DECK_B)
+    # the east street's planks, out past the tile's edge
+    x0, x1, z0, z1 = EAST_STREET
+    for k in range(5):
+        a, b = z0 + (z1 - z0) * k / 5, z0 + (z1 - z0) * (k + 1) / 5
+        bm = bmesh.new()
+        vs = [bm.verts.new(P(x, DECK, z)) for x, z in ((x0, a), (x0, b), (x1, b), (x1, a))]
+        bm.faces.new(vs)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        for f in bm.faces:
+            if f.normal.z < 0:
+                f.normal_flip()
+        add(bm, DECK_A if k % 2 else DECK_B)
     out_of()
+    for z in (z0 + 0.1, z1 - 0.1):
+        add(lp.cone(P(x1 - 0.3, base_height(x1 - 0.3, z) - 0.05, z), P(x1 - 0.3, DECK, z), 0.075, sides=6), PILE)
     # the fascia under the edge of every cell that has water or a house beside it, and the piles
     def has(i, j):
         return (i, j) in cells
@@ -486,13 +504,22 @@ def hall():
         cyl((px_, DECK + 0.535, pz), 0.04, 0.03, wood('#c98a3f') if k % 2 else wood('#9b5a34'), sides=6)   # bread, meat
         cyl((px_ + 0.02, DECK + 0.52, pz + 0.13), 0.028, 0.08, wood('#6f5a42'), sides=6)                  # a mug
 
-    bx((4.1, DECK + 0.27, 1.8), (0.8, 0.55, 0.45), pm(BENCH_C))                          # the Master's chair
-    bx((4.1, DECK + 0.62, 1.6), (0.8, 0.75, 0.1), pm(BENCH_C))
-    bx((4.1, DECK + 0.98, 1.6), (0.8, 0.1, 0.12), pm(GOLD))
-    table(4.1, 2.25, 1.4, 0.35)
-    plate(4.1, 2.22, 0)
-    cyl((3.6, DECK + 0.52, 2.25), 0.07, 0.2, pm(GOLD), sides=7)                          # the Master's jug
-    cyl((4.6, DECK + 0.52, 2.25), 0.11, 0.05, wood('#7d9c58'), sides=8)
+    cx_ = CHAIR_X
+    bx((cx_, DECK + 0.27, 1.8), (0.8, 0.55, 0.45), pm(BENCH_C))                          # the Master's great chair
+    bx((cx_, DECK + 0.62, 1.6), (0.8, 0.75, 0.1), pm(BENCH_C))
+    bx((cx_, DECK + 0.98, 1.6), (0.8, 0.1, 0.12), pm(GOLD))
+    # the high table in two parts, so the great chair is come to and left from the front, and its other
+    # places (ch. 10: the Master gives up the chair and seats the young ones and the hobbit with their
+    # king): two stools on the chair's door side and one at each end
+    table(3.7, 2.25, 1.5, 0.35)
+    table(5.4, 2.25, 0.3, 0.35)
+    for sx_, sz_ in HIGH_STOOLS:
+        bx((sx_, DECK + 0.27, sz_), (0.26, 0.06, 0.26), pm(BENCH_C))
+        bx((sx_, DECK + 0.12, sz_), (0.16, 0.24, 0.16), trim)
+    for px_, k in ((3.1, 3), (3.4, 1), (4.1, 2), (5.42, 4)):
+        plate(px_, 2.2, k)
+    cyl((3.75, DECK + 0.52, 2.3), 0.07, 0.2, pm(GOLD), sides=7)                          # the king's jug
+    cyl((4.32, DECK + 0.52, 2.3), 0.11, 0.05, wood('#7d9c58'), sides=8)
     n = 0
     for tx in (3.1, 5.2):
         table(tx, 4.225, 0.4, 2.45)
@@ -585,8 +612,8 @@ def pool_rails():
     # barrels at the pool's east side and a hoist at its south edge, clear of where the town gathers
     for k, (bxp, bzp) in enumerate(((3.75, -2.6), (3.75, -2.95), (3.75, -3.3), (4.05, -2.8), (4.05, -3.15))):
         barrel_up(bxp, DECK, bzp)
-    bx((2.45, DECK + 0.6, -1.75), (0.1, 1.2, 0.1), WOOD_DARK)
-    bx((2.2, DECK + 1.15, -1.75), (0.6, 0.08, 0.08), WOOD_DARK)
+    bx((2.45, DECK + 0.6, -4.12), (0.1, 1.2, 0.1), WOOD_DARK)
+    bx((2.2, DECK + 1.15, -4.12), (0.6, 0.08, 0.08), WOOD_DARK)
 
 
 def barrel_up(x, y, z, r=0.14, h=0.34):
@@ -815,11 +842,11 @@ def boats():
 
 def nets_and_stacks():
     # fish racks and net frames at the east shed, barrels stacked at the market, crates on the quay
-    for z in (-1.7, 1.2):
+    for z in (-0.95, 1.2):                                     # south of the east street
         bx((6.2, DECK + 0.45, z), (0.08, 0.9, 0.08), WOOD_DARK)
-    bx((6.2, DECK + 0.85, -0.25), (0.08, 0.08, 2.95), WOOD_DARK)
-    for k in range(6):
-        bx((6.2, DECK + 0.62, -1.5 + 0.5 * k), (0.04, 0.4, 0.08), STEEL)
+    bx((6.2, DECK + 0.85, 0.125), (0.08, 0.08, 2.2), WOOD_DARK)
+    for k in range(4):
+        bx((6.2, DECK + 0.62, -0.7 + 0.5 * k), (0.04, 0.4, 0.08), STEEL)
     for k, (x, z) in enumerate(((4.55, 0.85), (4.8, 0.9), (4.65, 1.05))):
         barrel_up(x, DECK, z)
 
