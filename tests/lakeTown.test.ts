@@ -35,7 +35,7 @@ describe('the Lake-town kit', () => {
     const t = await tile();
     const byName = new Map<string, THREE.Object3D>();
     t.traverse((o) => byName.set(o.name, o));
-    for (const n of ['terrain', 'walk', 'cover-roof', 'sink-bridge-planks', 'fx-smoke-town', 'fx-fire', 'fx-fire-reach']) expect(byName.has(n), n).toBe(true);
+    for (const n of ['terrain', 'walk', 'cover-roof', 'sink-bridge-planks', 'fx-smoke-town', 'burn-hearth']) expect(byName.has(n), n).toBe(true);
     for (const q of QUARTERS) {
       const burn = byName.get(`burn-${q}`);
       expect(burn, `burn-${q}`).toBeDefined();
@@ -43,6 +43,9 @@ describe('the Lake-town kit', () => {
       expect(byName.get(`fx-fire-${q}`)?.parent?.name, `fx-fire-${q} burns with its quarter`).toBe(`burn-${q}`);
     }
     expect(byName.get('cover-roof')!.parent?.name).toBe('burn-hall');
+    // no plain hearth marker: its light would burn on in the drowned hall
+    expect(byName.has('fx-fire')).toBe(false);
+    expect(byName.get('fx-fire-hearth')?.parent?.name).toBe('burn-hearth');
   });
 
   it('sets nothing alight until the fire, and every quarter burns before the end of the death of Smaug', () => {
@@ -51,6 +54,14 @@ describe('the Lake-town kit', () => {
       expect(kitAt(smaug.kit, 0.8).get(`burn-${q}`) ?? 0, `${q} at the fall`).toBe(1);
     }
     for (const t of SAMPLES) for (const q of QUARTERS) expect(kitAt(welcome.kit, t).get(`burn-${q}`) ?? 0).toBe(0);
+  });
+
+  it('has the hall’s hearth lit for the feast only: out before the welcome’s morning, never after the fall', () => {
+    const hearth = (e: typeof welcome, at: number) => kitAt(e.kit, at).get('burn-hearth') ?? 0;
+    expect(hearth(welcome, 0.3)).toBe(0);
+    expect(hearth(welcome, 0.7)).toBeGreaterThan(0);
+    expect(hearth(welcome, 0.9)).toBe(0);
+    for (const t of SAMPLES) for (const e of [smaug, after]) expect(hearth(e, t)).toBe(0);
   });
 
   it('cuts the bridge before the warning is over, and has Smaug fall on the quarters round the street', () => {

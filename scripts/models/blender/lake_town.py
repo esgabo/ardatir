@@ -527,7 +527,9 @@ def hall():
 # --- the rest: hearth, shore, boats, trees ---------------------------------------------------------------
 
 def hearth():
-    """The stone hearth and chimney in the hall's north wall: stone stands when the timber is gone."""
+    """The stone hearth and chimney in the hall's north wall: stone stands when the timber is gone. Its
+    fire is a part of its own (`burn-hearth`, flames only, its `fx-fire-hearth` marker under it), not a
+    plain hearth marker, so that nothing glows in the drowned hall (the staging lights it for the feast)."""
     x, z = HEARTH_AT
     bx((x, DECK + 0.25, z - 0.1), (1.1, 0.5, 0.45), HEARTH_STONE)
     bx((x, DECK + 0.95, z - 0.2), (0.9, 1.0, 0.25), HEARTH_STONE)
@@ -536,8 +538,15 @@ def hearth():
     bx((x + 0.4, DECK + 0.6, z - 0.08), (0.14, 0.9, 0.3), HEARTH_DARK)
     bx((x, DECK + 0.58, z - 0.02), (0.66, 0.8, 0.08), SOOT)
     bx((x, DECK + 0.1, z + 0.05), (0.6, 0.06, 0.1), SOOT)
+    flames = []
+    kit.into(flames)
     for k in range(3):
         add(lp.cone(P(x - 0.18 + 0.18 * k, DECK + 0.14, z + 0.0), P(x - 0.2 + 0.2 * k, DECK + 0.4 + 0.08 * (k % 2), z - 0.02), 0.1, sides=4), GLOW_FIRE)
+    kit.out_of()
+    part = lp.finish('burn-hearth', flames)
+    mark = empty('fx-fire-hearth', (x, DECK + 0.45, z + 0.25))
+    link(mark, part)
+    return [part, mark]
 
 
 def pool_rails():
@@ -745,7 +754,7 @@ def main():
     objs = [terrain(ground_colour), plinth()]
     piles_and_decks()
     planks = bridge()
-    hearth()
+    hearth_fire = hearth()
     pool_rails()
     raft_and_landing()
     guard_house()
@@ -764,8 +773,7 @@ def main():
         centroids[name] = c
         seed += 7
     parts += hall()
-    parts.append(empty('fx-fire', (HEARTH_AT[0], DECK + 0.45, HEARTH_AT[1] + 0.25)))      # the hearth's light, for the feast
-    parts.append(empty('fx-fire-reach', (HALL[1] - 0.1, DECK + 0.3, HALL[3] - 0.1)))      # and how far its room goes: the hall's far corner
+    parts += hearth_fire
     # the one smoke marker: on the largest quarter
     smoke = empty('fx-smoke-town', (centroids['n'][0], centroids['n'][2] + 0.0, centroids['n'][1]))
     smoke.location = P(centroids['n'][0], centroids['n'][1] + 0.4, centroids['n'][2])
