@@ -110,6 +110,10 @@ def _turn(v):
     return Euler([math.radians(a) for a in v], 'XYZ').to_matrix()
 
 
+# the bones whose place a clip keys (by `hips_loc`): a figure's hips, and the dragon's root (#266)
+ROOTS = ('hips', 'body')
+
+
 def _apply(arm, pose):
     """Set every pose bone from a pose dict: bone -> a turn (see `_turn`); 'hips_loc' -> (x, y, z) m."""
     for pb in arm.pose.bones:
@@ -118,7 +122,7 @@ def _apply(arm, pose):
         local = rest.inverted() @ r @ rest
         pb.rotation_mode = 'QUATERNION'
         pb.rotation_quaternion = local.to_quaternion()
-        if pb.name == 'hips':
+        if pb.name in ROOTS:
             pb.location = rest.inverted() @ Vector(pose.get('hips_loc', (0, 0, 0)))
         else:
             pb.location = (0, 0, 0)
@@ -378,7 +382,7 @@ def pose_lie(p, j):
 
 
 # a bone whose name starts so is there only in that one clip: scaled to nothing in every other
-HELD_ONLY = {'instrument': 'play', 'branch': 'fight', 'sword': 'fight'}
+HELD_ONLY = {'instrument': 'play', 'branch': 'fight', 'sword': 'fight', 'flame': 'fight'}
 # bones named whole, for a name too short to match by prefix (Bard's bow, its string and its arrow)
 HELD_EXACT = {'bow': 'fight', 'bow_string': 'fight', 'bow_arrow': 'fight'}
 
@@ -391,7 +395,7 @@ def held_only(bone):
 
 
 # what `settle` takes the middle of: not the arms, nor what hangs or is carried
-_TRUNK = ('hips', 'spine', 'chest', 'neck', 'head', 'thigh', 'shin', 'foot')
+_TRUNK = ('hips', 'spine', 'chest', 'neck', 'head', 'thigh', 'shin', 'foot', 'body', 'tail')
 
 
 def settle(arm, fn, joints):
@@ -513,7 +517,7 @@ def make_clips(arm, table, joints):
             _apply(arm, pose)
             for pb in arm.pose.bones:
                 pb.keyframe_insert('rotation_quaternion', frame=f)
-                if pb.name == 'hips':
+                if pb.name in ROOTS:
                     pb.keyframe_insert('location', frame=f)
                 if held_only(pb.name):
                     # an instrument is there only while it is played (Thorin's branch only while

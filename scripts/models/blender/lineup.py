@@ -2,6 +2,7 @@
 
     blender --background --python scripts/models/blender/lineup.py -- <out.png> [--spacing=0.62] [--elevation=14] [--pose] [--clip=play:0] [--turn=50] <a.glb> <b.glb> ...
 
+`--at=-3,-2,1.5` places each file at its own x (one long figure among small ones) and frames them all.
 `--clips=walk:12,sit:10` gives each file its own clip, `--lifts=0,0.2` raises each file (a rider on a barrel, with `--spacing=0`).
 `--clip=<name>:<frame>` lines them all up at that frame of that clip. Raise `--elevation` for
 figures lying down (`--clip=sleep:0`, `lie:0`), which are all but edge-on from the front.
@@ -29,6 +30,7 @@ clip = next((a.split('=')[1] for a in args if a.startswith('--clip=')), None)
 scales = next((a.split('=')[1].split(',') for a in args if a.startswith('--scales=')), None)
 clips = next((a.split('=')[1].split(',') for a in args if a.startswith('--clips=')), None)
 lifts = next((a.split('=')[1].split(',') for a in args if a.startswith('--lifts=')), None)
+at = next((a.split('=')[1].split(',') for a in args if a.startswith('--at=')), None)
 turn = float(next((a.split('=')[1] for a in args if a.startswith('--turn=')), 0))
 files = [f for f in files if not f.startswith('--')]
 for i, f in enumerate(files):
@@ -60,7 +62,7 @@ for i, f in enumerate(files):
         k = float(scales[i]) * 1.05 / (max(zs) - min(zs))
     for o in new:
         if o.parent is None:
-            o.location.x += (i - (len(files) - 1) / 2) * spacing
+            o.location.x += float(at[i]) if at else (i - (len(files) - 1) / 2) * spacing
             o.scale *= k
             if lifts:
                 o.location.z += float(lifts[i])
@@ -76,8 +78,8 @@ for o in ([] if '--pose' in args or clip or clips else scene.objects):
             pb.rotation_mode = 'QUATERNION'
             pb.rotation_quaternion = (1, 0, 0, 0)
             pb.location = (0, 0, 0)
-            # a dwarf's instrument is only there in `play`
-            pb.scale = (0, 0, 0) if pb.name.startswith('instrument') else (1, 1, 1)
+            # a dwarf's instrument is only there in `play`, a dragon's fire in `fight`
+            pb.scale = (0, 0, 0) if pb.name.startswith(('instrument', 'flame')) else (1, 1, 1)
 scene.frame_set(int((clip or (clips[0] if clips else '')).split(':')[1]) if clip or clips else 0)
 
 try:
@@ -104,6 +106,12 @@ cam.data.ortho_scale = max(width * 1.02, tallest * 1.3 * 1800 / 720)
 scene.collection.objects.link(cam)
 scene.camera = cam
 target = Vector((0, 0, tallest * 0.55))
+if at:
+    bpy.context.view_layer.update()
+    xs = [(o.matrix_world @ Vector(c)).x for o in scene.objects if o.type == 'MESH' and o.find_armature()
+          for c in o.bound_box]
+    target.x = (min(xs) + max(xs)) / 2
+    cam.data.ortho_scale = max((max(xs) - min(xs)) * 1.06, tallest * 1.3 * 1800 / 720)
 az, el = math.radians(18), math.radians(float(next((a.split('=')[1] for a in args if a.startswith('--elevation=')), 14)))
 d = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
 cam.location = target + d * 8

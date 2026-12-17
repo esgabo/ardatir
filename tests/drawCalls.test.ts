@@ -95,7 +95,9 @@ describe('bakeColours', () => {
   it.each([...glbs('characters'), ...glbs('props')])('draws %s in one call a finish', async (file) => {
     const finishes = new Set(meshes(await asPacked(file)).map((m) => {
       const material = m.material as THREE.MeshStandardMaterial;
-      return `${material.roughness}/${material.metalness}`;
+      // As `bake.ts` joins them: a `glow-*` material is left on its own, and a shine is a finish.
+      if (material.name.startsWith('glow-')) return material.name;
+      return `${material.roughness}/${material.metalness}/${material.emissive.getHex()}/${material.emissiveIntensity}`;
     }));
     const { scene } = await parseModel(bytes(file));
     expect(meshes(scene).length).toBe(finishes.size);
@@ -131,6 +133,14 @@ describe('bakeColours', () => {
   // one matte finish, so he is one call however many feathers there are.
   it('draws the Lord of the Eagles in one call', async () => {
     expect(await finishesOf('characters/lord-of-the-eagles/lord-of-the-eagles.glb')).toEqual([CLOTH]);
+  });
+
+  // Smaug (#266): hide and gold, his shining eyes, and the two colours of his fire, which `glow-`
+  // keeps apart from everything (the flame is scaled to nothing outside `fight`, but still drawn).
+  it('draws Smaug in five calls', async () => {
+    const { scene } = await parseModel(bytes('characters/smaug/smaug.glb'));
+    expect(meshes(scene).map((m) => (m.material as THREE.Material).name).sort())
+      .toEqual(['baked', 'eye', 'glow-fire-core', 'glow-fire-outer', 'gold']);
   });
 
   // The birds (#267): every feather, bill and leg a colour of the one matte finish.

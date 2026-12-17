@@ -6,5 +6,7 @@ summary:
   en: The great fire-drake who took the Lonely Mountain and lies upon its treasure.
   es: El gran dragón de fuego que tomó la Montaña Solitaria y yace sobre su tesoro.
 color: "#9a2a1a"
-# Placeholder: the humanoid stand-in can't show a dragon's length; 8 overflows the frame. True size comes with the glTF model (DESIGN §9).
-scale: 4
+model: characters/smaug/smaug.glb
+# Not true to size: on a tile 14 units across he is made to fill about a third of it (Gabriel, #242),
+# some five units from nose to tail (scripts/models/blender/smaug.py).
+scale: 2.7
