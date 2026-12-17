@@ -95,42 +95,6 @@ for _name in J:
 X = Vector((1, 0, 0))
 
 
-# --- building blocks -------------------------------------------------------------------------------
-
-def prism(origin, d, n, c, outline, thick=0.012, offset=0.0):
-    """A flat plate: the convex `outline` of (s, w) points in the plane of d and c, `thick` either
-    side of `offset` along n."""
-    bm = bmesh.new()
-
-    def at(s, w, t):
-        return origin + d * s + c * w + n * t
-
-    top = [bm.verts.new(at(s, w, offset + thick)) for s, w in outline]
-    bottom = [bm.verts.new(at(s, w, offset - thick)) for s, w in outline]
-    k = len(outline)
-    bm.faces.new(top)
-    bm.faces.new(list(reversed(bottom)))
-    for i in range(k):
-        bm.faces.new((top[i], top[(i + 1) % k], bottom[(i + 1) % k], bottom[i]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return bm
-
-
-def feather_outline(root_s, root_w, length, width, angle):
-    """A feather as a plate's outline: it starts at (root_s, root_w), runs `length` along a direction
-    `angle` degrees from straight along the bone towards the trailing edge, and tapers to a point
-    after a blunt shoulder."""
-    a = math.radians(angle)
-    e = (math.cos(a), -math.sin(a))     # along the feather, in (s, w)
-    f = (math.sin(a), math.cos(a))      # across it
-
-    def pt(along, across):
-        return (root_s + e[0] * along + f[0] * across, root_w + e[1] * along + f[1] * across)
-
-    h = width / 2
-    return [pt(0, h), pt(0.78 * length, 0.8 * h), pt(length, 0), pt(0.78 * length, -0.8 * h), pt(0, -h)]
-
-
 def wing_parts(side):
     """One wing's plates: for each of its three bones a patch of coverts and the flight feathers that
     trail behind it, all laid out flat in the plane the wing folds into (rig.wing_frame)."""
@@ -146,11 +110,11 @@ def wing_parts(side):
 
     def plate(name, bone, outline, mat, offset, thick=0.012):
         o, d, n, c = frame(bone)
-        parts.append(lp.Part(f'{name}.{tag}', prism(o, d, n, c, outline, thick, offset), mat, f'{bone}.{tag}'))
+        parts.append(lp.Part(f'{name}.{tag}', lp.prism(o, d, n, c, outline, thick, offset), mat, f'{bone}.{tag}'))
 
     def feathers(name, bone, mats, count, s0, step, w_root, lengths, widths, angles, offset0, lift):
         for k in range(count):
-            plate(f'{name}{k}', bone, feather_outline(s0 + step * k, w_root, lengths[k], widths, angles[k]),
+            plate(f'{name}{k}', bone, lp.feather_outline(s0 + step * k, w_root, lengths[k], widths, angles[k]),
                   mats[k % len(mats)], offset0 + lift * k)
 
     la, lf, lh = length('arm'), length('fore'), length('hand')
@@ -174,7 +138,7 @@ def wing_parts(side):
         along = (tip[0] - root[0], tip[1] - root[1])
         angle = math.degrees(math.atan2(-along[1], along[0]))
         plate(f'hand-f{k}', 'hand',
-              feather_outline(root[0], root[1], math.hypot(*along), 0.115 if k < 4 else 0.105, angle),
+              lp.feather_outline(root[0], root[1], math.hypot(*along), 0.115 if k < 4 else 0.105, angle),
               (FLIGHT, FLIGHT2)[k % 2], 0.008 + 0.004 * (6 - k))
     return parts
 
@@ -277,7 +241,7 @@ def tail():
         e, f = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
         pts = [(0, 0.085), (0.80 * length, 0.07), (length, 0), (0.80 * length, -0.07), (0, -0.085)]
         outline = [(e[0] * s + f[0] * w, e[1] * s + f[1] * w) for s, w in pts]
-        parts.append(lp.Part(f'tail{k}', prism(origin, d, n, c, outline, 0.014, 0.012 * (k % 2)),
+        parts.append(lp.Part(f'tail{k}', lp.prism(origin, d, n, c, outline, 0.014, 0.012 * (k % 2)),
                              TAIL if k % 2 == 0 else TAIL2, 'tail'))
     return parts
 

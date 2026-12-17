@@ -6,7 +6,7 @@ when:
   precision: season
 # Hobbit ch. 15: the dwarves hold the Front Gate; the hosts camp before it
 place: erebor
-characters: [ thorin, roac, bilbo, bard, balin, dwalin, fili, kili, dori, nori, ori, oin, gloin, bifur, bofur, bombur ]
+characters: [ thorin, roac, bilbo, bard, balin, dwalin, fili, kili, dori, nori, ori, oin, gloin, bifur, bofur, bombur, thrush ]
 arcs: [ the-quest-of-erebor ]
 journeys: [ there-and-back-again, the-road-to-erebor ]
 tags: [ hobbit ]

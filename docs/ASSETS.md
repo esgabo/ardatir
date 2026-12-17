@@ -63,7 +63,7 @@ Reuse first: build each body once, make variants by scale, colour, hair, clothes
 | Gollum (own) | Gollum | [#264](https://github.com/esgabo/ardatir/issues/264) — built, `scripts/models/blender/gollum_rig.py` (the hobbit's bones at his build and a jaw; `walk` and `run` on all fours; in the boat, the boat is the root) |
 | goblin | goblins, the Great Goblin, Bolg, Azog | [#263](https://github.com/esgabo/ardatir/issues/263) — built, `scripts/models/blender/goblin_rig.py` (the hobbit's bones and a jaw on a stooped, long-armed body; the base six with a hacking `fight`, `lie`, and `sit`); the rank and file are armies, not models |
 | quadruped | wargs, Beorn's bear, ponies | [#261](https://github.com/esgabo/ardatir/issues/261) — built, `scripts/models/blender/quadruped_rig.py` (spine, head and jaw, tail, four legs; `idle`, `walk`, `run`, `fight`), first used by the bear; the ponies keep their own twelve bones (`scripts/models/blender/ponies.py`, #283) |
-| small bird | the thrush, Roäc the raven | **missing from [#21](https://github.com/esgabo/ardatir/issues/21)** |
+| small bird | the thrush, Roäc the raven | [#267](https://github.com/esgabo/ardatir/issues/267) — built, `scripts/models/blender/bird_rig.py` (the eagle rig's nineteen bones with a hop and a quick-headed `idle`; `idle`, `walk`, `fly`, `talk`) |
 
 Clips needed beyond the base set, from the events: `sit` and `eat` (the party, Beorn's table, Lake-town feast), `carry` (barrels), `fall` (battle), `hide` (Bilbo), plus a song-by-the-fire pose set for the dwarves.
 
@@ -155,8 +155,8 @@ Clips needed beyond the base set, from the events: `sit` and `eat` (the party, B
 | `ponies` | Company ponies | quadruped (pony/horse) | `bilbo-runs-to-the-green-dragon`, `guests-of-beorn`, `yule-at-beorns` | P1 | animated (idle, walk, sit) | local | [#283](https://github.com/esgabo/ardatir/issues/283) | Built by `scripts/models/blender/ponies.py` as `props/pony/pony-{bay,grey,dun}.glb`, and `pony-dun-chests.glb` with Bilbo's two small chests for the road home (#286); staged as `beasts`. |
 | `bolg` | Bolg | goblin (larger chief) | `battle-of-five-armies` | P4 | animated | local | [#41](https://github.com/esgabo/ardatir/issues/41), [#263](https://github.com/esgabo/ardatir/issues/263) | A tall goblin chief in black mail with a spiked iron cap, a dull red sash and a long steel scimitar (ch. 17 gives his bodyguard scimitars of steel; the rest is ours). Built by `scripts/models/blender/goblins.py` on the goblin rig, with the six base clips and `lie`. |
 | `smaug` | Smaug | dragon (own rig) | `smaug-comes-to-erebor`, `bilbo-meets-smaug`, `death-of-smaug` | P4 | brief | local | [#44](https://github.com/esgabo/ardatir/issues/44) | Red-gold, jewelled belly with the bare patch; sleeping, talking, flying; fire effect via [#26](https://github.com/esgabo/ardatir/issues/26). |
-| `thrush` | The old thrush | small bird (2-3 clips) | `the-secret-door`, `death-of-smaug`, `the-gathering-of-the-clouds` | P4 | brief | local (no issue yet) | **none** | Knocks on the stone; tells Bard; fetches Roäc. |
-| `roac` | Roäc, son of Carc | small bird (raven; shares the thrush's rig) | `the-gathering-of-the-clouds` | P4 | brief | local (no issue yet) | **none** | Ancient, grey, a large raven; a content character (`content/characters/roac.yaml`). |
+| `thrush` | The old thrush | small bird (rig on the eagle's bones) | `the-secret-door`, `bilbo-meets-smaug`, `death-of-smaug`, `the-gathering-of-the-clouds` | P4 | animated | local | [#267](https://github.com/esgabo/ardatir/issues/267) | Knocks on the stone; tells Bard; fetches Roäc. Built by `scripts/models/blender/birds.py` as `characters/thrush/thrush.glb` (about 63 kB). Coal black with a pale yellow breast freckled dark (ch. 11); the short bill, ringed eye, shoulder flecks and brown legs are ours. `scale: 0.32`, bigger than life so it reads (#242). |
+| `roac` | Roäc, son of Carc | small bird (raven; shares the thrush's rig) | `the-gathering-of-the-clouds` | P4 | animated | local | [#267](https://github.com/esgabo/ardatir/issues/267) | Built by `scripts/models/blender/birds.py` as `characters/roac/roac.glb` (about 68 kB): a great old raven, half blind, bald on the crown (ch. 15); grown grey with a ragged ruff, a heavy dark-tipped bill, a milky eye and a gapped tail are ours. `scale: 0.5`. |
 | `azog` | Azog | goblin (larger chief) | `battle-of-azanulbizar` | P6 | brief | local (no issue yet) | **none** | Backstory (Azanulbizar); recolour of Bolg. |
 
 ## Props
@@ -233,8 +233,6 @@ Assets the content needs that no issue covers yet. Natural homes: extra dwarves 
 - `saruman` (Saruman): white-council-drives-out-sauron
 - `deagol` (Déagol): smeagol-takes-the-ring
 - `azog` (Azog): battle-of-azanulbizar
-- `thrush` (The old thrush): the-secret-door, death-of-smaug, the-gathering-of-the-clouds
-- `roac` (Roäc, son of Carc): the-gathering-of-the-clouds
 - `mithril-coat` (Bilbo's mithril coat): not-at-home
 - `troll-camp-props` (Troll cooking set: spit, mutton, pot, the talking purse): roast-mutton
 - `bag-end-tea-set` (Bag End feast set (plates, mugs, food, tea)): unexpected-party, bilbo-runs-to-the-green-dragon
@@ -252,4 +250,4 @@ Content notes:
 - `gollum` is one content character but needs two models: young Sméagol for the Ring event and the creature for the riddles (per-event model override, [#20](https://github.com/esgabo/ardatir/issues/20)).
 - `battle-of-dale`, `battle-of-pelargir` and `battle-of-the-pelennor-fields` are not *The Hobbit* and are left out (Dale, Dáin and Gandalf are reused there later).
 
-Also: the rig gap above (small bird), and [#23](https://github.com/esgabo/ardatir/issues/23) and [#45](https://github.com/esgabo/ardatir/issues/45) only partly cover the props the Unexpected Party needs.
+Also: [#23](https://github.com/esgabo/ardatir/issues/23) and [#45](https://github.com/esgabo/ardatir/issues/45) only partly cover the props the Unexpected Party needs.

@@ -52,7 +52,8 @@ for i, f in enumerate(files):
     k = 1.0
     if scales:
         # the rest pose's height, as the site measures it, before any clip is on the armature
-        zs = [(o.matrix_world @ v.co).z for o in new if o.type == 'MESH' for v in o.data.vertices]
+        # skinned meshes only: the importer adds a 2 m icosphere as the bones' shape
+        zs = [(o.matrix_world @ v.co).z for o in new if o.type == 'MESH' and o.find_armature() for v in o.data.vertices]
         k = float(scales[i]) * 1.05 / (max(zs) - min(zs))
     for o in new:
         if o.parent is None:

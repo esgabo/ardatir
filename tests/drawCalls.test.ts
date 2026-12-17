@@ -133,6 +133,11 @@ describe('bakeColours', () => {
     expect(await finishesOf('characters/lord-of-the-eagles/lord-of-the-eagles.glb')).toEqual([CLOTH]);
   });
 
+  // The birds (#267): every feather, bill and leg a colour of the one matte finish.
+  it.each(['thrush', 'roac'])('draws %s in one call', async (id) => {
+    expect(await finishesOf(`characters/${id}/${id}.glb`)).toEqual([CLOTH]);
+  });
+
   it.each([
     ['thorin-branch', [METAL, '0.60/0.00', CLOTH]],
     ['thorin-map', [METAL, CLOTH, '0.90/0.00']],
