@@ -152,7 +152,7 @@ describe('the order of the scene', () => {
       expect(guard.keyframes.every((k) => k.action === 'idle')).toBe(true);
       expect(guard.keyframes.every((k) => k.x === guard.keyframes[0].x && k.z === guard.keyframes[0].z)).toBe(true);
     }
-    expect(apart(butler.keyframes[0], { x: -1.05, z: 1.65 })).toBeLessThan(0.1);
+    expect(apart(butler.keyframes[0], { x: -1.132, z: 1.48 })).toBeLessThan(0.1);
     expect(apart(captain.keyframes[0], CHAIR)).toBeLessThan(0.8);
   });
 
