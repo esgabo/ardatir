@@ -49,7 +49,8 @@ sun.rotation_euler = (math.radians(50), math.radians(10), math.radians(-35))
 scene.collection.objects.link(sun)
 
 ground = bpy.data.meshes.new('ground')
-ground.from_pydata([(-2, -2, 0), (2, -2, 0), (2, 2, 0), (-2, 2, 0)], [], [(0, 1, 2, 3)])
+side = max(2.0, height * 2.6)
+ground.from_pydata([(-side, -side, 0), (side, -side, 0), (side, side, 0), (-side, side, 0)], [], [(0, 1, 2, 3)])
 g = bpy.data.objects.new('ground', ground)
 mat = bpy.data.materials.new('ground')
 mat.use_nodes = True
@@ -69,7 +70,7 @@ def look(azimuth_deg, elevation_deg):
     target = Vector((0, 0, height * 0.5))
     az, el = math.radians(azimuth_deg), math.radians(elevation_deg)
     d = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
-    cam.location = target + d * 5
+    cam.location = target + d * max(5.0, height * 4)
     cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
 
 
@@ -80,9 +81,9 @@ def render(path):
 
 arm.animation_data_create()
 arm.animation_data.action = None
-# an instrument (#107) is only there in `play`: the rest views are of the dwarf without it
+# an instrument (#107) is only there in `play`, a dragon's fire (#266) in `fight`: the rest views are without
 for pb in arm.pose.bones:
-    if pb.name.startswith('instrument'):
+    if pb.name.startswith(('instrument', 'flame')):
         pb.scale = (0, 0, 0)
 if views:
     clip, _, at = views.partition(':')     # `--views=fight:40` takes frame 40 of it

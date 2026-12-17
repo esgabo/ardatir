@@ -74,7 +74,11 @@ export function instantiate(model: Model, height: number): ModelInstance {
   const k = h > 0 ? height / h : 1;
   inner.scale.multiplyScalar(k);
   inner.position.y -= model.box.min.y * k;
-  inner.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
+  // A flame shines by itself (`glow-fire*`, a dragon's breath): it throws no shadow.
+  inner.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (mesh.isMesh) mesh.castShadow = !(mesh.material as THREE.Material).name.startsWith('glow-fire');
+  });
   const object = new THREE.Group();
   object.name = 'model';
   object.add(inner);
