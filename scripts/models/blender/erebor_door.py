@@ -17,6 +17,7 @@ below, and the mountain's burnt flanks falling away to the west and south.
     instant (two keys at one t), and the four parts all start shown, so it keys the other three away
     from t = 0. No node is named `door*`: the site swings those open for whoever walks up, and the
     company picks at this wall for days before the key turns.
+  * A low step of rock off to the west, where Bilbo sits looking out while the others try the wall.
   * `sink-flake` covers the keyhole; `burn-ray` is the last light of Durin's Day: the ray on the
     wall and the ember rim round the keyhole (`glow-fire`), with `fx-fire-ray` in front of the wall.
     Key it 0 or 1 only: a flame grows from its foot, so a half-burnt ray would miss the keyhole.
@@ -57,6 +58,8 @@ ANGLES = {'shut': 0, 'a1': 18, 'a2': 38, 'open': 78}
 KEYHOLE = (0.23, 0.72)         # x, y on the face, by the free edge
 STONE_AT = (-1.1, -2.9)
 STONE_TOP = 0.32
+STEP_AT = (-3.7, 0.9)          # Bilbo's step, off to the west of the door, long north to south
+STEP_TOP = 0.2
 PATH = [(5.3, 7.0), (5.0, 5.7), (4.2, 4.4), (3.0, 3.2)]
 
 # --- colours -----------------------------------------------------------------------------------
@@ -70,7 +73,11 @@ KEY_DARK = lp.material('keyhole_dark', '#171210', roughness=1.0)
 THRUSH_STONE = lp.material('thrush_stone', '#a9a7a1', roughness=1.0)
 SCRUB = lp.material('scrub', '#6e5c3c', roughness=1.0)
 HEATHER = lp.material('heather', '#7a6a55', roughness=1.0)
-RAY = glow('glow-fire-ray', '#e2481c', 0.4)
+STEP_ROCK = lp.material('step_rock', '#948d82', roughness=1.0)
+# The band of light, three see-through layers from a wide faint one to a narrow core: (name, colour,
+# opacity, half-width at the high end, half-width at the keyhole).
+RAY = [('glow-fire-ray-outer', '#f08a50', 0.13, 0.30, 0.17), ('glow-fire-ray-mid', '#f59a5c', 0.17, 0.19, 0.11),
+       ('glow-fire-ray-core', '#ffb474', 0.24, 0.08, 0.05)]
 RIM = glow('glow-fire-keyhole', '#ffb04a', 1.3)
 
 # --- the ground ----------------------------------------------------------------------------------
@@ -138,7 +145,7 @@ def ground_colour(x, z, seed):
     c = mix(c, mix(ROCK_A, ROCK_B, n), smooth(0.0, 0.35, d))      # the lip is rock
     c = mix(c, ASH, smooth(0.45, 1.1, d))                         # and the slopes below are burnt
     pd, _ = polyline_dist(PATH, x, z)
-    c = mix(c, PATH_C, 1 - smooth(0.35, 0.6, pd))
+    c = mix(c, PATH_C, (1 - smooth(0.35, 0.6, pd)) * smooth(0.1, 1.5, math.dist((x, z), PATH[-1])))
     return clamp_colour(c, j)
 
 
@@ -265,17 +272,30 @@ def flake():
     into(bucket)
     sheet([(kx + x, ky + y) for x, y in pts], WALL_Z + 0.05, SMOOTH)     # well forward (depth is coarse here); no sides to dot its outline
     out_of()
-    return painted_part('sink-flake', bucket)
+    obj = painted_part('sink-flake', bucket)
+    # One-sided: the shadow pass draws back faces, so the sun on the wall casts nothing of it round the keyhole.
+    mat = obj.data.materials[0].copy()
+    mat.use_backface_culling = True
+    obj.data.materials[0] = mat
+    return obj
 
 
 def ray():
-    """The last light: a tapering band across the wall from high in the west down to the keyhole, and
-    the ember rim round the hole. Both are fire, so they are there only while the staging says."""
+    """The last light: a soft see-through band across the wall from high in the west down to the keyhole,
+    and the ember rim round the hole. Both are fire, so they are there only while the staging says."""
     kx, ky = KEYHOLE
     bucket = []
     into(bucket)
     z = WALL_Z + 0.014
-    prism([(-2.75, 2.45), (-2.5, 2.9), (kx - 0.07, ky + 0.07), (kx - 0.09, ky + 0.02)], z, z - 0.004, RAY)
+    (x0, y0), (x1, y1) = (-2.65, 2.65), (kx, ky)
+    length = math.hypot(x1 - x0, y1 - y0)
+    nx, ny = -(y1 - y0) / length, (x1 - x0) / length              # across the band
+    for k, (name, colour, alpha, high, low) in enumerate(RAY):
+        mat = glow(name, colour, 0.35)
+        mat.node_tree.nodes.get('Principled BSDF').inputs['Alpha'].default_value = alpha
+        mat.surface_render_method = 'BLENDED'
+        sheet([(x0 + nx * high, y0 + ny * high), (x0 - nx * high, y0 - ny * high),
+               (x1 - nx * low, y1 - ny * low), (x1 + nx * low, y1 + ny * low)], z + 0.001 * k, mat)
     for k, (a, b) in enumerate(zip(ring_points(kx, ky - 0.015, 0.1), ring_points(kx, ky - 0.015, 0.1)[1:] + ring_points(kx, ky - 0.015, 0.1)[:1])):
         inner = ring_points(kx, ky - 0.015, 0.065)
         prism([inner[k], a, b, inner[(k + 1) % len(inner)]], WALL_Z + 0.017, WALL_Z + 0.013, RIM)
@@ -293,6 +313,10 @@ def crag(x, z, rx, ry, rz, seed, mat=CRAG, lift=0.0):
     y = base_height(x, z) + lift
     bm = lp.blob(P(x, y + ry * 0.55, z), (rx, rz, ry), subdiv=1, rotation=rot)
     lp.jitter(bm, min(rx, ry, rz) * 0.22, seed)
+    edge = kit.HALF - 0.02
+    for v in bm.verts:                    # never past the tile's edge, nor below its cut sides
+        v.co.x, v.co.y = max(-edge, min(edge, v.co.x)), max(-edge, min(edge, v.co.y))
+        v.co.z = max(v.co.z, 0.02 - kit.DEPTH)
     add(bm, mat)
 
 
@@ -304,9 +328,9 @@ def crags():
              CRAG if k % 3 else CRAG_WARM, lift=WALL_H - 0.4)
     # the north-east shoulder, and the great north-west crag the bay is hidden behind
     for k, (x, z, rx, ry, rz) in enumerate((
-            (4.3, -5.6, 0.95, 2.5, 1.0), (5.6, -5.9, 1.0, 2.0, 1.0), (6.4, -4.9, 0.7, 1.2, 0.9),
-            (-3.9, -5.6, 1.1, 2.9, 1.1), (-5.3, -5.9, 1.2, 3.3, 1.0), (-6.2, -4.5, 0.85, 2.6, 1.0),
-            (-5.9, -3.0, 0.8, 1.9, 0.9), (-5.7, -1.7, 0.6, 1.1, 0.8), (-6.3, -6.3, 0.7, 2.0, 0.7))):
+            (4.3, -5.6, 0.95, 2.5, 1.0), (5.6, -5.9, 1.0, 2.0, 1.0), (6.2, -4.9, 0.7, 1.2, 0.9),
+            (-3.9, -5.6, 1.1, 2.9, 1.1), (-5.3, -5.9, 1.2, 3.3, 1.0), (-6.0, -4.5, 0.85, 2.6, 1.0),
+            (-5.9, -3.0, 0.8, 1.9, 0.9), (-5.7, -1.7, 0.6, 1.1, 0.8), (-6.1, -6.1, 0.7, 2.0, 0.7))):
         crag(x, z, rx, ry, rz, 60 + k, (CRAG, CRAG_DARK, CRAG_WARM)[k % 3])
     # the west lip: low rocks, so Bilbo looks out over them
     for k, (x, z) in enumerate(((-5.4, -0.3), (-5.5, 1.2), (-5.3, 2.8), (-5.0, 4.2), (-3.9, 4.8))):
@@ -333,10 +357,45 @@ def thrush_stone():
     add(bm, THRUSH_STONE)
 
 
+def step():
+    """A low sill of rock off to the west of the door, flat on top: where Bilbo sits looking out."""
+    x, z = STEP_AT
+    pts = [(-0.3, -0.62), (0.02, -0.72), (0.31, -0.55), (0.34, 0.1), (0.29, 0.6), (-0.04, 0.72), (-0.32, 0.52),
+           (-0.36, -0.05)]
+    bm = bmesh.new()
+    low = [bm.verts.new(P(x + a * 1.15, -0.08, z + b * 1.08)) for a, b in pts]
+    high = [bm.verts.new(P(x + a, STEP_TOP, z + b)) for a, b in pts]
+    bm.faces.new(high)
+    for k in range(len(pts)):
+        n = (k + 1) % len(pts)
+        bm.faces.new((low[k], low[n], high[n], high[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    add(bm, STEP_ROCK)
+
+
 def path():
-    """The narrow way in from the camp below: it is walked on."""
+    """The narrow way in from the camp below: it is walked on. It thins raggedly into the grass."""
     into(walk_parts)
-    strip(resample(PATH, 0.4), 0.42, PATH_STONE, lift=0.02)
+    pts = resample(PATH, 0.25)
+    bm = bmesh.new()
+    left, right = [], []
+    for k, (x, z) in enumerate(pts):
+        a, b = pts[max(0, k - 1)], pts[min(len(pts) - 1, k + 1)]
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        length = math.hypot(dx, dz) or 1.0
+        thin = 0.08 + 0.92 * smooth(0.0, 1.8, math.dist((x, z), PATH[-1]))
+        for side, row in ((-1, left), (1, right)):
+            w = 0.42 * thin * (1 + 0.15 * math.sin(k * 0.8) + (noise(k * 1.9, side * 3.0, 53) - 0.5) * 0.4)
+            px_ = max(-kit.HALF, min(kit.HALF, x - dz / length * w * side))
+            pz = max(-kit.HALF, min(kit.HALF, z + dx / length * w * side))
+            row.append(bm.verts.new(P(px_, base_height(px_, pz) + 0.02, pz)))
+    for k in range(len(pts) - 1):
+        bm.faces.new((left[k], left[k + 1], right[k + 1], right[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for face in bm.faces:
+        if face.normal.z < 0:
+            face.normal_flip()
+    add(bm, PATH_STONE)
     out_of()
 
 
@@ -358,7 +417,7 @@ def scrub():
     placed = 0
     for k in range(200):
         x, z = rnd.uniform(-6.4, 6.4), rnd.uniform(-4.5, 6.4)
-        if placed >= 26 or not clear(x, z, 0.7) or math.dist((x, z), STONE_AT) < 0.9 or polyline_dist(PATH, x, z)[0] < 0.8:
+        if placed >= 26 or not clear(x, z, 0.7) or math.dist((x, z), STEP_AT) < 0.9 or math.dist((x, z), STONE_AT) < 0.9 or polyline_dist(PATH, x, z)[0] < 0.8:
             continue
         d = outside(x, z)
         y = base_height(x, z)
@@ -387,10 +446,11 @@ def main():
     wall()
     crags()
     thrush_stone()
+    step()
     path()
     picks()
     tufts(260, 9, lambda x, z: outside(x, z) < 0.1 and z > -3.6 and clear(x, z, 0.35)
-          and math.dist((x, z), STONE_AT) > 0.7 and polyline_dist(PATH, x, z)[0] > 0.6)
+          and math.dist((x, z), STONE_AT) > 0.7 and math.dist((x, z), STEP_AT) > 0.85 and polyline_dist(PATH, x, z)[0] > 0.6)
     scrub()
 
     decor = lp.finish('secret-door', kit.parts)
@@ -402,7 +462,7 @@ def main():
     objs += [walk_object(), decor, *leaves, flake()]
     tris = triangles(objs + [light])
 
-    mark = empty('fx-fire-ray', (0.1, 1.3, WALL_Z + 1.0))
+    mark = empty('fx-fire-ray', (*KEYHOLE, WALL_Z + 0.45))   # its glow belongs on the keyhole
     mark.parent = light                       # a fire marker under a burn part is that part's own fire
     mark.matrix_parent_inverse = light.matrix_world.inverted()
 
