@@ -666,7 +666,7 @@ export interface ArcScene {
 }
 
 /** The light of a diorama at a moment (src/scene/lighting.ts has the look of each). */
-export const LIGHT_PRESETS = ['dawn', 'morning', 'day', 'evening', 'dusk', 'night', 'firelight', 'flash'] as const;
+export const LIGHT_PRESETS = ['dawn', 'morning', 'day', 'evening', 'dusk', 'night', 'firelight', 'flash', 'daybreak'] as const;
 export type LightPreset = (typeof LIGHT_PRESETS)[number];
 /** From `t` on, the light moves towards `preset` (staging.yaml `light`); between keys it blends. */
 export interface LightKey {
