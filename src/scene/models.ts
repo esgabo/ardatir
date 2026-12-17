@@ -77,7 +77,7 @@ export function instantiate(model: Model, height: number): ModelInstance {
   // A flame shines by itself (`glow-fire*`, a dragon's breath): it throws no shadow.
   inner.traverse((o) => {
     const mesh = o as THREE.Mesh;
-    if (mesh.isMesh) mesh.castShadow = !(mesh.material as THREE.Material).name.startsWith('glow-fire');
+    if (mesh.isMesh) mesh.castShadow = ![mesh.material].flat().every((m) => m.name.startsWith('glow-fire'));
   });
   const object = new THREE.Group();
   object.name = 'model';
