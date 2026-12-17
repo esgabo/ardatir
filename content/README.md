@@ -124,7 +124,8 @@ An event may be staged in a place built for it, and say how its light changes:
 ```yaml
 set: kits/shire/bag-end.glb   # a kit under assets/kits/ (docs/MODELS.md), instead of the generic tile
 light:                        # the look at each t, blended between; without it, a plain day
-  - { t: 0, preset: morning }   # dawn | morning | day | evening | dusk | night | firelight | feast | flash
+  - { t: 0, preset: morning }   # dawn | morning | day | evening | dusk | night | firelight | feast | flash | daybreak
+                              # daybreak: a brighter dawn, for a place whose grade halves the sun (a cave's morning)
                               # firelight: dark but for the hearth (a set's `fx-fire`); feast: the same fire, the whole table lit
   - { t: 0.75, preset: dusk }   # lamps, windows and fires light up, fireflies come out
 grade: winter                 # optional: a grade from src/scene/grade.ts in place of the place's own (Yule's snow, cool)   # cave: Riddles in the Dark and the Goblin-town flight, the underground a little lifted

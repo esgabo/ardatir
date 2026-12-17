@@ -57,6 +57,10 @@ export const LIGHTS: Record<LightPreset, Light> = {
   // several times night's light, which the other hours, being dimmer by design, never are. Keyed between two
   // keys of the hour it falls in, so it reads as a flash and is gone; `hearth == lamps`, so the fire is as night.
   flash: { sun: '#f4f6ff', sunIntensity: 3.4, sunFrom: [6, 12, 8], sky: '#ffffff', ground: '#4a4a62', hemiIntensity: 1.6, background: '#14172a', fill: '#ffffff', fillIntensity: 2.6, lamps: 1, hearth: 1, fireflies: 0.7, fog: '#151827', fogDepth: 0.5 },
+  // The dawn of a place whose grade takes the light away (the underground halves the sun and the ambient): `dawn` under it
+  // lights a figure less than `night` does, so a morning after a night reads as more night. Dawn's colours, brighter, with a
+  // lifted sky behind, so the change is seen.
+  daybreak: { sun: '#ffc094', sunIntensity: 2.4, sunFrom: [12, 5, 7], sky: '#ffe2d0', ground: '#5a4a5e', hemiIntensity: 1.3, background: '#4a3c54', fill: '#e0ccd8', fillIntensity: 1.1, lamps: 0.3, hearth: 0.3, fireflies: 0, fog: '#5e4c66', fogDepth: 0.55 },
   // Dark but for the fire: no sun or moon, the lamps nearly out, and a low warm second light
   // where night has its blue one, so faces away from the hearth can still be read.
   firelight: { sun: '#ff9a52', sunIntensity: 0, sunFrom: [-4, 12, -6], sky: '#9a5c3c', ground: '#221614', hemiIntensity: 0.42, background: '#0f0b0d', fill: '#e8a474', fillIntensity: 0.75, lamps: 0.15, hearth: 1, fireflies: 0, fog: '#1d1416', fogDepth: 0.42 },
