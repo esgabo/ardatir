@@ -58,6 +58,9 @@ light:
 # The hearth is lit for the feast only, as the roof lifts; 0.4 of a part's full blaze is a hearth's
 # light (a burning quarter's is 1).
 kit:
+  # The camp of After the Fire is not there yet.
+  - { t: 0, part: sink-camp, amount: 1 }
+  - { t: 0, part: sink-shelters, amount: 1 }
   - { t: 0, part: burn-hearth, amount: 0 }
   - { t: 0.62, part: burn-hearth, amount: 0 }
   - { t: 0.682, part: burn-hearth, amount: 0.4 }

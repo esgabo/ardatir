@@ -42,6 +42,8 @@ set: kits/lake-town/lake-town.glb
 light:
   - { t: 0, preset: night }
 kit:
+  - { t: 0, part: sink-camp, amount: 1 }
+  - { t: 0, part: sink-shelters, amount: 1 }
   - { t: 0, part: sink-bridge-planks, amount: 0 }
   - { t: 0.124, part: sink-bridge-planks, amount: 0 }
   - { t: 0.2, part: sink-bridge-planks, amount: 1 }
