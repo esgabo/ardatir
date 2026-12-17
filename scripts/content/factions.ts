@@ -92,11 +92,23 @@ export function readArmies(C: FactionContext, file: string, v: unknown, ev: Even
     a.keyframes.forEach((k, j) => {
       const kw = `${what}.keyframes[${j}]`;
       if (!isObj(k) || typeof k.t !== 'number' || typeof k.x !== 'number' || typeof k.z !== 'number') { C.error(file, `${kw}: needs t, x, z`); return; }
-      C.keys(file, k, ['t', 'x', 'z', 'action'], kw);
+      C.keys(file, k, ['t', 'x', 'z', 'action', 'look', 'seat', 'table'], kw);
       if (k.t < lt || k.t < 0 || k.t > 1) C.error(file, `${kw}: t must rise from 0 to 1`);
       lt = k.t;
       if (k.action !== undefined && !(ARMY_ACTIONS as readonly string[]).includes(String(k.action))) C.error(file, `${kw}.action: one of ${ARMY_ACTIONS.join(', ')}`);
-      kfs.push({ t: k.t, x: k.x, z: k.z, ...k.action ? { action: k.action as ArmyAction } : {} });
+      // A sleeper at a table says where it is facing and how high its seat and table stand.
+      let asleep: Pick<ArmyKeyframe, 'look' | 'seat' | 'table'> = {};
+      if (k.action === 'sleeping') {
+        const look = k.look;
+        if (!isObj(look) || typeof look.x !== 'number' || typeof look.z !== 'number' || typeof k.seat !== 'number' || typeof k.table !== 'number') C.error(file, `${kw}: \`sleeping\` needs \`look: { x, z }\`, \`seat\` and \`table\``);
+        else {
+          if (!(k.table > k.seat)) C.error(file, `${kw}: \`table\` is above \`seat\``);
+          asleep = { look: { x: look.x, z: look.z }, seat: k.seat, table: k.table };
+        }
+      } else {
+        for (const key of ['look', 'seat', 'table']) if (k[key] !== undefined) C.error(file, `${kw}.${key}: only for \`sleeping\``);
+      }
+      kfs.push({ t: k.t, x: k.x, z: k.z, ...k.action ? { action: k.action as ArmyAction } : {}, ...asleep });
     });
     if (!kfs.length) C.error(file, `${what}: needs at least one keyframe`);
     // `fall` is where it goes down: on the spot it stood at the keyframe before, and nothing follows it.
@@ -112,6 +124,10 @@ export function readArmies(C: FactionContext, file: string, v: unknown, ev: Even
     if (a.scale !== undefined && scale === undefined) C.error(file, `${what}.scale: a number from 0.5 to 3`);
     // Ranks are a foot soldier's: a pack (wolves, wargs), a flight (eagles) and spiders are scattered, not drawn up.
     const kind = kinds.get(a.faction as string);
+    if (kfs.some((k) => k.action === 'sleeping')) {
+      if (a.size !== 'one' || a.unarmed !== true || (kind !== undefined && ['wolf', 'warg', 'eagle', 'spider'].includes(kind))) C.error(file, `${what}: a \`sleeping\` army is one unarmed person (\`size: one\`, \`unarmed: true\`)`);
+      if (kfs.length !== 1) C.error(file, `${what}: a \`sleeping\` army has exactly one keyframe (it stays asleep where it sits)`);
+    }
     const loose = kind !== undefined && ['wolf', 'warg', 'eagle', 'spider'].includes(kind);
     if (abreast !== undefined && (a.unarmed === true || a.size === 'one' || loose)) C.warn(file, `${what}.abreast: does nothing on ${a.unarmed === true ? 'an unarmed gathering' : a.size === 'one' ? 'a single creature' : kind === 'eagle' ? 'a flight' : 'a pack'}, which has no ranks`);
     armies.push({

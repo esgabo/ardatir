@@ -577,8 +577,11 @@ export interface Beast {
 /** `one` is a single creature (the spider Bilbo kills), drawn larger than a crowd's figure; the rest are blocks. */
 export const ARMY_SIZES = ['one', 'small', 'medium', 'large'] as const;
 export type ArmySize = (typeof ARMY_SIZES)[number];
-/** `fall`: on reaching the keyframe the army goes down where it stands and stays down (nothing may follow it). */
-export const ARMY_ACTIONS = ['idle', 'walk', 'run', 'fight', 'fall'] as const;
+/**
+ * `fall`: on reaching the keyframe the army goes down where it stands and stays down (nothing may follow it).
+ * `sleeping`: one unarmed person asleep on a seat at a table, head on their folded arms (#425).
+ */
+export const ARMY_ACTIONS = ['idle', 'walk', 'run', 'fight', 'fall', 'sleeping'] as const;
 export type ArmyAction = (typeof ARMY_ACTIONS)[number];
 /** Faction kinds a diorama has a look for (src/scene/armies.ts); any other kind is drawn as men, and the build warns. */
 export const ARMY_KINDS = ['elf', 'man', 'dwarf', 'goblin', 'orc', 'hobbit', 'wolf', 'warg', 'eagle', 'spider'] as const;
@@ -590,6 +593,11 @@ export interface ArmyKeyframe {
   x: number;
   z: number;
   action?: ArmyAction;
+  /** `sleeping` only: the point the sleeper faces (the table). */
+  look?: { x: number; z: number };
+  /** `sleeping` only: the seat's and the table top's height above the ground. */
+  seat?: number;
+  table?: number;
 }
 
 /** A faction's host or crowd on a diorama, drawn as a block of small figures in its colour; named characters keep their own tracks. */
