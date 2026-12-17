@@ -51,6 +51,8 @@ const CHAIR = { x: -0.05, z: 2.35 };
 
 /** The kit as packed: where the rock's floor and the stream's bed are (`terrain`). */
 let terrainAt: (x: number, z: number) => number;
+/** Each cell door as the kit has it: the ground its barred leaf stands on (`sink-door-*`, shut until a key hides it). */
+let doors: Map<string, THREE.Box3>;
 /** A barrel's footprint on the water in each clip, in barrel heights: how long (along its heading) and how wide. */
 let footprint: Record<'walk' | 'sit', { long: number; wide: number }>;
 
@@ -60,6 +62,9 @@ beforeAll(async () => {
   tile.updateMatrixWorld(true);
   const terrain: THREE.Object3D[] = [];
   tile.traverse((o) => { if (o.name === 'terrain') terrain.push(o); });
+  const names: string[] = [];
+  tile.traverse((o) => { if (o.name.startsWith('sink-door-')) names.push(o.name); });
+  doors = new Map(names.map((name) => [name, new THREE.Box3().setFromObject(tile.getObjectByName(name)!)]));
   const cask = fs.readFileSync(path.join(root, 'assets/props/barrel/barrel.glb'));
   const barrel = await parseModel(cask.buffer.slice(cask.byteOffset, cask.byteOffset + cask.byteLength) as ArrayBuffer);
   const measure = (clip: 'walk' | 'sit') => {
@@ -251,6 +256,61 @@ describe('the order of the action against the words (#426)', () => {
     const astride = track('bilbo').becomes!.find((b) => b.model === ASTRIDE)!.t;
     expect(astride).toBeGreaterThanOrEqual(passage('last'));
     expect(astride).toBeLessThan(passage('river'));
+  });
+});
+
+// The doors #293 added start shut; they were never keyed away here, so the dwarves walked out through them.
+describe('the cell doors (#426)', () => {
+  const OPEN_AT = 0.99;
+  const open = (part: string, t: number) => (kitAt(scene.kit, t).get(part) ?? 0) >= OPEN_AT;
+  /** The door of the cell a dwarf starts in: north or south of the passage, counted from the west. */
+  const doorOf = (id: string) => {
+    const p = at(id, 0);
+    return id === 'thorin' ? 'sink-door-thorin' : `sink-door-${p.z < -3.4 ? 'n' : 's'}${Math.floor((p.x - 0.7) / 0.8 + 0.5)}`;
+  };
+  /** Does the step from a to b go through the leaf's ground, a body's half-width to spare? */
+  const through = (box: THREE.Box3, a: { x: number; z: number }, b: { x: number; z: number }) => {
+    let lo = 0, hi = 1;
+    for (const k of ['x', 'z'] as const) {
+      const min = box.min[k] - 0.1, max = box.max[k] + 0.1, d = b[k] - a[k];
+      if (Math.abs(d) < 1e-9) { if (a[k] < min || a[k] > max) return false; continue; }
+      const [u, v] = [(min - a[k]) / d, (max - a[k]) / d].sort((m, n) => m - n);
+      lo = Math.max(lo, u);
+      hi = Math.min(hi, v);
+    }
+    return lo <= hi;
+  };
+
+  it('the kit has a shut door for every cell', () => {
+    expect([...doors.keys()].sort()).toEqual(DWARVES.map(doorOf).sort());
+  });
+
+  it('nobody passes a shut door', () => {
+    const passed: string[] = [];
+    for (const id of ['bilbo', ...DWARVES]) {
+      let before = at(id, 0);
+      for (const t of SAMPLES.slice(1)) {
+        const now = at(id, t);
+        for (const [part, box] of doors) if (!open(part, t) && through(box, before, now)) passed.push(`${id} through ${part}`);
+        before = now;
+      }
+    }
+    expect([...new Set(passed)]).toEqual([]);
+  });
+
+  it('each is opened in the passage that tells it, by Bilbo, as its dwarf is let out, and stays open', () => {
+    for (const id of DWARVES) {
+      const part = doorOf(id), box = doors.get(part)!;
+      const opened = first((t) => open(part, t));
+      expect(opened, `${part} opens`).toBeGreaterThanOrEqual(passage('barrels'));
+      expect(opened, `${part} opens`).toBeLessThan(passage('last'));
+      const middle = box.getCenter(new THREE.Vector3());
+      expect(apart(at('bilbo', opened), middle), `Bilbo is at ${part} as it opens`).toBeLessThan(1);
+      const left = first((t) => apart(at(id, t), at(id, 0)) > 0.3);
+      expect(left, `${id} comes out after his door opens`).toBeGreaterThanOrEqual(opened);
+      expect(left - opened, `and soon`).toBeLessThan(0.02);
+      for (const t of SAMPLES.filter((u) => u >= opened)) expect(open(part, t), `${part} stays open at ${t}`).toBe(true);
+    }
   });
 });
 
