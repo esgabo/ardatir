@@ -16,6 +16,8 @@
 //     oak and iron posts, so they are the colours their script states.
 //   * Lake-town's quarters, hall and bridge planks (#276, the hall rebuilt with its feast in #295): houses whose walls, posts and shutters are painted in
 //     the same palette as the flat piles, decks and boats round them, so they are the colours their script states.
+//   * the treasure hall's ground (#278): its gold lies beside flat gold coins and cups, so it is the colours
+//     its script states (its earth sides and lid are in the old tone, like every other tile's).
 //   * the secret door's leaves and the flake over its keyhole (#277): flush in a flat wall of the same colour.
 //   * Gollum's two moored boats: they swap with `gollum-boat.glb`, so they are the model's own hull colours.
 import fs from 'node:fs';
@@ -148,6 +150,14 @@ const BEFORE_410: Record<string, Record<string, Rgb>> = {
   'assets/kits/bree/prancing-pony.glb': {
     plinth: [0.0858, 0.0323, 0.0120],
     terrain: [0.0684, 0.1269, 0.0144],
+  },
+  'assets/kits/erebor/treasure-hall.glb': {
+    'cover-hall': [0.0470, 0.0402, 0.0292],
+    plinth: [0.0353, 0.0286, 0.0197],
+    // untuned: the cup and the mail are their flat metals' colours, the ground the stated gold and stone
+    'sink-cup': [0.5592, 0.3380, 0.1188],
+    'sink-mithril': [0.5244, 0.4633, 0.4020],
+    terrain: [0.2858, 0.1853, 0.1011],
   },
   'assets/kits/lake-town/lake-town.glb': {
     plinth: [0.0865, 0.0396, 0.0394],
