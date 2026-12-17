@@ -746,7 +746,6 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
   const AWAITING_STAGING = [
     'death-of-smaug', // #299
     'after-the-fire', // #300
-    'the-secret-door', // #296
   ];
 
   // The list is for what is off pace and nobody has retimed yet. When a staging issue does its event,

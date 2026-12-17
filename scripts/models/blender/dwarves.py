@@ -339,25 +339,55 @@ MAP = (0.46, 0.34)
 OFFERED = (0.82, -0.12)
 
 
+# Where the key meets the lock: how far ahead of him the hand is, and how high (the keyhole is 0.72
+# above the ground on the tile and Thorin is drawn 1.066 tall there, so 0.91 m on his 1.35 m).
+LOCK = (0.40, 0.915)
+# What a variant is called, per thing held.
+NAMES = {'sword': 'orcrist', 'map': 'map', 'pick': 'pick', 'key': 'key'}
+
+
+def held_parts(holds, j):
+    if holds == 'sword':
+        return carried.sword(j, 0.78)
+    if holds == 'map':
+        return carried.parchment(j, *MAP)
+    return carried.pick(j) if holds == 'pick' else carried.key(j)
+
+
+def held_clips(holds, table, d):
+    """The variant's clips: what the scene plays with the thing in hand."""
+    j, rig_bones = d.j, d.bones
+    if holds == 'sword':
+        return carried.clips(table, lambda fn: carried.showing(fn, j, rig_bones))
+    if holds == 'map':
+        return carried.clips(table, lambda fn: carried.holding(fn, j, rig_bones, MAP[0], *OFFERED))
+    if holds == 'pick':
+        made = carried.clips(table, lambda fn: carried.showing(fn, j, rig_bones), carried.PICK_CLIPS)
+        made['fight'] = (carried.PICK_SECONDS, carried.picking(table['fight'][1], j, rig_bones))
+        return made
+    made = carried.clips(table, lambda fn: carried.carrying(fn, j, rig_bones), carried.KEY_CLIPS)
+    made['fight'] = (carried.KEY_SECONDS, carried.turning(table['idle'][1], j, rig_bones, *LOCK))
+    return made
+
+
 def make(did, spec, holds=None):
-    """One dwarf; `holds` makes the variant with a sword or Thrór's map in his hands (carried.py)."""
+    """One dwarf; `holds` makes the variant with a sword, Thrór's map, a pick or a key (carried.py)."""
     lp.reset_scene()
     d = Dwarf(did, spec)
     name = did
     if holds:
-        name = f'{did}-{"orcrist" if holds == "sword" else "map"}'
+        name = f'{did}-{NAMES[holds]}'
         d.instrument = None
-        d.j = carried.joints(rig.joints_for(HEIGHT, spec['width']))
-        d.bones = carried.bones(rig.bones_for(None))
-        d.held = carried.sword(d.j, 0.78) if holds == 'sword' else carried.parchment(d.j, *MAP)
+        side = 'R' if holds == 'key' else 'L'
+        d.j = carried.joints(rig.joints_for(HEIGHT, spec['width']), side)
+        d.bones = carried.bones(rig.bones_for(None), side)
+        d.held = held_parts(holds, d.j)
     arm = base.build_armature(did, d.j, d.bones)
     mesh = d.build()
     base.bind(mesh, arm)
     table = rig.clips(HEIGHT, d.j, d.instrument)
-    if holds == 'sword':
-        table = carried.clips(table, lambda fn: carried.showing(fn, d.j, d.bones))
-    elif holds == 'map':
-        table = carried.clips(table, lambda fn: carried.holding(fn, d.j, d.bones, MAP[0], *OFFERED))
+    if holds:
+        table = held_clips(holds, table, d)
     made = base.make_clips(arm, table, d.j)
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
     blend = ROOT / 'assets' / 'characters' / did / f'{did}.blend'
@@ -396,7 +426,7 @@ def main():
         make_branch()
         return
     only = args[args.index('--only') + 1].split(',') if '--only' in args else list(DWARVES)
-    holds = args[args.index('--holds') + 1] if '--holds' in args else None
+    holds = args[args.index('--holds') + 1] if '--holds' in args else None   # sword, map, pick or key
     for did in only:
         make(did, DWARVES[did], holds)
 

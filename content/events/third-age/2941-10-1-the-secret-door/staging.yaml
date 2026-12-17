@@ -1,33 +1,35 @@
-# Scene brief (#245). The Hobbit ch. 11.
+# Scene brief (#245), as staged (#296). The Hobbit ch. 11.
 #
 # Tile: a hidden bay high on the western side of the Lonely Mountain: a floor of grass, walls of
 #   rock all round, a narrow ledge-path leading in, a flat smooth wall at the back with no sign of a
-#   door, a large grey stone in the grass, a low step of rock on the west side to sit on, and the
-#   dark tunnel behind the door once it opens (ch. 11).
+#   door, a large grey stone in the grass, a low sill of rock on the west side to sit on, and the
+#   dark doorway behind the door once it opens.
 #
 # Off the tile: the journey from Lake-town and the camp below are told. The burned land and the
-#   ruins of Dale are told as the camera looks out over the edge.
+#   ruins of Dale are told as the camera draws back over the slopes under the lip.
 #
-# Order: passage by passage.
-#   desolation: the company comes in along the ledge-path.
-#   bay: they find the bay and the grey stone.
-#   waiting: Thorin and others try the wall with picks and give up; Bilbo sits on the step looking
-#     west. Bofur and Bombur are not here: they stay at the camp below, off the tile.
-#   thrush: the thrush lands on the grey stone and cracks a snail on it; Bilbo watches.
-#   keyhole: the low sun breaks through, a red ray strikes the wall, a flake falls, the keyhole shows.
-#   door: Bilbo calls; Thorin runs with the key, turns it, and the dwarves push the door inward.
+# Order: passage by passage, as staged.
+#   desolation: the company comes up the ledge-path in single file, Thorin first.
+#   bay: they are in the hollow and look about at the wall and the stone.
+#   waiting: Thorin, Dwalin and Gloin strike the wall with picks and give up; the rest sit; Bilbo
+#     walks to the sill and sits looking west. Bofur and Bombur are not here: they stay at the camp
+#     below, off the tile.
+#   thrush: Bilbo comes back; the thrush flies in to the grey stone and knocks a snail on it.
+#   keyhole: the red ray strikes the wall, the flake falls, the keyhole shows, and Bilbo goes to it.
+#   door: Bilbo calls; Thorin runs with the key and turns it; Gloin, Balin, Oin, Dori and Fili go to
+#     the wall and the door swings inward.
 #
-# Hour: desolation and bay day; waiting day to evening; thrush evening; keyhole and door dusk, with
-#   the one red ray.
+# Hour: day for the first two passages, day to evening while they wait, evening into dusk for the
+#   thrush, dusk for the keyhole and the door, with the one red ray.
 #
-# Cast: bilbo (characters/bilbo/bilbo-travel.glb) and the dwarves (characters/<id>/<id>.glb,
-#   existing; bofur and bombur off the tile). Crowds: none. Props: the old thrush (to make, #267),
-#   its snail, picks, Thrór's key, the door and keyhole (kit).
+# Cast: bilbo (characters/bilbo/bilbo-travel.glb), eleven dwarves (characters/<id>/<id>.glb, with
+#   -pick and -key variants) and the thrush (characters/thrush/thrush-snail.glb, the snail in its
+#   bill). Crowds: none. The door, keyhole, flake, ray, stone and sill are the kit's.
 stage: diorama
 duration: 73
 set: kits/erebor/secret-door.glb   # the hidden bay (#277): scripts/models/blender/erebor_door.py
 # The door's four leaves all start shown: one stands at a time, swapped in an instant (two keys at one t).
-# The flake falls and the last ray lights at the keyhole. Timings are the placeholder's; #296 sets them.
+# The flake falls and the last ray lights at the keyhole; the key turns, and the leaf swings inward.
 # The hours of the brief: day, then evening for the thrush, dusk for the last light.
 light:
   - { t: 0, preset: day }
@@ -39,24 +41,65 @@ kit:
   - { t: 0, part: sink-door-a1, amount: 1 }
   - { t: 0, part: sink-door-a2, amount: 1 }
   - { t: 0, part: sink-door-open, amount: 1 }
-  - { t: 0.656, part: burn-ray, amount: 0 }
-  - { t: 0.656, part: burn-ray, amount: 1 }
-  - { t: 0.667, part: sink-flake, amount: 0 }
-  - { t: 0.673, part: sink-flake, amount: 1 }
-  - { t: 0.86, part: burn-ray, amount: 1 }
-  - { t: 0.86, part: burn-ray, amount: 0 }
-  - { t: 0.86, part: sink-door-shut, amount: 0 }
-  - { t: 0.86, part: sink-door-shut, amount: 1 }
-  - { t: 0.86, part: sink-door-a1, amount: 1 }
-  - { t: 0.86, part: sink-door-a1, amount: 0 }
-  - { t: 0.87, part: sink-door-a1, amount: 0 }
-  - { t: 0.87, part: sink-door-a1, amount: 1 }
-  - { t: 0.87, part: sink-door-a2, amount: 1 }
-  - { t: 0.87, part: sink-door-a2, amount: 0 }
-  - { t: 0.88, part: sink-door-a2, amount: 0 }
-  - { t: 0.88, part: sink-door-a2, amount: 1 }
-  - { t: 0.88, part: sink-door-open, amount: 1 }
-  - { t: 0.88, part: sink-door-open, amount: 0 }
+  - { t: 0.705, part: burn-ray, amount: 0 }
+  - { t: 0.705, part: burn-ray, amount: 1 }
+  - { t: 0.722, part: sink-flake, amount: 0 }
+  - { t: 0.728, part: sink-flake, amount: 1 }
+  - { t: 0.945, part: sink-door-shut, amount: 0 }
+  - { t: 0.945, part: sink-door-shut, amount: 1 }
+  - { t: 0.945, part: sink-door-a1, amount: 1 }
+  - { t: 0.945, part: sink-door-a1, amount: 0 }
+  - { t: 0.956, part: sink-door-a1, amount: 0 }
+  - { t: 0.956, part: sink-door-a1, amount: 1 }
+  - { t: 0.956, part: sink-door-a2, amount: 1 }
+  - { t: 0.956, part: sink-door-a2, amount: 0 }
+  - { t: 0.967, part: sink-door-a2, amount: 0 }
+  - { t: 0.967, part: sink-door-a2, amount: 1 }
+  - { t: 0.967, part: sink-door-open, amount: 1 }
+  - { t: 0.967, part: sink-door-open, amount: 0 }
+  - { t: 0.925, part: burn-ray, amount: 1 }
+  - { t: 0.925, part: burn-ray, amount: 0 }
+sound:   # a pick on the rock, the snail on the stone, the flake, and the door: each seen being made
+  - { t: 0.3778, cue: crack, gain: 0.6 }
+  - { t: 0.397, cue: crack, gain: 0.6 }
+  - { t: 0.4162, cue: crack, gain: 0.6 }
+  - { t: 0.4353, cue: crack, gain: 0.6 }
+  - { t: 0.4545, cue: crack, gain: 0.6 }
+  - { t: 0.5425, cue: knock, gain: 0.5 }
+  - { t: 0.5534, cue: knock, gain: 0.5 }
+  - { t: 0.5644, cue: knock, gain: 0.5 }
+  - { t: 0.5753, cue: knock, gain: 0.5 }
+  - { t: 0.5863, cue: knock, gain: 0.5 }
+  - { t: 0.5973, cue: knock, gain: 0.5 }
+  - { t: 0.6082, cue: knock, gain: 0.5 }
+  - { t: 0.6192, cue: knock, gain: 0.5 }
+  - { t: 0.6301, cue: knock, gain: 0.5 }
+  - { t: 0.6411, cue: knock, gain: 0.5 }
+  - { t: 0.723, cue: crack, gain: 0.9 }
+  - { t: 0.945, cue: door }
+  - { t: 0.956, cue: rumble, gain: 0.7 }
+camera:
+  - { t: 0, x: 2.6, z: 2.2, width: 9, portrait: 5.4 }          # the file coming up the path
+  - { t: 0.05, x: 2.4, z: 1.8, width: 9, portrait: 5.6 }
+  - { t: 0.11, x: -0.8, z: 0.2, width: 13, portrait: 6.5 }      # out over the edge: the burned land, Dale below
+  - { t: 0.161, x: 0, z: -1.6, width: 9.5, portrait: 5.4 }      # the hidden hollow, the wall and the stone
+  - { t: 0.30, x: 0, z: -2.0, width: 9, portrait: 5.2 }
+  - { t: 0.36, x: -0.2, z: -3.6, width: 6.6, portrait: 4.4 }     # the picks on the wall
+  - { t: 0.405, x: -0.2, z: -3.6, width: 6.6, portrait: 4.4 }
+  - { t: 0.44, x: -3.2, z: 0.2, width: 6, portrait: 2.8 }       # Bilbo on the step, looking west
+  - { t: 0.495, x: -3.2, z: 0.2, width: 6, portrait: 2.8 }
+  - { t: 0.53, x: -1.3, z: -2.8, width: 5, portrait: 2.3 }      # the thrush on the grey stone
+  - { t: 0.56, x: -1.3, z: -2.8, width: 5, portrait: 2.3 }
+  - { t: 0.62, x: -1.45, z: -2.7, width: 4.6, portrait: 2.4 }
+  - { t: 0.656, x: -0.6, z: -3.5, width: 5.4, portrait: 3.2 }    # the last light on the wall
+  - { t: 0.70, x: -0.2, z: -4.2, width: 4.8, portrait: 2.6 }     # the ray, the flake, the keyhole
+  - { t: 0.76, x: -0.2, z: -4.1, width: 4.8, portrait: 2.6 }
+  - { t: 0.801, x: -0.5, z: -3.4, width: 6, portrait: 4 }        # Bilbo calls
+  - { t: 0.83, x: 0.8, z: -2.9, width: 7, portrait: 4.6 }       # Thorin runs
+  - { t: 0.87, x: 0, z: -4.2, width: 4.6, portrait: 3.2 }        # the key in the lock
+  - { t: 0.915, x: 0, z: -4.2, width: 4.6, portrait: 3.2 }
+  - { t: 0.945, x: 0.3, z: -3.9, width: 6, portrait: 3.4 }       # they push, and the door swings
+  - { t: 1, x: 0.3, z: -3.8, width: 6.4, portrait: 3.6 }
 narration:
   desolation: 0
   bay: 0.161
@@ -73,115 +116,212 @@ tracks:
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
     keyframes:
-      - { t: 0, x: 4.26, z: 2.8, action: walk, thought: { en: "Burned and bare. And somewhere in there, a dragon.", es: "Todo quemado y pelado. Y por ahí dentro, un dragón." } }
-      - { t: 0.161, x: -0.23, z: -3.45, action: idle, thought: { en: "A grey stone against the wall. This must be the place.", es: "Una piedra gris junto a la pared. Este debe de ser el lugar." } }
-      - { t: 0.344, x: 1.52, z: -2.93, action: hide, thought: { en: "Someone ought to keep watching the west.", es: "Alguien tiene que seguir mirando al oeste." } }
-      - { t: 0.511, x: 0.43, z: -2.82, action: hide, thought: { en: "A thrush with a snail. Rather rude, tapping like that.", es: "Un zorzal con un caracol. Qué descaro, golpeando así." } }
-      - { t: 0.656, x: 0.94, z: -3.22, action: talk, thought: { en: "A keyhole! Thorin, Thorin, the key!", es: "¡Una cerradura! ¡Thorin, Thorin, la llave!" } }
-      - { t: 0.801, x: 3.14, z: -3.08, action: idle, thought: { en: "It is open. It is really open.", es: "Está abierta. Está de verdad abierta." } }
+      - { t: 0, x: 1.7367, z: 1.6208, action: idle }
+      - { t: 0.002, x: 1.7367, z: 1.6208, action: idle }
+      - { t: 0.0106, x: 1.4, z: 1.2, action: walk }
+      - { t: 0.03, x: 0.4727, z: 0.4118, action: walk, thought: { en: "Burned and bare. And somewhere in there, a dragon.", es: "Todo quemado y pelado. Y por ahí dentro, un dragón." } }
+      - { t: 0.0315, x: 0.4, z: 0.35, action: walk }
+      - { t: 0.0515, x: -0.6, z: -0.4, action: walk }
+      - { t: 0.0837, x: -1.9, z: -1.95, action: idle, look: { x: -1.1, z: -2.9 } }
+      - { t: 0.255, x: -1.9, z: -1.95, action: idle, look: { x: -1.1, z: -2.9 }, thought: { en: "A grey stone against the wall. This must be the place.", es: "Una piedra gris junto a la pared. Este debe de ser el lugar." } }
+      - { t: 0.348, x: -1.9, z: -1.95, action: idle }
+      - { t: 0.3738, x: -3.15, z: -0.5, action: walk }
+      - { t: 0.3927, x: -3.22, z: 0.9, action: idle, look: { x: -7, z: 0.9 } }
+      - { t: 0.3999, x: -3.7, z: 0.9, y: 0.036, action: sit, look: { x: -7, z: 0.9 } }
+      - { t: 0.43, x: -3.7, z: 0.9, y: 0.036, action: sit, look: { x: -7, z: 0.9 }, thought: { en: "Someone ought to keep watching the west.", es: "Alguien tiene que seguir mirando al oeste." } }
+      - { t: 0.516, x: -3.7, z: 0.9, y: 0.036, action: sit }
+      - { t: 0.5235, x: -3.15, z: 0.85, action: walk }
+      - { t: 0.5431, x: -3.05, z: -0.6, action: walk }
+      - { t: 0.5689, x: -2, z: -2.2, action: idle, look: { x: -1.1, z: -2.9 } }
+      - { t: 0.59, x: -2, z: -2.2, action: idle, look: { x: -1.1, z: -2.9 }, thought: { en: "A thrush with a snail. Rather rude, tapping like that.", es: "Un zorzal con un caracol. Qué descaro, golpeando así." } }
+      - { t: 0.732, x: -2, z: -2.2, action: idle, look: { x: 0.23, z: -4.8 } }
+      - { t: 0.735, x: -2, z: -2.2, action: idle }
+      - { t: 0.7539, x: -1.9, z: -3.6, action: walk }
+      - { t: 0.76, x: -1.4655, z: -3.7143, action: walk, thought: { en: "A keyhole. A tiny keyhole!", es: "Una cerradura. ¡Una cerradura diminuta!" } }
+      - { t: 0.7672, x: -0.95, z: -3.85, action: talk, look: { x: 0.23, z: -4.8 } }
+      - { t: 0.79, x: -0.95, z: -3.85, action: idle, look: { x: 0.23, z: -4.8 } }
+      - { t: 0.801, x: -0.95, z: -3.85, action: talk, look: { x: 2.45, z: -1.55 } }
+      - { t: 0.802, x: -0.95, z: -3.85, action: talk, look: { x: 2.45, z: -1.55 }, thought: { en: "Thorin! Thorin, the key!", es: "¡Thorin! ¡Thorin, la llave!" } }
+      - { t: 0.835, x: -0.95, z: -3.85, action: idle, look: { x: 0.3, z: -4.6 } }
+      - { t: 0.972, x: -0.95, z: -3.85, action: idle, look: { x: 0.3, z: -4.6 }, thought: { en: "It is open. It is really open.", es: "Está abierta. Está de verdad abierta." } }
   - characterId: thorin
+    becomes:
+      - { t: 0.3601, model: characters/thorin/thorin-pick.glb }
+      - { t: 0.47 }
+      - { t: 0.822, model: characters/thorin/thorin-key.glb }
+      - { t: 0.935 }
     keyframes:
-      - { t: 0, x: 5.55, z: 3.28, action: walk, thought: { en: "The Mountain. After all these years.", es: "La Montaña. Después de tantos años." } }
-      - { t: 0.161, x: 3.28, z: -1.67, action: idle }
-      - { t: 0.344, x: -4.29, z: -2.4, action: fight, thought: { en: "Open, curse you. Open.", es: "Ábrete, maldita. Ábrete." } }
-      - { t: 0.511, x: -3.6, z: -2.5, action: hide, thought: { en: "Dead end. Was it all for nothing?", es: "Un callejón sin salida. ¿Todo para nada?" } }
-      - { t: 0.62, x: -3.6, z: -2.5, action: hide }
-      - { t: 0.697, x: 0.23, z: -3.39, action: run }
-      - { t: 0.76, x: 0.52, z: -3.31, action: fight, thought: { en: "My father left me this key. Turn, I beg you.", es: "Mi padre me dejó esta llave. Gira, te lo ruego." } }
-      - { t: 0.801, x: 0.7, z: -3.04, action: fight }
+      - { t: 0, x: 0.8049, z: 0.6941, action: idle, thought: { en: "The Mountain. After all these years.", es: "La Montaña. Después de tantos años." } }
+      - { t: 0.002, x: 0.8049, z: 0.6941, action: idle }
+      - { t: 0.0105, x: 0.4, z: 0.35, action: walk }
+      - { t: 0.0364, x: 0.9, z: -1.2, action: walk }
+      - { t: 0.0713, x: 0.3, z: -3.3, action: idle, look: { x: 0.3, z: -5 } }
+      - { t: 0.348, x: 0.3, z: -3.3, action: idle }
+      - { t: 0.3591, x: 0.42, z: -4.05, action: idle, look: { x: 0.42, z: -5 } }
+      - { t: 0.3641, x: 0.42, z: -4.05, action: fight, look: { x: 0.42, z: -5 } }
+      - { t: 0.4, x: 0.42, z: -4.05, action: fight, look: { x: 0.42, z: -5 }, thought: { en: "Open, curse you. Open.", es: "Ábrete, maldita. Ábrete." } }
+      - { t: 0.455, x: 0.42, z: -4.05, action: idle }
+      - { t: 0.47, x: 0.42, z: -4.05, action: idle }
+      - { t: 0.472, x: 0.42, z: -4.05, action: idle }
+      - { t: 0.492, x: 1.3543, z: -2.8993, action: walk, thought: { en: "A dead end. Was it all for nothing?", es: "Un callejón sin salida. ¿Todo para nada?" } }
+      - { t: 0.5155, x: 2.45, z: -1.55, action: idle, look: { x: 0.3, z: -4.8 } }
+      - { t: 0.5215, x: 2.45, z: -1.55, y: -0.213, action: sit, look: { x: 0.3, z: -4.8 } }
+      - { t: 0.806, x: 2.45, z: -1.55, action: idle, look: { x: -0.95, z: -3.8 } }
+      - { t: 0.826, x: 2.45, z: -1.55, action: idle }
+      - { t: 0.8497, x: -0.07, z: -4.38, action: run, look: { x: 0.23, z: -4.8 } }
+      - { t: 0.8503, x: -0.07, z: -4.38, action: idle, look: { x: 0.23, z: -4.8 } }
+      - { t: 0.876, x: -0.07, z: -4.38, action: fight, look: { x: 0.23, z: -4.8 } }
+      - { t: 0.89, x: -0.07, z: -4.38, action: fight, look: { x: 0.23, z: -4.8 }, thought: { en: "My father left me this key. Turn, I beg you.", es: "Mi padre me dejó esta llave. Gira, te lo ruego." } }
+      - { t: 0.935, x: -0.07, z: -4.38, action: idle, look: { x: 0.23, z: -4.8 } }
   - characterId: balin
     keyframes:
-      - { t: 0, x: 4.05, z: 3.35, action: idle, thought: { en: "Dale in ruins. How did it come to this?", es: "Valle en ruinas. ¿Cómo hemos llegado a esto?" } }
-      - { t: 0.161, x: 1.83, z: -0.18, action: idle }
-      - { t: 0.344, x: -4.4, z: -3.61, action: fight }
-      - { t: 0.511, x: 2.03, z: -0.05, action: hide }
-      - { t: 0.656, x: 1.73, z: -0.03, action: idle }
-      - { t: 0.801, x: -3.75, z: -3.92, action: fight }
+      - { t: 0, x: 1.3077, z: 1.1216, action: idle }
+      - { t: 0.002, x: 1.3077, z: 1.1216, action: idle }
+      - { t: 0.021, x: 0.4, z: 0.35, action: walk }
+      - { t: 0.0365, x: 0.2, z: -0.6, action: walk }
+      - { t: 0.0604, x: -0.55, z: -1.9, action: idle, look: { x: -1.1, z: -2.9 } }
+      - { t: 0.09, x: -0.55, z: -1.9, action: idle, look: { x: -1.1, z: -2.9 }, thought: { en: "Dale in ruins. How did it come to this?", es: "Valle en ruinas. ¿Cómo hemos llegado a esto?" } }
+      - { t: 0.395, x: -0.55, z: -1.9, y: -0.21, action: sit, look: { x: -1.1, z: -2.9 } }
+      - { t: 0.878, x: -0.55, z: -1.9, action: idle, look: { x: 0.23, z: -4.8 } }
+      - { t: 0.9019, x: 0.1, z: -3.5, action: idle, look: { x: 0.4, z: -5 } }
   - characterId: dwalin
+    becomes:
+      - { t: 0.3534, model: characters/dwalin/dwalin-pick.glb }
+      - { t: 0.47 }
     keyframes:
-      - { t: 0, x: 4.67, z: 3.57, action: idle }
-      - { t: 0.161, x: 2, z: 0.79, action: idle, thought: { en: "The wall, the stone... it has to be here.", es: "La pared, la piedra... tiene que ser aquí." } }
-      - { t: 0.344, x: -1.75, z: -4.34, action: fight }
-      - { t: 0.511, x: 2.27, z: 0.55, action: hide }
-      - { t: 0.656, x: 2.78, z: 1.17, action: idle }
-      - { t: 0.801, x: -4.5, z: -2.56, action: fight }
+      - { t: 0, x: 2.149, z: 2.1362, action: idle }
+      - { t: 0.002, x: 2.149, z: 2.1362, action: idle }
+      - { t: 0.0211, x: 1.4, z: 1.2, action: walk }
+      - { t: 0.042, x: 0.4, z: 0.35, action: walk }
+      - { t: 0.0655, x: -1, z: -0.1, action: walk }
+      - { t: 0.1107, x: -3.1, z: -2, action: walk }
+      - { t: 0.1407, x: -2.4, z: -3.75, action: idle, look: { x: -2.4, z: -5 } }
+      - { t: 0.2, x: -2.4, z: -3.75, action: idle, look: { x: -2.4, z: -5 }, thought: { en: "The wall, the stone... it has to be here.", es: "La pared, la piedra... tiene que ser aquí." } }
+      - { t: 0.348, x: -2.4, z: -3.75, action: idle }
+      - { t: 0.3524, x: -2.4, z: -4.05, action: idle, look: { x: -2.4, z: -5 } }
+      - { t: 0.3574, x: -2.4, z: -4.05, action: fight, look: { x: -2.4, z: -5 } }
+      - { t: 0.455, x: -2.4, z: -4.05, action: idle }
+      - { t: 0.47, x: -2.4, z: -4.05, action: idle }
+      - { t: 0.472, x: -2.4, z: -4.05, action: idle }
+      - { t: 0.4858, x: -3.1, z: -3.3, action: idle, look: { x: -1.1, z: -2.9 } }
+      - { t: 0.4918, x: -3.1, z: -3.3, y: -0.216, action: sit, look: { x: -1.1, z: -2.9 } }
+      - { t: 0.874, x: -3.1, z: -3.3, action: idle, look: { x: 0.4, z: -4.8 } }
   - characterId: fili
     keyframes:
-      - { t: 0, x: 5.32, z: 3.92, action: idle }
-      - { t: 0.161, x: 1.24, z: 2.4, action: idle }
-      - { t: 0.344, x: -3.83, z: -1.73, action: fight }
-      - { t: 0.511, x: 0.84, z: 2.32, action: hide }
-      - { t: 0.656, x: 1.4, z: 2.53, action: idle }
-      - { t: 0.801, x: -0.7, z: -2.02, action: fight, thought: { en: "Everyone push! Together!", es: "¡Todos a empujar! ¡A la vez!" } }
+      - { t: 0, x: 2.9735, z: 3.1669, action: idle }
+      - { t: 0.002, x: 2.9735, z: 3.1669, action: idle }
+      - { t: 0.0217, x: 2.2, z: 2.2, action: walk }
+      - { t: 0.0422, x: 1.4, z: 1.2, action: walk }
+      - { t: 0.075, x: 2.4, z: -0.6, action: walk }
+      - { t: 0.106, x: 2.8, z: -2.5, action: idle, look: { x: 0.3, z: -4.8 } }
+      - { t: 0.403, x: 2.8, z: -2.5, y: -0.205, action: sit, look: { x: 0.3, z: -4.8 } }
+      - { t: 0.896, x: 2.8, z: -2.5, action: idle, look: { x: 0.23, z: -4.8 } }
+      - { t: 0.9077, x: 2.05, z: -2.9, action: idle, look: { x: 0.4, z: -5 } }
+      - { t: 0.94, x: 2.05, z: -2.9, action: idle, look: { x: 0.4, z: -5 }, thought: { en: "Everyone push! Together!", es: "¡Todos a empujar! ¡A la vez!" } }
   - characterId: kili
     keyframes:
-      - { t: 0, x: 6.9, z: 5.04, action: idle }
-      - { t: 0.161, x: 0.19, z: 3.54, action: idle }
-      - { t: 0.344, x: -0.1, z: -2.68, action: fight }
-      - { t: 0.511, x: -0.42, z: 3.58, action: hide }
-      - { t: 0.656, x: -0.02, z: 3.49, action: idle }
-      - { t: 0.801, x: -1.66, z: -2.23, action: fight }
+      - { t: 0, x: 3.4367, z: 3.6367, action: idle }
+      - { t: 0.002, x: 3.4367, z: 3.6367, action: idle }
+      - { t: 0.0118, x: 3, z: 3.2, action: walk }
+      - { t: 0.0323, x: 2.2, z: 2.2, action: walk }
+      - { t: 0.0527, x: 1.4, z: 1.2, action: walk }
+      - { t: 0.0766, x: 2.6, z: 0.3, action: walk }
+      - { t: 0.1016, x: 3.3, z: -1.1, action: idle, look: { x: 0.3, z: -4.8 } }
+      - { t: 0.411, x: 3.3, z: -1.1, y: -0.205, action: sit, look: { x: 0.3, z: -4.8 } }
+      - { t: 0.881, x: 3.3, z: -1.1, action: idle, look: { x: 0.4, z: -4.8 } }
   - characterId: dori
     keyframes:
-      - { t: 0, x: 3.79, z: 5.5, action: idle }
-      - { t: 0.161, x: -0.52, z: 2.01, action: idle }
-      - { t: 0.344, x: 0.63, z: -3.35, action: fight }
-      - { t: 0.511, x: -3.07, z: 2.41, action: hide }
-      - { t: 0.656, x: -1.42, z: 2.98, action: idle }
-      - { t: 0.801, x: -0.14, z: -3.06, action: fight }
+      - { t: 0, x: 3.9034, z: 4.1034, action: idle }
+      - { t: 0.002, x: 3.9034, z: 4.1034, action: idle }
+      - { t: 0.0224, x: 3, z: 3.2, action: walk }
+      - { t: 0.0428, x: 2.2, z: 2.2, action: walk }
+      - { t: 0.0632, x: 1.4, z: 1.2, action: walk }
+      - { t: 0.0841, x: 0.4, z: 0.35, action: walk }
+      - { t: 0.1028, x: 0.2, z: -0.8, action: walk }
+      - { t: 0.1267, x: 0.95, z: -2.1, action: idle, look: { x: 0.3, z: -4.8 } }
+      - { t: 0.419, x: 0.95, z: -2.1, y: -0.213, action: sit, look: { x: 0.3, z: -4.8 } }
+      - { t: 0.884, x: 0.95, z: -2.1, action: idle, look: { x: 0.23, z: -4.8 } }
+      - { t: 0.9049, x: 1.37, z: -3.55, action: idle, look: { x: 0.4, z: -5 } }
   - characterId: nori
     keyframes:
-      - { t: 0, x: 3.76, z: 4.7, action: idle }
-      - { t: 0.161, x: -2.22, z: 2.22, action: idle }
-      - { t: 0.344, x: 0.08, z: -3.95, action: fight }
-      - { t: 0.511, x: 0.46, z: 1.45, action: hide }
-      - { t: 0.656, x: -2.01, z: 1.38, action: idle }
-      - { t: 0.801, x: -0.51, z: -3.94, action: fight }
+      - { t: 0, x: 4.3261, z: 4.6049, action: idle }
+      - { t: 0.002, x: 4.3261, z: 4.6049, action: idle }
+      - { t: 0.0058, x: 4.2, z: 4.4, action: walk }
+      - { t: 0.0329, x: 3, z: 3.2, action: walk }
+      - { t: 0.0533, x: 2.2, z: 2.2, action: walk }
+      - { t: 0.0737, x: 1.4, z: 1.2, action: walk }
+      - { t: 0.0947, x: 0.4, z: 0.35, action: walk }
+      - { t: 0.105, x: -0.2, z: 0.6, action: walk }
+      - { t: 0.1478, x: -2.6, z: -0.6, action: idle, look: { x: -1.1, z: -2.9 } }
+      - { t: 0.427, x: -2.6, z: -0.6, y: -0.21, action: sit, look: { x: -1.1, z: -2.9 } }
+      - { t: 0.888, x: -2.6, z: -0.6, action: idle, look: { x: 0.4, z: -4.8 } }
   - characterId: ori
     keyframes:
-      - { t: 0, x: 5.14, z: 5.82, action: idle }
-      - { t: 0.161, x: -2.56, z: -0.68, action: idle }
-      - { t: 0.344, x: -3.41, z: -4.42, action: fight }
-      - { t: 0.511, x: -2.62, z: -0.75, action: hide }
-      - { t: 0.656, x: -2.35, z: -1.05, action: idle }
-      - { t: 0.801, x: 0.03, z: -4.3, action: fight }
+      - { t: 0, x: 4.672, z: 5.167, action: idle }
+      - { t: 0.002, x: 4.672, z: 5.167, action: idle }
+      - { t: 0.0164, x: 4.2, z: 4.4, action: walk }
+      - { t: 0.0434, x: 3, z: 3.2, action: walk }
+      - { t: 0.0638, x: 2.2, z: 2.2, action: walk }
+      - { t: 0.0843, x: 1.4, z: 1.2, action: walk }
+      - { t: 0.1052, x: 0.4, z: 0.35, action: walk }
+      - { t: 0.1196, x: -0.5, z: 0.3, action: walk }
+      - { t: 0.1388, x: -1.3, z: -0.6, action: idle, look: { x: -1.1, z: -2.9 } }
+      - { t: 0.435, x: -1.3, z: -0.6, y: -0.207, action: sit, look: { x: -1.1, z: -2.9 } }
+      - { t: 0.895, x: -1.3, z: -0.6, action: idle, look: { x: 0.4, z: -4.8 } }
   - characterId: oin
     keyframes:
-      - { t: 0, x: 5.49, z: 5.28, action: idle }
-      - { t: 0.161, x: -1.96, z: -0.99, action: idle }
-      - { t: 0.344, x: 0.58, z: -4.4, action: fight }
-      - { t: 0.511, x: -1.84, z: -1.25, action: hide }
-      - { t: 0.656, x: -1.94, z: -1.95, action: idle }
-      - { t: 0.801, x: 0.76, z: -4.37, action: fight }
+      - { t: 0, x: 5.0077, z: 5.7333, action: idle }
+      - { t: 0.002, x: 5.0077, z: 5.7333, action: idle }
+      - { t: 0.0025, x: 5, z: 5.7, action: walk }
+      - { t: 0.0269, x: 4.2, z: 4.4, action: walk }
+      - { t: 0.0539, x: 3, z: 3.2, action: walk }
+      - { t: 0.0744, x: 2.2, z: 2.2, action: walk }
+      - { t: 0.0948, x: 1.4, z: 1.2, action: walk }
+      - { t: 0.1157, x: 0.4, z: 0.35, action: walk }
+      - { t: 0.1278, x: 0.3, z: -0.4, action: idle, look: { x: 0.3, z: -4.8 } }
+      - { t: 0.443, x: 0.3, z: -0.4, y: -0.21, action: sit, look: { x: 0.3, z: -4.8 } }
+      - { t: 0.89, x: 0.3, z: -0.4, action: idle, look: { x: 0.23, z: -4.8 } }
+      - { t: 0.9305, x: 0.72, z: -3.3, action: idle, look: { x: 0.4, z: -5 } }
   - characterId: gloin
+    becomes:
+      - { t: 0.3559, model: characters/gloin/gloin-pick.glb }
+      - { t: 0.47 }
     keyframes:
-      - { t: 0, x: 2.92, z: 5.2, action: idle }
-      - { t: 0.161, x: -1.57, z: -2.29, action: idle }
-      - { t: 0.344, x: 1.44, z: -4.21, action: fight }
-      - { t: 0.511, x: -0.76, z: -1.7, action: hide, thought: { en: "Days of waiting. Was the key a joke?", es: "Días de espera. ¿Era la llave una broma?" } }
-      - { t: 0.656, x: -0.1, z: -1.35, action: idle }
-      - { t: 0.801, x: 1.67, z: -3.42, action: fight }
+      - { t: 0, x: 2.5612, z: 2.6516, action: idle }
+      - { t: 0.002, x: 2.5612, z: 2.6516, action: idle }
+      - { t: 0.0112, x: 2.2, z: 2.2, action: walk }
+      - { t: 0.0316, x: 1.4, z: 1.2, action: walk }
+      - { t: 0.0526, x: 0.4, z: 0.35, action: walk }
+      - { t: 0.0765, x: 1.7, z: -0.4, action: walk }
+      - { t: 0.1276, x: 1.8, z: -3.6, action: idle, look: { x: 1.8, z: -5 } }
+      - { t: 0.348, x: 1.8, z: -3.6, action: idle }
+      - { t: 0.3549, x: 1.95, z: -4.05, action: idle, look: { x: 1.95, z: -5 } }
+      - { t: 0.3599, x: 1.95, z: -4.05, action: fight, look: { x: 1.95, z: -5 } }
+      - { t: 0.455, x: 1.95, z: -4.05, action: idle }
+      - { t: 0.47, x: 1.95, z: -4.05, action: idle }
+      - { t: 0.472, x: 1.95, z: -4.05, action: idle }
+      - { t: 0.475, x: 2.1573, z: -3.9697, action: walk, thought: { en: "Days of waiting. Was the key a joke?", es: "Días de espera. ¿Era la llave una broma?" } }
+      - { t: 0.4944, x: 3.5, z: -3.45, action: idle, look: { x: -1.1, z: -2.9 } }
+      - { t: 0.5004, x: 3.5, z: -3.45, y: -0.21, action: sit, look: { x: -1.1, z: -2.9 } }
+      - { t: 0.872, x: 3.5, z: -3.45, action: idle, look: { x: 0.23, z: -4.8 } }
+      - { t: 0.907, x: 1.05, z: -4.1, action: idle, look: { x: 0.4, z: -5 } }
   - characterId: bifur
     keyframes:
-      - { t: 0, x: 4.32, z: 5.11, action: idle }
-      - { t: 0.161, x: -0.26, z: -2.52, action: idle }
-      - { t: 0.344, x: 2.71, z: -3.07, action: fight }
-      - { t: 0.511, x: 0.22, z: -1.88, action: hide }
-      - { t: 0.656, x: 0.09, z: -2.09, action: idle }
-      - { t: 0.801, x: 2.16, z: -4.16, action: fight }
-  - characterId: bofur
+      - { t: 0, x: 5.1561, z: 6.3764, action: idle }
+      - { t: 0.002, x: 5.1561, z: 6.3764, action: idle }
+      - { t: 0.0131, x: 5, z: 5.7, action: walk }
+      - { t: 0.0374, x: 4.2, z: 4.4, action: walk }
+      - { t: 0.0645, x: 3, z: 3.2, action: walk }
+      - { t: 0.0849, x: 2.2, z: 2.2, action: walk }
+      - { t: 0.1053, x: 1.4, z: 1.2, action: walk }
+      - { t: 0.1246, x: 1.9, z: 0.1, action: idle, look: { x: 0.3, z: -4.8 } }
+      - { t: 0.451, x: 1.9, z: 0.1, y: -0.21, action: sit, look: { x: 0.3, z: -4.8 } }
+      - { t: 0.902, x: 1.9, z: 0.1, action: idle, look: { x: 0.4, z: -4.8 } }
+  - characterId: thrush
+    model: characters/thrush/thrush-snail.glb   # with its snail (ch. 11)
     keyframes:
-      - { t: 0, x: 5.81, z: 5.84, action: idle }
-      - { t: 0.161, x: 2.29, z: -2.43, action: idle }
-      - { t: 0.344, x: 2.81, z: -4.33, action: fight }
-      - { t: 0.511, x: 1.39, z: -1.91, action: hide }
-      - { t: 0.656, x: 0.69, z: -1.54, action: idle }
-      - { t: 0.801, x: 2.52, z: -3.2, action: fight }
-  - characterId: bombur
-    keyframes:
-      - { t: 0, x: 6.9, z: 6.54, action: idle }
-      - { t: 0.161, x: 2.68, z: -0.33, action: idle }
-      - { t: 0.344, x: 3.47, z: -4.03, action: fight }
-      - { t: 0.511, x: 2.1, z: -1, action: hide }
-      - { t: 0.656, x: 2.17, z: -1.41, action: idle }
-      - { t: 0.801, x: 3.81, z: -3.6, action: fight }
+      - { t: 0, x: -10.0, z: -0.6, y: 2.6, action: idle }
+      - { t: 0.51, x: -10.0, z: -0.6, y: 2.6, action: idle }
+      - { t: 0.536, x: -1.1, z: -2.9, y: 0.32, action: fly }
+      - { t: 0.541, x: -1.1, z: -2.9, y: 0.32, action: fight, look: { x: -2.6, z: -1.6 } }
+      - { t: 0.651, x: -1.1, z: -2.9, y: 0.32, action: idle, look: { x: 0.23, z: -4.8 } }

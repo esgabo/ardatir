@@ -76,9 +76,9 @@ HEATHER = lp.material('heather', '#7a6a55', roughness=1.0)
 STEP_ROCK = lp.material('step_rock', '#948d82', roughness=1.0)
 # The band of light, three see-through layers from a wide faint one to a narrow core: (name, colour,
 # opacity, half-width at the high end, half-width at the keyhole).
-RAY = [('glow-fire-ray-outer', '#f08a50', 0.13, 0.30, 0.17), ('glow-fire-ray-mid', '#f59a5c', 0.17, 0.19, 0.11),
-       ('glow-fire-ray-core', '#ffb474', 0.24, 0.08, 0.05)]
-RIM = glow('glow-fire-keyhole', '#ffb04a', 1.3)
+RAY = [('glow-fire-ray-outer', '#e0301c', 0.14, 0.30, 0.17), ('glow-fire-ray-mid', '#e84026', 0.18, 0.19, 0.11),
+       ('glow-fire-ray-core', '#f45a34', 0.26, 0.08, 0.05)]
+RIM = glow('glow-fire-keyhole', '#ff4a26', 0.75)
 
 # --- the ground ----------------------------------------------------------------------------------
 
@@ -291,7 +291,7 @@ def ray():
     length = math.hypot(x1 - x0, y1 - y0)
     nx, ny = -(y1 - y0) / length, (x1 - x0) / length              # across the band
     for k, (name, colour, alpha, high, low) in enumerate(RAY):
-        mat = glow(name, colour, 0.35)
+        mat = glow(name, colour, 0.25)
         mat.node_tree.nodes.get('Principled BSDF').inputs['Alpha'].default_value = alpha
         mat.surface_render_method = 'BLENDED'
         sheet([(x0 + nx * high, y0 + ny * high), (x0 - nx * high, y0 - ny * high),
@@ -462,7 +462,7 @@ def main():
     objs += [walk_object(), decor, *leaves, flake()]
     tris = triangles(objs + [light])
 
-    mark = empty('fx-fire-ray', (*KEYHOLE, WALL_Z + 0.45))   # its glow belongs on the keyhole
+    mark = empty('fx-fire-ray', (*KEYHOLE, WALL_Z + 1.1))    # its glow on the keyhole, stood off so it does not burn the rock yellow
     mark.parent = light                       # a fire marker under a burn part is that part's own fire
     mark.matrix_parent_inverse = light.matrix_world.inverted()
 
