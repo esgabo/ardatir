@@ -7,3 +7,4 @@ summary:
   es: "Hijo de Carc, un cuervo anciano de la Colina del Cuervo y jefe de los cuervos de la Montaña, amigo de antiguo del pueblo de Thorin."
 color: "#3a3a42"
 scale: 0.5
+model: characters/roac/roac.glb
