@@ -24,6 +24,31 @@
 #   ori, oin, gloin, bifur, bofur, bombur (characters/<id>/<id>.glb), all existing. No crowd.
 #   Props: torches, the hoard, the Arkenstone, the coat of mail.
 stage: diorama
+set: kits/erebor/treasure-hall.glb
+grade: cave
+light:
+  - { t: 0, preset: night }
+  - { t: 0.494, preset: night }
+  - { t: 0.52, preset: firelight }
+reveal:
+  - { t: 0, cover: hall, amount: 1 }
+# The kit's parts start shown, its fires unlit: the cup is gone, the dragon's glow and smoke never lit; the
+# torches come with the company, Bilbo takes the stone, Thorin the mail, and day shows at the gate.
+kit:
+  - { t: 0, part: sink-cup, amount: 1 }
+  - { t: 0, part: sink-smoke, amount: 1 }
+  - { t: 0, part: sink-daylight, amount: 1 }
+  - { t: 0.872, part: sink-daylight, amount: 1 }
+  - { t: 0.872, part: sink-daylight, amount: 0 }
+  - { t: 0, part: sink-arkenstone, amount: 0 }
+  - { t: 0.42, part: sink-arkenstone, amount: 0 }
+  - { t: 0.42, part: sink-arkenstone, amount: 1 }
+  - { t: 0, part: sink-mithril, amount: 0 }
+  - { t: 0.694, part: sink-mithril, amount: 0 }
+  - { t: 0.694, part: sink-mithril, amount: 1 }
+  - { t: 0, part: burn-torches, amount: 0 }
+  - { t: 0.494, part: burn-torches, amount: 0 }
+  - { t: 0.494, part: burn-torches, amount: 1 }
 duration: 88
 narration:
   shut: 0
