@@ -10,8 +10,18 @@ import { buildContent } from '../scripts/content/build.ts';
 import { MODEL_BUDGETS } from '../scripts/content/models.ts';
 import { kitAt } from '../src/scene/kitState.ts';
 import { parseModel } from '../src/scene/models.ts';
+import { loadSet } from '../src/scene/sets.ts';
 
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
+// The set reads this kit from disk instead of the network.
+vi.mock('../src/scene/models', async (original) => {
+  const real = await original<typeof import('../src/scene/models')>();
+  const fs = await import('node:fs'), path = await import('node:path');
+  return { ...real, loadModel: () => {
+    const b = fs.readFileSync(path.join(import.meta.dirname, '../assets/kits/erebor/secret-door.glb'));
+    return real.parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
+  } };
+});
 
 const root = path.resolve(import.meta.dirname, '..');
 const details = buildContent(path.join(root, 'content')).details;
@@ -224,6 +234,18 @@ describe('the secret door kit', () => {
     for (const m of band) {
       expect(m.transparent).toBe(true);
       expect(m.opacity).toBeLessThan(0.5);
+    }
+  });
+
+  // Both are see-through, and the ray writes no depth: the shut leaf, a part that can sink and so drawn
+  // see-through too, painted over the ray wherever it crossed the door, ending it short of the keyhole.
+  it('draws the last ray after the leaf it lies on', async () => {
+    const set = await loadSet(SET);
+    const meshes = (name: string) => meshesUnder(set.object.getObjectByName(name)!);
+    const band = meshes('burn-ray').filter((m) => (m.material as THREE.Material).transparent);
+    expect(band.length).toBeGreaterThan(0);
+    for (const leaf of [...LEAVES, 'sink-flake'].flatMap(meshes)) {
+      for (const m of band) expect(m.renderOrder).toBeGreaterThan(leaf.renderOrder);
     }
   });
 

@@ -21,7 +21,7 @@ import { lightAt, LIGHTS } from '../src/scene/lighting.ts';
 import { parseModel, type Model } from '../src/scene/models.ts';
 import { FIGURE_HEIGHT, sitY } from '../src/scene/seats.ts';
 import { headingAt, modelAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
-import { loadCharacter, posedBy } from './helpers/model.ts';
+import { faces, loadCharacter, posedBy } from './helpers/model.ts';
 import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable, expectSeated } from './helpers/scene.ts';
 
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
@@ -42,6 +42,7 @@ const DWARVES = ['thorin', 'balin', 'dwalin', 'fili', 'kili', 'dori', 'nori', 'o
 const PICKERS = ['thorin', 'dwalin', 'gloin'];
 const pickModel = (id: string) => `data/models/characters/${id}/${id}-pick.glb`;
 const KEY_MODEL = 'data/models/characters/thorin/thorin-key.glb';
+const PUSH_MODEL = 'data/models/characters/thorin/thorin-push.glb';
 const SNAIL_MODEL = 'data/models/characters/thrush/thrush-snail.glb';
 
 const SAMPLES = Array.from({ length: 2001 }, (_, i) => i / 2000);
@@ -76,6 +77,10 @@ let ground: (x: number, z: number) => number;
 /** Every face of the kit that stands above what is walked on, as triangles. */
 let solids: { box: THREE.Box3; tri: THREE.Triangle }[];
 const models = new Map<string, Model>();
+/** The kit's tools that are part of the ground itself (wood and iron), each leaf of the door, and each striker's pick. */
+const tools: { box: THREE.Box3; tri: THREE.Triangle }[] = [];
+const leaves = new Map<string, THREE.Triangle[]>();
+const pickParts = new Map<string, { box: THREE.Box3; tri: THREE.Triangle }[]>();
 
 beforeAll(async () => {
   const bytes = fs.readFileSync(path.join(root, 'assets/kits/erebor/secret-door.glb'));
@@ -84,6 +89,24 @@ beforeAll(async () => {
   const g = heightField(tile.getObjectByName('terrain')!, tile.getObjectByName('walk')!);
   ground = (x, z) => g(x, z) ?? 0;
   solids = [];
+  const trisOf = (o: THREE.Mesh) => {
+    const pos = o.geometry.getAttribute('position'), index = o.geometry.index!;
+    return [...Array(index.count / 3)].map((_, i) => {
+      const v = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(pos, index.getX(i * 3 + k)).applyMatrix4(o.matrixWorld));
+      return { tri: new THREE.Triangle(v[0], v[1], v[2]), box: new THREE.Box3().setFromPoints(v) };
+    });
+  };
+  tile.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    const names: string[] = [];
+    for (let p: THREE.Object3D | null = o; p; p = p.parent) names.push(p.name);
+    const leaf = names.find((n) => n.startsWith('sink-door-'));
+    if (leaf) leaves.set(leaf.slice(10), [...(leaves.get(leaf.slice(10)) ?? []), ...trisOf(o).map((s) => s.tri)]);
+    const pick = names.find((n) => n.startsWith('sink-pick-'));
+    if (pick) pickParts.set(pick.slice(10), [...(pickParts.get(pick.slice(10)) ?? []), ...trisOf(o)]);
+    const material = (o.material as THREE.Material).name;
+    if (!leaf && !pick && /^(wood_dark|iron)/.test(material)) tools.push(...trisOf(o));
+  });
   tile.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
     for (let p: THREE.Object3D | null = o; p; p = p.parent) if (/^(terrain|walk|plinth|sink-|burn-)/.test(p.name)) return;
@@ -93,10 +116,16 @@ beforeAll(async () => {
       solids.push({ tri: new THREE.Triangle(v[0], v[1], v[2]), box: new THREE.Box3().setFromPoints(v) });
     }
   });
-  for (const [id, file] of [...PICKERS.map((p) => [p, `${p}-pick`]), ['thorin', 'thorin-key'], ['thrush', 'thrush-snail']]) {
-    models.set(file, await loadCharacter(id, file));
+  for (const t of SAMPLES) {
+    for (const id of ['bilbo', ...DWARVES, 'thrush']) {
+      const file = fileOf(id, t);
+      if (!models.has(file)) models.set(file, await loadCharacter(id, file));
+    }
   }
 });
+
+/** Which .glb a figure wears at t: its usual model where it has no other. */
+const fileOf = (id: string, t: number) => path.basename(wears(id, t) ?? `${id}.glb`, '.glb');
 
 /** A model's vertices where the figure is drawn at `t`, posed by `clip` at `f` of its length. */
 function placed(id: string, file: string, t: number, clip: string, f: number) {
@@ -109,6 +138,35 @@ function placed(id: string, file: string, t: number, clip: string, f: number) {
   }));
 }
 const PHASES = Array.from({ length: 24 }, (_, i) => i / 24);
+
+/** A figure's mesh as the site draws it at `t`, at `f` of the clip it plays. */
+interface Body { v: THREE.Vector3[]; bone: string[]; f: [number, number, number][]; box: THREE.Box3 }
+const poses = new Map<string, { p: THREE.Vector3; bone: string }[]>();
+const faceLists = new Map<string, [number, number, number][]>();
+function body(id: string, t: number, f: number): Body {
+  const p = at(id, t), h = heading(id, t), drawn = FIGURE_HEIGHT * scaleOf(id);
+  const feet = poseHeight(p, ground), file = fileOf(id, t), clip = p.action ?? 'idle';
+  const key = `${file} ${clip} ${f}`;
+  if (!poses.has(key)) poses.set(key, posedBy(models.get(file)!, clip, f).all.map((v) => ({ p: v.p.clone(), bone: v.bone })));
+  if (!faceLists.has(file)) faceLists.set(file, faces(models.get(file)!));
+  const c = Math.cos(h), s = Math.sin(h);
+  const v = poses.get(key)!.map(({ p: q }) => new THREE.Vector3(p.x + drawn * (q.x * c + q.z * s), feet + drawn * q.y, p.z + drawn * (q.z * c - q.x * s)));
+  return { v, bone: poses.get(key)!.map((q) => q.bone), f: faceLists.get(file)!, box: new THREE.Box3().setFromPoints(v) };
+}
+
+type Solid = { box: THREE.Box3; tri: THREE.Triangle };
+const trisIn = (b: Body, region: THREE.Box3): Solid[] => b.f.flatMap(([i, j, k]) => {
+  const box = new THREE.Box3().setFromPoints([b.v[i], b.v[j], b.v[k]]);
+  return box.intersectsBox(region) ? [{ box, tri: new THREE.Triangle(b.v[i], b.v[j], b.v[k]) }] : [];
+});
+const ray = new THREE.Ray(), hit = new THREE.Vector3();
+/** Whether an edge of one of `edges` passes through a face of `into`. */
+const pierces = (edges: Solid[], into: Solid[]) => edges.some(({ box, tri }) => into.some((s) => box.intersectsBox(s.box) && [[tri.a, tri.b], [tri.b, tri.c], [tri.c, tri.a]].some(([a, b]) => {
+  const length = a.distanceTo(b);
+  ray.set(a, b.clone().sub(a).normalize());
+  return ray.intersectTriangle(s.tri.a, s.tri.b, s.tri.c, false, hit) !== null && hit.distanceTo(a) <= length;
+})));
+const cross = (a: Solid[], b: Solid[]) => pierces(a, b) || pierces(b, a);
 
 describe('the cast', () => {
   it('is Bilbo, the eleven dwarves on the Mountain and the thrush; Bofur and Bombur stay at the camp below', () => {
@@ -173,7 +231,7 @@ describe('the rock will not open', () => {
 });
 
 describe('the thrush', () => {
-  const thrush = () => at('thrush', passage('thrush') + 0.035);
+  const thrush = () => at('thrush', passage('thrush') + 0.06);
 
   it('is away until its passage and on the grey stone soon after it begins', () => {
     for (const t of during(0, passage('thrush') - 0.01)) expect(onTile(at('thrush', t)), `at ${t}`).toBe(false);
@@ -182,7 +240,7 @@ describe('the thrush', () => {
   });
 
   it('carries a snail and knocks it on the stone', () => {
-    const knocking = during(passage('thrush'), passage('keyhole')).filter((t) => action('thrush', t) === 'fight');
+    const knocking = during(passage('thrush'), when('burn-ray', 1)).filter((t) => action('thrush', t) === 'fight');
     expect((knocking.length / 2000) * scene.durationSeconds, 'seconds of knocking').toBeGreaterThan(5);
     for (const t of knocking) {
       expect(wears('thrush', t)).toBe(SNAIL_MODEL);
@@ -225,7 +283,7 @@ describe('the keyhole', () => {
 
 describe('the door', () => {
   const shut = () => when('sink-door-shut', 1);
-  const turning = () => during(passage('door'), 1).filter((t) => action('thorin', t) === 'fight');
+  const turning = () => during(passage('door'), 1).filter((t) => action('thorin', t) === 'fight' && wears('thorin', t) !== PUSH_MODEL);
 
   it('starts with Bilbo calling, then Thorin running with the key', () => {
     expect(action('bilbo', passage('door') + 0.003)).toBe('talk');
@@ -258,7 +316,105 @@ describe('the door', () => {
   });
 });
 
+/** The dwarves with a hand on the leaf that stands at `t`. */
+function handsOnDoor(t: number): string[] {
+  const shown = ['shut', 'a1', 'a2', 'open'].find((a) => (kitAt(scene.kit, t).get(`sink-door-${a}`) ?? 0) === 0)!;
+  const leaf = leaves.get(shown)!;
+  return DWARVES.filter((id) => {
+    if (near(at(id, t), 0.42, WALL_Z) > 1.3) return false;
+    const b = body(id, t, 0);
+    const on = new THREE.Vector3();
+    return b.v.some((v, i) => /^hand/.test(b.bone[i]) && leaf.some((tri) => tri.closestPointToPoint(v, on).distanceTo(v) < 0.07));
+  });
+}
+
+describe('the dwarves push the door', () => {
+  const opening = () => when('sink-door-shut', 1);
+  it('has two or more with their hands on the leaf before it moves, and as it starts to', () => {
+    for (const t of during(opening() - 0.02, opening())) expect(handsOnDoor(t).length, `at ${t}`).toBeGreaterThanOrEqual(2);
+    const giving = (opening() + when('sink-door-a2', 0)) / 2;   // while the leaf stands at its first angle
+    expect(handsOnDoor(giving).length, `at ${giving}`).toBeGreaterThanOrEqual(2);
+  });
+
+  const eye = new THREE.Vector3(1, 1, 1).normalize();
+  const points = [...Array(8)].flatMap((_, i) => [...Array(10)].map((__, j) =>
+    new THREE.Vector3(0.09 + i * 0.096, 0.08 + j * 0.115, WALL_Z)));
+  /** The share of the doorway that somebody stands in front of, as the camera sees it. */
+  const hidden = (t: number) => {
+    const bodies = ['bilbo', ...DWARVES].map((id) => body(id, t, 0));
+    const triangles = bodies.flatMap((b) => b.f.map(([i, j, k]) => [b.v[i], b.v[j], b.v[k]]));
+    return points.filter((from) => {
+      ray.set(from, eye);
+      return triangles.some(([a, b, c]) => ray.intersectTriangle(a, b, c, false, hit) !== null);
+    }).length / points.length;
+  };
+  const gives = () => when('sink-door-a2', 0);
+
+  it('is not hidden by those pushing: their arms cross its edges, no more', () => {
+    for (const t of during(opening() - 0.02, gives()).filter((_, i) => i % 6 === 0)) {
+      expect(hidden(t), `share of the doorway hidden at ${t}`).toBeLessThanOrEqual(0.2);
+    }
+  });
+
+  it('is in sight as it swings open and after: nobody stands in front of the dark', () => {
+    for (const t of during(gives() + 0.004, 1).filter((_, i) => i % 6 === 0).concat(1)) {
+      expect(hidden(t), `share of the doorway hidden at ${t}`).toBeLessThanOrEqual(0.1);
+    }
+  });
+});
+
+describe('nobody passes through anybody or anything lying about', () => {
+  const figures = ['bilbo', ...DWARVES];
+  it('has no figure’s mesh through another’s at any of 1001 moments', () => {
+    const hits: string[] = [];
+    for (let n = 0; n <= 1000 && hits.length < 8; n++) {
+      const t = n / 1000;
+      const here = figures.filter((id) => onTile(at(id, t)));
+      const made = new Map<string, Body>();
+      const of = (id: string, f: number) => made.get(id + f) ?? made.set(id + f, body(id, t, f)).get(id + f)!;
+      for (let i = 0; i < here.length; i++) {
+        for (let j = i + 1; j < here.length; j++) {
+          const a = at(here[i], t), b = at(here[j], t);
+          if (near(a, b.x, b.z) > 0.6) continue;
+          const touching = [0, 0.25, 0.5, 0.75].some((f) => {
+            const x = of(here[i], f), y = of(here[j], f);
+            const region = x.box.clone().intersect(y.box);
+            return !region.isEmpty() && cross(trisIn(x, region), trisIn(y, region));
+          });
+          if (touching) hits.push(`${here[i]} and ${here[j]} at ${t} (${near(a, b.x, b.z).toFixed(2)} apart)`);
+        }
+      }
+    }
+    expect(hits).toEqual([]);
+  }, 120_000);
+
+  it('has no figure’s mesh through a pick lying in the grass', () => {
+    const hits = new Set<string>();
+    for (let n = 0; n <= 1000; n++) {
+      const t = n / 1000;
+      const lying = [...tools, ...PICKERS.flatMap((id) => (kitAt(scene.kit, t).get(`sink-pick-${id}`) ?? 0) === 0 ? pickParts.get(id) ?? [] : [])];
+      for (const id of figures) {
+        if (!onTile(at(id, t))) continue;
+        if (!lying.some((s) => Math.hypot(s.tri.a.x - at(id, t).x, s.tri.a.z - at(id, t).z) < 0.9)) continue;
+        const b = body(id, t, 0);
+        const region = lying.filter((s) => s.box.intersectsBox(b.box));
+        if (region.length && cross(region, trisIn(b, b.box))) hits.add(`${id} at ${t}`);
+      }
+    }
+    expect([...hits].slice(0, 8)).toEqual([]);
+  }, 120_000);
+});
+
 describe('the picks', () => {
+  it.each(PICKERS)('%s’s pick is in the hand or lying in the grass, one or the other at every moment', (id) => {
+    expect(pickParts.get(id)?.length, 'a pick of the kit for each').toBeGreaterThan(0);
+    for (const t of SAMPLES) {
+      const inHand = wears(id, t) === pickModel(id);
+      const lies = (kitAt(scene.kit, t).get(`sink-pick-${id}`) ?? 0) === 0;
+      expect(lies, `at ${t}, in hand ${inHand}`).toBe(!inHand);
+    }
+  });
+
   it('reach the wall with their points and no further, and nobody stands in the swing', () => {
     for (const id of PICKERS) {
       const t = SAMPLES.find((u) => u >= passage('waiting') && action(id, u) === 'fight')!;
@@ -330,7 +486,7 @@ describe('the camera', () => {
     ['the hollow found', passage('bay') + 0.1, ['bilbo', 'thorin', 'dwalin', 'gloin']],
     ['the strikers', passage('waiting') + 0.05, ['thorin', 'dwalin', 'gloin']],
     ['Bilbo on the step', passage('waiting') + 0.12, ['bilbo']],
-    ['the thrush lands', passage('thrush') + 0.04, ['thrush']],
+    ['the thrush lands', passage('thrush') + 0.065, ['thrush']],
     ['the thrush at work', passage('thrush') + 0.11, ['thrush']],
     ['the keyhole', passage('keyhole') + 0.13, ['bilbo']],
     ['Bilbo calls', passage('door') + 0.003, ['bilbo']],
@@ -392,12 +548,17 @@ describe('each thing happens as its words are said', () => {
     return n.t + (at / n.text.en.length) * (end - n.t);
   };
   const thorin = (act: string) => () => during(passage('door'), 1).find((t) => action('thorin', t) === act)!;
+  const onStone = (t: number) => near(at('thrush', t), STONE.x, STONE.z) < 0.1;
 
   it.each([
+    ['the thrush landing', 'thrush', 'landed', () => SAMPLES.find((t) => onStone(t) && action('thrush', t) !== 'fly')!],
+    ['the knocking', 'thrush', 'began knocking', () => SAMPLES.find((t) => action('thrush', t) === 'fight')!],
+    ['the knocking heard', 'thrush', 'began knocking', () => cues('knock')[0]],
     ['the ray', 'keyhole', 'A single ray', () => when('burn-ray', 1)],
     ['the flake', 'keyhole', 'a flake of stone', () => when('sink-flake', 1)],
     ['Thorin running', 'door', 'who ran', thorin('run')],
     ['the key in the lock', 'door', 'It fitted', thorin('fight')],
+    ['the push', 'door', 'pushed together', () => during(passage('door'), 1).find((t) => handsOnDoor(t).length >= 2)!],
     ['the door', 'door', 'a door swung', () => when('sink-door-shut', 1)],
   ])('%s: not ahead of its words, nor far behind', (_, id, phrase, seen) => {
     const late = seen() - said(id, phrase);
