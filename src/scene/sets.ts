@@ -294,7 +294,9 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
     const box = new THREE.Box3().setFromObject(o);
     const way = rnd([...o.name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0), 5) * Math.PI * 2;
     const axis = new THREE.Vector3(Math.cos(way), 0, Math.sin(way));
-    return { name: o.name, axis, height: box.max.y - box.min.y, move: mover(o, foot(box)), lean: new THREE.Quaternion() };
+    // A part with nothing drawn (a lamp alone) has no height to go down by: it only goes out.
+    const height = box.isEmpty() ? 0 : box.max.y - box.min.y;
+    return { name: o.name, axis, height, move: mover(o, box.isEmpty() ? at(o) : foot(box)), lean: new THREE.Quaternion() };
   });
 
   return {
