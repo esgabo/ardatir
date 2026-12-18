@@ -599,7 +599,7 @@ describe('Gandalf\'s mark and its words (#227)', () => {
  * held on the old takes' lengths for the passages whose words have not changed, and on the same
  * reading rate for the others.
  */
-const OLD_TAKES = ['guests-of-beorn', 'yule-at-beorns', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'spiders-of-mirkwood', 'welcome-at-lake-town', 'not-at-home', 'bilbo-meets-smaug', 'the-gathering-of-the-clouds'];
+const OLD_TAKES = ['guests-of-beorn', 'yule-at-beorns', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'spiders-of-mirkwood', 'welcome-at-lake-town', 'not-at-home', 'bilbo-meets-smaug', 'the-gathering-of-the-clouds', 'after-the-fire'];
 
 function oldTakesClock(e: EventDetail, lang: Lang) {
   const events = path.join(root, 'content/events/third-age');
@@ -773,7 +773,6 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
   // placeholder tracks, timed for no particular ground. The staging issue retimes them and takes
   // its event out of this list; nothing else leaves it.
   const AWAITING_STAGING = [
-    'after-the-fire', // #300
     'the-parley-at-the-gate', // #302
     'battle-of-five-armies', // #304
   ];
