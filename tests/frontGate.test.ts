@@ -10,8 +10,10 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { MODEL_BUDGETS } from '../scripts/content/models.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
+import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
 import { kitAt } from '../src/scene/kitState.ts';
 import { parseModel } from '../src/scene/models.ts';
+import { onTile, poseHeight, samplePose } from '../src/timeline.ts';
 
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
 
@@ -141,6 +143,19 @@ describe('the wall across the Gate', () => {
     expect(WALL.z1 - WALL.z0).toBeGreaterThanOrEqual(0.8);
   });
 
+  // A figure's height is the ground under it plus `y`: the river under the wall must not drop it.
+  it('takes a figure at its documented height on the stones, over the river too', () => {
+    const wrong: string[] = [];
+    for (const x of range(WALL.x0 + 0.05, WALL.x1 - 0.05, 0.1)) {
+      for (const z of range(WALL.z0 + 0.02, WALL.z1 - 0.02, 0.1)) {
+        const top = topOf(WALL_PARTS, x, z)!;
+        const feet = height(x, z) + CROWN;
+        if (Math.abs(top - feet) > 0.065) wrong.push(`${x.toFixed(2)},${z.toFixed(2)}: feet ${feet.toFixed(2)}, stone ${top.toFixed(2)}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
   it('closes the porch: no way through it above the water', () => {
     const open: number[] = [];
     for (const x of range(WALL.x0 + 0.1, WALL.x1 - 0.1, 0.1)) {
@@ -178,6 +193,20 @@ describe('the wall across the Gate', () => {
   });
 });
 
+describe('the fallen stones', () => {
+  it('are a heap, with no hole in its middle', () => {
+    const stones = meshesUnder(node('sink-rubble'));
+    const bare: string[] = [];
+    for (const x of range(3.1, 3.9, 0.2)) {
+      for (const z of range(-3.9, -3.5, 0.2)) {
+        const ray = new THREE.Raycaster(new THREE.Vector3(x, 3, z), new THREE.Vector3(0, -1, 0));
+        if (!ray.intersectObjects(stones, false).length) bare.push(`${x.toFixed(2)},${z.toFixed(2)}`);
+      }
+    }
+    expect(bare).toEqual([]);
+  });
+});
+
 describe('the water', () => {
   it('runs out of the door, under the wall and down the valley to the near edge', () => {
     const dry = along(RIVER).filter((p) => !(p.z > WALL.z0 && p.z < WALL.z1 && Math.abs(p.x - CULVERT_X) > 0.3))
@@ -206,6 +235,18 @@ describe('the water', () => {
     const walk = meshesUnder(node('walk'));
     const off = points.filter((p) => !new THREE.Raycaster(new THREE.Vector3(p.x, 5, p.z), new THREE.Vector3(0, -1, 0)).intersectObjects(walk, false).length);
     expect(off.map((p) => `${p.x.toFixed(2)},${p.z.toFixed(2)}`)).toEqual([]);
+  });
+
+  it('keeps the arms laid down off the trodden way', () => {
+    const points = along(LEDGE, 0.05);
+    const near = Math.min(...meshesUnder(node('sink-weapons')).flatMap((m) => {
+      const position = m.geometry.getAttribute('position');
+      return Array.from({ length: position.count }, (_, i) => {
+        const v = new THREE.Vector3().fromBufferAttribute(position, i).applyMatrix4(m.matrixWorld);
+        return Math.min(...points.map((p) => Math.hypot(p.x - v.x, p.z - v.z)));
+      });
+    }));
+    expect(near).toBeGreaterThan(0.32);        // the way is 0.3 to either side
   });
 
   it('lays the arms down beside the path and hangs the rope from the wall down to the ledge', () => {
@@ -246,6 +287,21 @@ describe('the spurs and the valley floor', () => {
     for (const x of [5.9, 6.4]) for (const z of [-4.6, -3.8]) expect(height(x, z), `${x},${z}`).toBeLessThan(0.85);
     expect(height(6.6, -0.5)).toBeGreaterThan(0.8);
     expect(Math.abs(height(6.4, 3.8))).toBeLessThan(0.15);
+  });
+
+  // A medium host is about 2.7 wide and 0.9 deep: the men and Dáin's dwarves stand on this spur.
+  it('has a level crest on the eastern spur, broad enough for two hosts side by side', () => {
+    const wrong: string[] = [];
+    for (const x of range(5.0, 6.8, 0.3)) {
+      for (const z of range(-1.6, 1.3, 0.29)) {
+        const y = height(x, z);
+        if (Math.abs(y - 1.3) > 0.12) wrong.push(`${x.toFixed(2)},${z.toFixed(2)}: ground ${y.toFixed(2)}`);
+        const ray = new THREE.Raycaster(new THREE.Vector3(x, 5, z), new THREE.Vector3(0, -1, 0));
+        if (!under(ray.intersectObjects(shown(), false)[0].object, 'terrain')) wrong.push(`${x.toFixed(2)},${z.toFixed(2)}: something stands on it`);
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(seen(range(5.0, 6.8, 0.6).flatMap((x) => [-1.4, -0.2, 1.0].map((z) => new THREE.Vector3(x, 1.9, z))))).toEqual([]);
   });
 
   it('leaves the valley floor and its far mouth open for the hosts', () => {
@@ -307,5 +363,77 @@ describe('the Gate as the three scenes stage it', () => {
       expect(a['sink-weapons'], `${t}`).toBe(1);
       expect(a['sink-rope'], `${t}`).toBe(1);
     }
+  });
+});
+
+// The kit is solid where it is built: nobody stays in the wall or in the rock. (groundStaging looks
+// for faces across a figure's middle, and the inside of a solid block has none.)
+describe('nobody inside the Gate', () => {
+  const samples = Array.from({ length: 1001 }, (_, i) => i / 1000);
+  const characters = new Map(built.index.characters.map((c) => [c.id, c]));
+  const FLANKS = [[WALL.x0, BREACH.x0], [BREACH.x1, WALL.x1]] as const;
+  const FOOTPRINTS: Record<string, readonly (readonly [number, number])[]> = {
+    'sink-wall-lower': FLANKS, 'sink-wall-crown': FLANKS,
+    'sink-breach-low': [[BREACH.x0, BREACH.x1]], 'sink-breach-up': [[BREACH.x0, BREACH.x1]],
+  };
+
+  /** Every track of every event while it stays put: at rest, or drifting as it fights. Passing through
+   *  on the way somewhere is the staging's own (#301, #302, #304). */
+  function* staying() {
+    for (const id of EVENTS) {
+      const e = event(id);
+      for (const track of e.tracks) {
+        for (const t of samples) {
+          const p = samplePose(track, t);
+          const fighting = track.keyframes.find((k) => k.t > t)?.action === 'fight';
+          if (!onTile(p) || (p.moving && !fighting)) continue;
+          const feet = poseHeight(p, height);
+          const at = kitAt(e.kit, t);
+          yield { id, track, t, p, feet, standing: PARTS.filter((part) => (at.get(part) ?? 0) < 0.99) };
+        }
+      }
+    }
+  }
+  const first = (wrong: Map<string, string>, key: string, what: string) => { if (!wrong.has(key)) wrong.set(key, what); };
+
+  it('nobody on the ground stays within a part of the wall that is shown', () => {
+    const wrong = new Map<string, string>();
+    for (const { id, track, t, p, feet, standing } of staying()) {
+      if (feet > CROWN - 0.1 || p.z <= WALL.z0 || p.z >= WALL.z1) continue;
+      const part = WALL_PARTS.find((w) => standing.includes(w) && FOOTPRINTS[w].some(([x0, x1]) => p.x > x0 && p.x < x1));
+      if (part) first(wrong, `${id}/${track.characterId}`, `${id}: ${track.characterId} ${p.action} at t=${t} (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) in ${part}`);
+    }
+    expect([...wrong.values()]).toEqual([]);
+  });
+
+  it('nobody stays buried in the rock', () => {
+    const materials = [...new Set(meshesUnder(tile).map((m) => m.material as THREE.Material))];
+    const sides = materials.map((m) => m.side);
+    materials.forEach((m) => { m.side = THREE.DoubleSide; });
+    // Inside a solid, some way out of it meets a face from behind.
+    const ways = [[0, 1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]].map((v) => new THREE.Vector3(...v));
+    const asked = new Map<string, string | undefined>();
+    const solids = new Map<string, THREE.Mesh[]>();
+    const buriedIn = (at: THREE.Vector3, standing: string[]) => {
+      const key = `${at.toArray().map((n) => n.toFixed(2))} ${standing}`;
+      if (!asked.has(key)) {
+        let meshes = solids.get(`${standing}`);
+        if (!meshes) solids.set(`${standing}`, meshes = shown(standing).filter((m) => !isWater(m) && !under(m, 'terrain') && !under(m, 'walk') && !under(m, 'plinth')));
+        asked.set(key, ways.map((way) => {
+          const hit = new THREE.Raycaster(at, way).intersectObjects(meshes!, false)[0];
+          const inside = hit && hit.face!.normal.clone().transformDirection(hit.object.matrixWorld).dot(way) > 0.05;
+          return inside ? ((hit.object as THREE.Mesh).material as THREE.Material).name : undefined;
+        }).filter(Boolean).slice(1)[0]);      // two ways out at least: an open sheet seen from behind is one
+      }
+      return asked.get(key);
+    };
+    const wrong = new Map<string, string>();
+    for (const { id, track, t, p, feet, standing } of staying()) {
+      const tall = FIGURE_HEIGHT * (characters.get(track.characterId)!.scale ?? 1);
+      const of = buriedIn(new THREE.Vector3(p.x, feet + 0.4 * tall, p.z), standing);
+      if (of) first(wrong, `${id}/${track.characterId}`, `${id}: ${track.characterId} ${p.action} at t=${t} (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) in ${of}`);
+    }
+    materials.forEach((m, i) => { m.side = sides[i]; });
+    expect([...wrong.values()]).toEqual([]);
   });
 });
