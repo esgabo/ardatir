@@ -578,8 +578,10 @@ def cells():
             xc = (x0 + x1) / 2
             y = base_height(xc, (edge + back) / 2)
             for xp in (x0,) + ((x1,) if k == 5 else ()):                  # partitions: a curb the camera sees over
-                bx((xp, y + CURB / 2, (edge + back) / 2), (JAMB, CURB, abs(edge - back)), CELL_STONE)
-                bx((xp, y + 0.7, edge), (JAMB, 1.4, 0.12), LAMP_IRON)                  # the jamb the door hangs from
+                # a little thinner than its jamb: iron and stone on one plane flicker as the camera moves
+                bx((xp, y + CURB / 2, (edge + back) / 2), (JAMB - 0.02, CURB, abs(edge - back)), CELL_STONE)
+                if xp < CELL_XS[-1] - 0.01:                                          # (Thorin's stone post is the last jamb)
+                    bx((xp, y + 0.7, edge), (JAMB, 1.4, 0.12), LAMP_IRON)              # the jamb the door hangs from
             # the back wall: tall behind the north row, a curb on the camera's side (the south row)
             wall_h = CURB if dirn < 0 else 1.3
             bx((xc, y + wall_h / 2, back + 0.04 * dirn * -1), (CELL_W, wall_h, 0.12), CELL_STONE)
@@ -614,7 +616,7 @@ def cells():
     into(shut)
     bx((xf, y + 0.61, -3.52), (0.08, 1.22, 0.74), OAK_DARK)
     for ry in (0.3, 0.85):
-        bx((xf - 0.03, y + ry, -3.52), (0.04, 0.07, 0.74), GRATE)
+        bx((xf - 0.03, y + ry, -3.52), (0.04, 0.07, 0.72), GRATE)                    # (inside the leaf's ends)
     bx((xf - 0.05, y + 0.6, -3.3), (0.03, 0.12, 0.1), LAMP_IRON)                     # the lock
     out_of()
     doors.append(painted_part('sink-door-thorin', shut, tuned=False))
