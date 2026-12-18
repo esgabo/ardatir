@@ -147,6 +147,10 @@ function over(t: number): (x: number, z: number) => number {
   return (x, z) => top(x, z) ?? -Infinity;
 }
 
+/** The highest thing the kit builds: nothing above it can be inside anything. */
+let ridge: number | undefined;
+const highest = () => (ridge ??= new THREE.Box3().setFromObject(tile).max.y);
+
 /** Smaug's faces, posed by `clip` at `f` of its length and placed as at t. */
 function dragon(t: number, clip: string, f: number) {
   const model = models.get('smaug')!, drawn = FIGURE_HEIGHT * scaleOf('smaug'), to = placement('smaug', t);
@@ -551,7 +555,7 @@ describe('the dragon over the roofs', () => {
     for (let t = 0; t < passage('fall') + 0.03; t += 0.004) {
       if (!onTile(at('smaug', t))) continue;
       const v = body('smaug', t), top = over(t);
-      const inside = v.filter((p) => p.y > WATER && p.y < top(p.x, p.z) - 0.05).length;
+      const inside = v.filter((p) => p.y > WATER && p.y < highest() && p.y < top(p.x, p.z) - 0.05).length;
       expect(inside / v.length, `of him is under a roof at ${t.toFixed(3)}`).toBeLessThan(0.002);
     }
   });
