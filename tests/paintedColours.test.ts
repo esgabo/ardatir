@@ -62,7 +62,7 @@ const BEFORE_410: Record<string, Record<string, Rgb>> = {
     'cover-tent': [0.1769, 0.1223, 0.0710],
     dale: [0.2646, 0.2244, 0.1639],
     plinth: [0.0536, 0.0426, 0.0292],
-    'sink-after': [0.4209, 0.3493, 0.2497],
+    'sink-after': [0.3975, 0.3325, 0.2488],
     terrain: [0.2778, 0.2497, 0.1501],
   },
   'assets/kits/erebor/front-gate.glb': {

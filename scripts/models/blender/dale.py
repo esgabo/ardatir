@@ -53,6 +53,9 @@ TENT_X0, TENT_X1, TENT_Z0, TENT_Z1 = 3.1, 5.1, -4.1, -1.9      # Thorin's tent
 TENT_WALL, TENT_RIDGE = 0.75, 1.5
 PALLET, PALLET_HALF, PALLET_TOP = (4.25, -3.0), (0.36, 0.76), 0.16
 ARMOUR = (4.75, -2.25)
+# The axe's blade, seen from above: its edge to the east with the notch in it, which the camera reads.
+AXE_HEAD = [(4.70, -3.58), (4.88, -3.70), (5.02, -3.56), (5.02, -3.52), (4.87, -3.45), (5.02, -3.38),
+            (5.02, -3.34), (4.88, -3.20), (4.70, -3.32)]
 
 RIVER = [(3.6, -7.0), (4.9, -5.6), (6.0, -3.6), (6.1, -0.8), (5.5, 1.8), (4.4, 3.8), (3.0, 5.2), (2.4, 7.0)]
 RIVER_Y, BED_Y = -0.04, -0.14
@@ -461,6 +464,43 @@ def litter(x, z, turn, blanket):
     bl((x - math.sin(turn) * 0.38, y + 0.1, z - math.cos(turn) * 0.38), (0.13, 0.05, 0.1), PILLOW, rot=Euler((0, 0, turn)).to_matrix())
 
 
+def slab(outline, y0, y1, mat):
+    """A flat thing lying down: the (x, z) `outline`, which may be notched, from y0 up to y1."""
+    bm = bmesh.new()
+    low = [bm.verts.new(P(x, y0, z)) for x, z in outline]
+    high = [bm.verts.new(P(x, y1, z)) for x, z in outline]
+    bm.faces.new(low)
+    bm.faces.new(high)
+    for k in range(len(outline)):
+        n = (k + 1) % len(outline)
+        bm.faces.new((low[k], low[n], high[n], high[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    add(bm, mat)
+
+
+def mail(x, z, turn):
+    """A coat of mail laid out: shoulders, short sleeves and a neck, dented over the breast."""
+    c, s = math.cos(turn), math.sin(turn)
+
+    def at(u, v):
+        return x + u * c - v * s, z + u * s + v * c
+
+    half = [(0.05, -0.17), (0.13, -0.14), (0.19, -0.03), (0.13, 0.02), (0.09, -0.04), (0.11, 0.19)]
+    slab([at(u, v) for u, v in half] + [at(-u, v) for u, v in reversed(half)] + [at(0.0, -0.11)], 0.03, 0.08, DENTED)
+    for u, v, r in ((-0.045, -0.04, 0.075), (0.05, -0.05, 0.05)):             # the breast, stove in on one side
+        bl((at(u, v)[0], 0.08, at(u, v)[1]), (r, 0.035, r), DENTED)
+    bx((at(0.0, 0.1)[0], 0.085, at(0.0, 0.1)[1]), (0.22, 0.02, 0.04), GOLD_TRIM, rot=turn)      # the belt
+
+
+def axe():
+    """Thorin's axe on the floor east of the pallet, its haft north and south and a bite out of its edge."""
+    slab(AXE_HEAD, 0.03, 0.075, STEEL)
+    x = AXE_HEAD[0][0] + 0.01
+    pole((x, 0.055, -3.66), (x, 0.055, -2.75), 0.032, SHAFT, sides=6)
+    bx((x, 0.065, -3.45), (0.08, 0.07, 0.24), DENTED)                          # the socket
+    bl((x, 0.055, -2.75), (0.05, 0.045, 0.05), GOLD_TRIM)
+
+
 def after():
     """What is there only after the battle: Thorin's pallet, arms and armour, the blanket, litters."""
     bucket = []
@@ -471,15 +511,12 @@ def after():
     bx((px_, PALLET_TOP / 2, pz), (2 * hx, PALLET_TOP - 0.02, 2 * hz), STRAW)
     bx((px_, PALLET_TOP - 0.01, pz + 0.12), (2 * hx + 0.03, 0.04, 2 * hz - 0.3), BLANKET)
     bl((px_, PALLET_TOP + 0.02, pz - hz + 0.1), (0.22, 0.06, 0.11), PILLOW)
-    # his dented mail and helm, and the axe with its notched blade, on the floor beside him (ch. 18)
+    # his dented mail and helm at the pallet's foot, and his notched axe along its open side (ch. 18)
     ax, az = ARMOUR
-    bx((ax + 0.06, 0.07, az - 0.04), (0.3, 0.09, 0.36), DENTED, taper=0.8, rot=0.4)
-    bx((ax + 0.06, 0.12, az - 0.04), (0.2, 0.02, 0.05), GOLD_TRIM, rot=0.4)
-    bl((ax - 0.08, 0.12, az + 0.2), (0.11, 0.1, 0.11), DENTED)
-    bx((ax - 0.08, 0.2, az + 0.2), (0.03, 0.04, 0.2), GOLD_TRIM, rot=0.9)
-    pole((ax - 0.2, 0.05, az - 0.35), (ax - 0.02, 0.05, az + 0.02), 0.022, SHAFT)
-    for k, (dx, dz) in enumerate(((-0.27, -0.33), (-0.19, -0.4))):     # two teeth of the blade, a notch between
-        bx((ax + dx, 0.05, az + dz), (0.07, 0.025, 0.1), STEEL, rot=1.1 + 0.15 * k)
+    mail(ax + 0.09, az - 0.11, 0.2)
+    bl((ax - 0.2, 0.1, az + 0.2), (0.11, 0.1, 0.11), DENTED)                   # the helm, with its crest
+    bx((ax - 0.2, 0.19, az + 0.2), (0.03, 0.04, 0.2), GOLD_TRIM, rot=0.9)
+    axe()
     # a blanket folded at the back of the sitting stone, hanging over it
     sx, sz = SEAT
     bx((sx - 0.2, SEAT_TOP + 0.005, sz - 0.06), (0.26, 0.022, 0.42), BLANKET_GREY, rot=0.35)
