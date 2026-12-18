@@ -585,6 +585,89 @@ describe('the dark', () => {
   });
 });
 
+// What is behind an unseen figure: he is drawn faint (#251), so only dark floor and shadow behind him
+// give him away. A ray runs on from each of his points, away from the camera, to the first thing
+// drawn there: the kit, or Smaug. Its own colour is what he is seen against (the light falls on both).
+describe('against the dark', () => {
+  const linear = (hex: string) => new THREE.Color(hex);
+  const luminance = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+  /** The kit as it is drawn at t: lids lifted off, sunk parts gone, fires apart. */
+  function drawnKit(t: number): THREE.Mesh[] {
+    const out: THREE.Mesh[] = [];
+    tile.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      for (let p: THREE.Object3D | null = o; p; p = p.parent) {
+        if (/^(cover-|burn-)/.test(p.name)) return;
+        if (p.name.startsWith('sink-') && sunk(p.name, t) >= 1) return;
+      }
+      out.push(o);
+    });
+    return out;
+  }
+  const caster = new THREE.Raycaster();
+  /** The mean brightness of what lies behind `points` at t, and the share of them with bright gold behind. */
+  function behind(points: THREE.Vector3[], t: number): { mean: number; bright: number } {
+    const meshes = drawnKit(t);
+    const s = body('smaug', t, 0);
+    const dragon = onTile(at('smaug', t)) ? trisIn(s, s.box) : [];
+    const colourOf = new Map(dragon.map((d) => [d.tri, luminance(linear(s.colour[s.v.indexOf(d.tri.a)]!))]));
+    const away = TO_CAMERA.clone().negate();
+    let sum = 0, bright = 0;
+    for (const p of points) {
+      caster.set(p.clone().addScaledVector(away, 0.02), away);
+      const wall = caster.intersectObjects(meshes, false)[0];
+      let lum = 0.01, far = wall?.distance ?? Infinity;
+      if (wall) {
+        const mesh = wall.object as THREE.Mesh, m = mesh.material as THREE.MeshStandardMaterial;
+        const c = m.color.clone(), corner = mesh.geometry.getAttribute('color');
+        if (corner) c.multiply(new THREE.Color(corner.getX(wall.face!.a), corner.getY(wall.face!.a), corner.getZ(wall.face!.a)));
+        lum = luminance(c);
+      }
+      for (const d of dragon) {
+        if (!caster.ray.intersectTriangle(d.tri.a, d.tri.b, d.tri.c, false, hit)) continue;
+        const distance = hit.distanceTo(caster.ray.origin);
+        if (distance < far) { far = distance; lum = colourOf.get(d.tri)!; }
+      }
+      sum += lum;
+      if (lum > 0.2) bright++;
+    }
+    return { mean: sum / points.length, bright: bright / points.length };
+  }
+  const every = (from: number, to: number, step: number) => Array.from({ length: Math.ceil((to - from) / step) }, (_, i) => from + i * step);
+  /** The moments at which what is behind those points of him is too bright to make him out. */
+  async function dim(points: (b: Body) => THREE.Vector3[], moments: number[]): Promise<string[]> {
+    const seen = new Map<string, ReturnType<typeof behind>>();
+    const out: string[] = [];
+    for (const t of moments) {
+      // a figure that stands still has the same thing behind it: look again only when something moved
+      const key = JSON.stringify([...['bilbo', 'smaug'].map((id) => [fileOf(id, t), action(id, t), at(id, t).x, at(id, t).z, heading(id, t)]), ['sink-cup', 'sink-smoke'].map((p) => sunk(p, t))]);
+      if (!seen.has(key)) {
+        await new Promise((r) => setImmediate(r));
+        seen.set(key, behind(points(body('bilbo', t, 0)), t));
+      }
+      const { mean, bright } = seen.get(key)!;
+      if (mean > 0.14 || bright > 0.2) out.push(`${t.toFixed(3)}: ${mean.toFixed(3)} behind, ${(bright * 100).toFixed(0)}% bright`);
+    }
+    return out;
+  }
+  const whole = (b: Body) => b.v.filter((_, i) => i % 9 === 0);
+  const cup = (b: Body) => b.v.filter((_, i) => b.bone[i] === 'prop');
+  // he may rise from the heap with it; a second later he is off the gold
+  const cupBeat = () => every(first((t) => wears('bilbo', t) === CUP_MODEL) + seconds(1), passage('rage'), 0.004);
+
+  it('has dark floor behind the cup in his hands, from a moment after he takes it', async () => {
+    expect(await dim(cup, cupBeat())).toEqual([]);
+  }, 120_000);
+
+  it('and behind him as he holds it', async () => {
+    expect(await dim(whole, cupBeat())).toEqual([]);
+  }, 120_000);
+
+  it('and behind him all through the bare patch, on his way to it and as he looks', async () => {
+    expect(await dim(whole, every(passage('patch'), passage('thrush'), 0.004))).toEqual([]);
+  }, 120_000);
+});
+
 // Where in the scene a phrase is said: its place in the passage's words, over the passage's span.
 describe('each thing happens as its words are said', () => {
   const said = (id: string, phrase: string) => {
@@ -599,7 +682,7 @@ describe('each thing happens as its words are said', () => {
     ['the stopping', 'courage', 'nearly turned back', () => first((t) => t >= passage('courage') && !at('bilbo', t).moving)],
     ['the walking on', 'courage', 'made himself keep walking', () => first((t) => t > passage('courage') + 0.02 && at('bilbo', t).moving)],
     ['the cup', 'hoard', 'took one great cup', () => first((t) => wears('bilbo', t) === CUP_MODEL)],
-    ['creeping back', 'hoard', 'crept back', () => first((t) => t > passage('hoard') && wears('bilbo', t) === CUP_MODEL && action('bilbo', t) === 'walk')],
+    ['creeping back', 'hoard', 'crept back', () => first((t) => t > passage('hoard') && wears('bilbo', t) === CUP_MODEL && action('bilbo', t) === 'walk' && near(at('bilbo', t), MOUTH.x, MOUTH.z) < 1)],
     ['the waking', 'rage', 'Smaug woke', () => first((t) => action('smaug', t) !== 'sleep')],
     ['the bursting out', 'rage', 'burst out', () => first((t) => action('smaug', t) === 'fly')],
     ['going down again', 'talk', 'went down again', () => first((t) => t > passage('talk') && action('bilbo', t) === 'walk')],
