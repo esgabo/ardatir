@@ -728,10 +728,10 @@ def lanterns():
 
 # The survivors' camp of ch. 14, on the western bank, clear of the trees and of the ways the figures
 # walk: (x, z, ridge direction, canvas). The first stand from the first morning along the bank's back;
-# the rest are put up during the march, east of the lane the hosts take north and behind it. None stands
-# so near the tile's edge that its lean, as it rises, shows past the cut side (#300).
+# the rest are put up during the march, east of where the hosts turn and march north. None stands so
+# near the tile's edge that its lean, as it rises, shows past the cut side (#300).
 CAMP = [(-6.36, 1.0, 'z', '#b3a27c'), (-6.36, 3.1, 'z', '#8f7a58'), (-6.36, 5.1, 'z', '#7d8578')]
-SHELTERS = [(-6.35, -5.0, 'z', '#a08c66'), (-4.2, -2.75, 'z', '#b3a27c'), (-4.2, -4.55, 'x', '#8f7a58')]
+SHELTERS = [(-4.2, -2.75, 'z', '#b3a27c'), (-4.2, -4.55, 'x', '#8f7a58')]
 CAMP_FIRES = [(-4.75, 1.7), (-4.75, 4.1)]
 # Boats drawn up on the shingle by the camp: (x, z, heading along the shore).
 DRAWN_UP = [(-3.95, 5.75, math.pi / 2 + 0.12), (-3.95, -6.1, math.pi / 2 - 0.2)]
