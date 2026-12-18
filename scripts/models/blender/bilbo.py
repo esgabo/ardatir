@@ -40,8 +40,9 @@ ROOT = Path(__file__).resolve().parents[3]
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 HOLDS = ARGS[ARGS.index('--holds') + 1] if '--holds' in ARGS else None   # stone, cup
 WEAR = ARGS[ARGS.index('--wear') + 1] if '--wear' in ARGS else None      # mithril
+HELD = '--held' in ARGS       # off his feet in Thorin's hands, kicking (#302)
 assert HOLDS in (None, 'stone', 'cup') and WEAR in (None, 'mithril'), (HOLDS, WEAR)
-LOOK = ARGS[ARGS.index('--look') + 1] if '--look' in ARGS else ('travel' if HOLDS or WEAR else 'home')
+LOOK = ARGS[ARGS.index('--look') + 1] if '--look' in ARGS else ('travel' if HOLDS or WEAR or HELD else 'home')
 assert LOOK in ('home', 'travel'), LOOK
 HEIGHT = 1.05
 HEAD_SCALE = 0.9
@@ -400,6 +401,16 @@ def build_mesh():
     return lp.finish('bilbo', build_parts())
 
 
+def pose_held(p, j):
+    """Held up by the waist with nothing under him: legs kicking in turn, hands at the grip."""
+    s = math.sin(2 * math.pi * p)
+    pose = {'spine': (-6, 0, 4 * s), 'chest': (-4, 0, 3 * s), 'neck': (4, 0, 0), 'head': (2, 0, -10 * s)}
+    for side, k, spread in (('L', s, -14), ('R', -s, 14)):
+        rig._leg(pose, side, -24 - 30 * k, 46 + 30 * k, toe=30, spread=spread)
+        rig._arm(pose, side, 8 + 10 * k, 84, out=30, twist=0, wrist=8)
+    return pose
+
+
 def variant_clips(table, joints, bones):
     """A variant keeps only the clips its scene plays (carried.py: each is bytes downloaded)."""
     if HOLDS == 'stone':
@@ -416,6 +427,9 @@ def variant_clips(table, joints, bones):
         table = {c: (table[c][0], by_handles(c, table[c][1])) for c in carried.CUP_CLIPS}
     elif WEAR:
         table = {c: table[c] for c in carried.MAIL_CLIPS}
+    elif HELD:
+        # the same whether he speaks, keeps still or is being lifted (`hide`)
+        table = rig.with_cloak({c: (0.9, pose_held) for c in ('idle', 'talk', 'hide')})
     return table
 
 
@@ -425,6 +439,8 @@ def main():
         name = f'bilbo-{HOLDS}'
     elif WEAR:
         name = f'bilbo-{WEAR}'
+    elif HELD:
+        name = 'bilbo-held'
     out = Path(ARGS[ARGS.index('--out') + 1]) if '--out' in ARGS else ROOT / 'out' / 'models' / f'{name}.glb'
     out.parent.mkdir(parents=True, exist_ok=True)
 
@@ -442,7 +458,7 @@ def main():
     rig.bind(mesh, arm)
     table = rig.clips(HEIGHT, joints)
     table = rig.with_cloak(table) if travel else table
-    if HOLDS or WEAR:
+    if HOLDS or WEAR or HELD:
         table = variant_clips(table, joints, bones)
     made = rig.make_clips(arm, table, joints)
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)

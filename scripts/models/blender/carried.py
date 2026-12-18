@@ -12,6 +12,8 @@ A bow is held at the side and drawn and loosed in `fight` (#301, Thorin at the G
 A torch and an axe are held up in the left hand (`showing`); a shirt of mail and the Arkenstone are
 held in both hands (`holding`), for the treasure hall (#298), as is the great two-handled cup Bilbo
 takes from under Smaug's nose (#297).
+At the parley (#302) Gandalf carries the Arkenstone in an iron-bound casket (`casket`, its lid and the
+stone seen only as he talks), and Thorin takes Bilbo by the waist with nothing in his hands (`seizing`).
 """
 
 import math
@@ -201,6 +203,67 @@ def arkenstone(j, width=ARKENSTONE_WIDTH, radius=0.12):
     centre = (g.x - (width / 2 - 0.02), g.y - 0.01, g.z + 0.015)
     stone = lp.blob(centre, (radius, radius * 0.92, radius * 1.1), subdiv=1, rotation=Euler((0.3, 0.2, 0.4)).to_matrix())
     return [lp.Part('arkenstone', stone, light, 'prop')]
+
+
+# --- the casket and the seizing -----------------------------------------------------------------
+
+CASKET_WIDTH = 0.34                     # between the hands on its two ends
+CASKET_BONES = ('casket_shut', 'casket_open', 'casket_stone')   # seen by clip: hobbit_rig.HELD_EXACT
+
+
+def casket_joints(j):
+    """`j` plus the casket's: the chest on `prop` at the left hand, its lid and the stone under it."""
+    out = joints(j)
+    grip = _hand(j)
+    for n in CASKET_BONES:
+        out[n], out[f'{n}_tip'] = grip, grip + Vector((0, -0.1, 0))
+    return out
+
+
+def casket_bones(rig_bones):
+    return {**bones(rig_bones), **{n: (n, f'{n}_tip', 'prop') for n in CASKET_BONES}}
+
+
+def casket(j, width=CASKET_WIDTH):
+    """A small iron-bound casket between the two hands: shut, or with its lid stood up at the back and
+    the Arkenstone shining in it."""
+    wood = lp.material('casket_wood', '#6b4426')
+    iron = lp.material('casket_iron', '#4a4d55', **lp.METAL)
+    light = _shining('arkenstone_light', '#f4f8ff', '#e4f0ff', 2.8)
+    g = j['prop']                                       # the left hand
+    c = Vector((g.x - (width / 2 - 0.02), g.y - 0.04, g.z))
+    w = width * 0.92
+
+    def box(x, y, z, size, mat, name, bone):
+        return lp.Part(name, lp.box((c.x + x, c.y + y, c.z + z), size), mat, bone)
+
+    parts = [box(0, 0, 0, (w, 0.17, 0.11), wood, 'casket', 'prop'),
+             box(0, 0, 0.082, (w + 0.01, 0.18, 0.05), wood, 'lid', 'casket_shut'),
+             box(0, 0.1, 0.14, (w + 0.01, 0.045, 0.18), wood, 'lid_up', 'casket_open')]
+    for sgn in (1, -1):
+        x = sgn * w * 0.3
+        parts += [box(x, 0, 0, (0.03, 0.18, 0.118), iron, 'band', 'prop'),
+                  box(x, 0, 0.082, (0.032, 0.192, 0.056), iron, 'lid_band', 'casket_shut'),
+                  box(x, 0.1, 0.14, (0.032, 0.055, 0.19), iron, 'lid_up_band', 'casket_open')]
+    stone = lp.blob((c.x, c.y - 0.01, c.z + 0.11), (0.085, 0.075, 0.09), subdiv=1,
+                    rotation=Euler((0.3, 0.2, 0.4)).to_matrix())
+    parts.append(lp.Part('arkenstone', stone, light, 'casket_stone'))
+    return parts
+
+
+def seizing(fn, j, rig_bones, width, forward, up):
+    """`fn` with both hands closed on somebody held out before him: `width` between them, `forward`
+    and `up` in arm lengths from the shoulders."""
+    arm = (j['shoulder.L'] - j['elbow.L']).length + (j['elbow.L'] - j['wrist.L']).length
+
+    def pose_fn(p, joints_):
+        pose = fn(p, joints_)
+        shoulder, _ = base.placed(pose, j, 'upper_arm.L', rig_bones)
+        for side, sgn in (('L', 1), ('R', -1)):
+            at = Vector((sgn * width / 2, shoulder.y - forward * arm, shoulder.z + up * arm))
+            _grip(pose, j, rig_bones, side, at, (sgn, 0.3, -0.5))
+        return pose
+    return pose_fn
 
 
 # --- the cup -----------------------------------------------------------------------------------
