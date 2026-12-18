@@ -3,6 +3,7 @@
 // and derives the lookups the cross-views need. See docs/DESIGN.md §4 and §8.
 
 import { GRADES } from '../../src/scene/grade.ts';
+import { SCAPES } from '../../src/sound/scape.ts';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -779,7 +780,7 @@ export function buildContent(contentDir: string): BuildResult {
     const s = r.staging;
     if (!s) continue;
     const sf = path.join(r.dir, 'staging.yaml');
-    keys(sf, s, ['stage', 'duration', 'narration', 'beats', 'tracks', 'beasts', 'armies', 'set', 'light', 'grade', 'camera', 'reveal', 'kit', 'sound'], 'staging');
+    keys(sf, s, ['stage', 'duration', 'narration', 'beats', 'tracks', 'beasts', 'armies', 'set', 'light', 'grade', 'scape', 'camera', 'reveal', 'kit', 'sound'], 'staging');
     const stage = String(s.stage) as StageKind;
     if (!STAGES.includes(stage)) R.error(sf, `stage: one of ${STAGES.join(', ')}`);
     if (!(typeof s.duration === 'number' && s.duration > 0)) R.error(sf, 'duration: seconds, a positive number');
@@ -929,6 +930,11 @@ export function buildContent(contentDir: string): BuildResult {
       if (typeof s.grade !== 'string' || !(s.grade in GRADES)) R.error(sf, `grade: one of ${Object.keys(GRADES).join(', ')}`);
       else grade = s.grade;
     }
+    let scape: string | undefined;
+    if (s.scape !== undefined) {
+      if (typeof s.scape !== 'string' || !Object.hasOwn(SCAPES, s.scape)) R.error(sf, `scape: one of ${Object.keys(SCAPES).join(', ')}`);
+      else scape = s.scape;
+    }
     let light: LightKey[] | undefined;
     if (s.light !== undefined) {
       light = [];
@@ -1051,7 +1057,7 @@ export function buildContent(contentDir: string): BuildResult {
     r.summary.audio.push(...rec.langs);
 
     r.summary.stage = stage;
-    const detail: EventDetail = { ...r.summary, stage, durationSeconds: Number(s.duration), narration, beats, tracks, ...beasts ? { beasts } : {}, ...armies ? { armies } : {}, ...set ? { set } : {}, ...light?.length ? { light } : {}, ...grade ? { grade } : {}, ...camera?.length ? { camera } : {}, ...reveal?.length ? { reveal } : {}, ...kit?.length ? { kit } : {}, ...sound?.length ? { sound } : {}, audioFiles, payload: [] };
+    const detail: EventDetail = { ...r.summary, stage, durationSeconds: Number(s.duration), narration, beats, tracks, ...beasts ? { beasts } : {}, ...armies ? { armies } : {}, ...set ? { set } : {}, ...light?.length ? { light } : {}, ...grade ? { grade } : {}, ...scape ? { scape } : {}, ...camera?.length ? { camera } : {}, ...reveal?.length ? { reveal } : {}, ...kit?.length ? { kit } : {}, ...sound?.length ? { sound } : {}, audioFiles, payload: [] };
     // Every URL in it was put on `copies` by the reader that returned it.
     detail.payload = eventPayload(detail, (c) => characters.find((x) => x.id === c)?.model, (src) => fs.statSync(copies.find((c) => c.to === src)!.from).size);
     if (r.summary.status === 'animated') {

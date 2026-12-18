@@ -129,6 +129,7 @@ light:                        # the look at each t, blended between; without it,
                               # firelight: dark but for the hearth (a set's `fx-fire`); feast: the same fire, the whole table lit
   - { t: 0.75, preset: dusk }   # lamps, windows and fires light up, fireflies come out
 grade: winter                 # optional: a grade from src/scene/grade.ts in place of the place's own (Yule's snow, cool)   # cave: Riddles in the Dark and the Goblin-town flight, the underground a little lifted
+scape: cave                   # optional: a scape from src/sound/scape.ts in place of the place's own (a tomb under a windy mountain)
 ```
 
 A track may give the character this event's own model, `model: characters/bilbo/bilbo-travel.glb` (next to `characterId`), instead of their usual one (`docs/MODELS.md`). `model: placeholder` draws the placeholder figure there, where the usual model would be wrong and the right one isn't made yet (Beorn in the battle, a bear). It may also give a second model the character turns into partway through:

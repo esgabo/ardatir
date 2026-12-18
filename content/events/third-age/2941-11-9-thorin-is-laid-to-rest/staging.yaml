@@ -7,30 +7,47 @@
 #   Fíli and Kíli are mourned but have no tomb shown, since the chapter tells none.
 #
 # Order: passage by passage.
-#   tomb: the bearers carry Thorin in, Dáin walking with them; he is laid in the tomb.
-#   stone: Bard steps up and lays the Arkenstone on his breast.
-#   sword: the Elvenking steps up and lays Orcrist on the tomb.
+#   tomb: two of the company bear Thorin in from the arch, one at his head and one at his feet, Dáin
+#     walking ahead; they stop behind the tomb and he is set down on it as the words lay him there.
+#   stone: the bearers draw back; Bard walks up with the Arkenstone in his hands and lays it on his
+#     breast.
+#   sword: the Elvenking walks up with Orcrist across his hands and sets it on the tomb.
 #   mourning: all stand still.
-#   dain: Dáin turns to the company as king; Bard receives his share.
-#   peace: the Elvenking, Bard and Dáin stand together; Bilbo looks homeward.
+#   dain: Dáin steps out before the company and speaks as king; Bard goes to the open chest, his
+#     share, and kneels by it.
+#   peace: the Elvenking, Bard and Dáin stand together by the chest; Bilbo looks west.
 #
-# Hour: underground throughout, torchlight (`firelight`).
+# Hour: underground throughout. The brief asked for `firelight`, but under the cave grade it leaves
+#   faces dark, so it is the warmer `feast`, as at the hoard (#297, #298). The sound is a cave's
+#   (`scape`), not the Mountain's windy slopes.
 #
-# Cast: thorin (existing, lying, #255), bilbo (characters/bilbo/bilbo-travel.glb), bard (to make,
-#   #259), thranduil (to make, #258), dain (to make, #262). Crowd: the rest of the company and
-#   mourners. Props: the Arkenstone, Orcrist, torches, treasure. Kit: Thorin's tomb (#279).
+# Cast: thorin (lying throughout: carried `lie` to `lie`, so he never falls into it), bilbo
+#   (characters/bilbo/bilbo-travel.glb), bard (holding the stone until it is laid: bard-stone.glb),
+#   thranduil (bearing Orcrist: thranduil-orcrist.glb), dain. Crowd: six of the company as block
+#   figures (two bearers, four mourners). Props: the Arkenstone, Orcrist, torches, treasure.
 stage: diorama
 duration: 57
-# The tomb chamber (#279, erebor_hall.py --tomb). The brief asks for torchlight; `firelight` under the
-# cave grade leaves a face dark, so it is the warmer `feast`, as at the hoard (#297, #298). The camera,
-# the walks and who stands where are the staging issue's (#306); these hold the tomb and its two gifts.
+# The tomb chamber (#279, erebor_hall.py --tomb).
 set: kits/erebor/thorins-tomb.glb
 grade: cave
+scape: cave   # deep under the Mountain, not on its windy slopes (#306)
 light:
   - { t: 0, preset: feast }
+# Calm: it follows the bier in, holds close on the tomb for the gifts, and opens to the east as the
+# king shares out the treasure. `portrait` is what a phone holds.
 camera:
-  - { t: 0, x: 0.2, z: -1.3, width: 7, portrait: 4.6 }
-kit:   # the Arkenstone on his breast and Orcrist on the tomb, each once it has been laid there
+  - { t: 0, x: 1.3, z: -3.3, width: 7.5, portrait: 6.2 }
+  - { t: 0.035, x: 0.9, z: -3.1, width: 7.5, portrait: 6.0 }
+  - { t: 0.1, x: 0, z: -1.9, width: 6, portrait: 4.6 }
+  - { t: 0.19, x: 0, z: -1.9, width: 5.5, portrait: 4.2 }
+  - { t: 0.36, x: 0.2, z: -1.7, width: 5.5, portrait: 4.2 }
+  - { t: 0.56, x: 0.1, z: -1.7, width: 5.5, portrait: 4.4 }
+  - { t: 0.62, x: -0.3, z: -1.5, width: 7, portrait: 5 }
+  - { t: 0.672, x: -0.1, z: -1.4, width: 7, portrait: 5 }
+  - { t: 0.77, x: 1.7, z: -0.9, width: 7.5, portrait: 5.8 }
+  - { t: 0.86, x: 1.7, z: -0.2, width: 7.8, portrait: 6.2 }
+  - { t: 1, x: 1.4, z: -0.6, width: 8, portrait: 6.4 }
+kit:   # the Arkenstone on his breast and Orcrist on the tomb, each in the instant the giver's hands leave it
   - { t: 0, part: sink-arkenstone, amount: 1 }
   - { t: 0.2, part: sink-arkenstone, amount: 1 }
   - { t: 0.2, part: sink-arkenstone, amount: 0 }
@@ -38,8 +55,8 @@ kit:   # the Arkenstone on his breast and Orcrist on the tomb, each once it has 
   - { t: 0.2, part: sink-stonelight, amount: 1 }
   - { t: 0.2, part: sink-stonelight, amount: 0 }
   - { t: 0, part: sink-orcrist, amount: 1 }
-  - { t: 0.36, part: sink-orcrist, amount: 1 }
-  - { t: 0.36, part: sink-orcrist, amount: 0 }
+  - { t: 0.34, part: sink-orcrist, amount: 1 }
+  - { t: 0.34, part: sink-orcrist, amount: 0 }
 narration:
   tomb: 0
   stone: 0.145
@@ -52,42 +69,100 @@ beats:
   stone: 0.145
   sword: 0.296
   dain: 0.672
+# The company (#306): two bear him in, one at his head and one at his feet, and set him down on the
+# tomb from behind it; then they stand back with four more, mourning.
+armies:
+  - faction: thorins-company   # at his head
+    size: one
+    unarmed: true
+    scale: 0.82
+    keyframes:
+      - { t: 0, x: 1.98, z: -4.2 }
+      - { t: 0.035, x: 0.48, z: -3.55, action: walk }
+      - { t: 0.057, x: -0.72, z: -3.4, action: walk }
+      - { t: 0.076, x: -0.72, z: -2.45, action: walk }
+      - { t: 0.13, x: -0.72, z: -2.45 }
+      - { t: 0.155, x: -1.1, z: -3.55, action: walk }
+  - faction: thorins-company   # at his feet
+    size: one
+    unarmed: true
+    scale: 0.82
+    keyframes:
+      - { t: 0, x: 3.42, z: -4.2 }
+      - { t: 0.035, x: 1.92, z: -3.55, action: walk }
+      - { t: 0.057, x: 0.72, z: -3.4, action: walk }
+      - { t: 0.076, x: 0.72, z: -2.45, action: walk }
+      - { t: 0.13, x: 0.72, z: -2.45 }
+      - { t: 0.165, x: 1.2, z: -4.1, action: walk }
+  - { faction: thorins-company, size: one, unarmed: true, scale: 0.82, keyframes: [{ t: 0, x: -3.5, z: -3.2 }] }
+  - { faction: thorins-company, size: one, unarmed: true, scale: 0.82, keyframes: [{ t: 0, x: -3.7, z: -1.9 }] }
+  - { faction: thorins-company, size: one, unarmed: true, scale: 0.82, keyframes: [{ t: 0, x: -3.6, z: -0.6 }] }
+  - { faction: thorins-company, size: one, unarmed: true, scale: 0.82, keyframes: [{ t: 0, x: -3.8, z: 0.7 }] }
 tracks:
   - characterId: thorin
     keyframes:
-      # laid on the tomb, head to the west: `y` is the tomb's top over the dais step under it
-      - { t: 0, x: 0, z: -1.75, y: 0.36, action: lie, look: { x: -3, z: -1.75 } }
+      # Carried in level, head to the west (`look` on the first key only: a carried sleeper keeps the
+      # way they lay), lifted over the dais and laid on the tomb: `y` is over the ground under him, and
+      # the tomb's top is 0.36 over the dais step beneath it.
+      - { t: 0, x: 2.7, z: -4.2, y: 0.62, action: lie, look: { x: -6.9, z: -4.2 } }
+      - { t: 0.035, x: 1.2, z: -3.55, y: 0.62, action: lie }
+      - { t: 0.057, x: 0, z: -3.4, y: 0.62, action: lie }
+      - { t: 0.076, x: 0, z: -2.45, y: 0.46, action: lie }
+      - { t: 0.106, x: 0, z: -1.75, y: 0.36, action: lie }
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
     keyframes:
-      - { t: 0, x: 2.6, z: -4.2, action: walk, thought: { en: "I should like to follow him as far as I can.", es: "Quisiera acompañarlo hasta donde pueda." } }
-      - { t: 0.102, x: -2.4, z: -1.6, action: walk }
-      - { t: 0.145, x: -2.4, z: -1.6, action: idle, look: { x: 0, z: -1.6 } }
-      - { t: 0.579, x: -2.5, z: -1.8, action: idle, look: { x: 0, z: -1.8 }, thought: { en: "Good-bye, Thorin. Rest well.", es: "Adiós, Thorin. Descansa bien." } }
-      - { t: 0.672, x: -2.4, z: 0.6, action: walk }
-      - { t: 0.858, x: -2.2, z: 1.2, action: idle, look: { x: 3, z: 4 }, thought: { en: "Peace at last. I think it is time to go home.", es: "Por fin hay paz. Creo que es hora de volver a casa." } }
+      - { t: 0, x: -2.7, z: 0.9, action: idle, look: { x: 1, z: -3 }, thought: { en: "I should like to follow him as far as I can.", es: "Quisiera acompañarlo hasta donde pueda." } }
+      - { t: 0.078, x: -2.7, z: 0.9, action: walk }
+      - { t: 0.108, x: -2.3, z: -0.5, action: idle, look: { x: 0, z: -1.7 } }
+      - { t: 0.579, x: -2.3, z: -0.5, action: idle, look: { x: 0, z: -1.7 }, thought: { en: "Good-bye, Thorin. Rest well.", es: "Adiós, Thorin. Descansa bien." } }
+      # as the king shares out the treasure he comes round to the others, and looks west
+      - { t: 0.73, x: -2.3, z: -0.5, action: walk }
+      - { t: 0.755, x: -1.6, z: 1.0, action: walk }
+      - { t: 0.801, x: 0.9, z: 1.3, action: idle, look: { x: 3.7, z: -0.8 } }
+      - { t: 0.858, x: 0.9, z: 1.3, action: idle, look: { x: -7, z: 1.3 }, thought: { en: "Peace at last. I think it is time to go home.", es: "Por fin hay paz. Creo que es hora de volver a casa." } }
   - characterId: bard
+    model: characters/bard/bard.glb
+    becomes: [{ t: 0, model: characters/bard/bard-stone.glb }, { t: 0.2 }]
     keyframes:
-      - { t: 0, x: -3.6, z: -3.4, action: walk }
-      - { t: 0.145, x: -0.85, z: -2.35, action: talk, look: { x: -0.2, z: -1.7 }, thought: { en: "Take the Arkenstone, king. Keep it for good.", es: "Toma la Piedra del Arca, rey. Guárdala para siempre." } }
-      - { t: 0.296, x: -0.85, z: -2.35, action: idle, look: { x: -0.2, z: -1.7 } }
-      - { t: 0.579, x: -0.85, z: -2.35, action: idle }
-      - { t: 0.63, x: 1.9, z: -2.5, action: walk }
-      - { t: 0.672, x: 3.4, z: -0.5, action: walk, thought: { en: "My share, to rebuild Dale. I thank you, Dáin.", es: "Mi parte, para reconstruir Valle. Te lo agradezco, Dáin." } }
-      - { t: 0.858, x: 3.2, z: -0.2, action: idle, look: { x: 1, z: 1 } }
+      - { t: 0, x: -3, z: -1.3, action: idle, look: { x: 1.5, z: -3.6 } }
+      - { t: 0.145, x: -3, z: -1.3, action: walk }
+      - { t: 0.17, x: -1.6, z: -2.2, action: walk }
+      - { t: 0.195, x: -0.1, z: -2.5, action: idle, look: { x: -0.06, z: -1.75 } }
+      - { t: 0.2, x: -0.1, z: -2.5, action: talk, look: { x: -0.06, z: -1.75 }, thought: { en: "Take the Arkenstone, king. Keep it for good.", es: "Toma la Piedra del Arca, rey. Guárdala para siempre." } }
+      - { t: 0.27, x: -0.1, z: -2.5, action: idle, look: { x: -0.06, z: -1.75 } }
+      - { t: 0.684, x: -0.1, z: -2.5, action: walk }
+      - { t: 0.705, x: 0.9, z: -3.2, action: walk }
+      - { t: 0.732, x: 2.6, z: -3.3, action: walk }
+      - { t: 0.752, x: 3.45, z: -2.2, action: walk }
+      - { t: 0.775, x: 3.7, z: -0.8, action: walk }
+      - { t: 0.778, x: 3.7, z: -0.8, action: hide, look: { x: 4.45, z: -0.7 } }
+      - { t: 0.815, x: 3.7, z: -0.8, action: idle, look: { x: 2.5, z: -0.2 }, thought: { en: "My share, to rebuild Dale. I thank you, Dáin.", es: "Mi parte, para reconstruir Valle. Te lo agradezco, Dáin." } }
+      - { t: 0.858, x: 3.7, z: -0.8, action: idle, look: { x: 2.5, z: -0.6 } }
   - characterId: thranduil
+    model: characters/thranduil/thranduil.glb
+    becomes: [{ t: 0, model: characters/thranduil/thranduil-orcrist.glb }, { t: 0.34 }]
     keyframes:
-      - { t: 0, x: 3.8, z: -3.6, action: walk }
-      - { t: 0.296, x: 0.85, z: -2.35, action: talk, look: { x: 0.2, z: -1.2 }, thought: { en: "Take this blade back, dwarf-king. It will warn of enemies.", es: "Recupera esta espada, rey enano. Avisará de los enemigos." } }
-      - { t: 0.579, x: 1.2, z: -2.4, action: idle, look: { x: 0, z: -1.6 }, thought: { en: "A feud ends here, over a grave.", es: "Una enemistad termina aquí, junto a una tumba." } }
-      - { t: 0.62, x: 2.6, z: -1.5, action: walk }
-      - { t: 0.672, x: 2.4, z: 0.9, action: walk }
-      - { t: 0.858, x: 1.8, z: 0.9, action: idle, look: { x: -1, z: 1 }, thought: { en: "Let there be friendship between the Mountain and the forest.", es: "Que haya amistad entre la Montaña y el bosque." } }
+      - { t: 0, x: 3.3, z: -1.9, action: idle, look: { x: 1.5, z: -3.6 } }
+      - { t: 0.296, x: 3.3, z: -1.9, action: walk }
+      - { t: 0.333, x: 1.5, z: -1.55, action: idle, look: { x: 0, z: -1.2 } }
+      - { t: 0.34, x: 1.5, z: -1.55, action: talk, look: { x: 0, z: -1.2 }, thought: { en: "Take this blade back, dwarf-king. It will warn of enemies.", es: "Recupera esta espada, rey enano. Avisará de los enemigos." } }
+      - { t: 0.45, x: 1.5, z: -1.55, action: idle, look: { x: 0, z: -1.6 }, thought: { en: "A feud ends here, over a grave.", es: "Una enemistad termina aquí, junto a una tumba." } }
+      - { t: 0.7, x: 1.5, z: -1.55, action: walk }
+      - { t: 0.719, x: 2.6, z: -1.45, action: idle, look: { x: 3.7, z: -0.8 } }
+      - { t: 0.858, x: 2.6, z: -1.45, action: idle, look: { x: 2.5, z: -0.2 }, thought: { en: "Let there be friendship between the Mountain and the forest.", es: "Que haya amistad entre la Montaña y el bosque." } }
   - characterId: dain
     keyframes:
-      - { t: 0, x: 2.6, z: -4.8, action: walk, thought: { en: "We carry him home, my cousin and my king.", es: "Lo llevamos a casa, mi primo y mi rey." } }
-      - { t: 0.102, x: -1.35, z: -1.5, action: walk }
-      - { t: 0.579, x: -1.35, z: -1.5, action: idle, look: { x: 0, z: -1.7 }, thought: { en: "Fíli and Kíli gone too. A heavy day.", es: "Fíli y Kíli, caídos también. Qué día tan duro." } }
-      - { t: 0.595, x: -1.45, z: -1.3, action: idle }
-      - { t: 0.672, x: -0.6, z: 0.7, action: talk, look: { x: 3.4, z: -0.5 }, thought: { en: "Share the treasure fairly. Bard has earned his part.", es: "Repartamos el tesoro con justicia. Bardo se ha ganado su parte." } }
-      - { t: 0.858, x: 0.2, z: 0.9, action: idle, look: { x: 2, z: 3 }, thought: { en: "A king again under the Mountain, and friends around it.", es: "De nuevo un rey bajo la Montaña, y amigos a su alrededor." } }
+      # walking with the bier, a little ahead, to stand at the head of the tomb
+      - { t: 0, x: 0.9, z: -4.3, action: walk, look: { x: -3, z: -3.6 }, thought: { en: "We carry him home, my cousin and my king.", es: "Lo llevamos a casa, mi primo y mi rey." } }
+      - { t: 0.03, x: -0.9, z: -4.2, action: walk }
+      - { t: 0.062, x: -2.3, z: -3.1, action: walk }
+      - { t: 0.078, x: -2.25, z: -2.3, action: walk }
+      - { t: 0.1, x: -1.4, z: -1.5, action: idle, look: { x: 0, z: -1.7 } }
+      - { t: 0.579, x: -1.4, z: -1.5, action: idle, look: { x: 0, z: -1.7 }, thought: { en: "Fíli and Kíli gone too. A heavy day.", es: "Fíli y Kíli, caídos también. Qué día tan duro." } }
+      - { t: 0.672, x: -1.4, z: -1.5, action: walk }
+      - { t: 0.692, x: -1.35, z: -0.2, action: walk }
+      - { t: 0.72, x: 0.2, z: 0.4, action: talk, look: { x: 3.7, z: -0.8 }, thought: { en: "Share the treasure fairly. Bard has earned his part.", es: "Repartamos el tesoro con justicia. Bardo se ha ganado su parte." } }
+      - { t: 0.78, x: 0.2, z: 0.4, action: walk }
+      - { t: 0.82, x: 2.4, z: 0, action: talk, look: { x: 3.7, z: -0.8 } }
+      - { t: 0.858, x: 2.4, z: 0, action: idle, look: { x: 3.7, z: -0.8 }, thought: { en: "A king again under the Mountain, and friends around it.", es: "De nuevo un rey bajo la Montaña, y amigos a su alrededor." } }

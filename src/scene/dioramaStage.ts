@@ -302,7 +302,7 @@ export function createDioramaStage(
       // The scape wants the hour, and the hour is `lamps` in the light the staging asks for; the
       // grade tints light and does not touch it, so the ungraded light is the honest input.
       return {
-        layers: heard(scapeFor(event.place), lightAt(event.light, to)),
+        layers: heard(scapeFor(event.place, event.scape), lightAt(event.light, to)),
         cues: cuesBetween(event.sound, walkers, from, to, eventSeconds, (a, h) => (GAIT_PACE[a] ?? 0) * h),
       };
     },

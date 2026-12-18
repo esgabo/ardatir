@@ -7,6 +7,12 @@ import { authored, cuesBetween, footsteps, MAX_SPAN, RUN_CYCLE, stepGain, WALK_C
 const pace = (action: string, height: number) => ({ walk: 0.8, run: 2.0 }[action as 'walk' | 'run'] ?? 0) * height;
 
 describe('scapeFor', () => {
+  it('takes the scape a staging names over its place’s', () => {
+    expect(scapeFor('erebor', 'cave')).toBe(SCAPES.cave);
+    expect(scapeFor('erebor')).toBe(SCAPES.mountain);
+    expect(scapeFor(undefined, 'cave')).toBe(SCAPES.cave);
+  });
+
   it('gives silence to a place nobody has listened for, as an ungraded place gets plain light', () => {
     expect(scapeFor(undefined)).toEqual(SILENCE);
     expect(scapeFor('somewhere-nobody-has-been')).toEqual(SILENCE);
