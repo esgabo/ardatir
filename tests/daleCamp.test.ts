@@ -39,7 +39,7 @@ const MOUNTAIN_PATH = [[1.0, -6.9], [0.7, -5.2], [0.3, -3.2], [-0.4, -1.4], [-0.
 const WEST_PATH = [[-6.9, -2.0], [-5.0, -1.8], [-2.8, -1.5], [-0.4, -1.4]] as const;
 const RIVER = [[3.7, -6.9], [4.9, -5.6], [6.0, -3.6], [6.1, -0.8], [5.5, 1.8], [4.4, 3.8], [3.0, 5.2], [2.45, 6.9]] as const;
 const LAMPS = 4;
-const PARTS = ['sink-after', 'sink-arkenstone'];
+const PARTS = ['sink-after', 'sink-arkenstone', 'sink-blanket'];
 
 const event = (id: string) => built.details.find((d) => d.id === id)!;
 let tile: THREE.Group;
@@ -250,7 +250,7 @@ describe('the Dale camp kit', () => {
 
   it('has a flat stone outside, away from the fire, for Bilbo to sit on, in sight', () => {
     for (const [dx, dz] of [[0, 0], [0.15, 0], [-0.15, 0], [0, 0.15], [0, -0.15]]) {
-      const hit = topOf(SEAT.x + dx, SEAT.z + dz, without('sink-after'))!;
+      const hit = topOf(SEAT.x + dx, SEAT.z + dz, without('sink-blanket'))!;
       expect(hit.point.y - height(SEAT.x, SEAT.z), `${dx},${dz}`).toBeCloseTo(SEAT.top, 1);
     }
     expect(Math.hypot(SEAT.x - FIRE.x, SEAT.z - FIRE.z)).toBeGreaterThan(3);
@@ -272,6 +272,7 @@ describe('the two scenes key the camp', () => {
     for (const t of samples) {
       const a = amounts(id, t);
       expect(a['sink-after'], `${t}`).toBe(1);
+      expect(a['sink-blanket'], `${t}`).toBe(1);
       // set down within the passage that says so (tests/the-arkenstone.test.ts has the instant)
       if (t <= gift) expect(a['sink-arkenstone'], `${t}`).toBe(1);
       if (t >= passage(id, 'gandalf')) expect(a['sink-arkenstone'], `${t}`).toBe(0);
@@ -285,8 +286,11 @@ describe('the two scenes key the camp', () => {
       const a = amounts(id, t);
       expect(a['sink-after'], `${t}`).toBe(0);
       expect(a['sink-arkenstone'], `${t}`).toBe(1);
-      if (t >= passage(id, 'words') - 0.05) expect(liftOf(revealAt(event(id).reveal, t), 'tent'), `${t}`).toBe(1);
+      // it closes on him once Bilbo has gone out (tests/thorins-farewell.test.ts has the instant)
+      if (t >= passage(id, 'words') - 0.01 && t <= passage(id, 'grief') + 0.05) expect(liftOf(revealAt(event(id).reveal, t), 'tent'), `${t}`).toBe(1);
+      if (t <= passage(id, 'grief')) expect(a['sink-blanket'], `${t}`).toBe(0);
     }
+    expect(amounts(id, 1)['sink-blanket']).toBe(1);
   });
 
   it('keeps the brief\'s hours: dusk into night for the Arkenstone, morning into evening for the farewell', () => {

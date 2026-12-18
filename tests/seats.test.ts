@@ -21,9 +21,10 @@ const loadFile = (id: string, file: string): Promise<Model> => {
   const b = fs.readFileSync(path.join(import.meta.dirname, `../assets/characters/${id}/${file}.glb`));
   return parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
 };
+/** A character's model, or one of its variants (`bilbo/bilbo-grieving`). */
 const load = (id: string): Promise<Model> => {
-  const b = fs.readFileSync(path.join(import.meta.dirname, `../assets/characters/${id}/${id}.glb`));
-  return parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
+  const [dir, file = dir] = id.split('/');
+  return loadFile(dir!, file!);
 };
 
 /** The model posed by one clip at `f` of its length (or at rest), world matrices up to date. */
@@ -59,7 +60,7 @@ async function seated(id: string, clip: string, f: number) {
 }
 
 describe('sitting', () => {
-  const cases: [string, keyof typeof SIT_HIP, string[]][] = [['bilbo', 'hobbit', ['sit']], ...DWARVES.map(
+  const cases: [string, keyof typeof SIT_HIP, string[]][] = [['bilbo', 'hobbit', ['sit']], ['bilbo/bilbo-grieving', 'hobbit', ['sit']], ...DWARVES.map(
     (d) => [d, 'dwarf', ['sit', 'play']] as [string, keyof typeof SIT_HIP, string[]]),
     ['beorn', 'tallfolk', ['sit']], ['bard', 'tallfolk', ['sit']], ['the-master', 'tallfolk', ['sit']], ['gollum', 'gollum', ['sit']], ['great-goblin', 'goblin', ['sit']],
   ...TROLLS.map((d) => [d, 'troll', ['sit']] as [string, keyof typeof SIT_HIP, string[]])];

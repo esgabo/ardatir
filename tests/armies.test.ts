@@ -368,6 +368,66 @@ describe('a single creature, and its fall (#292)', () => {
   });
 });
 
+// #305: the wounded in the camp. A person who falls lies on their back; only a creature rolls legs up.
+describe('a person down: the wounded (#305)', () => {
+  const wounded = (keyframes: Army['keyframes']): Army => ({ faction: 'woodmen', size: 'one', unarmed: true, scale: 0.7, keyframes });
+  const made = (a: Army, t = 0) => {
+    const armies = createArmies([a], factions, new THREE.Group(), 1, { banners: false });
+    armies.update(t, 0);
+    return meshesOf(armies.group).figures;
+  };
+  const pose = (mesh: THREE.InstancedMesh) => {
+    const m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+    mesh.getMatrixAt(0, m);
+    m.decompose(p, q, s);
+    return { p, q, s };
+  };
+  /** Every corner of the figure as drawn. */
+  const drawn = (figures: THREE.InstancedMesh[]) => figures.flatMap((mesh) => {
+    const m = new THREE.Matrix4();
+    mesh.getMatrixAt(0, m);
+    const at = mesh.geometry.getAttribute('position');
+    return Array.from({ length: at.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(at, i).applyMatrix4(m));
+  });
+  // Lying east to west with the head toward the look, as a character's `lie` has it.
+  const down = wounded([{ t: 0, x: 1, z: 2, action: 'fall', look: { x: 5, z: 2 } }]);
+
+  it('lies face up from the first moment, its head toward its look', () => {
+    const { q, s } = pose(made(down)[0]);
+    expect(s.x).toBeGreaterThan(0);
+    expect(new THREE.Vector3(0, 0, 1).applyQuaternion(q).y, 'the face is up').toBeGreaterThan(0.99);
+    expect(new THREE.Vector3(0, 1, 0).applyQuaternion(q).x, 'the head is east').toBeGreaterThan(0.99);
+  });
+
+  it('rests on the ground, neither sunk in it nor hovering, and stays as long as a person is tall', () => {
+    const at = drawn(made(down));
+    const box = new THREE.Box3().setFromPoints(at);
+    expect(box.min.y).toBeGreaterThan(-0.03);
+    expect(box.min.y).toBeLessThan(0.05);
+    expect(box.max.y, 'lying, not standing').toBeLessThan(0.55);
+    expect(box.max.x - box.min.x).toBeGreaterThan(0.8);
+    expect(box.min.x, 'the feet are at its keyframe').toBeGreaterThan(0.85);
+  });
+
+  it('is not turned about as a standing guest is', () => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const armies = createArmies([down], factions, new THREE.Group(), seed, { banners: false });
+      armies.update(0.5, 0);
+      const { q } = pose(meshesOf(armies.group).figures[0]);
+      expect(new THREE.Vector3(0, 1, 0).applyQuaternion(q).x, `seed ${seed}`).toBeGreaterThan(0.99);
+    }
+  });
+
+  it('goes over backwards where it falls during the scene', () => {
+    const falls = wounded([{ t: 0, x: 0, z: 0, look: { x: 4, z: 0 } }, { t: 0.5, x: 0, z: 0, action: 'fall' }]);
+    const up = (t: number) => new THREE.Vector3(0, 1, 0).applyQuaternion(pose(made(falls, t)[0]).q);
+    expect(up(0).y).toBeGreaterThan(0.99);
+    expect(up(0.25).x).toBeLessThan(0);
+    expect(up(0.25).y).toBeGreaterThan(0);
+    expect(up(0.6).x).toBeLessThan(-0.99);
+  });
+});
+
 // #295: a town's guard is one person, drawn as one.
 describe('a single guest (#295)', () => {
   it('stands where its keyframes say, not off to one side as the first of a cluster would', () => {

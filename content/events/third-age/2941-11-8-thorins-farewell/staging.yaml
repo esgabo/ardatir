@@ -1,75 +1,165 @@
-# Scene brief (#247). The Hobbit ch. 18.
+# Scene brief (#247), as staged (#305). The Hobbit ch. 18.
 #
 # Tile: the camp among the ruins of Dale after the battle: broken walls, a few tents, Thorin's tent
-#   open toward the view with a pallet in it, his dented armour and notched axe on the floor
-#   (ch. 18), a campfire, a stone outside where Bilbo sits alone wrapped in a blanket.
+#   with a pallet in it, shut as the scene opens, his dented armour and notched axe on the floor
+#   (ch. 18), the camp's fires, two wounded on litters, a flat stone outside with a grey blanket
+#   folded on it, where Bilbo ends alone.
 #
-# Off the tile: Ravenhill, where Bilbo wakes, and the valley of the battle are told only; Bilbo
-#   arrives at the west edge, carried down by the man who found him.
+# Off the tile: Ravenhill, where Bilbo wakes, and the valley of the battle are told only. Bilbo is
+#   first seen at the west edge, faint with the Ring still on.
 #
 # Order: passage by passage.
-#   wake: Bilbo is not yet in the camp; Gandalf waits, Thorin lies in the tent.
-#   camp: Bilbo is carried in by the searcher, who leaves; Gandalf, arm in a sling, leads him to the
-#     tent.
-#   words: Bilbo kneels by the pallet; Thorin unsays what he said and did at the Gate.
-#   wisdom: Thorin praises Bilbo's courage and good sense.
-#   grief: Thorin dies; Gandalf stays; Bilbo goes out alone to sit and weep.
+#   wake: Gandalf, arm in a sling, asks after the hobbit; a man of Lake-town goes west to look.
+#   camp: Bilbo takes off the Ring; the man takes him on his shoulder and carries him in to Gandalf,
+#     then goes back out. Gandalf leads Bilbo to the tent, whose roof lifts.
+#   words: Bilbo kneels at Thorin's shoulder; Thorin unsays what he said and did at the Gate.
+#   wisdom: Thorin praises Bilbo's courage and good sense, and bids him farewell.
+#   grief: Thorin dies and Bilbo bows over the pallet. He goes out alone, sits on the stone, wraps
+#     himself in the blanket and weeps. The tent closes; Gandalf stays by its door.
 #
-# Hour: morning at wake, a cold clear day through camp; day in the tent; evening at grief.
+# Hour: morning at wake, a cold clear day through camp and in the tent; evening at grief.
 #
-# Cast: thorin (existing dwarf model, lying, `lie` #255), bilbo (characters/bilbo/bilbo-travel.glb),
-#   gandalf (existing). Crowd: the man who carries Bilbo (a lake-man block figure) and a few
-#   wounded. Props: the armour and axe, the blanket. Kit: Dale camp (#281).
+# Cast: thorin (his own model, lying, `lie` #255), bilbo (bilbo-travel.glb; bilbo-grieving.glb on his
+#   knees and under the blanket), gandalf (gandalf-sling.glb). Crowd: the man who carries Bilbo and
+#   the two wounded (single unarmed figures). Kit: Dale camp (#281).
 stage: diorama
 set: kits/dale/dale-camp.glb   # the camp among the ruins of Dale (#281): scripts/models/blender/dale.py
-duration: 67
+duration: 70
 narration:
   wake: 0
-  camp: 0.176
-  words: 0.455
-  wisdom: 0.637
-  grief: 0.836
+  camp: 0.157
+  words: 0.443
+  wisdom: 0.614
+  grief: 0.8
 beats:
   wake: 0
-  camp: 0.176
-  words: 0.455
-  grief: 0.836
-# A cold clear morning, day in the tent, evening at the end.
+  camp: 0.157
+  words: 0.443
+  grief: 0.8
+# A cold clear morning, day through the camp and the tent, evening as he weeps.
 light:
   - { t: 0, preset: morning }
   - { t: 0.2, preset: morning }
   - { t: 0.4, preset: day }
-  - { t: 0.8, preset: day }
-  - { t: 0.92, preset: evening }
-# No Arkenstone here; Thorin's pallet and arms show (the kit's parts start shown). His tent's roof lifts.
+  - { t: 0.81, preset: day }
+  - { t: 0.93, preset: evening }
+# No Arkenstone here; Thorin's pallet and arms show (the kit's parts start shown). The blanket leaves
+# the stone in the instant it is round Bilbo.
 kit:
   - { t: 0, part: sink-arkenstone, amount: 1 }
+  - { t: 0, part: sink-blanket, amount: 0 }
+  - { t: 0.918, part: sink-blanket, amount: 0 }
+  - { t: 0.918, part: sink-blanket, amount: 1 }
+# Thorin's tent opens as the words reach it, and closes on him once Bilbo has gone out.
 reveal:
-  - { t: 0.2, cover: tent, amount: 0 }
-  - { t: 0.27, cover: tent, amount: 1 }
+  - { t: 0.386, cover: tent, amount: 0 }
+  - { t: 0.43, cover: tent, amount: 1 }
+  - { t: 0.864, cover: tent, amount: 1 }
+  - { t: 0.893, cover: tent, amount: 0 }
+camera:
+  # Gandalf in the camp; west after the man, to where the hobbit is found
+  - { t: 0, x: -0.2, z: -1.2, width: 9, portrait: 6 }
+  - { t: 0.04, x: -0.2, z: -1.2, width: 9, portrait: 6 }
+  - { t: 0.1, x: -3.8, z: -1.6, width: 7, portrait: 4.6 }
+  - { t: 0.15, x: -5.7, z: -1.8, width: 5, portrait: 3.4 }
+  - { t: 0.28, x: -5.6, z: -1.8, width: 5, portrait: 3.4 }
+  # in with him on the man's shoulder, and on to the tent
+  - { t: 0.345, x: -1.0, z: -1.4, width: 5, portrait: 3.6 }
+  - { t: 0.39, x: -0.2, z: -1.3, width: 5, portrait: 3.8 }
+  - { t: 0.43, x: 2.2, z: -1.9, width: 5.2, portrait: 3.8 }
+  # close on the two of them
+  - { t: 0.49, x: 3.95, z: -3.0, width: 3.2, portrait: 2.05 }
+  - { t: 0.83, x: 3.95, z: -3.0, width: 3.2, portrait: 2.05 }
+  # back to take in the door and the tent as it closes on Thorin, then out to the stone
+  - { t: 0.862, x: 3.5, z: -2.0, width: 5, portrait: 4.6 }
+  - { t: 0.893, x: 3.5, z: -2.0, width: 5, portrait: 4.6 }
+  - { t: 0.912, x: 3.0, z: 1.35, width: 3.4, portrait: 2.15 }
+  - { t: 1, x: 3.0, z: 1.35, width: 3.0, portrait: 2.0 }
 tracks:
   - characterId: thorin
     keyframes:
-      - { t: 0, x: 4.25, z: -3, y: 0.16, action: lie, look: { x: 4.25, z: -6 }, thought: { en: "Where is the burglar? I would see him before I go.", es: "¿Dónde está el saqueador? Quiero verlo antes de partir." } }
-      - { t: 0.455, x: 4.25, z: -3, y: 0.16, action: lie, look: { x: 4.25, z: -6 }, thought: { en: "Not as enemies. Forgive me, old friend.", es: "Como enemigos, no. Perdóname, viejo amigo." } }
-      - { t: 0.637, x: 4.25, z: -3, y: 0.16, action: lie, look: { x: 4.25, z: -6 }, thought: { en: "A full table and a song. Your Shire knew best, burglar.", es: "Una mesa llena y una canción. Tu Comarca sabía más, saqueador." } }
-      - { t: 0.816, x: 4.25, z: -3, y: 0.16, action: lie, look: { x: 4.25, z: -6 } }
+      - { t: 0, x: 4.25, z: -3, y: 0.16, action: lie, look: { x: 4.25, z: -6 } }
+      - { t: 0.43, x: 4.25, z: -3, y: 0.16, action: lie, look: { x: 4.25, z: -6 }, thought: { en: "Where is the burglar? I would see him before I go.", es: "¿Dónde está el saqueador? Quiero verlo antes de partir." } }
+      - { t: 0.525, x: 4.25, z: -3, y: 0.16, action: lie, look: { x: 4.25, z: -6 }, thought: { en: "Not as enemies. Forgive me, old friend.", es: "Como enemigos, no. Perdóname, viejo amigo." } }
+      - { t: 0.65, x: 4.25, z: -3, y: 0.16, action: lie, look: { x: 4.25, z: -6 }, thought: { en: "A full table and a song. Your Shire knew best, burglar.", es: "Una mesa llena y una canción. Tu Comarca sabía más, saqueador." } }
+      - { t: 0.752, x: 4.25, z: -3, y: 0.16, action: lie, look: { x: 4.25, z: -6 }, thought: { en: "Farewell, burglar.", es: "Adiós, saqueador." } }
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
+    becomes:
+      - { t: 0.49, model: characters/bilbo/bilbo-grieving.glb }   # on his knees
+      - { t: 0.832 }
+      - { t: 0.918, model: characters/bilbo/bilbo-grieving.glb }  # under the blanket
     keyframes:
-      - { t: 0, x: -5, z: -2, action: hide, thought: { en: "My head aches. Why is the field so quiet?", es: "Me duele la cabeza. ¿Por qué está el campo tan callado?" } }
-      - { t: 0.15, x: -5, z: -2, action: hide }
-      - { t: 0.303, x: 0, z: 1.8, action: walk, thought: { en: "Carried down to the camp. At least I am alive.", es: "Me han bajado al campamento. Al menos estoy vivo." } }
-      - { t: 0.455, x: 3.3, z: -2.1, action: walk }
-      - { t: 0.473, x: 3.3, z: -2.1, action: talk, thought: { en: "Thorin, I am here.", es: "Thorin, estoy aquí." } }
-      - { t: 0.637, x: 3.3, z: -2.1, action: idle, thought: { en: "I am listening, Thorin.", es: "Te escucho, Thorin." } }
-      - { t: 0.816, x: 3.3, z: -2.1, action: idle }
-      - { t: 0.836, x: 3.3, z: -2.1, action: hide, thought: { en: "I will miss him. And I am glad I was here to say goodbye.", es: "Lo echaré de menos. Y me alegro de haber estado aquí para despedirme." } }
+      # in from the west with the Ring on
+      - { t: 0, x: -7.55, z: -1.9, action: idle, look: { x: -5.9, z: -1.85 }, unseen: true }
+      - { t: 0.14, x: -7.55, z: -1.9, unseen: true }
+      - { t: 0.157, x: -6.5, z: -1.42, action: idle, unseen: true, look: { x: -5.9, z: -1.85 } }
+      - { t: 0.17, x: -6.5, z: -1.42, action: idle, unseen: false, look: { x: -5.9, z: -1.85 }, thought: { en: "Here I am! Can you see me now?", es: "¡Aquí estoy! ¿Me ves ahora?" } }
+      # down on the ground, up onto the man's shoulder, and carried in
+      - { t: 0.245, x: -6.5, z: -1.42, y: -0.164, action: sit, look: { x: 0, z: -1.8 } }
+      - { t: 0.258, x: -6.5, z: -1.42, y: -0.164, action: sit, look: { x: 0, z: -1.8 } }
+      - { t: 0.28, x: -5.92, z: -1.59, y: 0.92, action: sit, look: { x: 0, z: -1.8 } }
+      - { t: 0.315, x: -3.45, z: -1.29, y: 0.92, action: sit, look: { x: 0, z: -1.8 } }
+      - { t: 0.345, x: -1.25, z: -1.49, y: 0.92, action: sit, look: { x: 0, z: -1.8 } }
+      - { t: 0.35, x: -1.25, z: -1.49, y: 0.92, action: sit, look: { x: 0, z: -1.8 } }
+      - { t: 0.362, x: -0.65, z: -1.9, action: idle, look: { x: -0.3, z: -1.15 } }
+      # after Gandalf to the tent
+      - { t: 0.392, x: -0.65, z: -1.9 }
+      - { t: 0.428, x: 1.5, z: -1.2 }
+      - { t: 0.446, x: 2.7, z: -1.15 }
+      - { t: 0.456, x: 3.35, z: -1.45 }
+      - { t: 0.47, x: 3.45, z: -2.4 }
+      - { t: 0.484, x: 3.55, z: -3.3, action: hide, look: { x: 4.25, z: -3.3 } }
+      - { t: 0.49, x: 3.55, z: -3.3, action: idle, look: { x: 4.25, z: -3.3 } }
+      - { t: 0.545, x: 3.55, z: -3.3, action: talk, look: { x: 4.25, z: -3.3 }, thought: { en: "I am listening, Thorin.", es: "Te escucho, Thorin." } }
+      - { t: 0.585, x: 3.55, z: -3.3, action: idle, look: { x: 4.25, z: -3.3 } }
+      - { t: 0.813, x: 3.55, z: -3.3, action: hide, look: { x: 4.25, z: -3.3 }, thought: { en: "Farewell, Thorin Oakenshield.", es: "Adiós, Thorin Escudo de Roble." } }
+      # out alone to the stone
+      - { t: 0.834, x: 3.55, z: -3.3 }
+      - { t: 0.849, x: 3.45, z: -2.4 }
+      - { t: 0.865, x: 3.35, z: -1.45 }
+      - { t: 0.911, x: 3.0, z: 1.32, y: 0.136, action: sit, look: { x: 5, z: 4 } }
+      - { t: 0.934, x: 3.0, z: 1.32, y: 0.136, action: sit, look: { x: 5, z: 4 }, thought: { en: "I will miss him. And I am glad I was here to say goodbye.", es: "Lo echaré de menos. Y me alegro de haber estado aquí para despedirme." } }
   - characterId: gandalf
+    model: characters/gandalf/gandalf-sling.glb   # his wounded arm (ch. 18)
     keyframes:
-      - { t: 0, x: 0.8, z: 2.6, action: idle, thought: { en: "The hobbit lives. Thorin has asked for him.", es: "El hobbit vive. Thorin ha preguntado por él." } }
-      - { t: 0.303, x: 0.8, z: 2.6, action: talk }
-      - { t: 0.455, x: 2.6, z: -0.9, action: walk }
-      - { t: 0.473, x: 2.6, z: -0.9, action: idle }
-      - { t: 0.816, x: 2.6, z: -0.9, action: idle }
-      - { t: 0.891, x: 1.2, z: 1, action: walk, thought: { en: "Let him grieve. He has earned it.", es: "Dejadle llorar. Se lo ha ganado." } }
+      - { t: 0, x: -0.3, z: -1.15, action: idle, look: { x: -6, z: -1.8 } }
+      - { t: 0.008, x: -0.3, z: -1.15, action: talk, look: { x: -6, z: -1.8 }, thought: { en: "Has anyone seen the hobbit?", es: "¿Alguien ha visto al hobbit?" } }
+      - { t: 0.05, x: -0.3, z: -1.15, action: idle, look: { x: -6, z: -1.8 } }
+      - { t: 0.35, x: -0.3, z: -1.15, action: talk, look: { x: -0.65, z: -1.9 }, thought: { en: "There you are! Thorin has asked for you.", es: "¡Por fin! Thorin ha preguntado por ti." } }
+      - { t: 0.385, x: -0.3, z: -1.15 }
+      - { t: 0.412, x: 1.6, z: -1.3 }
+      - { t: 0.433, x: 2.45, z: -2.45, action: idle, look: { x: 3.5, z: -1.7 } }
+      - { t: 0.87, x: 2.45, z: -2.45, action: idle, look: { x: 3.0, z: 1.4 }, thought: { en: "Let him grieve. He has earned it.", es: "Dejadle llorar. Se lo ha ganado." } }
+armies:
+  # The man sent to look for him: out to the west edge, round, and back with the hobbit on his shoulder.
+  - faction: men-of-lake-town
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: 0.2, z: -1.65 }
+      - { t: 0.04, x: 0.2, z: -1.65 }
+      - { t: 0.082, x: -2.8, z: -1.55, action: walk }
+      - { t: 0.126, x: -5.9, z: -1.85, action: walk }
+      - { t: 0.23, x: -5.9, z: -1.85 }
+      - { t: 0.252, x: -5.87, z: -1.85, action: walk }
+      - { t: 0.28, x: -5.87, z: -1.85 }
+      - { t: 0.315, x: -3.4, z: -1.55, action: walk }
+      - { t: 0.345, x: -1.2, z: -1.75, action: walk }
+      - { t: 0.368, x: -1.2, z: -1.75 }
+      - { t: 0.402, x: -3.4, z: -1.5, action: walk }
+      - { t: 0.47, x: -7.8, z: -2.0, action: walk }
+  # The wounded, on the camp's two litters.
+  - faction: dwarves-of-the-iron-hills
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: -3.78, z: 1.38, action: fall, look: { x: -4.89, z: -2.98 } }
+  - faction: men-of-lake-town
+    size: one
+    unarmed: true
+    scale: 0.55
+    keyframes:
+      - { t: 0, x: -3.3, z: 3.38, action: fall, look: { x: -2.4, z: -1.02 } }

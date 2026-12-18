@@ -261,6 +261,9 @@ describe('the kit events on their ground', () => {
           // Getting up or sitting down: a `sit` that has not yet turned into the next action, whose next key is
           // not a `sit` and whose height is changing. A seated figure whose next key is another `sit` (a rider,
           // or one drifting up or down while it rests) is still checked.
+          // Bilbo on the back of the man sent to look for him, a crowd figure no kit holds (#305): its event's
+          // test has it. His other seats in that event are on the ground and the flat stone.
+          if (e.id === 'thorins-farewell' && p.y > 0.4) continue;
           const next = track.keyframes.find((k) => k.t > t);
           if (next && next.action !== 'sit' && next.action !== 'play' && Math.abs(samplePose(track, Math.min(1, t + 0.0005)).y - p.y) > 1e-6) continue;
           // (Nor a dwarf who has become the barrel he floats in, nor Bilbo astride one: a barrel's `sit` is its rest
@@ -604,7 +607,7 @@ describe('Gandalf\'s mark and its words (#227)', () => {
  * held on the old takes' lengths for the passages whose words have not changed, and on the same
  * reading rate for the others.
  */
-const OLD_TAKES = ['thorin-is-laid-to-rest', 'guests-of-beorn', 'yule-at-beorns', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'spiders-of-mirkwood', 'welcome-at-lake-town', 'not-at-home', 'bilbo-meets-smaug', 'the-gathering-of-the-clouds', 'after-the-fire', 'the-arkenstone'];
+const OLD_TAKES = ['thorin-is-laid-to-rest', 'guests-of-beorn', 'yule-at-beorns', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'spiders-of-mirkwood', 'welcome-at-lake-town', 'not-at-home', 'bilbo-meets-smaug', 'the-gathering-of-the-clouds', 'after-the-fire', 'the-arkenstone', 'thorins-farewell'];
 
 /** The stretches of an event's walks and runs that are not at that gait's pace, in words. */
 function offPace(e: EventDetail): string[] {
@@ -754,7 +757,6 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
   // its event out of this list; nothing else leaves it.
   const AWAITING_STAGING = [
     'battle-of-five-armies', // #304
-    'thorins-farewell', // #305
   ];
 
   // The list is for what is off pace and nobody has retimed yet. When a staging issue does its event,
