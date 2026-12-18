@@ -14,6 +14,7 @@ import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
 import { kitAt } from '../src/scene/kitState.ts';
 import { lightAt, LIGHTS } from '../src/scene/lighting.ts';
 import { parseModel } from '../src/scene/models.ts';
+import { SWEEP } from '../src/scene/sweep.ts';
 import { liftOf, revealAt } from '../src/scene/reveal.ts';
 
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
@@ -30,6 +31,9 @@ const STONE = { x: -2.3, z: 1.7, top: 0.3 };         // where the Arkenstone is 
 const SEAT = { x: 3.0, z: 1.4, top: 0.3 };           // where Bilbo sits alone and weeps
 const PALLET = { x: 4.25, z: -3.0, halfX: 0.36, halfZ: 0.76, top: 0.16 };
 const ARMOUR = { x: 4.75, z: -2.25 };
+const NOTCH = { x: 4.955, z: -3.45 };                // the gap in the axe's edge
+const SOCKET = 4.77;                                  // the haft and socket lie west of this
+const BILBO_BY_THORIN = { x: 3.3, z: -2.1 };         // where the farewell stands him
 // The way in from the Mountain at the far edge, and the way Bilbo is carried in from the west.
 const MOUNTAIN_PATH = [[1.0, -6.9], [0.7, -5.2], [0.3, -3.2], [-0.4, -1.4], [-0.9, -0.5]] as const;
 const WEST_PATH = [[-6.9, -2.0], [-5.0, -1.8], [-2.8, -1.5], [-0.4, -1.4]] as const;
@@ -182,7 +186,7 @@ describe('the Dale camp kit', () => {
     expect(hidden(points, lifted)).toEqual([]);
   });
 
-  it('has a pallet in the tent long enough for Thorin to lie on, with his armour and axe on the floor', () => {
+  it('has a pallet in the tent long enough for Thorin to lie on, with his armour on the floor', () => {
     const tall = FIGURE_HEIGHT * built.index.characters.find((c) => c.id === 'thorin')!.scale!;
     const wrong: string[] = [];
     for (const x of range(PALLET.x - 0.2, PALLET.x + 0.2, 0.1)) {
@@ -201,6 +205,47 @@ describe('the Dale camp kit', () => {
       return Array.from({ length: position.count }, (_, i) => v.fromBufferAttribute(position, i).applyMatrix4(m.matrixWorld).clone()).some((p) => armour.containsPoint(p));
     });
     expect(there).toBe(true);
+  });
+
+  it('has the notched axe on open floor beside the pallet, seen with the tent open', () => {
+    // The blade is the one pale, cool steel in the part (the mail and the helm are darker, dented).
+    const blade: THREE.Triangle[] = [];
+    for (const m of meshesUnder(node('sink-after'))) {
+      const position = m.geometry.getAttribute('position'), colour = m.geometry.getAttribute('color');
+      const index = m.geometry.index!;
+      for (let i = 0; i < index.count; i += 3) {
+        const ids = [0, 1, 2].map((k) => index.getX(i + k));
+        const [r, g, b] = [0, 1, 2].map((c) => colour.getComponent(ids[0], c));
+        if (g < 0.4 || b < r) continue;
+        const [p, q, w] = ids.map((v) => new THREE.Vector3().fromBufferAttribute(position, v).applyMatrix4(m.matrixWorld));
+        blade.push(new THREE.Triangle(p, q, w));
+      }
+    }
+    expect(blade.length, 'a blade').toBeGreaterThan(0);
+    // Clear of the pallet, on the floor, and out of the way of where Bilbo stands.
+    for (const v of blade.flatMap((f) => [f.a, f.b, f.c])) {
+      const at = v.toArray().map((n) => n.toFixed(2)).join();
+      expect(v.x > PALLET.x + PALLET.halfX + 0.03 || Math.abs(v.z - PALLET.z) > PALLET.halfZ + 0.03, `${at} in the pallet`).toBe(true);
+      expect(v.y - height(v.x, v.z), `${at} on the floor`).toBeLessThan(0.12);
+      expect(Math.hypot(v.x - BILBO_BY_THORIN.x, v.z - BILBO_BY_THORIN.z), `${at} under Bilbo`).toBeGreaterThan(0.6);
+    }
+    // Large enough to read, with its notch: steel either side of it and floor in it.
+    const up = blade.filter((f) => f.getNormal(new THREE.Vector3()).y > 0.9);
+    expect(up.reduce((sum, f) => sum + f.getArea(), 0)).toBeGreaterThan(0.06);
+    const steelAt = (x: number, z: number) => up.some((f) => f.containsPoint(new THREE.Vector3(x, f.a.y, z)));
+    expect([steelAt(NOTCH.x, NOTCH.z - 0.1), steelAt(NOTCH.x, NOTCH.z), steelAt(NOTCH.x, NOTCH.z + 0.1)]).toEqual([true, false, true]);
+    // Seen from the staged angle and from as far round as a drag turns the tile (scene/sweep.ts).
+    const samples = up.flatMap((f) => {
+      const mid = f.getMidpoint(new THREE.Vector3());
+      return [mid, ...[f.a, f.b, f.c].map((v) => v.clone().lerp(mid, 0.15))].map((v) => v.add(new THREE.Vector3(0, 0.002, 0)));
+    }).filter((v) => v.x > SOCKET);                  // the head beyond its own haft and socket
+    expect(samples.length).toBeGreaterThan(8);
+    const open = without('cover-tent');
+    for (const turn of [-SWEEP, 0, SWEEP]) {
+      const view = TO_CAMERA.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), turn);
+      const behind = samples.filter((v) => new THREE.Raycaster(v, view, 0, 40).intersectObjects(open, false).length > 0);
+      expect(behind.length / samples.length, `hidden, turned ${turn}`).toBeLessThan(0.1);
+    }
   });
 
   it('has a flat stone outside, away from the fire, for Bilbo to sit on, in sight', () => {
