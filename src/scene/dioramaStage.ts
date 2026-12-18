@@ -3,7 +3,7 @@ import type { Character, EventDetail, Faction, Lang } from '../data/types';
 import { createArmies } from './armies';
 import { createBeasts } from './beastFigures';
 import { t as ui, tr, type UiKey } from '../i18n';
-import { glintAt, headingAt, modelAt, onTile, poseHeight, samplePose, strideSeconds, unseenAt } from '../timeline';
+import { glintAt, headingAt, inFlight, modelAt, onTile, poseHeight, samplePose, strideSeconds, unseenAt } from '../timeline';
 import { createGlint, createVeil, UNSEEN, type Veil } from './unseen';
 import { clipLayers, GAIT_PACE, lowered } from './modelClips';
 import { createDiorama, groundHeight } from './diorama';
@@ -282,7 +282,7 @@ export function createDioramaStage(
           if (!pose.aloft) {
             atGround.push(fig.position);
             spots.push({ x: pose.x, y: feet, z: pose.z, radius: height * 0.38, strength });
-          } else if (pose.action === 'fly') {
+          } else if (inFlight(pose.action)) {
             // A flier's dark stays on the ground and shrinks to nothing a figure's height up:
             // higher than that the sun's shadow alone says where it is.
             const below = ground(pose.x, pose.z);

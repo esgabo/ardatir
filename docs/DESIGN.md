@@ -1390,6 +1390,11 @@ ground cannot say is that a character is standing **on** something the kit built
   that carried them is not down under them. The crowding check compares heights as drawn; the build
   has no kit's ground and takes it for level, so the kit tests run it again on the kit's own. A
   rider on a *walking* carrier would not follow the ground; no scene has one.
+- **Fire in the air** (#440): a `fight` keyframe up off the ground, come to from a `fly` one (or
+  from another such `fight`), is flown: the move to it goes through the air, and the figure is
+  `aloft` and plays `fly-fire`, a pose no staging writes (`flownFight`, docs/MODELS.md, "Clips").
+  Anything else between the flight and the `fight`, or ground under it, and the figure has landed
+  and fights where it stands. The author still writes one word for a fight, on land or wing.
 - **Ponies are `beasts`** (#283): not characters and not parts of a kit, but a list in the
   staging with keyframes of their own, so they can ride up, wait in a yard and carry someone
   off. A rider's way is written once, on the beast: from the `from` they mount at, the build

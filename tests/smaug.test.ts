@@ -14,7 +14,9 @@ import { loadCharacter, posedBy, type Vertex } from './helpers/model.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const built = buildContent(path.join(root, 'content'));
-const CLIPS = ['fight', 'fly', 'idle', 'sleep', 'talk', 'walk'];
+const CLIPS = ['fight', 'fly', 'fly-fire', 'idle', 'sleep', 'talk', 'walk'];
+/** The clips he breathes fire in. */
+const FIRE = ['fight', 'fly-fire'];
 const MOMENTS = Array.from({ length: 16 }, (_, i) => i / 16);
 const smaug = loadCharacter('smaug');
 const character = () => built.index.characters.find((c) => c.id === 'smaug')!;
@@ -82,7 +84,7 @@ describe('what content draws him with', () => {
 });
 
 describe('the model', () => {
-  it('is within the character budget, with the six clips the issue names', async () => {
+  it('is within the character budget, with a clip for all he does', async () => {
     expect((await smaug).clips.map((c) => c.name).sort()).toEqual(CLIPS);
     expect(fs.statSync(path.join(root, 'assets/characters/smaug/smaug.glb')).size).toBeLessThanOrEqual(MODEL_BUDGETS.characters);
   });
@@ -323,7 +325,7 @@ describe('in the air', () => {
 describe('his fire', () => {
   const flame = (vs: Vertex[]) => vs.filter((v) => v.bone.startsWith('flame'));
 
-  it.each(CLIPS.filter((c) => c !== 'fight'))('is not there in %s', async (clip) => {
+  it.each(CLIPS.filter((c) => !FIRE.includes(c)))('is not there in %s', async (clip) => {
     const m = await smaug;
     for (const f of [0, 0.3, 0.7]) {
       const fire = flame(posedBy(m, clip, f).all);
@@ -344,6 +346,50 @@ describe('his fire', () => {
     expect(units(most.past), 'beyond his snout').toBeGreaterThan(1.2);
     expect(units(most.gap), 'from the mouth').toBeLessThan(0.3);
     expect(Math.min(...reach.map((r) => r.long)), 'and drawn in again').toBeLessThan(0.05);
+  });
+
+  // In flight (#440) the staging says when he breathes, by its keyframes, so the fire is out the
+  // whole clip through; and the wings keep the stroke of `fly`, to fade from one to the other.
+  describe('in flight', () => {
+    it('is out the whole time: long, from his open mouth, ahead of him', async () => {
+      const m = await smaug;
+      const shut = posedBy(m).turns.get('jaw')!;
+      for (const f of MOMENTS) {
+        const at = posedBy(m, 'fly-fire', f);
+        const fire = box(flame(at.all));
+        expect(units(size(fire).length()), `long at ${f}`).toBeGreaterThan(1.8);
+        expect(units(fire.max.z - at.of(/^head$/).max.z), `beyond his snout at ${f}`).toBeGreaterThan(1);
+        expect(units(fire.distanceToPoint(centre(at.of(/^jaw$/)))), `from the mouth at ${f}`).toBeLessThan(0.3);
+        expect(at.turns.get('jaw')!.angleTo(shut), `jaws wide at ${f}`).toBeGreaterThan(THREE.MathUtils.degToRad(25));
+      }
+    });
+
+    it('pours down on what he flies over', async () => {
+      const at = posedBy(await smaug, 'fly-fire', 0.25);
+      const fire = box(flame(at.all));
+      expect(centre(fire).y).toBeLessThan(centre(at.of(/^head$/)).y - 0.15);
+    });
+
+    it('beats his wings as in fly, stroke for stroke, legs drawn up', async () => {
+      const m = await smaug;
+      const length = (name: string) => m.clips.find((c) => c.name === name)!.duration;
+      expect(length('fly-fire')).toBeCloseTo(length('fly'), 5);
+      for (const f of MOMENTS) {
+        const plain = posedBy(m, 'fly', f), fiery = posedBy(m, 'fly-fire', f);
+        for (const side of ['L', 'R']) {
+          const tip = new RegExp(`^wingfinger1${side}$`);
+          expect(centre(fiery.of(tip)).distanceTo(centre(plain.of(tip))), `wing ${side} at ${f}`).toBeLessThan(0.08);
+        }
+        for (const foot of FEET) expect(fiery.of(foot).min.y, `${foot} at ${f}`).toBeGreaterThan(0.15);
+      }
+    });
+
+    it('breathes a fire that flickers and loops', async () => {
+      const m = await smaug;
+      const end = (f: number) => centre(box(flame(posedBy(m, 'fly-fire', f).all)));
+      expect(Math.max(...MOMENTS.map((f) => end(f).x)) - Math.min(...MOMENTS.map((f) => end(f).x))).toBeGreaterThan(0.01);
+      expect(end(1).distanceTo(end(0))).toBeLessThan(0.02);
+    });
   });
 
   // GLTFLoader gives a mesh one material, but three allows a list: that must not stop a figure loading.

@@ -15,14 +15,16 @@ height. The clips:
   walk   a crawl: low on spread legs, each foot set down in turn, the spine and tail snaking
   fly    a wingbeat loop, the body level, the neck out, the legs drawn up
   fight  the head drawn back, then thrust out with the jaw wide and the fire pouring from it
+  fly-fire  `fly`, the same wingbeat stroke for stroke, with the neck stretched out and down, the
+         jaw wide and the fire pouring all the clip through (#440)
 
 The root is `body`, not `hips`: the site carries a figure with a bone called `hips` round its feet
 as it lies down (src/scene/sleep.ts), which is how a person topples and not how a dragon curls up.
 A turn about the armature's axes is given as for the other rigs; `aim` gives a bone a heading and
 an elevation instead, which is how a coil is written.
 
-The fire's bones are named `flame…`, held only in `fight` (`hobbit_rig.HELD_ONLY`): every other
-clip scales them to nothing.
+The fire's bones are named `flame…`, held only in `fight` and `fly-fire` (`hobbit_rig.HELD_ONLY`):
+every other clip scales them to nothing.
 
 A paw on the ground is placed, not swung (`hobbit_rig.reach`), and goes back under the body at
 exactly the pace the site moves the figure (`GAIT_PACE` in src/scene/modelClips.ts).
@@ -383,6 +385,23 @@ def pose_fight(p, j):
     return pose
 
 
+# --- fire in the air -------------------------------------------------------------------------------
+
+def pose_fly_fire(p, j):
+    """`pose_fly`, but the neck stretched out and down, the jaws wide and the fire pouring on what
+    lies below. The fire is out the whole time, so a staging says when by its keyframes; the clip is
+    as long as `fly`, so the wings keep their stroke as one fades into the other."""
+    pose = pose_fly(p, j)
+    stroke = math.sin(_tau(p))
+    sway = 5 * stroke
+    _neck(pose, j, [10 + 2 * stroke, -2, -14], [sway * 0.3, sway * 0.6, sway], -22, sway)
+    pose['jaw'] = (42 + 3 * math.sin(_tau(3 * p)), 0, 0)
+    pose['held_scale'] = {'flame': 0.93 + 0.07 * math.sin(_tau(6 * p)), 'flame2': 1.0}
+    pose['flame'] = (0, 0, 0)
+    pose['flame2'] = (7 * math.sin(_tau(8 * p)), 0, 6 * math.sin(_tau(5 * p)))
+    return pose
+
+
 def clips(height):
     """Clip name -> (seconds, pose function), for a dragon `height` m tall as it stands."""
     return {
@@ -391,5 +410,6 @@ def clips(height):
         'fly': (FLY_SECONDS, pose_fly),
         'talk': (2.6, pose_talk),
         'fight': (FIGHT_SECONDS, pose_fight),
+        'fly-fire': (FLY_SECONDS, pose_fly_fire),
         'sleep': (SLEEP_SECONDS, pose_sleep),
     }
