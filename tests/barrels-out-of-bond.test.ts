@@ -22,7 +22,7 @@ import { instantiate, parseModel } from '../src/scene/models.ts';
 import { FIGURE_HEIGHT, sitY } from '../src/scene/seats.ts';
 import { actionMix, headingAt, modelAt, onTile, poseHeight, samplePose, strideSeconds, unseenAt } from '../src/timeline.ts';
 import { posedBy, vertices } from './helpers/model.ts';
-import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable } from './helpers/scene.ts';
+import { expectInFrame, expectNoCrowding, expectNoMarkingTime, expectOnPhone, expectReadable } from './helpers/scene.ts';
 
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
 
@@ -142,18 +142,8 @@ const WET = -0.1;     // the bed below this is under the water
 const walkable = (x: number, z: number) => { const y = terrainAt(x, z); return y > 0.05 && y < 0.6; };
 
 describe('standing still', () => {
-  it('nobody stands on a walk key for more than a moment: a figure that stops is idle, not held on a frame of the walk (#461)', () => {
-    const stuck: string[] = [];
-    for (const tr of scene.tracks) {
-      tr.keyframes.forEach((k, i) => {
-        const next = tr.keyframes[i + 1];
-        // (A walk key is how a move is walked into; the idle key follows it at once.)
-        if ((k.action === 'walk' || k.action === 'run') && next && Math.hypot(next.x - k.x, next.z - k.z) < 1e-6 && (next.t - k.t) * scene.durationSeconds > 0.4) {
-          stuck.push(`${tr.characterId} at ${k.t} for ${((next.t - k.t) * scene.durationSeconds).toFixed(1)} s`);
-        }
-      });
-    }
-    expect(stuck).toEqual([]);
+  it('nobody marches on the spot: a figure that stops is idle, not held on a frame of the walk (#461)', () => {
+    expectNoMarkingTime(scene);
   });
 });
 
