@@ -25,7 +25,6 @@ import { oldTakeClock } from './helpers/scene.ts';
 
 // The kits with their materials as authored: the bake (#188) joins the same triangles under one
 // name, and this has to tell bracken from a bench.
-
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
 
 const root = path.resolve(import.meta.dirname, '..');
