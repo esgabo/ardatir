@@ -1155,6 +1155,14 @@ describe('status animated', () => {
     expect(r.warnings.filter((w) => w.includes('test-figure.glb'))).toEqual([]);
   });
 
+  it('says when a fight where a flight ended will hover, and nothing when it is flown to', () => {
+    const hovers = (...changes: Change[]) => buildWith(animatedBut(...breathing('idle', 'walk', 'talk', 'fly', 'fly-fire'), ...changes))
+      .warnings.filter((w) => w.includes('hovers'));
+    expect(hovers()).toEqual([]);
+    const perch: Change = { file: STAGING, replace: ['x: -0.5, z: 0.5, y: 1, action: fight', 'x: 1.5, z: -1.5, y: 1, action: fight'] };
+    expect(hovers(perch)).toEqual([expect.stringMatching(/tracks\[1\]\.keyframes\[2\]: .*"idle"/)]);
+  });
+
   it('asks for a clip that shows the fire in flight', () => {
     const r = buildWith(animatedBut(...breathing('idle', 'walk', 'talk', 'fly')));
     expect(r.errors).toEqual([expect.stringContaining(`"gandalf" does fly-fire, and assets/${TEST_MODEL} has no "fly-fire" or "fight" clip`)]);

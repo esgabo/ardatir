@@ -857,6 +857,10 @@ export function buildContent(contentDir: string): BuildResult {
         if (up(kfs.length - 2) && (from!.y ?? 0) > 0 && !up(kfs.length - 1) && Math.hypot(to.x - from!.x, to.z - from!.z) > 1e-3) {
           R.error(sf, `${what}: walks or runs down from the air; a move leaving a "fly" keyframe (or a "fight" one in the air) above the ground ends on one (land with a "fly" keyframe where it comes down)`);
         }
+        // A "fight" where a flight ended reads like a blow struck on a perch, but stays on the wing.
+        if (from?.action === 'fly' && flownFight(kfs, kfs.length - 1) && Math.hypot(to.x - from.x, to.z - from.z, to.y! - (from.y ?? 0)) <= 1e-3) {
+          R.warn(sf, `${what}: a "fight" where the "fly" before it ends hovers there on the wing; to fight from a perch, land with an "idle" between them (if it is meant to hover, move it a little)`);
+        }
       });
       tracks.push({ characterId: tr.characterId, keyframes: kfs, ...model !== undefined ? { model } : {}, ...becomes ? { becomes } : {} });
     });

@@ -31,7 +31,9 @@ by themselves, and his fire is two `glow-fire` materials on bones scaled to noth
 but `fight` and `fly-fire`.
 """
 
+import json
 import math
+import struct
 import sys
 from pathlib import Path
 
@@ -545,6 +547,30 @@ def fire():
     return parts
 
 
+def hold_at_rest(glb, bone):
+    """Write every key of `bone`'s position in the raw export as its rest position. The tip of the
+    fire (`flame2`) never moves from there, but its parent is scaled to nothing wherever there is no
+    fire, and the exporter cannot recover a place under a scale of 0: it wrote junk, unseen until a
+    cross-fade blended it in and drew the fire out of the back of his head (#440)."""
+    data = bytearray(glb.read_bytes())
+    length = struct.unpack_from('<I', data, 12)[0]
+    doc = json.loads(data[20:20 + length])
+    node = next(i for i, n in enumerate(doc['nodes']) if n.get('name') == bone)
+    rest = doc['nodes'][node].get('translation', (0, 0, 0))
+    channels = [(a['samplers'][c['sampler']]['output'], c['target'] == {'node': node, 'path': 'translation'})
+                for a in doc['animations'] for c in a['channels']]
+    held = {out for out, ours in channels if ours}
+    assert held and not held & {out for out, ours in channels if not ours}, 'keys shared with another channel'
+    for i in held:
+        keys = doc['accessors'][i]
+        view = doc['bufferViews'][keys['bufferView']]
+        assert keys['componentType'] == 5126 and view.get('byteStride', 12) == 12, 'not packed floats'
+        start = 20 + length + 8 + view.get('byteOffset', 0) + keys.get('byteOffset', 0)
+        for k in range(keys['count']):
+            struct.pack_into('<3f', data, start + 12 * k, *rest)
+    glb.write_bytes(data)
+
+
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     out = Path(args[args.index('--out') + 1]) if '--out' in args else ROOT / 'out' / 'models' / 'smaug.glb'
@@ -575,6 +601,7 @@ def main():
         blend.parent.mkdir(parents=True, exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=str(blend.resolve()), compress=True)
     base.export_glb(out, [arm, mesh])
+    hold_at_rest(out, 'flame2')
     print(f'wrote {out}' + (f' and {blend}' if blend else ''))
 
 
