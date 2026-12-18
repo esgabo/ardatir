@@ -90,6 +90,9 @@ kit:
   - { t: 0, part: sink-w, amount: 0 }
   - { t: 0.903, part: sink-w, amount: 0 }
   - { t: 0.925, part: sink-w, amount: 1 }
+  - { t: 0, part: sink-stores, amount: 0 }
+  - { t: 0.901, part: sink-stores, amount: 0 }
+  - { t: 0.921, part: sink-stores, amount: 1 }
   - { t: 0, part: sink-hall, amount: 0 }
   - { t: 0.905, part: sink-hall, amount: 0 }
   - { t: 0.928, part: sink-hall, amount: 1 }

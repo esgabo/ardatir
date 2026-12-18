@@ -11,7 +11,7 @@ import { expectNoCrowding, expectNoTiedLoops, expectReadable, type GeneralFighti
 const FINISHED = [
   'unexpected-party', 'bilbo-runs-to-the-green-dragon', 'roast-mutton', 'guests-of-beorn', 'yule-at-beorns',
   'elrond-reads-the-moon-letters', 'return-to-rivendell', 'meeting-in-bree', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'rescued-by-the-eagles', 'spiders-of-mirkwood', 'prisoners-of-the-elvenking', 'barrels-out-of-bond', 'welcome-at-lake-town', 'the-secret-door', 'not-at-home', 'bilbo-meets-smaug', 'death-of-smaug',
-  'the-gathering-of-the-clouds',
+  'the-gathering-of-the-clouds', 'after-the-fire',
 ];
 
 /**
