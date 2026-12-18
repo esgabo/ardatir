@@ -7,7 +7,8 @@ Writes the raw export (default `out/models/dale-camp.glb`); `npm run model:pack`
 
 Our own design, from The Hobbit, chapters 16 and 18, and the scene briefs at the top of those events'
 `staging.yaml`: the broken walls of a town the Dragon burnt, the River Running in its loop round them,
-the watch fires, the tents of Bard and the Elvenking, the low stone the Arkenstone is set down on, and
+the watch fires, the tents of Bard and the Elvenking (a stump to sit on by Bard's), the low stone the
+Arkenstone is set down on, and
 the tent where Thorin lies.
 
   * The same valley as the Front Gate's tile (`erebor_gate.py`, #280), whose palette, stone and river
@@ -49,6 +50,7 @@ ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 FIRE = (-1.4, 0.4)                    # the camp's great fire, the hearth
 STONE, STONE_TOP = (-2.3, 1.7), 0.3   # the low stone the Arkenstone is set down on
 SEAT, SEAT_TOP = (3.0, 1.4), 0.3      # the flat stone where Bilbo sits alone
+TENT_SEAT, TENT_SEAT_TOP = (-0.35, -3.75), 0.32    # the stump by Bard's tent where an old man sits (#303)
 TENT_X0, TENT_X1, TENT_Z0, TENT_Z1 = 3.1, 5.1, -4.1, -1.9      # Thorin's tent
 TENT_WALL, TENT_RIDGE = 0.75, 1.5
 PALLET, PALLET_HALF, PALLET_TOP = (4.25, -3.0), (0.36, 0.76), 0.16
@@ -426,6 +428,11 @@ def camp():
     shield(-0.75, -2.95, BANNER_MEN, 0.8)
     stores(-3.2, -4.9, 3)
     stores(-4.4, 4.5, 4)
+    # a stump by Bard's tent: where an old man sits the night the Arkenstone is brought
+    tx, tz = TENT_SEAT
+    ty = base_height(tx, tz)
+    cyl((tx, ty - 0.03, tz), 0.14, TENT_SEAT_TOP + 0.01, LOG, sides=8)
+    cyl((tx, ty + TENT_SEAT_TOP - 0.02, tz), 0.125, 0.02, WOOD_LIGHT, sides=8)
     # logs to sit on, on the far sides of the fire
     for a, b in (((-2.75, -0.3), (-2.8, 0.75)), ((-1.95, -0.85), (-1.15, -0.95))):
         pole((a[0], 0.09, a[1]), (b[0], 0.09, b[1]), 0.11, LOG, sides=6)

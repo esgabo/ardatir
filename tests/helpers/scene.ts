@@ -10,7 +10,9 @@ import path from 'node:path';
 import { expect } from 'vitest';
 import YAML from 'yaml';
 import { CROWDING_STEPS } from '../../scripts/content/build.ts';
-import type { EventDetail, Track } from '../../src/data/types.ts';
+import { passageHash, passageText, type Passage } from '../../scripts/narration/text.ts';
+import type { EventDetail, Lang, Track } from '../../src/data/types.ts';
+import { EventClock } from '../../src/eventClock.ts';
 import { PHONE_ASPECT, PHONE_CHROME, framingAt, inFrame, onScreen } from '../../src/scene/framing.ts';
 import { clipLayers, layerTime, type Action } from '../../src/scene/modelClips.ts';
 import { SIT_HIP, sitY } from '../../src/scene/seats.ts';
@@ -135,6 +137,36 @@ export function everyClock(detail: EventDetail): [name: string, seconds: number]
   const clocks: [string, number][] = [['audio off', detail.durationSeconds],
     ...takes.map((f): [string, number] => [f.slice(0, -5), (YAML.parse(fs.readFileSync(path.join(audio, f), 'utf8')) as { duration: number }).duration])];
   return clocks.flatMap(([name, s]): [string, number][] => [[name, s], [`${name}, 10% shorter`, s * 0.9], [`${name}, 10% longer`, s * 1.1]]);
+}
+
+/**
+ * What a new take would do to an event whose recording is stale: the old take's length for every
+ * passage that still reads as it did, and its reading rate for the others.
+ */
+export function oldTakeClock(e: EventDetail, lang: Lang): EventClock {
+  const age = fs.readdirSync(EVENTS).find((a) => fs.readdirSync(path.join(EVENTS, a)).some((f) => f.endsWith(`-${e.id}`)));
+  if (!age) throw new Error(`no event "${e.id}" in content/events/`);
+  const dir = path.join(EVENTS, age, fs.readdirSync(path.join(EVENTS, age)).find((f) => f.endsWith(`-${e.id}`))!);
+  const take = YAML.parse(fs.readFileSync(path.join(dir, 'audio', `${lang}.yaml`), 'utf8')) as {
+    duration: number; starts: Record<string, number>; passages: Record<string, string>;
+  };
+  const written = YAML.parse(fs.readFileSync(path.join(dir, 'narration.yaml'), 'utf8')) as ({ id: string } & Passage['text'])[];
+  const words = (text: string) => text.split(/\s+/).length;
+  // A passage's length on the take: from its start to the next start the take has.
+  const taken = (id: string) => {
+    const from = take.starts[id]!;
+    return Math.min(take.duration, ...Object.values(take.starts).filter((at) => at > from)) - from;
+  };
+  const same = new Set(written.filter((p) => take.passages[p.id] === passageHash({ id: p.id, text: p }, lang)).map((p) => p.id));
+  const kept = e.narration.filter((n) => same.has(n.id));
+  const rate = kept.reduce((sum, n) => sum + words(passageText({ id: n.id, text: n.text }, lang)), 0) / kept.reduce((sum, n) => sum + taken(n.id), 0);
+  const starts: number[] = [];
+  let duration = 0;
+  for (const n of e.narration) {
+    starts.push(duration);
+    duration += same.has(n.id) ? taken(n.id) : words(n.text[lang]!) / rate;
+  }
+  return new EventClock({ ...e, audioFiles: { [lang]: { src: '', starts, duration } } }, lang);
 }
 
 /** Where in its clip of `action` (0 → 1) a figure is drawn at t on a clock of `seconds`, and how much it weighs. */

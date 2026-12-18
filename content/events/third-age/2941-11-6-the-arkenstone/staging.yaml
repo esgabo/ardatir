@@ -1,4 +1,4 @@
-# Scene brief (#246). The Hobbit ch. 16.
+# Scene brief (#246), staged in #303. The Hobbit ch. 16.
 #
 # Tile: the camp of men and elves among the ruins of Dale at night: broken walls, watch fires,
 #   Bard's and the Elvenking's tents, a seat or low stone where the Arkenstone is set down, and the
@@ -8,21 +8,23 @@
 #   from it and goes back to it. Dáin's army is told only.
 #
 # Order: passage by passage.
-#   siege: the camp keeps watch; Bard and Thranduil by the fire.
-#   stone: Bilbo, still off in the Mountain, thinks of the stone (he waits at the far edge).
-#   night: he comes through the dark into the camp, past the sentries.
-#   gift: before Bard and the Elvenking he sets down the Arkenstone; the Elvenking praises him and
-#     asks him to stay; he refuses and turns to go.
-#   gandalf: as an escort leads him through the camp, Gandalf gets up from beside a tent and speaks
-#     to him.
-#   back: the escort takes him to the far edge; he leaves.
+#   siege: the camp keeps watch: a sentry at each watch fire, Bard and Thranduil by the great fire.
+#   stone: Bilbo, still off in the Mountain, steps in at the far edge with the stone in his hands.
+#   night: the ring on, he walks unseen past a sentry and takes it off where the two of them stand;
+#     he asks for Bard, and they lead him to the fire.
+#   gift: before Bard and the Elvenking he sets the Arkenstone on the low stone; the Elvenking
+#     praises him and asks him to stay; he refuses.
+#   gandalf: he turns to go with the escort; an old man sitting by Bard's tent gets up, cloaked
+#     and hooded as at the parley, and is Gandalf as he speaks.
+#   back: Bilbo leaves by the far edge; one of the escort sees him to the gate.
 #
-# Hour: dusk at siege and stone; night from night on, by the camp fires (firelight at gift).
+# Hour: dusk at siege and stone; night from night on, by the camp fires. The gift is `feast`, the
+#   fire's own colours with the fill up: `firelight` under this place's grade lit a face too little.
 #
-# Cast: bilbo (characters/bilbo/bilbo-travel.glb; unseen while he wears the Ring, #251) and gandalf
-#   (existing); bard (to make, characters/bard/bard.glb, #259); thranduil (to make,
-#   characters/thranduil/thranduil.glb, #258). Crowd: sentries as armies of men-of-lake-town and
-#   elves-of-mirkwood (#253). Props: the Arkenstone, tents, fires.
+# Cast: bilbo (bilbo-travel.glb; bilbo-stone while the Arkenstone is in his hands; unseen while he
+#   wears the Ring, #251), bard, thranduil (no staff, as at the parley), gandalf (gandalf-cloaked
+#   until he speaks). Crowd: five sentries, each one man or elf at a man's height.
+#   Props: the Arkenstone, tents, fires, the stump by Bard's tent.
 stage: diorama
 set: kits/dale/dale-camp.glb   # the camp among the ruins of Dale (#281): scripts/models/blender/dale.py
 duration: 78
@@ -39,49 +41,162 @@ beats:
   gift: 0.462
   gandalf: 0.617
   back: 0.809
-# Dusk over the siege, night for the climb down, the camp fire's light for the gift.
+# Dusk over the siege, night for the climb down, the fire's light for the gift, night again after.
 light:
   - { t: 0, preset: dusk }
   - { t: 0.2, preset: dusk }
   - { t: 0.306, preset: night }
   - { t: 0.44, preset: night }
-  - { t: 0.48, preset: firelight }
-  - { t: 0.6, preset: firelight }
+  - { t: 0.48, preset: feast }
+  - { t: 0.6, preset: feast }
   - { t: 0.66, preset: night }
+camera:
+  - { t: 0, x: -1.6, z: -0.3, width: 9.5, portrait: 8 }
+  - { t: 0.04, x: -2.0, z: 0.8, width: 6, portrait: 5 }
+  - { t: 0.135, x: -2.0, z: 0.8, width: 6, portrait: 5 }
+  - { t: 0.171, x: 0.9, z: -5.6, width: 4.5, portrait: 3.6 }
+  - { t: 0.315, x: 0.9, z: -5.6, width: 4.5, portrait: 3.6 }
+  - { t: 0.385, x: 0.1, z: -2.4, width: 5, portrait: 4.2 }
+  - { t: 0.415, x: 0.1, z: -2.4, width: 5, portrait: 4.2 }
+  - { t: 0.462, x: -1.6, z: 1.0, width: 5.5, portrait: 4.8 }
+  - { t: 0.49, x: -1.7, z: 1.3, width: 5, portrait: 4.2 }
+  - { t: 0.575, x: -1.7, z: 1.3, width: 5, portrait: 4.2 }
+  - { t: 0.617, x: -1.1, z: -1.0, width: 8, portrait: 7.5 }    # the way back through the camp, and who sits by it
+  - { t: 0.665, x: -0.6, z: -0.4, width: 6, portrait: 5.2 }
+  - { t: 0.71, x: 0.1, z: -3.3, width: 4.2, portrait: 3.4 }
+  - { t: 0.87, x: 0.1, z: -3.3, width: 4.2, portrait: 3.4 }
+  - { t: 0.9, x: 0.7, z: -5.2, width: 5, portrait: 4 }
+  - { t: 1, x: 0.4, z: -4.2, width: 6, portrait: 5 }
 # Before the battle: no pallet or arms in Thorin's tent. The Arkenstone lies on the low stone once set down.
 kit:
   - { t: 0, part: sink-after, amount: 1 }
   - { t: 0, part: sink-arkenstone, amount: 1 }
-  - { t: 0.49, part: sink-arkenstone, amount: 1 }
-  - { t: 0.49, part: sink-arkenstone, amount: 0 }
+  - { t: 0.545, part: sink-arkenstone, amount: 1 }
+  - { t: 0.545, part: sink-arkenstone, amount: 0 }
+# One man or elf to a sentry: a single figure is drawn at 2.4 times a crowd's, so 0.8 makes a man's height.
+armies:
+  # a sentry at each watch fire
+  - faction: men-of-lake-town
+    size: one
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: 2.2, z: -3.05 }
+  - faction: elves-of-mirkwood
+    size: one
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: -4.35, z: 0.75 }
+  - faction: men-of-lake-town
+    size: one
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: -0.35, z: 3.65 }
+  # the two Bilbo walks up to: the elf goes ahead of him to the fire, the man behind; going back, the
+  # man goes ahead to the gate
+  - faction: elves-of-mirkwood
+    size: one
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: -0.75, z: -1.5 }
+      - { t: 0.43, x: -0.75, z: -1.5 }
+      - { t: 0.4517, x: -0.35, z: 0.1, action: walk }
+      - { t: 0.4734, x: -0.3, z: 1.75, action: walk }
+      - { t: 0.66, x: -0.3, z: 1.75 }
+      - { t: 0.68, x: -0.3, z: 0.4, action: walk }
+      - { t: 0.701, x: -0.45, z: -1.2, action: walk }
+      - { t: 0.715, x: -0.1, z: -2.2, action: walk }
+  - faction: men-of-lake-town
+    size: one
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: 0.75, z: -2.6 }
+      - { t: 0.442, x: 0.75, z: -2.6 }
+      - { t: 0.4597, x: -0.15, z: -1.6, action: walk }
+      - { t: 0.4807, x: -0.3, z: 0.0, action: walk }
+      - { t: 0.492, x: -0.45, z: 0.85, action: walk }
+      - { t: 0.625, x: -0.45, z: 0.85 }
+      - { t: 0.6532, x: -0.35, z: -1.3, action: walk }
+      - { t: 0.6717, x: 0.2, z: -2.6, action: walk }
+      - { t: 0.6973, x: 0.95, z: -4.4, action: walk }
+      - { t: 0.7139, x: 1.35, z: -5.6, action: walk }
 tracks:
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
+    becomes:
+      - { t: 0.188, model: characters/bilbo/bilbo-stone.glb }    # the stone out, at the far edge
+      - { t: 0.31 }                                              # away again, and the ring on
+      - { t: 0.494, model: characters/bilbo/bilbo-stone.glb }    # before Bard and the Elvenking
+      - { t: 0.545 }                                             # it lies on the low stone
     keyframes:
-      - { t: 0, x: 3.8, z: -5.6, action: idle, thought: { en: "Thorin will give them nothing. And I am keeping a secret.", es: "Thorin no les dará nada. Y yo guardo un secreto." } }
-      - { t: 0.171, x: 3.8, z: -5.6, action: idle, thought: { en: "The Heart of the Mountain. It could stop a war.", es: "El Corazón de la Montaña. Podría evitar una guerra." } }
-      - { t: 0.276, x: 3.8, z: -5.6, action: hide }
-      - { t: 0.306, x: 3.8, z: -5.2, action: hide, thought: { en: "Ring on, rope down, and not a sound.", es: "Anillo puesto, cuerda abajo, y ni un ruido." } }
-      - { t: 0.401, x: 0.8, z: -2.5, action: hide }
-      - { t: 0.462, x: -1.6, z: 1.8, action: talk, thought: { en: "Take it. Perhaps with this there will be no battle.", es: "Tomadla. Quizá con esto no haya batalla." } }
-      - { t: 0.617, x: -1.6, z: 1.8, action: idle, thought: { en: "Who is that, getting up by the tent?", es: "¿Quién es ese que se levanta junto a la tienda?" } }
-      - { t: 0.809, x: -1.6, z: 1.8, action: talk, thought: { en: "Bombur is waiting. I have to go back.", es: "Bombur me espera. Tengo que volver." } }
-      - { t: 1, x: 3.8, z: -5.6, action: run }
+      # off the tile, at the Mountain, until the words come to the stone
+      - { t: 0, x: 1.0, z: -7.6, action: idle }
+      - { t: 0.155, x: 1.0, z: -7.6, action: idle }
+      - { t: 0.171, x: 0.95, z: -6.4, action: walk }
+      - { t: 0.1711, x: 0.95, z: -6.4, action: idle, look: { x: 0.2, z: -2.0 } }
+      - { t: 0.1871, x: 0.95, z: -6.4, action: idle, look: { x: 0.2, z: -2.0 }, thought: { en: "Thorin will give them nothing. And I am keeping a secret.", es: "Thorin no les dará nada. Y yo guardo un secreto." } }
+      - { t: 0.24, x: 0.95, z: -6.4, action: idle, look: { x: 0.2, z: -2.0 }, thought: { en: "The Heart of the Mountain. It could stop a war.", es: "El Corazón de la Montaña. Podría evitar una guerra." } }
+      - { t: 0.315, x: 0.95, z: -6.4, action: idle, unseen: true, thought: { en: "Ring on, rope down, and not a sound.", es: "Anillo puesto, cuerda abajo, y ni un ruido." } }
+      - { t: 0.33, x: 0.95, z: -6.4, action: idle, unseen: true }
+      - { t: 0.346, x: 0.7, z: -5.2, action: walk, unseen: true }
+      - { t: 0.373, x: 0.3, z: -3.2, action: walk, unseen: true }
+      - { t: 0.387, x: -0.1, z: -2.2, action: walk, unseen: true }
+      - { t: 0.3871, x: -0.1, z: -2.2, action: idle, unseen: true, look: { x: -0.75, z: -1.5 } }
+      - { t: 0.395, x: -0.1, z: -2.2, action: idle, unseen: false, look: { x: -0.75, z: -1.5 } }
+      - { t: 0.4, x: -0.1, z: -2.2, action: talk, look: { x: -0.75, z: -1.5 }, thought: { en: "It is only me, the hobbit. Take me to Bard.", es: "Soy yo, el hobbit. Llevadme ante Bardo." } }
+      - { t: 0.43, x: -0.1, z: -2.2, action: idle }
+      - { t: 0.4415, x: -0.45, z: -1.4, action: walk }
+      - { t: 0.4619, x: -0.35, z: 0.15, action: walk }
+      - { t: 0.4785, x: -0.75, z: 1.35, action: walk }
+      - { t: 0.4935, x: -1.82, z: 1.75, action: walk }
+      - { t: 0.4936, x: -1.82, z: 1.75, action: idle, look: { x: -2.3, z: 1.7 } }
+      - { t: 0.5, x: -1.82, z: 1.75, action: idle, look: { x: -2.3, z: 1.7 }, thought: { en: "Take it. With this, perhaps there will be no battle.", es: "Tomadla. Con ella, quizá no haya batalla." } }
+      - { t: 0.53, x: -1.82, z: 1.75, action: hide, look: { x: -2.3, z: 1.7 } }
+      - { t: 0.56, x: -1.82, z: 1.75, action: idle, look: { x: -2.95, z: 1.75 } }
+      - { t: 0.605, x: -1.82, z: 1.75, action: talk, look: { x: -2.95, z: 1.75 }, thought: { en: "Thank you, but I will not leave my friends.", es: "Gracias, pero no dejaré a mis amigos." } }
+      - { t: 0.633, x: -1.82, z: 1.75, action: idle }
+      - { t: 0.635, x: -1.82, z: 1.75, action: idle }
+      - { t: 0.6492, x: -0.8, z: 1.4, action: walk }
+      - { t: 0.6654, x: -0.35, z: 0.25, action: walk }
+      - { t: 0.6864, x: -0.4, z: -1.35, action: walk }
+      - { t: 0.699, x: 0.05, z: -2.2, action: walk }
+      - { t: 0.718, x: 0.65, z: -3.6, action: walk }
+      - { t: 0.7181, x: 0.65, z: -3.6, action: idle, look: { x: -0.12, z: -3.48 } }
+      - { t: 0.765, x: 0.65, z: -3.6, action: talk, look: { x: -0.12, z: -3.48 }, thought: { en: "Gandalf! You have come back!", es: "¡Gandalf! ¡Has vuelto!" } }
+      - { t: 0.79, x: 0.65, z: -3.6, action: idle, look: { x: -0.12, z: -3.48 } }
+      - { t: 0.815, x: 0.65, z: -3.6, action: talk, look: { x: -0.12, z: -3.48 }, thought: { en: "Bombur is waiting. I have to go back.", es: "Bombur me espera. Tengo que volver." } }
+      - { t: 0.845, x: 0.65, z: -3.6, action: idle }
+      - { t: 0.875, x: 0.65, z: -3.6, action: idle }      # and goes as the words take him back up the rope
+      - { t: 0.898, x: 0.75, z: -5.2, action: walk }
+      - { t: 0.9185, x: 1.0, z: -6.6, action: walk }
+      - { t: 0.931, x: 1.0, z: -7.5, action: walk }
+      - { t: 0.9311, x: 1.0, z: -7.5, action: idle }
   - characterId: bard
     keyframes:
-      - { t: 0, x: -0.5, z: -1.6, action: talk, thought: { en: "We ask only a fair share to rebuild our homes.", es: "Solo pedimos una parte justa para reconstruir nuestros hogares." } }
-      - { t: 0.171, x: -0.5, z: -1.6, action: idle }
-      - { t: 0.306, x: -3.2, z: 0.8, action: walk }
-      - { t: 0.462, x: -3.2, z: 0.8, action: talk, thought: { en: "The Arkenstone itself. Thorin will have to listen now.", es: "La Piedra del Arca misma. Ahora Thorin tendrá que escuchar." } }
-      - { t: 0.617, x: -3.2, z: 0.8, action: idle }
+      - { t: 0, x: -2.55, z: 0.55, action: talk, look: { x: -2.95, z: 1.75 }, thought: { en: "We ask only a fair share to rebuild our homes.", es: "Solo pedimos una parte justa para reconstruir nuestros hogares." } }
+      - { t: 0.07, x: -2.55, z: 0.55, action: idle, look: { x: -2.95, z: 1.75 } }
+      - { t: 0.46, x: -2.55, z: 0.55, action: idle, look: { x: -1.82, z: 1.75 } }
+      - { t: 0.55, x: -2.55, z: 0.55, action: idle, look: { x: -2.3, z: 1.7 } }
+      - { t: 0.555, x: -2.55, z: 0.55, action: talk, look: { x: -2.3, z: 1.7 }, thought: { en: "The Arkenstone itself. Thorin will have to listen now.", es: "La Piedra del Arca misma. Ahora Thorin tendrá que escuchar." } }
+      - { t: 0.575, x: -2.55, z: 0.55, action: idle, look: { x: -1.82, z: 1.75 } }
   - characterId: thranduil
     keyframes:
-      - { t: 0, x: -1.8, z: -0.5, action: idle, thought: { en: "If the dwarf will not bargain, we wait.", es: "Si el enano no quiere negociar, esperaremos." } }
-      - { t: 0.306, x: -3.2, z: 2.8, action: walk }
-      - { t: 0.462, x: -3.2, z: 2.8, action: talk, thought: { en: "A brave hobbit, to bring us such a thing.", es: "Qué valiente, este hobbit, para traernos algo así." } }
-      - { t: 0.617, x: -3.2, z: 2.8, action: idle }
+      - { t: 0, x: -2.95, z: 1.75, action: idle, look: { x: -2.55, z: 0.55 } }
+      - { t: 0.07, x: -2.95, z: 1.75, action: talk, look: { x: -2.55, z: 0.55 }, thought: { en: "If the dwarf will not bargain, we wait.", es: "Si el enano no quiere negociar, esperaremos." } }
+      - { t: 0.14, x: -2.95, z: 1.75, action: idle, look: { x: -2.55, z: 0.55 } }
+      - { t: 0.46, x: -2.95, z: 1.75, action: idle, look: { x: -1.82, z: 1.75 } }
+      - { t: 0.55, x: -2.95, z: 1.75, action: idle, look: { x: -2.3, z: 1.7 } }
+      - { t: 0.575, x: -2.95, z: 1.75, action: talk, look: { x: -1.82, z: 1.75 }, thought: { en: "Braver than many a prince! Stay with us, where you are safe.", es: "¡Más valiente que muchos príncipes! Quédate con nosotros, a salvo." } }
+      - { t: 0.6, x: -2.95, z: 1.75, action: idle, look: { x: -1.82, z: 1.75 } }
+  # sitting on the stump by Bard's tent all along; the hooded old man of the parley until he speaks
   - characterId: gandalf
+    becomes:
+      - { t: 0, model: characters/gandalf/gandalf-cloaked.glb }
+      - { t: 0.72 }
     keyframes:
-      - { t: 0, x: -5.5, z: 3.9, action: hide, thought: { en: "Better to watch a while before I show myself.", es: "Mejor observar un rato antes de dejarme ver." } }
-      - { t: 0.583, x: -5.5, z: 3.9, action: hide }
-      - { t: 0.641, x: -4.3, z: 3.9, action: talk, thought: { en: "Well done, Bilbo. You surprise everyone, even me.", es: "Bien hecho, Bilbo. Sorprendes a todos, hasta a mí." } }
+      - { t: 0, x: -0.35, z: -3.75, y: -0.029, action: sit, look: { x: 0.6, z: -2.9 } }
+      - { t: 0.7, x: -0.35, z: -3.75, y: -0.029, action: sit, look: { x: 0.6, z: -2.9 } }
+      - { t: 0.7055, x: -0.12, z: -3.48, action: walk }
+      - { t: 0.7056, x: -0.12, z: -3.48, action: idle, look: { x: 0.65, z: -3.6 } }
+      - { t: 0.72, x: -0.12, z: -3.48, action: talk, look: { x: 0.65, z: -3.6 }, thought: { en: "Well done, Bilbo. You surprise everyone, even me.", es: "Bien hecho, Bilbo. Sorprendes a todos, hasta a mí." } }
+      - { t: 0.765, x: -0.12, z: -3.48, action: idle, look: { x: 0.65, z: -3.6 } }
+      - { t: 0.88, x: -0.12, z: -3.48, action: idle, look: { x: 0.9, z: -5.5 } }
