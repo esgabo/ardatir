@@ -17,6 +17,17 @@ export interface SegmentState {
 }
 
 /**
+ * How much of a passage's text the caption shows `progress` (0 → 1) of the way through it: whole
+ * words, and all of them a little early, since speech usually ends before the next passage starts.
+ */
+export function captionCut(text: string, progress: number): number {
+  const cut = Math.round(text.length * Math.min(progress / 0.85, 1));
+  if (cut >= text.length) return text.length;
+  const space = text.indexOf(' ', cut);
+  return space < 0 ? text.length : space;
+}
+
+/**
  * One clock for animation, narration text and audio.
  *
  * The animation is authored in normalised time `t` (0 → 1) and each narration
