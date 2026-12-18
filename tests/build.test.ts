@@ -180,6 +180,13 @@ function buildWith(changes: Change[]): BuildResult {
   return buildContent(dir);
 }
 
+describe('a plunge under the ground', () => {
+  it('is a flier\'s to make: a `fly` keyframe may go down to -6, under the lake (#299)', () => {
+    const r = buildWith([{ file: `${PARTY}/staging.yaml`, replace: ['{ t: 0, x: 0, z: 0, action: idle', '{ t: 0, x: 0, z: 0, y: -5, action: fly'] }]);
+    expect(r.errors).toEqual([]);
+  });
+});
+
 describe('the real content', () => {
   const r = buildContent(path.join(root, 'content'));
 
@@ -992,6 +999,8 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   // `y` is how high above the ground a figure stands — on a log, a bench, a doorstep (#81).
   // A tile is 14 units across, so a height in metres or centimetres is a typo, not a balcony.
   { name: 'a keyframe standing absurdly high', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['{ t: 0, x: 0, z: 0,', '{ t: 0, x: 0, z: 0, y: 40,'] }], error: 'keyframes[0].y: expected a height in tile units, -1 to 4' },
+  { name: 'a keyframe far under the ground that is not flying', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['{ t: 0, x: 0, z: 0,', '{ t: 0, x: 0, z: 0, y: -5,'] }], error: 'keyframes[0].y: expected a height in tile units, -1 to 4 (-6 where it flies)' },
+  { name: 'a flier plunging past the slab', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['{ t: 0, x: 0, z: 0, action: idle', '{ t: 0, x: 0, z: 0, y: -7, action: fly'] }], error: 'keyframes[0].y: expected a height in tile units, -1 to 4 (-6 where it flies)' },
   { name: 'timing file without a recording', changes: [{ file: `${PARTY}/audio/en.yaml`, write: 'duration: 20\n' }], error: 'timing file without a recording next to it' },
   { name: 'recording without a timing file', changes: [{ file: `${PARTY}/audio/es.mp3`, write: '' }], error: 'recording without es.yaml' },
   { name: 'recording starts out of order', changes: [{ file: `${PARTY}/audio/en.yaml`, write: 'duration: 20\nstarts: { door: 10, tea: 4 }\n' }, { file: `${PARTY}/audio/en.mp3`, write: '' }], error: 'starts.tea: earlier than the passage before it' },

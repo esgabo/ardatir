@@ -20,7 +20,8 @@ vi.mock('../src/scene/models', async (original) => {
     ...real,
     loadModel: (url: string) => {
       // The fixture kit, or the shipped Bag End: a kit with a hearth and no parts.
-      const file = url.endsWith('bag-end.glb') ? '../assets/kits/shire/bag-end.glb' : 'fixtures/kits/burning-test.glb';
+      const file = url.endsWith('bag-end.glb') ? '../assets/kits/shire/bag-end.glb'
+        : url.endsWith('lake-town.glb') ? '../assets/kits/lake-town/lake-town.glb' : 'fixtures/kits/burning-test.glb';
       let kit = kits.get(file);
       if (!kit) {
         const b = fs.readFileSync(path.join(import.meta.dirname, file));
@@ -299,5 +300,26 @@ describe('the diorama of a burning event', () => {
     expect(under(set, 'flames').every(shown)).toBe(true);
     expect(most).toBeLessThanOrEqual(RENDER_BUDGETS[q].drawCalls);
     stage.dispose();
+  });
+});
+
+// Lake-town's steam (#299): where the dragon goes into the lake, what rises is not smoke.
+describe('a steam marker on a burning part', () => {
+  it('rises pale and higher than the part\'s own reek', async () => {
+    const inst = await loadSet('lake-town.glb', QUALITY.high);
+    const puff = (marker: string) => inst.object.getObjectByName(marker)!.children[0].children[QUALITY.high.smokePuffs - 1] as THREE.Mesh;
+    const at = (amounts: Record<string, number>) => { inst.update(night, 1, [], {}, parts(amounts)); inst.object.updateMatrixWorld(true); };
+    at({});
+    for (const m of ['fx-smoke-steam-a', 'fx-smoke-steam-b']) expect(shown(puff(m)), m).toBe(false);
+    at({ 'burn-steam': 1, 'burn-n': 1 });
+    const steam = puff('fx-smoke-steam-a'), reek = puff('fx-smoke-town');
+    const colour = (p: THREE.Mesh) => brightness(p.material as THREE.MeshStandardMaterial);
+    expect(shown(steam)).toBe(true);
+    expect(colour(steam)).toBeGreaterThan(colour(reek));
+    // white in a night lit by fire, which would tan it: it carries a little light of its own
+    expect((steam.material as THREE.MeshStandardMaterial).emissive.getHex()).toBeGreaterThan(0);
+    expect((reek.material as THREE.MeshStandardMaterial).emissive.getHex()).toBe(0);
+    expect(steam.scale.x).toBeGreaterThan(reek.scale.x);
+    expect(steam.position.y).toBeGreaterThan(reek.position.y);
   });
 });
