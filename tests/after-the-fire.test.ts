@@ -27,7 +27,7 @@ import { QUALITY } from '../src/scene/quality.ts';
 import { loadSet } from '../src/scene/sets.ts';
 import { FIGURE_HEIGHT } from '../src/scene/seats.ts';
 import { headingAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
-import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable } from './helpers/scene.ts';
+import { expectInFrame, expectNoCrowding, expectNoMarkingTime, expectOnPhone, expectReadable } from './helpers/scene.ts';
 
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
 vi.mock('../src/scene/models', async (original) => {
@@ -309,14 +309,7 @@ describe('the order of the scene', () => {
     expect(wrong.join('\n')).toBe('');
   });
 
-  it('nobody walks on the spot: a figure that has arrived is idle, not held on a frame of the walk', () => {
-    const stuck = scene.tracks.flatMap((tr) => tr.keyframes.flatMap((k, i) => {
-      const next = tr.keyframes[i + 1];
-      // (A walk key is how a move is walked into; the idle key follows it at once.)
-      return (k.action === 'walk' || k.action === 'run') && next && apart(next, k) < 1e-6 && (next.t - k.t) * SECONDS > 0.4 ? [`${tr.characterId} at ${k.t}, for ${((next.t - k.t) * SECONDS).toFixed(1)} s`] : [];
-    }));
-    expect(stuck).toEqual([]);
-  });
+  it('nobody marches on the spot: a figure that has arrived is idle, not held on a frame of the walk', () => expectNoMarkingTime(scene));
 });
 
 describe('where they stand', () => {
