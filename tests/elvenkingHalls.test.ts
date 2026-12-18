@@ -6,13 +6,17 @@ import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { MODEL_BUDGETS } from '../scripts/content/models.ts';
+import { heightField } from '../src/scene/ground.ts';
 import { kitAt } from '../src/scene/kitState.ts';
 import { parseModel } from '../src/scene/models.ts';
+import { headingAt, modelAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
+import { halfWidth } from './helpers/width.ts';
 
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
 
 const root = path.resolve(import.meta.dirname, '..');
-const details = buildContent(path.join(root, 'content')).details;
+const built = buildContent(path.join(root, 'content'));
+const details = built.details;
 const KIT = 'assets/kits/elvenking-halls/elvenkings-halls.glb';
 const SET = 'data/models/kits/elvenking-halls/elvenkings-halls.glb';
 const SAMPLES = Array.from({ length: 1001 }, (_, i) => i / 1000);
@@ -114,4 +118,105 @@ describe("the Elvenking's halls kit", () => {
     expect(stations.filter(([n, x, z]) => n.startsWith('audience') && blocked(x, z, 0.4)).map(([n]) => n)).toEqual([]);
     expect([['king', -3.6, -5.35, 0.75], ['king’s lap', -3.6, -5.2, 0.55]].filter(([, x, z, up]) => blocked(x as number, z as number, up as number)).map(([n]) => n)).toEqual([]);
   });
+});
+
+// Every dwarf going in or out of a cell went through its bars: the open way was 0.36 of a tile and a
+// dwarf is up to 0.58 wide (#445). Both are read off what the site loads: the packed kit and the models.
+describe("the cells' doorways (#445)", () => {
+  const DWARVES = ['thorin', 'balin', 'dwalin', 'fili', 'kili', 'dori', 'nori', 'ori', 'oin', 'gloin', 'bifur', 'bofur', 'bombur'];
+  const FLOOR = 0.5;                       // every floor indoors (elvenking.py)
+  const scaleOf = (id: string) => built.index.characters.find((c) => c.id === id)!.scale ?? 1;
+
+  /** The passage, the cells either side of it and Thorin's; and the bank at the south end of the bridge. */
+  const PLACES = [new THREE.Box2(new THREE.Vector2(-0.9, -5.45), new THREE.Vector2(6.7, -1.35)), new THREE.Box2(new THREE.Vector2(-4.6, 5.3), new THREE.Vector2(-2.4, 6.6))];
+  const near = (objects: THREE.Object3D[]) => {
+    const kept: number[] = [];
+    const corners = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    const reach = PLACES.map((p) => p.clone().expandByScalar(0.5));
+    for (const object of objects) object.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      const at = o.geometry.getAttribute('position'), index = o.geometry.index;
+      for (let i = 0; i < (index?.count ?? at.count); i += 3) {
+        corners.forEach((c, k) => c.fromBufferAttribute(at, index ? index.getX(i + k) : i + k).applyMatrix4(o.matrixWorld));
+        const box = new THREE.Box2().setFromPoints(corners.map((c) => new THREE.Vector2(c.x, c.z)));
+        if (reach.some((r) => r.intersectsBox(box))) kept.push(...corners.flatMap((c) => [c.x, c.y, c.z]));
+      }
+    });
+    const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(kept, 3));
+    return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+  };
+
+  const tileOf = async () => {
+    const bytes = fs.readFileSync(path.join(root, KIT));
+    const tile = (await parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer)).scene;
+    tile.updateMatrixWorld(true);
+    tile.traverse((o) => { if (o instanceof THREE.Mesh) for (const m of [o.material].flat()) m.side = THREE.DoubleSide; });
+    // only the stone and iron round the places looked at: a ray asks every triangle of a mesh it is given
+    const solid = near(tile.children.filter((o) => !/^(cover-|walk|burn-|door|sink-)/.test(o.name)));
+    const leaves = tile.children.filter((o) => o.name.startsWith('sink-door-'));
+    const ground = heightField(tile.getObjectByName('terrain')!, tile.getObjectByName('walk')!);
+    return { solid, leaves, floorAt: (x: number, z: number) => ground(x, z) ?? 0 };
+  };
+
+  it('each open way, Thorin’s included, is wider than the widest dwarf', async () => {
+    const { solid, leaves } = await tileOf();
+    const widest = 2 * Math.max(...(await Promise.all(DWARVES.map((id) => halfWidth(id, scaleOf(id), 9)))));
+    expect(leaves).toHaveLength(13);
+    const ray = new THREE.Raycaster();
+    ray.far = 0.3;
+    const narrow: string[] = [];
+    for (const leaf of leaves) {
+      // the leaf lies across its doorway: walk along it, looking through from one side to the other
+      const box = new THREE.Box3().setFromObject(leaf), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+      const along = size.x > size.z ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1);
+      const through = new THREE.Vector3(along.z, 0, along.x);
+      let run = 0, clear = 0;
+      for (let k = -60; k <= 60; k++) {
+        const stopped = [0.2, 0.35, 0.6, 0.9, 1.1].some((up) => {
+          ray.set(new THREE.Vector3(c.x, FLOOR + up, c.z).addScaledVector(along, k / 100).addScaledVector(through, -0.15), through);
+          return ray.intersectObject(solid).length > 0;
+        });
+        run = stopped ? 0 : run + 0.01;
+        clear = Math.max(clear, run);
+      }
+      if (clear <= widest) narrow.push(`${leaf.name}: ${clear.toFixed(2)} for a dwarf ${widest.toFixed(2)} wide`);
+    }
+    expect(narrow).toEqual([]);
+  }, 30_000);
+
+  it.each(['prisoners-of-the-elvenking', 'barrels-out-of-bond'])('%s: nobody’s width goes through a cell wall, grate, post, shut door or the bridge’s parapet', async (event) => {
+    const scene = details.find((d) => d.id === event)!;
+    const { solid, leaves, floorAt } = await tileOf();
+    const ray = new THREE.Raycaster();
+    const touched: string[] = [];
+    let looked = 0;
+    for (const tr of scene.tracks.filter((t) => [...DWARVES, 'bilbo'].includes(t.characterId))) {
+      const id = tr.characterId;
+      const low = await halfWidth(id, scaleOf(id), 0.45), full = await halfWidth(id, scaleOf(id), 9);
+      const seen = new Set<string>();
+      for (let i = 0; i <= 4000; i++) {
+        const t = i / 4000;
+        const p = samplePose(tr, t);
+        // a barrel is not a dwarf
+        if (!onTile(p) || !PLACES.some((r) => r.containsPoint(new THREE.Vector2(p.x, p.z))) || modelAt(tr, t)?.includes('barrel')) continue;
+        const floor = poseHeight(p, floorAt);
+        const h = headingAt(tr, t, scene.durationSeconds);
+        const shown = leaves.filter((l) => (kitAt(scene.kit, t).get(l.name) ?? 0) < 0.99);
+        const key = `${p.x.toFixed(2)},${p.z.toFixed(2)},${h.toFixed(1)},${shown.length}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        looked++;
+        const against = [solid, ...shown];
+        const hit = [-1, 1].some((side) => ([[0.2, low], [0.35, low], [0.6, full], [0.9, full]] as const).some(([up, half]) => {
+          ray.set(new THREE.Vector3(p.x, floor + up, p.z), new THREE.Vector3(side * Math.cos(h), 0, -side * Math.sin(h)));
+          ray.far = half;
+          return ray.intersectObjects(against, true).length > 0;
+        }));
+        if (hit) touched.push(`${id} at ${t.toFixed(3)} (${p.x.toFixed(2)}, ${p.z.toFixed(2)})`);
+      }
+    }
+    expect(looked, 'figures are looked at in the cells').toBeGreaterThan(200);
+    const who = [...new Set(touched.map((s) => s.split(' ')[0]))];
+    expect(touched.slice(0, 6), `${touched.length} samples of ${who.join(', ')} go through the kit's stone and iron`).toEqual([]);
+  }, 60_000);
 });
