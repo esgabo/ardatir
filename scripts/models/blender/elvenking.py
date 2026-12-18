@@ -563,11 +563,13 @@ def hall_things():
 CELL_W = 0.8
 CELL_XS = [0.3 + CELL_W * k for k in range(7)]                          # the partitions' x
 CURB = 0.4                                                                # what the camera looks over, in front
+JAMB = 0.1                                                                # a partition and its jamb: the rest of CELL_W is the way in
 SIDES = ((-4.0, -5.4, 1), (-2.8, -1.4, -1))                              # (passage edge z, cell back z, dir)
 
 
 def cells():
-    """Partitions between the cells, a barred front, a shut door each (a part), straw and a bucket."""
+    """Partitions between the cells, a shut barred door each (a part), straw and a bucket. The door is the
+    whole front, between a thin jamb on each partition line, so the open way is wider than any dwarf (#445)."""
     doors = []
     n = 0
     for edge, back, dirn in SIDES:
@@ -576,48 +578,44 @@ def cells():
             xc = (x0 + x1) / 2
             y = base_height(xc, (edge + back) / 2)
             for xp in (x0,) + ((x1,) if k == 5 else ()):                  # partitions: a curb the camera sees over
-                bx((xp, y + CURB / 2, (edge + back) / 2), (0.14, CURB, abs(edge - back)), CELL_STONE)
+                bx((xp, y + CURB / 2, (edge + back) / 2), (JAMB, CURB, abs(edge - back)), CELL_STONE)
+                bx((xp, y + 0.7, edge), (JAMB, 1.4, 0.12), LAMP_IRON)                  # the jamb the door hangs from
             # the back wall: tall behind the north row, a curb on the camera's side (the south row)
             wall_h = CURB if dirn < 0 else 1.3
             bx((xc, y + wall_h / 2, back + 0.04 * dirn * -1), (CELL_W, wall_h, 0.12), CELL_STONE)
-            # the front: a barred panel on one side and a stone post, the door gap beside it
-            fx = xc - 0.2
-            bx((x0 + 0.12, y + 0.7, edge), (0.1, 1.4, 0.12), LAMP_IRON)
-            for q in range(3):
-                bx((fx + (q - 1) * 0.1, y + 0.65, edge), (0.03, 1.3, 0.03), GRATE)
-            bx((fx, y + 1.3, edge), (0.34, 0.04, 0.04), GRATE)
-            bx((fx, y + 0.7, edge), (0.34, 0.03, 0.03), GRATE)
-            # the door, shut: a barred leaf in the gap beside the panel, a part the staging shows (`sink-door-*`)
+            # the door, shut: a barred leaf from jamb to jamb, a part the staging shows (`sink-door-*`)
             # once its dwarf is in; as built it stands shut, as the second event starts them
             shut = []
             into(shut)
-            gx = xc + 0.16
-            for sx in (-0.19, 0.19):
-                bx((gx + sx, y + 0.65, edge), (0.05, 1.3, 0.06), OAK_DARK)
-            for q in range(3):
-                bx((gx + (q - 1) * 0.1, y + 0.65, edge), (0.03, 1.2, 0.03), GRATE)
+            half = (CELL_W - JAMB) / 2
+            for sx in (-half + 0.025, half - 0.025):
+                bx((xc + sx, y + 0.65, edge), (0.05, 1.3, 0.06), OAK_DARK)
+            for q in range(4):
+                bx((xc + (q - 1.5) * 0.13, y + 0.65, edge), (0.03, 1.2, 0.03), GRATE)
             for ry in (0.08, 0.7, 1.28):
-                bx((gx, y + ry, edge), (0.4, 0.06, 0.06), OAK_DARK)
-            bx((gx + 0.12, y + 0.62, edge + 0.04), (0.08, 0.1, 0.03), LAMP_IRON)             # the lock
+                bx((xc, y + ry, edge), (2 * half, 0.06, 0.06), OAK_DARK)
+            bx((xc + half - 0.09, y + 0.62, edge + 0.04), (0.08, 0.1, 0.03), LAMP_IRON)     # the lock
             out_of()
             doors.append(painted_part(f"sink-door-{'n' if dirn > 0 else 's'}{k}", shut, tuned=False))
             bx((xc, y + 0.04, (edge + back) / 2 + 0.15 * dirn), (0.5, 0.08, 0.5), STRAW if n % 2 else STRAW_DARK)
             if n % 3 == 0:
                 cyl((xc + 0.2, y, back + 0.3 * dirn), 0.07, 0.14, OAK_DARK, sides=6)
             n += 1
-    # Thorin's cell: deeper, behind a heavier door at the passage's end
+    # Thorin's cell: deeper, behind a heavier door at the passage's end, on the last partition's line so
+    # its posts stand in nobody's doorway
     y = base_height(5.9, -3.4)
+    xf = CELL_XS[-1]
     for s in (-1, 1):
-        bx((5.05, y + 0.5, -3.4 + s * 0.62), (0.22, 1.0, 0.26), HALL_STONE_DARK)     # low posts: the camera sees over them
-    bx((5.05, y + 1.05, -3.4), (0.22, 0.12, 1.5), HALL_STONE_DARK)                  # a sill-high bar across
+        bx((xf, y + 0.65, -3.4 + s * 0.62), (JAMB, 1.3, 0.26), HALL_STONE_DARK)     # the posts
+    bx((xf, y + 1.3, -3.4), (JAMB, 0.12, 1.5), HALL_STONE_DARK)                      # a bar across, over their heads
     for q in range(4):
-        bx((5.0, y + 0.55, -3.0 + 0.1 * q - 0.15), (0.03, 1.1, 0.03), GRATE)
+        bx((xf, y + 0.62, -3.0 + 0.1 * q - 0.15), (0.03, 1.24, 0.03), GRATE)
     shut = []                                                                          # the door, shut across the gap between the post and the grate: `sink-door-thorin`
     into(shut)
-    bx((5.0, y + 0.55, -3.52), (0.08, 1.1, 0.74), OAK_DARK)
+    bx((xf, y + 0.61, -3.52), (0.08, 1.22, 0.74), OAK_DARK)
     for ry in (0.3, 0.85):
-        bx((4.97, y + ry, -3.52), (0.04, 0.07, 0.74), GRATE)
-    bx((4.95, y + 0.55, -3.3), (0.03, 0.12, 0.1), LAMP_IRON)                         # the lock
+        bx((xf - 0.03, y + ry, -3.52), (0.04, 0.07, 0.74), GRATE)
+    bx((xf - 0.05, y + 0.6, -3.3), (0.03, 0.12, 0.1), LAMP_IRON)                     # the lock
     out_of()
     doors.append(painted_part('sink-door-thorin', shut, tuned=False))
     bx((6.0, y + 0.03, -3.4), (1.1, 0.06, 1.2), STRAW)
@@ -778,7 +776,8 @@ def bridge():
         bx((x, BANK - 0.24, (a + b) / 2), (1.3, 0.78, b - a), HALL_STONE_DARK)
     bx((x, BANK + 0.08, 4.75), (1.3, 0.12, 2.9), HALL_STONE)
     for s in (-1, 1):
-        for z in (3.7, 4.2, 4.75, 5.3, 5.8):
+        # (it stops short of the south bank: the prisoners turn onto the bridge there, and a last stone stood in them, #445)
+        for z in (3.7, 4.2, 4.75, 5.3):
             bx((x + s * 0.62, top_ + 0.14, z), (0.14, 0.32, 0.4), HALL_STONE_DARK if int(z * 10) % 2 else HALL_STONE)
 
 
