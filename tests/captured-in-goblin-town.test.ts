@@ -5,7 +5,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { EventDetail } from '../src/data/types.ts';
 import { sampleArmy } from '../src/scene/armies.ts';
@@ -13,13 +13,15 @@ import { kitAt } from '../src/scene/kitState.ts';
 import { gradeFor, graded } from '../src/scene/grade.ts';
 import { lightAt } from '../src/scene/lighting.ts';
 import { modelAt, onTile, samplePose } from '../src/timeline.ts';
-import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable } from './helpers/scene.ts';
+import { loadCharacter, posedBy } from './helpers/model.ts';
+import { clipAt, everyClock, expectInFrame, expectNoCrowding, expectOnPhone, expectReadable } from './helpers/scene.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const built = buildContent(path.join(root, 'content'));
 const scene = built.details.find((d) => d.id === 'captured-in-goblin-town') as EventDetail;
 
 const track = (id: string) => scene.tracks.find((t) => t.characterId === id)!;
+vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
 const at = (id: string, t: number) => samplePose(track(id), t);
 const passage = (id: string) => scene.narration.find((n) => n.id === id)!.t;
 const endOf = (id: string) => scene.narration[scene.narration.findIndex((n) => n.id === id) + 1]?.t ?? 1;
@@ -105,6 +107,26 @@ describe('the order of the scene', () => {
     expect(at('gandalf', flash).action).toBe('fight');
     expectInFrame(scene, flash, ['gandalf']);
     expectOnPhone(scene, flash, ['gandalf']);
+  });
+
+  // The stroke is one `once` (#458): a loop on the recording's length would bring the staff down when it
+  // liked. The flash is the light's own key, so the staff has to be at the bottom of its blow there.
+  it('flash: the staff is brought down as the light flashes, on every clock the scene can have', async () => {
+    const model = await loadCharacter('gandalf');
+    const clip = model.clips.find((c) => c.name === 'fight')!;
+    /** How far the staff hand is thrust out before him at `phase`: fractions of his height. */
+    const reach = (phase: number) => Math.max(...posedBy(model, 'fight', phase).all.filter((v) => v.bone === 'handR').map((v) => v.p.z));
+    const far = Math.max(...Array.from({ length: 40 }, (_, i) => reach(i / 40)));
+    const flashes = scene.light!.filter((l) => l.preset === 'flash').map((l) => l.t);
+    expect(flashes.length).toBe(1);
+    for (const t of flashes) {
+      for (const [name, seconds] of everyClock(scene)) {
+        const drawn = clipAt(track('gandalf'), t, seconds, clip.duration)!;
+        expect(drawn.w, name).toBe(1);
+        expect(reach(drawn.phase), `${name}: struck at the flash`).toBeGreaterThan(far - 0.03);
+        expect(reach(drawn.phase - 0.2), `${name}: still coming down just before`).toBeLessThan(far - 0.05);
+      }
+    }
   });
 
   it('flash: Gandalf fights in the cave, then slips down through the crack after them (ch. 6), before it shuts', () => {

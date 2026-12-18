@@ -285,6 +285,14 @@ What the first finished scene ([#28](https://github.com/esgabo/ardatir/issues/28
 10. **Deploy what CI checked.** The deploy workflow must run the same steps as `CI`; it skipped `npm run content`, so a test that reads `public/data/` failed on `main` and nothing deployed. A change to what the tests read changes both workflows.
 11. **Time the walks when the beats are written.** The arrivals were given one short passage and walked at twice a walking pace, muted; slowing them later meant moving every figure's keyframes ([#223](https://github.com/esgabo/ardatir/issues/223)). A walk is 1.0 to 1.6 m/s and a run 1.6 to 4.5, on the muted clock and on the narrator's (`tests/groundStaging.test.ts`; a flight has no band), and it may run on past the next beat: people still filing in as the bell rings reads better than people hurrying.
 
+## Lessons from the clip moments
+
+What [#458](https://github.com/esgabo/ardatir/issues/458) taught: a scene that was right in every test fell apart with its narration on.
+
+1. **A moment in a clip is done `once`, a keyframe a stroke.** A looping clip runs on `t` × the clock's length, and that is the recording's whenever there is one (even muted or paused), so a moment timed on the staging's `duration` falls somewhere else in each language and moves with every re-recording. The picks of the secret door met the rock under their cracks with the audio off, and were being lifted at them in English. A pick's blow, a snail's knock, a breath of fire, a staff brought down at a flash: give each its own keyframe with `once: true`, at about the clip's own length of time, and put the sound where the clip strikes (read it from the clip: a pick meets the rock 0.71 of the way through).
+2. **Test it on every clock, as drawn.** `everyClock` and `clipAt` (`tests/helpers/scene.ts`) give the lengths a scene can have (audio off, each take, a stale one too, and 10% either way) and the frame the diorama draws; ask the posed model whether the thing is where it should be at the sound.
+3. **A `fight` that loops says why.** `tests/questOfErebor.finished.test.ts` refuses a standing `fight` that is neither `once` nor listed in its `GENERAL` as fighting with no moment in it (a melee, a heave, a key turning), and refuses a sound or a flash inside a listed one unless the entry names it as something else being heard. An army's fighting is drawn on `ambient` and flown fire is out all through, so neither is asked. It covers `fight`; another clip with a moment in it (a `play`ed beat) would need the same care.
+
 ## Lessons from the map review
 
 What reviewing the map ([#143](https://github.com/esgabo/ardatir/issues/143)) taught, as rules for the next change to it. Each says what went wrong first.

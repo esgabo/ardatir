@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { checkAnimated } from '../scripts/content/animated.ts';
 import type { CameraKey, EventDetail, Keyframe, Track } from '../src/data/types.ts';
 import { sitY } from '../src/scene/seats.ts';
-import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable, expectSeated } from './helpers/scene.ts';
+import { clipAt, everyClock, expectInFrame, expectNoCrowding, expectNoTiedLoops, expectOnPhone, expectReadable, expectSeated } from './helpers/scene.ts';
 
 const track = (characterId: string, ...keyframes: Keyframe[]): Track => ({ characterId, keyframes });
 const at = (x: number, z: number): Keyframe => ({ t: 0, x, z });
@@ -130,5 +130,54 @@ describe('checkAnimated without recordings', () => {
   it('skips the recordings and nothing else', () => {
     expect(problems({ recordings: false })).toEqual(problems().filter((m) => !/recording/.test(m)));
     expect(problems({ recordings: false })).toHaveLength(3); // set, light, camera
+  });
+});
+
+describe('expectNoTiedLoops', () => {
+  const still = (t: number, over: Partial<Keyframe> = {}): Keyframe => ({ t, x: 0, z: 0, ...over });
+  const striking = (once: boolean) => track('thorin', still(0), still(0.2, { action: 'fight', ...once ? { once } : {} }), still(0.4), still(1));
+  const general = [{ who: ['thorin'], from: 0.2, to: 0.4, why: 'a melee' }];
+
+  it('passes a stroke done once, sound and all', () => {
+    expectNoTiedLoops(detail({ tracks: [striking(true)], sound: [{ t: 0.3, cue: 'crack' }] }));
+  });
+  it('fails a looping fight nobody has said has no moment in it', () => {
+    expect(() => expectNoTiedLoops(detail({ tracks: [striking(false)] }))).toThrow(/thorin fights on a loop from 0.2 to 0.4/);
+  });
+  it('passes it listed as general fighting, and fails a window that does not hold it', () => {
+    expectNoTiedLoops(detail({ tracks: [striking(false)] }), general);
+    expect(() => expectNoTiedLoops(detail({ tracks: [striking(false)] }), [{ ...general[0]!, to: 0.3 }])).toThrow(/fights on a loop/);
+  });
+  it('fails a sound or a flash inside general fighting, unless the entry names the sound', () => {
+    const heard = detail({ tracks: [striking(false)], sound: [{ t: 0.3, cue: 'crack' }] });
+    expect(() => expectNoTiedLoops(heard, general)).toThrow(/crack at 0.3/);
+    expectNoTiedLoops(heard, [{ ...general[0]!, cues: ['crack'] }]);
+    const lit = detail({ tracks: [striking(false)], light: [{ t: 0.3, preset: 'flash' }] });
+    expect(() => expectNoTiedLoops(lit, general)).toThrow(/flash at 0.3/);
+  });
+  it('fails an entry, a figure or a cue in it that answers to nothing', () => {
+    const d = detail({ tracks: [striking(false)] });
+    expect(() => expectNoTiedLoops(detail({ tracks: [striking(true)] }), general)).toThrow(/thorin.*nothing/);
+    expect(() => expectNoTiedLoops(d, [{ ...general[0]!, who: ['thorin', 'balin'] }])).toThrow(/balin.*nothing/);
+    expect(() => expectNoTiedLoops(d, [{ ...general[0]!, cues: ['clang'] }])).toThrow(/clang/);
+  });
+  it('leaves alone what moves, and fire breathed in flight', () => {
+    expectNoTiedLoops(detail({ tracks: [track('thorin', still(0, { action: 'fight' }), still(1, { x: 3 }))] }));
+    const air = (t: number, x: number, action: Keyframe['action']) => still(t, { x, y: 2, action });
+    expectNoTiedLoops(detail({ tracks: [track('smaug', air(0, 0, 'idle'), air(0.3, 3, 'fly'), air(0.5, 3, 'fight'), air(1, 6, 'fight'))] }));
+  });
+});
+
+describe('a clip on every clock', () => {
+  it('reads each length the clock can have: the staging, each take, stale ones too, and 10% either way', () => {
+    const clocks = everyClock({ id: 'bilbo-meets-smaug', durationSeconds: 90 } as EventDetail).map(([, s]) => s);
+    for (const s of [90, 80.66, 88.96]) expect(clocks).toEqual(expect.arrayContaining([s, s * 0.9, s * 1.1]));
+    expect(clocks).toHaveLength(9);
+  });
+  it('is where the diorama draws it: a loop on the clock, a stroke done once on its keyframes', () => {
+    const d = track('thorin', { t: 0, x: 0, z: 0, action: 'fight' }, { t: 1, x: 0, z: 0 });
+    expect(clipAt(d, 0.5, 10, 2)).toEqual({ phase: 0.5, w: 1 }); // 5 s into a 2 s clip
+    d.keyframes[0]!.once = true;
+    expect(clipAt(d, 0.25, 10, 2)).toEqual({ phase: 0.25, w: 1 });
   });
 });

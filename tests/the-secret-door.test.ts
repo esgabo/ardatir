@@ -22,7 +22,7 @@ import { parseModel, type Model } from '../src/scene/models.ts';
 import { FIGURE_HEIGHT, sitY } from '../src/scene/seats.ts';
 import { headingAt, modelAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
 import { faces, loadCharacter, posedBy } from './helpers/model.ts';
-import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable, expectSeated } from './helpers/scene.ts';
+import { clipAt, everyClock, expectInFrame, expectNoCrowding, expectOnPhone, expectReadable, expectSeated } from './helpers/scene.ts';
 
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
 
@@ -437,6 +437,63 @@ describe('the picks', () => {
     expect(cues('crack').filter((t) => t < passage('thrush')).length).toBeGreaterThanOrEqual(3);
     for (const t of cues('crack')) {
       if (t < passage('thrush')) expect(PICKERS.some((id) => action(id, t) === 'fight'), `crack at ${t}`).toBe(true);
+    }
+  });
+});
+
+// A moment inside a clip falls at the same `t` whatever the clock's length only when the stroke is done
+// `once`, a keyframe a stroke (#458): these ask it of the clip as drawn, on every clock the scene can have.
+describe('each stroke lands on its sound, on every clock', () => {
+  const clipSeconds = (file: string) => models.get(file)!.clips.find((c) => c.name === 'fight')!.duration;
+  const cracks = () => cues('crack').filter((t) => t < passage('thrush'));
+  const knocks = () => cues('knock');
+  const strokes = (id: string) => track(id).keyframes.flatMap((k, i, ks) => k.action === 'fight' && k.once ? [[k.t, ks[i + 1]!.t] as const] : []);
+  /** The phase of `id`'s stroke drawn at the sound's `t` on a clock of `seconds`, faded in and weighing all. */
+  const drawn = (id: string, file: string, t: number, seconds: number) => {
+    const clip = clipAt(track(id), t, seconds, clipSeconds(file))!;
+    expect(clip.w, `${id} at ${t} on ${seconds} s`).toBe(1);
+    return clip.phase;
+  };
+
+  it.each(PICKERS)('%s’s pick meets the rock as the crack is heard, not while it is raised', (id) => {
+    const file = `${id}-pick`;
+    /** How far in toward the wall the pick's iron comes at `phase` of its stroke: the least z. */
+    const reach = (t: number, phase: number) => Math.min(...placed(id, file, t, 'fight', phase).filter((v) => v.bone === 'prop').map((v) => v.p.z));
+    for (const c of cracks()) {
+      const deepest = Math.min(...PHASES.map((f) => reach(c, f)));
+      for (const [name, seconds] of everyClock(scene)) {
+        const phase = drawn(id, file, c, seconds);
+        expect(reach(c, phase), `${name}: on the rock at the crack ${c}`).toBeLessThan(deepest + 0.03);
+        expect(reach(c, phase - 0.1), `${name}: still on its way just before ${c}`).toBeGreaterThan(deepest + 0.05);
+      }
+    }
+  });
+
+  it('has the thrush’s snail meet the stone as each knock is heard', () => {
+    const low = (t: number, phase: number) => Math.min(...placed('thrush', 'thrush-snail', t, 'fight', phase).filter((v) => v.bone === 'snail').map((v) => v.p.y));
+    for (const c of knocks()) {
+      for (const [name, seconds] of everyClock(scene)) {
+        const phase = drawn('thrush', 'thrush-snail', c, seconds);
+        expect(low(c, phase), `${name}: on the stone at the knock ${c}`).toBeLessThan(STONE.top + 0.035);
+        expect(low(c, phase - 0.12), `${name}: still coming down just before ${c}`).toBeGreaterThan(STONE.top + 0.05);
+      }
+    }
+  });
+
+  it('is heard once for every stroke, each at about the pace the clip was made for', () => {
+    for (const [ids, file, heard] of [[PICKERS, undefined, cracks()], [['thrush'], 'thrush-snail', knocks()]] as const) {
+      for (const id of ids) {
+        const made = clipSeconds(file ?? `${id}-pick`);
+        expect(strokes(id).length, `${id}'s strokes`).toBe(heard.length);
+        strokes(id).forEach(([from, to], i) => {
+          expect(heard[i], `${id}'s stroke from ${from}`).toBeGreaterThan(from);
+          expect(heard[i]!).toBeLessThan(to);
+          for (const [name, seconds] of everyClock(scene)) {
+            expect(made / ((to - from) * seconds), `${id} ${name}: times the made pace`).toBeGreaterThan(0.7);
+            expect(made / ((to - from) * seconds)).toBeLessThan(1.5);
+          }
+        });
+      }
     }
   });
 });

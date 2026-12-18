@@ -67,8 +67,9 @@ sound:
   - { t: 0.488, cue: wings }
   - { t: 0.53, cue: wings }
   - { t: 0.538, cue: thud }
-  - { t: 0.876, cue: whoosh, gain: 0.9 }
-  - { t: 0.905, cue: whoosh, gain: 0.7 }
+  # each breath of the second burst is one `once` stroke (#458), the fire coming out as it is heard
+  - { t: 0.8767, cue: whoosh, gain: 0.9 }
+  - { t: 0.9077, cue: whoosh, gain: 0.7 }
 # The sleeping dragon and the tunnel's mouth first, then close on whoever the passage is about; on a
 # phone each shot has its own narrower width.
 camera:
@@ -156,7 +157,7 @@ tracks:
       - { t: 0, x: -1.6, z: 0.2, action: sleep, look: { x: 1.4, z: 3.2 }, thought: { en: "Gold under me, gold around me. I know every piece.", es: "Oro debajo, oro alrededor. Conozco cada pieza." } }
       - { t: 0.395, x: -1.6, z: 0.2, action: sleep, look: { x: 1.4, z: 3.2 } }
       - { t: 0.413, x: -1.6, z: 0.2, action: idle, look: { x: 1.14, z: -1.02 }, thought: { en: "My cup is gone. A thief has been here!", es: "¡Mi copa ha desaparecido! ¡Ha estado aquí un ladrón!" } }
-      - { t: 0.442, x: -1.6, z: 0.2, action: fight, thought: { en: "I will burn the whole mountainside to find him.", es: "Quemaré toda la ladera hasta encontrarlo." } }
+      - { t: 0.442, x: -1.6, z: 0.2, action: fight, once: true, thought: { en: "I will burn the whole mountainside to find him.", es: "Quemaré toda la ladera hasta encontrarlo." } }
       - { t: 0.462, x: -1.6, z: 0.2, action: fight }
       - { t: 0.478, x: -3.2, z: -1.8, y: 4, action: fly }
       - { t: 0.498, x: -8.5, z: -7.6, y: 4, action: fly }
@@ -168,7 +169,7 @@ tracks:
       - { t: 0.737, x: -1.6, z: 0.2, action: talk, look: { x: 1.6, z: 3 }, thought: { en: "Look at my jewelled belly. Who has armour like this?", es: "Mira mi vientre de joyas. ¿Quién tiene una coraza así?" } }
       - { t: 0.752, x: -1.6, z: 0.2, action: talk, look: { x: -1.1, z: 3.6 } }
       - { t: 0.848, x: -1.6, z: 0.2, action: idle, look: { x: 2.2, z: -1.2 }, thought: { en: "The lake-men will pay for this, sooner or later.", es: "La gente del lago pagará por esto, tarde o temprano." } }
-      - { t: 0.868, x: 0.25, z: -0.62, action: walk }
-      - { t: 0.869, x: 0.25, z: -0.62, action: fight, look: { x: 6, z: -6 } }
+      - { t: 0.868, x: 0.25, z: -0.62, action: fight, once: true, look: { x: 6, z: -6 } }
+      - { t: 0.899, x: 0.25, z: -0.62, action: fight, once: true }
       - { t: 0.93, x: 0.25, z: -0.62, action: idle }
       - { t: 1, x: 0.25, z: -0.62, action: idle }

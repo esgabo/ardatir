@@ -202,7 +202,7 @@ Something done at an exact moment, `once`:
       - { t: 0.8139, x: 0.1, z: -0.4, action: idle }
 ```
 
-The clip plays through one time, first frame to last, from that keyframe to the next, which must be later and at the same spot. Without `once` a clip loops on the event's seconds, and those are the recording's, so a moment inside it (an arrow loosed, a blow landing on its sound) falls somewhere else in each language. Not for `walk`, `run`, `fly`, `sleep` or `lie`. Leave it about the clip's own length of time, or it looks hurried or slow.
+The clip plays through one time, first frame to last, from that keyframe to the next, which must be later and at the same spot. Without `once` a clip loops on the event's seconds, and those are the recording's, so a moment inside it (an arrow loosed, a blow landing on its sound) falls somewhere else in each language. Not for `walk`, `run`, `fly`, `sleep` or `lie`. Leave it about the clip's own length of time, or it looks hurried or slow. A blow that repeats (picks on a wall, a snail on a stone) is a `once` keyframe a stroke, each with its sound where the clip strikes; a `fight` with no moment in it (a melee, a heave) is left to loop and listed as such (docs/ART.md, "Lessons from the clip moments").
 
 Out of sight, `unseen`:
 
