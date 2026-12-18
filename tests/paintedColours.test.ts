@@ -23,6 +23,8 @@
 //     and its three lying picks (#296), flat wood and iron.
 //   * the Front Gate's ground, wall, fallen stones, arms and rope (#280): beside flat rock, so they are the
 //     colours their script states (its earth sides are in the old tone, like every other tile's).
+//   * the Dale camp's ground, ruins and tents, Thorin's tent cover and pallet (#281): the Front Gate's
+//     valley again, so they are the colours their script states (its earth sides are in the old tone).
 //   * Gollum's two moored boats: they swap with `gollum-boat.glb`, so they are the model's own hull colours.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -56,6 +58,13 @@ async function painted(file: string): Promise<Record<string, Rgb>> {
 }
 
 const BEFORE_410: Record<string, Record<string, Rgb>> = {
+  'assets/kits/dale/dale-camp.glb': {
+    'cover-tent': [0.1769, 0.1223, 0.0710],
+    dale: [0.2646, 0.2244, 0.1639],
+    plinth: [0.0536, 0.0426, 0.0292],
+    'sink-after': [0.4209, 0.3493, 0.2497],
+    terrain: [0.2778, 0.2497, 0.1501],
+  },
   'assets/kits/erebor/front-gate.glb': {
     plinth: [0.0530, 0.0422, 0.0289],
     'sink-breach-low': [0.4000, 0.3472, 0.2706],

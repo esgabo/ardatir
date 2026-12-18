@@ -21,6 +21,7 @@
 #   gandalf (existing). Crowd: the man who carries Bilbo (a lake-man block figure) and a few
 #   wounded. Props: the armour and axe, the blanket. Kit: Dale camp (#281).
 stage: diorama
+set: kits/dale/dale-camp.glb   # the camp among the ruins of Dale (#281): scripts/models/blender/dale.py
 duration: 67
 narration:
   wake: 0
@@ -33,13 +34,26 @@ beats:
   camp: 0.176
   words: 0.455
   grief: 0.836
+# A cold clear morning, day in the tent, evening at the end.
+light:
+  - { t: 0, preset: morning }
+  - { t: 0.2, preset: morning }
+  - { t: 0.4, preset: day }
+  - { t: 0.8, preset: day }
+  - { t: 0.92, preset: evening }
+# No Arkenstone here; Thorin's pallet and arms show (the kit's parts start shown). His tent's roof lifts.
+kit:
+  - { t: 0, part: sink-arkenstone, amount: 1 }
+reveal:
+  - { t: 0.2, cover: tent, amount: 0 }
+  - { t: 0.27, cover: tent, amount: 1 }
 tracks:
   - characterId: thorin
     keyframes:
-      - { t: 0, x: 4.5, z: -2.7, action: hide, thought: { en: "Where is the burglar? I would see him before I go.", es: "¿Dónde está el saqueador? Quiero verlo antes de partir." } }
-      - { t: 0.455, x: 4.5, z: -2.7, action: hide, thought: { en: "Not as enemies. Forgive me, old friend.", es: "Como enemigos, no. Perdóname, viejo amigo." } }
-      - { t: 0.637, x: 4.5, z: -2.7, action: hide, thought: { en: "A full table and a song. Your Shire knew best, burglar.", es: "Una mesa llena y una canción. Tu Comarca sabía más, saqueador." } }
-      - { t: 0.816, x: 4.5, z: -2.7, action: hide }
+      - { t: 0, x: 4.25, z: -3, y: 0.16, action: lie, look: { x: 4.25, z: -6 }, thought: { en: "Where is the burglar? I would see him before I go.", es: "¿Dónde está el saqueador? Quiero verlo antes de partir." } }
+      - { t: 0.455, x: 4.25, z: -3, y: 0.16, action: lie, look: { x: 4.25, z: -6 }, thought: { en: "Not as enemies. Forgive me, old friend.", es: "Como enemigos, no. Perdóname, viejo amigo." } }
+      - { t: 0.637, x: 4.25, z: -3, y: 0.16, action: lie, look: { x: 4.25, z: -6 }, thought: { en: "A full table and a song. Your Shire knew best, burglar.", es: "Una mesa llena y una canción. Tu Comarca sabía más, saqueador." } }
+      - { t: 0.816, x: 4.25, z: -3, y: 0.16, action: lie, look: { x: 4.25, z: -6 } }
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
     keyframes:

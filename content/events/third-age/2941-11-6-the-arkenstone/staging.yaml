@@ -24,6 +24,7 @@
 #   characters/thranduil/thranduil.glb, #258). Crowd: sentries as armies of men-of-lake-town and
 #   elves-of-mirkwood (#253). Props: the Arkenstone, tents, fires.
 stage: diorama
+set: kits/dale/dale-camp.glb   # the camp among the ruins of Dale (#281): scripts/models/blender/dale.py
 duration: 78
 narration:
   siege: 0
@@ -38,6 +39,21 @@ beats:
   gift: 0.462
   gandalf: 0.617
   back: 0.809
+# Dusk over the siege, night for the climb down, the camp fire's light for the gift.
+light:
+  - { t: 0, preset: dusk }
+  - { t: 0.2, preset: dusk }
+  - { t: 0.306, preset: night }
+  - { t: 0.44, preset: night }
+  - { t: 0.48, preset: firelight }
+  - { t: 0.6, preset: firelight }
+  - { t: 0.66, preset: night }
+# Before the battle: no pallet or arms in Thorin's tent. The Arkenstone lies on the low stone once set down.
+kit:
+  - { t: 0, part: sink-after, amount: 1 }
+  - { t: 0, part: sink-arkenstone, amount: 1 }
+  - { t: 0.49, part: sink-arkenstone, amount: 1 }
+  - { t: 0.49, part: sink-arkenstone, amount: 0 }
 tracks:
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
