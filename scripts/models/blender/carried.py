@@ -8,6 +8,7 @@ variant turns the bone to where it is shown. A variant keeps only the clips its 
 and what a pick or a key adds): each is bytes a visitor downloads.
 
 A pick is swung two-handed in `fight`, and a key is put in a lock and turned in `fight` (#296).
+A bow is held at the side and drawn and loosed in `fight` (#301, Thorin at the Gate).
 A torch and an axe are held up in the left hand (`showing`); a shirt of mail and the Arkenstone are
 held in both hands (`holding`), for the treasure hall (#298), as is the great two-handled cup Bilbo
 takes from under Smaug's nose (#297).
@@ -391,6 +392,125 @@ def pushing(fn, j, rig_bones, stance=True):
             shoulder, _ = base.placed(pose, j, f'upper_arm.{side}', rig_bones)
             _grip(pose, j, rig_bones, side, shoulder + Vector((-0.12 * sgn, -0.95, -0.08)) * arm, (sgn, 0.4, -0.6))
             base.hold(pose, j, f'hand.{side}', (-70, 0, 0), rig_bones)
+        return pose
+    return pose_fn
+
+
+# --- the bow -----------------------------------------------------------------------------------
+
+BOW_CLIPS = ('idle', 'talk')   # and `fight`: the draw and loose, which `shooting` makes
+BOW_SECONDS = 2.4              # one shot; loosed at `LOOSE` of it (a staging times the arrow's strike to it)
+LOOSE = 0.78
+BOW_HALF = 0.50                # half its length (m), a short stout bow a dwarf can draw
+BOW_CURVE = 0.14               # how far its tips come back towards the archer from the grip
+
+
+def bow_joints(j):
+    """`j` plus the bow's: the stave in the left hand (`prop`), the drawn string and the arrow on the
+    right hand (`bow_string`, `bow_arrow`, seen only in `fight`) and the straight string at rest
+    (`prop_string`, seen only in `idle` and `talk`)."""
+    out = joints(j, 'L')
+    grip, nock = _hand(j, 'L'), _hand(j, 'R')
+    out['bow'], out['bow_top'] = grip, grip + Vector((0, 0, 0.30))
+    out['bow_nock'], out['bow_nock_tip'] = nock, nock + Vector((0, 0.10, 0))
+    out['prop_string'], out['prop_string_tip'] = grip, grip + Vector((0, 0.10, 0))
+    return out
+
+
+def bow_bones(rig_bones):
+    return {**bones(rig_bones, 'L'), 'bow': ('bow', 'bow_top', 'hand.L'), 'bow_string': ('bow_nock', 'bow_nock_tip', 'hand.R'),
+            'bow_arrow': ('bow_nock', 'bow_nock_tip', 'hand.R'), 'prop_string': ('prop_string', 'prop_string_tip', 'hand.L')}
+
+
+def bow(j):
+    """A plain yew bow, strung, standing in the hand, with an arrow on the string (seen as it is drawn)."""
+    wood = lp.material('bow_yew', '#8a6238')
+    cord = lp.material('bow_cord', '#d8d0bc')
+    steel = lp.material('bow_steel', '#a6adb4', **lp.METAL)
+    g = j['prop']
+
+    def point(t):
+        return Vector((g.x, g.y + BOW_CURVE * t * t, g.z + BOW_HALF * t))
+
+    pts = [point(t) for t in (-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1)]
+    rings = [((p.x, p.y, p.z), 0.022 - 0.012 * abs(k - 4) / 4, 0.024 - 0.013 * abs(k - 4) / 4) for k, p in enumerate(pts)]
+    parts = [lp.Part('bow_stave', lp.loft(rings, sides=6), wood, 'prop'),
+             lp.Part('bow_grip', lp.limb(g + Vector((0, 0, -0.08)), g + Vector((0, 0, 0.08)), [0.032] * 2, sides=6),
+                     lp.material('bow_wrap', '#4a3424'), 'prop')]
+    parts.append(lp.Part('string_rest', lp.limb(point(-1), point(1), [0.0065] * 2, sides=4), cord, 'prop_string'))
+    hand = j['bow_nock']
+    # The drawn string: from each tip to the right hand, weighted along its length. Both ends are on
+    # bones seen only in `fight` (`bow`, `bow_string`): scaled to nothing, each ring of vertices closes
+    # to a point and nothing of it is left in the other clips.
+    for sgn in (-1, 1):
+        tip = point(sgn)
+
+        def w(co, tip=tip):
+            t = min(1.0, max(0.0, (co - hand).length / max(1e-6, (tip - hand).length)))
+            return {'bow_string': 1 - t, 'bow': t}
+        parts.append(lp.Part(f'string_drawn.{sgn}', lp.limb(tip, hand, [0.0065] * 2, sides=4), cord, w))
+    n = hand + Vector((0, 0.02, 0))
+    tip = n + Vector((0, -0.72, 0))
+    parts += [lp.Part('arrow_shaft', lp.limb(n, tip, [0.011] * 2, sides=5), wood, 'bow_arrow'),
+              lp.Part('arrow_head', lp.cone(tip + Vector((0, 0.01, 0)), tip + Vector((0, -0.08, 0)), 0.024, sides=5),
+                      steel, 'bow_arrow')]
+    for k in range(3):
+        a = 2 * math.pi * k / 3
+        off = Vector((math.cos(a), 0, math.sin(a))) * 0.018
+        parts.append(lp.Part(f'arrow_fletch.{k}', lp.limb(n + off + Vector((0, -0.02, 0)), n + off * 0.3 + Vector((0, -0.15, 0)),
+                                                          [0.014, 0.003], sides=4), cord, 'bow_arrow'))
+    return parts
+
+
+def shooting(fn, j, rig_bones):
+    """Drawing and loosing: he stands side-on to what he shoots at, the bow out in his left hand and
+    the right drawn to the cheek, holds, looses at `LOOSE` of the loop and eases off. The arrow is gone
+    from the loose until the next. `fn` is the rig's blow, for its planted feet."""
+    arm = (j['shoulder.L'] - j['elbow.L']).length + (j['elbow.L'] - j['wrist.L']).length
+    grip_off = _hand(j, 'L') - j['wrist.L']
+    nock_off = _hand(j, 'R') - j['wrist.R']
+
+    def pose_fn(p, joints_):
+        pose = fn(p, joints_)
+        if p < 0.50:
+            d = _smooth(p / 0.50)
+        elif p < LOOSE:
+            d = 1.0
+        elif p < LOOSE + 0.06:
+            d = 1.0 - (p - LOOSE) / 0.06
+        else:
+            d = 0.0
+        pose['hips'] = (0, 0, -55)
+        pose['spine'] = (0, 0, -14)
+        pose['chest'] = (2 * d, 0, -20)
+        pose['neck'] = (0, 0, 24)
+        pose['head'] = (-1, 0, 30)
+        pose['hips_loc'] = (0, 0, -0.012 - 0.008 * d)
+        pose['held_scale'] = {'bow_arrow': 0.0 if LOOSE <= p < 0.92 else 1.0}
+        ls, _ = base.placed(pose, j, 'upper_arm.L', rig_bones)
+        grip = ls + Vector((-0.06, -0.93 * arm, 0.06 * arm))
+        brace = grip + Vector((0, 0.13, 0.02))
+        rs, _ = base.placed(pose, j, 'upper_arm.R', rig_bones)
+        anchor = Vector((rs.x * 0.35, rs.y - 0.14, rs.z + 0.14))
+        hand_at = brace.lerp(anchor, d)
+        base.reach(pose, j, 'upper_arm.L', 'forearm.L', grip - grip_off, (0.3, 0.2, 1), rig_bones)
+        base.hold(pose, j, 'hand.L', bones=rig_bones)
+        base.reach(pose, j, 'upper_arm.R', 'forearm.R', hand_at - nock_off, (-1.0, 0.5, -0.4), rig_bones)
+        base.hold(pose, j, 'hand.R', bones=rig_bones)
+        for bone in ('prop', 'bow', 'bow_string', 'bow_arrow'):
+            base.hold(pose, j, bone, bones=rig_bones)
+        return pose
+    return pose_fn
+
+
+def bowed(fn, j, rig_bones):
+    """`fn` with the bow held upright in the left hand, a little out from the body."""
+    def pose_fn(p, joints_):
+        pose = fn(p, joints_)
+        base._arm(pose, 'L', 14, 30, out=16)
+        base.hold(pose, j, 'hand.L', bones=rig_bones)
+        base.hold(pose, j, 'prop', bones=rig_bones)
+        base.hold(pose, j, 'prop_string', bones=rig_bones)
         return pose
     return pose_fn
 

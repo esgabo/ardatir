@@ -344,7 +344,7 @@ OFFERED = (0.82, -0.12)
 LOCK = (0.40, 0.915)
 # What a variant is called, per thing held.
 NAMES = {'sword': 'orcrist', 'map': 'map', 'pick': 'pick', 'key': 'key', 'push': 'push',
-         'torch': 'torch', 'axe': 'axe', 'mail': 'mail'}
+         'torch': 'torch', 'axe': 'axe', 'mail': 'mail', 'bow': 'bow'}
 # The mail held out before him, in arm lengths from the shoulders: forward and up.
 MAIL_OFFERED = (0.8, -0.02)
 
@@ -360,6 +360,8 @@ def held_parts(holds, j):
         return carried.axe(j)
     if holds == 'mail':
         return carried.mail_shirt(j)
+    if holds == 'bow':
+        return carried.bow(j)
     return carried.pick(j) if holds == 'pick' else carried.key(j)
 
 
@@ -380,6 +382,10 @@ def held_clips(holds, table, d):
     if holds == 'mail':
         return carried.clips(table, lambda fn: carried.holding(fn, j, rig_bones, carried.MAIL_WIDTH, *MAIL_OFFERED),
                              carried.MAIL_CLIPS)
+    if holds == 'bow':
+        made = carried.clips(table, lambda fn: carried.bowed(fn, j, rig_bones), carried.BOW_CLIPS)
+        made['fight'] = (carried.BOW_SECONDS, carried.shooting(table['fight'][1], j, rig_bones))
+        return made
     if holds == 'pick':
         made = carried.clips(table, lambda fn: carried.showing(fn, j, rig_bones), carried.PICK_CLIPS)
         made['fight'] = (carried.PICK_SECONDS, carried.picking(table['fight'][1], j, rig_bones))
@@ -391,7 +397,7 @@ def held_clips(holds, table, d):
 
 def make(did, spec, holds=None):
     """One dwarf; `holds` makes the variant with a sword, Thrór's map, a pick, a key, a torch, an
-    axe, the mail shirt or both palms out to push (carried.py)."""
+    axe, the mail shirt, a bow or both palms out to push (carried.py)."""
     lp.reset_scene()
     d = Dwarf(did, spec)
     name = did
@@ -404,6 +410,8 @@ def make(did, spec, holds=None):
             side = 'R' if holds == 'key' else 'L'
             d.j = carried.joints(rig.joints_for(HEIGHT, spec['width']), side)
             d.bones = carried.bones(rig.bones_for(None), side)
+            if holds == 'bow':
+                d.j, d.bones = carried.bow_joints(rig.joints_for(HEIGHT, spec['width'])), carried.bow_bones(rig.bones_for(None))
             d.held = held_parts(holds, d.j)
     arm = base.build_armature(did, d.j, d.bones)
     mesh = d.build()
@@ -449,7 +457,7 @@ def main():
         make_branch()
         return
     only = args[args.index('--only') + 1].split(',') if '--only' in args else list(DWARVES)
-    holds = args[args.index('--holds') + 1] if '--holds' in args else None   # sword, map, pick, key, push, torch, axe or mail
+    holds = args[args.index('--holds') + 1] if '--holds' in args else None   # sword, map, pick, key, push, torch, axe, mail or bow
     for did in only:
         make(did, DWARVES[did], holds)
 
