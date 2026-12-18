@@ -92,7 +92,9 @@ export function readArmies(C: FactionContext, file: string, v: unknown, ev: Even
     a.keyframes.forEach((k, j) => {
       const kw = `${what}.keyframes[${j}]`;
       if (!isObj(k) || typeof k.t !== 'number' || typeof k.x !== 'number' || typeof k.z !== 'number') { C.error(file, `${kw}: needs t, x, z`); return; }
-      C.keys(file, k, ['t', 'x', 'z', 'action', 'look', 'seat', 'table'], kw);
+      C.keys(file, k, ['t', 'x', 'z', 'y', 'action', 'look', 'seat', 'table'], kw);
+      // A crowd stands on the ground; `y` only takes it down into water (`sleeping` sits, and says its `seat`).
+      if (k.y !== undefined && (typeof k.y !== 'number' || k.y > 0 || k.action === 'sleeping')) C.error(file, `${kw}.y: a number, 0 or less (how deep the figures wade), and not for \`sleeping\``);
       if (k.t < lt || k.t < 0 || k.t > 1) C.error(file, `${kw}: t must rise from 0 to 1`);
       lt = k.t;
       if (k.action !== undefined && !(ARMY_ACTIONS as readonly string[]).includes(String(k.action))) C.error(file, `${kw}.action: one of ${ARMY_ACTIONS.join(', ')}`);
@@ -108,7 +110,7 @@ export function readArmies(C: FactionContext, file: string, v: unknown, ev: Even
       } else {
         for (const key of ['look', 'seat', 'table']) if (k[key] !== undefined) C.error(file, `${kw}.${key}: only for \`sleeping\``);
       }
-      kfs.push({ t: k.t, x: k.x, z: k.z, ...k.action ? { action: k.action as ArmyAction } : {}, ...asleep });
+      kfs.push({ t: k.t, x: k.x, z: k.z, ...typeof k.y === 'number' ? { y: k.y } : {}, ...k.action ? { action: k.action as ArmyAction } : {}, ...asleep });
     });
     if (!kfs.length) C.error(file, `${what}: needs at least one keyframe`);
     // `fall` is where it goes down: on the spot it stood at the keyframe before, and nothing follows it.

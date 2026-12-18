@@ -101,7 +101,7 @@ export function armyHeadings(a: Army): ArmyHeadings {
  * Before its first keyframe it stands there, idle. `h` is `armyHeadings(a)`, passed in by the
  * frame loop so nothing is rebuilt every frame.
  */
-export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)): { x: number; z: number; action: ArmyAction; moving: boolean; heading: number; settle: number; down: number } {
+export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)): { x: number; y: number; z: number; action: ArmyAction; moving: boolean; heading: number; settle: number; down: number } {
   const ks = a.keyframes;
   let i = 0;
   while (i < ks.length - 1 && ks[i + 1].t <= t) i++;
@@ -111,6 +111,7 @@ export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)
   const u = span > 0 ? Math.min(Math.max((t - k0.t) / span, 0), 1) : 0;
   const moving = !before && span > 0 && u < 1 && Math.hypot(k1.x - k0.x, k1.z - k0.z) > 1e-3;
   const x = k0.x + (k1.x - k0.x) * u, z = k0.z + (k1.z - k0.z) * u;
+  const y = (k0.y ?? 0) + ((k1.y ?? 0) - (k0.y ?? 0)) * u;
 
   const { heads, first } = h;
   const seg = Math.min(i, heads.length - 1);
@@ -139,7 +140,7 @@ export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)
   }
   // `fall` goes down over the segment that ends at the keyframe, and stays down after it.
   const down = k1.action === 'fall' && !before && !moving ? (k0 === k1 ? 1 : ease(u)) : 0;
-  return { x, z, action, moving, heading, settle, down };
+  return { x, y, z, action, moving, heading, settle, down };
 }
 
 /** Slots of a block, centred, in the army's own frame (x across the front, z towards the front). Pure. */
@@ -498,7 +499,7 @@ export function createArmies(
           // A creature that has fallen is on its back, legs in the air: rolled over its long axis, and lifted
           // by what the roll puts under the ground.
           if (s.down > 0) y += b.look.height * 1.25 * big * s.down;
-          pos.set(x, ground + y, z);
+          pos.set(x, ground + s.y + y, z);
           if (b.look.guests) yaw += slot.turn * s.settle;
           q.setFromEuler(e.set(0, yaw, 0));
           if (s.down > 0) q.multiply(roll.setFromAxisAngle(AXIS_Z, Math.PI * s.down));

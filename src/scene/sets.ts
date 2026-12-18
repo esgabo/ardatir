@@ -72,6 +72,10 @@ function rnd(i: number, k: number): number {
   return s - Math.floor(s);
 }
 
+// Steam leaps higher and swells wider than a chimney's or a burning house's smoke (#299).
+const STEAM_RISE = 3;
+const STEAM_SIZE = 3.4;
+
 export async function loadSet(url: string, quality: QualitySettings = QUALITY.high): Promise<SetInstance> {
   // How many small moving things this device can afford. They are decoration: fewer puffs of
   // smoke is a cheaper picture of the same chimney, never a different moment in the story.
@@ -160,20 +164,25 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
   const smokeMat = new THREE.MeshStandardMaterial({ color: '#d8d4cc', flatShading: true, transparent: true, depthWrite: false, roughness: 1 });
   const reekMat = smokeMat.clone(); // what rises from a part on fire: darker than a chimney's
   reekMat.color.set('#7a716a');
+  const steamMat = smokeMat.clone(); // white even by firelight, which would tan it
+  steamMat.color.set('#eef3f6');
+  steamMat.emissive.set('#5b6873');
   const puffGeo = new THREE.IcosahedronGeometry(0.12, 0);
-  owned.push(smokeMat, reekMat, puffGeo);
+  owned.push(smokeMat, reekMat, steamMat, puffGeo);
   const smoke = marker('fx-smoke').map((m) => {
     const over = partsOver(m);
+    // Steam (`fx-smoke-steam*`, water on what was on fire): pale, though under a burning part, and it leaps.
+    const steam = m.name.startsWith('fx-smoke-steam');
     const group = new THREE.Group();
     const puffs = Array.from({ length: SMOKE_PUFFS }, (_, i) => {
-      const puff = new THREE.Mesh(puffGeo, (over.burn.length ? reekMat : smokeMat).clone());
+      const puff = new THREE.Mesh(puffGeo, (steam ? steamMat : over.burn.length ? reekMat : smokeMat).clone());
       owned.push(puff.material as THREE.Material);
       puff.rotation.set(rnd(i, 1) * 6, rnd(i, 2) * 6, 0);
       group.add(puff);
       return puff;
     });
     m.add(group);
-    return { puffs, over };
+    return { puffs, over, steam };
   });
 
   // Spray at the foot of the waterfall, and fireflies: soft points.
@@ -369,15 +378,15 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
         if (fire) fireLight.distance = fire.reach;
         if (blazes.length) fireLight.position.copy(fire?.at ?? at(blazes[0].mark));
       }
-      for (const { puffs, over } of smoke) {
+      for (const { puffs, over, steam } of smoke) {
         // Smoke from a burning part is as much as the part burns; a chimney's goes with its house.
         const burn = over.burn.length ? burnt(over) : 1;
         const much = burn * left(over);
         puffs.forEach((p, i) => {
           const age = (ambient * 0.18 + i / SMOKE_PUFFS) % 1;
           p.visible = much > 0.005;
-          p.position.set(Math.sin(i * 2.1 + ambient * 0.5) * 0.08 + age * 0.9, age * 1.8, Math.cos(i * 1.7) * 0.08 + age * 0.35);
-          p.scale.setScalar((0.6 + age * 2.2) * (over.burn.length ? 0.6 + 0.8 * burn : 1));
+          p.position.set(Math.sin(i * 2.1 + ambient * 0.5) * 0.08 + age * 0.9, age * (steam ? STEAM_RISE : 1.8), Math.cos(i * 1.7) * 0.08 + age * 0.35);
+          p.scale.setScalar((0.6 + age * 2.2) * (over.burn.length ? 0.6 + 0.8 * burn : 1) * (steam ? STEAM_SIZE : 1));
           (p.material as THREE.MeshStandardMaterial).opacity = 0.55 * much * Math.sin(Math.PI * Math.min(1, age * 1.15));
         });
       }

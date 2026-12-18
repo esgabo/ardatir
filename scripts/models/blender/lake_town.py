@@ -139,6 +139,7 @@ def staged_points():
 
 
 KEEP = staged_points()
+STEAM_AT = ((1.7, -3.1), (2.9, -2.6))  # in the market pool: open water
 
 
 def wb(z):
@@ -887,6 +888,19 @@ def check_plan():
             print(f'warning: a figure is staged at ({x}, {z}), over the market pool')
 
 
+def steam():
+    """Where the dragon goes into the market pool (#299): a part with nothing in it but the two places
+    steam leaps from, so only the staging that keys `burn-steam` has any."""
+    part = empty('burn-steam', (STEAM_AT[0][0], 0.05, STEAM_AT[0][1]))
+    bpy.context.view_layer.update()
+    marks = []
+    for name, (x, z) in zip('ab', STEAM_AT):
+        mark = empty(f'fx-smoke-steam-{name}', (x, 0.05, z))
+        link(mark, part)
+        marks.append(mark)
+    return [part, *marks]
+
+
 def main():
     out = Path(ARGS[ARGS.index('--out') + 1]) if '--out' in ARGS else ROOT / 'out' / 'models' / 'lake-town.glb'
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -923,6 +937,7 @@ def main():
     n_part = next(o for o in parts if o.name == 'burn-n')
     link(smoke, n_part)
     parts.append(smoke)
+    parts += steam()
 
     decor = lp.finish('lake-town', kit.parts)
     objs += [walk_object(), decor, planks]

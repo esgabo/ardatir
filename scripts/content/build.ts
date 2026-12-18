@@ -832,7 +832,9 @@ export function buildContent(contentDir: string): BuildResult {
         // a typo, not a balcony.
         let y: number | undefined;
         if (k.y !== undefined) {
-          if (typeof k.y !== 'number' || !(k.y >= -1 && k.y <= 4)) R.error(sf, `${what}.y: expected a height in tile units, -1 to 4`);
+          // A flier may dive further, out of sight under a lake (#299): the slab is not much deeper.
+          const low = k.action === 'fly' ? -6 : -1;
+          if (typeof k.y !== 'number' || !(k.y >= low && k.y <= 4)) R.error(sf, `${what}.y: expected a height in tile units, -1 to 4 (-6 where it flies)`);
           else if (k.y !== 0) y = k.y;
         }
         // Where they face from here on: a point on the tile, not an angle, so nobody has to know
