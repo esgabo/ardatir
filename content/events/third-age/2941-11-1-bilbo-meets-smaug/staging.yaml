@@ -39,6 +39,7 @@ reveal:
 # The kit's parts start shown (docs/MODELS.md): no Arkenstone to be seen and no day at the stair yet.
 kit:
   - { t: 0, part: sink-arkenstone, amount: 1 }
+  - { t: 0, part: sink-stonelight, amount: 1 }
   - { t: 0, part: sink-daylight, amount: 1 }
   - { t: 0, part: burn-glow, amount: 1 }
   - { t: 0, part: sink-smoke, amount: 0 }

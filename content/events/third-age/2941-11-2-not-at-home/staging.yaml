@@ -34,13 +34,13 @@ set: kits/erebor/treasure-hall.glb
 grade: cave
 light:
   - { t: 0, preset: night }
-  - { t: 0.47, preset: night }
-  - { t: 0.53, preset: feast }
+  - { t: 0.494, preset: night }
+  - { t: 0.545, preset: feast }
 reveal:
   - { t: 0, cover: hall, amount: 1 }
 # The kit's parts start shown, its fires unlit: the cup is gone, the dragon's glow and smoke never lit; the
 # wall torches light as Balin reaches them; Bilbo takes the stone and Thorin the shirt, each in the
-# instant it is in his hands; day shows at the gate.
+# instant it is in his hands, and the stone's light goes when he pockets it; day shows at the gate.
 kit:
   - { t: 0, part: sink-cup, amount: 1 }
   - { t: 0, part: sink-smoke, amount: 1 }
@@ -50,6 +50,9 @@ kit:
   - { t: 0, part: sink-arkenstone, amount: 0 }
   - { t: 0.456, part: sink-arkenstone, amount: 0 }
   - { t: 0.456, part: sink-arkenstone, amount: 1 }
+  - { t: 0, part: sink-stonelight, amount: 0 }
+  - { t: 0.484, part: sink-stonelight, amount: 0 }
+  - { t: 0.484, part: sink-stonelight, amount: 1 }
   - { t: 0, part: sink-mithril, amount: 0 }
   - { t: 0.712, part: sink-mithril, amount: 0 }
   - { t: 0.712, part: sink-mithril, amount: 1 }
