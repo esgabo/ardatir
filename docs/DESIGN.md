@@ -1582,7 +1582,10 @@ higher of `Light.lamps` (which lights the windows) and `Light.hearth` (§9.1), s
 like night: birds by day, crickets after dark, the wind dropping at night, and a fire that burns a
 little by day and comes up with `hearth`. So
 every staged event in a listed place is heard without anyone writing a line of staging, and a new
-event in Bag End sounds like Bag End on the day it is staged.
+event in Bag End sounds like Bag End on the day it is staged. An event may name its own scape instead
+(`scape:` in `staging.yaml`, a key of `SCAPES`, checked by the build, as `grade:` is), where its set
+is not what the place sounds like: Thorin's tomb deep under the Mountain is a cave, while the
+Mountain's slopes are windy (#306).
 
 A place nobody has listened for gets **silence**, the way an ungraded place gets `plain` light.
 That is a real answer and not a gap: the cosmos events have no place and make no sound, because

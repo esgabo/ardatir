@@ -117,9 +117,10 @@ export const PLACE_SCAPES: Record<string, keyof typeof SCAPES> = {
   bree: 'shire', 'rohan': 'open',
 };
 
-/** The scape for a place id: silence for a place nobody has listened for yet. */
-export function scapeFor(placeId: string | undefined): Layers {
-  return SCAPES[(placeId && PLACE_SCAPES[placeId]) || 'silence'] ?? SILENCE;
+/** The scape for a place id, or the one a staging names (`scape`, a key of `SCAPES`): silence for a
+ * place nobody has listened for yet. */
+export function scapeFor(placeId: string | undefined, named?: string): Layers {
+  return SCAPES[named || (placeId && PLACE_SCAPES[placeId]) || 'silence'] ?? SILENCE;
 }
 
 /**

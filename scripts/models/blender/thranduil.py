@@ -1,6 +1,6 @@
 """Thranduil, the Elvenking of the wood: built, rigged, animated and exported (#258).
 
-    blender --background --python scripts/models/blender/thranduil.py -- [--staff] [--out <glb>] [--blend <file>]
+    blender --background --python scripts/models/blender/thranduil.py -- [--staff|--orcrist] [--out <glb>] [--blend <file>]
 
 Without `--staff` it writes `assets/characters/thranduil/thranduil.blend` and the raw export
 `out/models/thranduil.glb`, his usual model; with it, `out/models/thranduil-staff.glb`, the same
@@ -32,6 +32,7 @@ import bpy
 from mathutils import Euler, Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
+import carried  # noqa: E402
 import hobbit_rig as base  # noqa: E402
 import lowpoly as lp  # noqa: E402
 import tallfolk_rig as rig  # noqa: E402
@@ -430,10 +431,24 @@ def enthroned(fn):
 
 # --- the character ---------------------------------------------------------------------------
 
-def build_mesh(with_staff):
+ORCRIST = 0.9   # grip to point, metres: a little under the sword on the tomb, borne in the hands
+BEARING = 0.52  # between his two hands
+
+
+def build_mesh(with_staff, joints=None):
     parts = tunic() + cloak() + head() + hair() + crown() + arms() + legs()
-    parts += staff() if with_staff else sword()
+    if joints:
+        parts += carried.sword(joints, ORCRIST)
+    else:
+        parts += staff() if with_staff else sword()
     return lp.finish('thranduil', parts)
+
+
+def orcrist_clips(joints, bones):
+    """The variant at Thorin's tomb (#306): Orcrist borne across both hands, only the clips the
+    scene plays."""
+    table = rig.clips(HEIGHT, joints)
+    return carried.clips(table, lambda fn: carried.bearing(fn, joints, bones, BEARING, 0.62, -0.46))
 
 
 def clip_table(with_staff, bones):
@@ -459,21 +474,26 @@ def clip_table(with_staff, bones):
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     with_staff = '--staff' in args
-    name = 'thranduil-staff' if with_staff else 'thranduil'
+    with_orcrist = '--orcrist' in args
+    name = 'thranduil-staff' if with_staff else 'thranduil-orcrist' if with_orcrist else 'thranduil'
     out = Path(args[args.index('--out') + 1]) if '--out' in args else ROOT / 'out' / 'models' / f'{name}.glb'
     blend = Path(args[args.index('--blend') + 1]) if '--blend' in args else (
-        None if with_staff else ROOT / 'assets' / 'characters' / 'thranduil' / 'thranduil.blend')
+        None if with_staff or with_orcrist else ROOT / 'assets' / 'characters' / 'thranduil' / 'thranduil.blend')
     out.parent.mkdir(parents=True, exist_ok=True)
 
     bones = dict(rig.BONES)
-    if with_staff:
+    joints = None
+    if with_orcrist:
+        joints, bones = carried.joints(J), carried.bones(bones)
+    elif with_staff:
         bones['staff'] = ('staff_grip', 'staff_top', 'hand.R')
     else:
         bones['sword'] = ('staff_grip', 'sword_tip', 'hand.R')
-    arm = base.build_armature('thranduil', J, bones)
-    mesh = build_mesh(with_staff)
+    arm = base.build_armature('thranduil', joints or J, bones)
+    mesh = build_mesh(with_staff, joints)
     base.bind(mesh, arm)
-    made = base.make_clips(arm, clip_table(with_staff, bones), J)
+    table = orcrist_clips(joints, bones) if with_orcrist else clip_table(with_staff, bones)
+    made = base.make_clips(arm, table, joints or J)
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
     print(f'{name}: {tris} triangles, {len(arm.data.bones)} bones, clips: '
           + ', '.join(f'{n} ({f} frames)' for n, f in made))

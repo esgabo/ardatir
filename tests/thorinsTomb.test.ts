@@ -1,7 +1,7 @@
 // Thorin's tomb deep under the Mountain (#279; The Hobbit ch. 18): a chamber with a chest tomb on a
 // low dais, Thorin laid on it, the Arkenstone on his breast and Orcrist beside him on its top, torches,
 // and room for the mourners. Read from the packed kit, which the staging (#306) will stand on, and
-// drawn with the figures the placeholder staging puts there.
+// drawn with the figures the staging puts there (#306 is tests/thorin-is-laid-to-rest.test.ts).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,6 +31,7 @@ const TOMB = { x: 0, z: -1.55, top: 0.56, halfX: 0.95, halfZ: 0.525 };
 const LAID = { x: 0, z: -1.75 };                    // where the staging lays Thorin's middle
 const DOOR = { x: 2.6, z: -5.2 };                   // the arched way in, in the back wall
 const PARTS = ['sink-arkenstone', 'sink-stonelight', 'sink-orcrist'];
+const LAID_BY = 0.11;                               // he is carried in first and set down by then (#306)
 
 const scaleOf = (id: string) => built.index.characters.find((c) => c.id === id)!.scale ?? 1;
 let tile: THREE.Group;
@@ -133,7 +134,7 @@ describe("Thorin's tomb kit", () => {
         expect(hit?.point.y, `${dx},${dz}`).toBeCloseTo(TOMB.top, 2);
       }
     }
-    const thorin = drawn('thorin', 0);
+    const thorin = drawn('thorin', LAID_BY);
     expect(thorin.pose.action).toBe('lie');
     expect([thorin.pose.x, thorin.pose.z]).toEqual([LAID.x, LAID.z]);
     const box = new THREE.Box3().setFromPoints(thorin.all.map((v) => v.p));
@@ -145,13 +146,13 @@ describe("Thorin's tomb kit", () => {
     // head at the west end
     const head = thorin.all.filter((v) => v.bone === 'head');
     expect(head.reduce((a, v) => a + v.p.x, 0) / head.length).toBeLessThan(LAID.x - 0.25);
-    for (const t of [0.25, 0.5, 0.75, 1]) expect(samplePose(event.tracks.find((k) => k.characterId === 'thorin')!, t).action).toBe('lie');
+    for (const t of [LAID_BY, 0.25, 0.5, 0.75, 1]) expect(samplePose(event.tracks.find((k) => k.characterId === 'thorin')!, t).action).toBe('lie');
   });
 
-  it('rests the Arkenstone on his breast, under his folded hands, shining of itself', () => {
+  it('rests the Arkenstone on his breast, on top of his folded hands, shining of itself', () => {
     const stone = new THREE.Box3().setFromObject(node('sink-arkenstone'), true);
     const middle = stone.getCenter(new THREE.Vector3());
-    const thorin = drawn('thorin', 0);
+    const thorin = drawn('thorin', LAID_BY);
     const beneath = thorin.all.filter((v) => v.p.x >= stone.min.x && v.p.x <= stone.max.x && v.p.z >= stone.min.z && v.p.z <= stone.max.z);
     expect(beneath.length, 'over his body').toBeGreaterThan(5);
     const breast = Math.max(...beneath.map((v) => v.p.y));
@@ -164,7 +165,7 @@ describe("Thorin's tomb kit", () => {
   });
 
   it('leaves his face and beard clear of the stone (a far corner of the beard apart)', () => {
-    const thorin = drawn('thorin', 0);
+    const thorin = drawn('thorin', LAID_BY);
     const face = thorin.all.filter((v) => v.bone === 'head' || v.bone === 'beard');
     expect(face.length).toBeGreaterThan(100);
     const stone = meshesUnder(node('sink-arkenstone'));
@@ -180,7 +181,7 @@ describe("Thorin's tomb kit", () => {
     expect(box.min.x).toBeGreaterThan(TOMB.x - TOMB.halfX);
     expect(box.max.x).toBeLessThan(TOMB.x + TOMB.halfX);
     expect(box.max.z).toBeLessThan(TOMB.z + TOMB.halfZ);
-    const thorin = new THREE.Box3().setFromPoints(drawn('thorin', 0).all.map((v) => v.p));
+    const thorin = new THREE.Box3().setFromPoints(drawn('thorin', LAID_BY).all.map((v) => v.p));
     expect(box.min.z, 'clear of him').toBeGreaterThan(thorin.max.z);
     const strip = below((box.min.x + box.max.x) / 2, box.getCenter(new THREE.Vector3()).z, 3, ['sink-orcrist'])!;
     expect(box.min.y - strip.point.y, 'lies on the stone').toBeGreaterThan(-0.01);

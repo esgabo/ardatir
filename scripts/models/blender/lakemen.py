@@ -48,6 +48,7 @@ import bpy
 from mathutils import Euler, Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
+import carried  # noqa: E402
 import hobbit_rig as base  # noqa: E402
 import lowpoly as lp  # noqa: E402
 import tallfolk_rig as rig  # noqa: E402
@@ -77,10 +78,11 @@ HC = Vector((0, 0.004, 1.745))   # the skull's centre
 
 
 class Man:
-    def __init__(self, mid, look, black_arrow=False, arrow_in_shield=False):
+    def __init__(self, mid, look, black_arrow=False, arrow_in_shield=False, stone=False):
         self.id, self.s = mid, look
         self.black_arrow = black_arrow
         self.arrow_in_shield = arrow_in_shield
+        self.stone = stone
         self.master = mid == 'the-master'
         self.herald = mid == HERALD
         self.bard = mid == 'bard'
@@ -111,7 +113,10 @@ class Man:
             self.j['prop'], self.j['prop_tip'] = trumpet, trumpet + Vector((0, -0.12, 0))
             self.bones['shield'] = ('shield', 'shield_top', 'forearm.L')
             self.bones['prop'] = ('prop', 'prop_tip', 'hand.R')
-        if self.bard:
+        if stone:
+            # the Arkenstone in both hands, and no bow: he brought it to the tomb, not to war (#306)
+            self.j, self.bones = carried.joints(self.j), carried.bones(self.bones)
+        elif self.bard:
             # the bow rides the left hand and the string the right, each seen only in `fight`:
             # rest pose, the bow stands in the hand and the string runs from its tips to the right
             # hand, which is where a drawn string is. Nowhere else is either drawn.
@@ -532,7 +537,7 @@ class Man:
         elif self.herald:
             parts += self.herald_gear()
         else:
-            parts += self.bard_gear() + self.bow() + self.arrow()
+            parts += self.bard_gear() + (carried.arkenstone(self.j) if self.stone else self.bow() + self.arrow())
         return parts
 
 
@@ -616,10 +621,10 @@ def herald_pose(man, fn, blowing=False):
     return pose_fn
 
 
-def build(mid, out_dir, black_arrow=False, arrow_in_shield=False):
+def build(mid, out_dir, black_arrow=False, arrow_in_shield=False, stone=False):
     look = MEN[mid]
-    man = Man(mid, look, black_arrow, arrow_in_shield)
-    name = f'{mid}-black-arrow' if black_arrow else f'{mid}-arrow' if arrow_in_shield else mid
+    man = Man(mid, look, black_arrow, arrow_in_shield, stone)
+    name = f'{mid}-black-arrow' if black_arrow else f'{mid}-arrow' if arrow_in_shield else f'{mid}-stone' if stone else mid
     out = out_dir / f'{name}.glb'
     blend = ROOT / 'assets' / 'characters' / mid / f'{mid}.blend'
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -629,7 +634,10 @@ def build(mid, out_dir, black_arrow=False, arrow_in_shield=False):
     base.bind(mesh, arm)
     table = rig.clips(HEIGHT, man.j)
     table['sit'] = rig.rest_clips(SEAT_RADIUS[mid])['sit']
-    if man.bard:
+    if man.stone:
+        # only what the scene plays; the stone before his chest
+        table = carried.clips(table, lambda fn: carried.holding(fn, man.j, man.bones, carried.ARKENSTONE_WIDTH, 0.62, -0.38))
+    elif man.bard:
         table['fight'] = (2.4, bard_fight(man))
     if man.herald:
         # only what the scene plays: each clip is bytes a visitor downloads
@@ -644,7 +652,7 @@ def build(mid, out_dir, black_arrow=False, arrow_in_shield=False):
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
     print(f'{name}: {tris} triangles, {len(arm.data.bones)} bones, clips: '
           + ', '.join(f'{n} ({f} frames)' for n, f in made))
-    if not black_arrow and not arrow_in_shield:  # a variant's source is this script
+    if not black_arrow and not arrow_in_shield and not stone:  # a variant's source is this script
         bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
     base.export_glb(out, [arm, mesh])
     print(f'wrote {out}')
@@ -660,6 +668,8 @@ def main():
         if mid == 'bard':   # the black arrow (ch. 14) is a second model of him, for #299's `becomes`
             lp.reset_scene()
             build(mid, out_dir, black_arrow=True)
+            lp.reset_scene()
+            build(mid, out_dir, stone=True)   # with the Arkenstone for Thorin's tomb (#306)
         if mid == HERALD:   # with Thorin's arrow in his shield (ch. 15)
             lp.reset_scene()
             build(mid, out_dir, arrow_in_shield=True)

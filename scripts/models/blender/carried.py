@@ -359,6 +359,19 @@ def holding(fn, j, rig_bones, width, forward, up):
     return pose_fn
 
 
+def bearing(fn, j, rig_bones, width, forward, up, turn=(0, 0, -90)):
+    """`fn` with a sword borne across both hands, its hilt in the left and its blade lying over the
+    right: an offering, not a weapon (#306, the Elvenking with Orcrist). `width`, `forward` and `up`
+    as for `holding`."""
+    held = holding(fn, j, rig_bones, width, forward, up)
+
+    def pose_fn(p, joints_):
+        pose = held(p, joints_)
+        base.hold(pose, j, 'prop', turn, rig_bones)
+        return pose
+    return pose_fn
+
+
 def clips(table, wrap, keep=CLIPS):
     """The clips a figure with something in its hands plays."""
     return {name: (seconds, wrap(fn)) for name, (seconds, fn) in table.items() if name in keep}
