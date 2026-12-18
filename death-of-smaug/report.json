@@ -1,0 +1,1263 @@
+{
+ "id": "death-of-smaug",
+ "base": "http://localhost:4312/",
+ "shots": [
+  {
+   "file": "1280x800-en-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_062.jpg",
+   "t": 0.062,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Sure that the people of the lake had helped the thief, Smaug left the Mountain in the night and flew south, burning with anger.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_124.jpg",
+   "t": 0.124,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "In Lake-town, people saw a golden glow in the north and thought the old songs were coming true. But Bard the bowman knew a dragon when he saw one. He called them to arms, and they cut the bridge.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_174.jpg",
+   "t": 0.174,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "In Lake-town, people saw a golden glow in the north and thought the old songs were coming true. But Bard the bowman knew a dragon when he saw one. He called them to arms, and they cut the bridge.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_222.jpg",
+   "t": 0.222,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "In Lake-town, people saw a golden glow in the north and thought the old songs were coming true. But Bard the bowman knew a dragon when he saw one. He called them to arms, and they cut the bridge.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_32.jpg",
+   "t": 0.32,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Smaug swooped over the town, and roofs burst into flame wherever he passed. Arrows bounced off his armour. The Master slipped away in a boat, and many fled into the water.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_399.jpg",
+   "t": 0.399,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Smaug swooped over the town, and roofs burst into flame wherever he passed. Arrows bounced off his armour. The Master slipped away in a boat, and many fled into the water.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_4.jpg",
+   "t": 0.4,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Smaug swooped over the town, and roofs burst into flame wherever he passed. Arrows bounced off his armour. The Master slipped away in a boat, and many fled into the water.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_478.jpg",
+   "t": 0.478,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bard stood with the last few archers, and one arrow left. An old thrush landed on his shoulder, and Bard, who understood its speech, heard what it had overheard on the Mountain.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_559.jpg",
+   "t": 0.559,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bard stood with the last few archers, and one arrow left. An old thrush landed on his shoulder, and Bard, who understood its speech, heard what it had overheard on the Mountain.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_64.jpg",
+   "t": 0.64,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "It was a black arrow that had come down to him from his fathers. As the dragon wheeled low over the town, Bard drew and loosed it, straight at the bare patch on the left of the dragon's chest.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_736.jpg",
+   "t": 0.736,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "It was a black arrow that had come down to him from his fathers. As the dragon wheeled low over the town, Bard drew and loosed it, straight at the bare patch on the left of the dragon's chest.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_784.jpg",
+   "t": 0.784,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "It was a black arrow that had come down to him from his fathers. As the dragon wheeled low over the town, Bard drew and loosed it, straight at the bare patch on the left of the dragon's chest.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_833.jpg",
+   "t": 0.833,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Smaug gave a scream that shook the land, and crashed down onto the burning town, and into the lake. A great cloud of steam rose into the dark. The dragon was dead.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_917.jpg",
+   "t": 0.917,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Smaug gave a scream that shook the land, and crashed down onto the burning town, and into the lake. A great cloud of steam rose into the dark. The dragon was dead.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Smaug gave a scream that shook the land, and crashed down onto the burning town, and into the lake. A great cloud of steam rose into the dark. The dragon was dead.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_062.jpg",
+   "t": 0.062,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Convencido de que la gente del lago había ayudado al ladrón, Smaug dejó la Montaña en plena noche y voló hacia el sur, ardiendo de ira.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_124.jpg",
+   "t": 0.124,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "En la Ciudad del Lago, la gente vio un resplandor dorado en el norte y creyó que las viejas canciones se hacían realidad. Pero Bardo el arquero supo reconocer a un dragón. Los llamó a las armas, y cortaron el puente.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_174.jpg",
+   "t": 0.174,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "En la Ciudad del Lago, la gente vio un resplandor dorado en el norte y creyó que las viejas canciones se hacían realidad. Pero Bardo el arquero supo reconocer a un dragón. Los llamó a las armas, y cortaron el puente.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_222.jpg",
+   "t": 0.222,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "En la Ciudad del Lago, la gente vio un resplandor dorado en el norte y creyó que las viejas canciones se hacían realidad. Pero Bardo el arquero supo reconocer a un dragón. Los llamó a las armas, y cortaron el puente.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_32.jpg",
+   "t": 0.32,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Smaug se lanzó sobre la ciudad, y los tejados estallaban en llamas allí donde pasaba. Las flechas rebotaban en su coraza. El Gobernador huyó en una barca, y muchos se arrojaron al agua.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_399.jpg",
+   "t": 0.399,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Smaug se lanzó sobre la ciudad, y los tejados estallaban en llamas allí donde pasaba. Las flechas rebotaban en su coraza. El Gobernador huyó en una barca, y muchos se arrojaron al agua.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_4.jpg",
+   "t": 0.4,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Smaug se lanzó sobre la ciudad, y los tejados estallaban en llamas allí donde pasaba. Las flechas rebotaban en su coraza. El Gobernador huyó en una barca, y muchos se arrojaron al agua.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_478.jpg",
+   "t": 0.478,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bardo resistía con los últimos arqueros, y le quedaba una sola flecha. Un viejo zorzal se posó en su hombro, y Bardo, que entendía su lengua, escuchó lo que había oído en la Montaña.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_559.jpg",
+   "t": 0.559,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bardo resistía con los últimos arqueros, y le quedaba una sola flecha. Un viejo zorzal se posó en su hombro, y Bardo, que entendía su lengua, escuchó lo que había oído en la Montaña.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_64.jpg",
+   "t": 0.64,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Era una flecha negra que le habían legado sus antepasados. Cuando el dragón giró a baja altura sobre la ciudad, Bardo tensó el arco y la disparó, directa al hueco desnudo en el lado izquierdo del pecho del dragón.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_736.jpg",
+   "t": 0.736,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Era una flecha negra que le habían legado sus antepasados. Cuando el dragón giró a baja altura sobre la ciudad, Bardo tensó el arco y la disparó, directa al hueco desnudo en el lado izquierdo del pecho del dragón.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_784.jpg",
+   "t": 0.784,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Era una flecha negra que le habían legado sus antepasados. Cuando el dragón giró a baja altura sobre la ciudad, Bardo tensó el arco y la disparó, directa al hueco desnudo en el lado izquierdo del pecho del dragón.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_833.jpg",
+   "t": 0.833,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Smaug lanzó un alarido que estremeció la tierra y se desplomó sobre la ciudad en llamas, hasta caer en el lago. Una gran nube de vapor se elevó en la oscuridad. El dragón había muerto.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_917.jpg",
+   "t": 0.917,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Smaug lanzó un alarido que estremeció la tierra y se desplomó sobre la ciudad en llamas, hasta caer en el lago. Una gran nube de vapor se elevó en la oscuridad. El dragón había muerto.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Smaug lanzó un alarido que estremeció la tierra y se desplomó sobre la ciudad en llamas, hasta caer en el lago. Una gran nube de vapor se elevó en la oscuridad. El dragón había muerto.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_062.jpg",
+   "t": 0.062,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Sure that the people of the lake had helped the thief, Smaug left the Mountain in the night and flew south, burning with anger.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_124.jpg",
+   "t": 0.124,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "In Lake-town, people saw a golden glow in the north and thought the old songs were coming true. But Bard the bowman knew a dragon when he saw one. He called them to arms, and they cut the bridge.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_174.jpg",
+   "t": 0.174,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "In Lake-town, people saw a golden glow in the north and thought the old songs were coming true. But Bard the bowman knew a dragon when he saw one. He called them to arms, and they cut the bridge.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_222.jpg",
+   "t": 0.222,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "In Lake-town, people saw a golden glow in the north and thought the old songs were coming true. But Bard the bowman knew a dragon when he saw one. He called them to arms, and they cut the bridge.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_32.jpg",
+   "t": 0.32,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Smaug swooped over the town, and roofs burst into flame wherever he passed. Arrows bounced off his armour. The Master slipped away in a boat, and many fled into the water.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_399.jpg",
+   "t": 0.399,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Smaug swooped over the town, and roofs burst into flame wherever he passed. Arrows bounced off his armour. The Master slipped away in a boat, and many fled into the water.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_4.jpg",
+   "t": 0.4,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Smaug swooped over the town, and roofs burst into flame wherever he passed. Arrows bounced off his armour. The Master slipped away in a boat, and many fled into the water.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_478.jpg",
+   "t": 0.478,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bard stood with the last few archers, and one arrow left. An old thrush landed on his shoulder, and Bard, who understood its speech, heard what it had overheard on the Mountain.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_559.jpg",
+   "t": 0.559,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bard stood with the last few archers, and one arrow left. An old thrush landed on his shoulder, and Bard, who understood its speech, heard what it had overheard on the Mountain.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_64.jpg",
+   "t": 0.64,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "It was a black arrow that had come down to him from his fathers. As the dragon wheeled low over the town, Bard drew and loosed it, straight at the bare patch on the left of the dragon's chest.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_736.jpg",
+   "t": 0.736,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "It was a black arrow that had come down to him from his fathers. As the dragon wheeled low over the town, Bard drew and loosed it, straight at the bare patch on the left of the dragon's chest.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_784.jpg",
+   "t": 0.784,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "It was a black arrow that had come down to him from his fathers. As the dragon wheeled low over the town, Bard drew and loosed it, straight at the bare patch on the left of the dragon's chest.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_833.jpg",
+   "t": 0.833,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Smaug gave a scream that shook the land, and crashed down onto the burning town, and into the lake. A great cloud of steam rose into the dark. The dragon was dead.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_917.jpg",
+   "t": 0.917,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Smaug gave a scream that shook the land, and crashed down onto the burning town, and into the lake. A great cloud of steam rose into the dark. The dragon was dead.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Smaug gave a scream that shook the land, and crashed down onto the burning town, and into the lake. A great cloud of steam rose into the dark. The dragon was dead.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_062.jpg",
+   "t": 0.062,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Convencido de que la gente del lago había ayudado al ladrón, Smaug dejó la Montaña en plena noche y voló hacia el sur, ardiendo de ira.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_124.jpg",
+   "t": 0.124,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "En la Ciudad del Lago, la gente vio un resplandor dorado en el norte y creyó que las viejas canciones se hacían realidad. Pero Bardo el arquero supo reconocer a un dragón. Los llamó a las armas, y cortaron el puente.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_174.jpg",
+   "t": 0.174,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "En la Ciudad del Lago, la gente vio un resplandor dorado en el norte y creyó que las viejas canciones se hacían realidad. Pero Bardo el arquero supo reconocer a un dragón. Los llamó a las armas, y cortaron el puente.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_222.jpg",
+   "t": 0.222,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "En la Ciudad del Lago, la gente vio un resplandor dorado en el norte y creyó que las viejas canciones se hacían realidad. Pero Bardo el arquero supo reconocer a un dragón. Los llamó a las armas, y cortaron el puente.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_32.jpg",
+   "t": 0.32,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Smaug se lanzó sobre la ciudad, y los tejados estallaban en llamas allí donde pasaba. Las flechas rebotaban en su coraza. El Gobernador huyó en una barca, y muchos se arrojaron al agua.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_399.jpg",
+   "t": 0.399,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Smaug se lanzó sobre la ciudad, y los tejados estallaban en llamas allí donde pasaba. Las flechas rebotaban en su coraza. El Gobernador huyó en una barca, y muchos se arrojaron al agua.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_4.jpg",
+   "t": 0.4,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Smaug se lanzó sobre la ciudad, y los tejados estallaban en llamas allí donde pasaba. Las flechas rebotaban en su coraza. El Gobernador huyó en una barca, y muchos se arrojaron al agua.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_478.jpg",
+   "t": 0.478,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bardo resistía con los últimos arqueros, y le quedaba una sola flecha. Un viejo zorzal se posó en su hombro, y Bardo, que entendía su lengua, escuchó lo que había oído en la Montaña.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_559.jpg",
+   "t": 0.559,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bardo resistía con los últimos arqueros, y le quedaba una sola flecha. Un viejo zorzal se posó en su hombro, y Bardo, que entendía su lengua, escuchó lo que había oído en la Montaña.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_64.jpg",
+   "t": 0.64,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Era una flecha negra que le habían legado sus antepasados. Cuando el dragón giró a baja altura sobre la ciudad, Bardo tensó el arco y la disparó, directa al hueco desnudo en el lado izquierdo del pecho del dragón.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_736.jpg",
+   "t": 0.736,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Era una flecha negra que le habían legado sus antepasados. Cuando el dragón giró a baja altura sobre la ciudad, Bardo tensó el arco y la disparó, directa al hueco desnudo en el lado izquierdo del pecho del dragón.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_784.jpg",
+   "t": 0.784,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Era una flecha negra que le habían legado sus antepasados. Cuando el dragón giró a baja altura sobre la ciudad, Bardo tensó el arco y la disparó, directa al hueco desnudo en el lado izquierdo del pecho del dragón.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_833.jpg",
+   "t": 0.833,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Smaug lanzó un alarido que estremeció la tierra y se desplomó sobre la ciudad en llamas, hasta caer en el lago. Una gran nube de vapor se elevó en la oscuridad. El dragón había muerto.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_917.jpg",
+   "t": 0.917,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Smaug lanzó un alarido que estremeció la tierra y se desplomó sobre la ciudad en llamas, hasta caer en el lago. Una gran nube de vapor se elevó en la oscuridad. El dragón había muerto.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Smaug lanzó un alarido que estremeció la tierra y se desplomó sobre la ciudad en llamas, hasta caer en el lago. Una gran nube de vapor se elevó en la oscuridad. El dragón había muerto.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_124.jpg",
+   "t": 0.124,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "In Lake-town, people saw a golden glow in the north and thought the old songs were coming true. But Bard the bowman knew a dragon when he saw one. He called them to arms, and they cut the bridge.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_64.jpg",
+   "t": 0.64,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "It was a black arrow that had come down to him from his fathers. As the dragon wheeled low over the town, Bard drew and loosed it, straight at the bare patch on the left of the dragon's chest.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_124.jpg",
+   "t": 0.124,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "In Lake-town, people saw a golden glow in the north and thought the old songs were coming true. But Bard the bowman knew a dragon when he saw one. He called them to arms, and they cut the bridge.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_64.jpg",
+   "t": 0.64,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "It was a black arrow that had come down to him from his fathers. As the dragon wheeled low over the town, Bard drew and loosed it, straight at the bare patch on the left of the dragon's chest.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  }
+ ],
+ "requests": [],
+ "errors": [],
+ "named": [
+  [
+   0,
+   [
+    "opening",
+    "passage flight"
+   ]
+  ],
+  [
+   0.062,
+   [
+    "during flight"
+   ]
+  ],
+  [
+   0.124,
+   [
+    "passage warning"
+   ]
+  ],
+  [
+   0.17400000000000002,
+   [
+    "the-master thought"
+   ]
+  ],
+  [
+   0.222,
+   [
+    "during warning"
+   ]
+  ],
+  [
+   0.32,
+   [
+    "passage fire"
+   ]
+  ],
+  [
+   0.399,
+   [
+    "during fire"
+   ]
+  ],
+  [
+   0.4,
+   [
+    "light feast"
+   ]
+  ],
+  [
+   0.478,
+   [
+    "passage bard"
+   ]
+  ],
+  [
+   0.559,
+   [
+    "during bard"
+   ]
+  ],
+  [
+   0.64,
+   [
+    "passage arrow"
+   ]
+  ],
+  [
+   0.736,
+   [
+    "during arrow"
+   ]
+  ],
+  [
+   0.784,
+   [
+    "bard fight"
+   ]
+  ],
+  [
+   0.833,
+   [
+    "passage fall"
+   ]
+  ],
+  [
+   0.917,
+   [
+    "during fall"
+   ]
+  ],
+  [
+   1,
+   [
+    "end"
+   ]
+  ]
+ ]
+}

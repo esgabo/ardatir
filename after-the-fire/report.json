@@ -1,0 +1,1043 @@
+{
+ "id": "after-the-fire",
+ "base": "http://localhost:4312/",
+ "shots": [
+  {
+   "file": "1280x800-en-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_075.jpg",
+   "t": 0.075,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Morning over the Long Lake showed Lake-town in ruins. The survivors huddled on the shore, cold and hungry, and many of them had no home left at all.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_15.jpg",
+   "t": 0.15,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Word spread that Bard had killed the dragon, and the people began to shout that he should be their king, and not the Master, who had fled in his boat.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_225.jpg",
+   "t": 0.225,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Word spread that Bard had killed the dragon, and the people began to shout that he should be their king, and not the Master, who had fled in his boat.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_3.jpg",
+   "t": 0.3,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "The Master, always quick with words, turned their anger on the dwarves. It was they, he said, who had woken the dragon. Bard stayed to lead the people, and for now the Master kept his seat.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_39.jpg",
+   "t": 0.39,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "The Master, always quick with words, turned their anger on the dwarves. It was they, he said, who had woken the dragon. Bard stayed to lead the people, and for now the Master kept his seat.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_48.jpg",
+   "t": 0.48,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then Bard's thoughts turned to the Mountain. With no dragon upon it, the treasure lay unguarded, and a share of that gold might raise up all that had burned.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_56.jpg",
+   "t": 0.56,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then Bard's thoughts turned to the Mountain. With no dragon upon it, the treasure lay unguarded, and a share of that gold might raise up all that had burned.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_64.jpg",
+   "t": 0.64,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "News of the dragon's fall had reached the Elvenking too, and he was marching for the Mountain with a great host. When he heard of the lake-men's need, he turned aside to help them.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_73.jpg",
+   "t": 0.73,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "News of the dragon's fall had reached the Elvenking too, and he was marching for the Mountain with a great host. When he heard of the lake-men's need, he turned aside to help them.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_82.jpg",
+   "t": 0.82,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Elves and men worked side by side to shelter the people. Then, leaving many behind to rebuild, the two hosts set out north together, toward the Lonely Mountain.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_91.jpg",
+   "t": 0.91,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Elves and men worked side by side to shelter the people. Then, leaving many behind to rebuild, the two hosts set out north together, toward the Lonely Mountain.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Elves and men worked side by side to shelter the people. Then, leaving many behind to rebuild, the two hosts set out north together, toward the Lonely Mountain.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_075.jpg",
+   "t": 0.075,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "La mañana sobre el Lago Largo mostró la Ciudad del Lago en ruinas. Los supervivientes se apiñaban en la orilla, con frío y hambre, y muchos ya no tenían hogar alguno.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_15.jpg",
+   "t": 0.15,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Corrió la voz de que Bardo había matado al dragón, y la gente empezó a gritar que él debía ser su rey, y no el Gobernador, que había huido en su barca.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_225.jpg",
+   "t": 0.225,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Corrió la voz de que Bardo había matado al dragón, y la gente empezó a gritar que él debía ser su rey, y no el Gobernador, que había huido en su barca.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_3.jpg",
+   "t": 0.3,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "El Gobernador, siempre hábil con las palabras, volvió su enfado contra los enanos. Fueron ellos, dijo, quienes despertaron al dragón. Bardo se quedó a guiar al pueblo, y por el momento el Gobernador conservó su puesto.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_39.jpg",
+   "t": 0.39,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "El Gobernador, siempre hábil con las palabras, volvió su enfado contra los enanos. Fueron ellos, dijo, quienes despertaron al dragón. Bardo se quedó a guiar al pueblo, y por el momento el Gobernador conservó su puesto.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_48.jpg",
+   "t": 0.48,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces Bardo volvió sus pensamientos hacia la Montaña. Sin el dragón, el tesoro había quedado sin guardián, y una parte de aquel oro podría levantar de nuevo todo lo que había ardido.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_56.jpg",
+   "t": 0.56,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces Bardo volvió sus pensamientos hacia la Montaña. Sin el dragón, el tesoro había quedado sin guardián, y una parte de aquel oro podría levantar de nuevo todo lo que había ardido.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_64.jpg",
+   "t": 0.64,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "La noticia de la caída del dragón había llegado también al Rey Elfo, que marchaba hacia la Montaña con una gran hueste. Cuando supo de la necesidad de los hombres del lago, se desvió para ayudarlos.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_73.jpg",
+   "t": 0.73,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "La noticia de la caída del dragón había llegado también al Rey Elfo, que marchaba hacia la Montaña con una gran hueste. Cuando supo de la necesidad de los hombres del lago, se desvió para ayudarlos.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_82.jpg",
+   "t": 0.82,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Elfos y hombres trabajaron codo con codo para dar refugio a la gente. Después, dejando a muchos atrás para reconstruir, las dos huestes partieron juntas hacia el norte, hacia la Montaña Solitaria.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_91.jpg",
+   "t": 0.91,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Elfos y hombres trabajaron codo con codo para dar refugio a la gente. Después, dejando a muchos atrás para reconstruir, las dos huestes partieron juntas hacia el norte, hacia la Montaña Solitaria.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Elfos y hombres trabajaron codo con codo para dar refugio a la gente. Después, dejando a muchos atrás para reconstruir, las dos huestes partieron juntas hacia el norte, hacia la Montaña Solitaria.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_075.jpg",
+   "t": 0.075,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Morning over the Long Lake showed Lake-town in ruins. The survivors huddled on the shore, cold and hungry, and many of them had no home left at all.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_15.jpg",
+   "t": 0.15,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Word spread that Bard had killed the dragon, and the people began to shout that he should be their king, and not the Master, who had fled in his boat.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_225.jpg",
+   "t": 0.225,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Word spread that Bard had killed the dragon, and the people began to shout that he should be their king, and not the Master, who had fled in his boat.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_3.jpg",
+   "t": 0.3,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "The Master, always quick with words, turned their anger on the dwarves. It was they, he said, who had woken the dragon. Bard stayed to lead the people, and for now the Master kept his seat.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_39.jpg",
+   "t": 0.39,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "The Master, always quick with words, turned their anger on the dwarves. It was they, he said, who had woken the dragon. Bard stayed to lead the people, and for now the Master kept his seat.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_48.jpg",
+   "t": 0.48,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then Bard's thoughts turned to the Mountain. With no dragon upon it, the treasure lay unguarded, and a share of that gold might raise up all that had burned.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_56.jpg",
+   "t": 0.56,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then Bard's thoughts turned to the Mountain. With no dragon upon it, the treasure lay unguarded, and a share of that gold might raise up all that had burned.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_64.jpg",
+   "t": 0.64,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "News of the dragon's fall had reached the Elvenking too, and he was marching for the Mountain with a great host. When he heard of the lake-men's need, he turned aside to help them.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_73.jpg",
+   "t": 0.73,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "News of the dragon's fall had reached the Elvenking too, and he was marching for the Mountain with a great host. When he heard of the lake-men's need, he turned aside to help them.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_82.jpg",
+   "t": 0.82,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Elves and men worked side by side to shelter the people. Then, leaving many behind to rebuild, the two hosts set out north together, toward the Lonely Mountain.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_91.jpg",
+   "t": 0.91,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Elves and men worked side by side to shelter the people. Then, leaving many behind to rebuild, the two hosts set out north together, toward the Lonely Mountain.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Elves and men worked side by side to shelter the people. Then, leaving many behind to rebuild, the two hosts set out north together, toward the Lonely Mountain.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_075.jpg",
+   "t": 0.075,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "La mañana sobre el Lago Largo mostró la Ciudad del Lago en ruinas. Los supervivientes se apiñaban en la orilla, con frío y hambre, y muchos ya no tenían hogar alguno.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_15.jpg",
+   "t": 0.15,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Corrió la voz de que Bardo había matado al dragón, y la gente empezó a gritar que él debía ser su rey, y no el Gobernador, que había huido en su barca.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_225.jpg",
+   "t": 0.225,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Corrió la voz de que Bardo había matado al dragón, y la gente empezó a gritar que él debía ser su rey, y no el Gobernador, que había huido en su barca.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_3.jpg",
+   "t": 0.3,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "El Gobernador, siempre hábil con las palabras, volvió su enfado contra los enanos. Fueron ellos, dijo, quienes despertaron al dragón. Bardo se quedó a guiar al pueblo, y por el momento el Gobernador conservó su puesto.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_39.jpg",
+   "t": 0.39,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "El Gobernador, siempre hábil con las palabras, volvió su enfado contra los enanos. Fueron ellos, dijo, quienes despertaron al dragón. Bardo se quedó a guiar al pueblo, y por el momento el Gobernador conservó su puesto.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_48.jpg",
+   "t": 0.48,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces Bardo volvió sus pensamientos hacia la Montaña. Sin el dragón, el tesoro había quedado sin guardián, y una parte de aquel oro podría levantar de nuevo todo lo que había ardido.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_56.jpg",
+   "t": 0.56,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces Bardo volvió sus pensamientos hacia la Montaña. Sin el dragón, el tesoro había quedado sin guardián, y una parte de aquel oro podría levantar de nuevo todo lo que había ardido.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_64.jpg",
+   "t": 0.64,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "La noticia de la caída del dragón había llegado también al Rey Elfo, que marchaba hacia la Montaña con una gran hueste. Cuando supo de la necesidad de los hombres del lago, se desvió para ayudarlos.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_73.jpg",
+   "t": 0.73,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "La noticia de la caída del dragón había llegado también al Rey Elfo, que marchaba hacia la Montaña con una gran hueste. Cuando supo de la necesidad de los hombres del lago, se desvió para ayudarlos.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_82.jpg",
+   "t": 0.82,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Elfos y hombres trabajaron codo con codo para dar refugio a la gente. Después, dejando a muchos atrás para reconstruir, las dos huestes partieron juntas hacia el norte, hacia la Montaña Solitaria.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_91.jpg",
+   "t": 0.91,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Elfos y hombres trabajaron codo con codo para dar refugio a la gente. Después, dejando a muchos atrás para reconstruir, las dos huestes partieron juntas hacia el norte, hacia la Montaña Solitaria.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Elfos y hombres trabajaron codo con codo para dar refugio a la gente. Después, dejando a muchos atrás para reconstruir, las dos huestes partieron juntas hacia el norte, hacia la Montaña Solitaria.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_91.jpg",
+   "t": 0.91,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "Elves and men worked side by side to shelter the people. Then, leaving many behind to rebuild, the two hosts set out north together, toward the Lonely Mountain.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_91.jpg",
+   "t": 0.91,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "Elves and men worked side by side to shelter the people. Then, leaving many behind to rebuild, the two hosts set out north together, toward the Lonely Mountain.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  }
+ ],
+ "requests": [],
+ "errors": [],
+ "named": [
+  [
+   0,
+   [
+    "opening",
+    "passage shore"
+   ]
+  ],
+  [
+   0.075,
+   [
+    "during shore"
+   ]
+  ],
+  [
+   0.15,
+   [
+    "passage king",
+    "light morning"
+   ]
+  ],
+  [
+   0.225,
+   [
+    "during king"
+   ]
+  ],
+  [
+   0.3,
+   [
+    "passage master"
+   ]
+  ],
+  [
+   0.39,
+   [
+    "during master"
+   ]
+  ],
+  [
+   0.48,
+   [
+    "passage treasure",
+    "light day"
+   ]
+  ],
+  [
+   0.56,
+   [
+    "during treasure"
+   ]
+  ],
+  [
+   0.64,
+   [
+    "passage elves"
+   ]
+  ],
+  [
+   0.73,
+   [
+    "during elves"
+   ]
+  ],
+  [
+   0.82,
+   [
+    "passage march"
+   ]
+  ],
+  [
+   0.91,
+   [
+    "during march"
+   ]
+  ],
+  [
+   1,
+   [
+    "end"
+   ]
+  ]
+ ]
+}

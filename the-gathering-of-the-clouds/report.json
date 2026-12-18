@@ -1,0 +1,1263 @@
+{
+ "id": "the-gathering-of-the-clouds",
+ "base": "http://localhost:4312/",
+ "shots": [
+  {
+   "file": "1280x800-en-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_075.jpg",
+   "t": 0.075,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "On a high spur of the Mountain, the old thrush came back and chattered at the dwarves. None of them could understand its speech, so it flew away, and returned with a raven.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_15.jpg",
+   "t": 0.15,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "He was Roäc, son of Carc, so old that his sight was failing and his head was bald, chief of the ravens of the Mountain, who had long been friends of Thorin's people. Smaug was dead, he told them, shot down over the lake.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_251.jpg",
+   "t": 0.251,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "He was Roäc, son of Carc, so old that his sight was failing and his head was bald, chief of the ravens of the Mountain, who had long been friends of Thorin's people. Smaug was dead, he told them, shot down over the lake.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_351.jpg",
+   "t": 0.351,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "But not all his news was good. Men and elves were coming, and birds were gathering from far and wide, sure there would be a battle. Trust the Bowman, he advised, and make peace.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_428.jpg",
+   "t": 0.428,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "But not all his news was good. Men and elves were coming, and birds were gathering from far and wide, sure there would be a battle. Trust the Bowman, he advised, and make peace.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_505.jpg",
+   "t": 0.505,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin would not hear of it. He sent ravens to his cousin Dáin in the Iron Hills, and the dwarves built a wall of stone across the Front Gate.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_56.jpg",
+   "t": 0.56,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin would not hear of it. He sent ravens to his cousin Dáin in the Iron Hills, and the dwarves built a wall of stone across the Front Gate.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_574.jpg",
+   "t": 0.574,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin would not hear of it. He sent ravens to his cousin Dáin in the Iron Hills, and the dwarves built a wall of stone across the Front Gate.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_642.jpg",
+   "t": 0.642,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "When the hosts came, Bard walked up to the wall and spoke fairly. He asked for a share of the treasure, to rebuild his people's ruined town. Thorin refused him.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_66.jpg",
+   "t": 0.66,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "When the hosts came, Bard walked up to the wall and spoke fairly. He asked for a share of the treasure, to rebuild his people's ruined town. Thorin refused him.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_713.jpg",
+   "t": 0.713,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "When the hosts came, Bard walked up to the wall and spoke fairly. He asked for a share of the treasure, to rebuild his people's ruined town. Thorin refused him.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_784.jpg",
+   "t": 0.784,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Later a herald came with a trumpet to put Bard's demand again, and for answer Thorin snatched up a bow and shot into the herald's shield. The herald declared the Mountain besieged. Watching from the wall, Bilbo felt his heart sink.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_846.jpg",
+   "t": 0.846,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Later a herald came with a trumpet to put Bard's demand again, and for answer Thorin snatched up a bow and shot into the herald's shield. The herald declared the Mountain besieged. Watching from the wall, Bilbo felt his heart sink.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_892.jpg",
+   "t": 0.892,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Later a herald came with a trumpet to put Bard's demand again, and for answer Thorin snatched up a bow and shot into the herald's shield. The herald declared the Mountain besieged. Watching from the wall, Bilbo felt his heart sink.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Later a herald came with a trumpet to put Bard's demand again, and for answer Thorin snatched up a bow and shot into the herald's shield. The herald declared the Mountain besieged. Watching from the wall, Bilbo felt his heart sink.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_075.jpg",
+   "t": 0.075,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "En un alto espolón de la Montaña, el viejo zorzal volvió y les gorjeó a los enanos. Ninguno entendía su lengua, así que se fue volando y regresó con un cuervo.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_15.jpg",
+   "t": 0.15,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Era Roäc, hijo de Carc, tan viejo que apenas veía y tenía la coronilla pelada, jefe de los cuervos de la Montaña, que desde antiguo eran amigos del pueblo de Thorin. Smaug había muerto, les dijo, abatido sobre el lago.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_251.jpg",
+   "t": 0.251,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Era Roäc, hijo de Carc, tan viejo que apenas veía y tenía la coronilla pelada, jefe de los cuervos de la Montaña, que desde antiguo eran amigos del pueblo de Thorin. Smaug había muerto, les dijo, abatido sobre el lago.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_351.jpg",
+   "t": 0.351,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pero no todas sus noticias eran buenas. Venían hombres y elfos, y de todas partes se reunían pájaros, seguros de que habría batalla. Confía en el Arquero, le aconsejó, y haz las paces.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_428.jpg",
+   "t": 0.428,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pero no todas sus noticias eran buenas. Venían hombres y elfos, y de todas partes se reunían pájaros, seguros de que habría batalla. Confía en el Arquero, le aconsejó, y haz las paces.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_505.jpg",
+   "t": 0.505,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin no quiso ni oír hablar de ello. Envió cuervos a su primo Dáin, en las Colinas de Hierro, y los enanos levantaron un muro de piedra ante la Puerta Principal.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_56.jpg",
+   "t": 0.56,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin no quiso ni oír hablar de ello. Envió cuervos a su primo Dáin, en las Colinas de Hierro, y los enanos levantaron un muro de piedra ante la Puerta Principal.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_574.jpg",
+   "t": 0.574,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin no quiso ni oír hablar de ello. Envió cuervos a su primo Dáin, en las Colinas de Hierro, y los enanos levantaron un muro de piedra ante la Puerta Principal.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_642.jpg",
+   "t": 0.642,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Cuando llegaron las huestes, Bardo subió hasta el muro y habló con buenas palabras. Pidió una parte del tesoro para reconstruir la ciudad en ruinas de su gente. Thorin se la negó.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_66.jpg",
+   "t": 0.66,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Cuando llegaron las huestes, Bardo subió hasta el muro y habló con buenas palabras. Pidió una parte del tesoro para reconstruir la ciudad en ruinas de su gente. Thorin se la negó.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_713.jpg",
+   "t": 0.713,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Cuando llegaron las huestes, Bardo subió hasta el muro y habló con buenas palabras. Pidió una parte del tesoro para reconstruir la ciudad en ruinas de su gente. Thorin se la negó.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_784.jpg",
+   "t": 0.784,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Más tarde llegó un heraldo con su trompeta a repetir la petición de Bardo, y por toda respuesta Thorin agarró un arco y le clavó una flecha en el escudo. El heraldo declaró sitiada la Montaña. Bilbo, que miraba desde el muro, sintió que se le encogía el corazón.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 552.8125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_846.jpg",
+   "t": 0.846,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Más tarde llegó un heraldo con su trompeta a repetir la petición de Bardo, y por toda respuesta Thorin agarró un arco y le clavó una flecha en el escudo. El heraldo declaró sitiada la Montaña. Bilbo, que miraba desde el muro, sintió que se le encogía el corazón.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 552.8125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_892.jpg",
+   "t": 0.892,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Más tarde llegó un heraldo con su trompeta a repetir la petición de Bardo, y por toda respuesta Thorin agarró un arco y le clavó una flecha en el escudo. El heraldo declaró sitiada la Montaña. Bilbo, que miraba desde el muro, sintió que se le encogía el corazón.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 552.8125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Más tarde llegó un heraldo con su trompeta a repetir la petición de Bardo, y por toda respuesta Thorin agarró un arco y le clavó una flecha en el escudo. El heraldo declaró sitiada la Montaña. Bilbo, que miraba desde el muro, sintió que se le encogía el corazón.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 552.8125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_075.jpg",
+   "t": 0.075,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "On a high spur of the Mountain, the old thrush came back and chattered at the dwarves. None of them could understand its speech, so it flew away, and returned with a raven.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_15.jpg",
+   "t": 0.15,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "He was Roäc, son of Carc, so old that his sight was failing and his head was bald, chief of the ravens of the Mountain, who had long been friends of Thorin's people. Smaug was dead, he told them, shot down over the lake.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_251.jpg",
+   "t": 0.251,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "He was Roäc, son of Carc, so old that his sight was failing and his head was bald, chief of the ravens of the Mountain, who had long been friends of Thorin's people. Smaug was dead, he told them, shot down over the lake.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_351.jpg",
+   "t": 0.351,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "But not all his news was good. Men and elves were coming, and birds were gathering from far and wide, sure there would be a battle. Trust the Bowman, he advised, and make peace.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_428.jpg",
+   "t": 0.428,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "But not all his news was good. Men and elves were coming, and birds were gathering from far and wide, sure there would be a battle. Trust the Bowman, he advised, and make peace.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_505.jpg",
+   "t": 0.505,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin would not hear of it. He sent ravens to his cousin Dáin in the Iron Hills, and the dwarves built a wall of stone across the Front Gate.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_56.jpg",
+   "t": 0.56,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin would not hear of it. He sent ravens to his cousin Dáin in the Iron Hills, and the dwarves built a wall of stone across the Front Gate.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_574.jpg",
+   "t": 0.574,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin would not hear of it. He sent ravens to his cousin Dáin in the Iron Hills, and the dwarves built a wall of stone across the Front Gate.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_642.jpg",
+   "t": 0.642,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "When the hosts came, Bard walked up to the wall and spoke fairly. He asked for a share of the treasure, to rebuild his people's ruined town. Thorin refused him.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_66.jpg",
+   "t": 0.66,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "When the hosts came, Bard walked up to the wall and spoke fairly. He asked for a share of the treasure, to rebuild his people's ruined town. Thorin refused him.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_713.jpg",
+   "t": 0.713,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "When the hosts came, Bard walked up to the wall and spoke fairly. He asked for a share of the treasure, to rebuild his people's ruined town. Thorin refused him.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_784.jpg",
+   "t": 0.784,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Later a herald came with a trumpet to put Bard's demand again, and for answer Thorin snatched up a bow and shot into the herald's shield. The herald declared the Mountain besieged. Watching from the wall, Bilbo felt his heart sink.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_846.jpg",
+   "t": 0.846,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Later a herald came with a trumpet to put Bard's demand again, and for answer Thorin snatched up a bow and shot into the herald's shield. The herald declared the Mountain besieged. Watching from the wall, Bilbo felt his heart sink.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_892.jpg",
+   "t": 0.892,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Later a herald came with a trumpet to put Bard's demand again, and for answer Thorin snatched up a bow and shot into the herald's shield. The herald declared the Mountain besieged. Watching from the wall, Bilbo felt his heart sink.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Later a herald came with a trumpet to put Bard's demand again, and for answer Thorin snatched up a bow and shot into the herald's shield. The herald declared the Mountain besieged. Watching from the wall, Bilbo felt his heart sink.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_075.jpg",
+   "t": 0.075,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "En un alto espolón de la Montaña, el viejo zorzal volvió y les gorjeó a los enanos. Ninguno entendía su lengua, así que se fue volando y regresó con un cuervo.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_15.jpg",
+   "t": 0.15,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Era Roäc, hijo de Carc, tan viejo que apenas veía y tenía la coronilla pelada, jefe de los cuervos de la Montaña, que desde antiguo eran amigos del pueblo de Thorin. Smaug había muerto, les dijo, abatido sobre el lago.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_251.jpg",
+   "t": 0.251,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Era Roäc, hijo de Carc, tan viejo que apenas veía y tenía la coronilla pelada, jefe de los cuervos de la Montaña, que desde antiguo eran amigos del pueblo de Thorin. Smaug había muerto, les dijo, abatido sobre el lago.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_351.jpg",
+   "t": 0.351,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pero no todas sus noticias eran buenas. Venían hombres y elfos, y de todas partes se reunían pájaros, seguros de que habría batalla. Confía en el Arquero, le aconsejó, y haz las paces.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_428.jpg",
+   "t": 0.428,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pero no todas sus noticias eran buenas. Venían hombres y elfos, y de todas partes se reunían pájaros, seguros de que habría batalla. Confía en el Arquero, le aconsejó, y haz las paces.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_505.jpg",
+   "t": 0.505,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin no quiso ni oír hablar de ello. Envió cuervos a su primo Dáin, en las Colinas de Hierro, y los enanos levantaron un muro de piedra ante la Puerta Principal.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_56.jpg",
+   "t": 0.56,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin no quiso ni oír hablar de ello. Envió cuervos a su primo Dáin, en las Colinas de Hierro, y los enanos levantaron un muro de piedra ante la Puerta Principal.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_574.jpg",
+   "t": 0.574,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin no quiso ni oír hablar de ello. Envió cuervos a su primo Dáin, en las Colinas de Hierro, y los enanos levantaron un muro de piedra ante la Puerta Principal.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_642.jpg",
+   "t": 0.642,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Cuando llegaron las huestes, Bardo subió hasta el muro y habló con buenas palabras. Pidió una parte del tesoro para reconstruir la ciudad en ruinas de su gente. Thorin se la negó.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_66.jpg",
+   "t": 0.66,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Cuando llegaron las huestes, Bardo subió hasta el muro y habló con buenas palabras. Pidió una parte del tesoro para reconstruir la ciudad en ruinas de su gente. Thorin se la negó.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_713.jpg",
+   "t": 0.713,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Cuando llegaron las huestes, Bardo subió hasta el muro y habló con buenas palabras. Pidió una parte del tesoro para reconstruir la ciudad en ruinas de su gente. Thorin se la negó.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_784.jpg",
+   "t": 0.784,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Más tarde llegó un heraldo con su trompeta a repetir la petición de Bardo, y por toda respuesta Thorin agarró un arco y le clavó una flecha en el escudo. El heraldo declaró sitiada la Montaña. Bilbo, que miraba desde el muro, sintió que se le encogía el corazón.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 541.21875,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_846.jpg",
+   "t": 0.846,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Más tarde llegó un heraldo con su trompeta a repetir la petición de Bardo, y por toda respuesta Thorin agarró un arco y le clavó una flecha en el escudo. El heraldo declaró sitiada la Montaña. Bilbo, que miraba desde el muro, sintió que se le encogía el corazón.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 541.21875,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_892.jpg",
+   "t": 0.892,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Más tarde llegó un heraldo con su trompeta a repetir la petición de Bardo, y por toda respuesta Thorin agarró un arco y le clavó una flecha en el escudo. El heraldo declaró sitiada la Montaña. Bilbo, que miraba desde el muro, sintió que se le encogía el corazón.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 541.21875,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Más tarde llegó un heraldo con su trompeta a repetir la petición de Bardo, y por toda respuesta Thorin agarró un arco y le clavó una flecha en el escudo. El heraldo declaró sitiada la Montaña. Bilbo, que miraba desde el muro, sintió que se le encogía el corazón.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 541.21875,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_6.jpg",
+   "t": 0.6,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "Thorin would not hear of it. He sent ravens to his cousin Dáin in the Iron Hills, and the dwarves built a wall of stone across the Front Gate.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_66.jpg",
+   "t": 0.66,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "When the hosts came, Bard walked up to the wall and spoke fairly. He asked for a share of the treasure, to rebuild his people's ruined town. Thorin refused him.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_6.jpg",
+   "t": 0.6,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "Thorin would not hear of it. He sent ravens to his cousin Dáin in the Iron Hills, and the dwarves built a wall of stone across the Front Gate.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_66.jpg",
+   "t": 0.66,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "When the hosts came, Bard walked up to the wall and spoke fairly. He asked for a share of the treasure, to rebuild his people's ruined town. Thorin refused him.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  }
+ ],
+ "requests": [],
+ "errors": [],
+ "named": [
+  [
+   0,
+   [
+    "opening",
+    "passage thrush"
+   ]
+  ],
+  [
+   0.075,
+   [
+    "during thrush"
+   ]
+  ],
+  [
+   0.15,
+   [
+    "passage roac"
+   ]
+  ],
+  [
+   0.251,
+   [
+    "during roac"
+   ]
+  ],
+  [
+   0.351,
+   [
+    "passage warning"
+   ]
+  ],
+  [
+   0.428,
+   [
+    "during warning"
+   ]
+  ],
+  [
+   0.505,
+   [
+    "passage wall"
+   ]
+  ],
+  [
+   0.56,
+   [
+    "light evening"
+   ]
+  ],
+  [
+   0.574,
+   [
+    "during wall"
+   ]
+  ],
+  [
+   0.642,
+   [
+    "passage parley"
+   ]
+  ],
+  [
+   0.66,
+   [
+    "light morning"
+   ]
+  ],
+  [
+   0.713,
+   [
+    "during parley"
+   ]
+  ],
+  [
+   0.784,
+   [
+    "passage arrow"
+   ]
+  ],
+  [
+   0.8455,
+   [
+    "thorin fight"
+   ]
+  ],
+  [
+   0.892,
+   [
+    "during arrow"
+   ]
+  ],
+  [
+   1,
+   [
+    "end"
+   ]
+  ]
+ ]
+}

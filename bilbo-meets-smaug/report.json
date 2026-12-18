@@ -1,0 +1,1189 @@
+{
+ "id": "bilbo-meets-smaug",
+ "base": "http://localhost:4312/",
+ "shots": [
+  {
+   "file": "1280x800-en-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_085.jpg",
+   "t": 0.085,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "It was time for the burglar to do his job. Bilbo slipped on his ring and went down the long tunnel alone, toward a red glow and a deep, rumbling sound, like a giant snoring.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_169.jpg",
+   "t": 0.169,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "His knees shook, and he nearly turned back. But he made himself keep walking.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_209.jpg",
+   "t": 0.209,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "His knees shook, and he nearly turned back. But he made himself keep walking.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_248.jpg",
+   "t": 0.248,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Below him lay Smaug, asleep on a mountain of gold and jewels, smoke curling from his nostrils. Bilbo took one great cup with a handle on each side, and crept back up the tunnel with it.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_331.jpg",
+   "t": 0.331,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Below him lay Smaug, asleep on a mountain of gold and jewels, smoke curling from his nostrils. Bilbo took one great cup with a handle on each side, and crept back up the tunnel with it.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_413.jpg",
+   "t": 0.413,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "When Smaug woke, he knew at once that the cup was gone. He burst out of the Mountain in fury, scorching the slopes, while the company hid inside the tunnel.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_48.jpg",
+   "t": 0.48,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "When Smaug woke, he knew at once that the cup was gone. He burst out of the Mountain in fury, scorching the slopes, while the company hid inside the tunnel.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_547.jpg",
+   "t": 0.547,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo went down again, invisible. This time Smaug was only pretending to sleep, and spoke to him. Bilbo answered with riddles and flattery, never giving his real name, while the dragon tried to turn him against the dwarves.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_632.jpg",
+   "t": 0.632,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo went down again, invisible. This time Smaug was only pretending to sleep, and spoke to him. Bilbo answered with riddles and flattery, never giving his real name, while the dragon tried to turn him against the dwarves.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_717.jpg",
+   "t": 0.717,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Vain and proud, Smaug rolled over to show off the jewels crusted on his belly. And Bilbo saw it, a bare patch on the left side of his chest.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_783.jpg",
+   "t": 0.783,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Vain and proud, Smaug rolled over to show off the jewels crusted on his belly. And Bilbo saw it, a bare patch on the left side of his chest.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_848.jpg",
+   "t": 0.848,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "He fled with flames licking at his heels, and up on the doorstep he told the dwarves what he had seen. An old thrush sat on a stone beside them, listening to every word.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_924.jpg",
+   "t": 0.924,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "He fled with flames licking at his heels, and up on the doorstep he told the dwarves what he had seen. An old thrush sat on a stone beside them, listening to every word.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "He fled with flames licking at his heels, and up on the doorstep he told the dwarves what he had seen. An old thrush sat on a stone beside them, listening to every word.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_085.jpg",
+   "t": 0.085,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Había llegado la hora de que el saqueador hiciera su trabajo. Bilbo se puso el anillo y bajó solo por el largo túnel, hacia un resplandor rojizo y un sonido profundo y retumbante, como el ronquido de un gigante.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_169.jpg",
+   "t": 0.169,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Le temblaban las rodillas, y estuvo a punto de dar la vuelta. Pero se obligó a seguir caminando.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_209.jpg",
+   "t": 0.209,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Le temblaban las rodillas, y estuvo a punto de dar la vuelta. Pero se obligó a seguir caminando.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_248.jpg",
+   "t": 0.248,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bajo él yacía Smaug, dormido sobre una montaña de oro y joyas, con humo saliéndole de los ollares. Bilbo cogió una gran copa con un asa a cada lado y volvió con ella a hurtadillas por el túnel.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_331.jpg",
+   "t": 0.331,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bajo él yacía Smaug, dormido sobre una montaña de oro y joyas, con humo saliéndole de los ollares. Bilbo cogió una gran copa con un asa a cada lado y volvió con ella a hurtadillas por el túnel.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_413.jpg",
+   "t": 0.413,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Cuando Smaug despertó, supo enseguida que faltaba la copa. Salió de la Montaña enfurecido, abrasando las laderas, mientras la compañía se escondía dentro del túnel.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_48.jpg",
+   "t": 0.48,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Cuando Smaug despertó, supo enseguida que faltaba la copa. Salió de la Montaña enfurecido, abrasando las laderas, mientras la compañía se escondía dentro del túnel.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_547.jpg",
+   "t": 0.547,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo bajó de nuevo, invisible. Esta vez Smaug solo fingía dormir, y le habló. Bilbo le respondió con acertijos y halagos, sin revelar nunca su verdadero nombre, mientras el dragón intentaba ponerlo en contra de los enanos.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_632.jpg",
+   "t": 0.632,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo bajó de nuevo, invisible. Esta vez Smaug solo fingía dormir, y le habló. Bilbo le respondió con acertijos y halagos, sin revelar nunca su verdadero nombre, mientras el dragón intentaba ponerlo en contra de los enanos.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_717.jpg",
+   "t": 0.717,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Vanidoso y orgulloso, Smaug se dio la vuelta para lucir las gemas incrustadas en su vientre. Y Bilbo lo vio, un hueco desnudo en el lado izquierdo de su pecho.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_783.jpg",
+   "t": 0.783,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Vanidoso y orgulloso, Smaug se dio la vuelta para lucir las gemas incrustadas en su vientre. Y Bilbo lo vio, un hueco desnudo en el lado izquierdo de su pecho.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_848.jpg",
+   "t": 0.848,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Huyó con las llamas lamiéndole los talones, y arriba, en el umbral, contó a los enanos lo que había visto. Un viejo zorzal, posado en una piedra junto a ellos, escuchaba cada palabra.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_924.jpg",
+   "t": 0.924,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Huyó con las llamas lamiéndole los talones, y arriba, en el umbral, contó a los enanos lo que había visto. Un viejo zorzal, posado en una piedra junto a ellos, escuchaba cada palabra.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Huyó con las llamas lamiéndole los talones, y arriba, en el umbral, contó a los enanos lo que había visto. Un viejo zorzal, posado en una piedra junto a ellos, escuchaba cada palabra.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_085.jpg",
+   "t": 0.085,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "It was time for the burglar to do his job. Bilbo slipped on his ring and went down the long tunnel alone, toward a red glow and a deep, rumbling sound, like a giant snoring.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_169.jpg",
+   "t": 0.169,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "His knees shook, and he nearly turned back. But he made himself keep walking.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 636.40625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_209.jpg",
+   "t": 0.209,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "His knees shook, and he nearly turned back. But he made himself keep walking.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 636.40625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_248.jpg",
+   "t": 0.248,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Below him lay Smaug, asleep on a mountain of gold and jewels, smoke curling from his nostrils. Bilbo took one great cup with a handle on each side, and crept back up the tunnel with it.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_331.jpg",
+   "t": 0.331,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Below him lay Smaug, asleep on a mountain of gold and jewels, smoke curling from his nostrils. Bilbo took one great cup with a handle on each side, and crept back up the tunnel with it.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_413.jpg",
+   "t": 0.413,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "When Smaug woke, he knew at once that the cup was gone. He burst out of the Mountain in fury, scorching the slopes, while the company hid inside the tunnel.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_48.jpg",
+   "t": 0.48,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "When Smaug woke, he knew at once that the cup was gone. He burst out of the Mountain in fury, scorching the slopes, while the company hid inside the tunnel.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_547.jpg",
+   "t": 0.547,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo went down again, invisible. This time Smaug was only pretending to sleep, and spoke to him. Bilbo answered with riddles and flattery, never giving his real name, while the dragon tried to turn him against the dwarves.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_632.jpg",
+   "t": 0.632,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo went down again, invisible. This time Smaug was only pretending to sleep, and spoke to him. Bilbo answered with riddles and flattery, never giving his real name, while the dragon tried to turn him against the dwarves.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_717.jpg",
+   "t": 0.717,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Vain and proud, Smaug rolled over to show off the jewels crusted on his belly. And Bilbo saw it, a bare patch on the left side of his chest.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_783.jpg",
+   "t": 0.783,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Vain and proud, Smaug rolled over to show off the jewels crusted on his belly. And Bilbo saw it, a bare patch on the left side of his chest.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_848.jpg",
+   "t": 0.848,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "He fled with flames licking at his heels, and up on the doorstep he told the dwarves what he had seen. An old thrush sat on a stone beside them, listening to every word.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_924.jpg",
+   "t": 0.924,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "He fled with flames licking at his heels, and up on the doorstep he told the dwarves what he had seen. An old thrush sat on a stone beside them, listening to every word.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "He fled with flames licking at his heels, and up on the doorstep he told the dwarves what he had seen. An old thrush sat on a stone beside them, listening to every word.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_085.jpg",
+   "t": 0.085,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Había llegado la hora de que el saqueador hiciera su trabajo. Bilbo se puso el anillo y bajó solo por el largo túnel, hacia un resplandor rojizo y un sonido profundo y retumbante, como el ronquido de un gigante.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_169.jpg",
+   "t": 0.169,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Le temblaban las rodillas, y estuvo a punto de dar la vuelta. Pero se obligó a seguir caminando.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 636.40625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_209.jpg",
+   "t": 0.209,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Le temblaban las rodillas, y estuvo a punto de dar la vuelta. Pero se obligó a seguir caminando.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 636.40625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_248.jpg",
+   "t": 0.248,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bajo él yacía Smaug, dormido sobre una montaña de oro y joyas, con humo saliéndole de los ollares. Bilbo cogió una gran copa con un asa a cada lado y volvió con ella a hurtadillas por el túnel.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_331.jpg",
+   "t": 0.331,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bajo él yacía Smaug, dormido sobre una montaña de oro y joyas, con humo saliéndole de los ollares. Bilbo cogió una gran copa con un asa a cada lado y volvió con ella a hurtadillas por el túnel.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_413.jpg",
+   "t": 0.413,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Cuando Smaug despertó, supo enseguida que faltaba la copa. Salió de la Montaña enfurecido, abrasando las laderas, mientras la compañía se escondía dentro del túnel.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_48.jpg",
+   "t": 0.48,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Cuando Smaug despertó, supo enseguida que faltaba la copa. Salió de la Montaña enfurecido, abrasando las laderas, mientras la compañía se escondía dentro del túnel.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_547.jpg",
+   "t": 0.547,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo bajó de nuevo, invisible. Esta vez Smaug solo fingía dormir, y le habló. Bilbo le respondió con acertijos y halagos, sin revelar nunca su verdadero nombre, mientras el dragón intentaba ponerlo en contra de los enanos.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_632.jpg",
+   "t": 0.632,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo bajó de nuevo, invisible. Esta vez Smaug solo fingía dormir, y le habló. Bilbo le respondió con acertijos y halagos, sin revelar nunca su verdadero nombre, mientras el dragón intentaba ponerlo en contra de los enanos.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_717.jpg",
+   "t": 0.717,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Vanidoso y orgulloso, Smaug se dio la vuelta para lucir las gemas incrustadas en su vientre. Y Bilbo lo vio, un hueco desnudo en el lado izquierdo de su pecho.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_783.jpg",
+   "t": 0.783,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Vanidoso y orgulloso, Smaug se dio la vuelta para lucir las gemas incrustadas en su vientre. Y Bilbo lo vio, un hueco desnudo en el lado izquierdo de su pecho.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_848.jpg",
+   "t": 0.848,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Huyó con las llamas lamiéndole los talones, y arriba, en el umbral, contó a los enanos lo que había visto. Un viejo zorzal, posado en una piedra junto a ellos, escuchaba cada palabra.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_924.jpg",
+   "t": 0.924,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Huyó con las llamas lamiéndole los talones, y arriba, en el umbral, contó a los enanos lo que había visto. Un viejo zorzal, posado en una piedra junto a ellos, escuchaba cada palabra.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Huyó con las llamas lamiéndole los talones, y arriba, en el umbral, contó a los enanos lo que había visto. Un viejo zorzal, posado en una piedra junto a ellos, escuchaba cada palabra.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_315.jpg",
+   "t": 0.315,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "Below him lay Smaug, asleep on a mountain of gold and jewels, smoke curling from his nostrils. Bilbo took one great cup with a handle on each side, and crept back up the tunnel with it.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_315.jpg",
+   "t": 0.315,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "Below him lay Smaug, asleep on a mountain of gold and jewels, smoke curling from his nostrils. Bilbo took one great cup with a handle on each side, and crept back up the tunnel with it.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  }
+ ],
+ "requests": [],
+ "errors": [],
+ "named": [
+  [
+   0,
+   [
+    "opening",
+    "passage tunnel"
+   ]
+  ],
+  [
+   0.085,
+   [
+    "during tunnel"
+   ]
+  ],
+  [
+   0.169,
+   [
+    "passage courage"
+   ]
+  ],
+  [
+   0.209,
+   [
+    "during courage"
+   ]
+  ],
+  [
+   0.248,
+   [
+    "passage hoard"
+   ]
+  ],
+  [
+   0.331,
+   [
+    "during hoard"
+   ]
+  ],
+  [
+   0.413,
+   [
+    "passage rage"
+   ]
+  ],
+  [
+   0.48,
+   [
+    "during rage"
+   ]
+  ],
+  [
+   0.547,
+   [
+    "passage talk"
+   ]
+  ],
+  [
+   0.632,
+   [
+    "during talk"
+   ]
+  ],
+  [
+   0.717,
+   [
+    "passage patch"
+   ]
+  ],
+  [
+   0.783,
+   [
+    "during patch"
+   ]
+  ],
+  [
+   0.848,
+   [
+    "passage thrush"
+   ]
+  ],
+  [
+   0.924,
+   [
+    "during thrush"
+   ]
+  ],
+  [
+   1,
+   [
+    "end"
+   ]
+  ]
+ ]
+}
