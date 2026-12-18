@@ -1,27 +1,31 @@
-# Scene brief (#246). The Hobbit ch. 14.
+# Scene brief (#246), as staged (#299). The Hobbit ch. 14.
 #
-# Tile: Lake-town on its piles in the Long Lake: wooden houses and quays, the Master's great house,
-#   boats (the Master's gilded one among them), the bridge to the shore with its end that is thrown
-#   down, and room in the air over the roofs for the dragon.
+# Tile: Lake-town on its piles in the Long Lake (kits/lake-town): the market with its open pool, the
+#   town's quarters round it, the Master's hall, the landing with his gilded boat, the bridge whose
+#   planks are thrown down, and air over the roofs for the dragon.
 #
-# Off the tile: the Mountain is far to the north; its glow and Smaug's coming are at the north edge
-#   of the tile. The shore the people swim for lies off the near edge.
+# Off the tile: the Mountain is far to the north; Smaug comes from that edge, and leaves it and
+#   returns above the top of the screen.
 #
 # Order: passage by passage.
-#   flight: Smaug comes out of the north in the night.
-#   warning: people point at the glow; Bard calls them to arms and the bridge is cut.
-#   fire: Smaug swoops, roofs catch, arrows glance off; the Master makes for his boat and townsfolk
-#     take to the water.
-#   bard: Bard holds on with the last archers; the thrush settles on his shoulder.
-#   arrow: Smaug wheels low and Bard looses the black arrow at the left of his chest.
-#   fall: Smaug rears, falls on the town into the lake, and steam goes up.
+#   flight: Smaug comes south out of the north in the night, high over the town.
+#   warning: he breathes into the dark (the golden glow); Bard calls the men to cut the bridge, and
+#     two of them hack it through at its town end.
+#   fire: he sweeps over the town breathing fire, and each quarter catches as he passes; Bard and the
+#     archers shoot; the Master runs to his boat; townsfolk take to the water off the west quay.
+#   bard: Smaug climbs away out of sight; the old thrush lands on Bard's left shoulder and speaks.
+#   arrow: Smaug wheels back low, the left of his breast toward Bard, who draws and looses the black
+#     arrow once.
+#   fall: he shoots up spouting fire, turns over and plunges into the market pool; the quarters round
+#     it founder, steam leaps from the water, and Bard stands watching on the planks.
 #
-# Hour: night, moonlit; the town's own fires from fire on.
+# Hour: night, moonlit; from the fire on, the town burns and the light is the warm fill of `feast`.
 #
-# Cast: bard (to make, characters/bard/bard.glb, #259), the-master (to make,
-#   characters/the-master/the-master.glb, #259), smaug (to make, characters/smaug/smaug.glb, #266),
-#   the old thrush (to make, #267). Crowd: townsfolk and archers as armies of men-of-lake-town
-#   (#253). Props: the black arrow, Bard's bow, the boats.
+# Not staged: the arrows bouncing off his armour (the narration says it), and Bard's dive into the
+#   lake.
+#
+# Cast: bard (bard-black-arrow.glb for the last shot), the-master, smaug, the old thrush; townsfolk
+#   and archers are men of Lake-town, one to an army, at a man's height.
 stage: diorama
 duration: 82
 narration:
@@ -37,61 +41,246 @@ beats:
   arrow: 0.64
   fall: 0.833
 set: kits/lake-town/lake-town.glb
-# Night, moonlit; the town's own fires from `fire` on. Each quarter catches in turn (`burn-<q>` 0 to 1),
-# the planks of the bridge go when Bard has it cut, and the quarters Smaug falls on founder in the lake.
+# Night by the moon; the town's own fires take over as it catches, on the warm fill of `feast`, the
+# one night hour under this grade that still shows a face.
 light:
   - { t: 0, preset: night }
+  - { t: 0.32, preset: night }
+  - { t: 0.4, preset: feast }
+# The planks of the bridge go while the town end is hacked at; each quarter catches as Smaug breathes
+# over it; the quarters round the pool founder as he hits it, quickly, so no flame is left licking
+# under the streets, and steam leaps from the water. The camp of After the Fire is not there yet.
 kit:
   - { t: 0, part: sink-camp, amount: 1 }
   - { t: 0, part: sink-shelters, amount: 1 }
   - { t: 0, part: sink-bridge-planks, amount: 0 }
-  - { t: 0.124, part: sink-bridge-planks, amount: 0 }
-  - { t: 0.2, part: sink-bridge-planks, amount: 1 }
-  - { t: 0, part: burn-nw, amount: 0 }
-  - { t: 0.32, part: burn-nw, amount: 0 }
-  - { t: 0.5, part: burn-nw, amount: 1 }
+  - { t: 0.15, part: sink-bridge-planks, amount: 0 }
+  - { t: 0.21, part: sink-bridge-planks, amount: 1 }
   - { t: 0, part: burn-n, amount: 0 }
-  - { t: 0.36, part: burn-n, amount: 0 }
-  - { t: 0.56, part: burn-n, amount: 1 }
+  - { t: 0.348, part: burn-n, amount: 0 }
+  - { t: 0.43, part: burn-n, amount: 1 }
+  - { t: 0, part: burn-nw, amount: 0 }
+  - { t: 0.372, part: burn-nw, amount: 0 }
+  - { t: 0.45, part: burn-nw, amount: 1 }
   - { t: 0, part: burn-w, amount: 0 }
-  - { t: 0.4, part: burn-w, amount: 0 }
-  - { t: 0.6, part: burn-w, amount: 1 }
-  - { t: 0, part: burn-ne, amount: 0 }
-  - { t: 0.42, part: burn-ne, amount: 0 }
-  - { t: 0.62, part: burn-ne, amount: 1 }
+  - { t: 0.392, part: burn-w, amount: 0 }
+  - { t: 0.47, part: burn-w, amount: 1 }
   - { t: 0, part: burn-hall, amount: 0 }
-  - { t: 0.46, part: burn-hall, amount: 0 }
-  - { t: 0.66, part: burn-hall, amount: 1 }
+  - { t: 0.41, part: burn-hall, amount: 0 }
+  - { t: 0.5, part: burn-hall, amount: 1 }
   - { t: 0, part: burn-e, amount: 0 }
-  - { t: 0.5, part: burn-e, amount: 0 }
-  - { t: 0.7, part: burn-e, amount: 1 }
-  - { t: 0.833, part: sink-w, amount: 0 }
-  - { t: 0.96, part: sink-w, amount: 1 }
-  - { t: 0.833, part: sink-hall, amount: 0 }
-  - { t: 0.96, part: sink-hall, amount: 1 }
+  - { t: 0.425, part: burn-e, amount: 0 }
+  - { t: 0.51, part: burn-e, amount: 1 }
+  - { t: 0, part: burn-ne, amount: 0 }
+  - { t: 0.44, part: burn-ne, amount: 0 }
+  - { t: 0.52, part: burn-ne, amount: 1 }
+  - { t: 0, part: sink-n, amount: 0 }
+  - { t: 0.897, part: sink-n, amount: 0 }
+  - { t: 0.917, part: sink-n, amount: 1 }
+  - { t: 0, part: sink-ne, amount: 0 }
+  - { t: 0.897, part: sink-ne, amount: 0 }
+  - { t: 0.917, part: sink-ne, amount: 1 }
+  - { t: 0, part: sink-e, amount: 0 }
+  - { t: 0.901, part: sink-e, amount: 0 }
+  - { t: 0.921, part: sink-e, amount: 1 }
+  - { t: 0, part: sink-w, amount: 0 }
+  - { t: 0.903, part: sink-w, amount: 0 }
+  - { t: 0.925, part: sink-w, amount: 1 }
+  - { t: 0, part: sink-hall, amount: 0 }
+  - { t: 0.905, part: sink-hall, amount: 0 }
+  - { t: 0.928, part: sink-hall, amount: 1 }
+  - { t: 0, part: burn-steam, amount: 0 }
+  - { t: 0.897, part: burn-steam, amount: 0 }
+  - { t: 0.915, part: burn-steam, amount: 1 }
+camera:
+  - { t: 0, x: -0.45, z: -4.25, width: 13, portrait: 10 }
+  - { t: 0.124, x: 0.7, z: -2.9, width: 13, portrait: 10 }
+  - { t: 0.2, x: 0.3, z: -3.1, width: 13.5, portrait: 10 }
+  - { t: 0.32, x: 0.15, z: -3.05, width: 13.2, portrait: 10 }
+  - { t: 0.4, x: 0.65, z: -2.55, width: 13, portrait: 10 }
+  - { t: 0.46, x: 1.2, z: -2, width: 13, portrait: 10 }
+  - { t: 0.478, x: 0.6, z: -1, width: 7.5, portrait: 5 }
+  - { t: 0.525, x: 0.2, z: -0.4, width: 4.6, portrait: 3.4 }
+  - { t: 0.612, x: 0.2, z: -0.4, width: 4.6, portrait: 3.4 }
+  - { t: 0.64, x: 2.75, z: -2.75, width: 12.5, portrait: 10.5 }
+  - { t: 0.82, x: 1.05, z: -2.75, width: 12, portrait: 9.5 }
+  - { t: 0.833, x: 0.65, z: -3.15, width: 12.8, portrait: 10 }
+  - { t: 0.87, x: -0.2, z: -4, width: 14, portrait: 10 }
+  - { t: 0.888, x: 0.15, z: -3.85, width: 14, portrait: 10 }
+  - { t: 0.91, x: 1.7, z: -2.1, width: 11, portrait: 8.5 }
+  - { t: 0.97, x: 1.1, z: -1.1, width: 8.5, portrait: 7 }
 tracks:
+  # He is in the air from first to last: every keyframe says `fly`, or `fight` where he breathes.
   - characterId: smaug
     keyframes:
-      - { t: 0, x: -4.5, z: -5, action: idle, thought: { en: "The lake-men helped the thief. They will burn for it.", es: "La gente del lago ayudó al ladrón. Arderán por ello." } }
-      - { t: 0.124, x: -2, z: -3.2, action: walk }
-      - { t: 0.276, x: 0.5, z: -1, action: run }
-      - { t: 0.39, x: -1.8, z: 0.5, action: run, thought: { en: "Burn, burn! Let the whole lake cook.", es: "¡Arded, arded! Que se cueza el lago entero." } }
-      - { t: 0.478, x: -1.5, z: -1.2, action: run }
-      - { t: 0.559, x: 1.2, z: -0.6, action: run }
-      - { t: 0.64, x: 2.2, z: 0.2, action: run, thought: { en: "No arrow can touch me.", es: "Ninguna flecha puede tocarme." } }
-      - { t: 0.785, x: 2, z: 0.6, action: idle }
-      - { t: 0.833, x: 1.6, z: 0.8, action: hide }
+      - { t: 0, x: 0.8, z: -7, y: 0.8, action: fly, thought: { en: "The lake-men helped the thief. They will burn for it.", es: "La gente del lago ayudó al ladrón. Arderán por ello." } }
+      - { t: 0.124, x: 1.8, z: -5, y: 1.1, action: fly }
+      # the glow in the north: he breathes into the night, still far off
+      - { t: 0.15, x: 2.2, z: -4.6, y: 1.4, action: fly }
+      - { t: 0.19, x: 2.2, z: -4.5, y: 1.4, action: fight }
+      - { t: 0.21, x: 2, z: -4.5, y: 1.4, action: fly }
+      - { t: 0.32, x: 0.2, z: -4.6, y: 1.2, action: fly }
+      # the sweep: over the north, the west, the market and away to the east
+      - { t: 0.36, x: 0.6, z: -2.8, y: 1.1, action: fight, thought: { en: "Burn, burn! Let the whole lake cook.", es: "¡Arded, arded! Que se cueza el lago entero." } }
+      - { t: 0.4, x: -0.2, z: -0.8, y: 1.1, action: fight }
+      - { t: 0.44, x: 2.6, z: -1, y: 1.1, action: fight }
+      - { t: 0.47, x: 4, z: -2.4, y: 1.4, action: fly }
+      # away north and up, out of sight over the roofs while the thrush has its say
+      - { t: 0.5, x: 0.5, z: -4.8, y: 4, action: fly }
+      - { t: 0.53, x: -4.5, z: -8.6, y: 4, action: fly }
+      - { t: 0.6, x: -4, z: -8.6, y: 4, action: fly }
+      # and back, wheeling round low, to head west with the left of his breast to Bard
+      - { t: 0.625, x: 3, z: -5.5, y: 2.6, action: fly }
+      - { t: 0.64, x: 5.6, z: -3.6, y: 1.4, action: fly }
+      - { t: 0.7, x: 4.8, z: -2.9, y: 1, action: fly }
+      - { t: 0.76, x: 4, z: -2.8, y: 0.9, action: fly, thought: { en: "No arrow can touch me.", es: "Ninguna flecha puede tocarme." } }
+      - { t: 0.8, x: 3.3, z: -2.7, y: 0.9, action: fly }
+      - { t: 0.834, x: 2.7, z: -2.7, y: 1, action: fly }
+      # struck: he shoots up spouting, turns over and comes down into the pool and under
+      - { t: 0.862, x: 2.5, z: -2.9, y: 3.3, action: fight, thought: { en: "No. It cannot be.", es: "No. No puede ser." } }
+      - { t: 0.874, x: 2.4, z: -2.9, y: 3.2, action: fight }
+      - { t: 0.886, x: 2.3, z: -2.9, y: 2.4, action: fly }
+      - { t: 0.905, x: 2.3, z: -3, y: -0.6, action: fly }
+      - { t: 0.945, x: 2.3, z: -3, y: -4.6, action: fly }
+      - { t: 1, x: 2.5, z: -3.2, y: -5.6, action: fly }
+  # Bard holds the market by the town end of the bridge, facing north until the dragon is over him.
   - characterId: bard
+    becomes:
+      - { t: 0, model: characters/bard/bard.glb }
+      - { t: 0.625, model: characters/bard/bard-black-arrow.glb }
     keyframes:
-      - { t: 0, x: 6.2, z: 3.4, action: idle, thought: { en: "A golden glow in the north. I do not like it.", es: "Un resplandor dorado en el norte. No me gusta." } }
-      - { t: 0.124, x: 6.2, z: 3.4, action: talk, thought: { en: "That is no song come true. It is a dragon. Cut the bridge!", es: "Eso no es una canción hecha realidad. Es un dragón. ¡Cortad el puente!" } }
-      - { t: 0.32, x: 6.2, z: 3.4, action: fight, thought: { en: "Keep shooting! Every arrow counts.", es: "¡Seguid disparando! Cada flecha cuenta." } }
-      - { t: 0.478, x: 6.2, z: 3.4, action: idle, thought: { en: "One arrow left, and a thrush speaking in my ear.", es: "Una sola flecha, y un zorzal hablándome al oído." } }
-      - { t: 0.64, x: 6.2, z: 3.4, action: fight, thought: { en: "Left side of the chest, where the scales are gone.", es: "El lado izquierdo del pecho, donde faltan las escamas." } }
-      - { t: 0.833, x: 6.2, z: 3.4, action: idle, thought: { en: "It is done. The dragon is dead.", es: "Está hecho. El dragón ha muerto." } }
+      - { t: 0, x: 0.1, z: -0.4, action: idle, look: { x: 1, z: -7 } }
+      - { t: 0.2, x: 0.1, z: -0.4, action: talk, look: { x: 1, z: -7 }, thought: { en: "A golden glow in the north. I do not like it.", es: "Un resplandor dorado en el norte. No me gusta." } }
+      - { t: 0.25, x: 0.1, z: -0.4, action: talk, look: { x: 1.5, z: 0.6 }, thought: { en: "That is no song come true. It is a dragon. Cut the bridge!", es: "Eso no es una canción hecha realidad. Es un dragón. ¡Cortad el puente!" } }
+      - { t: 0.305, x: 0.1, z: -0.4, action: idle, look: { x: 0.4, z: -5 } }
+      - { t: 0.33, x: 0.1, z: -0.4, action: fight, look: { x: 0.6, z: -3 }, thought: { en: "Keep shooting! Every arrow counts.", es: "¡Seguid disparando! Cada flecha cuenta." } }
+      - { t: 0.47, x: 0.1, z: -0.4, action: idle, look: { x: 3, z: 2.5 } }
+      - { t: 0.56, x: 0.1, z: -0.4, action: idle, look: { x: 3, z: 2.5 }, thought: { en: "One arrow left, and a thrush speaking in my ear.", es: "Una sola flecha, y un zorzal hablándome al oído." } }
+      - { t: 0.63, x: 0.1, z: -0.4, action: idle, look: { x: 4, z: -3 } }
+      - { t: 0.68, x: 0.1, z: -0.4, action: idle, look: { x: 3.2, z: -2.7 }, thought: { en: "Left side of the chest, where the scales are gone.", es: "El lado izquierdo del pecho, donde faltan las escamas." } }
+      # one loose and no more: the draw begins with the clip (a whole number of its 2.4 s) and ends
+      # before the next arrow is nocked
+      - { t: 0.79024, x: 0.1, z: -0.4, action: fight, look: { x: 3, z: -2.7 } }
+      - { t: 0.8138, x: 0.1, z: -0.4, action: idle, look: { x: 3, z: -2.7 } }
+      - { t: 0.86, x: 0.1, z: -0.4, action: idle, look: { x: 2.2, z: -3 } }
+      - { t: 0.93, x: 0.1, z: -0.4, action: idle, look: { x: 2.2, z: -3 }, thought: { en: "It is done. The dragon is dead.", es: "Está hecho. El dragón ha muerto." } }
+  # The Master watches from the market, then runs for the landing and his gilded boat.
   - characterId: the-master
     keyframes:
-      - { t: 0, x: 0.5, z: 2.5, action: idle, thought: { en: "A glow in the north. The old songs coming true?", es: "Un resplandor en el norte. ¿Se cumplen las viejas canciones?" } }
-      - { t: 0.32, x: 0.5, z: 2.5, action: idle }
-      - { t: 0.39, x: -3.2, z: 4.2, action: run }
-      - { t: 0.443, x: -5.4, z: 5.6, action: hide, thought: { en: "Every man for himself. The boat is mine.", es: "Sálvese quien pueda. La barca es mía." } }
+      - { t: 0, x: 2, z: 0.7, action: idle, look: { x: 2, z: -7 } }
+      - { t: 0.17, x: 2, z: 0.7, action: idle, look: { x: 2, z: -7 }, thought: { en: "A glow in the north. The old songs coming true?", es: "Un resplandor en el norte. ¿Se cumplen las viejas canciones?" } }
+      - { t: 0.345, x: 2, z: 0.7, action: idle, look: { x: 0.6, z: -3 } }
+      - { t: 0.362, x: 0.6, z: -1.2, action: run }
+      - { t: 0.376, x: -1.25, z: -1.25, action: run, thought: { en: "Every man for himself. The boat is mine.", es: "Sálvese quien pueda. La barca es mía." } }
+      - { t: 0.385, x: -2.05, z: -1.3, y: -0.239, action: sit, look: { x: -2.05, z: 4 } }
+  # The old thrush: in from the north over the roofs, onto Bard's left shoulder, and away.
+  - characterId: thrush
+    keyframes:
+      - { t: 0, x: 0.4, z: -8, y: 4, action: fly }
+      - { t: 0.43, x: 0.4, z: -7.6, y: 4, action: fly }
+      - { t: 0.478, x: 0.7, z: -1.4, y: 2.4, action: fly }
+      - { t: 0.52, x: 0.227, z: -0.527, y: 1.24, action: fly }
+      - { t: 0.522, x: 0.227, z: -0.527, y: 1.24, action: idle, look: { x: 0.1, z: -0.4 } }
+      - { t: 0.54, x: 0.227, z: -0.527, y: 1.24, action: talk, look: { x: 0.1, z: -0.4 } }
+      - { t: 0.6, x: 0.227, z: -0.527, y: 1.24, action: idle }
+      - { t: 0.66, x: 2.4, z: -8, y: 4, action: fly }
+# Townsfolk and archers, one to an army, at a man's height (scale 0.8). Two hack the bridge through at
+# its town end; three shoot beside Bard to the last; five take to the water off the west quay, up to
+# their shoulders, well clear of the pool.
+armies:
+  - faction: men-of-lake-town # hacks at the north side of the bridge, then into the water
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: 1, z: -0.5 }
+      - { t: 0.128, x: 1, z: -0.5 }
+      - { t: 0.139, x: -0.2, z: -1.05, action: run }
+      - { t: 0.15, x: -0.62, z: 0.04, action: run }
+      - { t: 0.22, x: -0.62, z: 0.04, action: fight }
+      - { t: 0.34, x: -0.62, z: 0.04 }
+      - { t: 0.356, x: -0.62, z: 0.95, action: run }
+      - { t: 0.384, x: -1.2, z: 2.4, y: -0.95, action: walk }
+  - faction: men-of-lake-town # hacks at the south side
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: 1.2, z: 0.9 }
+      - { t: 0.128, x: 1.2, z: 0.9 }
+      - { t: 0.15, x: -0.62, z: 0.56, action: run }
+      - { t: 0.22, x: -0.62, z: 0.56, action: fight }
+      - { t: 0.33, x: -0.62, z: 0.56 }
+      - { t: 0.35, x: -2.1, z: 1.45, y: -0.95, action: walk }
+  - faction: men-of-lake-town
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: 2.3, z: -1.2 }
+      - { t: 0.358, x: 2.3, z: -1.2 }
+      - { t: 0.384, x: 0.6, z: 1.05, action: run }
+      - { t: 0.408, x: -0.5, z: 1.9, y: -0.95, action: walk }
+  - faction: men-of-lake-town
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: 3.2, z: -0.8 }
+      - { t: 0.355, x: 3.2, z: -0.8 }
+      - { t: 0.385, x: 1, z: 1.05, action: run }
+      - { t: 0.41, x: 0.35, z: 2.1, y: -0.95, action: walk }
+  - faction: men-of-lake-town
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: 4.2, z: -0.4 }
+      - { t: 0.372, x: 4.2, z: -0.4 }
+      - { t: 0.408, x: 1, z: 0.75, action: run }
+      - { t: 0.43, x: 0.9, z: 1.75, y: -0.95, action: walk }
+  - faction: men-of-lake-town # the last archers, at Bard's sides and never between him and the eye
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: 1.4, z: -1.02 }
+      - { t: 0.32, x: 1.4, z: -1.02 }
+      - { t: 0.47, x: 1.4, z: -1.02, action: fight }
+      - { t: 0.79, x: 1.4, z: -1.02 }
+      - { t: 0.815, x: 1.4, z: -1.02, action: fight }
+  - faction: men-of-lake-town
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: 4.4, z: 0.3 }
+      - { t: 0.335, x: 4.4, z: 0.3 }
+      - { t: 0.47, x: 4.4, z: 0.3, action: fight }
+  - faction: men-of-lake-town
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: 3, z: 0.6 }
+      - { t: 0.32, x: 3, z: 0.6 }
+      - { t: 0.47, x: 3, z: 0.6, action: fight }
+# Only what is seen to be done: his wings and his rush through the air, the axes on the bridge, people
+# going into the water, his roar, the bow, and the lake taking him.
+sound:
+  - { t: 0.03, cue: wings }
+  - { t: 0.08, cue: wings }
+  - { t: 0.158, cue: crack }
+  - { t: 0.176, cue: crack }
+  - { t: 0.198, cue: crack }
+  - { t: 0.345, cue: whoosh }
+  - { t: 0.349, cue: splash }
+  - { t: 0.384, cue: splash }
+  - { t: 0.41, cue: splash }
+  - { t: 0.43, cue: whoosh }
+  - { t: 0.655, cue: wings }
+  - { t: 0.72, cue: wings }
+  - { t: 0.8138, cue: whoosh }
+  - { t: 0.845, cue: rumble }
+  - { t: 0.901, cue: splash }
+  - { t: 0.906, cue: thud }
