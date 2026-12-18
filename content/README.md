@@ -195,6 +195,15 @@ A figure that `sit`s or `play`s (an instrument, seated) is put on its seat with 
 
 Fliers and riders make no footsteps, open no doors, and keep no walking pace; a flier's contact shadow fades as it rises, and a rider has none for the whole ride, hovering included.
 
+Something done at an exact moment, `once`:
+
+```yaml
+      - { t: 0.784,  x: 0.1, z: -0.4, action: fight, once: true }   # draws and looses, one time
+      - { t: 0.8139, x: 0.1, z: -0.4, action: idle }
+```
+
+The clip plays through one time, first frame to last, from that keyframe to the next, which must be later and at the same spot. Without `once` a clip loops on the event's seconds, and those are the recording's, so a moment inside it (an arrow loosed, a blow landing on its sound) falls somewhere else in each language. Not for `walk`, `run`, `fly`, `sleep` or `lie`. Leave it about the clip's own length of time, or it looks hurried or slow.
+
 Out of sight, `unseen`:
 
 ```yaml

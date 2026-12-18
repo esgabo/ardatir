@@ -61,6 +61,13 @@ export interface ClipLayer {
   action: Action;
   seconds: number;
   w: number;
+  /** For an action done once (`Keyframe.once`): how far through its clip it is, 0 to 1, instead of `seconds`. */
+  through?: number;
+}
+
+/** Where in a clip of `duration` seconds a layer is: done once it ends on the last frame, else it loops. */
+export function layerTime(layer: Pick<ClipLayer, 'seconds' | 'through'>, duration: number): number {
+  return layer.through === undefined ? wrapClip(layer.seconds, duration) : layer.through * duration;
 }
 
 const GAITS: ReadonlySet<Action> = new Set(['walk', 'run']);
@@ -68,16 +75,18 @@ const GAITS: ReadonlySet<Action> = new Set(['walk', 'run']);
 /**
  * What a model plays at t: the action's clip, cross-faded from the previous one just after a
  * change (`actionMix`); walk and run cycles advance with the ground covered (`strideSeconds`),
- * everything else with the event's seconds. `height` is the figure's height in diorama units.
+ * an action done `once` with the way from its keyframe to the next, everything else with the
+ * event's seconds. `height` is the figure's height in diorama units.
  * The heaviest layer comes first. Pure: the same t always gives the same layers.
  */
 export function clipLayers(
-  mix: { action: Action; previous?: Action; w: number }, eventSeconds: number, t: number, strides: number,
+  mix: { action: Action; previous?: Action; w: number; through?: number; previousThrough?: number }, eventSeconds: number, t: number, strides: number,
 ): ClipLayer[] {
   // One laid out holds still; a sleeper's own clip breathes with the event's clock.
   const seconds = (a: Action) => (a === 'lie' ? 0 : GAITS.has(a) ? strides : t * eventSeconds);
-  const layers: ClipLayer[] = [{ action: mix.action, seconds: seconds(mix.action), w: mix.w }];
-  if (mix.previous && mix.w < 1) layers.push({ action: mix.previous, seconds: seconds(mix.previous), w: 1 - mix.w });
+  const layer = (action: Action, w: number, through?: number): ClipLayer => ({ action, seconds: seconds(action), w, ...through !== undefined ? { through } : {} });
+  const layers: ClipLayer[] = [layer(mix.action, mix.w, mix.through)];
+  if (mix.previous && mix.w < 1) layers.push(layer(mix.previous, 1 - mix.w, mix.previousThrough));
   return layers.sort((a, b) => b.w - a.w);
 }
 

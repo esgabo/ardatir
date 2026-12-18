@@ -826,7 +826,7 @@ export function buildContent(contentDir: string): BuildResult {
         if (!isObj(k) || typeof k.t !== 'number' || typeof k.x !== 'number' || typeof k.z !== 'number') { R.error(sf, `${what}: needs t, x, z`); return; }
         if (k.t < lt || k.t < 0 || k.t > 1) R.error(sf, `${what}: t must rise from 0 to 1`);
         lt = k.t;
-        keys(sf, k, ['t', 'x', 'z', 'y', 'bank', 'pitch', 'action', 'thought', 'look', 'unseen'], what);
+        keys(sf, k, ['t', 'x', 'z', 'y', 'bank', 'pitch', 'action', 'once', 'thought', 'look', 'unseen'], what);
         // How high above the ground they stand here: on a log, a bench, a doorstep (types.ts).
         // A tile is 14 units across and a hobbit about one tall, so anything past a few units is
         // a typo, not a balcony.
@@ -859,7 +859,15 @@ export function buildContent(contentDir: string): BuildResult {
         if (k.action !== undefined && !(TRACK_ACTIONS as readonly unknown[]).includes(k.action)) {
           R.error(sf, `${what}.action: unknown action ${JSON.stringify(k.action)}; one of ${TRACK_ACTIONS.join(', ')}`);
         }
-        kfs.push({ t: k.t, x: k.x, z: k.z, ...y !== undefined ? { y } : {}, ...tipped, ...k.action ? { action: k.action as Keyframe['action'] } : {}, ...look ? { look } : {}, ...typeof k.unseen === 'boolean' ? { unseen: k.unseen } : {}, ...k.thought ? { thought: text(sf, k.thought, `${what}.thought`) } : {} });
+        // Done once, the clip fits the time to the next keyframe: there has to be one, and nothing
+        // of its own (a gait's ground, a flight, a bed) may be timing the figure meanwhile.
+        if (k.once !== undefined && typeof k.once !== 'boolean') R.error(sf, `${what}.once: expected true or false`);
+        else if (k.once) {
+          const n: unknown = (tr.keyframes as unknown[])[j + 1];
+          if (['walk', 'run', 'fly', 'sleep', 'lie'].includes(k.action as string)) R.error(sf, `${what}.once: not for "${k.action}"; for something done on the spot (fight, talk, idle, hide, sit, play)`);
+          else if (!isObj(n) || !((n.t as number) > k.t) || n.x !== k.x || n.z !== k.z || (n.y ?? 0) !== (k.y ?? 0)) R.error(sf, `${what}.once: the figure does it standing still until the next keyframe, which must come later, at the same spot`);
+        }
+        kfs.push({ t: k.t, x: k.x, z: k.z, ...y !== undefined ? { y } : {}, ...tipped, ...k.action ? { action: k.action as Keyframe['action'] } : {}, ...k.once === true ? { once: true } : {}, ...look ? { look } : {}, ...typeof k.unseen === 'boolean' ? { unseen: k.unseen } : {}, ...k.thought ? { thought: text(sf, k.thought, `${what}.thought`) } : {} });
         // Only the keyframe a move goes to says it flies, so one that leaves the air without
         // saying so would walk, or run, down through it.
         const from = kfs.at(-2), to = kfs.at(-1)!;

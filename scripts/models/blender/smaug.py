@@ -1,10 +1,14 @@
 """Smaug (#266): built, rigged, animated and exported.
 
-    blender --background --python scripts/models/blender/smaug.py -- [--out <glb>] [--blend <file>]
+    blender --background --python scripts/models/blender/smaug.py -- [--out <glb>] [--blend <file>] [--struck]
 
 Writes `assets/characters/smaug/smaug.blend` and the raw export `out/models/smaug.glb`;
 `npm run model:pack` then compresses it into assets/ (docs/MODELS.md). The rig and its clips are
 `dragon_rig.py`.
+
+`--struck` writes `out/models/smaug-struck.glb` instead: the same dragon with Bard's black arrow
+standing in the bare patch (chapter 14, #299), which the staging swaps in with `becomes` as it
+strikes. It has only the clips he is seen in from there (`STRUCK_CLIPS`), and its source is this script.
 
 From The Hobbit, chapters 12 and 14, in our own words: a huge red-gold dragon with wings like an
 immense bat's and a long tail; he has forelegs (chapter 14 speaks of one), so four legs and two
@@ -62,6 +66,8 @@ CLAW = lp.material('claw', '#2b1d18')
 MOUTH = lp.material('mouth', '#4a1410')
 TOOTH = lp.material('tooth', '#efe6cf')
 BARE = lp.material('bare', '#7d5a50')          # the bare patch: naked skin, dull beside the gems
+SHAFT = lp.material('shaft', '#17130f')        # the black arrow's, and its fletching (`--struck`)
+FLETCH = lp.material('fletch', '#e9e2cf')
 RUBY = lp.material('ruby', '#c0203a')
 EMERALD = lp.material('emerald', '#1f9e5a')
 SAPPHIRE = lp.material('sapphire', '#2f5fd0')
@@ -287,6 +293,31 @@ def patch():
     if sum(f.normal.dot(out) for f in bm.faces) < 0:
         bmesh.ops.reverse_faces(bm, faces=bm.faces)
     return [lp.Part('bare', bm, BARE, chain_weights)]
+
+
+ARROW_LEAN = (-0.4, 0, -0.29)   # from straight out of the breast towards the bow below him
+ARROW_OUT = 0.92   # how much of the arrow stands out of him, in metres of his own
+
+
+def black_arrow():
+    """Bard's black arrow, sunk in the bare patch: a black shaft and pale fletching, as on his string
+    (lakemen.py), and half as big again as it is there, so that it reads on a phone."""
+    root, out = surface(*BARE_MID, 0.80)
+    out = (out + Vector(ARROW_LEAN)).normalized()
+    end = root + out * ARROW_OUT
+    on_chest = chain_weights(root)
+    rigid = lambda _: on_chest
+    u = out.orthogonal().normalized()
+    w = out.cross(u)
+    parts = [lp.Part('arrow.shaft', lp.limb(root, end, [0.034, 0.034], sides=6), SHAFT, rigid)]
+    for k in range(3):
+        a = 2 * math.pi * k / 3
+        side = u * math.cos(a) + w * math.sin(a)
+        across = out.cross(side)
+        parts.append(lp.Part(f'arrow.vane{k}', lp.prism(end - out * 0.32, out, across, side,
+                                                        [(0.0, 0.0), (0.07, 0.12), (0.31, 0.12), (0.27, 0.0)], 0.013),
+                             FLETCH, rigid))
+    return parts
 
 
 def gem(p, out, r, squash):
@@ -571,17 +602,24 @@ def hold_at_rest(glb, bone):
     glb.write_bytes(data)
 
 
+STRUCK_CLIPS = ('idle', 'fly', 'fly-fire')
+
+
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-    out = Path(args[args.index('--out') + 1]) if '--out' in args else ROOT / 'out' / 'models' / 'smaug.glb'
+    struck = '--struck' in args
+    out = Path(args[args.index('--out') + 1]) if '--out' in args else (
+        ROOT / 'out' / 'models' / f"smaug{'-struck' if struck else ''}.glb")
     blend = Path(args[args.index('--blend') + 1]) if '--blend' in args else (
-        ROOT / 'assets' / 'characters' / 'smaug' / 'smaug.blend')
+        None if struck else ROOT / 'assets' / 'characters' / 'smaug' / 'smaug.blend')
     out.parent.mkdir(parents=True, exist_ok=True)
 
     arm = base.build_armature('smaug', J, rig.BONES)
     parts = backbone() + belly() + patch() + treasure() + spines() + head() + legs()
     for side, s in rig.SIDES:
         parts += wing(side, s)
+    if struck:
+        parts += black_arrow()
     flames = fire()
     top = max(v.co.z for p in parts for v in p.bm.verts)
     low = min(v.co.z for p in parts for v in p.bm.verts)
@@ -593,7 +631,10 @@ def main():
     ys = [v.co.y for v in mesh.data.vertices]
     zs = [v.co.z for v in mesh.data.vertices]
     height = max(zs) - min(zs)   # as the site measures it
-    made = base.make_clips(arm, rig.clips(height), J, trunk_extra=('body', 'tail'))
+    table = rig.clips(height)
+    if struck:
+        table = {name: table[name] for name in STRUCK_CLIPS}
+    made = base.make_clips(arm, table, J, trunk_extra=('body', 'tail'))
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
     print(f'smaug: {height:.2f} m, rest y {min(ys):.2f}..{max(ys):.2f}, {tris} triangles, '
           f'{len(arm.data.bones)} bones, clips: ' + ', '.join(f'{n} ({f} frames)' for n, f in made))

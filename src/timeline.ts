@@ -244,6 +244,10 @@ export interface ActionMix {
   previous?: Action;
   /** Weight of `action` (0 → 1); `previous` has `1 - w`. */
   w: number;
+  /** How far through `action` is (0 → 1), where its keyframe says `once`. */
+  through?: number;
+  /** The same for `previous`: done, and held on its last frame as it fades. */
+  previousThrough?: number;
 }
 
 /**
@@ -254,14 +258,16 @@ export function actionMix(track: Track, t: number, eventSeconds: number, fade = 
   const action = samplePose(track, t).action;
   const ks = track.keyframes;
   if (ks.length < 2 || !(fade > 0) || !(eventSeconds > 0)) return { action, w: 1 };
-  const start = ks[segmentAt(track, t)].t;
-  if (start <= 0 || t < start) return { action, w: 1 };
   const i = segmentAt(track, t);
+  const start = ks[i].t;
+  // Done once: the clip fits the way to the next keyframe, whatever the clock makes of it.
+  const now = { action, ...ks[i].once && ks[i + 1] && t >= start ? { through: (t - start) / (ks[i + 1].t - start) } : {} };
+  if (start <= 0 || t < start) return { ...now, w: 1 };
   if (mounts(ks[i - 1], ks[i])) return { action, w: 1 }; // on its back at once, sitting
   const previous = samplePose(track, start - 1e-9).action;
   const u = ((t - start) * eventSeconds) / fade;
-  if (previous === action || u >= 1) return { action, w: 1 };
-  return { action, previous, w: smooth(u) };
+  if (previous === action || u >= 1) return { ...now, w: 1 };
+  return { ...now, previous, w: smooth(u), ...ks[i - 1]?.once ? { previousThrough: 1 } : {} };
 }
 
 /** The signed shortest turn from angle a to angle b, in (-π, π]. */

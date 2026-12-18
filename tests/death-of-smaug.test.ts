@@ -13,6 +13,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { Army, EventDetail, Track } from '../src/data/types.ts';
 import { armyHeadings, armyHeight, sampleArmy } from '../src/scene/armies.ts';
+import { clipLayers } from '../src/scene/modelClips.ts';
+import { lyingMix } from '../src/scene/sleep.ts';
 import { turnTo } from '../src/scene/attitude.ts';
 import { framingAt, HALF_HEIGHT, PHONE_ASPECT, PHONE_CHROME, SET_LOOK, zoomForShot } from '../src/scene/framing.ts';
 import { gradeFor, graded } from '../src/scene/grade.ts';
@@ -48,6 +50,12 @@ const SCREENS = [MONITOR, DESK, PHONE_ASPECT];
 const CAPTION = { desk: 0.72, phone: 0.7 };
 const SAMPLES = Array.from({ length: 2001 }, (_, i) => i / 2000);
 const D = scene.durationSeconds;
+/**
+ * Every length the event's clock can have: the staging's with the audio off, and each recording's,
+ * which the site uses even paused or muted (src/main.ts). Whatever happens inside a clip has to
+ * happen on all of them (the review of PR 456).
+ */
+const CLOCKS: [string, number][] = [['audio off', D], ...Object.entries(scene.audioFiles).map(([lang, a]): [string, number] => [lang, a.duration])];
 const passage = (id: string) => scene.narration.find((n) => n.id === id)!.t;
 const end = (id: string) => scene.narration[scene.narration.findIndex((n) => n.id === id) + 1]?.t ?? 1;
 const during = (from: number, to: number) => SAMPLES.filter((t) => t >= from && t < to);
@@ -75,7 +83,7 @@ beforeAll(async () => {
   tile.updateMatrixWorld(true);
   const g = heightField(tile.getObjectByName('terrain')!, tile.getObjectByName('walk')!);
   ground = (x, z) => g(x, z) ?? 0;
-  for (const [id, file] of [['smaug', 'smaug'], ['bard', 'bard'], ['bard', 'bard-black-arrow']]) models.set(file, await loadCharacter(id, file));
+  for (const [id, file] of [['smaug', 'smaug'], ['smaug', 'smaug-struck'], ['bard', 'bard'], ['bard', 'bard-black-arrow']]) models.set(file, await loadCharacter(id, file));
 });
 
 // --- what the screen shows ----------------------------------------------------------------------
@@ -119,8 +127,9 @@ const seen = (t: number) => (onTile(at('smaug', t)) ? body('smaug', t).filter((p
 const EL = (35 * Math.PI) / 180;
 /** Towards the camera, which never turns. */
 const EYE = new THREE.Vector3(Math.cos(EL) / Math.SQRT2, Math.sin(EL), Math.cos(EL) / Math.SQRT2);
-/** The patch's colour (scripts/models/blender/smaug.py, `BARE`). */
+/** The patch's colour, and the black arrow's two (scripts/models/blender/smaug.py: `BARE`, `SHAFT`, `FLETCH`). */
 const BARE = '#7d5a50';
+const SHAFT = '#17130f', FLETCH = '#e9e2cf';
 
 /** The parts of the kit that have gone under by t. */
 const gone = (t: number) => new Set([...kitAt(scene.kit, t)].filter(([part, a]) => part.startsWith('sink-') && a >= 0.99).map(([part]) => part));
@@ -153,8 +162,8 @@ const highest = () => (ridge ??= new THREE.Box3().setFromObject(tile).max.y);
 
 /** Smaug's faces, posed by `clip` at `f` of its length and placed as at t. */
 function dragon(t: number, clip: string, f: number) {
-  const model = models.get('smaug')!, drawn = FIGURE_HEIGHT * scaleOf('smaug'), to = placement('smaug', t);
-  const key = `${clip} ${f}`;
+  const file = fileOf('smaug', t), model = models.get(file)!, drawn = FIGURE_HEIGHT * scaleOf('smaug'), to = placement('smaug', t);
+  const key = `${file} ${clip} ${f}`;
   if (!skins.has(key)) skins.set(key, posedBy(model, clip, f).all);
   const all = skins.get(key)!;
   const v = all.map((q) => q.p.clone().multiplyScalar(drawn).applyMatrix4(to));
@@ -211,7 +220,7 @@ describe('the dragon on the screen', () => {
 
   it('is whole again as he wheels low, and as he shoots up and falls, until the lake has him', () => {
     // but for the push-in on his breast as the arrow strikes
-    for (let t = passage('arrow'); t < 1; t += 0.004) if (seen(t).length && (t < LOOSE || t > passage('fall'))) expectWhole(t);
+    for (let t = passage('arrow'); t < 1; t += 0.004) if (seen(t).length && (t < LOOSE || t > WIDE)) expectWhole(t);
   });
 
   it('comes onto the tile and leaves it only above the top of both screens', () => {
@@ -314,31 +323,44 @@ describe('the thrush', () => {
 });
 
 describe('the black arrow', () => {
-  /** When the nocked arrow of the model Bard wears leaves the string, read off the clip. */
-  function looses(file: string, from: number, to: number): number[] {
-    const inst = instantiate(models.get(file)!, FIGURE_HEIGHT * scaleOf('bard'));
-    let arrow: THREE.Object3D | undefined;
-    inst.object.traverse((o) => { if (o.name === 'bow_arrow') arrow = o; });
-    const out: number[] = [];
-    let drawn = false;
-    for (let t = from; t < to; t += 0.0002) {
-      inst.pose(action('bard', t), t, D);
-      const has = arrow!.scale.x > 0.5;
-      if (drawn && !has && action('bard', t) === 'fight') out.push(t);
-      drawn = has && action('bard', t) === 'fight';
+  /** When an arrow is on Bard's string, from and to, as the stage plays him on a clock of `seconds`. */
+  function nocked(seconds: number, from: number, to: number): [number, number][] {
+    const inst = instantiate(models.get('bard-black-arrow')!, FIGURE_HEIGHT * scaleOf('bard'));
+    const arrow = inst.object.getObjectByName('bow_arrow')!;
+    const out: [number, number][] = [];
+    let on = false;
+    for (let t = from; t < to; t += 0.0001) {
+      inst.play(clipLayers(lyingMix(track('bard'), t, seconds), seconds, t, 0));
+      const has = arrow.scale.x > 0.5;
+      if (has && !on) out.push([t, t]);
+      if (has) out[out.length - 1]![1] = t;
+      on = has;
     }
     inst.dispose();
     return out;
   }
 
-  it('is on the bow only for the last shot, loosed once, and the dragon is there to take it', () => {
+  it('has the recordings it is checked on', () => {
+    expect(CLOCKS.map(([name]) => name).sort()).toEqual(['audio off', 'en', 'es']);
+    expect(new Set(CLOCKS.map(([, s]) => s)).size).toBe(3);
+  });
+
+  it.each(CLOCKS)('is nocked once, drawn, and loosed as the dragon is there to take it: %s', (_, seconds) => {
+    const shots = nocked(seconds, passage('arrow'), 1);
+    expect(shots, 'one black arrow, and never another').toHaveLength(1);
+    const [[from, to]] = shots as [[number, number]];
+    expect(Math.abs(to - LOOSE), `loosed at ${to}`).toBeLessThan(0.0005);
+    expect((to - from) * seconds, 'seconds it takes to draw').toBeGreaterThan(1.4);
+    // loosed, not put away: the bow is still up, in full, and stays up a moment
+    for (const t of [LOOSE, LOOSE + 0.2 / seconds]) expect(lyingMix(track('bard'), t, seconds)).toMatchObject({ action: 'fight', w: 1 });
+  });
+
+  it('is on the bow only for the last shot, and the dragon is within it', () => {
     const swap = first((t) => fileOf('bard', t) === 'bard-black-arrow');
     expect(swap).toBeGreaterThan(passage('bard'));
     expect(swap).toBeLessThan(passage('arrow'));
     expect(SAMPLES.filter((t) => t >= swap).every((t) => modelAt(track('bard'), t) === BLACK)).toBe(true);
-    const shots = looses('bard-black-arrow', swap, 1);
-    expect(shots).toHaveLength(1);
-    const [loose] = shots;
+    const loose = LOOSE;
     expect(loose).toBeGreaterThan(passage('arrow'));
     expect(loose).toBeLessThan(passage('fall'));
 
@@ -456,8 +478,10 @@ describe('the figures', () => {
 // --- what the review of PR 455 found -----------------------------------------------------------------
 
 /** When the black arrow has left the string (the `fight` clip), and when it is home. */
-const LOOSE = 0.8125;
-const HIT = LOOSE + 0.008;
+const LOOSE = 0.8075;
+const HIT = 0.8155;
+/** When the shot has drawn back from the arrow in his breast to the whole of him. */
+const WIDE = 0.834;
 
 describe('the bare patch, as the arrow flies and lands', () => {
   /** The patch at t: the share of it the eye has, past himself and the town, and how big it is drawn. */
@@ -514,7 +538,7 @@ describe('the bare patch, as the arrow flies and lands', () => {
   });
 
   it('faces Bard, with nothing of the dragon between his bow and it', () => {
-    for (const t of [LOOSE, HIT]) {
+    for (const t of [LOOSE, HIT - 0.0006]) { // before the arrow stands in the way
       const d = dragon(t, action('smaug', t), 0.25);
       const b = at('bard', LOOSE);
       const bow = new THREE.Vector3(b.x, poseHeight(b, ground) + 0.8 * FIGURE_HEIGHT * scaleOf('bard'), b.z);
@@ -528,6 +552,75 @@ describe('the bare patch, as the arrow flies and lands', () => {
       });
       expect(open.length / d.bare.length, `at ${t.toFixed(3)}`).toBeGreaterThan(0.5);
     }
+  });
+});
+
+describe('the hit', () => {
+  const colour = (c: THREE.Color) => `#${c.getHexString()}`;
+  /** The arrow standing in him at t: its faces, its two ends, and the share of it the eye has. */
+  function arrow(t: number, f: number) {
+    const d = dragon(t, action('smaug', t), f);
+    const of = (...hex: string[]) => faces(models.get(fileOf('smaug', t))!).flatMap(([i], n) => (hex.includes(colour(d.all[i].color)) ? [n] : []));
+    const middle = (ns: number[]) => new THREE.Box3().setFromPoints(ns.flatMap((n) => [d.tris[n].a, d.tris[n].b, d.tris[n].c])).getCenter(new THREE.Vector3());
+    const parts = of(SHAFT, FLETCH), ray = new THREE.Ray(), hit = new THREE.Vector3();
+    const town = solids(t, true), caster = new THREE.Raycaster();
+    // one point a corner: what stands before it is himself, or the town
+    const points = parts.flatMap((n) => [d.tris[n].a, d.tris[n].b, d.tris[n].c]);
+    const own = new Set(parts);
+    const shown = points.filter((p) => {
+      ray.set(p.clone().addScaledVector(EYE, 0.02), EYE);
+      if (d.tris.some((o, j) => !own.has(j) && ray.intersectTriangle(o.a, o.b, o.c, false, hit) !== null)) return false;
+      caster.set(ray.origin, EYE);
+      return caster.intersectObjects(town, false).length === 0;
+    });
+    return { parts, points, share: shown.length / points.length, bare: middle(d.bare), tail: middle(of(FLETCH)) };
+  }
+
+  it('puts the black arrow in him a moment after it is loosed, and it is there for good', () => {
+    const struck = first((t) => fileOf('smaug', t) === 'smaug-struck');
+    expect(struck).toBeCloseTo(HIT, 3);
+    expect((struck - LOOSE) * D, 'seconds in the air').toBeLessThan(0.8);
+    expect(SAMPLES.filter((t) => t >= struck).every((t) => fileOf('smaug', t) === 'smaug-struck')).toBe(true);
+  });
+
+  it('is the same dragon with an arrow in him: his size, his clips beat for beat, and no other change', () => {
+    const plain = models.get('smaug')!, struck = models.get('smaug-struck')!;
+    expect(struck.box.min.toArray()).toEqual(plain.box.min.toArray());
+    expect(struck.box.max.toArray()).toEqual(plain.box.max.toArray());
+    const at = (m: Model) => posedBy(m, 'fly', 0.3).all.filter((v) => ![SHAFT, FLETCH].includes(colour(v.color)) && !v.bone.startsWith('flame'));
+    const [a, b] = [at(plain), at(struck)].map((v) => new THREE.Box3().setFromPoints(v.map((q) => q.p)));
+    expect(a.min.distanceTo(b.min)).toBeLessThan(0.005);
+    expect(a.max.distanceTo(b.max)).toBeLessThan(0.005);
+    for (const clip of struck.clips) expect(clip.duration, clip.name).toBeCloseTo(plain.clips.find((c) => c.name === clip.name)!.duration, 3);
+  });
+
+  it('stands in the bare patch, pointing back the way it came', () => {
+    const { bare, tail } = arrow(HIT, 0.25);
+    expect(bare.distanceTo(tail)).toBeGreaterThan(0.5);
+    expect(bare.distanceTo(tail)).toBeLessThan(1);
+    const b = at('bard', LOOSE), bow = new THREE.Vector3(b.x, ground(b.x, b.z) + 0.8 * FIGURE_HEIGHT * scaleOf('bard'), b.z);
+    expect(tail.clone().sub(bare).normalize().dot(bow.sub(bare).normalize())).toBeGreaterThan(0.7);
+  });
+
+  it('is plain to see on a monitor and on a phone, at every beat of his wings, for most of a second', () => {
+    const held = 0.0115;
+    expect(held * Math.min(...CLOCKS.map(([, s]) => s)), 'seconds it is held').toBeGreaterThan(0.85);
+    for (const t of [HIT, HIT + 0.004, HIT + 0.008, HIT + held]) {
+      for (const f of PHASES) expect(arrow(t, f).share, `seen at ${t.toFixed(4)}, ${f}`).toBeGreaterThan(0.7);
+      for (const [aspect, wide, tall, caption, least] of [[DESK, 900, 800, CAPTION.desk, 90], [PHONE_ASPECT, 390, 844, CAPTION.phone, 48]]) {
+        const s = arrow(t, 0.25).points.map((p) => screen(p, t, aspect));
+        const x = s.map((q) => (q.across * wide) / 2), y = s.map((q) => q.down * tall);
+        expect(Math.max(...s.map((q) => Math.abs(q.across)))).toBeLessThan(0.9);
+        expect(Math.max(...s.map((q) => q.down)), 'above the caption').toBeLessThan(caption);
+        expect(Math.hypot(Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)), `its length on ${wide}×${tall} at ${t.toFixed(4)}`).toBeGreaterThan(least);
+      }
+    }
+  });
+
+  it('makes him flinch', () => {
+    const tip = (t: number) => attitudeAt(track('smaug'), t);
+    const after = during(HIT, HIT + 0.006);
+    expect(Math.max(...after.map((t) => tip(t).pitch)) - tip(HIT).pitch).toBeGreaterThan(8);
   });
 });
 

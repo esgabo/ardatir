@@ -7,7 +7,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { bakeColours } from './bake';
-import { clipFor, wrapClip, type Action, type ClipLayer } from './modelClips';
+import { clipFor, layerTime, type Action, type ClipLayer } from './modelClips';
 
 /** A loaded model, shared by every figure that uses it. */
 export interface Model {
@@ -107,20 +107,20 @@ export function instantiate(model: Model, height: number): ModelInstance {
     play(layers) {
       // Each clip's weight and time come from the layers alone (the heaviest layer that uses a
       // clip sets its time): the mixer never runs free, it is only applied with a zero step.
-      const weight = new Map<string, number>(), time = new Map<string, number>();
+      const weight = new Map<string, number>(), time = new Map<string, Pick<ClipLayer, 'seconds' | 'through'>>();
       for (const l of layers) {
         const name = clipFor(l.action, names);
         if (!name || !(l.w > 0)) continue;
         weight.set(name, (weight.get(name) ?? 0) + l.w);
         // Without a lying clip the idle stands in, held on one frame: no idler shifting its weight.
         const held = (l.action === 'sleep' || l.action === 'lie') && name !== l.action;
-        if (!time.has(name)) time.set(name, held ? 0 : l.seconds);
+        if (!time.has(name)) time.set(name, held ? { seconds: 0 } : l);
       }
       let top: Action | undefined, best = 0;
       for (const [n, a] of actions) {
         const w = weight.get(n) ?? 0;
         a.setEffectiveWeight(w);
-        a.time = w > 0 ? wrapClip(time.get(n)!, a.getClip().duration) : 0;
+        a.time = w > 0 ? layerTime(time.get(n)!, a.getClip().duration) : 0;
         if (w > best) { best = w; top = n as Action; }
       }
       // With no clip for any layer, every weight is 0: the model rests in its bind pose.

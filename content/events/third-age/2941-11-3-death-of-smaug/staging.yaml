@@ -17,18 +17,19 @@
 #   bard: Smaug climbs away off the top of the screen; the old thrush lands on Bard's left shoulder
 #     and speaks.
 #   arrow: Smaug comes back from the east, banked so the bare patch under his left breast is to
-#     Bard and to the eye, and Bard draws and looses the black arrow once.
+#     Bard and to the eye, and Bard draws and looses the black arrow once. The shot closes on the
+#     patch as it goes in; the arrow stands there (smaug-struck.glb) and he flinches.
 #   fall: he shoots up spouting fire, turns over on to his back and plunges into the market pool;
 #     the quarters round it founder, steam leaps from the water, and Bard stands watching.
 #
 # Hour: night, moonlit; from the fire on, the town burns and the light is the warm fill of `feast`.
 #
-# Not staged: the arrow in flight; the arrows bouncing off his armour (the narration says it); the
-#   archers' bows (they stand and fight unarmed: there is no bow for a crowd figure); and Bard's
-#   dive into the lake.
+# Not staged: the arrow in flight (half a second, over the cut to the patch); the arrows bouncing
+#   off his armour (the narration says it); the archers' bows (they stand and fight unarmed: there
+#   is no bow for a crowd figure); and Bard's dive into the lake.
 #
-# Cast: bard (bard-black-arrow.glb for the last shot), the-master, smaug, the old thrush; townsfolk
-#   and archers are men of Lake-town, one to an army, at a man's height.
+# Cast: bard (bard-black-arrow.glb for the last shot), the-master, smaug (smaug-struck.glb from the
+#   hit), the old thrush; townsfolk and archers are men of Lake-town, one to an army, at a man's height.
 stage: diorama
 duration: 82
 narration:
@@ -96,7 +97,8 @@ kit:
   - { t: 0.897, part: burn-steam, amount: 0 }
   - { t: 0.915, part: burn-steam, amount: 1 }
 # The shot holds him whole on a monitor, on the 900×800 stage beside the sidebar and on a phone,
-# except as the arrow strikes: there it closes on the bare patch (0.813 to 0.834).
+# except as the arrow strikes: there it closes on the bare patch, and stays a second on the arrow
+# standing in it (0.808 to 0.834).
 camera:
   - { t: 0, x: -0.57, z: -6.01, width: 14.1, portrait: 10.8 }
   - { t: 0.124, x: 0.91, z: -5.6, width: 13.3, portrait: 10.2 }
@@ -119,12 +121,12 @@ camera:
   - { t: 0.69, x: 2.53, z: -5.89, width: 12, portrait: 9.5 }
   - { t: 0.74, x: 2.25, z: -5.88, width: 12, portrait: 9.5 }
   - { t: 0.775, x: 1.04, z: -5.95, width: 11, portrait: 9 }
-  - { t: 0.796, x: 1.08, z: -5.34, width: 10, portrait: 8.5 }
-  - { t: 0.806, x: 0.89, z: -4.54, width: 8.6, portrait: 7.25 }
-  - { t: 0.813, x: 0.6, z: -4.3, width: 8.6, portrait: 7.1 }
-  - { t: 0.821, x: -2.06, z: -6.11, width: 4.6, portrait: 3.6 }
-  - { t: 0.826, x: -2.12, z: -6.06, width: 4.6, portrait: 3.6 }
-  - { t: 0.834, x: -0.8, z: -5.95, width: 10, portrait: 8 }
+  - { t: 0.791, x: 1.08, z: -5.34, width: 10, portrait: 8.5 }
+  - { t: 0.801, x: 0.89, z: -4.54, width: 8.6, portrait: 7.25 }
+  - { t: 0.808, x: 0.6, z: -4.3, width: 8.6, portrait: 7.1 }
+  - { t: 0.8155, x: -2.06, z: -6.11, width: 3.8, portrait: 2.9 }
+  - { t: 0.827, x: -2.15, z: -6.05, width: 3.8, portrait: 2.9 }
+  - { t: 0.834, x: -1.0, z: -5.95, width: 11, portrait: 8.8 }
   - { t: 0.862, x: -4.21, z: -6.04, width: 13, portrait: 10 }
   - { t: 0.89, x: -0.68, z: -5.7, width: 13, portrait: 10 }
   - { t: 0.91, x: 1.7, z: -2.1, width: 11, portrait: 8.5 }
@@ -132,6 +134,9 @@ camera:
 tracks:
   # He is in the air from first to last: every keyframe says `fly`, or `fight` where he breathes.
   - characterId: smaug
+    # the black arrow stands in the bare patch from the moment it strikes
+    becomes:
+      - { t: 0.8155, model: characters/smaug/smaug-struck.glb }
     keyframes:
       # He comes south over the north edge, high over the roofs.
       - { t: 0, x: 3, z: -7.15, y: 4, action: fly, thought: { en: "The lake-men helped the thief. They will burn for it.", es: "La gente del lago ayudó al ladrón. Arderán por ello." } }
@@ -179,8 +184,11 @@ tracks:
       - { t: 0.74, x: 5.8, z: -3.6, y: 3.6, bank: 15, action: fly, thought: { en: "No arrow can touch me.", es: "Ninguna flecha puede tocarme." } }
       - { t: 0.775, x: 4.8, z: -3.4, y: 3.6, bank: 20, action: fly }
       # the loose: banked, the bare patch under the left breast to Bard and to us
-      - { t: 0.79, x: 4.1, z: -3.15, y: 3.4, bank: 30, pitch: 10, action: fly }
-      - { t: 0.821, x: 2.6, z: -2.5, y: 3.4, bank: 30, pitch: 15, action: fly }
+      - { t: 0.785, x: 4.1, z: -3.15, y: 3.4, bank: 30, pitch: 10, action: fly }
+      # the arrow goes in at 0.8155: he flinches from it, and hangs there
+      - { t: 0.8155, x: 2.6, z: -2.5, y: 3.4, bank: 30, pitch: 15, action: fly }
+      - { t: 0.819, x: 2.56, z: -2.48, y: 3.55, bank: 42, pitch: 27, action: fly }
+      - { t: 0.825, x: 2.5, z: -2.45, y: 3.4, bank: 32, pitch: 16, action: fly }
       - { t: 0.834, x: 2.4, z: -2.4, y: 3.4, bank: 30, pitch: 15, action: fly }
       # struck: he shoots up spouting, turns over on to his back and drops into the pool and under
       - { t: 0.862, x: 2.1, z: -2.3, y: 5.2, pitch: 20, action: fight, thought: { en: "No. It cannot be.", es: "No. No puede ser." } }
@@ -204,10 +212,10 @@ tracks:
       - { t: 0.56, x: 0.1, z: -0.4, action: idle, look: { x: 3, z: 2.5 }, thought: { en: "One arrow left, and a thrush speaking in my ear.", es: "Una sola flecha, y un zorzal hablándome al oído." } }
       - { t: 0.63, x: 0.1, z: -0.4, action: idle, look: { x: 4, z: -3 } }
       - { t: 0.68, x: 0.1, z: -0.4, action: idle, look: { x: 3.2, z: -2.7 }, thought: { en: "Left side of the chest, where the scales are gone.", es: "El lado izquierdo del pecho, donde faltan las escamas." } }
-      # one loose and no more: the draw begins with the clip (a whole number of its 2.4 s) and ends
-      # before the next arrow is nocked
-      - { t: 0.79024, x: 0.1, z: -0.4, action: fight, look: { x: 2.6, z: -2.5 } }
-      - { t: 0.8138, x: 0.1, z: -0.4, action: idle, look: { x: 2.6, z: -2.5 } }
+      # one shot, `once`: nocked here, loosed at 0.8075 (0.785 of the way through the clip) on any
+      # clock, and the bow lowered at the next keyframe
+      - { t: 0.784, x: 0.1, z: -0.4, action: fight, once: true, look: { x: 2.6, z: -2.5 } }
+      - { t: 0.8139, x: 0.1, z: -0.4, action: idle, look: { x: 2.6, z: -2.5 } }
       - { t: 0.86, x: 0.1, z: -0.4, action: idle, look: { x: 2.2, z: -3 } }
       - { t: 0.93, x: 0.1, z: -0.4, action: idle, look: { x: 2.2, z: -3 }, thought: { en: "It is done. The dragon is dead.", es: "Está hecho. El dragón ha muerto." } }
   # The Master watches from the market, then runs for the landing and his gilded boat.
@@ -333,7 +341,8 @@ sound:
   - { t: 0.43, cue: whoosh }
   - { t: 0.655, cue: wings }
   - { t: 0.72, cue: wings }
-  - { t: 0.8138, cue: whoosh }
+  - { t: 0.8075, cue: whoosh }
+  - { t: 0.8155, cue: thud }
   - { t: 0.845, cue: rumble }
   - { t: 0.901, cue: splash }
   - { t: 0.906, cue: thud }
