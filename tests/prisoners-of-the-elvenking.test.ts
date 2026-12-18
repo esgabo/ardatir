@@ -7,7 +7,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
+import YAML from 'yaml';
 import { buildContent } from '../scripts/content/build.ts';
+import { EventClock } from '../src/eventClock.ts';
 import type { EventDetail } from '../src/data/types.ts';
 import { createArmies, sampleArmy } from '../src/scene/armies.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
@@ -16,7 +18,7 @@ import { kitAt } from '../src/scene/kitState.ts';
 import { revealAt } from '../src/scene/reveal.ts';
 import { onTile, samplePose, unseenAt } from '../src/timeline.ts';
 import { framingAt } from '../src/scene/framing.ts';
-import { everyClock, expectInFrame, expectNoCrowding, expectOnPhone, expectReadable, expectSeated } from './helpers/scene.ts';
+import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable, expectSeated } from './helpers/scene.ts';
 
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
 
@@ -342,11 +344,18 @@ describe('what is seen', () => {
   });
 
   // From the king to the cells (#463): the shot crossed three units and grew by half in 0.7 s.
-  it('moves calmly from the king to the cells, on every clock: under 2 tile units a second', () => {
-    for (const [clock, seconds] of everyClock(scene)) {
-      const step = 0.1 / seconds;
-      for (let t = 0.5; t < 0.66; t += step) {
-        const a = framingAt(scene.camera, t)!, b = framingAt(scene.camera, t + step)!;
+  it('moves calmly from the king to the cells, on every clock the site has: under 2 tile units a second', () => {
+    // The site's own clocks: muted, and each take stretched passage by passage (`EventClock`).
+    const audio = path.join(root, 'content/events/third-age/2941-08-3-prisoners-of-the-elvenking/audio');
+    const takes = (['en', 'es'] as const).map((lang) => {
+      const take = YAML.parse(fs.readFileSync(path.join(audio, `${lang}.yaml`), 'utf8')) as { duration: number; starts: Record<string, number> };
+      const starts = scene.narration.map((n) => take.starts[n.id!]!);
+      return [lang, new EventClock({ ...scene, audioFiles: { [lang]: { ...scene.audioFiles[lang]!, duration: take.duration, starts } } }, lang)] as const;
+    });
+    for (const [clock, timed] of [['audio off', new EventClock(scene, null)] as const, ...takes]) {
+      for (let s = timed.secondsAt(0.5); s < timed.secondsAt(0.66); s += 0.1) {
+        const t = timed.tAt(s);
+        const a = framingAt(scene.camera, t)!, b = framingAt(scene.camera, timed.tAt(s + 0.1))!;
         const speed = Math.max(Math.hypot(b.x - a.x, b.z - a.z), Math.abs(b.width - a.width), Math.abs(b.portrait! - a.portrait!)) / 0.1;
         expect(speed, `${clock} at t = ${t.toFixed(3)}`).toBeLessThan(2);
       }

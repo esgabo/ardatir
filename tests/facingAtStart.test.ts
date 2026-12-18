@@ -11,8 +11,8 @@ const built = buildContent(path.resolve(import.meta.dirname, '../content'));
 
 /** How far, in radians, two headings are apart. */
 const apart = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
-/** One laid out has their head toward the look, so faces away from it (`facingAt`). */
-const faces = (k: Keyframe) => Math.atan2(k.look!.x - k.x, k.look!.z - k.z) + (k.action === 'lie' || k.action === 'sleep' ? Math.PI : 0);
+/** One laid out (`lie`) has their head toward the look, so faces away from it; a sleeper turns to it. */
+const faces = (k: Keyframe) => Math.atan2(k.look!.x - k.x, k.look!.z - k.z) + (k.action === 'lie' ? Math.PI : 0);
 const looks = (k: Keyframe | undefined) => !!k?.look && Math.hypot(k.look.x - k.x, k.look.z - k.z) > 1e-3;
 
 it('every figure and beast of every staged event faces its first look at t = 0', () => {

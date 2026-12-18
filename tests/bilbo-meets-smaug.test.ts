@@ -162,6 +162,14 @@ describe('down the tunnel', () => {
     }
   });
 
+  // Nobody turns over in their sleep (#463, review of PR 466): he lies with his head to the camera,
+  // which looks from (+x, +z), and keeps it there until he wakes.
+  it('does not turn while he sleeps', () => {
+    for (const t of during(0, passage('rage'))) expect(Math.cos(heading('smaug', t) - Math.PI / 4), `at ${t}`).toBeGreaterThan(0.9);
+    const lying = during(0, passage('rage')).map((t) => heading('smaug', t));
+    expect(Math.max(...lying) - Math.min(...lying)).toBeLessThan(1e-6);
+  });
+
   it('brings Bilbo alone down the tunnel toward the glow, stops him shaking, and sends him on', () => {
     for (const t of during(0, passage('courage'))) expect(inTunnel(at('bilbo', t)) || near(at('bilbo', t), MOUTH.x, MOUTH.z) < 0.8, `at ${t}`).toBe(true);
     const stopped = during(passage('courage'), passage('hoard')).filter((t) => !at('bilbo', t).moving);

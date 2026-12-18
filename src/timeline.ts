@@ -306,7 +306,7 @@ export function facingAt(track: Track, t: number, eventSeconds: number, turn = T
   const first = ks[0];
   if (first?.look && Math.hypot(first.look.x - first.x, first.look.z - first.z) > 1e-3) {
     const toward = Math.atan2(first.look.x - first.x, first.look.z - first.z);
-    from = to = first.action === 'lie' || first.action === 'sleep' ? toward + Math.PI : toward;
+    from = to = first.action === 'lie' ? toward + Math.PI : toward; // only `lie` has its head toward the look
   }
   for (let k = 0; k < ks.length && ks[k].t <= t; k++) {
     const { action, look, x, z, t: now } = ks[k];
