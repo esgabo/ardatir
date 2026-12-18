@@ -15,7 +15,8 @@ import { parseModel } from '../src/scene/models.ts';
 import { kitAt } from '../src/scene/kitState.ts';
 import { revealAt } from '../src/scene/reveal.ts';
 import { onTile, samplePose, unseenAt } from '../src/timeline.ts';
-import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable, expectSeated } from './helpers/scene.ts';
+import { framingAt } from '../src/scene/framing.ts';
+import { everyClock, expectInFrame, expectNoCrowding, expectOnPhone, expectReadable, expectSeated } from './helpers/scene.ts';
 
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
 
@@ -338,6 +339,18 @@ describe('what is seen', () => {
     const { t, ids } = NAMED[id];
     expectInFrame(scene, t, ids);
     expectOnPhone(scene, t, ids);
+  });
+
+  // From the king to the cells (#463): the shot crossed three units and grew by half in 0.7 s.
+  it('moves calmly from the king to the cells, on every clock: under 2 tile units a second', () => {
+    for (const [clock, seconds] of everyClock(scene)) {
+      const step = 0.1 / seconds;
+      for (let t = 0.5; t < 0.66; t += step) {
+        const a = framingAt(scene.camera, t)!, b = framingAt(scene.camera, t + step)!;
+        const speed = Math.max(Math.hypot(b.x - a.x, b.z - a.z), Math.abs(b.width - a.width), Math.abs(b.portrait! - a.portrait!)) / 0.1;
+        expect(speed, `${clock} at t = ${t.toFixed(3)}`).toBeLessThan(2);
+      }
+    }
   });
 
   it('Bilbo is in the shot as he slips in at the doors', () => {
