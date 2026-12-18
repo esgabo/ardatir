@@ -279,8 +279,8 @@ function turnBetween(a: number, b: number): number {
 /**
  * Which way a figure faces at t: along its latest move, turning smoothly (the short way round,
  * over `turn` seconds) each time it sets off in a new direction, and keeping that heading while
- * it stands, unless a keyframe says where to `look` (a seated figure facing the fire). Facing +Z
- * (0) until it first moves or looks. A function of t alone, unlike remembering the
+ * it stands, unless a keyframe says where to `look` (a seated figure facing the fire). It starts
+ * on its first keyframe's `look`, and without one faces +Z (0) until it first moves or looks. A function of t alone, unlike remembering the
  * last frame's heading, so a deep link or a scrub back faces the same way.
  *
  * One laid out (`lie`) has its head toward the `look` of its keyframe, and is never turned round
@@ -301,6 +301,13 @@ export function facingAt(track: Track, t: number, eventSeconds: number, turn = T
     to = h;
     since = time;
   };
+  // The first keyframe's `look` is how a figure starts, not somewhere it turns to from +Z: it holds
+  // from before t = 0, which is what is seen before play is pressed (#463).
+  const first = ks[0];
+  if (first?.look && Math.hypot(first.look.x - first.x, first.look.z - first.z) > 1e-3) {
+    const toward = Math.atan2(first.look.x - first.x, first.look.z - first.z);
+    from = to = first.action === 'lie' || first.action === 'sleep' ? toward + Math.PI : toward;
+  }
   for (let k = 0; k < ks.length && ks[k].t <= t; k++) {
     const { action, look, x, z, t: now } = ks[k];
     const lying = action === 'lie' || action === 'sleep';
@@ -309,11 +316,10 @@ export function facingAt(track: Track, t: number, eventSeconds: number, turn = T
     if (lying && !down) ahead = false;
     // A keyframe that says where to look turns the figure there from that moment, standing or
     // not; a move from the same keyframe then takes the heading back.
-    if (look && Math.hypot(look.x - x, look.z - z) > 1e-3) {
+    if (k > 0 && look && Math.hypot(look.x - x, look.z - z) > 1e-3) {
       const toward = Math.atan2(look.x - x, look.z - z);
       if (mounts(ks[k - 1], ks[k])) { from = to = toward; since = -Infinity; } // up, facing the beast's way
       else if (action !== 'lie') turnTo(toward, now);
-      else if (now <= 0) { to = from = toward + Math.PI; since = -Infinity; } // laid out from the start
       else {
         if (!down) ahead = Math.abs(turnBetween(at(now), toward)) < Math.PI / 2 - 1e-6;
         turnTo(ahead ? toward : toward + Math.PI, now);
