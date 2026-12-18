@@ -28,7 +28,7 @@ import { fitZoom, ZOOMS, type Zoom } from './timeAxis';
 import { momentHref, renderTime, resolveMoment, type TimeState } from './timeCursor';
 import { pickAudio } from './audioChoice';
 import { Sidebar } from './sidebar';
-import { EventClock } from './eventClock';
+import { captionCut, EventClock } from './eventClock';
 import { Narration } from './narration';
 import type { Soundstage } from './sound/engine';
 import { DUCK, SILENCE } from './sound/scape';
@@ -1416,18 +1416,15 @@ function updateDynamic(): void {
 
 /** Narration text: the passage being read, revealed as it is read. Runs every frame. */
 function renderNarration(): void {
-  let text = '', shown = 1;
+  let text = '', progress = 1;
   const seg = clock.segmentAt(playhead);
   if (loadError) text = ui('loadFailed', state.lang);
   else if (!state.playing && playhead === 0) text = ui('pressPlay', state.lang);
   else if (seg) {
     text = tr(seg.segment.text, state.lang);
-    // Speech usually ends a little before the next passage starts, so finish revealing early.
-    shown = Math.min(seg.progress / 0.85, 1);
+    progress = seg.progress;
   }
-  // Reveal whole words only.
-  let cut = Math.round(text.length * shown);
-  if (cut < text.length) { const sp = text.indexOf(' ', cut); cut = sp < 0 ? text.length : sp; }
+  const cut = captionCut(text, progress);
   const a = text.slice(0, cut), b = text.slice(cut);
   if (spoken.textContent !== a) spoken.textContent = a;
   if (unspoken.textContent !== b) unspoken.textContent = b;

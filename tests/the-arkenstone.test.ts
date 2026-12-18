@@ -9,8 +9,8 @@ import path from 'node:path';
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
-import { LANGS, type Army, type EventDetail, type Track } from '../src/data/types.ts';
-import { EventClock } from '../src/eventClock.ts';
+import { LANGS, type Army, type EventDetail, type Lang, type Track } from '../src/data/types.ts';
+import { captionCut, EventClock } from '../src/eventClock.ts';
 import { armyHeadings, createArmies, sampleArmy } from '../src/scene/armies.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
 import { framingAt, HALF_HEIGHT, zoomForShot } from '../src/scene/framing.ts';
@@ -65,6 +65,23 @@ const said = (id: string, words: string) => {
   return k.t;
 };
 
+/** The three clocks the scene can play on: muted (read in either language) and each take’s. */
+const CLOCKS: [string, Lang, () => EventClock][] = [
+  ...LANGS.map((l): [string, Lang, () => EventClock] => [`muted ${l}`, l, () => new EventClock(scene, null)]),
+  ...LANGS.map((l): [string, Lang, () => EventClock] => [`take ${l}`, l, () => (scene.audioFiles[l] ? new EventClock(scene, l) : oldTakeClock(scene, l))]),
+];
+/** The first moment the caption, as the app reveals it, has begun on `words` in passage `id`. */
+const told = (clock: EventClock, lang: Lang, id: string, words: string) => {
+  const n = scene.narration.find((p) => p.id === id)!;
+  const text = n.text[lang]!;
+  const from = text.indexOf(words);
+  if (from < 0) throw new Error(`passage ${id} (${lang}) never says "${words}"`);
+  return first((t) => {
+    const seg = clock.segmentAt(clock.secondsAt(t));
+    return seg?.segment.id === id && captionCut(text, seg.progress) > from;
+  }, n.t);
+};
+
 const headings = new Map<Army, ReturnType<typeof armyHeadings>>();
 const crowd = (a: Army, t: number) => {
   if (!headings.has(a)) headings.set(a, armyHeadings(a));
@@ -91,7 +108,16 @@ beforeAll(async () => {
 });
 
 /** How high the kit stands over the ground anywhere within `r` of (x, z). */
+const stood = new Map<string, number>();
 function standing(x: number, z: number, r: number, t: number): number {
+  // Most of the camp stands still: the rays are cast once for each spot.
+  const key = `${x.toFixed(3)},${z.toFixed(3)},${r},${sunk('sink-arkenstone', t) >= 1}`;
+  let top = stood.get(key);
+  if (top === undefined) stood.set(key, top = castDown(x, z, r, t));
+  return top;
+}
+
+function castDown(x: number, z: number, r: number, t: number): number {
   const meshes = solid.filter((m) => !(sunk('sink-arkenstone', t) >= 1 && under(m, 'sink-arkenstone')) && !(under(m, 'cover-tent') && x < 2.5));
   const ray = new THREE.Raycaster();
   let top = 0;
@@ -169,6 +195,21 @@ describe('a thief in the night, passage by passage', () => {
     for (const t of during(on, off)) for (const tent of TENTS) expect(apart(at('bilbo', t), tent), `${t}`).toBeGreaterThan(1);
   });
 
+  it.each(CLOCKS)('puts the Ring on as the words say he slips it on (%s)', (_name, lang, clock) => {
+    const c = clock();
+    const slips = told(c, lang, 'night', lang === 'en' ? 'he slipped' : 'se puso');
+    const goes = first((t) => unseen(t) > 0.01, passage('night') - 0.05);
+    expect(c.secondsAt(goes) - c.secondsAt(slips), 'not before it is told, nor long after').toBeGreaterThanOrEqual(0);
+    expect(c.secondsAt(goes) - c.secondsAt(slips)).toBeLessThan(1.5);
+  });
+
+  it.each(CLOCKS)('gives the Elvenking’s offer time to be seen (%s)', (_name, _lang, clock) => {
+    const c = clock();
+    const asks = said('thranduil', 'Stay with us');
+    const ends = first((t) => at('thranduil', t).action !== 'talk', asks);
+    expect(c.secondsAt(ends) - c.secondsAt(asks)).toBeGreaterThan(2.9);
+  });
+
   it('brings him before Bard and the Elvenking with two sentries, to set the stone on the low stone', () => {
     const set = first((t) => sunk('sink-arkenstone', t) === 0);
     expect(sunk('sink-arkenstone', 0), 'nothing on the stone yet').toBe(1);
@@ -235,10 +276,25 @@ describe('a thief in the night, passage by passage', () => {
     expect(goes).toBeGreaterThan(says);
     const gone = first((t) => !onTile(at('bilbo', t)), goes);
     expect(gone).toBeLessThanOrEqual(1);
-    expect(gone, 'still there while the words take him back').toBeGreaterThan(0.92);
     expect(at('bilbo', gone).z, 'by the far edge').toBeLessThan(-6.5);
     // an escort goes with him as far as the gate
     expect(sentries().some((a) => crowd(a, gone).z < -5), 'somebody sees him off').toBe(true);
+  });
+
+  it.each(CLOCKS)('has him go only once his reason is told, and climbing out as the words take him back (%s)', (_name, lang, clock) => {
+    const c = clock();
+    const why = told(c, lang, 'back', lang === 'en' ? 'Bombur to wake' : 'despertar a Bombur');
+    const back = told(c, lang, 'back', lang === 'en' ? 'So back up' : 'Así que');
+    const goes = first((t) => at('bilbo', t).moving, said('bilbo', 'Bombur'));
+    const gone = first((t) => !onTile(at('bilbo', t)), goes);
+    expect(goes, 'not before he has a reason to').toBeGreaterThan(why);
+    for (const t of [back, back + 0.02]) {
+      expect(at('bilbo', t).moving, `on his way at ${t}`).toBe(true);
+      expectInFrame(scene, t, ['bilbo']);
+      expectOnPhone(scene, t, ['bilbo']);
+    }
+    expect(c.secondsAt(gone) - c.secondsAt(back), 'still in sight while it is said').toBeGreaterThan(2.5);
+    expect(gone, 'and gone by the end').toBeLessThanOrEqual(1);
   });
 
   it('keeps every line ahead of what it brings about, on the muted clock and on each take’s', () => {
@@ -393,6 +449,24 @@ describe('a thief in the night, seen', () => {
       const hidden = points.filter((v) => new THREE.Raycaster(v.addScaledVector(TO_CAMERA, 0.2), TO_CAMERA, 0, 40).intersectObjects(meshes, false).length > 0);
       expect(hidden.length, `${id} behind the camp at ${t}`).toBeLessThanOrEqual(2);
     }
+  });
+
+  it('keeps him in sight all the way out, behind neither a sentry nor the camp', () => {
+    const seed = [...scene.id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 97;
+    const factions = new Map(built.index.factions.map((f) => [f.id, f]));
+    const host = createArmies(sentries(), factions, tile, seed, { banners: false });
+    const goes = first((t) => at('bilbo', t).moving, said('bilbo', 'Bombur'));
+    const worst: string[] = [];
+    for (const t of during(goes, 1).filter((u) => onTile(at('bilbo', u)) && at('bilbo', u).z > -7)) {
+      host.update(t, 0);
+      host.group.updateMatrixWorld(true);
+      for (const m of host.group.children as THREE.InstancedMesh[]) m.computeBoundingSphere();
+      const p = at('bilbo', t), tall = FIGURE_HEIGHT * scaleOf('bilbo'), y = poseHeight(p, ground);
+      const hidden = [0.4, 0.65, 0.9].flatMap((h) => [-0.06, 0.06].map((dx) => new THREE.Vector3(p.x + dx, y + tall * h, p.z - dx)))
+        .filter((v) => new THREE.Raycaster(v.addScaledVector(TO_CAMERA, 0.2), TO_CAMERA, 0, 40).intersectObjects([host.group, ...solid], true).length > 0);
+      if (hidden.length > 2) worst.push(`${t} (${p.x.toFixed(2)}, ${p.z.toFixed(2)}): ${hidden.length} of 6`);
+    }
+    expect(worst).toEqual([]);
   });
 
   // The app's own layout at 1280x800 (src/style.css): the stage starts right of the sidebar, the

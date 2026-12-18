@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { EventClock } from '../src/eventClock.ts';
+import { captionCut, EventClock } from '../src/eventClock.ts';
 import { buildContent } from '../scripts/content/build.ts';
 import type { EventDetail, NarrationAudio } from '../src/data/types.ts';
 import type { Telling } from '../src/eventClock.ts';
@@ -117,5 +117,15 @@ describe('an arc\'s telling', () => {
     expect(c.secondsAt(0.5)).toBe(15);
     expect(c.tAt(15)).toBeCloseTo(0.5);
     expect(c.segmentAt(20)?.segment.id).toBe('east');
+  });
+});
+
+describe('the caption as it is read', () => {
+  const text = 'He set it down. So back he went.';
+  it('shows whole words, and all of them a little before the passage ends', () => {
+    expect(text.slice(0, captionCut(text, 0))).toBe('He');
+    expect(text.slice(0, captionCut(text, 0.1))).toBe('He set');
+    expect(captionCut(text, 0.85)).toBe(text.length);
+    expect(captionCut(text, 1)).toBe(text.length);
   });
 });
