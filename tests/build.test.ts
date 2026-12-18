@@ -1102,6 +1102,7 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'animated with a figure lying and no clip for it', changes: animatedBut({ file: STAGING, replace: ['action: talk }', 'action: lie }'] }), error: `status "animated": "gandalf" does lie, and assets/${TEST_MODEL} has no "lie" clip` },
   { name: 'a rider getting down in mid-air', changes: [ride(2)], error: 'bilbo gets down in mid-air at keyframes[2]: "gandalf", which carries them, is not down under them' },
   { name: 'a flier setting down with a walk', changes: [{ file: STAGING, replace: ['z: -1.5, action: talk }\n      - { t: 0.8', 'z: -1.5, y: 1, action: fly }\n      - { t: 0.8'] }], error: 'tracks[1].keyframes[2]: walks or runs down from the air' },
+  { name: 'a flier breathing fire setting down with a walk', changes: [{ file: STAGING, replace: ['z: -1.5, action: talk }\n      - { t: 0.8', 'z: -1.5, y: 1, action: fly }\n      - { t: 0.7, x: -0.5, z: -1.5, y: 1, action: fight }\n      - { t: 0.8'] }], error: 'tracks[1].keyframes[3]: walks or runs down from the air' },
   { name: 'animated with a second model missing a clip', changes: animatedBut(...turnsToStone('idle')), error: `"bilbo" does walk, and assets/${STONE} has no "walk" clip` },
   { name: 'animated without an English recording', changes: animatedBut({ file: `${PARTY}/audio/en.yaml`, remove: true }, { file: `${PARTY}/audio/en.mp3`, remove: true }), error: 'status "animated" needs a recording in en' },
   { name: 'animated without a Spanish recording', changes: animatedBut({ file: `${PARTY}/audio/es.yaml`, remove: true }, { file: `${PARTY}/audio/es.mp3`, remove: true }), error: 'status "animated" needs a recording in es' },
@@ -1139,6 +1140,24 @@ describe('status animated', () => {
     ));
     expect(r.errors).toEqual([]);
     expect(r.warnings.filter((w) => w.includes('test-figure.glb'))).toEqual([]);
+  });
+
+  // Gandalf flies up, breathes fire at a point in the air, and flies down (#440).
+  const breathing = (...clips: string[]): Change[] => [
+    { file: `../assets/${TEST_MODEL}`, write: glb({ scenes: [{}], animations: clips.map((name) => ({ name })), extensionsUsed: ['EXT_meshopt_compression'] }) },
+    { file: STAGING, replace: ['z: -1.5, action: talk }\n      - { t: 0.8', 'z: -1.5, y: 1, action: fly }\n      - { t: 0.6, x: -0.5, z: 0.5, y: 1, action: fight }\n      - { t: 0.8'] },
+    { file: STAGING, replace: ['x: -0.5, z: 0.5, action: walk', 'x: -0.5, z: 0.5, action: fly'] },
+  ];
+
+  it.each(['fly-fire', 'fight'])('is accepted breathing fire in flight with a %s clip, and no warning about it', (clip) => {
+    const r = buildWith(animatedBut(...breathing('idle', 'walk', 'talk', 'fly', clip)));
+    expect(r.errors).toEqual([]);
+    expect(r.warnings.filter((w) => w.includes('test-figure.glb'))).toEqual([]);
+  });
+
+  it('asks for a clip that shows the fire in flight', () => {
+    const r = buildWith(animatedBut(...breathing('idle', 'walk', 'talk', 'fly')));
+    expect(r.errors).toEqual([expect.stringContaining(`"gandalf" does fly-fire, and assets/${TEST_MODEL} has no "fly-fire" or "fight" clip`)]);
   });
 
   it('lets a rider walk off a flier that has landed', () => {

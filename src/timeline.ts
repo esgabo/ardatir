@@ -1,4 +1,4 @@
-import type { Beast, Keyframe, LocalizedText, Track } from './data/types';
+import type { Beast, Keyframe, LocalizedText, PoseAction, Track } from './data/types';
 
 export interface Pose {
   x: number;
@@ -21,7 +21,7 @@ export interface Pose {
   mounted?: boolean;
   /** Heading in radians, facing the direction of travel. */
   heading: number;
-  action: NonNullable<Keyframe['action']>;
+  action: PoseAction;
   /** Latest thought at or before this moment. */
   thought?: LocalizedText;
   moving: boolean;
@@ -48,6 +48,20 @@ function riding(ks: readonly Keyframe[], i: number): boolean {
   while (hi < ks.length - 1 && ks[hi + 1].action === 'sit') hi++;
   for (let k = lo; k < hi; k++) if (goes(ks[k], ks[k + 1])) return true;
   return false;
+}
+
+/** In the air under their own wings: flying, breathing fire or not. */
+export const inFlight = (action: PoseAction) => action === 'fly' || action === 'fly-fire';
+
+/**
+ * Does keyframe i breathe fire in the air (#440)? A `fight` key up off the ground, come to from a
+ * flight: the key before it is `fly`, or is itself such a key. Anything else in between (the `idle`
+ * of a thrush on its stone, a key on the ground) and the figure has landed.
+ */
+export function flownFight(ks: readonly Keyframe[], i: number): boolean {
+  let k = i;
+  while (k >= 0 && ks[k].action === 'fight' && (ks[k].y ?? 0) > 0) k--;
+  return k >= 0 && k < i && ks[k].action === 'fly';
 }
 
 /** Sample a character's track at normalised time t (0 → 1). Pure, so the scrubber can jump anywhere. */
@@ -88,24 +102,26 @@ export function samplePose(track: Track, t: number): Pose {
   // who sits, or lies (a body borne to its tomb), at both ends is carried. Either leaves the
   // ground, and can go straight up.
   const mounted = !!a.mounted;
+  // A `fight` come to through the air is flown there too, breathing.
+  const breathes = b !== a && flownFight(ks, i + 1);
   // A rider on a beast that flies takes the beast's line (the build says which moves: `flown`).
-  const flies = b !== a && (b.action === 'fly' || (mounted && !!b.mounted && !!b.flown));
+  const flies = b !== a && (b.action === 'fly' || breathes || (mounted && !!b.mounted && !!b.flown));
   const carried = b !== a && (a.action === 'sit' || a.action === 'lie') && b.action === a.action && !mounted;
   const moving = span > 0 && u < 1 && (Math.hypot(dx, dz) > 1e-3 || ((flies || carried) && Math.abs(by - ay) > 1e-3));
 
   let thought: LocalizedText | undefined;
   for (let k = 0; k <= i; k++) if (ks[k].thought) thought = ks[k].thought;
 
-  const gait = mounted ? 'sit' : flies ? 'fly' : carried ? a.action! : a.action === 'hide' && b.action === 'hide' ? 'hide' : b.action === 'run' ? 'run' : 'walk';
+  const gait = mounted ? 'sit' : breathes ? 'fly-fire' : flies ? 'fly' : carried ? a.action! : a.action === 'hide' && b.action === 'hide' ? 'hide' : b.action === 'run' ? 'run' : 'walk';
 
-  const action = moving ? gait : (a.action ?? 'idle');
+  const action = moving ? gait : flownFight(ks, i) ? 'fly-fire' : (a.action ?? 'idle');
 
   return {
     x, z, y,
     heading: Math.atan2(dx, dz),
     action,
     // (One spread for both: the build samples this millions of times.)
-    ...mounted ? { aloft: true, mounted } : action === 'fly' || (action === 'sit' && riding(ks, i)) || (action === 'lie' && moving) ? { aloft: true } : {},
+    ...mounted ? { aloft: true, mounted } : inFlight(action) || (action === 'sit' && riding(ks, i)) || (action === 'lie' && moving) ? { aloft: true } : {},
     thought,
     moving,
     ...moving && (flies || carried) ? { flight: { ax: a.x, ay, az: a.z, bx: b.x, by, bz: b.z, u } } : {},
@@ -140,7 +156,7 @@ function carrierOf(rider: Track, tracks: readonly Track[], seat: number): Track 
     const under = tracks.find((other) => {
       if (other === rider) return false;
       const p = samplePose(other, t);
-      return p.action === 'fly' && near(p, me);
+      return inFlight(p.action) && near(p, me);
     });
     if (under) return under;
   }
@@ -166,7 +182,7 @@ export function aloftDismounts(tracks: readonly Track[]): AloftDismount[] {
     for (let k = 0; k < ks.length - 1; k++) {
       const from = ks[k], to = ks[k + 1];
       // A way down: it goes somewhere from above the ground, neither flying nor still riding.
-      if (!goes(from, to) || !((from.y ?? 0) > 0) || to.action === 'fly' || ((from.action === 'sit' || from.action === 'lie') && to.action === from.action)) continue;
+      if (!goes(from, to) || !((from.y ?? 0) > 0) || to.action === 'fly' || flownFight(ks, k + 1) || ((from.action === 'sit' || from.action === 'lie') && to.action === from.action)) continue;
       // The seat they got up from: this keyframe, or an earlier one if they have only stood since.
       let seat = k;
       while (seat > 0 && ks[seat].action !== 'sit' && !goes(ks[seat - 1], ks[seat])) seat--;
@@ -174,7 +190,7 @@ export function aloftDismounts(tracks: readonly Track[]): AloftDismount[] {
       const carrier = carrierOf(rider, tracks, seat);
       if (!carrier) continue;
       const p = samplePose(carrier, from.t);
-      if (near(p, from) && !(p.action === 'fly' && p.y > 0)) continue;
+      if (near(p, from) && !(inFlight(p.action) && p.y > 0)) continue;
       found.push({ rider: rider.characterId, carrier: carrier.characterId, keyframe: k + 1 });
     }
   }

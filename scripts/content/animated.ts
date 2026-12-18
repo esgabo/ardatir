@@ -4,7 +4,7 @@
 
 import path from 'node:path';
 import type { EventDetail, Lang, Track } from '../../src/data/types.ts';
-import { samplePose } from '../../src/timeline.ts';
+import { flownFight, samplePose } from '../../src/timeline.ts';
 import { clipNames, MODELS_URL } from './models.ts';
 
 /** The audio languages a finished event is recorded in. */
@@ -21,7 +21,8 @@ function actionsByModel(track: Track, usual: string): Map<string, Set<string>> {
   const ks = track.keyframes;
   ks.forEach((k, i) => {
     const from = i === 0 ? 0 : k.t, to = ks[i + 1]?.t ?? 1;
-    const actions = [samplePose(track, (from + to) / 2).action as string, ...k.action ? [k.action] : []];
+    const own = flownFight(ks, i) ? 'fly-fire' : k.action;
+    const actions = [samplePose(track, (from + to) / 2).action as string, ...own ? [own] : []];
     segments.forEach((s, j) => {
       const end = segments[j + 1]?.t ?? Infinity;
       if (from >= end || !(to > s.t || from >= s.t)) return;
@@ -56,7 +57,9 @@ export function checkAnimated(
       const asset = url.slice(MODELS_URL.length);
       const clips = clipNames(path.join(assetsDir, asset));
       for (const a of actions) {
-        if (!clips.has(a)) error(`status "animated": "${track.characterId}" does ${a}, and assets/${asset} has no "${a}" clip`);
+        // Fire in flight is shown by a clip of its own, or by a `fight` made in the air (an eagle's).
+        const shows = a === 'fly-fire' ? [a, 'fight'] : [a];
+        if (!shows.some((c) => clips.has(c))) error(`status "animated": "${track.characterId}" does ${a}, and assets/${asset} has no ${shows.map((c) => `"${c}"`).join(' or ')} clip`);
       }
     }
   }

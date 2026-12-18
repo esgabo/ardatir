@@ -28,7 +28,7 @@ else is our own, and chosen:
 
 Low-poly and flat-shaded. Cloth-like hide and one metal (the gold) as every figure; his eyes shine
 by themselves, and his fire is two `glow-fire` materials on bones scaled to nothing in every clip
-but `fight`.
+but `fight` and `fly-fire`.
 """
 
 import math

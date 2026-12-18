@@ -20,7 +20,7 @@ import { revealAt } from '../src/scene/reveal.ts';
 import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
 import { parseModel } from '../src/scene/models.ts';
 import { SIT_HIP } from '../src/scene/seats.ts';
-import { crowding, headingAt, modelAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
+import { crowding, headingAt, inFlight, modelAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
 
 // The kits with their materials as authored: the bake (#188) joins the same triangles under one
 // name, and this has to tell bracken from a bench.
@@ -632,7 +632,7 @@ function walks(e: EventDetail) {
     const instant = b.t === a.t;
     const mid = samplePose(track, (a.t + b.t) / 2);
     // A flight, and a rider carried on one, keep no pace on the ground (#252).
-    const aloft = mid.action === 'fly' || ((mid.action === 'sit' || mid.action === 'lie') && mid.moving);
+    const aloft = inFlight(mid.action) || ((mid.action === 'sit' || mid.action === 'lie') && mid.moving);
     if (!instant && (!mid.moving || aloft || (!everyMove && mid.action !== 'walk' && mid.action !== 'run'))) return [];
     // In the Unexpected Party a run is a walk gone wrong, and is held to the walk's pace.
     const band = !everyMove && mid.action === 'run' ? RUN : WALK;

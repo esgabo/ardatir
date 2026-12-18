@@ -1,9 +1,9 @@
 // Which animation clip a character model plays for a pose, and where in that clip it is at t.
 // Pure, so it is tested and stays exact under scrubbing (docs/MODELS.md, "Clips").
 
-import type { Keyframe } from '../data/types';
+import type { PoseAction } from '../data/types';
 
-export type Action = NonNullable<Keyframe['action']>;
+export type Action = PoseAction;
 
 /** What to play when a model has no clip for an action, in order of preference. */
 const FALLBACK: Record<Action, Action[]> = {
@@ -11,6 +11,7 @@ const FALLBACK: Record<Action, Action[]> = {
   walk: ['idle'],
   run: ['walk', 'idle'],
   fly: ['idle'], // never a walk: no legs going in the air
+  'fly-fire': ['fight', 'idle'], // an eagle's `fight` is a blow struck in the air as it is
   talk: ['idle'],
   hide: ['idle'],
   fight: ['idle'],

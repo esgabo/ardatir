@@ -539,6 +539,12 @@ export interface Keyframe {
 /** Every action a character's keyframe may name; the build rejects any other. */
 export const TRACK_ACTIONS = ['idle', 'walk', 'run', 'fly', 'fight', 'talk', 'hide', 'sit', 'play', 'sleep', 'lie'] as const;
 
+/**
+ * What a figure is seen to do: a keyframe's action, or `fly-fire`, which no staging writes. It is
+ * a `fight` up in the air (`flownFight` in src/timeline.ts; docs/MODELS.md, "Clips").
+ */
+export type PoseAction = (typeof TRACK_ACTIONS)[number] | 'fly-fire';
+
 export interface Track {
   characterId: string;
   keyframes: Keyframe[];
