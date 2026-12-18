@@ -472,6 +472,49 @@ describe('his fire', () => {
     for (const m of meshes.filter((x) => !fire.includes(x))) expect(m.castShadow).toBe(true);
     instance.dispose();
   });
+
+  // three.js computes a skinned mesh's culling sphere once, from the pose it is first drawn in,
+  // and until he breathes the flames are scaled to nothing: a shot that did not hold that one
+  // point lost the whole burst (#312).
+  it('is drawn wherever it is seen, however he was posed when first drawn', async () => {
+    const instance = instantiate(await smaug, 2);
+    const fire: THREE.SkinnedMesh[] = [];
+    instance.object.traverse((o) => {
+      const m = o as THREE.SkinnedMesh;
+      if (m.isSkinnedMesh && (m.material as THREE.Material).name.startsWith('glow-fire')) fire.push(m);
+    });
+    expect(fire.length).toBeGreaterThan(0);
+    const pose = (clip: PoseAction, seconds: number) => {
+      instance.play([{ action: clip, seconds, w: 1 }]);
+      instance.object.updateMatrixWorld(true);
+      for (const m of fire) m.skeleton.update();
+    };
+    pose('sleep', 0);
+    for (const m of fire) m.computeBoundingSphere();
+    const duration = (await smaug).clips.find((c) => c.name === 'fight')!.duration;
+    let tip = new THREE.Vector3(), at = 0;
+    for (const f of MOMENTS) {
+      pose('fight', f * duration);
+      for (const m of fire) {
+        const p = new THREE.Vector3();
+        for (let i = 0; i < m.geometry.attributes.position!.count; i++) {
+          m.applyBoneTransform(i, p.fromBufferAttribute(m.geometry.attributes.position!, i)).applyMatrix4(m.matrixWorld);
+          if (p.z > tip.z) { tip = p.clone(); at = f; }
+        }
+      }
+    }
+    pose('fight', at * duration);
+    // A shot that holds only the far end of the flame.
+    const camera = new THREE.OrthographicCamera(-0.05, 0.05, 0.05, -0.05, 0.1, 100);
+    camera.position.set(tip.x + 10, tip.y, tip.z);
+    camera.lookAt(tip);
+    camera.updateMatrixWorld(true);
+    const view = new THREE.Frustum().setFromProjectionMatrix(
+      new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    // what the renderer draws
+    expect(fire.some((m) => !m.frustumCulled || view.intersectsObject(m))).toBe(true);
+    instance.dispose();
+  });
 });
 
 describe('his head', () => {

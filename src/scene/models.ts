@@ -74,10 +74,15 @@ export function instantiate(model: Model, height: number): ModelInstance {
   const k = h > 0 ? height / h : 1;
   inner.scale.multiplyScalar(k);
   inner.position.y -= model.box.min.y * k;
-  // A flame shines by itself (`glow-fire*`, a dragon's breath): it throws no shadow.
+  // A flame shines by itself (`glow-fire*`, a dragon's breath): it throws no shadow. Nor is it
+  // culled: three.js keeps the sphere of the pose a skinned mesh is first drawn in, when a flame
+  // is still scaled to nothing, and a shot without that one point lost the burst.
   inner.traverse((o) => {
     const mesh = o as THREE.Mesh;
-    if (mesh.isMesh) mesh.castShadow = ![mesh.material].flat().every((m) => m.name.startsWith('glow-fire'));
+    if (!mesh.isMesh) return;
+    const flame = [mesh.material].flat().every((m) => m.name.startsWith('glow-fire'));
+    mesh.castShadow = !flame;
+    if (flame) mesh.frustumCulled = false;
   });
   const object = new THREE.Group();
   object.name = 'model';

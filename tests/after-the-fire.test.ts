@@ -27,6 +27,7 @@ import { QUALITY } from '../src/scene/quality.ts';
 import { loadSet } from '../src/scene/sets.ts';
 import { FIGURE_HEIGHT } from '../src/scene/seats.ts';
 import { headingAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
+import { loadCharacter, posedBy } from './helpers/model.ts';
 import { expectInFrame, expectNoCrowding, expectNoMarkingTime, expectOnPhone, expectReadable } from './helpers/scene.ts';
 
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
@@ -79,6 +80,8 @@ const SHELTERS = [{ x: -4.2, z: -2.75 }, { x: -4.2, z: -4.55 }];
 let tile: THREE.Group;
 interface Face { of: string; part?: string; triangle: THREE.Triangle; box: THREE.Box3 }
 let faces: Face[] = [];
+/** The grass and leaves: walked through, so not among `faces`, but seen behind a head. */
+let greenery: Face[] = [];
 
 /** The part of the kit a mesh belongs to, if it is one of the camp's. */
 const partOf = (o: THREE.Object3D | null): string | undefined =>
@@ -96,12 +99,13 @@ beforeAll(async () => {
     const mesh = o as THREE.Mesh;
     if (mesh.isMesh) {
       const of = (mesh.material as THREE.Material).name;
-      if (!/^(leaf|flower|bracken|clover|moss)/.test(of)) {
+      const green = /^(leaf|flower|bracken|clover|moss)/.test(of);
+      {
         const position = mesh.geometry.getAttribute('position'), index = mesh.geometry.index;
         const n = (index ? index.count : position.count) / 3;
         for (let i = 0; i < n; i++) {
           const [a, b, c] = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(position, index ? index.getX(3 * i + k) : 3 * i + k).applyMatrix4(mesh.matrixWorld));
-          faces.push({ of: of || mesh.name, part: partOf(mesh), triangle: new THREE.Triangle(a, b, c), box: new THREE.Box3().setFromPoints([a, b, c]) });
+          (green ? greenery : faces).push({ of: of || mesh.name, part: partOf(mesh), triangle: new THREE.Triangle(a, b, c), box: new THREE.Box3().setFromPoints([a, b, c]) });
         }
       }
     }
@@ -124,7 +128,7 @@ const height = (id: string) => FIGURE_HEIGHT * scaleOf(id);
 
 /** Where every figure of every army stands at t, as the stage draws them: its size, its crown and the middle of its head. */
 let armiesMade: ReturnType<typeof createArmies> | undefined;
-interface Drawn { army: number; x: number; z: number; radius: number; top: number; head: THREE.Vector3; headR: number; bodyR: number }
+interface Drawn { army: number; k: number; x: number; z: number; radius: number; top: number; head: THREE.Vector3; headR: number; bodyR: number }
 function crowdsAt(t: number): Drawn[] {
   const seed = [...scene.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;
   const factions = new Map(built.index.factions.map((f) => [f.id, f]));
@@ -147,7 +151,7 @@ function crowdsAt(t: number): Drawn[] {
       const head = face.geometry.boundingBox!.getCenter(new THREE.Vector3()).applyMatrix4(matrix);
       const radius = 0.09 * (a.unarmed ? 1.82 : 1.1) * s.x;
       // A guest's hood is wider than the face in it, and a cloak's hem than the shoulders.
-      out.push({ army: n, x: p.x, z: p.z, radius, top: tall * s.y, head, headR: (a.unarmed ? 0.105 : 0.1) * s.x, bodyR: a.unarmed ? radius * 0.85 : radius });
+      out.push({ army: n, k, x: p.x, z: p.z, radius, top: tall * s.y, head, headR: (a.unarmed ? 0.105 : 0.1) * s.x, bodyR: a.unarmed ? radius * 0.85 : radius });
     }
   });
   return out;
@@ -198,6 +202,15 @@ describe('the ruin, as the death of Smaug left it', () => {
     }
   });
 });
+
+// The takes are stale (the treasure is reworded), but the new ones will be near them.
+function takeClocks(): EventClock[] {
+  return (['en', 'es'] as const).map((lang) => {
+    const file = path.join(root, 'content/events/third-age/2941-11-4-after-the-fire/audio', `${lang}.yaml`);
+    const take = YAML.parse(fs.readFileSync(file, 'utf8')) as { duration: number; starts: Record<string, number> };
+    return new EventClock({ ...scene, audioFiles: { [lang]: { src: '', starts: scene.narration.map((n) => take.starts[n.id]!), duration: take.duration } } }, lang);
+  });
+}
 
 describe('the order of the scene', () => {
   it('shore: the homeless huddle round the two fires, Bard among them, the Master apart', () => {
@@ -285,12 +298,7 @@ describe('the order of the scene', () => {
 
   it('the armies keep a walking pace, on the muted clock and on each take, and nobody shuffles', () => {
     const METRES = 1.05 / 0.82;
-    // The takes are stale (the treasure is reworded), but the new ones will be near them.
-    const takes = (['en', 'es'] as const).map((lang) => {
-      const file = path.join(root, 'content/events/third-age/2941-11-4-after-the-fire/audio', `${lang}.yaml`);
-      const take = YAML.parse(fs.readFileSync(file, 'utf8')) as { duration: number; starts: Record<string, number> };
-      return new EventClock({ ...scene, audioFiles: { [lang]: { src: '', starts: scene.narration.map((n) => take.starts[n.id]!), duration: take.duration } } }, lang);
-    });
+    const takes = takeClocks();
     const wrong: string[] = [];
     scene.armies!.forEach((a, n) => a.keyframes.slice(1).forEach((k, i) => {
       const from = a.keyframes[i]!;
@@ -307,6 +315,30 @@ describe('the order of the scene', () => {
       }
     }));
     expect(wrong.join('\n')).toBe('');
+  });
+
+  // The block's centre keeps the pace above; a figure at the end of a file swings further as the file
+  // wheels (#312: the outermost elf at 3.9 m/s as the block turned north-east).
+  it('no figure of a host is flung about as its file wheels: every one of them walks', () => {
+    const METRES = 1.05 / 0.82;
+    const clocks = [new EventClock(scene, null), ...takeClocks()];
+    const worst = new Map<string, number>();
+    let before = new Map<string, Drawn>();
+    let was = 0;
+    for (const t of SAMPLES) {
+      const now = new Map(crowdsAt(t).filter((f) => scene.armies![f.army]!.size !== 'one').map((f) => [`army ${f.army} figure ${f.k}`, f]));
+      for (const [who, f] of now) {
+        const g = before.get(who);
+        if (!g) continue;
+        for (const clock of clocks) {
+          const speed = (apart(f, g) * METRES) / (clock.secondsAt(t) - clock.secondsAt(was));
+          if (speed > (worst.get(who) ?? 2.4)) worst.set(who, speed);
+        }
+      }
+      before = now;
+      was = t;
+    }
+    expect([...worst].map(([who, v]) => `${who}: ${v.toFixed(2)} m/s`).join('\n')).toBe('');
   });
 
   it('nobody marches on the spot: a figure that has arrived is idle, not held on a frame of the walk', () => expectNoMarkingTime(scene));
@@ -480,6 +512,35 @@ describe('the shot', () => {
       }
     }
     expect(wrong.slice(0, 10).join('\n')).toBe('');
+  });
+
+  // A tuft of the gold grass stood right behind Bard's head at the fire, and read as a spike on their
+  // hair (#312). Seen from the camera, nothing of the grass may lie on or just round the head.
+  it('has no grass standing right behind Bard’s head while Bard is by the fire', async () => {
+    const toCamera = new THREE.Vector3(1, 1, 1).normalize(), hit = new THREE.Vector3();
+    const across = new THREE.Vector3(1, 0, -1).normalize(), up = new THREE.Vector3(-1, 2, -1).normalize();
+    const model = await loadCharacter('bard');
+    const head = posedBy(model, 'idle').of(/^head$/);
+    const grass = greenery.filter((f) => /^leaf/.test(f.of));
+    expect(grass.length, 'the kit has its grass').toBeGreaterThan(100);
+    const wrong = new Map<string, string>();
+    for (const t of COARSE.filter((t) => t >= passage('king') && t < end('master'))) {
+      const p = at('bard', t), tall = height('bard'), floor = ground(p.x, p.z);
+      const middle = new THREE.Vector3(p.x, floor + ((head.min.y + head.max.y) / 2) * tall, p.z);
+      const halfWide = (Math.max(head.max.x - head.min.x, head.max.z - head.min.z) / 2) * tall;
+      const halfHigh = ((head.max.y - head.min.y) / 2) * tall;
+      // Rays past the head's edge, a finger's width out.
+      for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) {
+        const from = middle.clone().addScaledVector(across, (i / 4) * (halfWide + 0.08)).addScaledVector(up, (j / 4) * (halfHigh + 0.08));
+        const ray = new THREE.Ray(from, toCamera.clone().negate());
+        for (const f of grass) {
+          if (!ray.intersectBox(f.box, hit) || !ray.intersectTriangle(f.triangle.a, f.triangle.b, f.triangle.c, false, hit)) continue;
+          const c = f.box.getCenter(new THREE.Vector3());
+          wrong.set(`${c.x.toFixed(1)},${c.z.toFixed(1)}`, `grass at (${c.x.toFixed(2)}, ${c.z.toFixed(2)}) behind their head from t = ${t.toFixed(3)}`);
+        }
+      }
+    }
+    expect([...wrong.values()].join('\n')).toBe('');
   });
 
   it('leaves nobody standing over the edge', () => {

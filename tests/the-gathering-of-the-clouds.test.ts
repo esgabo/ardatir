@@ -62,12 +62,12 @@ let ground: (x: number, z: number) => number;
 const parts = new Map<string, { foot: THREE.Vector3; height: number; triangles: THREE.Triangle[] }>();
 const feet = (id: string, t: number) => poseHeight(at(id, t), ground);
 
-/** The top of the wall (or of one of its parts) under (x, z) at t, over a figure's footing; -Infinity where there is none. */
+/** The top of the wall (or of one part: a part of it, or the heap) under (x, z) at t; -Infinity where there is none. */
 function wallTop(x: number, z: number, t: number, only?: string): number {
   let top = -Infinity;
   const amounts = kitAt(scene.kit, t);
   for (const [name, part] of parts) {
-    if (only && name !== only) continue;
+    if (only ? name !== only : name === 'sink-rubble') continue;
     const amount = amounts.get(name) ?? 0;
     if (amount >= 0.99) continue;
     const move = sinkMatrix(name, part.foot, part.height, amount);
@@ -91,7 +91,7 @@ beforeAll(async () => {
   tile.traverse((o) => { if (o.name === 'terrain' || o.name === 'walk') grounds.push(o); });
   const g = heightField(...grounds);
   ground = (x, z) => g(x, z) ?? 0;
-  for (const name of WALL_PARTS) {
+  for (const name of [...WALL_PARTS, 'sink-rubble']) {
     const object = tile.getObjectByName(name)!;
     const box = new THREE.Box3().setFromObject(object);
     const triangles: THREE.Triangle[] = [];
@@ -155,6 +155,18 @@ describe('the gathering of the clouds, passage by passage', () => {
       expect(off, `${id} sets off at once`).toBeLessThan(passage('wall') + 0.04);
       expect(during(off, off + 0.02).some((t) => action(id, t) === 'run'), `${id} runs`).toBe(true);
     }
+  });
+
+  it('takes the company round the heap in the pool, not through it', () => {
+    const through = COMPANY.flatMap((id) => {
+      // stones over the ankle under either leg, while they are on the move
+      const inside = during(passage('wall'), passage('parley')).filter((t) => {
+        const p = at(id, t);
+        return p.moving && [-0.12, 0, 0.12].some((d) => wallTop(p.x + d, p.z, t, 'sink-rubble') - feet(id, t) > 0.08);
+      });
+      return inside.length ? [`${id} ${inside[0]}-${inside.at(-1)}`] : [];
+    });
+    expect(through).toEqual([]);
   });
 
   // --- the wall is built, course by course, by dwarves at work (the review of PR 457) ------------

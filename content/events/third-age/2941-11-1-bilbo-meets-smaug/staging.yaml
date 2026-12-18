@@ -62,7 +62,8 @@ sound:
   - { t: 0.22, cue: rumble, gain: 0.35 }
   - { t: 0.31, cue: rumble, gain: 0.35 }
   - { t: 0.443, cue: rumble, gain: 1 }
-  - { t: 0.466, cue: whoosh, gain: 1 }
+  # the breath in the hall, heard as the fire comes out; the wings below are the take-off (#312)
+  - { t: 0.4475, cue: whoosh, gain: 1 }
   - { t: 0.474, cue: wings }
   - { t: 0.488, cue: wings }
   - { t: 0.53, cue: wings }
