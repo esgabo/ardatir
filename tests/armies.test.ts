@@ -52,6 +52,21 @@ describe('sampleArmy', () => {
   });
 });
 
+describe('sampleArmy past its last keyframe (#302)', () => {
+  const turned: Army = {
+    faction: 'goblins', size: 'small', keyframes: [
+      { t: 0, x: 0, z: 0, action: 'idle' },
+      { t: 0.4, x: 0, z: 4, action: 'walk' },
+      { t: 0.41, x: 4, z: 4, action: 'walk' },
+    ],
+  };
+
+  it('keeps the way it turned to, however short the last march', () => {
+    const east = Math.PI / 2;
+    for (const t of [0.41, 0.4101, 0.42, 0.6, 1]) expect(sampleArmy(turned, t).heading, `at ${t}`).toBeCloseTo(east);
+  });
+});
+
 describe('sampleArmy before its first keyframe', () => {
   const late: Army = { faction: 'eagles', size: 'medium', keyframes: [
     { t: 0.3, x: -13, z: -6, action: 'idle' },
