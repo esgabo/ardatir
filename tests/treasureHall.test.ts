@@ -221,7 +221,9 @@ describe('the hall as the two scenes stage it', () => {
       expect(amount('not-at-home', t, 'burn-glow'), `${t}`).toBe(0);
       expect(amount('not-at-home', t, 'sink-smoke'), `${t}`).toBe(1);
       expect(amount('not-at-home', t, 'sink-cup'), `${t}`).toBe(1);
-      expect(amount('not-at-home', t, 'burn-torches'), `${t}`).toBe(t < passage('hoard') ? 0 : 1);
+      // the wall torches take light from the company's, as they come down
+      if (t < passage('hoard')) expect(amount('not-at-home', t, 'burn-torches'), `${t}`).toBe(0);
+      if (t >= passage('hoard') + 0.06) expect(amount('not-at-home', t, 'burn-torches'), `${t}`).toBe(1);
       // the stone is there until he takes it, and is taken during its own passage
       if (t < passage('stone')) expect(amount('not-at-home', t, 'sink-arkenstone'), `${t}`).toBe(0);
       if (t >= passage('hoard')) expect(amount('not-at-home', t, 'sink-arkenstone'), `${t}`).toBe(1);
