@@ -384,7 +384,8 @@ def pose_lie(p, j):
 # a bone whose name starts so is there only in that one clip: scaled to nothing in every other
 HELD_ONLY = {'instrument': 'play', 'branch': 'fight', 'sword': 'fight', 'flame': ('fight', 'fly-fire')}
 # bones named whole, for a name too short to match by prefix (Bard's bow, its string and its arrow)
-HELD_EXACT = {'bow': 'fight', 'bow_string': 'fight', 'bow_arrow': 'fight'}
+HELD_EXACT = {'bow': 'fight', 'bow_string': 'fight', 'bow_arrow': 'fight',
+              'prop_string': ('idle', 'talk')}   # Thorin's bow at rest: its string is straight (#301)
 
 
 def held_only(bone):

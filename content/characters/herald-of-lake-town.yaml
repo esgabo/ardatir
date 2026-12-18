@@ -1,0 +1,9 @@
+id: herald-of-lake-town
+name: { en: Bard's herald, es: El heraldo de Bardo }
+kind: man
+summary:
+  en: "A man of Lake-town who came with a trumpet to put Bard's demand again before the Front Gate."
+  es: "Un hombre de la Ciudad del Lago que llegó con una trompeta a repetir ante la Puerta Principal la petición de Bardo."
+color: "#4670a8"
+scale: 1.75
+model: characters/herald-of-lake-town/herald-of-lake-town.glb
