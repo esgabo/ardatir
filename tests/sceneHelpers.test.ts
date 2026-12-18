@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { checkAnimated } from '../scripts/content/animated.ts';
 import type { CameraKey, EventDetail, Keyframe, Track } from '../src/data/types.ts';
 import { sitY } from '../src/scene/seats.ts';
-import { clipAt, everyClock, expectInFrame, expectNoCrowding, expectNoTiedLoops, expectOnPhone, expectReadable, expectSeated } from './helpers/scene.ts';
+import { clipAt, everyClock, expectInFrame, expectNoCrowding, expectNoMarkingTime, expectNoTiedLoops, expectOnPhone, expectReadable, expectSeated } from './helpers/scene.ts';
 
 const track = (characterId: string, ...keyframes: Keyframe[]): Track => ({ characterId, keyframes });
 const at = (x: number, z: number): Keyframe => ({ t: 0, x, z });
@@ -165,6 +165,28 @@ describe('expectNoTiedLoops', () => {
     expectNoTiedLoops(detail({ tracks: [track('thorin', still(0, { action: 'fight' }), still(1, { x: 3 }))] }));
     const air = (t: number, x: number, action: Keyframe['action']) => still(t, { x, y: 2, action });
     expectNoTiedLoops(detail({ tracks: [track('smaug', air(0, 0, 'idle'), air(0.3, 3, 'fly'), air(0.5, 3, 'fight'), air(1, 6, 'fight'))] }));
+  });
+});
+
+describe('expectNoMarkingTime', () => {
+  // a real id, for its clocks: 90 s muted, 97.9 s at the longest
+  const scene = (...ks: Keyframe[]) => detail({ id: 'bilbo-meets-smaug', durationSeconds: 90, tracks: [track('balin', ...ks)] });
+  const key = (t: number, x: number, action: Keyframe['action']): Keyframe => ({ t, x, z: 0, action });
+
+  it('passes a walk that ends on an idle key', () => {
+    expectNoMarkingTime(scene(key(0, 0, 'idle'), key(0.1, 2, 'walk'), key(0.102, 2, 'idle'), key(1, 2, 'idle')));
+  });
+  it('fails a figure held in place on walk keys, and adds up the keys', () => {
+    expect(() => expectNoMarkingTime(scene(key(0, 0, 'idle'), key(0.1, 0, 'walk'), key(0.102, 0, 'walk'), key(0.104, 0, 'run'), key(0.106, 0, 'idle'))))
+      .toThrow(/balin marches on the spot from 0.1 to 0.106/);
+  });
+  it('fails one left on its last walk key to the end, and one that creeps too slowly to be walking', () => {
+    expect(() => expectNoMarkingTime(scene(key(0, 0, 'idle'), key(0.1, 2, 'walk')))).toThrow(/from 0.1 to 1/);
+    expect(() => expectNoMarkingTime(scene(key(0, 0, 'walk'), key(1, 0.5, 'walk')))).toThrow(/from 0 to 1/);
+  });
+  it('leaves alone whoever is off the tile, sits, or fights', () => {
+    expectNoMarkingTime(scene(key(0, 0, 'idle'), key(0.1, 8, 'walk')));
+    expectNoMarkingTime(scene(key(0, 0, 'sit'), key(0.5, 0, 'fight')));
   });
 });
 

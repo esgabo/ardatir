@@ -15,7 +15,7 @@ import { PHONE_ASPECT, PHONE_CHROME, framingAt, inFrame, onScreen } from '../../
 import { clipLayers, layerTime, type Action } from '../../src/scene/modelClips.ts';
 import { SIT_HIP, sitY } from '../../src/scene/seats.ts';
 import { lyingMix } from '../../src/scene/sleep.ts';
-import { crowding, samplePose } from '../../src/timeline.ts';
+import { crowding, onTile, samplePose } from '../../src/timeline.ts';
 
 /** Half a figure's width on the ground: a figure at the edge of the shot is whole, not cut. */
 const MARGIN = 0.3;
@@ -190,5 +190,41 @@ export function expectNoTiedLoops(detail: EventDetail, general: readonly General
     for (const id of g.who) if (!used[n]!.has(id)) problems.push(`general fighting (${g.why}): ${id} from ${g.from} to ${g.to} answers to nothing`);
     for (const c of g.cues ?? []) if (!used[n]!.has(`cue ${c}`)) problems.push(`general fighting (${g.why}): no ${c} is heard in it`);
   });
+  expect(problems, `${detail.id}: ${problems.join('; ')}`).toEqual([]);
+}
+
+/** Seconds a figure may stay in its step once it has stopped: a stop runs into the next pose. */
+const STEP_SECONDS = 0.3;
+/** Slower than this, in tile units a second, a figure is standing, whatever its keyframes say. */
+const STANDING = 0.1;
+
+/**
+ * Nobody marches on the spot (#301). A figure plays the action of the keyframe it stands on, so one
+ * that has arrived, or is held where it is, on a `walk` or `run` key steps in place until the next:
+ * say `idle` (or `talk`) there, with an `idle` key just after a walk's last. Asked of whoever is on
+ * the tile, at the longest length the event's clock can have.
+ */
+export function expectNoMarkingTime(detail: EventDetail): void {
+  expect(detail.tracks.length, `${detail.id} has tracks`).toBeGreaterThan(0);
+  const seconds = Math.max(...everyClock(detail).map(([, s]) => s));
+  const problems: string[] = [];
+  for (const track of detail.tracks) {
+    const ks = track.keyframes;
+    let from: number | undefined;
+    const stops = (to: number) => {
+      const s = from === undefined ? 0 : (to - from) * seconds;
+      if (s > STEP_SECONDS) problems.push(`${track.characterId} marches on the spot from ${from} to ${to} (${s.toFixed(1)} s)`);
+      from = undefined;
+    };
+    ks.forEach((k, i) => {
+      const to = ks[i + 1]?.t ?? 1;
+      if (to <= k.t) return;
+      const next = ks[i + 1] ?? k, pose = samplePose(track, (k.t + to) / 2);
+      const stands = Math.hypot(next.x - k.x, next.z - k.z) < STANDING * (to - k.t) * seconds;
+      if (stands && onTile(pose) && (pose.action === 'walk' || pose.action === 'run')) from ??= k.t;
+      else stops(k.t);
+    });
+    stops(1);
+  }
   expect(problems, `${detail.id}: ${problems.join('; ')}`).toEqual([]);
 }
