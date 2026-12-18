@@ -26,6 +26,7 @@
 #   characters/beorn/beorn-bear.glb, #261), lord-of-the-eagles (to make, #265). Crowd: armies of the
 #   iron-hills dwarves, elves, lake-men, goblins, wargs and eagles (#253). Props: the wall, banners.
 stage: diorama
+set: kits/erebor/front-gate.glb   # the Front Gate and its valley (#280): scripts/models/blender/erebor_gate.py
 duration: 84
 narration:
   brink: 0
@@ -41,16 +42,26 @@ beats:
   eagles: 0.528
   beorn: 0.727
   cost: 0.884
+# The wall stands until Thorin throws down the middle of it into the pool.
+kit:
+  - { t: 0.342, part: sink-breach-up, amount: 0 }
+  - { t: 0.385, part: sink-breach-up, amount: 1 }
+  - { t: 0.355, part: sink-breach-low, amount: 0 }
+  - { t: 0.4, part: sink-breach-low, amount: 1 }
+  - { t: 0.355, part: sink-rubble, amount: 1 }
+  - { t: 0.4, part: sink-rubble, amount: 0 }
+  - { t: 0, part: sink-weapons, amount: 1 }
+  - { t: 0, part: sink-rope, amount: 1 }
 tracks:
   - characterId: thorin
     keyframes:
-      - { t: 0, x: 3.35, z: -5.21, action: idle, thought: { en: "Dáin is here. Now they will have to give way.", es: "Dáin está aquí. Ahora tendrán que ceder." } }
-      - { t: 0.104, x: 3.35, z: -5.21, action: idle, thought: { en: "Behind the gate I stay, whatever they bring.", es: "Tras la puerta me quedo, traigan lo que traigan." } }
-      - { t: 0.309, x: 3.06, z: -4.98, action: idle, thought: { en: "Goblins at our door. The time for walls is over.", es: "Trasgos a nuestra puerta. Se acabó el tiempo de los muros." } }
+      - { t: 0, x: 2.65, z: -5.21, action: idle, thought: { en: "Dáin is here. Now they will have to give way.", es: "Dáin está aquí. Ahora tendrán que ceder." } }
+      - { t: 0.104, x: 2.65, z: -5.21, action: idle, thought: { en: "Behind the gate I stay, whatever they bring.", es: "Tras la puerta me quedo, traigan lo que traigan." } }
+      - { t: 0.309, x: 2.65, z: -4.98, action: idle, thought: { en: "Goblins at our door. The time for walls is over.", es: "Trasgos a nuestra puerta. Se acabó el tiempo de los muros." } }
       - { t: 0.363, x: 0.33, z: -3.37, action: run }
       - { t: 0.425, x: 0.37, z: -3.63, action: fight, thought: { en: "Back, you filth! This is Durin's house!", es: "¡Atrás, escoria! ¡Esta es la casa de Durin!" } }
       - { t: 0.727, x: 0.33, z: -3.91, action: fight }
-      - { t: 0.884, x: 2.18, z: -4.56, action: hide, thought: { en: "I was carried... and I cannot feel my hands.", es: "Me han traído... y no siento las manos." } }
+      - { t: 0.884, x: 3.2, z: -4.56, action: hide, thought: { en: "I was carried... and I cannot feel my hands.", es: "Me han traído... y no siento las manos." } }
   - characterId: dain
     keyframes:
       - { t: 0, x: 6.3, z: 2.4, action: idle, thought: { en: "My cousin has shut himself in. I will not leave him alone.", es: "Mi primo se ha encerrado. No lo dejaré solo." } }
@@ -124,96 +135,96 @@ tracks:
       - { t: 0.884, x: -5.2, z: -1.8, action: idle }
   - characterId: balin
     keyframes:
-      - { t: 0, x: 4.03, z: -6.79, action: idle, thought: { en: "Behind the gate again. Thorin is in no mood to listen.", es: "Tras la puerta otra vez. Thorin no está para escuchar." } }
-      - { t: 0.284, x: 3.98, z: -6.9, action: idle }
+      - { t: 0, x: 3.3, z: -6.75, action: idle, thought: { en: "Behind the gate again. Thorin is in no mood to listen.", es: "Tras la puerta otra vez. Thorin no está para escuchar." } }
+      - { t: 0.284, x: 3.28, z: -6.8, action: idle }
       - { t: 0.342, x: 0.76, z: -4.41, action: run }
       - { t: 0.425, x: 0.95, z: -4.04, action: fight }
       - { t: 0.727, x: 1.19, z: -4.51, action: fight }
       - { t: 0.884, x: 3.87, z: -4.72, action: idle, thought: { en: "We held the field, but I would give it back to have them whole.", es: "Ganamos el campo, pero lo daría por tenerlos enteros." } }
   - characterId: dwalin
     keyframes:
-      - { t: 0, x: 4.74, z: -6.73, action: idle }
-      - { t: 0.284, x: 4.72, z: -6.9, action: idle }
+      - { t: 0, x: 3.98, z: -6.73, action: idle }
+      - { t: 0.284, x: 3.96, z: -6.8, action: idle }
       - { t: 0.342, x: 1.88, z: -4.22, action: run }
       - { t: 0.425, x: 1.61, z: -4.01, action: fight }
       - { t: 0.727, x: 2.16, z: -3.69, action: fight }
       - { t: 0.884, x: 4.5, z: -3.16, action: idle }
   - characterId: fili
     keyframes:
-      - { t: 0, x: 5.71, z: -6.74, action: idle }
-      - { t: 0.284, x: 5.69, z: -6.87, action: idle }
+      - { t: 0, x: 4.66, z: -6.74, action: idle }
+      - { t: 0.284, x: 4.64, z: -6.8, action: idle }
       - { t: 0.342, x: 2.61, z: -4.57, action: run, thought: { en: "For Thorin! Stay close to him!", es: "¡Por Thorin! ¡Quedaos cerca de él!" } }
       - { t: 0.425, x: 2.4, z: -4.09, action: fight }
       - { t: 0.727, x: 2.48, z: -5.01, action: fight }
-      - { t: 0.884, x: 0.91, z: -5.68, action: hide }
+      - { t: 0.884, x: 1.45, z: -5.68, action: hide }
   - characterId: kili
     keyframes:
-      - { t: 0, x: 6.35, z: -6.7, action: idle }
-      - { t: 0.284, x: 6.37, z: -6.85, action: idle }
+      - { t: 0, x: 5.34, z: -6.7, action: idle }
+      - { t: 0.284, x: 5.34, z: -6.8, action: idle }
       - { t: 0.342, x: 3.4, z: -4.65, action: run, thought: { en: "No one reaches my uncle while I stand.", es: "Nadie llegará a mi tío mientras yo siga en pie." } }
       - { t: 0.425, x: 3.21, z: -4.12, action: fight }
       - { t: 0.727, x: 3.25, z: -4.54, action: fight }
       - { t: 0.884, x: 1.43, z: -6.25, action: hide }
   - characterId: dori
     keyframes:
-      - { t: 0, x: 4.08, z: -5.72, action: idle }
-      - { t: 0.284, x: 4.08, z: -6.06, action: idle }
+      - { t: 0, x: 3.3, z: -5.72, action: idle }
+      - { t: 0.284, x: 3.3, z: -6.06, action: idle }
       - { t: 0.342, x: 3.86, z: -4.02, action: run }
       - { t: 0.425, x: 3.91, z: -3.83, action: fight }
       - { t: 0.727, x: 3.85, z: -3.28, action: fight }
       - { t: 0.884, x: 2.03, z: -2.12, action: idle }
   - characterId: nori
     keyframes:
-      - { t: 0, x: 4.81, z: -5.81, action: idle }
-      - { t: 0.284, x: 4.77, z: -6.2, action: idle }
+      - { t: 0, x: 3.98, z: -5.81, action: idle }
+      - { t: 0.284, x: 3.96, z: -6.2, action: idle }
       - { t: 0.342, x: 4.59, z: -4.01, action: run }
       - { t: 0.425, x: 4.68, z: -3.98, action: fight }
       - { t: 0.727, x: 4.87, z: -4.58, action: fight }
       - { t: 0.884, x: 1.33, z: -3.56, action: idle }
   - characterId: ori
     keyframes:
-      - { t: 0, x: 5.68, z: -5.99, action: idle }
-      - { t: 0.284, x: 5.67, z: -5.64, action: idle }
+      - { t: 0, x: 4.66, z: -5.99, action: idle }
+      - { t: 0.284, x: 4.66, z: -5.64, action: idle }
       - { t: 0.342, x: 1.14, z: -2.98, action: run }
       - { t: 0.425, x: 0.92, z: -3.06, action: fight }
       - { t: 0.727, x: 0.92, z: -3.15, action: fight }
       - { t: 0.884, x: 0.42, z: -4.2, action: idle }
   - characterId: oin
     keyframes:
-      - { t: 0, x: 6.42, z: -5.88, action: idle }
-      - { t: 0.284, x: 6.44, z: -5.69, action: idle }
+      - { t: 0, x: 5.34, z: -5.88, action: idle }
+      - { t: 0.284, x: 5.34, z: -5.69, action: idle }
       - { t: 0.342, x: 1.77, z: -3.12, action: run }
       - { t: 0.425, x: 1.67, z: -3.1, action: fight }
       - { t: 0.727, x: 1.59, z: -2.56, action: fight }
       - { t: 0.884, x: 1.15, z: -4.34, action: idle }
   - characterId: gloin
     keyframes:
-      - { t: 0, x: 4.05, z: -5.03, action: idle }
-      - { t: 0.284, x: 4.11, z: -4.77, action: idle }
+      - { t: 0, x: 3.3, z: -5.03, action: idle }
+      - { t: 0.284, x: 3.34, z: -4.99, action: idle }
       - { t: 0.342, x: 2.46, z: -2.51, action: run }
       - { t: 0.425, x: 2.51, z: -2.98, action: fight }
       - { t: 0.727, x: 2.27, z: -2.22, action: fight }
-      - { t: 0.884, x: 2.15, z: -5.76, action: idle }
+      - { t: 0.884, x: 1.1, z: -5.15, action: idle }
   - characterId: bifur
     keyframes:
-      - { t: 0, x: 4.74, z: -5.09, action: idle }
-      - { t: 0.284, x: 4.85, z: -4.82, action: idle }
+      - { t: 0, x: 3.98, z: -5.09, action: idle }
+      - { t: 0.284, x: 4.05, z: -4.99, action: idle }
       - { t: 0.342, x: 3.15, z: -2.64, action: run }
       - { t: 0.425, x: 3.16, z: -3.3, action: fight }
       - { t: 0.727, x: 3.16, z: -3.81, action: fight }
       - { t: 0.884, x: 3.01, z: -6.19, action: idle }
   - characterId: bofur
     keyframes:
-      - { t: 0, x: 5.68, z: -5.11, action: idle }
-      - { t: 0.284, x: 5.68, z: -4.84, action: idle }
+      - { t: 0, x: 4.66, z: -5.11, action: idle }
+      - { t: 0.284, x: 4.66, z: -5, action: idle }
       - { t: 0.342, x: 3.95, z: -2.98, action: run }
       - { t: 0.425, x: 3.86, z: -3.16, action: fight }
       - { t: 0.727, x: 4.38, z: -2.7, action: fight }
       - { t: 0.884, x: 3.63, z: -5.77, action: idle }
   - characterId: bombur
     keyframes:
-      - { t: 0, x: 6.37, z: -5.16, action: idle }
-      - { t: 0.284, x: 6.43, z: -4.99, action: idle }
+      - { t: 0, x: 5.34, z: -5.16, action: idle }
+      - { t: 0.284, x: 5.34, z: -5.05, action: idle }
       - { t: 0.342, x: 4.69, z: -3.28, action: run }
       - { t: 0.425, x: 4.69, z: -3.29, action: fight }
       - { t: 0.727, x: 5.02, z: -3.22, action: fight }

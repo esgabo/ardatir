@@ -20,6 +20,8 @@
 //     its script states (its earth sides and lid are in the old tone, like every other tile's).
 //   * the secret door's leaves and the flake over its keyhole (#277): flush in a flat wall of the same colour;
 //     and its three lying picks (#296), flat wood and iron.
+//   * the Front Gate's ground, wall, fallen stones, arms and rope (#280): beside flat rock, so they are the
+//     colours their script states (its earth sides are in the old tone, like every other tile's).
 //   * Gollum's two moored boats: they swap with `gollum-boat.glb`, so they are the model's own hull colours.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,6 +55,17 @@ async function painted(file: string): Promise<Record<string, Rgb>> {
 }
 
 const BEFORE_410: Record<string, Record<string, Rgb>> = {
+  'assets/kits/erebor/front-gate.glb': {
+    plinth: [0.0530, 0.0422, 0.0289],
+    'sink-breach-low': [0.4000, 0.3472, 0.2706],
+    'sink-breach-up': [0.4140, 0.3600, 0.2803],
+    'sink-rope': [0.5451, 0.3922, 0.1765],
+    'sink-rubble': [0.4130, 0.3584, 0.2787],
+    'sink-wall-crown': [0.4101, 0.3567, 0.2787],
+    'sink-wall-lower': [0.3670, 0.3175, 0.2462],
+    'sink-weapons': [0.3951, 0.3043, 0.2206],
+    terrain: [0.2705, 0.2436, 0.1566],
+  },
   'assets/kits/erebor/secret-door.glb': {
     plinth: [0.0953, 0.0799, 0.0552],
     // The leaves are untuned, their wall's own colour; the low means are the keyhole's many dark corners

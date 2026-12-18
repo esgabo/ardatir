@@ -24,6 +24,7 @@
 #   the look of a man of Lake-town (no character file yet), not part of a crowd. Crowd: the hosts as
 #   armies of men-of-lake-town and elves-of-mirkwood (#253). Props: the wall, the trumpet, bow and shield.
 stage: diorama
+set: kits/erebor/front-gate.glb   # the Front Gate and its valley (#280): scripts/models/blender/erebor_gate.py
 duration: 88
 narration:
   thrush: 0
@@ -37,6 +38,21 @@ beats:
   wall: 0.505
   parley: 0.642
   arrow: 0.784
+# No wall and no pool until the dwarves raise them, course on course; nothing laid down yet and no rope.
+kit:
+  - { t: 0.505, part: sink-wall-lower, amount: 1 }
+  - { t: 0.57, part: sink-wall-lower, amount: 0 }
+  - { t: 0.505, part: sink-breach-low, amount: 1 }
+  - { t: 0.57, part: sink-breach-low, amount: 0 }
+  - { t: 0.555, part: sink-wall-crown, amount: 1 }
+  - { t: 0.625, part: sink-wall-crown, amount: 0 }
+  - { t: 0.555, part: sink-breach-up, amount: 1 }
+  - { t: 0.625, part: sink-breach-up, amount: 0 }
+  - { t: 0.6, part: sink-pool, amount: 1 }
+  - { t: 0.642, part: sink-pool, amount: 0 }
+  - { t: 0, part: sink-rubble, amount: 1 }
+  - { t: 0, part: sink-weapons, amount: 1 }
+  - { t: 0, part: sink-rope, amount: 1 }
 tracks:
   - characterId: roac
     keyframes:
@@ -59,9 +75,9 @@ tracks:
       - { t: 1, x: 3.6, z: -3.4, action: idle }
   - characterId: bilbo
     keyframes:
-      - { t: 0, x: 2.4, z: -4.2, action: idle, thought: { en: That thrush again., es: Otra vez ese zorzal. } }
-      - { t: 0.505, x: 2.4, z: -4.2, action: idle, thought: { en: "A wall, and an army coming. This will not end well.", es: "Un muro, y un ejército en camino. Esto no acabará bien." } }
-      - { t: 0.784, x: 2.6, z: -4, action: idle, thought: { en: Oh no. Not war over gold., es: "Oh, no. No una guerra por oro." } }
+      - { t: 0, x: 2.4, z: -3.6, action: idle, thought: { en: That thrush again., es: Otra vez ese zorzal. } }
+      - { t: 0.505, x: 2.4, z: -3.6, action: idle, thought: { en: "A wall, and an army coming. This will not end well.", es: "Un muro, y un ejército en camino. Esto no acabará bien." } }
+      - { t: 0.784, x: 2.6, z: -3.6, action: idle, thought: { en: Oh no. Not war over gold., es: "Oh, no. No una guerra por oro." } }
   - characterId: bard
     keyframes:
       - { t: 0, x: -11, z: 11, action: walk }
