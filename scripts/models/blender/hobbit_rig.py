@@ -387,7 +387,8 @@ HELD_ONLY = {'instrument': 'play', 'branch': 'fight', 'sword': 'fight', 'flame':
 HELD_EXACT = {'bow': 'fight', 'bow_string': 'fight', 'bow_arrow': 'fight',
               'prop_string': ('idle', 'talk'),   # Thorin's bow at rest: its string is straight (#301)
               # Gandalf's casket at the parley: shut, then open on the stone as he talks (#302)
-              'casket_shut': ('idle', 'walk'), 'casket_open': 'talk', 'casket_stone': 'talk'}
+              'casket_shut': ('idle', 'walk'), 'casket_open': 'talk', 'casket_stone': 'talk',
+              'blanket': 'sit'}   # round Bilbo where he sits alone (#305)
 
 
 def held_only(bone):

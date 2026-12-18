@@ -598,7 +598,8 @@ export interface Beast {
 export const ARMY_SIZES = ['one', 'small', 'medium', 'large'] as const;
 export type ArmySize = (typeof ARMY_SIZES)[number];
 /**
- * `fall`: on reaching the keyframe the army goes down where it stands and stays down (nothing may follow it).
+ * `fall`: on reaching the keyframe the army goes down where it stands and stays down (nothing may follow it):
+ * a person on their back, the head behind the way they face; a creature rolled over, legs up.
  * `sleeping`: one unarmed person asleep on a seat at a table, head on their folded arms (#425).
  */
 export const ARMY_ACTIONS = ['idle', 'walk', 'run', 'fight', 'fall', 'sleeping'] as const;
@@ -615,7 +616,7 @@ export interface ArmyKeyframe {
   action?: ArmyAction;
   /** How far under the ground the figures stand (0 or less): a crowd that has taken to the water. */
   y?: number;
-  /** `sleeping` only: the point the sleeper faces (the table). */
+  /** The point a sleeper faces (the table); for one down from their first keyframe, their head lies toward it. */
   look?: { x: number; z: number };
   /** `sleeping` only: the seat's and the table top's height above the ground. */
   seat?: number;

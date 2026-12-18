@@ -70,6 +70,7 @@ camera:
 # Before the battle: no pallet or arms in Thorin's tent. The Arkenstone lies on the low stone once set down.
 kit:
   - { t: 0, part: sink-after, amount: 1 }
+  - { t: 0, part: sink-blanket, amount: 1 }
   - { t: 0, part: sink-arkenstone, amount: 1 }
   - { t: 0.545, part: sink-arkenstone, amount: 1 }
   - { t: 0.545, part: sink-arkenstone, amount: 0 }

@@ -108,7 +108,15 @@ export function readArmies(C: FactionContext, file: string, v: unknown, ev: Even
           asleep = { look: { x: look.x, z: look.z }, seat: k.seat, table: k.table };
         }
       } else {
-        for (const key of ['look', 'seat', 'table']) if (k[key] !== undefined) C.error(file, `${kw}.${key}: only for \`sleeping\``);
+        // Somebody down from the start lies with their head toward `look`.
+        const look = k.look;
+        const downFromStart = j === 0 && k.action === 'fall';
+        for (const key of ['seat', 'table']) if (k[key] !== undefined) C.error(file, `${kw}.${key}: only for \`sleeping\``);
+        if (look !== undefined) {
+          if (!downFromStart) C.error(file, `${kw}.look: only for \`sleeping\`, or an army down from its first keyframe`);
+          else if (!isObj(look) || typeof look.x !== 'number' || typeof look.z !== 'number') C.error(file, `${kw}.look: { x, z }`);
+          else asleep = { look: { x: look.x, z: look.z } };
+        }
       }
       kfs.push({ t: k.t, x: k.x, z: k.z, ...typeof k.y === 'number' ? { y: k.y } : {}, ...k.action ? { action: k.action as ArmyAction } : {}, ...asleep });
     });

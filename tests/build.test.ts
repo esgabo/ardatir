@@ -719,6 +719,17 @@ describe('the valid fixture', () => {
     expect(arm('      - { t: 0.5, x: -3, z: 2, action: fall }\n      - { t: 0.7, x: -1, z: 1 }\n')).toMatch(/nothing may follow a `fall` keyframe/);
   });
 
+  it('lets an army that is down from the start say which way it lies', () => {
+    const FIRST = '      - { t: 0, x: -3, z: 2 }\n      - { t: 0.5, x: -1, z: 1, action: walk }\n';
+    const arm = (kfs: string) => buildWith([{ file: STAGING, replace: [FIRST, kfs] }]);
+    const down = arm('      - { t: 0, x: -3, z: 2, action: fall, look: { x: 0, z: 0 } }\n');
+    expect(down.errors).toEqual([]);
+    expect(down.details.find((x) => x.id === 'the-party')!.armies![0].keyframes[0]).toMatchObject({ action: 'fall', look: { x: 0, z: 0 } });
+    expect(arm('      - { t: 0, x: -3, z: 2, look: { x: 0, z: 0 } }\n').errors.join('\n')).toMatch(/look: only for `sleeping`, or an army down/);
+    expect(arm('      - { t: 0, x: -3, z: 2 }\n      - { t: 0.5, x: -3, z: 2, action: fall, look: { x: 0, z: 0 } }\n').errors.join('\n')).toMatch(/look: only for `sleeping`, or an army down/);
+    expect(arm('      - { t: 0, x: -3, z: 2, action: fall, look: west }\n').errors.join('\n')).toMatch(/look: \{ x, z \}/);
+  });
+
   it('reads a key\'s `portrait` width for a phone, and leaves a key without one as it was', () => {
     const ok = buildWith([withSet('camera:\n  - { t: 0, x: 0, z: 0, width: 12 }\n  - { t: 0.5, x: -1.5, z: -1, width: 5.4, portrait: 2.8 }\n')]);
     expect(ok.errors).toEqual([]);

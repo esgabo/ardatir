@@ -1,6 +1,6 @@
 """Bilbo Baggins, in two looks: built, rigged, animated and exported.
 
-    blender --background --python scripts/models/blender/bilbo.py -- [--look travel] [--wear mithril] [--holds stone|cup] [--out <glb>] [--blend <path>]
+    blender --background --python scripts/models/blender/bilbo.py -- [--look travel] [--wear mithril] [--holds stone|cup] [--held] [--grieving] [--out <glb>] [--blend <path>]
 
 `home` (the default, the Unexpected Party) writes the source `assets/characters/bilbo/bilbo.blend`
 and the raw export `out/models/bilbo.glb`; `travel` writes `out/models/bilbo-travel.glb` (the
@@ -41,8 +41,9 @@ ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 HOLDS = ARGS[ARGS.index('--holds') + 1] if '--holds' in ARGS else None   # stone, cup
 WEAR = ARGS[ARGS.index('--wear') + 1] if '--wear' in ARGS else None      # mithril
 HELD = '--held' in ARGS       # off his feet in Thorin's hands, kicking (#302)
+GRIEVING = '--grieving' in ARGS   # on his knees by the pallet, then alone under a blanket (#305)
 assert HOLDS in (None, 'stone', 'cup') and WEAR in (None, 'mithril'), (HOLDS, WEAR)
-LOOK = ARGS[ARGS.index('--look') + 1] if '--look' in ARGS else ('travel' if HOLDS or WEAR or HELD else 'home')
+LOOK = ARGS[ARGS.index('--look') + 1] if '--look' in ARGS else ('travel' if HOLDS or WEAR or HELD or GRIEVING else 'home')
 assert LOOK in ('home', 'travel'), LOOK
 HEIGHT = 1.05
 HEAD_SCALE = 0.9
@@ -411,8 +412,99 @@ def pose_held(p, j):
     return pose
 
 
+# --- after the battle (The Hobbit ch. 18): beside Thorin, and afterwards alone --------------------
+
+BLANKET_GREY = lp.material('blanket', '#70736f')     # the camp's (dale.py), which he takes up
+BLANKET_PROFILE = [   # as CLOAK_PROFILE: (z, centre y, half-width, half-depth, front opening)
+    (0.42, 0.030, 0.285, 0.235, 0.38),
+    (0.55, 0.016, 0.285, 0.215, 0.36),
+    (0.68, 0.010, 0.282, 0.200, 0.40),
+    (0.76, 0.008, 0.268, 0.180, 0.48),
+    (0.805, 0.012, 0.195, 0.130, 0.46),
+    (0.835, 0.016, 0.104, 0.090, 0.36),
+]
+KNEE_UP = 0.05          # the knee joint over the ground he kneels on, metres at 1.05 m
+
+
+def blanket_parts():
+    """The blanket wrapped round him, drawn nearly shut in front, on a bone of its own seen only as he sits."""
+    bm = bmesh.new()
+    sides = 14
+    grid = []
+    for i, (z, cy, w, d, a0) in enumerate(BLANKET_PROFILE):
+        row = []
+        for k in range(sides + 1):
+            a = a0 + (2 * math.pi - 2 * a0) * k / sides
+            fold = 1 + (0.05 if i < 3 else 0.02) * math.cos(6 * a)
+            row.append(bm.verts.new(Vector((math.sin(a) * w * fold, cy - math.cos(a) * d * fold, z))))
+        grid.append(row)
+    for r0, r1 in zip(grid, grid[1:]):
+        for k in range(sides):
+            bm.faces.new((r0[k], r0[k + 1], r1[k + 1], r1[k]))
+    return [lp.Part('blanket', lp.solidify(bm, 0.012), BLANKET_GREY, 'blanket')]
+
+
+def kneeling(p, j, lean, bow, hands, turn=0.0):
+    """On both knees, sat back a little, the shins along the ground behind. `hands` is where each
+    wrist rests (metres at 1.05 m), `lean` the back's and `bow` the head's."""
+    s = math.sin(2 * math.pi * p)
+    k = j['hips'].z / 0.47
+    thigh = 20
+    pose = {
+        'hips_loc': (0, 0, (KNEE_UP + 0.2 * math.cos(math.radians(thigh))) * k - j['hips'].z),
+        'spine': (lean * 0.6, 0, 0), 'chest': (lean * 0.4 + 1.2 * s, 0, 0),
+        'neck': (bow * 0.4, 0, 0), 'head': (bow * 0.6, turn, 0),
+        # the travelling cloak falls behind him and lies on the ground over his heels
+        'cloak': (20 - lean, 0, 0), 'cloak_low': (36, 0, 0),
+    }
+    for side, spread in (('L', -5), ('R', 5)):
+        rig._leg(pose, side, -thigh, 90 + thigh, toe=165, spread=spread)
+    for side, at in zip(('L', 'R'), hands):
+        rig.reach(pose, j, f'upper_arm.{side}', f'forearm.{side}', Vector(at) * k,
+                  (1 if side == 'L' else -1, 0.4, -0.4), rig.CLOAK_BONES)
+    return pose
+
+
+def pose_kneel(p, j):
+    """Kneeling, hands clasped before him, his eyes on the pallet."""
+    return kneeling(p, j, 8, 10, ((0.025, -0.15, 0.37), (-0.025, -0.15, 0.385)))
+
+
+def pose_kneel_talk(p, j):
+    """Speaking low from his knees: one hand comes out towards who he speaks to."""
+    s = (1 - math.cos(2 * math.pi * p)) / 2
+    return kneeling(p, j, 10, 6 - 8 * s, ((0.04, -0.14, 0.34), (-0.07, -0.17 - 0.05 * s, 0.37 + 0.03 * s)),
+                    turn=4 * math.sin(2 * math.pi * p))
+
+
+def pose_kneel_bowed(p, j):
+    """Bowed right over, his hands on the edge of the pallet, his face down."""
+    return kneeling(p, j, 38, 30, ((0.075, -0.25, 0.25), (-0.075, -0.25, 0.25)))
+
+
+def pose_weep(p, j):
+    """Sitting alone under the blanket, bowed, a hand to his eyes, his shoulders shaking."""
+    k = j['hips'].z / 0.47
+    sob = max(0.0, math.sin(2 * math.pi * 3 * p))
+    pose = {
+        'spine': (10, 0, 0), 'chest': (8 + 3.5 * sob, 0, 0),
+        'neck': (8 + sob, 0, 0), 'head': (15 + 2 * sob, 0, 5),
+        'cloak': (20, 0, 0), 'cloak_low': (-126, 0, 0),   # folded under him: he sits on it
+    }
+    rig.seat(pose, j, rig.SIT_HIP * k, rig.THIGH_RADIUS * k, bones=rig.CLOAK_BONES)
+    at, turn = rig.placed(pose, j, 'head', rig.CLOAK_BONES)
+    face = at + turn @ (Vector((-0.035, -0.115, 0.035)) * k)
+    rig.reach(pose, j, 'upper_arm.R', 'forearm.R', face, (-1, -0.4, -1), rig.CLOAK_BONES)
+    rig.reach(pose, j, 'upper_arm.L', 'forearm.L', Vector((0.05, -0.13, rig.SIT_HIP + 0.14)) * k,
+              (1, 0.4, -0.2), rig.CLOAK_BONES)
+    return pose
+
+
 def variant_clips(table, joints, bones):
     """A variant keeps only the clips its scene plays (carried.py: each is bytes downloaded)."""
+    if GRIEVING:
+        return {'idle': (3.2, pose_kneel), 'talk': (2.4, pose_kneel_talk), 'hide': (3.0, pose_kneel_bowed),
+                'sit': (3.6, pose_weep)}
     if HOLDS == 'stone':
         # crouched, the hands are down and out where the stone lay; standing, it is before his chest
         def cupped(clip, fn):
@@ -441,6 +533,8 @@ def main():
         name = f'bilbo-{WEAR}'
     elif HELD:
         name = 'bilbo-held'
+    elif GRIEVING:
+        name = 'bilbo-grieving'
     out = Path(ARGS[ARGS.index('--out') + 1]) if '--out' in ARGS else ROOT / 'out' / 'models' / f'{name}.glb'
     out.parent.mkdir(parents=True, exist_ok=True)
 
@@ -448,17 +542,22 @@ def main():
     joints, bones = J, rig.CLOAK_BONES if travel else None
     if HOLDS:
         joints, bones = carried.joints(J), carried.bones(rig.CLOAK_BONES)
+    if GRIEVING:
+        joints = dict(J, blanket=Vector((0, 0, 0.78)), blanket_tip=Vector((0, 0, 0.7)))
+        bones = dict(rig.CLOAK_BONES, blanket=('blanket', 'blanket_tip', 'chest'))
     arm = rig.build_armature('bilbo', joints, bones)
     parts = build_parts()
     if WEAR:
         parts += mail_parts()
     if HOLDS:
         parts += carried.great_cup(joints) if HOLDS == 'cup' else carried.arkenstone(joints)
+    if GRIEVING:
+        parts += blanket_parts()
     mesh = lp.finish('bilbo', parts)
     rig.bind(mesh, arm)
     table = rig.clips(HEIGHT, joints)
     table = rig.with_cloak(table) if travel else table
-    if HOLDS or WEAR or HELD:
+    if HOLDS or WEAR or HELD or GRIEVING:
         table = variant_clips(table, joints, bones)
     made = rig.make_clips(arm, table, joints)
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
