@@ -103,7 +103,7 @@ beforeAll(async () => {
   // What stands and could be walked into: not the ground, nor the parts this scene never shows.
   tile.traverse((o) => {
     const mesh = o as THREE.Mesh;
-    if (mesh.isMesh && !['terrain', 'walk', 'plinth', 'river', 'sink-after'].some((n) => under(o, n)) && !/^(leaf|moss)/.test(material(o))) solid.push(mesh);
+    if (mesh.isMesh && !['terrain', 'walk', 'plinth', 'river', 'sink-after', 'sink-blanket'].some((n) => under(o, n)) && !/^(leaf|moss)/.test(material(o))) solid.push(mesh);
   });
 });
 

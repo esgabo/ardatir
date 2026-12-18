@@ -18,8 +18,9 @@ the tent where Thorin lies.
     sides, and only low tents and footings toward the camera.
   * `cover-tent` is the roof and camera-side walls of Thorin's tent, lifted to see in.
   * `sink-after` is what is only there after the battle: Thorin's pallet, his dented armour and notched
-    axe, a blanket on the sitting stone and two litters for the wounded. `sink-arkenstone` is the white
-    stone on the low stone, with its small light. Both start shown, so each staging keys them.
+    axe and two litters for the wounded. `sink-blanket` is the grey blanket folded on the sitting stone,
+    which Bilbo takes up. `sink-arkenstone` is the white stone on the low stone, with its small light.
+    All three start shown, so each staging keys them.
 
 Everything shared with the other tiles is in `kit.py`.
 """
@@ -509,7 +510,7 @@ def axe():
 
 
 def after():
-    """What is there only after the battle: Thorin's pallet, arms and armour, the blanket, litters."""
+    """What is there only after the battle: Thorin's pallet, arms and armour, litters."""
     bucket = []
     into(bucket)
     (px_, pz), (hx, hz) = PALLET, PALLET_HALF
@@ -524,15 +525,23 @@ def after():
     bl((ax - 0.2, 0.1, az + 0.2), (0.11, 0.1, 0.11), DENTED)                   # the helm, with its crest
     bx((ax - 0.2, 0.19, az + 0.2), (0.03, 0.04, 0.2), GOLD_TRIM, rot=0.9)
     axe()
-    # a blanket folded at the back of the sitting stone, hanging over it
-    sx, sz = SEAT
-    bx((sx - 0.2, SEAT_TOP + 0.005, sz - 0.06), (0.26, 0.022, 0.42), BLANKET_GREY, rot=0.35)
-    bx((sx - 0.34, SEAT_TOP - 0.1, sz - 0.09), (0.03, 0.22, 0.4), BLANKET_GREY, rot=0.35)
     # litters for the wounded, by the west fire
     litter(-3.9, 0.9, 0.25, BLANKET)
     litter(-3.2, 2.9, -0.2, BLANKET_GREY)
     out_of()
     return painted_part('sink-after', bucket)
+
+
+def blanket():
+    """A blanket folded at the back of the sitting stone, hanging over it: `sink-blanket`, a part of
+    its own, since Bilbo takes it up (#305)."""
+    bucket = []
+    into(bucket)
+    sx, sz = SEAT
+    bx((sx - 0.2, SEAT_TOP + 0.005, sz - 0.06), (0.26, 0.022, 0.42), BLANKET_GREY, rot=0.35)
+    bx((sx - 0.34, SEAT_TOP - 0.1, sz - 0.09), (0.03, 0.22, 0.4), BLANKET_GREY, rot=0.35)
+    out_of()
+    return painted_part('sink-blanket', bucket)
 
 
 def flat_stone(x, z, rx, rz, top_h, mat, seed):
@@ -654,7 +663,7 @@ def main():
     out_of()
     ways()
 
-    objs += [walk_object(), painted_part('dale', decor), lp.finish('river', river), lights(), thorins_cover(), after()]
+    objs += [walk_object(), painted_part('dale', decor), lp.finish('river', river), lights(), thorins_cover(), after(), blanket()]
     tris = triangles(objs)
     stone_objs = arkenstone()
     tris += triangles(stone_objs[:1])

@@ -85,9 +85,13 @@ export function armyHeadings(a: Army): ArmyHeadings {
     const dx = ks[n + 1].x - ks[n].x, dz = ks[n + 1].z - ks[n].z;
     segs.push(Math.hypot(dx, dz) > 1e-3 ? Math.atan2(dx, dz) : undefined);
   }
-  // A sleeper faces what it is told to (its table).
+  // A sleeper faces what it is told to (its table). One down from the start turns its back to the look,
+  // so that, tipped over backwards, its head lies toward it, as a character's `lie` does.
   const look = ks[0].look;
-  if (look) { const h = Math.atan2(look.x - ks[0].x, look.z - ks[0].z); return { heads: segs.map(() => h), first: h }; }
+  if (look) {
+    const h = Math.atan2(look.x - ks[0].x, look.z - ks[0].z) + (ks[0].action === 'fall' ? Math.PI : 0);
+    return { heads: segs.map(() => h), first: h };
+  }
   // Never moves: face the tile's centre. A pause before the first march takes that march's heading.
   const first = segs.find((x) => x !== undefined) ?? Math.atan2(-ks[0].x, -ks[0].z);
   let last = first;
@@ -467,6 +471,7 @@ export function createArmies(
   const q = new THREE.Quaternion();
   const e = new THREE.Euler();
   const roll = new THREE.Quaternion();
+  const AXIS_X = new THREE.Vector3(1, 0, 0);
   const AXIS_Z = new THREE.Vector3(0, 0, 1);
   const pos = new THREE.Vector3();
   const scl = new THREE.Vector3();
@@ -515,13 +520,14 @@ export function createArmies(
           }
           const ground = line ?? sampleGround(diorama, x, z);
           const big = b.sleeper ? 1 : (b.army.size === 'one' ? ONE_SCALE : 1) * (b.army.scale ?? 1);
-          // A creature that has fallen is on its back, legs in the air: rolled over its long axis, and lifted
-          // by what the roll puts under the ground.
-          if (s.down > 0) y += b.look.height * 1.25 * big * s.down;
+          // What has fallen is lifted by what turning over puts under the ground. A person lies on their
+          // back (the hem of the cloak flares widest); a creature is rolled over its long axis, legs up.
+          const person = b.look.body === 'foot';
+          if (s.down > 0) y += (person ? b.look.girth * 1.55 * slot.size : b.look.height * 1.25) * big * s.down;
           pos.set(x, ground + y, z);
-          if (b.look.guests) yaw += slot.turn * s.settle;
+          if (b.look.guests) yaw += slot.turn * s.settle * (1 - s.down);
           q.setFromEuler(e.set(0, yaw, 0));
-          if (s.down > 0) q.multiply(roll.setFromAxisAngle(AXIS_Z, Math.PI * s.down));
+          if (s.down > 0) q.multiply(person ? roll.setFromAxisAngle(AXIS_X, -Math.PI / 2 * s.down) : roll.setFromAxisAngle(AXIS_Z, Math.PI * s.down));
           scl.set(slot.size * big, slot.size * big, slot.size * big);
           m4.compose(pos, q, scl);
           b.meshes[1].setMatrixAt(k, m4);
