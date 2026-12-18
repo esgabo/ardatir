@@ -1,7 +1,9 @@
 """The treasure hall under the Lonely Mountain: the lower end of the tunnel, the hoard and the stair
-toward the Front Gate, a whole diorama tile (#278).
+toward the Front Gate, a whole diorama tile (#278); with `--tomb`, the deep chamber where Thorin is
+laid, a second tile in the same stone (#279, below).
 
     blender --background --python scripts/models/blender/erebor_hall.py -- [--out out/models/treasure-hall.glb] [--blend <path>]
+    blender --background --python scripts/models/blender/erebor_hall.py -- --tomb [--out out/models/thorins-tomb.glb] [--blend <path>]
 
 Writes the raw export (default `out/models/treasure-hall.glb`); `npm run model:pack` compresses it
 into `assets/kits/erebor/treasure-hall.glb`, which `bilbo-meets-smaug` and `not-at-home` name as
@@ -28,6 +30,16 @@ What the two scenes change, each a part (they start shown, and a `burn-` part un
   (the white stone), `sink-stonelight` (its small lamp, `fx-lamp-stone`, with nothing drawn),
   `sink-mithril` (the mail shirt, not the stake it hangs on), and
   `sink-daylight` (the pale day at the head of the stair).
+
+The tomb (`--tomb`, packed into `assets/kits/erebor/thorins-tomb.glb`, the `set:` of
+`thorin-is-laid-to-rest`) is our own design from The Hobbit, chapter 18, and that event's scene brief:
+a chamber cut in the same rock, tall at the back and low on the camera's side, with no lid, since the
+whole scene is inside it. A chest tomb on a low two-step dais (`TOMB`), its flat top where Thorin lies
+and a strip of dark stone along its camera side for the sword; a way in climbing out through an arch in
+the north wall; eight-sided pillars against the walls, torches, two iron torch stands, a few chests of
+treasure, and open floor for the mourners. What the scene changes, each a part (they start shown):
+`sink-arkenstone` (on his breast), `sink-stonelight` (its small lamp, `fx-lamp-stone`) and
+`sink-orcrist` (the sword on the tomb).
 
 Everything shared with the other tiles is in `kit.py`.
 """
@@ -296,7 +308,7 @@ def bucket_of(build):
 # --- the hoard's things ---------------------------------------------------------------------------
 
 def coin(x, z, r, mat, seed):
-    y = base_height(x, z)
+    y = kit.ground(x, z)
     cyl((x, y - 0.006, z), r, 0.022 + 0.012 * _hash(x, z, seed), mat, sides=6)
 
 
@@ -331,7 +343,7 @@ def spear(x, y, z, lean, h=1.6):
 
 
 def chest(x, z, a, mat=SHAFT):
-    y = base_height(x, z)
+    y = kit.ground(x, z)
     bx((x, y + 0.17, z), (0.6, 0.3, 0.38), mat, rot=a)
     bx((x, y + 0.34, z), (0.64, 0.06, 0.42), GOLD, rot=a)
     bl((x, y + 0.4, z), (0.24, 0.1, 0.14), GOLD, subdiv=0)
@@ -577,7 +589,278 @@ def child(name, at, parent):
     return m
 
 
+# =================================================================================================
+# Thorin's tomb (--tomb, #279)
+# =================================================================================================
+
+# --- the numbers a staging and the tests stand on (tests/thorinsTomb.test.ts, docs/MODELS.md) ------
+
+TOMB = (0.0, -1.55)                # the middle of the tomb chest
+TOMB_TOP = 0.56                    # its flat top over the chamber floor: where Thorin lies
+TOMB_HALF = (0.95, 0.525)          # half the top slab, along x and z
+LAID = (0.0, -1.75)                # where the staging lays his middle, head to the west
+BREAST = (-0.055, -1.75)            # the Arkenstone, on his breast, under his folded hands: clear of his face
+BREAST_Y = TOMB_TOP + 0.5          # its middle, resting on his hands as the `lie` clip folds them
+SWORD_Z = -1.2                     # Orcrist, on its strip along the camera side of the top
+STRIP_TOP = TOMB_TOP + 0.05
+DOOR_X, DOOR_Z = 2.6, -5.2         # the arched way in, in the north wall
+PASSAGE = [(DOOR_X, -4.6), (DOOR_X, -8.0)]
+DAIS = ((3.6, 2.6, 0.1), (2.8, 1.9, 0.2))   # (width, depth, top) of its two steps, round the tomb
+PILLARS = [(-4.3, -4.95), (-2.2, -4.95), (-0.1, -4.95), (4.55, -4.95), (-4.95, -3.0), (-4.95, -0.6),
+           (-4.95, 1.8)]
+
+TOMB_DARK = lp.material('tomb_dark', '#3a3640', roughness=1.0)
+ELF_STEEL = lp.material('elf_steel', '#e8eef6', roughness=0.3, metallic=0.2)
+_steel = ELF_STEEL.node_tree.nodes.get('Principled BSDF')     # a little light of its own, to read on the dark stone
+_steel.inputs['Emission Color'].default_value = (*lp.srgb('#aebfd4'), 1.0)
+_steel.inputs['Emission Strength'].default_value = 0.08
+HILT_GOLD = lp.material('hilt_gold', '#d0a640', roughness=0.35, metallic=0.5)
+HILT_WRAP = lp.material('hilt_wrap', '#54332a', roughness=0.8)
+
+
+def tomb_sd(x, z):
+    """Signed distance to the chamber and its way in: negative inside, positive in the rock."""
+    return min(_box_sd(x, z, -5.2, 5.2, DOOR_Z, 5.4), polyline_dist(PASSAGE, x, z)[0] - 0.75)
+
+
+def tomb_floor(x, z):
+    return (noise(x * 0.9, z * 0.9, 5) - 0.5) * 0.02
+
+
+def tomb_height(x, z):
+    """The ground, rock included: a cliff at the back, a curb on the camera's side."""
+    return tomb_floor(x, z) + rise(x, z) * smooth(0.0, 0.85, tomb_sd(x, z))
+
+
+def tomb_colour(x, z, seed):
+    j = (_hash(x * 3.3, z * 2.9, seed) - 0.5) * 0.08
+    s = tomb_sd(x, z)
+    n = noise(x * 0.8, z * 0.8, 17)
+    if s > 0.3:
+        c = mix(ROCK_A, ROCK_B, smooth(0.3, 0.75, n))
+        c = mix(c, ROCK_C, 0.45 * noise(x * 1.7, z * 1.7, 19))
+        return clamp_colour(c, j)
+    # dressed flags, laid square: two facets to a slab
+    square = (math.floor(x / 0.7) + math.floor(z / 0.7)) % 2
+    c = mix(FLAG_A, FLAG_B, 0.2 + 0.6 * square + 0.2 * n)
+    # a paler way from the arch to the dais
+    way = polyline_dist([(DOOR_X, DOOR_Z), (DOOR_X, -1.6), (1.8, -1.6)], x, z)[0]
+    c = mix(c, hexc('#8a7f80'), smooth(0.62, 0.42, way))
+    c = mix(c, ROCK_A, smooth(-0.35, 0.3, s))
+    return clamp_colour(c, j)
+
+
+def dais():
+    """Two low steps of cut stone round the tomb: walked on."""
+    into(walk_parts)
+    for (w, d, h), mat in zip(DAIS, (ROCK_1, CARVED)):
+        bx((TOMB[0], (h - 0.04) / 2, -1.6), (w, h + 0.04, d), mat)
+    out_of()
+
+
+def passage_steps():
+    """The way in: steps climbing north out of the chamber; walked on."""
+    into(walk_parts)
+    for k in range(4):
+        z1 = DOOR_Z - 0.1 - 0.35 * k
+        z0 = -HALF if k == 3 else z1 - 0.35
+        h = 0.18 * (k + 1)
+        bx((DOOR_X, h / 2 - 0.05, (z0 + z1) / 2), (1.5, h + 0.1, z1 - z0), CARVED)
+    out_of()
+
+
+def door_arch():
+    """The arch over the way in: two jambs, a stepped lintel and the rock it holds up."""
+    for s in (-1, 1):
+        x = DOOR_X + s * 0.92
+        bx((x, 1.1, DOOR_Z + 0.02), (0.36, 2.2, 0.42), CARVED)
+        bx((x, 0.12, DOOR_Z + 0.04), (0.46, 0.24, 0.52), ROCK_2)
+        bx((DOOR_X + s * 0.6, 2.05, DOOR_Z + 0.02), (0.3, 0.2, 0.38), CARVED)
+    bx((DOOR_X, 2.32, DOOR_Z + 0.02), (2.3, 0.34, 0.46), CARVED)
+    disc_z(DOOR_X, 2.32, DOOR_Z + 0.27, 0.15, HILT_GOLD, sides=4)
+    # the rock the arch holds up: boulders running into the cliff either side
+    for k, (dx, y, r) in enumerate(((-1.15, 2.55, 0.55), (-0.45, 2.8, 0.55), (0.3, 2.75, 0.6), (1.05, 2.6, 0.55),
+                                    (-0.8, 3.15, 0.45), (0.0, 3.2, 0.5), (0.8, 3.1, 0.45))):
+        rock((DOOR_X + dx, y, DOOR_Z - 0.45), r, 70 + k, mat=ROCK_2 if k % 3 == 1 else ROCK_1, moss=False, squash=0.85)
+
+
+def pillars():
+    """Eight-sided pillars against the walls, a square foot and head no wider than need be."""
+    for x, z in PILLARS:
+        bx((x, 0.1, z), (0.62, 0.24, 0.62), ROCK_2)
+        cyl((x, 0.2, z), 0.24, 2.55, CARVED, sides=8)
+        cyl((x, 0.62, z), 0.265, 0.1, ROCK_1, sides=8)
+        cyl((x, 2.3, z), 0.265, 0.1, ROCK_1, sides=8)
+        bx((x, 2.85, z), (0.58, 0.22, 0.58), ROCK_2)
+
+
+def flame(x, y, z, s=1.0):
+    add(lp.cone(P(x, y, z), P(x, y + 0.36 * s, z), 0.085 * s, sides=5), FLAME)
+    add(lp.cone(P(x + 0.04 * s, y, z + 0.03 * s), P(x + 0.06 * s, y + 0.23 * s, z + 0.05 * s), 0.055 * s, sides=4), FLAME)
+
+
+def wall_torches():
+    """Torches in brackets on the two back walls, between the pillars: the hall's own iron."""
+    for x, z, wx, wz in [(v, DOOR_Z + 0.28, v, DOOR_Z) for v in (-3.25, -1.15, 1.0)] + \
+                        [(-4.92, v, -5.2, v) for v in (-1.8, 0.6, 3.1)]:
+        y = 1.6
+        add(lp.cone(P(wx, y - 0.34, wz), P(x, y - 0.08, z), 0.05, sides=4), IRON_OLD)
+        add(lp.cone(P(x, y - 0.46, z), P(x, y + 0.16, z), 0.07, sides=5), SHAFT)
+        bl((x, y + 0.18, z), (0.14, 0.08, 0.14), IRON_OLD, subdiv=0)
+        flame(x, y + 0.24, z)
+
+
+def torch_stands():
+    """Two iron stands on the dais behind the tomb, one at the head and one at the foot."""
+    for s in (-1, 1):
+        x, z, y = TOMB[0] + s * 1.62, -2.7, DAIS[0][2]
+        for k in range(3):
+            a = math.tau * k / 3 + 0.5
+            add(lp.cone(P(x + math.cos(a) * 0.17, y, z + math.sin(a) * 0.17), P(x, y + 0.45, z), 0.035, sides=4), IRON_OLD)
+        cyl((x, y + 0.36, z), 0.035, 0.85, IRON_OLD, sides=6)
+        cyl((x, y + 1.18, z), 0.13, 0.09, IRON_OLD, sides=8)
+        flame(x, y + 1.26, z, 1.15)
+
+
+def panel(x, y, z, face):
+    """A lozenge of gilt set in a face of the tomb: plain geometry, no device of anybody's."""
+    if face == 's':
+        disc_z(x, y, z, 0.085, HILT_GOLD, sides=4)
+    else:
+        cyl((x, y, z), 0.085, 0.03, HILT_GOLD, sides=4, axis='x')
+
+
+def tomb_chest():
+    """The tomb itself: a moulded foot, a carved chest, a flat slab on top, and the dark strip the
+    sword lies on along the side the camera sees."""
+    x, z = TOMB
+    base = DAIS[1][2]
+    bx((x, base + 0.03, z), (2.0, 0.06, 1.12), TOMB_DARK)
+    bx((x, base + 0.17, z), (1.76, 0.24, 0.9), CARVED)
+    bx((x, TOMB_TOP - 0.035, z), (2 * TOMB_HALF[0], 0.07, 2 * TOMB_HALF[1]), CARVED)
+    for k in range(-2, 3):
+        panel(x + k * 0.36, base + 0.17, z + 0.45, 's')
+    for k in (-1, 0, 1):
+        bx((x + 0.89, base + 0.17, z + k * 0.3), (0.03, 0.24, 0.07), ROCK_2)
+    panel(x + 0.89, base + 0.17, z - 0.15, 'e')
+    panel(x + 0.89, base + 0.17, z + 0.15, 'e')
+    for dx in (-1, 1):                                       # corner posts
+        for dz in (-1, 1):
+            bx((x + dx * 0.88, base + 0.17, z + dz * 0.45), (0.1, 0.26, 0.1), ROCK_2)
+    bx((x, (TOMB_TOP + STRIP_TOP) / 2 - 0.005, SWORD_Z), (1.62, STRIP_TOP - TOMB_TOP + 0.01, 0.34), TOMB_DARK)
+
+
+def orcrist():
+    """The elven sword, as Thorin has it in his hand at Rivendell (`carried.py`), lying flat on the
+    tomb: long and leaf-shaped, hilt to the head end. A little larger than in the hand, to be read."""
+    y, z = STRIP_TOP, SWORD_Z
+
+    def build():
+        cyl((-0.455, y + 0.028, z), 0.028, 0.17, HILT_WRAP, sides=6, axis='x')
+        bx((-0.57, y + 0.031, z), (0.07, 0.06, 0.08), HILT_GOLD)
+        bx((-0.34, y + 0.029, z), (0.06, 0.055, 0.3), HILT_GOLD)
+        outline = [(-0.31, -0.042), (0.22, -0.075), (0.45, -0.05), (0.59, 0.0), (0.45, 0.05), (0.22, 0.075),
+                   (-0.31, 0.042)]
+        bm = bmesh.new()
+        face = bm.faces.new([bm.verts.new(P(dx, y + 0.002, z + dz)) for dx, dz in outline])
+        top = bmesh.ops.extrude_face_region(bm, geom=[face])
+        bmesh.ops.translate(bm, vec=(0, 0, 0.03),
+                            verts=[v for v in top['geom'] if isinstance(v, bmesh.types.BMVert)])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        add(bm, ELF_STEEL)
+
+    return lp.finish('sink-orcrist', bucket_of(build))
+
+
+def breast_stone():
+    """The Arkenstone on his breast, as the hall and the camp have it: faceted, white, shining."""
+    def build():
+        add(lp.blob(P(BREAST[0], BREAST_Y, BREAST[1]), (0.105, 0.105, 0.115), subdiv=1,
+                    rotation=Euler((0.3, 0.2, 0.4)).to_matrix()), STONE_LIGHT)
+
+    return lp.finish('sink-arkenstone', bucket_of(build))
+
+
+def open_chest(x, z, a):
+    """A chest standing open, heaped with gold: Bard's share."""
+    y = kit.ground(x, z)
+    bx((x, y + 0.16, z), (0.66, 0.3, 0.42), SHAFT, rot=a)
+    bx((x, y + 0.3, z), (0.7, 0.05, 0.46), HILT_GOLD, rot=a)
+    bl((x, y + 0.33, z), (0.27, 0.13, 0.16), GOLD, subdiv=1)
+    bx((x - math.sin(a) * 0.3, y + 0.48, z - math.cos(a) * 0.3), (0.66, 0.34, 0.07), SHAFT, rot=a)
+    for k, (dx, dz) in enumerate(((-0.14, 0.02), (0.1, -0.05), (0.17, 0.07))):
+        gem(x + dx, y + 0.45, z + dz, 0.05, GEMS[k])
+
+
+def tomb_treasure():
+    open_chest(4.45, -0.7, -0.35)
+    chest(4.55, -1.9, 0.3)
+    chest(-4.5, 4.1, 1.2)
+    rnd = lp.seeded(47)
+    for (cx, cz, r, n) in ((4.45, -1.3, 0.75, 40), (4.3, -3.6, 0.7, 34), (-4.4, 3.5, 0.55, 18)):
+        for k in range(n):
+            a, d = rnd.uniform(0, math.tau), rnd.uniform(0, r) ** 1.0
+            x, z = cx + math.cos(a) * d, cz + math.sin(a) * d
+            if tomb_sd(x, z) > -0.2:
+                continue
+            coin(x, z, rnd.uniform(0.05, 0.08), GOLD if k % 6 else SILVER, k)
+    for k, (x, z) in enumerate(((4.3, -3.7), (4.65, -3.3), (4.05, -3.5))):
+        goblet(x, kit.ground(x, z) - 0.02, z, 1.2 - 0.15 * k, mat=GOLD if k != 1 else SILVER)
+    helm(4.6, kit.ground(4.6, -3.95) - 0.02, -3.95, 0.4, mat=SILVER)
+
+
+def curb_rocks():
+    """Boulders along the camera's curbs, as in the hall."""
+    rnd = lp.seeded(61)
+    n = 0
+    for k in range(200):
+        x, z = rnd.uniform(-6.6, 6.6), rnd.uniform(-2.0, 6.6)
+        if n >= 16 or not (0.55 < tomb_sd(x, z) < 1.5) or x + z < 1.0:
+            continue
+        r = rnd.uniform(0.14, 0.28)
+        rock((x, tomb_height(x, z) + r * 0.15, z), r, 300 + k, mat=ROCK_1 if k % 2 else ROCK_2, moss=False)
+        n += 1
+
+
+def tomb_main():
+    out = Path(ARGS[ARGS.index('--out') + 1]) if '--out' in ARGS else ROOT / 'out' / 'models' / 'thorins-tomb.glb'
+    out.parent.mkdir(parents=True, exist_ok=True)
+    kit.ground = kit.top = tomb_height
+
+    objs = [terrain(tomb_colour, tuned=False), plinth()]
+    dais()
+    passage_steps()
+    door_arch()
+    pillars()
+    wall_torches()
+    torch_stands()
+    tomb_chest()
+    tomb_treasure()
+    curb_rocks()
+    parts = [breast_stone(), orcrist()]
+    decor = lp.finish('thorins-tomb', kit.parts)
+    objs += [walk_object(), decor, *parts]
+    tris = triangles(objs)
+
+    stonelight = empty('sink-stonelight', (BREAST[0], BREAST_Y, BREAST[1]))
+    bpy.context.view_layer.update()
+    marks = [stonelight, child('fx-lamp-stone', (BREAST[0], BREAST_Y + 0.4, BREAST[1] + 0.1), stonelight),
+             empty('fx-lamp-tomb', (0.7, 1.9, -0.5)),        # over the tomb, on the camera's side of the faces
+             empty('fx-fire', (0.0, 2.0, -3.3))]             # one warm light among the torches at the back
+
+    print(f'thorins-tomb: {tris} triangles, {len(kit.parts)} parts')
+    blend = Path(ARGS[ARGS.index('--blend') + 1]) if '--blend' in ARGS else None
+    if blend:
+        bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
+        print(f'wrote {blend}')
+    export(out, objs + marks)
+    print(f'wrote {out}')
+
+
 def main():
+    if '--tomb' in ARGS:
+        tomb_main()
+        return
     out = Path(ARGS[ARGS.index('--out') + 1]) if '--out' in ARGS else ROOT / 'out' / 'models' / 'treasure-hall.glb'
     out.parent.mkdir(parents=True, exist_ok=True)
 

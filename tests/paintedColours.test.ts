@@ -178,6 +178,11 @@ const BEFORE_410: Record<string, Record<string, Rgb>> = {
     plinth: [0.0858, 0.0323, 0.0120],
     terrain: [0.0684, 0.1269, 0.0144],
   },
+  // the tomb (#279), packed as built: the flags untuned as the hall's ground is, the plinth tuned
+  'assets/kits/erebor/thorins-tomb.glb': {
+    plinth: [0.0350, 0.0283, 0.0196],
+    terrain: [0.1307, 0.1102, 0.1330],
+  },
   'assets/kits/erebor/treasure-hall.glb': {
     'cover-hall': [0.0470, 0.0402, 0.0292],
     plinth: [0.0353, 0.0286, 0.0197],
