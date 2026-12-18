@@ -141,6 +141,22 @@ const WET = -0.1;     // the bed below this is under the water
 /** The hollows are walked on: the floor is 0.5 and the banks 0.1; the rock between them is higher. */
 const walkable = (x: number, z: number) => { const y = terrainAt(x, z); return y > 0.05 && y < 0.6; };
 
+describe('standing still', () => {
+  it('nobody stands on a walk key for more than a moment: a figure that stops is idle, not held on a frame of the walk (#461)', () => {
+    const stuck: string[] = [];
+    for (const tr of scene.tracks) {
+      tr.keyframes.forEach((k, i) => {
+        const next = tr.keyframes[i + 1];
+        // (A walk key is how a move is walked into; the idle key follows it at once.)
+        if ((k.action === 'walk' || k.action === 'run') && next && Math.hypot(next.x - k.x, next.z - k.z) < 1e-6 && (next.t - k.t) * scene.durationSeconds > 0.4) {
+          stuck.push(`${tr.characterId} at ${k.t} for ${((next.t - k.t) * scene.durationSeconds).toFixed(1)} s`);
+        }
+      });
+    }
+    expect(stuck).toEqual([]);
+  });
+});
+
 describe('the order of the scene', () => {
   it('cellars: Bilbo comes down from the hall into the cellar, unseen from the first moment to the last', () => {
     expect(onTile(at('bilbo', 0))).toBe(true);

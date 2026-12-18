@@ -12,8 +12,10 @@ import type { EventDetail } from '../src/data/types.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
 import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
 import { parseModel } from '../src/scene/models.ts';
-import { sampleArmy } from '../src/scene/armies.ts';
+import { createArmies, sampleArmy } from '../src/scene/armies.ts';
+import { framingAt, HALF_HEIGHT, onScreen, PHONE_ASPECT, PHONE_CHROME, zoomForShot } from '../src/scene/framing.ts';
 import { kitAt } from '../src/scene/kitState.ts';
+import { lightAt, LIGHTS } from '../src/scene/lighting.ts';
 import { revealAt } from '../src/scene/reveal.ts';
 import { modelAt, onTile, poseHeight, samplePose, unseenAt } from '../src/timeline.ts';
 import { expectInFrame, expectOnPhone, expectReadable } from './helpers/scene.ts';
@@ -81,16 +83,12 @@ describe('the order of the scene', () => {
     }
   });
 
-  it('bundles: the dwarves are bound in the dark, with spiders at them, before the dusk comes up', () => {
-    const keys = scene.light!;
-    const dusk = keys.find((k) => k.t > 0.2 && k.preset === 'dusk')!;
-    const before = keys.filter((k) => k.t < dusk.t).at(-1)!;
-    expect(before.preset, 'night holds up to the dusk').toBe('night');
+  it('bundles: the dwarves are bound in the dark, with spiders at them', () => {
     const gathered = scene.armies!.find((a) => a.size === 'small')!;
     for (const id of DWARVES) {
       expect(hoist(id), `${id} is hoisted once the last fire is out`).toBeGreaterThan(0.26);
       const up = hoist(id) + 0.012;                     // the rise is over
-      expect(up, `${id} is hung while it is still night`).toBeLessThan(dusk.t);
+      expect(lightAt(scene.light, up).background, `${id} is hung at night`).toBe(LIGHTS.night.background);
       const s = sampleArmy(gathered, up);
       expect(apart(at(id, up), s), `spiders at ${id} as the bundle goes up`).toBeLessThan(3.5);
     }
@@ -215,7 +213,8 @@ describe('the file walks clear of the glade’s trees', () => {
 
 // The three fire pits are ground to the kit (their stones and logs are never a `sit` or a wall), so
 // nothing else holds a runner to go round them (#311: Dori ran through one, out and back). A pit is
-// its ring of stones, 0.47 from its middle (scripts/models/blender/mirkwood.py, FIRES).
+// its ring of stones, 0.47 from its middle (scripts/models/blender/mirkwood.py, FIRES): the stones
+// reach about 0.53 and a dwarf's walking foot about 0.16 to a side, so clear is about 0.69 (#461).
 describe('nobody runs through a fire pit', () => {
   const PITS = [[-4.5, -2.4], [-0.1, -2.4], [-0.3, -3.6]] as const;
   it.each(COMPANY)('%s keeps clear of the three rings of stones', (id) => {
@@ -225,10 +224,93 @@ describe('nobody runs through a fire pit', () => {
       if (!p.moving || !onTile(p) || (p.y ?? 0) > 0.5) continue;
       for (const [x, z] of PITS) {
         const d = Math.hypot(p.x - x, p.z - z);
-        if (d < 0.6) hits.push(`${t.toFixed(3)} (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) ${d.toFixed(2)} from (${x}, ${z})`);
+        if (d < 0.69) hits.push(`${t.toFixed(3)} (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) ${d.toFixed(2)} from (${x}, ${z})`);
       }
     }
     expect(hits.slice(0, 3).join('; '), `${id} through a fire pit`).toBe('');
+  });
+});
+
+// The gathering spiders are drawn in code, so `crowding` never asks about them (#461: Dori ran through
+// one as they came in). Read where the site draws each one and hold the running company off them.
+describe('nobody runs through a gathering spider', () => {
+  it('keeps every running figure half a unit from every spider’s middle', () => {
+    const factions = new Map(built.index.factions.map((f) => [f.id, f]));
+    const gathered = scene.armies!.find((a) => a.size === 'small')!;
+    const made = createArmies([gathered], factions, new THREE.Group(), 1, { banners: false });
+    const bodies = made.group.children[0] as THREE.InstancedMesh;
+    const m = new THREE.Matrix4(), middle = new THREE.Vector3(), size = new THREE.Vector3(), turn = new THREE.Quaternion();
+    const hits: string[] = [];
+    for (let i = 0; i <= 8000; i++) {                  // the runs are fast: every 0.000125 of t, from end to end
+      const t = i / 8000;
+      made.update(t, 0);
+      const running = COMPANY.map((id) => ({ id, p: at(id, t) })).filter((f) => f.p.moving && onTile(f.p) && (f.p.y ?? 0) <= 0.5);
+      for (let k = 0; k < bodies.count; k++) {
+        bodies.getMatrixAt(k, m);
+        m.decompose(middle, turn, size);
+        if (size.x === 0) continue;                    // (offstage)
+        for (const f of running) {
+          const d = Math.hypot(f.p.x - middle.x, f.p.z - middle.z);
+          if (d < 0.5) hits.push(`${f.id} at ${t.toFixed(4)} is ${d.toFixed(2)} from a spider`);
+        }
+      }
+    }
+    expect(hits.slice(0, 3).join('; ')).toBe('');
+  });
+});
+
+// The one stroke of the fight that is timed: the spider starts to go over as his blade lands (#461).
+describe('the killing blow', () => {
+  const fall = () => {
+    const ks = scene.armies!.find((a) => a.size === 'one')!.keyframes;
+    return ks[ks.findIndex((k) => k.action === 'fall') - 1].t;      // the spider goes over from here
+  };
+  it('is a stroke of its own, done once, its jab landing as the spider goes over', () => {
+    const ks = track('bilbo').keyframes;
+    const i = ks.findIndex((k, n) => k.once && k.action === 'fight' && ks[n + 1].t > fall());
+    expect(i, 'a `once` fight keyframe that reaches past the fall').toBeGreaterThan(-1);
+    const jab = ks[i].t + 0.25 * (ks[i + 1].t - ks[i].t);          // hobbit_rig.py `pose_fight`: the jab is at a quarter of the clip
+    expect(Math.abs(jab - fall()), `the jab at ${jab.toFixed(4)}, the fall at ${fall()}`).toBeLessThanOrEqual(0.003);
+  });
+  it('leaves no looping fight reaching into the fall', () => {
+    const loops = between(fall() - 0.002, fall() + 0.015).filter((t) => {
+      const ks = track('bilbo').keyframes;
+      const k = [...ks].reverse().find((key) => key.t <= t)!;
+      return at('bilbo', t).action === 'fight' && !k.once;
+    });
+    expect(loops).toEqual([]);
+  });
+});
+
+// #461: Gabriel asked for a closer camera on a phone, so Bilbo naming Sting is plainly seen.
+describe('the phone', () => {
+  const HELD = { sting: [passage('sting') + 0.001, 0.56], bundles: [0.61, passage('rescue') - 0.001] } as const;
+  const bundle = 0.3;                                  // a cocoon's half width, tile units
+  /** The cocoons the left edge of a phone's screen cuts in two at t. */
+  const cut = (t: number) => {
+    const shot = framingAt(scene.camera, t)!;
+    const half = (HALF_HEIGHT * PHONE_ASPECT) / zoomForShot(shot, PHONE_ASPECT);
+    return DWARVES.filter((id) => {
+      if (modelAt(track(id), t) !== COCOON) return false;
+      const p = at(id, t), u = (p.x - shot.x - (p.z - shot.z)) / Math.SQRT2;
+      return u - bundle < -half && u + bundle > -half;
+    });
+  };
+
+  it('is half as close again while Sting is named, with Bilbo whole and toward the middle', () => {
+    for (let t = HELD.sting[0]; t <= HELD.sting[1]; t += 0.001) {
+      const shot = framingAt(scene.camera, t)!;
+      expect(shot.portrait, `t ${t.toFixed(3)}`).toBeLessThanOrEqual(3.7);       // (it was 5.5)
+      const p = at('bilbo', t);
+      expect(onScreen(shot, p.x, p.z, PHONE_ASPECT, 0.3, PHONE_CHROME), `t ${t.toFixed(3)}`).toBe(true);
+      const half = (HALF_HEIGHT * PHONE_ASPECT) / zoomForShot(shot, PHONE_ASPECT);
+      const u = (p.x - shot.x - (p.z - shot.z)) / Math.SQRT2;
+      expect(Math.abs(u) / half, `t ${t.toFixed(3)}: how far from the middle`).toBeLessThan(0.4);
+    }
+  });
+
+  it.each(Object.entries(HELD))('%s: no bundled dwarf is cut by the left edge', (_name, [from, to]) => {
+    for (let t = from; t <= to; t += 0.001) expect(cut(t), `t ${t.toFixed(3)}`).toEqual([]);
   });
 });
 
@@ -285,6 +367,9 @@ describe('nobody the story is about is hidden by a crown', () => {
   it('has crowns to look through', () => { expect(crowns.length).toBeGreaterThan(0); expect(canopy.length).toBeGreaterThan(0); });
   it('the fight: Bilbo and the spider are seen from the moment the lights give way to it', () => {
     expect(unseen([fig('bilbo'), spider], 0.336, 0.42)).toEqual([]);
+  });
+  it('the naming: Bilbo is seen as he names his sword', () => {
+    expect(unseen([fig('bilbo')], passage('sting'), 0.56)).toEqual([]);
   });
   it('the lights: the dwarves are seen as they run at the feast and scatter', () => {
     expect(unseen(DWARVES.map(fig), passage('lights'), 0.262)).toEqual([]);

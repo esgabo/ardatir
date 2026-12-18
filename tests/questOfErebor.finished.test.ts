@@ -26,7 +26,9 @@ const GENERAL: Record<string, GeneralFighting[]> = {
     { who: ['great-goblin'], from: 0.645, to: 0.705, why: 'he rages' },
   ],
   'spiders-of-mirkwood': [
-    { who: ['bilbo'], from: 0.338, to: 0.891, why: 'quick cuts at the webs and the spiders, none timed to anything' },
+    { who: ['bilbo'], from: 0.338, to: 0.393, why: 'he keeps the spider off; the stroke that kills it is its own, `once`' },
+    { who: ['bilbo'], from: 0.77, to: 0.772, why: 'he waves his arm to call the spiders after him' },
+    { who: ['bilbo'], from: 0.882, to: 0.891, why: 'he cuts at the webs when the last cocoon is down' },
     { who: ['balin', 'dwalin', 'fili', 'kili', 'dori', 'nori', 'ori', 'oin', 'gloin', 'bifur', 'bofur', 'bombur'], from: 0.93, to: 0.945,
       why: 'the freed dwarves lay about them' },
   ],
