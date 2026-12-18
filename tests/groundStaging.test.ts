@@ -52,6 +52,7 @@ const WALKED: Record<string, RegExp> = {
   'treasure-hall': /^hall_carved$/,
   'front-gate': /^(gate_path|gate_flag)$/,
   'dale-camp': /^(gate_path|gate_flag|camp_floor)$/,
+  'thorins-tomb': /^(hall_carved|hall_rock)$/,
 };
 const PROPS = /^(pony|hedge|thorn)/;
 
@@ -195,7 +196,9 @@ describe('the kit events on their ground', () => {
           const of = kit.crossing(new THREE.Box3(
             new THREE.Vector3(p.x - half, feet + SKIN, p.z - half),
             new THREE.Vector3(p.x + half, feet + Math.max(0.6 * height(track), SKIN + 0.05), p.z + half),
-          ), goneAt(e, t), kitAt(e.kit, t));
+          ), e.id === 'thorin-is-laid-to-rest' && track.characterId === 'thorin'
+            // The Arkenstone is laid on his breast on purpose (#279; `tests/thorinsTomb.test.ts` holds it on him).
+            ? [...goneAt(e, t), 'sink-arkenstone'] : goneAt(e, t), kitAt(e.kit, t));
           if (!of) continue;
           const key = `${e.id}/${track.characterId}/${p.x.toFixed(1)},${p.z.toFixed(1)}`;
           if (!wrong.has(key)) wrong.set(key, where(e, track, t, of));
@@ -752,6 +755,7 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
   const AWAITING_STAGING = [
     'battle-of-five-armies', // #304
     'thorins-farewell', // #305
+    'thorin-is-laid-to-rest', // #306
   ];
 
   // The list is for what is off pace and nobody has retimed yet. When a staging issue does its event,
