@@ -135,7 +135,7 @@ tracks:
       - { t: 0.5175, x: -0.56, z: -1.35, action: idle, look: { x: -0.65, z: -0.95 } }
       - { t: 0.5235, x: -0.65, z: -0.95, action: talk, look: { x: -1.1, z: 0.05 } }
       - { t: 0.528, x: -0.65, z: -0.95, action: talk, look: { x: -1.1, z: 0.05 } }
-      - { t: 0.534, x: -0.56, z: -1.35, action: walk }
+      - { t: 0.534, x: -0.56, z: -1.35, action: idle }
       - { t: 0.556, x: -0.56, z: -1.35, action: idle, look: { x: -0.65, z: -0.95 } }
       - { t: 0.562, x: -0.65, z: -0.95, action: talk, look: { x: -1.1, z: 0.05 } }
       - { t: 0.5755, x: -0.65, z: -0.95, action: talk, look: { x: -1.1, z: 0.05 } }
@@ -157,7 +157,7 @@ tracks:
       - { t: 0.1356, x: -0.6, z: 2.95, action: walk }
       - { t: 0.1461, x: -0.65, z: 2.3, action: walk }
       - { t: 0.1609, x: -0.85, z: 1.4, action: walk }
-      - { t: 0.1757, x: -0.78, z: 0.48, action: walk }
+      - { t: 0.1757, x: -0.78, z: 0.48, action: idle }
       - { t: 0.18, x: -0.78, z: 0.48, action: talk, look: { x: -1.1, z: -0.3 } }
       - { t: 0.222, x: -0.78, z: 0.48, action: talk, look: { x: -1.1, z: -0.3 } }
       - { t: 0.239, x: -2, z: 0.25, action: idle, look: { x: -1.1, z: -0.7 } }

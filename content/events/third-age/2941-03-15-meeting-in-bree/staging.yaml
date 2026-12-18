@@ -81,7 +81,7 @@ tracks:
   - characterId: gandalf
     keyframes:
       - { t: 0, x: 5.6, z: 0.3, action: walk }
-      - { t: 0.05, x: 2.2, z: 0.3, action: walk }
+      - { t: 0.05, x: 2.2, z: 0.3, action: idle }
       - { t: 0.06, x: 2.2, z: 0.3, action: idle, look: { x: 2.2, z: -6.9 }, thought: { en: "If Sauron wakes the dragon, the North is lost.", es: "Si Sauron despierta al dragón, el Norte está perdido." } }
       - { t: 0.17, x: 2.2, z: 0.3, action: idle, look: { x: 2.2, z: -6.9 } }
       - { t: 0.2, x: 2.2, z: 0.3, action: idle, look: { x: 6.9, z: 0.3 } }
@@ -101,7 +101,7 @@ tracks:
     keyframes:
       - { t: 0, x: 12, z: 0.45, action: idle }
       - { t: 0.12, x: 12, z: 0.45, action: idle }
-      - { t: 0.2617, x: 3.6, z: 0.45, action: walk }
+      - { t: 0.2617, x: 3.6, z: 0.45, action: idle }
       - { t: 0.27, x: 3.6, z: 0.45, action: talk, look: { x: 2.2, z: 0.3 }, thought: { en: "A wizard, here on the road. Perhaps he can help.", es: "Un mago, aquí en el camino. Quizás pueda ayudarme." } }
       - { t: 0.34, x: 3.6, z: 0.45, action: talk, look: { x: 2.2, z: 0.3 }, thought: { en: "Erebor never leaves my thoughts.", es: "Erebor nunca sale de mis pensamientos." } }
       - { t: 0.41, x: 3.6, z: 0.45, action: idle, look: { x: -1.5, z: 0.3 } }
