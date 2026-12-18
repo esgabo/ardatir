@@ -15,7 +15,8 @@
 #     scatter and gather again. In the last dark (0.26) they run for the trees, and the six spiders
 #     that gather under the limbs come on with them. Thorin, who stepped first into the firelight,
 #     is gone and is not on the tile. The crowns over the clearing and the fight (the kit's
-#     `cover-canopy`) lift away as that dark falls (reveal 0.26-0.268, in full dark: the last fire is out).
+#     `cover-canopy`) lift away as night falls (reveal 0.12-0.14), before the dwarves leave the path, so they
+#     are seen running at the fires (#311).
 #   web: in the dark the dwarves are bound: each is hoisted under its knot (a vertical rise,
 #     `becomes` the cocoon) with the spiders at them, all hung by 0.31 while the light is still
 #     night. Bilbo, who dozed apart against his tree, wakes with silk round his legs and fights one
@@ -104,8 +105,8 @@ kit:
   - { t: 0.26, part: burn-fire-c, amount: 0 }
   - { t: 1, part: burn-fire-c, amount: 0 }
 reveal:
-  - { t: 0.26, cover: canopy, amount: 0 }
-  - { t: 0.268, cover: canopy, amount: 1 }
+  - { t: 0.12, cover: canopy, amount: 0 }
+  - { t: 0.14, cover: canopy, amount: 1 }
 narration:
   hunger: 0
   lights: 0.149
@@ -164,6 +165,7 @@ tracks:
       - { t: 0.236, x: -2.6, z: 0.35, action: idle, look: { x: -2.3, z: -2.4 } }
       - { t: 0.2597, x: -4, z: -0.75, action: walk, look: { x: -2.3, z: -2.4 } }
       - { t: 0.26, x: -4, z: -0.75, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2687, x: -3.7, z: -2.4, action: run }
       - { t: 0.2782, x: -3.91, z: -4.2, action: run }
       - { t: 0.2812, x: -3.91, z: -4.2, y: 0, action: idle }
       - { t: 0.2902, x: -3.91, z: -4.2, y: 1.49, action: idle }
@@ -274,12 +276,16 @@ tracks:
       - { t: 0.236, x: 0.6, z: 0.35, action: idle, look: { x: -2.3, z: -2.4 } }
       - { t: 0.2597, x: -0.8, z: -0.75, action: walk, look: { x: -2.3, z: -2.4 } }
       - { t: 0.26, x: -0.8, z: -0.75, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2689, x: 0.6, z: -2.2, action: run }
+      - { t: 0.2751, x: 0.55, z: -3.6, action: run }
       - { t: 0.28, x: -0.12, z: -4.48, action: run }
       - { t: 0.283, x: -0.12, z: -4.48, y: 0, action: idle }
       - { t: 0.292, x: -0.12, z: -4.48, y: 1.34, action: idle }
       - { t: 0.8156, x: -0.12, z: -4.48, y: 1.34, action: idle }
       - { t: 0.8186, x: -0.12, z: -4.48, y: 0, action: idle }
       - { t: 0.8902, x: -0.12, z: -4.48, y: 0, action: idle }
+      - { t: 0.8949, x: 0.55, z: -3.6, action: run }
+      - { t: 0.9001, x: 0.65, z: -2.4, action: run }
       - { t: 0.908, x: -0.32, z: -0.84, action: run, look: { x: -1.6, z: 0.7 } }
       - { t: 0.93, x: -0.32, z: -0.84, action: fight, look: { x: 0.95, z: -2.38 } }
       - { t: 0.945, x: -0.32, z: -0.84, action: idle, look: { x: -1.6, z: 0.7 } }
@@ -301,12 +307,14 @@ tracks:
       - { t: 0.236, x: 1.4, z: 0.35, action: idle, look: { x: -2.3, z: -2.4 } }
       - { t: 0.2597, x: 0, z: -0.75, action: walk, look: { x: -2.3, z: -2.4 } }
       - { t: 0.26, x: 0, z: -0.75, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2708, x: 1.15, z: -2.6, action: run }
       - { t: 0.281, x: 0.83, z: -4.65, action: run }
       - { t: 0.284, x: 0.83, z: -4.65, y: 0, action: idle }
       - { t: 0.293, x: 0.83, z: -4.65, y: 1.31, action: idle }
       - { t: 0.821, x: 0.83, z: -4.65, y: 1.31, action: idle }
       - { t: 0.824, x: 0.83, z: -4.65, y: 0, action: idle }
       - { t: 0.8902, x: 0.83, z: -4.65, y: 0, action: idle }
+      - { t: 0.9, x: 1.3, z: -2.6, action: run }
       - { t: 0.9127, x: 0.25, z: -0.07, action: run, look: { x: -1.6, z: 0.7 } }
       - { t: 0.93, x: 0.25, z: -0.07, action: fight, look: { x: 2.09, z: -0.84 } }
       - { t: 0.945, x: 0.25, z: -0.07, action: idle, look: { x: -1.6, z: 0.7 } }
@@ -327,12 +335,14 @@ tracks:
       - { t: 0.236, x: -2.2, z: 1.05, action: idle, look: { x: -2.3, z: -2.4 } }
       - { t: 0.2597, x: -3.6, z: -0.05, action: walk, look: { x: -2.3, z: -2.4 } }
       - { t: 0.26, x: -3.6, z: -0.05, action: idle, look: { x: -2.3, z: -2.4 } }
+      - { t: 0.2686, x: -3.6, z: -1.7, action: run }
       - { t: 0.2776, x: -4.11, z: -3.34, action: run }
       - { t: 0.2806, x: -4.11, z: -3.34, y: 0, action: idle }
       - { t: 0.2896, x: -4.11, z: -3.34, y: 1.16, action: idle }
       - { t: 0.8714, x: -4.11, z: -3.34, y: 1.16, action: idle }
       - { t: 0.8744, x: -4.11, z: -3.34, y: 0, action: idle }
       - { t: 0.8902, x: -4.11, z: -3.34, y: 0, action: idle }
+      - { t: 0.8951, x: -3.7, z: -2.4, action: run }
       - { t: 0.9115, x: -3.58, z: 1.01, action: run, look: { x: -1.6, z: 0.7 } }
       - { t: 0.93, x: -3.58, z: 1.01, action: fight, look: { x: -5.55, z: 1.32 } }
       - { t: 0.945, x: -3.58, z: 1.01, action: idle, look: { x: -1.6, z: 0.7 } }
@@ -487,6 +497,7 @@ tracks:
       - { t: 0.7517, x: 4.3, z: -2.2, action: run }
       - { t: 0.77, x: 4.3, z: -2.2, action: fight, look: { x: 5.4, z: -3.4 }, thought: { en: "Over here, you lumbering lumps! Come and find me!", es: "¡Aquí, pelmazos patosos! ¡Venid a buscarme!" } }
       - { t: 0.772, x: 4.3, z: -2.2, action: fight, look: { x: 5.4, z: -3.4 } }
+      - { t: 0.7927, x: 0.2, z: -4.25, action: run }
       - { t: 0.8035, x: -2.08, z: -4.99, action: run, thought: { en: "Quick, cut them free!", es: "¡Rápido, a cortar las ataduras!" } }
       - { t: 0.806, x: -2.08, z: -4.99, action: fight, look: { x: -2.01, z: -4.24 } }
       - { t: 0.8095, x: -1.14, z: -5.08, action: run }
@@ -522,7 +533,10 @@ camera:
   - { t: 0.15, x: -0.05, z: 3.35, width: 17.5, portrait: 5.5 }
   - { t: 0.2, x: -0.05, z: 3.35, width: 17.5, portrait: 5.5 }
   - { t: 0.2, x: -1.50, z: 0.35, width: 11, portrait: 3.75 }
-  - { t: 0.285, x: -1.50, z: 0.35, width: 11, portrait: 3.75 }
+  - { t: 0.25, x: -1.50, z: 0.35, width: 11, portrait: 3.75 }
+  # the last darkness: they scatter, and a phone draws back to hold the two who run east (#311)
+  - { t: 0.262, x: -0.80, z: -0.60, width: 11, portrait: 7 }
+  - { t: 0.285, x: -0.80, z: -0.60, width: 11, portrait: 7 }
   - { t: 0.29, x: -2.31, z: -3.28, width: 8, portrait: 4 }
   - { t: 0.304, x: -2.31, z: -3.28, width: 8, portrait: 4 }
   - { t: 0.318, x: 2.10, z: 0.00, width: 6.5, portrait: 4.75 }

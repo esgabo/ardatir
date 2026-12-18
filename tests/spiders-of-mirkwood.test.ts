@@ -146,6 +146,15 @@ describe('the order of the scene', () => {
   });
 });
 
+describe('the last darkness on a phone', () => {
+  it('holds every dwarf while they run for the trees', () => {
+    for (let t = 0.262; t <= 0.285; t += 0.001) {
+      expectOnPhone(scene, t, DWARVES);
+      expectInFrame(scene, t, DWARVES);
+    }
+  });
+});
+
 describe('who is in sight, on a monitor and a phone', () => {
   it.each([
     ['hunger', 0.05, ['balin']],
@@ -204,6 +213,25 @@ describe('the file walks clear of the glade’s trees', () => {
   });
 });
 
+// The three fire pits are ground to the kit (their stones and logs are never a `sit` or a wall), so
+// nothing else holds a runner to go round them (#311: Dori ran through one, out and back). A pit is
+// its ring of stones, 0.47 from its middle (scripts/models/blender/mirkwood.py, FIRES).
+describe('nobody runs through a fire pit', () => {
+  const PITS = [[-4.5, -2.4], [-0.1, -2.4], [-0.3, -3.6]] as const;
+  it.each(COMPANY)('%s keeps clear of the three rings of stones', (id) => {
+    const hits: string[] = [];
+    for (const t of SAMPLES) {
+      const p = at(id, t);
+      if (!p.moving || !onTile(p) || (p.y ?? 0) > 0.5) continue;
+      for (const [x, z] of PITS) {
+        const d = Math.hypot(p.x - x, p.z - z);
+        if (d < 0.6) hits.push(`${t.toFixed(3)} (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) ${d.toFixed(2)} from (${x}, ${z})`);
+      }
+    }
+    expect(hits.slice(0, 3).join('; '), `${id} through a fire pit`).toBe('');
+  });
+});
+
 // ART.md lesson 4: a figure in frame is not a figure seen. The camera looks down the diagonal
 // (1, 1, 1), so a ray from each figure's head and middle towards the camera must meet no crown,
 // whether a crown that stays (`crowns`) or the lid (`cover-canopy`, lifted by the staging's `reveal`).
@@ -257,6 +285,9 @@ describe('nobody the story is about is hidden by a crown', () => {
   it('has crowns to look through', () => { expect(crowns.length).toBeGreaterThan(0); expect(canopy.length).toBeGreaterThan(0); });
   it('the fight: Bilbo and the spider are seen from the moment the lights give way to it', () => {
     expect(unseen([fig('bilbo'), spider], 0.336, 0.42)).toEqual([]);
+  });
+  it('the lights: the dwarves are seen as they run at the feast and scatter', () => {
+    expect(unseen(DWARVES.map(fig), passage('lights'), 0.262)).toEqual([]);
   });
   it('the binding: the dwarves are seen from the clearing as they are hoisted', () => {
     expect(unseen(DWARVES.map(fig), 0.276, 0.3)).toEqual([]);
