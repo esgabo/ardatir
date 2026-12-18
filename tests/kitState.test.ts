@@ -1,5 +1,6 @@
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { BURN_LIGHT, BURN_REACH, fireLightAt, kitAt, sinkFade } from '../src/scene/kitState';
+import { BURN_LIGHT, BURN_REACH, fireLightAt, kitAt, SINK_TILT, sinkFade, sinkMatrix } from '../src/scene/kitState';
 
 describe('kitAt', () => {
   const keys = [
@@ -97,5 +98,28 @@ describe('fireLightAt', () => {
     }
     // The hearth still burns at the end, and pulls with its own strength.
     expect(last).toBeCloseTo((3 * -4 + BURN_LIGHT * 6) / (3 + BURN_LIGHT), 6);
+  });
+});
+
+describe('sinkMatrix', () => {
+  const pivot = new THREE.Vector3(2, 0.5, -3);
+  const to = (amount: number, x: number, y: number, z: number) =>
+    new THREE.Vector3(x, y, z).applyMatrix4(sinkMatrix('sink-wall-lower', pivot, 0.8, amount));
+
+  it('leaves a part where it was built at 0', () => {
+    expect(to(0, 3, 1.3, -2).distanceTo(new THREE.Vector3(3, 1.3, -2))).toBeLessThan(1e-9);
+  });
+
+  it('takes its foot down by its height and leans it about that foot at 1', () => {
+    expect(to(1, 2, 0.5, -3).distanceTo(new THREE.Vector3(2, -0.3, -3))).toBeLessThan(1e-9);
+    // a point straight above the foot tips by the tilt
+    const up = to(1, 2, 1.5, -3).sub(to(1, 2, 0.5, -3));
+    expect(up.angleTo(new THREE.Vector3(0, 1, 0))).toBeCloseTo(SINK_TILT, 9);
+  });
+
+  it('leans each part its own way, the same every time', () => {
+    const lean = (name: string) => new THREE.Vector3(0, 1, 0).applyMatrix4(sinkMatrix(name, new THREE.Vector3(), 0, 1));
+    expect(lean('sink-breach-low').distanceTo(lean('sink-breach-low'))).toBe(0);
+    expect(lean('sink-breach-low').distanceTo(lean('sink-wall-lower'))).toBeGreaterThan(0.01);
   });
 });
