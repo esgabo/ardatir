@@ -10,6 +10,7 @@ import { buildContent } from '../scripts/content/build.ts';
 import { MODEL_BUDGETS } from '../scripts/content/models.ts';
 import { GAIT_PACE } from '../src/scene/modelClips.ts';
 import { instantiate } from '../src/scene/models.ts';
+import type { PoseAction } from '../src/data/types.ts';
 import { loadCharacter, posedBy, type Vertex } from './helpers/model.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -391,6 +392,58 @@ describe('his fire', () => {
       expect(end(1).distanceTo(end(0))).toBeLessThan(0.02);
     });
   });
+
+  // The site cross-fades from one clip to the next by blending the bones (actionMix), and a fire
+  // half faded in is drawn: every clip that hides it must still hold it at the mouth (#440).
+  it('stays at his mouth, and no longer than it is, all through a fade', async () => {
+    const instance = instantiate(await smaug, units(1));
+    const parts: { mesh: THREE.SkinnedMesh; fire: number[]; jaw: number[] }[] = [];
+    instance.object.traverse((o) => {
+      const mesh = o as THREE.SkinnedMesh;
+      if (!mesh.isSkinnedMesh) return;
+      const index = mesh.geometry.getAttribute('skinIndex'), weight = mesh.geometry.getAttribute('skinWeight');
+      const part = { mesh, fire: [] as number[], jaw: [] as number[] };
+      for (let i = 0; i < weight.count; i++) {
+        const k = [0, 1, 2, 3].reduce((a, b) => (weight.getComponent(i, b) > weight.getComponent(i, a) ? b : a));
+        const bone = mesh.skeleton.bones[index.getComponent(i, k)]!.name;
+        if (bone.startsWith('flame')) part.fire.push(i);
+        if (bone === 'jaw') part.jaw.push(i);
+      }
+      parts.push(part);
+    });
+    const at = (mesh: THREE.SkinnedMesh, i: number) => mesh.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(mesh.matrixWorld);
+    const length = new Map((await smaug).clips.map((c) => [c.name, c.duration]));
+    /** How near the mouth the fire starts and how far from it it gets, in tile units. */
+    const posed = (...layers: [clip: string, phase: number, w: number][]) => {
+      instance.play(layers.map(([clip, f, w]) => ({ action: clip as PoseAction, seconds: f * length.get(clip)!, w })));
+      instance.object.updateMatrixWorld(true);
+      for (const { mesh } of parts) mesh.skeleton.update();
+      const jaw = new THREE.Box3().setFromPoints(parts.flatMap((p) => p.jaw.map((i) => at(p.mesh, i))));
+      const mouth = centre(jaw);
+      const fire = parts.flatMap((p) => p.fire.map((i) => at(p.mesh, i)));
+      return { near: Math.min(...fire.map((v) => jaw.distanceToPoint(v))), far: Math.max(...fire.map((v) => v.distanceTo(mouth))) };
+    };
+    const full = Math.max(...MOMENTS.map((f) => posed(['fly-fire', f, 1]).far));
+    let worst = { far: 0, near: 0, where: '' };
+    const hold = (where: string, { near, far }: { near: number; far: number }) => {
+      if (far > worst.far) worst = { ...worst, far, where };
+      worst.near = Math.max(worst.near, near);
+    };
+    const eighths = MOMENTS.filter((_, i) => i % 2 === 0);
+    const others = CLIPS.filter((c) => c !== 'fly-fire');
+    for (const [a, b] of [...others.map((c) => ['fly-fire', c]), ...others.filter((c) => c !== 'fight').map((c) => ['fight', c])]) {
+      for (const fa of eighths) {
+        for (const fb of eighths) {
+          for (const w of [0.1, 0.5, 0.9]) hold(`${a} ${fa} at ${w} with ${b} ${fb}`, posed([a!, fa, w], [b!, fb, 1 - w]));
+        }
+      }
+    }
+    // and between the keys of `fight` itself, where its fire comes and goes
+    for (let i = 0; i < 400; i++) hold(`fight ${i / 400}`, posed(['fight', i / 400, 1]));
+    expect(worst.far, `longest, ${worst.where}`).toBeLessThan(full + 0.3);
+    expect(worst.near, 'from the mouth').toBeLessThan(0.3);
+    instance.dispose();
+  }, 30_000);
 
   // GLTFLoader gives a mesh one material, but three allows a list: that must not stop a figure loading.
   it('is told apart even on a mesh with a list of materials', () => {
