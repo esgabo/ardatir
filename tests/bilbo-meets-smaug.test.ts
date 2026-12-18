@@ -452,14 +452,17 @@ describe('the flight up the tunnel', () => {
       return box.getSize(new THREE.Vector3()).length();
     };
     const full = Math.max(...everyClock(scene).map(([, s]) => size(0.452, s)), size(0.885, scene.durationSeconds));
-    const whooshes = scene.sound!.filter((c) => c.cue === 'whoosh' && c.t > thrush()).map((c) => c.t);
-    expect(whooshes.length).toBe(2);
+    // Every burst is heard as it comes out: one in the hall, two up the tunnel.
+    const whooshes = scene.sound!.filter((c) => c.cue === 'whoosh').map((c) => c.t);
+    expect(whooshes.filter((t) => t < thrush()).length, 'in the hall').toBe(1);
+    expect(whooshes.filter((t) => t > thrush()).length, 'after Bilbo').toBe(2);
     for (const [name, seconds] of everyClock(scene)) {
       // out in full: in the hall as he rages, and twice up the tunnel after Bilbo
       for (const t of [0.451, 0.455, 0.885, 0.916]) expect(size(t, seconds), `${name}: fire at ${t}`).toBeGreaterThan(0.85 * full);
       // and not before each burst, nor between the two
       for (const t of [0.4435, 0.8705, 0.901]) expect(size(t, seconds), `${name}: no fire at ${t}`).toBeLessThan(0.1 * full);
       for (const t of whooshes) {
+        expect(action('smaug', t), `${name}: Smaug is breathing at the whoosh ${t}`).toBe('fight');
         const out = size(t, seconds);
         expect(out, `${name}: the fire is coming out at the whoosh ${t}`).toBeGreaterThan(0.02 * full);
         expect(out, `${name}: not yet full at ${t}`).toBeLessThan(0.6 * full);

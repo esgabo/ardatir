@@ -536,16 +536,19 @@ def flowers(cx, cz, rx, rz, n, seed, colours):
         bl((x, y + 0.17, z), (r, r * 0.7, r), FLOWER[c], subdiv=0)
 
 
-def tufts(n, seed, keep):
-    """Scattered blades of grass wherever `keep(x, z)` says they may stand."""
+def tufts(n, seed, keep, bare=()):
+    """Scattered blades of grass wherever `keep(x, z)` says they may stand. A tuft within 0.1 of a
+    spot in `bare` is left out, its random numbers drawn all the same, so no other tuft moves."""
     rnd = lp.seeded(seed)
     for k in range(n):
         x, z = rnd.uniform(-HALF + 0.2, HALF - 0.2), rnd.uniform(-HALF + 0.2, HALF - 0.2)
         if not keep(x, z):
             continue
         y = top(x, z)
-        add(lp.cone(P(x, y - 0.02, z), P(x + rnd.uniform(-0.05, 0.05), y + rnd.uniform(0.12, 0.22), z), 0.06, sides=3),
-            LEAF_LIGHT if k % 2 else GOLD_GRASS)
+        tip = P(x + rnd.uniform(-0.05, 0.05), y + rnd.uniform(0.12, 0.22), z)
+        if any(math.dist((x, z), p) < 0.1 for p in bare):
+            continue
+        add(lp.cone(P(x, y - 0.02, z), tip, 0.06, sides=3), LEAF_LIGHT if k % 2 else GOLD_GRASS)
 
 
 def hedge(pts, seed):

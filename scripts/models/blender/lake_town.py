@@ -820,7 +820,9 @@ def shore_things():
         camp_spots = [c[:2] for c in CAMP + SHELTERS]
         if land_sd(x, z) < -0.8 and not any(math.dist((x, z), p) < 0.9 for p in KEEP + camp_spots):
             tree(x, z, size=1.1 - 0.1 * (k % 3), kind='willow' if k % 2 else 'poplar', seed=k)
-    tufts(120, 6, lambda x, z: land_sd(x, z) < -1.3 and not any(math.dist((x, z), p) < 0.3 for p in KEEP))
+    # one left out: from the camera it stood right behind Bard's head by the fire, a spike on their hair (#312)
+    tufts(120, 6, lambda x, z: land_sd(x, z) < -1.3 and not any(math.dist((x, z), p) < 0.3 for p in KEEP),
+          bare=((-5.65, 1.6),))
     # reeds standing in the shallows along the shore
     for k in range(30):
         x, z = rnd.uniform(-HALF + 0.2, 5.5), rnd.uniform(-HALF + 0.2, HALF - 0.2)
