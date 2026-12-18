@@ -826,16 +826,25 @@ export function buildContent(contentDir: string): BuildResult {
         if (!isObj(k) || typeof k.t !== 'number' || typeof k.x !== 'number' || typeof k.z !== 'number') { R.error(sf, `${what}: needs t, x, z`); return; }
         if (k.t < lt || k.t < 0 || k.t > 1) R.error(sf, `${what}: t must rise from 0 to 1`);
         lt = k.t;
-        keys(sf, k, ['t', 'x', 'z', 'y', 'action', 'thought', 'look', 'unseen'], what);
+        keys(sf, k, ['t', 'x', 'z', 'y', 'bank', 'pitch', 'action', 'thought', 'look', 'unseen'], what);
         // How high above the ground they stand here: on a log, a bench, a doorstep (types.ts).
         // A tile is 14 units across and a hobbit about one tall, so anything past a few units is
         // a typo, not a balcony.
         let y: number | undefined;
         if (k.y !== undefined) {
           // A flier may dive further, out of sight under a lake (#299): the slab is not much deeper.
-          const low = k.action === 'fly' ? -6 : -1;
-          if (typeof k.y !== 'number' || !(k.y >= low && k.y <= 4)) R.error(sf, `${what}.y: expected a height in tile units, -1 to 4 (-6 where it flies)`);
+          // And a flier, breathing or not, may go well over the roofs.
+          const low = k.action === 'fly' ? -6 : -1, high = k.action === 'fly' || k.action === 'fight' ? 8 : 4;
+          if (typeof k.y !== 'number' || !(k.y >= low && k.y <= high)) R.error(sf, `${what}.y: expected a height in tile units, -1 to 4 (-6 to 8 where it flies)`);
           else if (k.y !== 0) y = k.y;
+        }
+        // How far a flier is tipped (types.ts). Level is left out, as `y` 0 is.
+        const tipped: { bank?: number; pitch?: number } = {};
+        for (const [key, most] of [['bank', 180], ['pitch', 80]] as const) {
+          const v = k[key];
+          if (v === undefined) continue;
+          if (typeof v !== 'number' || !(Math.abs(v) <= most)) R.error(sf, `${what}.${key}: expected degrees, -${most} to ${most}`);
+          else if (v !== 0) tipped[key] = v;
         }
         // Where they face from here on: a point on the tile, not an angle, so nobody has to know
         // which way the compass runs in a diorama.
@@ -850,12 +859,14 @@ export function buildContent(contentDir: string): BuildResult {
         if (k.action !== undefined && !(TRACK_ACTIONS as readonly unknown[]).includes(k.action)) {
           R.error(sf, `${what}.action: unknown action ${JSON.stringify(k.action)}; one of ${TRACK_ACTIONS.join(', ')}`);
         }
-        kfs.push({ t: k.t, x: k.x, z: k.z, ...y !== undefined ? { y } : {}, ...k.action ? { action: k.action as Keyframe['action'] } : {}, ...look ? { look } : {}, ...typeof k.unseen === 'boolean' ? { unseen: k.unseen } : {}, ...k.thought ? { thought: text(sf, k.thought, `${what}.thought`) } : {} });
+        kfs.push({ t: k.t, x: k.x, z: k.z, ...y !== undefined ? { y } : {}, ...tipped, ...k.action ? { action: k.action as Keyframe['action'] } : {}, ...look ? { look } : {}, ...typeof k.unseen === 'boolean' ? { unseen: k.unseen } : {}, ...k.thought ? { thought: text(sf, k.thought, `${what}.thought`) } : {} });
         // Only the keyframe a move goes to says it flies, so one that leaves the air without
         // saying so would walk, or run, down through it.
         const from = kfs.at(-2), to = kfs.at(-1)!;
         // A "fight" come to from a flight is up there too, breathing, and may be flown on to (#440).
         const up = (j: number) => kfs[j]?.action === 'fly' || flownFight(kfs, j);
+        // Tipped over on the ground it would be through it.
+        if ((to.bank || to.pitch) && !up(kfs.length - 1)) R.error(sf, `${what}: \`bank\` and \`pitch\` are for a figure in the air: a "fly" keyframe, or a "fight" one come to from it`);
         if (up(kfs.length - 2) && (from!.y ?? 0) > 0 && !up(kfs.length - 1) && Math.hypot(to.x - from!.x, to.z - from!.z) > 1e-3) {
           R.error(sf, `${what}: walks or runs down from the air; a move leaving a "fly" keyframe (or a "fight" one in the air) above the ground ends on one (land with a "fly" keyframe where it comes down)`);
         }

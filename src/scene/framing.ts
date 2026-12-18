@@ -37,6 +37,9 @@ export const GROUND_UP = Math.sqrt(2 / 3);
  */
 export const HEADROOM = 2 * GROUND_UP;
 
+/** How high above the ground the camera aims on a tile with a `set`: the shot's x and z are seen at this height. */
+export const SET_LOOK = 0.9;
+
 /** The frustum the stage builds at zoom 1: half-height 9, half-width 9 × aspect (dioramaStage.resize). */
 export const HALF_HEIGHT = 9;
 

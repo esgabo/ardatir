@@ -12,15 +12,16 @@ import * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { Army, EventDetail, Track } from '../src/data/types.ts';
-import { armyHeadings, sampleArmy } from '../src/scene/armies.ts';
-import { framingAt, HALF_HEIGHT, PHONE_ASPECT, PHONE_CHROME, zoomForShot } from '../src/scene/framing.ts';
+import { armyHeadings, armyHeight, sampleArmy } from '../src/scene/armies.ts';
+import { turnTo } from '../src/scene/attitude.ts';
+import { framingAt, HALF_HEIGHT, PHONE_ASPECT, PHONE_CHROME, SET_LOOK, zoomForShot } from '../src/scene/framing.ts';
 import { gradeFor, graded } from '../src/scene/grade.ts';
 import { heightField } from '../src/scene/ground.ts';
 import { kitAt } from '../src/scene/kitState.ts';
 import { lightAt } from '../src/scene/lighting.ts';
 import { instantiate, parseModel, type Model } from '../src/scene/models.ts';
 import { FIGURE_HEIGHT, sitY } from '../src/scene/seats.ts';
-import { headingAt, modelAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
+import { attitudeAt, headingAt, modelAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
 import { faces, loadCharacter, posedBy } from './helpers/model.ts';
 import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable, expectSeated } from './helpers/scene.ts';
 
@@ -40,7 +41,11 @@ const QUARTERS = ['nw', 'n', 'ne', 'w', 'e', 'hall'];
 const BLACK = 'data/models/characters/bard/bard-black-arrow.glb';
 
 const MONITOR = 1.6;
-const SCREENS = [MONITOR, PHONE_ASPECT];
+/** The stage on a 1280×800 window: the sidebar takes 380 of the width. */
+const DESK = 900 / 800;
+const SCREENS = [MONITOR, DESK, PHONE_ASPECT];
+/** How far down the caption starts, on that desktop and on a 390×844 phone. */
+const CAPTION = { desk: 0.72, phone: 0.7 };
 const SAMPLES = Array.from({ length: 2001 }, (_, i) => i / 2000);
 const D = scene.durationSeconds;
 const passage = (id: string) => scene.narration.find((n) => n.id === id)!.t;
@@ -81,27 +86,80 @@ function screen(p: THREE.Vector3, t: number, aspect: number) {
   const zoom = zoomForShot(shot, aspect);
   const halfAcross = (HALF_HEIGHT * aspect) / zoom, halfUp = HALF_HEIGHT / zoom;
   const dx = p.x - shot.x, dz = p.z - shot.z;
-  const u = (dx - dz) / Math.SQRT2, v = -(dx + dz) / Math.sqrt(6) + p.y * Math.sqrt(2 / 3);
+  const u = (dx - dz) / Math.SQRT2, v = -(dx + dz) / Math.sqrt(6) + (p.y - SET_LOOK) * Math.sqrt(2 / 3);
   return { across: u / halfAcross, down: 0.5 - v / (2 * halfUp) };
 }
 
 const poses = new Map<string, THREE.Vector3[]>();
 /** A figure's body (never its fire) as it stands on the tile at t, through a whole beat of its clip. */
 function body(id: string, t: number): THREE.Vector3[] {
-  const p = at(id, t), h = heading(id, t), drawn = FIGURE_HEIGHT * scaleOf(id);
-  const feet = poseHeight(p, ground), file = fileOf(id, t);
+  const p = at(id, t), drawn = FIGURE_HEIGHT * scaleOf(id), file = fileOf(id, t);
   const model = models.get(file)!;
   const clip = model.clips.some((c) => c.name === p.action) ? p.action : 'idle';
   const key = `${file} ${clip}`;
   if (!poses.has(key)) {
     poses.set(key, [0, 0.25, 0.5, 0.75].flatMap((f) => posedBy(model, clip, f).all.filter((v) => !v.bone.startsWith('flame')).map((v) => v.p.clone())));
   }
-  const c = Math.cos(h), s = Math.sin(h);
-  return poses.get(key)!.map((q) => new THREE.Vector3(p.x + drawn * (q.x * c + q.z * s), feet + drawn * q.y, p.z + drawn * (q.z * c - q.x * s)));
+  const to = placement(id, t);
+  return poses.get(key)!.map((q) => q.clone().multiplyScalar(drawn).applyMatrix4(to));
+}
+
+/** Where a figure stands, its heading and its tip in the air, as one matrix: as the stage places it. */
+function placement(id: string, t: number): THREE.Matrix4 {
+  const p = at(id, t), figure = new THREE.Object3D();
+  figure.position.set(p.x, poseHeight(p, ground), p.z);
+  turnTo(figure, heading(id, t), attitudeAt(track(id), t), FIGURE_HEIGHT * scaleOf(id));
+  figure.updateMatrix();
+  return figure.matrix;
 }
 
 /** What of Smaug can be seen at t: nothing off the tile (the stage hides him), nothing under the lake. */
 const seen = (t: number) => (onTile(at('smaug', t)) ? body('smaug', t).filter((p) => p.y > WATER) : []);
+
+const EL = (35 * Math.PI) / 180;
+/** Towards the camera, which never turns. */
+const EYE = new THREE.Vector3(Math.cos(EL) / Math.SQRT2, Math.sin(EL), Math.cos(EL) / Math.SQRT2);
+/** The patch's colour (scripts/models/blender/smaug.py, `BARE`). */
+const BARE = '#7d5a50';
+
+/** The parts of the kit that have gone under by t. */
+const gone = (t: number) => new Set([...kitAt(scene.kit, t)].filter(([part, a]) => part.startsWith('sink-') && a >= 0.99).map(([part]) => part));
+
+/** The kit's standing meshes: what hides a figure, or what it flies or wades into; `flames` adds its fires. */
+function solids(t: number, flames = false): THREE.Mesh[] {
+  const out: THREE.Mesh[] = [], under = gone(t);
+  tile.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    for (let q: THREE.Object3D | null = o; q; q = q.parent) if (under.has(q.name) || /^(plinth|walk|terrain)$/.test(q.name)) return;
+    const material = (o.material as THREE.Material).name;
+    if (material.startsWith('glow') && !(flames && material.startsWith('glow-fire'))) return;
+    out.push(o);
+  });
+  return out;
+}
+
+const roofs = new Map<string, ReturnType<typeof heightField>>();
+/** The top of whatever stands over (x, z) at t: a roof, a beam, a mast. */
+function over(t: number): (x: number, z: number) => number {
+  const key = [...gone(t)].sort().join();
+  if (!roofs.has(key)) roofs.set(key, heightField(...solids(t)));
+  const top = roofs.get(key)!;
+  return (x, z) => top(x, z) ?? -Infinity;
+}
+
+/** Smaug's faces, posed by `clip` at `f` of its length and placed as at t. */
+function dragon(t: number, clip: string, f: number) {
+  const model = models.get('smaug')!, drawn = FIGURE_HEIGHT * scaleOf('smaug'), to = placement('smaug', t);
+  const key = `${clip} ${f}`;
+  if (!skins.has(key)) skins.set(key, posedBy(model, clip, f).all);
+  const all = skins.get(key)!;
+  const v = all.map((q) => q.p.clone().multiplyScalar(drawn).applyMatrix4(to));
+  const tris = faces(model).map(([i, j, k]) => new THREE.Triangle(v[i], v[j], v[k]));
+  const bare = faces(model).flatMap(([i], n) => (`#${all[i].color.getHexString()}` === BARE ? [n] : []));
+  return { v, all, tris, bare };
+}
+const skins = new Map<string, ReturnType<typeof posedBy>['all']>();
+const PHASES = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875];
 
 /** Smaug is inside the screen, clear of a phone's title bar and caption. */
 function expectWhole(t: number) {
@@ -113,8 +171,8 @@ function expectWhole(t: number) {
     const top = Math.min(...s.map((q) => q.down)), foot = Math.max(...s.map((q) => q.down));
     const where = `at ${t.toFixed(3)} on ${aspect.toFixed(2)}: across ${across.toFixed(2)}, ${top.toFixed(2)} to ${foot.toFixed(2)} down`;
     expect(across, where).toBeLessThanOrEqual(1);
-    expect(top, where).toBeGreaterThanOrEqual(aspect === MONITOR ? 0 : PHONE_CHROME.top);
-    expect(foot, where).toBeLessThanOrEqual(aspect === MONITOR ? 1 : 1 - PHONE_CHROME.bottom);
+    expect(top, where).toBeGreaterThanOrEqual(aspect === PHONE_ASPECT ? PHONE_CHROME.top : 0);
+    expect(foot, where).toBeLessThanOrEqual(aspect === PHONE_ASPECT ? 1 - PHONE_CHROME.bottom : 1);
   }
 }
 
@@ -148,7 +206,8 @@ describe('the dragon on the screen', () => {
   });
 
   it('is whole again as he wheels low, and as he shoots up and falls, until the lake has him', () => {
-    for (let t = passage('arrow'); t < 1; t += 0.004) if (seen(t).length) expectWhole(t);
+    // but for the push-in on his breast as the arrow strikes
+    for (let t = passage('arrow'); t < 1; t += 0.004) if (seen(t).length && (t < LOOSE || t > passage('fall'))) expectWhole(t);
   });
 
   it('comes onto the tile and leaves it only above the top of both screens', () => {
@@ -279,30 +338,25 @@ describe('the black arrow', () => {
     expect(loose).toBeGreaterThan(passage('arrow'));
     expect(loose).toBeLessThan(passage('fall'));
 
-    const b = at('bard', loose), s = at('smaug', loose), h = heading('smaug', loose);
+    const b = at('bard', loose), s = at('smaug', loose);
     const toBard = { x: b.x - s.x, z: b.z - s.z };
     const off = Math.hypot(toBard.x, toBard.z);
     expect(off, 'within bowshot').toBeLessThan(4.5);
-    // Smaug's left is toward Bard: he wheels past with that side of his breast to him.
-    expect((toBard.x * Math.cos(h) - toBard.z * Math.sin(h)) / off).toBeGreaterThan(0.6);
     // and Bard faces him
     const face = heading('bard', loose);
     expect((-toBard.x * Math.sin(face) - toBard.z * Math.cos(face)) / off).toBeGreaterThan(0.9);
   });
 
   it('is seen to be loosed: no wing of the dragon hangs between Bard and the eye', () => {
-    const EL = (35 * Math.PI) / 180;
-    const eye = new THREE.Vector3(Math.cos(EL) / Math.SQRT2, Math.sin(EL), Math.cos(EL) / Math.SQRT2);
     const model = models.get('smaug')!, tris = faces(model);
     for (const t of during(passage('arrow') + 0.13, 0.822).filter((_, i) => i % 4 === 0)) {
-      const b = at('bard', t), s = at('smaug', t), h = heading('smaug', t), drawn = FIGURE_HEIGHT * scaleOf('smaug');
-      const feet = poseHeight(s, ground), c = Math.cos(h), n = Math.sin(h);
+      const b = at('bard', t), drawn = FIGURE_HEIGHT * scaleOf('smaug'), to = placement('smaug', t);
       const tall = FIGURE_HEIGHT * scaleOf('bard'), stand = poseHeight(b, ground);
       // his whole height and the width of the drawn bow, as the screen has it
       const points = [0.15, 0.4, 0.65, 0.95].flatMap((up) => [-0.35, 0, 0.35].map((u) => new THREE.Vector3(b.x + u / Math.SQRT2, stand + up * tall, b.z - u / Math.SQRT2)));
-      const ray = new THREE.Ray(points[0], eye), hit = new THREE.Vector3();
+      const ray = new THREE.Ray(points[0], EYE), hit = new THREE.Vector3();
       for (const f of [0, 0.25, 0.5, 0.75]) {
-        const v = posedBy(model, 'fly', f).all.map((q) => new THREE.Vector3(s.x + drawn * (q.p.x * c + q.p.z * n), feet + drawn * q.p.y, s.z + drawn * (q.p.z * c - q.p.x * n)));
+        const v = posedBy(model, 'fly', f).all.map((q) => q.p.clone().multiplyScalar(drawn).applyMatrix4(to));
         const covered = points.filter((p) => { ray.origin.copy(p); return tris.some(([i, j, k]) => ray.intersectTriangle(v[i], v[j], v[k], false, hit) !== null); });
         expect(covered.length, `at ${t.toFixed(3)}, ${f}`).toBe(0);
       }
@@ -312,7 +366,7 @@ describe('the black arrow', () => {
 
 describe('the fall', () => {
   const height = (t: number) => poseHeight(at('smaug', t), ground);
-  it('shoots him up spouting, turns him over and puts him into the pool, under the lake', () => {
+  it('shoots him up spouting and puts him into the pool, under the lake', () => {
     const hit = passage('fall');
     const up = during(hit, 1).reduce((a, b) => (height(b) > height(a) ? b : a), hit);
     expect(height(up)).toBeGreaterThan(height(hit) + 1.5);
@@ -352,8 +406,7 @@ describe('the figures', () => {
   /** Whether anything of the kit still standing is between a point and the camera. */
   function blocked(p: THREE.Vector3, t: number): string | undefined {
     const gone = new Set([...kitAt(scene.kit, t)].filter(([, a]) => a >= 0.99).map(([part]) => part));
-    const EL = (35 * Math.PI) / 180;
-    const ray = new THREE.Raycaster(p, new THREE.Vector3(Math.cos(EL) / Math.SQRT2, Math.sin(EL), Math.cos(EL) / Math.SQRT2));
+    const ray = new THREE.Raycaster(p, EYE);
     const solid: THREE.Mesh[] = [];
     tile.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
@@ -377,7 +430,6 @@ describe('the figures', () => {
     });
 
   it('crowd nobody: the company of one kind keeps apart from the named and from each other', () => {
-    const DRY = -0.5;
     for (const t of during(0, 1).filter((_, i) => i % 4 === 0)) {
       const all = [
         ...armies().map((a, i) => ({ id: `man ${i}`, ...crowd(a, t) })),
@@ -385,7 +437,6 @@ describe('the figures', () => {
       ].filter((f) => onTile(f));
       for (let i = 0; i < all.length; i++) {
         for (let j = i + 1; j < all.length; j++) {
-          if ((all[i].y < DRY) !== (all[j].y < DRY)) continue;
           expect(Math.hypot(all[i].x - all[j].x, all[i].z - all[j].z), `${all[i].id} and ${all[j].id} at ${t}`).toBeGreaterThan(0.42);
         }
       }
@@ -395,5 +446,168 @@ describe('the figures', () => {
   it('can be read muted and stand in nobody', () => {
     expectReadable(scene);
     expectNoCrowding(scene, undefined, ground);
+  });
+});
+
+// --- what the review of PR 455 found -----------------------------------------------------------------
+
+/** When the black arrow has left the string (the `fight` clip), and when it is home. */
+const LOOSE = 0.8125;
+const HIT = LOOSE + 0.008;
+
+describe('the bare patch, as the arrow flies and lands', () => {
+  /** The patch at t: the share of it the eye has, past himself and the town, and how big it is drawn. */
+  function patch(t: number, f: number) {
+    const d = dragon(t, action('smaug', t), f);
+    const town = solids(t, true), caster = new THREE.Raycaster(), ray = new THREE.Ray(), hit = new THREE.Vector3(), n = new THREE.Vector3();
+    const shown = d.bare.filter((i) => {
+      if (d.tris[i].getNormal(n).dot(EYE) <= 0) return false;
+      ray.set(d.tris[i].getMidpoint(new THREE.Vector3()).addScaledVector(EYE, 0.02), EYE);
+      if (d.tris.some((o, j) => j !== i && ray.intersectTriangle(o.a, o.b, o.c, false, hit) !== null)) return false;
+      caster.set(ray.origin, EYE);
+      return caster.intersectObjects(town, false).length === 0;
+    });
+    return { d, share: shown.length / d.bare.length, points: shown.flatMap((i) => [d.tris[i].a, d.tris[i].b, d.tris[i].c]) };
+  }
+
+  it('is turned to the camera and seen, at every beat of his wings', () => {
+    for (const t of [LOOSE - 0.012, LOOSE - 0.006, LOOSE, LOOSE + 0.004, HIT]) {
+      for (const f of PHASES) expect(patch(t, f).share, `at ${t.toFixed(3)}, ${f}`).toBeGreaterThan(0.6);
+    }
+  });
+
+  /** How big the patch is drawn at t, in pixels, after checking it is on screen above the caption. */
+  function drawn(t: number, aspect: number, wide: number, tall: number, caption: number): number {
+    const { points } = patch(t, 0.25);
+    const where = `at ${t.toFixed(3)} on ${wide}×${tall}`;
+    expect(points.length, `the patch is seen at all ${where}`).toBeGreaterThan(0);
+    const s = points.map((p) => screen(p, t, aspect));
+    expect(Math.max(...s.map((q) => Math.abs(q.across))), where).toBeLessThan(0.9);
+    expect(Math.min(...s.map((q) => q.down)), where).toBeGreaterThan(0.1);
+    expect(Math.max(...s.map((q) => q.down)), `above the caption ${where}`).toBeLessThan(caption);
+    const width = ((Math.max(...s.map((q) => q.across)) - Math.min(...s.map((q) => q.across))) * wide) / 2;
+    const height = (Math.max(...s.map((q) => q.down)) - Math.min(...s.map((q) => q.down))) * tall;
+    return Math.hypot(width, height);
+  }
+
+  it('is on screen with Bard, whole and above the caption, as he looses', () => {
+    expect(drawn(LOOSE, DESK, 900, 800, CAPTION.desk)).toBeGreaterThan(18);
+    expect(drawn(LOOSE, PHONE_ASPECT, 390, 844, CAPTION.phone)).toBeGreaterThan(9);
+    const b = at('bard', LOOSE), stand = poseHeight(b, ground), tall = FIGURE_HEIGHT * scaleOf('bard');
+    for (const [aspect, caption] of [[DESK, CAPTION.desk], [PHONE_ASPECT, CAPTION.phone]]) {
+      const s = [stand, stand + tall].map((y) => screen(new THREE.Vector3(b.x, y, b.z), LOOSE, aspect));
+      for (const q of s) {
+        expect(Math.abs(q.across)).toBeLessThan(0.92);
+        expect(q.down).toBeGreaterThan(0.1);
+        expect(q.down, `Bard is above the caption on ${aspect.toFixed(2)}`).toBeLessThan(caption);
+      }
+    }
+  });
+
+  it('fills the eye as the arrow strikes it: the shot closes on it, on a monitor and on a phone', () => {
+    expect(drawn(HIT, DESK, 900, 800, CAPTION.desk)).toBeGreaterThan(38);
+    expect(drawn(HIT, PHONE_ASPECT, 390, 844, CAPTION.phone)).toBeGreaterThan(20);
+  });
+
+  it('faces Bard, with nothing of the dragon between his bow and it', () => {
+    for (const t of [LOOSE, HIT]) {
+      const d = dragon(t, action('smaug', t), 0.25);
+      const b = at('bard', LOOSE);
+      const bow = new THREE.Vector3(b.x, poseHeight(b, ground) + 0.8 * FIGURE_HEIGHT * scaleOf('bard'), b.z);
+      const ray = new THREE.Ray(), hit = new THREE.Vector3(), n = new THREE.Vector3();
+      const open = d.bare.filter((i) => {
+        const mid = d.tris[i].getMidpoint(new THREE.Vector3());
+        const to = bow.clone().sub(mid).normalize();
+        if (d.tris[i].getNormal(n).dot(to) <= 0) return false;
+        ray.set(mid.addScaledVector(to, 0.02), to);
+        return !d.tris.some((o, j) => j !== i && ray.intersectTriangle(o.a, o.b, o.c, false, hit) !== null);
+      });
+      expect(open.length / d.bare.length, `at ${t.toFixed(3)}`).toBeGreaterThan(0.5);
+    }
+  });
+});
+
+describe('the fire on the town', () => {
+  it('is on each quarter as it catches', () => {
+    for (const q of QUARTERS) {
+      const part = tile.getObjectByName(`burn-${q}`)!;
+      const houses = new THREE.Box3();
+      part.traverse((o) => { if (o instanceof THREE.Mesh && !(o.material as THREE.Material).name.startsWith('glow')) houses.union(new THREE.Box3().setFromObject(o)); });
+      const catches = first((t) => amount(`burn-${q}`, t) > 0);
+      let nearest = Infinity;
+      for (const t of during(catches - 0.015, catches + 0.005)) {
+        if (action('smaug', t) !== 'fly-fire') continue;
+        const d = dragon(t, 'fly-fire', 0);
+        for (let i = 0; i < d.v.length; i++) if (d.all[i].bone.startsWith('flame')) nearest = Math.min(nearest, houses.distanceToPoint(d.v[i]));
+      }
+      expect(nearest, `the flame is this far from ${q} as it catches at ${catches.toFixed(3)}`).toBeLessThan(0.3);
+    }
+  });
+});
+
+describe('the dragon over the roofs', () => {
+  it('is never inside one, before the lake takes him', { timeout: 60000 }, () => {
+    // until he folds up and drops into the open pool
+    for (let t = 0; t < passage('fall') + 0.03; t += 0.004) {
+      if (!onTile(at('smaug', t))) continue;
+      const v = body('smaug', t), top = over(t);
+      const inside = v.filter((p) => p.y > WATER && p.y < top(p.x, p.z) - 0.05).length;
+      expect(inside / v.length, `of him is under a roof at ${t.toFixed(3)}`).toBeLessThan(0.002);
+    }
+  });
+
+  it('turns without whipping round', () => {
+    const step = 1 / 4000;
+    for (let t = 0; t < 1; t += step) {
+      const there = (u: number) => onTile(at('smaug', u)) && poseHeight(at('smaug', u), ground) > WATER;
+      if (!there(t) || !there(t + step)) continue;
+      const turn = Math.atan2(Math.sin(heading('smaug', t + step) - heading('smaug', t)), Math.cos(heading('smaug', t + step) - heading('smaug', t)));
+      expect((Math.abs(turn) * 180) / Math.PI / (step * D), `degrees a second at ${t.toFixed(4)}`).toBeLessThan(180);
+    }
+  });
+
+  it('is not cut off by the side of a phone as he climbs away', () => {
+    for (let t = passage('fire'); t < passage('arrow') && seen(t).length; t += 0.004) {
+      for (const aspect of SCREENS) {
+        const across = seen(t).map((p) => screen(p, t, aspect)).filter((q) => q.down >= 0).map((q) => Math.abs(q.across));
+        expect(Math.max(0, ...across), `at ${t.toFixed(3)} on ${aspect.toFixed(2)}`).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it('turns over as he falls', () => {
+    const under = first((t) => t > passage('fall') && Math.max(...body('smaug', t).map((p) => p.y)) < WATER);
+    const falling = during(passage('fall'), under).filter((t) => Math.abs(attitudeAt(track('smaug'), t).bank) > 150);
+    expect(falling.length * 0.0005 * D, 'seconds on his back').toBeGreaterThan(0.4);
+  });
+});
+
+describe('the townsfolk and the kit', () => {
+  const height = (a: Army, t: number) => { const s = crowd(a, t); return armyHeight(a, t, ground) ?? ground(s.x, s.z); };
+
+  it('go off the quay without dropping in a frame, or sinking through its planks', () => {
+    const frame = 1 / (60 * D);
+    for (const [n, a] of armies().entries()) {
+      for (let t = 0; t + frame < 1; t += frame) {
+        expect(Math.abs(height(a, t + frame) - height(a, t)), `man ${n} at ${t.toFixed(4)}`).toBeLessThan(0.12);
+        const s = crowd(a, t);
+        if (height(a, t) < ground(s.x, s.z) - 0.05) expect(ground(s.x, s.z), `man ${n} is under the planks at ${t.toFixed(4)}`).toBeLessThan(0.1);
+      }
+    }
+  });
+
+  it('keep out of its houses, piles and beams', () => {
+    for (const t of during(0, 1).filter((_, i) => i % 4 === 0)) {
+      for (const [n, a] of armies().entries()) {
+        const s = crowd(a, t);
+        if (!onTile(s)) continue;
+        const feet = height(a, t);
+        // jumping down off the quay he is beside its planks for a moment, never under them
+        const jumping = Math.abs(height(a, t + 0.001) - feet) > 0.01;
+        for (const [dx, dz] of jumping ? [[0, 0]] : [[0, 0], [0.12, 0], [-0.12, 0], [0, 0.12], [0, -0.12]]) {
+          expect(over(t)(s.x + dx, s.z + dz), `man ${n} has something through him at ${t.toFixed(3)} (${(s.x + dx).toFixed(2)}, ${(s.z + dz).toFixed(2)})`).toBeLessThan(feet + 0.2);
+        }
+      }
+    }
   });
 });

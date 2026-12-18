@@ -505,6 +505,14 @@ export interface Keyframe {
    */
   y?: number;
   /**
+   * How far a figure in the air is tipped, in degrees, eased between keyframes like `y`; level
+   * where a keyframe says nothing. `bank` rolls it about its own length (positive: its left side
+   * up; 180 is on its back), `pitch` lifts its nose (negative: a dive). Only on a figure aloft,
+   * and never carried to a rider.
+   */
+  bank?: number;
+  pitch?: number;
+  /**
    * What the figure does from here. A figure moving between keyframes walks, or runs or flies if
    * the keyframe it is going to says `run` or `fly`; seated at both ends it is carried, and stays
    * seated (a dwarf on an eagle's back).

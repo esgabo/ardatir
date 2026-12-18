@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { Army, EventDetail, Faction } from '../src/data/types';
-import { armyHeadings, createArmies, sampleArmy } from '../src/scene/armies';
+import { armyHeadings, armyHeight, createArmies, sampleArmy } from '../src/scene/armies';
 import { readArmies } from '../scripts/content/factions';
 import { groundHeight } from '../src/scene/diorama';
 import { createDioramaStage } from '../src/scene/dioramaStage';
@@ -269,6 +269,15 @@ describe('an army keyframe\'s `y`', () => {
     expect(sampleArmy(wading, 0.8).y).toBeCloseTo(-0.9);
   });
 
+  it('is reached in a straight line, so nobody drops where a quay stops', () => {
+    const quay = (x: number) => (x <= 1 ? 0.5 : 0);
+    const off: Army = { ...wading, keyframes: [{ t: 0, x: 1, z: 0 }, { t: 1, x: 2, z: 0, y: -0.9 }] };
+    expect(armyHeight(off, 0.5, quay)).toBeCloseTo(-0.2);
+    expect(armyHeight(off, 1, quay)).toBeCloseTo(-0.9);
+    // on a move that stays on the ground, it is the ground under its feet
+    expect(armyHeight({ ...wading, keyframes: [{ t: 0, x: 1, z: 0 }, { t: 1, x: 2, z: 0 }] }, 0.5, quay)).toBeUndefined();
+  });
+
   it('stands the figure that far under the ground', () => {
     const armies = createArmies([wading], factions, new THREE.Group(), 1, { banners: false });
     armies.update(0.8, 0);
@@ -461,40 +470,6 @@ describe("an army on a kit", () => {
     }
     // The tile is not level there, or this would prove nothing.
     expect(Math.max(...heights) - Math.min(...heights)).toBeGreaterThan(0.1);
-  });
-});
-
-// A crowd can stand lower than the ground under it: in the lake, up to the shoulders (#299).
-describe('an army keyframe\'s `y`', () => {
-  const wading: Army = { faction: 'goblins', size: 'one', unarmed: true, keyframes: [
-    { t: 0, x: 0, z: 0 }, { t: 0.4, x: 0, z: 0 }, { t: 0.6, x: 2, z: 0, y: -0.9 },
-  ] };
-
-  it('is eased along the move, and is the ground where it says nothing', () => {
-    expect(sampleArmy(wading, 0.4).y).toBe(0);
-    expect(sampleArmy(wading, 0.5).y).toBeCloseTo(-0.45);
-    expect(sampleArmy(wading, 0.8).y).toBeCloseTo(-0.9);
-  });
-
-  it('stands the figure that far under the ground', () => {
-    const armies = createArmies([wading], factions, new THREE.Group(), 1, { banners: false });
-    armies.update(0.8, 0);
-    const m = new THREE.Matrix4(), at = new THREE.Vector3();
-    for (const mesh of meshesOf(armies.group).figures) {
-      mesh.getMatrixAt(0, m);
-      expect(at.setFromMatrixPosition(m).y).toBeCloseTo(-0.9);
-    }
-  });
-
-  it('is read by the build, which only lets a crowd go down', () => {
-    const errors: string[] = [];
-    const C = { error: (_f: string, m: string) => errors.push(m), warn: () => {}, keys: () => {} };
-    const read = (y: unknown) => readArmies(C as never, 'x', [{ faction: 'goblins', size: 'one', keyframes: [{ t: 0, x: 0, z: 0, y }] }], {} as never, new Set(['goblins']));
-    expect(read(-0.9)![0].keyframes[0].y).toBe(-0.9);
-    expect(errors).toEqual([]);
-    read(0.5);
-    read('deep');
-    expect(errors).toHaveLength(2);
   });
 });
 
