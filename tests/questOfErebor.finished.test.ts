@@ -6,16 +6,42 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkAnimated } from '../scripts/content/animated.ts';
 import { buildContent } from '../scripts/content/build.ts';
-import { expectNoCrowding, expectReadable } from './helpers/scene.ts';
+import { expectNoCrowding, expectNoTiedLoops, expectReadable, type GeneralFighting } from './helpers/scene.ts';
 
 const FINISHED = [
   'unexpected-party', 'bilbo-runs-to-the-green-dragon', 'roast-mutton', 'guests-of-beorn', 'yule-at-beorns',
   'elrond-reads-the-moon-letters', 'return-to-rivendell', 'meeting-in-bree', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'rescued-by-the-eagles', 'spiders-of-mirkwood', 'prisoners-of-the-elvenking', 'barrels-out-of-bond', 'welcome-at-lake-town', 'the-secret-door', 'not-at-home', 'bilbo-meets-smaug', 'death-of-smaug',
 ];
 
+/**
+ * The standing `fight`s with no moment in them, which may loop (#458). Everything else that strikes
+ * is `once`, a keyframe a stroke: see docs/ART.md, "A moment in a clip is done `once`".
+ */
+const GENERAL: Record<string, GeneralFighting[]> = {
+  'roast-mutton': [{ who: ['william', 'bert', 'tom', 'thorin'], from: 0.45, to: 0.84, cues: ['thud'],
+    why: 'the trolls grab and bag the dwarves and Thorin lays about with his branch; the thuds are sacks coming down' }],
+  'captured-in-goblin-town': [
+    { who: ['gandalf'], from: 0.272, to: 0.395, why: 'he keeps goblins off at the cave mouth' },
+    { who: ['great-goblin'], from: 0.645, to: 0.705, why: 'he rages' },
+  ],
+  'spiders-of-mirkwood': [
+    { who: ['bilbo'], from: 0.338, to: 0.891, why: 'quick cuts at the webs and the spiders, none timed to anything' },
+    { who: ['balin', 'dwalin', 'fili', 'kili', 'dori', 'nori', 'ori', 'oin', 'gloin', 'bifur', 'bofur', 'bombur'], from: 0.93, to: 0.945,
+      why: 'the freed dwarves lay about them' },
+  ],
+  'the-secret-door': [{ who: ['thorin', 'gloin'], from: 0.87, to: 0.962, cues: ['door', 'rumble'],
+    why: 'the key turned in the lock and the long heave at the leaf; the sounds are the leaf giving way' }],
+  'death-of-smaug': [{ who: ['bard'], from: 0.33, to: 0.47, cues: ['whoosh', 'splash'],
+    why: 'he shoots arrow after arrow; what is heard is the dragon passing and people leaping into the lake' }],
+};
+
 const root = path.resolve(import.meta.dirname, '..');
 const built = buildContent(path.join(root, 'content'));
 const modelOf = (id: string) => built.index.characters.find((c) => c.id === id)?.model;
+
+it('lists general fighting only for finished events', () => {
+  for (const id of Object.keys(GENERAL)) expect(FINISHED).toContain(id);
+});
 
 describe.each(FINISHED)('%s is finished but for its recordings', (id) => {
   const detail = built.details.find((d) => d.id === id)!;
@@ -32,4 +58,5 @@ describe.each(FINISHED)('%s is finished but for its recordings', (id) => {
 
   it('can be read muted', () => expectReadable(detail));
   it('has nobody standing in anybody', () => expectNoCrowding(detail));
+  it('ties no moment to a looping clip', () => expectNoTiedLoops(detail, GENERAL[id]));
 });

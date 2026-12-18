@@ -498,9 +498,9 @@ tracks:
       - { t: 0.272, x: 6.36, z: 5.56, action: fight, look: { x: 1, z: 0.7 } }
       - { t: 0.31, x: 6.36, z: 5.56, action: fight, look: { x: 1.4, z: 0.9 } }
       - { t: 0.395, x: 6.36, z: 5.56, action: idle, look: { x: 1, z: 0.7 } }
-      - { t: 0.404, x: 6.36, z: 5.56, action: fight, look: { x: 1, z: 0.7 } }
-      - { t: 0.411, x: 6.36, z: 5.56, action: fight, look: { x: 1, z: 0.7 } }
-      - { t: 0.4155, x: 6.36, z: 5.56, action: idle, look: { x: 2.4, z: 1.6 }, thought: { en: "Time to follow them down, unseen.", es: "Es hora de seguirlos hacia abajo sin que me vean." } }
+      # one stroke of the staff, done `once` (#458): down a quarter of the way through, as the flash is lit
+      - { t: 0.404, x: 6.36, z: 5.56, action: fight, once: true, look: { x: 1, z: 0.7 } }
+      - { t: 0.4165, x: 6.36, z: 5.56, action: idle, look: { x: 2.4, z: 1.6 }, thought: { en: "Time to follow them down, unseen.", es: "Es hora de seguirlos hacia abajo sin que me vean." } }
       - { t: 0.4469, x: 2.4, z: 1.6, action: run }
       - { t: 0.4562, x: 1, z: 0.7, action: run }
       - { t: 0.4678, x: -0.6, z: -0.6, action: run }

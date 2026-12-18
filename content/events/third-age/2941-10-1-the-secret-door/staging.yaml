@@ -74,20 +74,22 @@ kit:
   - { t: 0.3559, part: sink-pick-gloin, amount: 1 }
   - { t: 0.47, part: sink-pick-gloin, amount: 1 }
   - { t: 0.47, part: sink-pick-gloin, amount: 0 }
+# Each blow of the picks and knock of the snail is one `once` stroke (#458), so it lands at the same `t`
+# on every clock: a pick meets the rock 0.71 of the way through its stroke, the snail the stone half way.
 sound:   # a pick on the rock, the snail on the stone, the flake, and the door: each seen being made
-  - { t: 0.3778, cue: crack, gain: 0.6 }
-  - { t: 0.397, cue: crack, gain: 0.6 }
+  - { t: 0.3822, cue: crack, gain: 0.6 }
+  - { t: 0.3992, cue: crack, gain: 0.6 }
   - { t: 0.4162, cue: crack, gain: 0.6 }
-  - { t: 0.4353, cue: crack, gain: 0.6 }
-  - { t: 0.4545, cue: crack, gain: 0.6 }
-  - { t: 0.6192, cue: knock, gain: 0.5 }
-  - { t: 0.6301, cue: knock, gain: 0.5 }
-  - { t: 0.6411, cue: knock, gain: 0.5 }
-  - { t: 0.6521, cue: knock, gain: 0.5 }
-  - { t: 0.6630, cue: knock, gain: 0.5 }
-  - { t: 0.6740, cue: knock, gain: 0.5 }
-  - { t: 0.6849, cue: knock, gain: 0.5 }
-  - { t: 0.6959, cue: knock, gain: 0.5 }
+  - { t: 0.4331, cue: crack, gain: 0.6 }
+  - { t: 0.4501, cue: crack, gain: 0.6 }
+  - { t: 0.6224, cue: knock, gain: 0.5 }
+  - { t: 0.6332, cue: knock, gain: 0.5 }
+  - { t: 0.6439, cue: knock, gain: 0.5 }
+  - { t: 0.6547, cue: knock, gain: 0.5 }
+  - { t: 0.6654, cue: knock, gain: 0.5 }
+  - { t: 0.6762, cue: knock, gain: 0.5 }
+  - { t: 0.6869, cue: knock, gain: 0.5 }
+  - { t: 0.6977, cue: knock, gain: 0.5 }
   - { t: 0.723, cue: crack, gain: 0.9 }
   - { t: 0.945, cue: door }
   - { t: 0.956, cue: rumble, gain: 0.7 }
@@ -174,8 +176,11 @@ tracks:
       - { t: 0.0713, x: 0.3, z: -3.3, action: idle, look: { x: 0.3, z: -5 } }
       - { t: 0.348, x: 0.3, z: -3.3, action: idle }
       - { t: 0.3651, x: -0.6, z: -4.05, action: idle, look: { x: -0.6, z: -5 } }
-      - { t: 0.3701, x: -0.6, z: -4.05, action: fight, look: { x: -0.6, z: -5 } }
-      - { t: 0.4, x: -0.6, z: -4.05, action: fight, look: { x: -0.6, z: -5 }, thought: { en: "Open, curse you. Open.", es: "Ábrete, maldita. Ábrete." } }
+      - { t: 0.3701, x: -0.6, z: -4.05, action: fight, once: true, look: { x: -0.6, z: -5 } }
+      - { t: 0.3871, x: -0.6, z: -4.05, action: fight, once: true }
+      - { t: 0.4041, x: -0.6, z: -4.05, action: fight, once: true, thought: { en: "Open, curse you. Open.", es: "Ábrete, maldita. Ábrete." } }
+      - { t: 0.421, x: -0.6, z: -4.05, action: fight, once: true }
+      - { t: 0.438, x: -0.6, z: -4.05, action: fight, once: true }
       - { t: 0.455, x: -0.6, z: -4.05, action: idle }
       - { t: 0.47, x: -0.6, z: -4.05, action: idle }
       - { t: 0.472, x: -0.6, z: -4.05, action: idle }
@@ -221,7 +226,11 @@ tracks:
       - { t: 0.2, x: -2.4, z: -3.75, action: idle, look: { x: -2.4, z: -5 }, thought: { en: "The wall, the stone... it has to be here.", es: "La pared, la piedra... tiene que ser aquí." } }
       - { t: 0.348, x: -2.4, z: -3.75, action: idle }
       - { t: 0.3524, x: -2.4, z: -4.05, action: idle, look: { x: -2.4, z: -5 } }
-      - { t: 0.3574, x: -2.4, z: -4.05, action: fight, look: { x: -2.4, z: -5 } }
+      - { t: 0.3701, x: -2.4, z: -4.05, action: fight, once: true, look: { x: -2.4, z: -5 } }
+      - { t: 0.3871, x: -2.4, z: -4.05, action: fight, once: true }
+      - { t: 0.4041, x: -2.4, z: -4.05, action: fight, once: true }
+      - { t: 0.421, x: -2.4, z: -4.05, action: fight, once: true }
+      - { t: 0.438, x: -2.4, z: -4.05, action: fight, once: true }
       - { t: 0.455, x: -2.4, z: -4.05, action: idle }
       - { t: 0.47, x: -2.4, z: -4.05, action: idle }
       - { t: 0.472, x: -2.4, z: -4.05, action: idle }
@@ -320,7 +329,11 @@ tracks:
       - { t: 0.1276, x: 1.8, z: -3.6, action: idle, look: { x: 1.8, z: -5 } }
       - { t: 0.348, x: 1.8, z: -3.6, action: idle }
       - { t: 0.3549, x: 1.95, z: -4.05, action: idle, look: { x: 1.95, z: -5 } }
-      - { t: 0.3599, x: 1.95, z: -4.05, action: fight, look: { x: 1.95, z: -5 } }
+      - { t: 0.3701, x: 1.95, z: -4.05, action: fight, once: true, look: { x: 1.95, z: -5 } }
+      - { t: 0.3871, x: 1.95, z: -4.05, action: fight, once: true }
+      - { t: 0.4041, x: 1.95, z: -4.05, action: fight, once: true }
+      - { t: 0.421, x: 1.95, z: -4.05, action: fight, once: true }
+      - { t: 0.438, x: 1.95, z: -4.05, action: fight, once: true }
       - { t: 0.455, x: 1.95, z: -4.05, action: idle }
       - { t: 0.47, x: 1.95, z: -4.05, action: idle }
       - { t: 0.472, x: 1.95, z: -4.05, action: idle }
@@ -351,5 +364,12 @@ tracks:
       - { t: 0.542, x: -10.0, z: -0.6, y: 2.6, action: idle }
       - { t: 0.563, x: -1.1, z: -2.9, y: 0.32, action: fly }
       - { t: 0.57, x: -1.1, z: -2.9, y: 0.32, action: idle, look: { x: -2.6, z: -1.6 } }
-      - { t: 0.617, x: -1.1, z: -2.9, y: 0.32, action: fight, look: { x: -2.6, z: -1.6 } }
+      - { t: 0.617, x: -1.1, z: -2.9, y: 0.32, action: fight, once: true, look: { x: -2.6, z: -1.6 } }
+      - { t: 0.6278, x: -1.1, z: -2.9, y: 0.32, action: fight, once: true }
+      - { t: 0.6385, x: -1.1, z: -2.9, y: 0.32, action: fight, once: true }
+      - { t: 0.6493, x: -1.1, z: -2.9, y: 0.32, action: fight, once: true }
+      - { t: 0.66, x: -1.1, z: -2.9, y: 0.32, action: fight, once: true }
+      - { t: 0.6708, x: -1.1, z: -2.9, y: 0.32, action: fight, once: true }
+      - { t: 0.6815, x: -1.1, z: -2.9, y: 0.32, action: fight, once: true }
+      - { t: 0.6923, x: -1.1, z: -2.9, y: 0.32, action: fight, once: true }
       - { t: 0.703, x: -1.1, z: -2.9, y: 0.32, action: idle, look: { x: 0.23, z: -4.8 } }

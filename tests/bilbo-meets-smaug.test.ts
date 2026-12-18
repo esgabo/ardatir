@@ -24,7 +24,7 @@ import { FIGURE_HEIGHT } from '../src/scene/seats.ts';
 import { lyingMix } from '../src/scene/sleep.ts';
 import { glintAt, headingAt, modelAt, onTile, poseHeight, samplePose, strideSeconds, unseenAt } from '../src/timeline.ts';
 import { faces, loadCharacter, posedBy, vertices } from './helpers/model.ts';
-import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable } from './helpers/scene.ts';
+import { clipAt, everyClock, expectInFrame, expectNoCrowding, expectOnPhone, expectReadable } from './helpers/scene.ts';
 
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
 
@@ -413,10 +413,10 @@ describe('the flight up the tunnel', () => {
     expect(inTunnel(at('bilbo', 1))).toBe(true);
   });
 
-  /** The flames' points on the tile at t. */
-  const flames = (t: number) => {
-    const phase = ((t * scene.durationSeconds) % 2.6) / 2.6;
-    const b = body('smaug', t, phase, 'fight');
+  /** The flames' points on the tile at t, on a clock of `seconds`. */
+  const flames = (t: number, seconds = scene.durationSeconds) => {
+    const clip = models.get(fileOf('smaug', t))!.clips.find((c) => c.name === 'fight')!;
+    const b = body('smaug', t, clipAt(track('smaug'), t, seconds, clip.duration)!.phase, 'fight');
     return b.v.filter((_, i) => b.bone[i]!.startsWith('flame'));
   };
 
@@ -434,6 +434,29 @@ describe('the flight up the tunnel', () => {
       if (gap < 1.3) licked++;
     }
     expect(licked / 2000 * scene.durationSeconds, 'seconds at his heels').toBeGreaterThan(0.8);
+  });
+
+  // A burst is tuned to the words and its whoosh, so it is done `once` (#458) and falls at the same `t`
+  // on every clock, not where a loop on the recording's length happens to be.
+  it('breathes each burst at the same moment on every clock the scene can have', () => {
+    const size = (t: number, seconds: number) => {
+      const box = new THREE.Box3().setFromPoints(flames(t, seconds));
+      return box.getSize(new THREE.Vector3()).length();
+    };
+    const full = Math.max(...everyClock(scene).map(([, s]) => size(0.452, s)), size(0.885, scene.durationSeconds));
+    const whooshes = scene.sound!.filter((c) => c.cue === 'whoosh' && c.t > thrush()).map((c) => c.t);
+    expect(whooshes.length).toBe(2);
+    for (const [name, seconds] of everyClock(scene)) {
+      // out in full: in the hall as he rages, and twice up the tunnel after Bilbo
+      for (const t of [0.451, 0.455, 0.885, 0.916]) expect(size(t, seconds), `${name}: fire at ${t}`).toBeGreaterThan(0.85 * full);
+      // and not before each burst, nor between the two
+      for (const t of [0.4435, 0.8705, 0.901]) expect(size(t, seconds), `${name}: no fire at ${t}`).toBeLessThan(0.1 * full);
+      for (const t of whooshes) {
+        const out = size(t, seconds);
+        expect(out, `${name}: the fire is coming out at the whoosh ${t}`).toBeGreaterThan(0.02 * full);
+        expect(out, `${name}: not yet full at ${t}`).toBeLessThan(0.6 * full);
+      }
+    }
   });
 });
 

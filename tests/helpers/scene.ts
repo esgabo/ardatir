@@ -12,7 +12,9 @@ import YAML from 'yaml';
 import { CROWDING_STEPS } from '../../scripts/content/build.ts';
 import type { EventDetail, Track } from '../../src/data/types.ts';
 import { PHONE_ASPECT, PHONE_CHROME, framingAt, inFrame, onScreen } from '../../src/scene/framing.ts';
+import { clipLayers, layerTime, type Action } from '../../src/scene/modelClips.ts';
 import { SIT_HIP, sitY } from '../../src/scene/seats.ts';
+import { lyingMix } from '../../src/scene/sleep.ts';
 import { crowding, samplePose } from '../../src/timeline.ts';
 
 /** Half a figure's width on the ground: a figure at the edge of the shot is whole, not cut. */
@@ -22,6 +24,7 @@ const SEAT_SLACK = 0.005;
 /** Words a minute a muted visitor is asked to read, at most. */
 const PACE = { en: 160, es: 165 } as const;
 
+const EVENTS = path.resolve(import.meta.dirname, '../../content/events');
 const CHARACTERS = path.resolve(import.meta.dirname, '../../content/characters');
 const scales = new Map<string, number>();
 
@@ -117,4 +120,75 @@ export function expectNoCrowding(detail: EventDetail, steps = CROWDING_STEPS, gr
   const standing = crowding(detail.tracks, scaleOf, steps, true, ground, detail.beasts);
   const pairs = [...standing, ...through].map((c) => `${c.a} and ${c.b} at t = ${c.t}: ${c.gap} apart, needs ${c.needs}`);
   expect(pairs, `figures in each other: ${pairs.join('; ')}`).toEqual([]);
+}
+
+/**
+ * Every length the event's clock can have, and each 10% shorter and longer: the staging's (the audio
+ * off) and each take's in content/, a stale one too, since a new take of the words will be near it.
+ */
+export function everyClock(detail: EventDetail): [name: string, seconds: number][] {
+  const dir = fs.readdirSync(EVENTS).flatMap((age) => fs.readdirSync(path.join(EVENTS, age)).map((e) => path.join(EVENTS, age, e)))
+    .find((e) => e.endsWith(`-${detail.id}`));
+  if (!dir) throw new Error(`no event "${detail.id}" in content/events/`);
+  const audio = path.join(dir, 'audio');
+  const takes = fs.existsSync(audio) ? fs.readdirSync(audio).filter((f) => f.endsWith('.yaml')) : [];
+  const clocks: [string, number][] = [['audio off', detail.durationSeconds],
+    ...takes.map((f): [string, number] => [f.slice(0, -5), (YAML.parse(fs.readFileSync(path.join(audio, f), 'utf8')) as { duration: number }).duration])];
+  return clocks.flatMap(([name, s]): [string, number][] => [[name, s], [`${name}, 10% shorter`, s * 0.9], [`${name}, 10% longer`, s * 1.1]]);
+}
+
+/** Where in its clip of `action` (0 → 1) a figure is drawn at t on a clock of `seconds`, and how much it weighs. */
+export function clipAt(track: Track, t: number, seconds: number, clipSeconds: number, action: Action = 'fight') {
+  const layer = clipLayers(lyingMix(track, t, seconds), seconds, t, 0).find((l) => l.action === action);
+  return layer && { phase: layerTime(layer, clipSeconds) / clipSeconds, w: layer.w };
+}
+
+/** A `fight` that stands and has no moment a clock could move: a melee, a heave, a hand turning a key. */
+export interface GeneralFighting {
+  who: readonly string[];
+  from: number;
+  to: number;
+  /** Sounds heard meanwhile that are not the clip's own strokes (something else falling). */
+  cues?: readonly string[];
+  why: string;
+}
+
+/**
+ * No moment is tied to a looping clip (#458). A `fight` that stands loops on `t` × the clock's length,
+ * which is each recording's, so what happens in it moves with the language: every one is done `once`
+ * (a keyframe a stroke) or listed as `general` fighting, with no sound and no flash of light in it
+ * but those the entry names. An entry, a figure or a sound of one that answers to nothing fails too.
+ * Flown fire (`fly-fire`) has its flame out all through and is not asked; nor is an army, whose
+ * fighting is drawn on `ambient`.
+ */
+export function expectNoTiedLoops(detail: EventDetail, general: readonly GeneralFighting[] = []): void {
+  const moments = [
+    ...(detail.sound ?? []).map((s) => ({ t: s.t, name: s.cue as string })),
+    ...(detail.light ?? []).filter((l) => l.preset === 'flash').map((l) => ({ t: l.t, name: 'flash' })),
+  ];
+  const used = general.map(() => new Set<string>());
+  const problems: string[] = [];
+  for (const track of detail.tracks) {
+    const ks = track.keyframes;
+    ks.forEach((k, i) => {
+      const from = k.t, to = ks[i + 1]?.t ?? 1;
+      if (to <= from || k.once || samplePose(track, (from + to) / 2).action !== 'fight') return;
+      const id = track.characterId;
+      const n = general.findIndex((g) => g.who.includes(id) && from >= g.from && to <= g.to);
+      if (n < 0) {
+        problems.push(`${id} fights on a loop from ${from} to ${to}: make each stroke \`once\`, or list it as general fighting`);
+        return;
+      }
+      used[n]!.add(id);
+      for (const m of moments.filter((m) => m.t >= from && m.t < to)) {
+        if (general[n]!.cues?.includes(m.name)) used[n]!.add(`cue ${m.name}`);
+        else problems.push(`${m.name} at ${m.t} falls in ${id}'s looping fight, which moves with the clock`);
+      }
+    });
+  }
+  general.forEach((g, n) => {
+    for (const id of g.who) if (!used[n]!.has(id)) problems.push(`general fighting (${g.why}): ${id} from ${g.from} to ${g.to} answers to nothing`);
+    for (const c of g.cues ?? []) if (!used[n]!.has(`cue ${c}`)) problems.push(`general fighting (${g.why}): no ${c} is heard in it`);
+  });
+  expect(problems, `${detail.id}: ${problems.join('; ')}`).toEqual([]);
 }
