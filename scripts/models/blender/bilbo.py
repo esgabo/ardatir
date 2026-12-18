@@ -1,6 +1,6 @@
 """Bilbo Baggins, in two looks: built, rigged, animated and exported.
 
-    blender --background --python scripts/models/blender/bilbo.py -- [--look travel] [--wear mithril] [--holds stone] [--out <glb>] [--blend <path>]
+    blender --background --python scripts/models/blender/bilbo.py -- [--look travel] [--wear mithril] [--holds stone|cup] [--out <glb>] [--blend <path>]
 
 `home` (the default, the Unexpected Party) writes the source `assets/characters/bilbo/bilbo.blend`
 and the raw export `out/models/bilbo.glb`; `travel` writes `out/models/bilbo-travel.glb` (the
@@ -17,9 +17,10 @@ Dwalin lent him a dark-green hood and cloak, both too big for him. So: the same 
 sleeves and waistcoat (the coat stays at home), under a borrowed cloak that hangs nearly to his
 ankles, the hood pushed back in folds behind his neck, a brass clasp at the throat.
 
-Two variants of the travelling look, for the treasure hall (#298): `--holds stone` writes
-`bilbo-stone.glb`, the Arkenstone held in both hands, and `--wear mithril` writes
-`bilbo-mithril.glb`, Thorin's shirt of mail over his waistcoat (ch. 13).
+Variants of the travelling look, for the treasure hall (#298, #297): `--holds stone` writes
+`bilbo-stone.glb`, the Arkenstone held in both hands, `--holds cup` `bilbo-cup.glb`, the great
+two-handled cup (ch. 12), and `--wear mithril` `bilbo-mithril.glb`, Thorin's shirt of mail over
+his waistcoat (ch. 13).
 """
 
 import math
@@ -37,9 +38,9 @@ import lowpoly as lp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-HOLDS = ARGS[ARGS.index('--holds') + 1] if '--holds' in ARGS else None   # stone
+HOLDS = ARGS[ARGS.index('--holds') + 1] if '--holds' in ARGS else None   # stone, cup
 WEAR = ARGS[ARGS.index('--wear') + 1] if '--wear' in ARGS else None      # mithril
-assert HOLDS in (None, 'stone') and WEAR in (None, 'mithril'), (HOLDS, WEAR)
+assert HOLDS in (None, 'stone', 'cup') and WEAR in (None, 'mithril'), (HOLDS, WEAR)
 LOOK = ARGS[ARGS.index('--look') + 1] if '--look' in ARGS else ('travel' if HOLDS or WEAR else 'home')
 assert LOOK in ('home', 'travel'), LOOK
 HEIGHT = 1.05
@@ -407,6 +408,12 @@ def variant_clips(table, joints, bones):
             forward, up = (0.8, -0.55) if clip == 'hide' else (0.62, -0.38)
             return carried.holding(fn, joints, bones, carried.ARKENSTONE_WIDTH, forward, up)
         table = {c: (table[c][0], cupped(c, table[c][1])) for c in carried.ARKENSTONE_CLIPS}
+    elif HOLDS == 'cup':
+        # by its handles: crouched, down where it stood; standing and walking, before his middle
+        def by_handles(clip, fn):
+            forward, up = (0.85, -0.62) if clip == 'hide' else (0.66, -0.52)
+            return carried.holding(fn, joints, bones, carried.CUP_WIDTH, forward, up)
+        table = {c: (table[c][0], by_handles(c, table[c][1])) for c in carried.CUP_CLIPS}
     elif WEAR:
         table = {c: table[c] for c in carried.MAIL_CLIPS}
     return table
@@ -430,7 +437,7 @@ def main():
     if WEAR:
         parts += mail_parts()
     if HOLDS:
-        parts += carried.arkenstone(joints)
+        parts += carried.great_cup(joints) if HOLDS == 'cup' else carried.arkenstone(joints)
     mesh = lp.finish('bilbo', parts)
     rig.bind(mesh, arm)
     table = rig.clips(HEIGHT, joints)
