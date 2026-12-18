@@ -9,7 +9,8 @@ and what a pick or a key adds): each is bytes a visitor downloads.
 
 A pick is swung two-handed in `fight`, and a key is put in a lock and turned in `fight` (#296).
 A torch and an axe are held up in the left hand (`showing`); a shirt of mail and the Arkenstone are
-held in both hands (`holding`), for the treasure hall (#298).
+held in both hands (`holding`), for the treasure hall (#298), as is the great two-handled cup Bilbo
+takes from under Smaug's nose (#297).
 """
 
 import math
@@ -199,6 +200,48 @@ def arkenstone(j, width=ARKENSTONE_WIDTH, radius=0.12):
     centre = (g.x - (width / 2 - 0.02), g.y - 0.01, g.z + 0.015)
     stone = lp.blob(centre, (radius, radius * 0.92, radius * 1.1), subdiv=1, rotation=Euler((0.3, 0.2, 0.4)).to_matrix())
     return [lp.Part('arkenstone', stone, light, 'prop')]
+
+
+# --- the cup -----------------------------------------------------------------------------------
+
+CUP_CLIPS = ('idle', 'walk', 'run', 'hide')    # stooped to, stood with, carried up the tunnel
+CUP_WIDTH = 0.46                        # between the hands on its two handles
+CUP_SCALE = 1.15                        # model metres for each of the kit cup's tile units
+CUP_HANDLE = 0.29 * CUP_SCALE           # how high above its foot the handles are
+
+
+def great_cup(j, width=CUP_WIDTH, s=CUP_SCALE):
+    """The great two-handled cup of the treasure hall (`cup` in erebor_hall.py, in its own measures
+    of tile units, `s` model metres to one), held by a hand on each handle: a foot, a stem, a wide
+    bowl with a silver rim set with stones, a ring handle each side. One finish, the brass of his
+    buttons, so it costs no draw call of its own."""
+    def metal(name, colour):
+        return lp.material(name, colour, roughness=0.35, metallic=0.7)
+
+    gold, silver = metal('cup_gold', '#e3af3a'), metal('cup_silver', '#c3c9cf')
+    gems = (metal('cup_ruby', '#b3263c'), metal('cup_emerald', '#1f8a57'), metal('cup_sapphire', '#2f5ab8'))
+    g = j['prop']                                       # the left hand, on the left handle
+    c = Vector((g.x - (width / 2 - 0.02), g.y - 0.01, g.z - CUP_HANDLE))    # its foot
+
+    def round_(name, z0, z1, r0, r1, mat, sides=10):
+        bm = lp.loft([((c.x, c.y, c.z + z0 * s), r0 * s, r0 * s), ((c.x, c.y, c.z + z1 * s), r1 * s, r1 * s)], sides=sides)
+        return lp.Part(name, bm, mat, 'prop')
+
+    parts = [round_('foot', 0.0, 0.035, 0.12, 0.11, gold),
+             round_('stem', 0.03, 0.15, 0.036, 0.036, gold, sides=8),
+             round_('bowl', 0.13, 0.40, 0.04, 0.17, gold),
+             round_('rim', 0.35, 0.38, 0.176, 0.176, silver)]
+    for side in (-1, 1):
+        ring = [(c.x + side * 0.2 * s + math.cos(a) * 0.072 * s, c.z + 0.29 * s + math.sin(a) * 0.072 * s)
+                for a in (math.radians(45 * k) for k in range(8))]
+        for k, (a, b) in enumerate(zip(ring, ring[1:] + ring[:1])):
+            parts.append(lp.Part(f'handle{side}_{k}', lp.limb((a[0], c.y, a[1]), (b[0], c.y, b[1]), [0.022 * s, 0.022 * s], sides=5),
+                                 gold, 'prop'))
+    for k in range(5):
+        a = math.radians(-90 + 72 * k)                   # one at the front, to the camera
+        at = (c.x + math.cos(a) * 0.14 * s, c.y + math.sin(a) * 0.14 * s, c.z + 0.3 * s)
+        parts.append(lp.Part(f'gem{k}', lp.blob(at, (0.028 * s,) * 3, subdiv=0), gems[k % 3], 'prop'))
+    return parts
 
 
 # --- the map -----------------------------------------------------------------------------------
