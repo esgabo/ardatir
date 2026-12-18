@@ -303,6 +303,26 @@ describe('the guards', () => {
   });
 });
 
+// The hall's pillars stand on square plinths 0.62 wide (scripts/models/blender/elvenking.py,
+// PILLARS): low enough that no test of walls or of figures at rest asks about them (#311: Glóin and
+// Bifur walked into one on the way to their cells).
+describe('nobody walks into a pillar', () => {
+  const PLINTHS = [-5.5, -1.9].flatMap((x) => [-4.1, -2.5, -0.9].map((z) => [x, z] as const));
+  it.each(scene.tracks.map((tr) => tr.characterId))('%s keeps off the plinths as they walk', (id) => {
+    const track = scene.tracks.find((tr) => tr.characterId === id)!;
+    const hits: string[] = [];
+    for (let i = 0; i <= 4000; i++) {
+      const p = samplePose(track, i / 4000);
+      if (!p.moving || !onTile(p)) continue;
+      for (const [x, z] of PLINTHS) {
+        const d = Math.hypot(p.x - x, p.z - z);
+        if (d < 0.5) hits.push(`${(i / 4000).toFixed(3)} (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) ${d.toFixed(2)} from (${x}, ${z})`);
+      }
+    }
+    expect(hits.slice(0, 3).join('; '), `${id} into a pillar`).toBe('');
+  });
+});
+
 describe('what is seen', () => {
   // Who each passage names, a moment into it (once the first word is lit).
   const NAMED: Record<string, { t: number; ids: string[] }> = {
