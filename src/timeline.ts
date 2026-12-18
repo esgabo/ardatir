@@ -64,6 +64,21 @@ export function flownFight(ks: readonly Keyframe[], i: number): boolean {
   return k >= 0 && k < i && ks[k].action === 'fly';
 }
 
+/**
+ * How far a flier is tipped at t, in degrees (`Keyframe.bank`, `Keyframe.pitch`): a straight line
+ * from each keyframe to the next, level where one says nothing. Pure.
+ */
+export function attitudeAt(track: Track, t: number): { bank: number; pitch: number } {
+  const ks = track.keyframes;
+  if (!ks.length) return { bank: 0, pitch: 0 };
+  let i = 0;
+  while (i < ks.length - 1 && ks[i + 1].t <= t) i++;
+  const a = ks[i], b = ks[Math.min(i + 1, ks.length - 1)];
+  const u = b.t > a.t ? Math.min(Math.max((t - a.t) / (b.t - a.t), 0), 1) : 0;
+  const eased = (from = 0, to = 0) => from + (to - from) * u;
+  return { bank: eased(a.bank, b.bank), pitch: eased(a.pitch, b.pitch) };
+}
+
 /** Sample a character's track at normalised time t (0 → 1). Pure, so the scrubber can jump anywhere. */
 /** The model of `becomes` in force at `t`; undefined where the track's usual one is. */
 export function modelAt(track: Track, t: number): string | undefined {

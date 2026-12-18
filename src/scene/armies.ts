@@ -143,6 +143,23 @@ export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)
   return { x, y, z, action, moving, heading, settle, down };
 }
 
+/**
+ * How high an army stands on a move to or from below the ground (`y`): a straight line between
+ * the two ends, so a figure leaving a quay goes down to the water instead of dropping where the
+ * planks stop. `undefined` on every other move: it stands on the ground under its feet. Pure.
+ */
+export function armyHeight(a: Army, t: number, ground: (x: number, z: number) => number): number | undefined {
+  const ks = a.keyframes;
+  let i = 0;
+  while (i < ks.length - 1 && ks[i + 1].t <= t) i++;
+  const k0 = ks[i], k1 = ks[Math.min(i + 1, ks.length - 1)];
+  if (!k0.y && !k1.y) return undefined;
+  const span = k1.t - k0.t;
+  const u = span > 0 ? Math.min(Math.max((t - k0.t) / span, 0), 1) : 0;
+  const from = ground(k0.x, k0.z) + (k0.y ?? 0);
+  return from + (ground(k1.x, k1.z) + (k1.y ?? 0) - from) * u;
+}
+
 /** Slots of a block, centred, in the army's own frame (x across the front, z towards the front). Pure. */
 function formation(n: number, look: Look, seed: number, abreast?: number): { x: number; z: number; phase: number; size: number; turn: number }[] {
   const out: { x: number; z: number; phase: number; size: number; turn: number }[] = [];
@@ -465,6 +482,7 @@ export function createArmies(
         const spread = fighting ? 1.18 : 1;
         const pace = s.action === 'run' ? 13 : 8;
         const eagle = b.look.body === 'eagle', spider = b.look.body === 'spider';
+        const line = armyHeight(b.army, t, (x, z) => sampleGround(diorama, x, z));
         for (let k = 0; k < b.slots.length; k++) {
           const slot = b.slots[k];
           // The slot in the world: across the front (x) and towards the front (z), turned to the heading.
@@ -494,12 +512,12 @@ export function createArmies(
             x += l * sin; z += l * cos;
             yaw += Math.sin(ambient * 2.1 + slot.phase) * 0.35;
           }
-          const ground = sampleGround(diorama, x, z);
+          const ground = line ?? sampleGround(diorama, x, z);
           const big = b.sleeper ? 1 : (b.army.size === 'one' ? ONE_SCALE : 1) * (b.army.scale ?? 1);
           // A creature that has fallen is on its back, legs in the air: rolled over its long axis, and lifted
           // by what the roll puts under the ground.
           if (s.down > 0) y += b.look.height * 1.25 * big * s.down;
-          pos.set(x, ground + s.y + y, z);
+          pos.set(x, ground + y, z);
           if (b.look.guests) yaw += slot.turn * s.settle;
           q.setFromEuler(e.set(0, yaw, 0));
           if (s.down > 0) q.multiply(roll.setFromAxisAngle(AXIS_Z, Math.PI * s.down));

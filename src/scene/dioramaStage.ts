@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import type { Character, EventDetail, Faction, Lang } from '../data/types';
 import { createArmies } from './armies';
+import { turnTo } from './attitude';
 import { createBeasts } from './beastFigures';
 import { t as ui, tr, type UiKey } from '../i18n';
-import { glintAt, headingAt, inFlight, modelAt, onTile, poseHeight, samplePose, strideSeconds, unseenAt } from '../timeline';
+import { attitudeAt, glintAt, headingAt, inFlight, modelAt, onTile, poseHeight, samplePose, strideSeconds, unseenAt } from '../timeline';
 import { createGlint, createVeil, UNSEEN, type Veil } from './unseen';
 import { clipLayers, GAIT_PACE, lowered } from './modelClips';
 import { createDiorama, groundHeight } from './diorama';
-import { framingAt } from './framing';
+import { framingAt, SET_LOOK } from './framing';
 import { createContactShadows, type Spot } from './contact';
 import { GRADES, gradeFor, graded } from './grade';
 import { cuesBetween, type Walker } from '../sound/cues';
@@ -83,7 +84,7 @@ export function createDioramaStage(
   // The place: its own set when the event has one (built for it, docs/MODELS.md), else the
   // generic tile. Characters stand on whichever `terrain` the ground group holds.
   const diorama = event.set ? new THREE.Group() : createDiorama({ seed });
-  if (event.set) { target.y = 0.9; camera.position.y += 0.9; camera.zoom = 1.0; }
+  if (event.set) { target.y = SET_LOOK; camera.position.y += SET_LOOK; camera.zoom = 1.0; }
   scene.add(diorama);
   let set: SetInstance | undefined;
 
@@ -260,7 +261,7 @@ export function createDioramaStage(
         // straight line instead (`poseHeight`).
         const feet = poseHeight(pose, ground);
         fig.position.set(pose.x, feet + bob, pose.z);
-        fig.rotation.y = headingAt(track, t, eventSeconds);
+        turnTo(fig, headingAt(track, t, eventSeconds), attitudeAt(track, t), FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1));
         fig.scale.y = lowered(pose.action, model?.clips) ? 0.75 : 1;
         // Whatever stands for the figure lies down (asleep, or laid out), unless a model's own clip does it.
         const body = shown?.object ?? placeholder;
