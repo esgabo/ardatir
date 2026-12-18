@@ -1,0 +1,1263 @@
+{
+ "id": "the-secret-door",
+ "base": "https://esgabo.github.io/ardatir/",
+ "shots": [
+  {
+   "file": "1280x800-en-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_081.jpg",
+   "t": 0.081,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "The company came at last to the Lonely Mountain. All around it the land lay burned and bare, and in the valley below stood the empty ruins of Dale.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_161.jpg",
+   "t": 0.161,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "High on the western side they found a small hidden hollow, with a sheer wall of rock at its back and a grey stone at its floor. It had to be the place.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_253.jpg",
+   "t": 0.253,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "High on the western side they found a small hidden hollow, with a sheer wall of rock at its back and a grey stone at its floor. It had to be the place.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_344.jpg",
+   "t": 0.344,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "But the rock would not open. The dwarves struck it with their picks in vain, and their spirits sank. Bilbo sat for days by the grey stone, gazing west.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_428.jpg",
+   "t": 0.428,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "But the rock would not open. The dwarves struck it with their picks in vain, and their spirits sank. Bilbo sat for days by the grey stone, gazing west.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_51.jpg",
+   "t": 0.51,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "But the rock would not open. The dwarves struck it with their picks in vain, and their spirits sank. Bilbo sat for days by the grey stone, gazing west.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_511.jpg",
+   "t": 0.511,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "One evening, with autumn nearly over, a thrush landed on the stone with a snail in its beak and began knocking it against the rock.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_584.jpg",
+   "t": 0.584,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "One evening, with autumn nearly over, a thrush landed on the stone with a snail in its beak and began knocking it against the rock.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_65.jpg",
+   "t": 0.65,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "One evening, with autumn nearly over, a thrush landed on the stone with a snail in its beak and began knocking it against the rock.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_656.jpg",
+   "t": 0.656,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then the setting sun broke through the clouds. A single ray fell on the wall, a flake of stone dropped away, and there was a keyhole.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_729.jpg",
+   "t": 0.729,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then the setting sun broke through the clouds. A single ray fell on the wall, a flake of stone dropped away, and there was a keyhole.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_801.jpg",
+   "t": 0.801,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo shouted for Thorin, who ran with the key his father had left him. It fitted, and turned. The dwarves pushed together, and a door swung inward into the dark.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_85.jpg",
+   "t": 0.85,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo shouted for Thorin, who ran with the key his father had left him. It fitted, and turned. The dwarves pushed together, and a door swung inward into the dark.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_901.jpg",
+   "t": 0.901,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo shouted for Thorin, who ran with the key his father had left him. It fitted, and turned. The dwarves pushed together, and a door swung inward into the dark.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo shouted for Thorin, who ran with the key his father had left him. It fitted, and turned. The dwarves pushed together, and a door swung inward into the dark.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_081.jpg",
+   "t": 0.081,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "La compañía llegó por fin a la Montaña Solitaria. A su alrededor, la tierra estaba quemada y desnuda, y en el valle se alzaban las ruinas vacías de Valle.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_161.jpg",
+   "t": 0.161,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "En lo alto de la ladera occidental encontraron una pequeña hondonada oculta, con una pared de roca lisa al fondo y una piedra gris en el suelo. Tenía que ser el lugar.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_253.jpg",
+   "t": 0.253,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "En lo alto de la ladera occidental encontraron una pequeña hondonada oculta, con una pared de roca lisa al fondo y una piedra gris en el suelo. Tenía que ser el lugar.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_344.jpg",
+   "t": 0.344,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pero la roca no se abría. Los enanos la golpearon en vano con sus picos, y se desanimaron. Bilbo pasó días sentado junto a la piedra gris, mirando hacia el oeste.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_428.jpg",
+   "t": 0.428,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pero la roca no se abría. Los enanos la golpearon en vano con sus picos, y se desanimaron. Bilbo pasó días sentado junto a la piedra gris, mirando hacia el oeste.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_51.jpg",
+   "t": 0.51,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pero la roca no se abría. Los enanos la golpearon en vano con sus picos, y se desanimaron. Bilbo pasó días sentado junto a la piedra gris, mirando hacia el oeste.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_511.jpg",
+   "t": 0.511,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Una tarde, con el otoño casi terminado, un zorzal se posó en la piedra con un caracol en el pico y empezó a golpearlo contra la roca.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_584.jpg",
+   "t": 0.584,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Una tarde, con el otoño casi terminado, un zorzal se posó en la piedra con un caracol en el pico y empezó a golpearlo contra la roca.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_65.jpg",
+   "t": 0.65,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Una tarde, con el otoño casi terminado, un zorzal se posó en la piedra con un caracol en el pico y empezó a golpearlo contra la roca.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_656.jpg",
+   "t": 0.656,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces el sol poniente asomó entre las nubes. Un único rayo cayó sobre la pared, se desprendió una lasca de piedra, y allí apareció una cerradura.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_729.jpg",
+   "t": 0.729,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces el sol poniente asomó entre las nubes. Un único rayo cayó sobre la pared, se desprendió una lasca de piedra, y allí apareció una cerradura.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_801.jpg",
+   "t": 0.801,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo llamó a gritos a Thorin, que acudió corriendo con la llave que le había dejado su padre. Encajó y giró. Los enanos empujaron todos a una, y una puerta se abrió hacia dentro, a la oscuridad.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_85.jpg",
+   "t": 0.85,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo llamó a gritos a Thorin, que acudió corriendo con la llave que le había dejado su padre. Encajó y giró. Los enanos empujaron todos a una, y una puerta se abrió hacia dentro, a la oscuridad.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_901.jpg",
+   "t": 0.901,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo llamó a gritos a Thorin, que acudió corriendo con la llave que le había dejado su padre. Encajó y giró. Los enanos empujaron todos a una, y una puerta se abrió hacia dentro, a la oscuridad.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo llamó a gritos a Thorin, que acudió corriendo con la llave que le había dejado su padre. Encajó y giró. Los enanos empujaron todos a una, y una puerta se abrió hacia dentro, a la oscuridad.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_081.jpg",
+   "t": 0.081,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "The company came at last to the Lonely Mountain. All around it the land lay burned and bare, and in the valley below stood the empty ruins of Dale.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_161.jpg",
+   "t": 0.161,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "High on the western side they found a small hidden hollow, with a sheer wall of rock at its back and a grey stone at its floor. It had to be the place.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_253.jpg",
+   "t": 0.253,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "High on the western side they found a small hidden hollow, with a sheer wall of rock at its back and a grey stone at its floor. It had to be the place.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_344.jpg",
+   "t": 0.344,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "But the rock would not open. The dwarves struck it with their picks in vain, and their spirits sank. Bilbo sat for days by the grey stone, gazing west.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_428.jpg",
+   "t": 0.428,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "But the rock would not open. The dwarves struck it with their picks in vain, and their spirits sank. Bilbo sat for days by the grey stone, gazing west.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_51.jpg",
+   "t": 0.51,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "But the rock would not open. The dwarves struck it with their picks in vain, and their spirits sank. Bilbo sat for days by the grey stone, gazing west.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_511.jpg",
+   "t": 0.511,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "One evening, with autumn nearly over, a thrush landed on the stone with a snail in its beak and began knocking it against the rock.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_584.jpg",
+   "t": 0.584,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "One evening, with autumn nearly over, a thrush landed on the stone with a snail in its beak and began knocking it against the rock.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_65.jpg",
+   "t": 0.65,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "One evening, with autumn nearly over, a thrush landed on the stone with a snail in its beak and began knocking it against the rock.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_656.jpg",
+   "t": 0.656,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then the setting sun broke through the clouds. A single ray fell on the wall, a flake of stone dropped away, and there was a keyhole.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_729.jpg",
+   "t": 0.729,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then the setting sun broke through the clouds. A single ray fell on the wall, a flake of stone dropped away, and there was a keyhole.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_801.jpg",
+   "t": 0.801,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo shouted for Thorin, who ran with the key his father had left him. It fitted, and turned. The dwarves pushed together, and a door swung inward into the dark.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_85.jpg",
+   "t": 0.85,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo shouted for Thorin, who ran with the key his father had left him. It fitted, and turned. The dwarves pushed together, and a door swung inward into the dark.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_901.jpg",
+   "t": 0.901,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo shouted for Thorin, who ran with the key his father had left him. It fitted, and turned. The dwarves pushed together, and a door swung inward into the dark.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo shouted for Thorin, who ran with the key his father had left him. It fitted, and turned. The dwarves pushed together, and a door swung inward into the dark.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_081.jpg",
+   "t": 0.081,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "La compañía llegó por fin a la Montaña Solitaria. A su alrededor, la tierra estaba quemada y desnuda, y en el valle se alzaban las ruinas vacías de Valle.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_161.jpg",
+   "t": 0.161,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "En lo alto de la ladera occidental encontraron una pequeña hondonada oculta, con una pared de roca lisa al fondo y una piedra gris en el suelo. Tenía que ser el lugar.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_253.jpg",
+   "t": 0.253,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "En lo alto de la ladera occidental encontraron una pequeña hondonada oculta, con una pared de roca lisa al fondo y una piedra gris en el suelo. Tenía que ser el lugar.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_344.jpg",
+   "t": 0.344,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pero la roca no se abría. Los enanos la golpearon en vano con sus picos, y se desanimaron. Bilbo pasó días sentado junto a la piedra gris, mirando hacia el oeste.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_428.jpg",
+   "t": 0.428,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pero la roca no se abría. Los enanos la golpearon en vano con sus picos, y se desanimaron. Bilbo pasó días sentado junto a la piedra gris, mirando hacia el oeste.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_51.jpg",
+   "t": 0.51,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pero la roca no se abría. Los enanos la golpearon en vano con sus picos, y se desanimaron. Bilbo pasó días sentado junto a la piedra gris, mirando hacia el oeste.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_511.jpg",
+   "t": 0.511,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Una tarde, con el otoño casi terminado, un zorzal se posó en la piedra con un caracol en el pico y empezó a golpearlo contra la roca.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_584.jpg",
+   "t": 0.584,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Una tarde, con el otoño casi terminado, un zorzal se posó en la piedra con un caracol en el pico y empezó a golpearlo contra la roca.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_65.jpg",
+   "t": 0.65,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Una tarde, con el otoño casi terminado, un zorzal se posó en la piedra con un caracol en el pico y empezó a golpearlo contra la roca.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_656.jpg",
+   "t": 0.656,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces el sol poniente asomó entre las nubes. Un único rayo cayó sobre la pared, se desprendió una lasca de piedra, y allí apareció una cerradura.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_729.jpg",
+   "t": 0.729,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces el sol poniente asomó entre las nubes. Un único rayo cayó sobre la pared, se desprendió una lasca de piedra, y allí apareció una cerradura.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_801.jpg",
+   "t": 0.801,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo llamó a gritos a Thorin, que acudió corriendo con la llave que le había dejado su padre. Encajó y giró. Los enanos empujaron todos a una, y una puerta se abrió hacia dentro, a la oscuridad.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_85.jpg",
+   "t": 0.85,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo llamó a gritos a Thorin, que acudió corriendo con la llave que le había dejado su padre. Encajó y giró. Los enanos empujaron todos a una, y una puerta se abrió hacia dentro, a la oscuridad.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_901.jpg",
+   "t": 0.901,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo llamó a gritos a Thorin, que acudió corriendo con la llave que le había dejado su padre. Encajó y giró. Los enanos empujaron todos a una, y una puerta se abrió hacia dentro, a la oscuridad.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo llamó a gritos a Thorin, que acudió corriendo con la llave que le había dejado su padre. Encajó y giró. Los enanos empujaron todos a una, y una puerta se abrió hacia dentro, a la oscuridad.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_93.jpg",
+   "t": 0.93,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "Bilbo shouted for Thorin, who ran with the key his father had left him. It fitted, and turned. The dwarves pushed together, and a door swung inward into the dark.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_08.jpg",
+   "t": 0.08,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "The company came at last to the Lonely Mountain. All around it the land lay burned and bare, and in the valley below stood the empty ruins of Dale.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_93.jpg",
+   "t": 0.93,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "Bilbo shouted for Thorin, who ran with the key his father had left him. It fitted, and turned. The dwarves pushed together, and a door swung inward into the dark.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_08.jpg",
+   "t": 0.08,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "The company came at last to the Lonely Mountain. All around it the land lay burned and bare, and in the valley below stood the empty ruins of Dale.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  }
+ ],
+ "requests": [],
+ "errors": [],
+ "named": [
+  [
+   0,
+   [
+    "opening",
+    "passage desolation"
+   ]
+  ],
+  [
+   0.081,
+   [
+    "during desolation"
+   ]
+  ],
+  [
+   0.161,
+   [
+    "passage bay"
+   ]
+  ],
+  [
+   0.253,
+   [
+    "during bay"
+   ]
+  ],
+  [
+   0.344,
+   [
+    "passage waiting"
+   ]
+  ],
+  [
+   0.428,
+   [
+    "during waiting"
+   ]
+  ],
+  [
+   0.51,
+   [
+    "light evening"
+   ]
+  ],
+  [
+   0.511,
+   [
+    "passage thrush"
+   ]
+  ],
+  [
+   0.584,
+   [
+    "during thrush"
+   ]
+  ],
+  [
+   0.65,
+   [
+    "light dusk"
+   ]
+  ],
+  [
+   0.656,
+   [
+    "passage keyhole"
+   ]
+  ],
+  [
+   0.729,
+   [
+    "during keyhole"
+   ]
+  ],
+  [
+   0.801,
+   [
+    "passage door"
+   ]
+  ],
+  [
+   0.8497,
+   [
+    "thorin run"
+   ]
+  ],
+  [
+   0.901,
+   [
+    "during door"
+   ]
+  ],
+  [
+   1,
+   [
+    "end"
+   ]
+  ]
+ ]
+}

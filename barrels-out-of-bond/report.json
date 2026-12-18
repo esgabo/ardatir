@@ -1,0 +1,1189 @@
+{
+ "id": "barrels-out-of-bond",
+ "base": "https://esgabo.github.io/ardatir/",
+ "shots": [
+  {
+   "file": "1280x800-en-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_078.jpg",
+   "t": 0.078,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Beneath the palace, Bilbo found the cellars. Empty barrels were rolled through a trapdoor into the river, to float downstream to Lake-town.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_155.jpg",
+   "t": 0.155,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "One night of feasting, the king's butler and the captain of the guard shared a jug of strong wine, and both fell fast asleep. Bilbo slipped the keys from the captain's belt.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_25.jpg",
+   "t": 0.25,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "One night of feasting, the king's butler and the captain of the guard shared a jug of strong wine, and both fell fast asleep. Bilbo slipped the keys from the captain's belt.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_345.jpg",
+   "t": 0.345,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "He let the dwarves out of their cells and packed them, grumbling and squashed, into barrels padded with straw, and closed the lids tight.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_423.jpg",
+   "t": 0.423,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "He let the dwarves out of their cells and packed them, grumbling and squashed, into barrels padded with straw, and closed the lids tight.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_5.jpg",
+   "t": 0.5,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "The elves came down and tipped the barrels through the trapdoor. Only then did Bilbo realise that no one was left to pack him. He grabbed hold of the very last one as it fell.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_595.jpg",
+   "t": 0.595,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "The elves came down and tipped the barrels through the trapdoor. Only then did Bilbo realise that no one was left to pack him. He grabbed hold of the very last one as it fell.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_689.jpg",
+   "t": 0.689,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "The elves came down and tipped the barrels through the trapdoor. Only then did Bilbo realise that no one was left to pack him. He grabbed hold of the very last one as it fell.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_69.jpg",
+   "t": 0.69,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Out through the water-gate they went and down the river, Bilbo cold and soaked, clinging on as the barrels bobbed and spun through the night.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_77.jpg",
+   "t": 0.77,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Out through the water-gate they went and down the river, Bilbo cold and soaked, clinging on as the barrels bobbed and spun through the night.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_85.jpg",
+   "t": 0.85,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Further downstream, elves gathered the barrels and lashed them into a raft, and on they drifted toward the Long Lake, never guessing what they carried.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_86.jpg",
+   "t": 0.86,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Further downstream, elves gathered the barrels and lashed them into a raft, and on they drifted toward the Long Lake, never guessing what they carried.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_925.jpg",
+   "t": 0.925,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Further downstream, elves gathered the barrels and lashed them into a raft, and on they drifted toward the Long Lake, never guessing what they carried.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Further downstream, elves gathered the barrels and lashed them into a raft, and on they drifted toward the Long Lake, never guessing what they carried.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_078.jpg",
+   "t": 0.078,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bajo el palacio, Bilbo encontró las bodegas. Los barriles vacíos se arrojaban por una trampilla al río, para que flotaran corriente abajo hasta la Ciudad del Lago.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_155.jpg",
+   "t": 0.155,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Una noche de fiesta, el mayordomo del rey y el capitán de la guardia compartieron una jarra de vino fuerte, y los dos se quedaron profundamente dormidos. Bilbo le quitó las llaves del cinturón al capitán.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_25.jpg",
+   "t": 0.25,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Una noche de fiesta, el mayordomo del rey y el capitán de la guardia compartieron una jarra de vino fuerte, y los dos se quedaron profundamente dormidos. Bilbo le quitó las llaves del cinturón al capitán.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_345.jpg",
+   "t": 0.345,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Sacó a los enanos de sus celdas y los metió, refunfuñando y apretujados, en barriles acolchados con paja, y cerró bien las tapas.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_423.jpg",
+   "t": 0.423,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Sacó a los enanos de sus celdas y los metió, refunfuñando y apretujados, en barriles acolchados con paja, y cerró bien las tapas.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_5.jpg",
+   "t": 0.5,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Los elfos bajaron y echaron los barriles por la trampilla. Solo entonces se dio cuenta Bilbo de que no quedaba nadie para meterlo a él. Se agarró al último justo cuando caía.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_595.jpg",
+   "t": 0.595,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Los elfos bajaron y echaron los barriles por la trampilla. Solo entonces se dio cuenta Bilbo de que no quedaba nadie para meterlo a él. Se agarró al último justo cuando caía.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_689.jpg",
+   "t": 0.689,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Los elfos bajaron y echaron los barriles por la trampilla. Solo entonces se dio cuenta Bilbo de que no quedaba nadie para meterlo a él. Se agarró al último justo cuando caía.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_69.jpg",
+   "t": 0.69,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Salieron por la puerta del agua y bajaron por el río, con Bilbo helado y empapado, agarrado con fuerza mientras los barriles se mecían y giraban en la noche.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_77.jpg",
+   "t": 0.77,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Salieron por la puerta del agua y bajaron por el río, con Bilbo helado y empapado, agarrado con fuerza mientras los barriles se mecían y giraban en la noche.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_85.jpg",
+   "t": 0.85,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Más abajo, unos elfos recogieron los barriles y los ataron formando una balsa, y siguieron a la deriva hacia el Lago Largo, sin sospechar lo que llevaban.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_86.jpg",
+   "t": 0.86,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Más abajo, unos elfos recogieron los barriles y los ataron formando una balsa, y siguieron a la deriva hacia el Lago Largo, sin sospechar lo que llevaban.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_925.jpg",
+   "t": 0.925,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Más abajo, unos elfos recogieron los barriles y los ataron formando una balsa, y siguieron a la deriva hacia el Lago Largo, sin sospechar lo que llevaban.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Más abajo, unos elfos recogieron los barriles y los ataron formando una balsa, y siguieron a la deriva hacia el Lago Largo, sin sospechar lo que llevaban.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_078.jpg",
+   "t": 0.078,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Beneath the palace, Bilbo found the cellars. Empty barrels were rolled through a trapdoor into the river, to float downstream to Lake-town.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_155.jpg",
+   "t": 0.155,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "One night of feasting, the king's butler and the captain of the guard shared a jug of strong wine, and both fell fast asleep. Bilbo slipped the keys from the captain's belt.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_25.jpg",
+   "t": 0.25,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "One night of feasting, the king's butler and the captain of the guard shared a jug of strong wine, and both fell fast asleep. Bilbo slipped the keys from the captain's belt.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_345.jpg",
+   "t": 0.345,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "He let the dwarves out of their cells and packed them, grumbling and squashed, into barrels padded with straw, and closed the lids tight.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_423.jpg",
+   "t": 0.423,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "He let the dwarves out of their cells and packed them, grumbling and squashed, into barrels padded with straw, and closed the lids tight.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_5.jpg",
+   "t": 0.5,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "The elves came down and tipped the barrels through the trapdoor. Only then did Bilbo realise that no one was left to pack him. He grabbed hold of the very last one as it fell.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_595.jpg",
+   "t": 0.595,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "The elves came down and tipped the barrels through the trapdoor. Only then did Bilbo realise that no one was left to pack him. He grabbed hold of the very last one as it fell.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_689.jpg",
+   "t": 0.689,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "The elves came down and tipped the barrels through the trapdoor. Only then did Bilbo realise that no one was left to pack him. He grabbed hold of the very last one as it fell.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_69.jpg",
+   "t": 0.69,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Out through the water-gate they went and down the river, Bilbo cold and soaked, clinging on as the barrels bobbed and spun through the night.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_77.jpg",
+   "t": 0.77,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Out through the water-gate they went and down the river, Bilbo cold and soaked, clinging on as the barrels bobbed and spun through the night.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_85.jpg",
+   "t": 0.85,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Further downstream, elves gathered the barrels and lashed them into a raft, and on they drifted toward the Long Lake, never guessing what they carried.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_86.jpg",
+   "t": 0.86,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Further downstream, elves gathered the barrels and lashed them into a raft, and on they drifted toward the Long Lake, never guessing what they carried.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_925.jpg",
+   "t": 0.925,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Further downstream, elves gathered the barrels and lashed them into a raft, and on they drifted toward the Long Lake, never guessing what they carried.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Further downstream, elves gathered the barrels and lashed them into a raft, and on they drifted toward the Long Lake, never guessing what they carried.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_078.jpg",
+   "t": 0.078,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bajo el palacio, Bilbo encontró las bodegas. Los barriles vacíos se arrojaban por una trampilla al río, para que flotaran corriente abajo hasta la Ciudad del Lago.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_155.jpg",
+   "t": 0.155,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Una noche de fiesta, el mayordomo del rey y el capitán de la guardia compartieron una jarra de vino fuerte, y los dos se quedaron profundamente dormidos. Bilbo le quitó las llaves del cinturón al capitán.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_25.jpg",
+   "t": 0.25,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Una noche de fiesta, el mayordomo del rey y el capitán de la guardia compartieron una jarra de vino fuerte, y los dos se quedaron profundamente dormidos. Bilbo le quitó las llaves del cinturón al capitán.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_345.jpg",
+   "t": 0.345,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Sacó a los enanos de sus celdas y los metió, refunfuñando y apretujados, en barriles acolchados con paja, y cerró bien las tapas.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_423.jpg",
+   "t": 0.423,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Sacó a los enanos de sus celdas y los metió, refunfuñando y apretujados, en barriles acolchados con paja, y cerró bien las tapas.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_5.jpg",
+   "t": 0.5,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Los elfos bajaron y echaron los barriles por la trampilla. Solo entonces se dio cuenta Bilbo de que no quedaba nadie para meterlo a él. Se agarró al último justo cuando caía.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_595.jpg",
+   "t": 0.595,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Los elfos bajaron y echaron los barriles por la trampilla. Solo entonces se dio cuenta Bilbo de que no quedaba nadie para meterlo a él. Se agarró al último justo cuando caía.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_689.jpg",
+   "t": 0.689,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Los elfos bajaron y echaron los barriles por la trampilla. Solo entonces se dio cuenta Bilbo de que no quedaba nadie para meterlo a él. Se agarró al último justo cuando caía.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_69.jpg",
+   "t": 0.69,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Salieron por la puerta del agua y bajaron por el río, con Bilbo helado y empapado, agarrado con fuerza mientras los barriles se mecían y giraban en la noche.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_77.jpg",
+   "t": 0.77,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Salieron por la puerta del agua y bajaron por el río, con Bilbo helado y empapado, agarrado con fuerza mientras los barriles se mecían y giraban en la noche.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_85.jpg",
+   "t": 0.85,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Más abajo, unos elfos recogieron los barriles y los ataron formando una balsa, y siguieron a la deriva hacia el Lago Largo, sin sospechar lo que llevaban.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_86.jpg",
+   "t": 0.86,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Más abajo, unos elfos recogieron los barriles y los ataron formando una balsa, y siguieron a la deriva hacia el Lago Largo, sin sospechar lo que llevaban.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_925.jpg",
+   "t": 0.925,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Más abajo, unos elfos recogieron los barriles y los ataron formando una balsa, y siguieron a la deriva hacia el Lago Largo, sin sospechar lo que llevaban.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Más abajo, unos elfos recogieron los barriles y los ataron formando una balsa, y siguieron a la deriva hacia el Lago Largo, sin sospechar lo que llevaban.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_76.jpg",
+   "t": 0.76,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "Out through the water-gate they went and down the river, Bilbo cold and soaked, clinging on as the barrels bobbed and spun through the night.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_42.jpg",
+   "t": 0.42,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "He let the dwarves out of their cells and packed them, grumbling and squashed, into barrels padded with straw, and closed the lids tight.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_76.jpg",
+   "t": 0.76,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "Out through the water-gate they went and down the river, Bilbo cold and soaked, clinging on as the barrels bobbed and spun through the night.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_42.jpg",
+   "t": 0.42,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "He let the dwarves out of their cells and packed them, grumbling and squashed, into barrels padded with straw, and closed the lids tight.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  }
+ ],
+ "requests": [],
+ "errors": [],
+ "named": [
+  [
+   0,
+   [
+    "opening",
+    "passage cellars"
+   ]
+  ],
+  [
+   0.078,
+   [
+    "during cellars"
+   ]
+  ],
+  [
+   0.155,
+   [
+    "passage wine"
+   ]
+  ],
+  [
+   0.25,
+   [
+    "during wine"
+   ]
+  ],
+  [
+   0.345,
+   [
+    "passage barrels"
+   ]
+  ],
+  [
+   0.423,
+   [
+    "during barrels"
+   ]
+  ],
+  [
+   0.5,
+   [
+    "passage last"
+   ]
+  ],
+  [
+   0.595,
+   [
+    "during last"
+   ]
+  ],
+  [
+   0.689,
+   [
+    "light night"
+   ]
+  ],
+  [
+   0.69,
+   [
+    "passage river"
+   ]
+  ],
+  [
+   0.77,
+   [
+    "during river"
+   ]
+  ],
+  [
+   0.85,
+   [
+    "passage raft"
+   ]
+  ],
+  [
+   0.86,
+   [
+    "light daybreak"
+   ]
+  ],
+  [
+   0.925,
+   [
+    "during raft"
+   ]
+  ],
+  [
+   1,
+   [
+    "end"
+   ]
+  ]
+ ]
+}

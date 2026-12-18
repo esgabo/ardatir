@@ -1,0 +1,1560 @@
+{
+ "id": "spiders-of-mirkwood",
+ "base": "http://localhost:4311/",
+ "shots": [
+  {
+   "file": "1280x800-en-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_075.jpg",
+   "t": 0.075,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Day after day the path wound on through the dark. Their food ran low, then ran out. And then, among the trees, they saw the lights of a feast.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_12.jpg",
+   "t": 0.12,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Day after day the path wound on through the dark. Their food ran low, then ran out. And then, among the trees, they saw the lights of a feast.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_14.jpg",
+   "t": 0.14,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Day after day the path wound on through the dark. Their food ran low, then ran out. And then, among the trees, they saw the lights of a feast.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_149.jpg",
+   "t": 0.149,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Starving, they left the path and ran toward it. Each time they reached the firelight it went out, and in the last darkness they lost one another.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_2.jpg",
+   "t": 0.2,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Starving, they left the path and ran toward it. Each time they reached the firelight it went out, and in the last darkness they lost one another.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_226.jpg",
+   "t": 0.226,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Starving, they left the path and ran toward it. Each time they reached the firelight it went out, and in the last darkness they lost one another.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_273.jpg",
+   "t": 0.273,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Starving, they left the path and ran toward it. Each time they reached the firelight it went out, and in the last darkness they lost one another.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_303.jpg",
+   "t": 0.303,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo woke with sticky threads wound around his legs, and a giant spider coming at him. He drew his little sword and, fighting alone in the dark, he killed it.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_34.jpg",
+   "t": 0.34,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo woke with sticky threads wound around his legs, and a giant spider coming at him. He drew his little sword and, fighting alone in the dark, he killed it.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_38.jpg",
+   "t": 0.38,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo woke with sticky threads wound around his legs, and a giant spider coming at him. He drew his little sword and, fighting alone in the dark, he killed it.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_457.jpg",
+   "t": 0.457,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "He had done it with no one's help, and he felt bolder than ever before. He gave his blade a name, and from now on it would be Sting.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_531.jpg",
+   "t": 0.531,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "He had done it with no one's help, and he felt bolder than ever before. He gave his blade a name, and from now on it would be Sting.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_605.jpg",
+   "t": 0.605,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Searching for his friends, he found them hanging from the branches, wrapped up tight in spider silk, while the spiders gathered below.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_662.jpg",
+   "t": 0.662,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Searching for his friends, he found them hanging from the branches, wrapped up tight in spider silk, while the spiders gathered below.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_718.jpg",
+   "t": 0.718,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Wearing his ring, Bilbo threw stones and sang rude songs to lure the spiders away, then slipped back and cut the dwarves free. Together they fought their way out of the webs.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_8.jpg",
+   "t": 0.8,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Wearing his ring, Bilbo threw stones and sang rude songs to lure the spiders away, then slipped back and cut the dwarves free. Together they fought their way out of the webs.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_882.jpg",
+   "t": 0.882,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "They were saved, and the dwarves looked at Bilbo with wonder. But one of them was missing. Thorin was nowhere to be found.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_941.jpg",
+   "t": 0.941,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "They were saved, and the dwarves looked at Bilbo with wonder. But one of them was missing. Thorin was nowhere to be found.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "They were saved, and the dwarves looked at Bilbo with wonder. But one of them was missing. Thorin was nowhere to be found.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_075.jpg",
+   "t": 0.075,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Día tras día, el sendero serpenteaba en la oscuridad. La comida empezó a escasear, y luego se acabó. Y entonces, entre los árboles, vieron las luces de un banquete.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_12.jpg",
+   "t": 0.12,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Día tras día, el sendero serpenteaba en la oscuridad. La comida empezó a escasear, y luego se acabó. Y entonces, entre los árboles, vieron las luces de un banquete.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_14.jpg",
+   "t": 0.14,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Día tras día, el sendero serpenteaba en la oscuridad. La comida empezó a escasear, y luego se acabó. Y entonces, entre los árboles, vieron las luces de un banquete.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_149.jpg",
+   "t": 0.149,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Hambrientos, abandonaron el sendero y corrieron hacia allí. Cada vez que llegaban a la luz de las hogueras, esta se apagaba, y en la última oscuridad se perdieron unos a otros.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_2.jpg",
+   "t": 0.2,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Hambrientos, abandonaron el sendero y corrieron hacia allí. Cada vez que llegaban a la luz de las hogueras, esta se apagaba, y en la última oscuridad se perdieron unos a otros.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_226.jpg",
+   "t": 0.226,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Hambrientos, abandonaron el sendero y corrieron hacia allí. Cada vez que llegaban a la luz de las hogueras, esta se apagaba, y en la última oscuridad se perdieron unos a otros.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_273.jpg",
+   "t": 0.273,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Hambrientos, abandonaron el sendero y corrieron hacia allí. Cada vez que llegaban a la luz de las hogueras, esta se apagaba, y en la última oscuridad se perdieron unos a otros.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_303.jpg",
+   "t": 0.303,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo se despertó con hilos pegajosos enrollados en las piernas y una araña gigante acercándose. Desenvainó su pequeña espada y, luchando solo en la oscuridad, la mató.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_34.jpg",
+   "t": 0.34,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo se despertó con hilos pegajosos enrollados en las piernas y una araña gigante acercándose. Desenvainó su pequeña espada y, luchando solo en la oscuridad, la mató.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_38.jpg",
+   "t": 0.38,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo se despertó con hilos pegajosos enrollados en las piernas y una araña gigante acercándose. Desenvainó su pequeña espada y, luchando solo en la oscuridad, la mató.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_457.jpg",
+   "t": 0.457,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Lo había logrado sin ayuda de nadie, y se sintió más audaz que nunca. Le puso nombre a su espada, y a partir de ese momento se llamaría Dardo.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_531.jpg",
+   "t": 0.531,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Lo había logrado sin ayuda de nadie, y se sintió más audaz que nunca. Le puso nombre a su espada, y a partir de ese momento se llamaría Dardo.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_605.jpg",
+   "t": 0.605,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Buscando a sus amigos, los encontró colgados de las ramas, bien envueltos en seda de araña, mientras las arañas se reunían debajo.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_662.jpg",
+   "t": 0.662,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Buscando a sus amigos, los encontró colgados de las ramas, bien envueltos en seda de araña, mientras las arañas se reunían debajo.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_718.jpg",
+   "t": 0.718,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Con el anillo puesto, Bilbo les arrojó piedras y les cantó canciones burlonas para alejarlas, y luego volvió a escondidas y liberó a los enanos. Juntos se abrieron paso entre las telarañas.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_8.jpg",
+   "t": 0.8,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Con el anillo puesto, Bilbo les arrojó piedras y les cantó canciones burlonas para alejarlas, y luego volvió a escondidas y liberó a los enanos. Juntos se abrieron paso entre las telarañas.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_882.jpg",
+   "t": 0.882,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Se habían salvado, y los enanos miraban a Bilbo con asombro. Pero faltaba uno de ellos. Thorin no aparecía por ninguna parte.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_941.jpg",
+   "t": 0.941,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Se habían salvado, y los enanos miraban a Bilbo con asombro. Pero faltaba uno de ellos. Thorin no aparecía por ninguna parte.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Se habían salvado, y los enanos miraban a Bilbo con asombro. Pero faltaba uno de ellos. Thorin no aparecía por ninguna parte.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_075.jpg",
+   "t": 0.075,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Day after day the path wound on through the dark. Their food ran low, then ran out. And then, among the trees, they saw the lights of a feast.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_12.jpg",
+   "t": 0.12,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Day after day the path wound on through the dark. Their food ran low, then ran out. And then, among the trees, they saw the lights of a feast.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_14.jpg",
+   "t": 0.14,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Day after day the path wound on through the dark. Their food ran low, then ran out. And then, among the trees, they saw the lights of a feast.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_149.jpg",
+   "t": 0.149,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Starving, they left the path and ran toward it. Each time they reached the firelight it went out, and in the last darkness they lost one another.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_2.jpg",
+   "t": 0.2,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Starving, they left the path and ran toward it. Each time they reached the firelight it went out, and in the last darkness they lost one another.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_226.jpg",
+   "t": 0.226,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Starving, they left the path and ran toward it. Each time they reached the firelight it went out, and in the last darkness they lost one another.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_273.jpg",
+   "t": 0.273,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Starving, they left the path and ran toward it. Each time they reached the firelight it went out, and in the last darkness they lost one another.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_303.jpg",
+   "t": 0.303,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo woke with sticky threads wound around his legs, and a giant spider coming at him. He drew his little sword and, fighting alone in the dark, he killed it.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_34.jpg",
+   "t": 0.34,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo woke with sticky threads wound around his legs, and a giant spider coming at him. He drew his little sword and, fighting alone in the dark, he killed it.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_38.jpg",
+   "t": 0.38,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo woke with sticky threads wound around his legs, and a giant spider coming at him. He drew his little sword and, fighting alone in the dark, he killed it.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_457.jpg",
+   "t": 0.457,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "He had done it with no one's help, and he felt bolder than ever before. He gave his blade a name, and from now on it would be Sting.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_531.jpg",
+   "t": 0.531,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "He had done it with no one's help, and he felt bolder than ever before. He gave his blade a name, and from now on it would be Sting.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_605.jpg",
+   "t": 0.605,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Searching for his friends, he found them hanging from the branches, wrapped up tight in spider silk, while the spiders gathered below.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_662.jpg",
+   "t": 0.662,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Searching for his friends, he found them hanging from the branches, wrapped up tight in spider silk, while the spiders gathered below.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_718.jpg",
+   "t": 0.718,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Wearing his ring, Bilbo threw stones and sang rude songs to lure the spiders away, then slipped back and cut the dwarves free. Together they fought their way out of the webs.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_8.jpg",
+   "t": 0.8,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Wearing his ring, Bilbo threw stones and sang rude songs to lure the spiders away, then slipped back and cut the dwarves free. Together they fought their way out of the webs.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_882.jpg",
+   "t": 0.882,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "They were saved, and the dwarves looked at Bilbo with wonder. But one of them was missing. Thorin was nowhere to be found.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_941.jpg",
+   "t": 0.941,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "They were saved, and the dwarves looked at Bilbo with wonder. But one of them was missing. Thorin was nowhere to be found.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "They were saved, and the dwarves looked at Bilbo with wonder. But one of them was missing. Thorin was nowhere to be found.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_075.jpg",
+   "t": 0.075,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Día tras día, el sendero serpenteaba en la oscuridad. La comida empezó a escasear, y luego se acabó. Y entonces, entre los árboles, vieron las luces de un banquete.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_12.jpg",
+   "t": 0.12,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Día tras día, el sendero serpenteaba en la oscuridad. La comida empezó a escasear, y luego se acabó. Y entonces, entre los árboles, vieron las luces de un banquete.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_14.jpg",
+   "t": 0.14,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Día tras día, el sendero serpenteaba en la oscuridad. La comida empezó a escasear, y luego se acabó. Y entonces, entre los árboles, vieron las luces de un banquete.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_149.jpg",
+   "t": 0.149,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Hambrientos, abandonaron el sendero y corrieron hacia allí. Cada vez que llegaban a la luz de las hogueras, esta se apagaba, y en la última oscuridad se perdieron unos a otros.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_2.jpg",
+   "t": 0.2,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Hambrientos, abandonaron el sendero y corrieron hacia allí. Cada vez que llegaban a la luz de las hogueras, esta se apagaba, y en la última oscuridad se perdieron unos a otros.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_226.jpg",
+   "t": 0.226,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Hambrientos, abandonaron el sendero y corrieron hacia allí. Cada vez que llegaban a la luz de las hogueras, esta se apagaba, y en la última oscuridad se perdieron unos a otros.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_273.jpg",
+   "t": 0.273,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Hambrientos, abandonaron el sendero y corrieron hacia allí. Cada vez que llegaban a la luz de las hogueras, esta se apagaba, y en la última oscuridad se perdieron unos a otros.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_303.jpg",
+   "t": 0.303,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo se despertó con hilos pegajosos enrollados en las piernas y una araña gigante acercándose. Desenvainó su pequeña espada y, luchando solo en la oscuridad, la mató.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_34.jpg",
+   "t": 0.34,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo se despertó con hilos pegajosos enrollados en las piernas y una araña gigante acercándose. Desenvainó su pequeña espada y, luchando solo en la oscuridad, la mató.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_38.jpg",
+   "t": 0.38,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo se despertó con hilos pegajosos enrollados en las piernas y una araña gigante acercándose. Desenvainó su pequeña espada y, luchando solo en la oscuridad, la mató.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_457.jpg",
+   "t": 0.457,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Lo había logrado sin ayuda de nadie, y se sintió más audaz que nunca. Le puso nombre a su espada, y a partir de ese momento se llamaría Dardo.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_531.jpg",
+   "t": 0.531,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Lo había logrado sin ayuda de nadie, y se sintió más audaz que nunca. Le puso nombre a su espada, y a partir de ese momento se llamaría Dardo.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_605.jpg",
+   "t": 0.605,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Buscando a sus amigos, los encontró colgados de las ramas, bien envueltos en seda de araña, mientras las arañas se reunían debajo.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_662.jpg",
+   "t": 0.662,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Buscando a sus amigos, los encontró colgados de las ramas, bien envueltos en seda de araña, mientras las arañas se reunían debajo.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_718.jpg",
+   "t": 0.718,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Con el anillo puesto, Bilbo les arrojó piedras y les cantó canciones burlonas para alejarlas, y luego volvió a escondidas y liberó a los enanos. Juntos se abrieron paso entre las telarañas.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_8.jpg",
+   "t": 0.8,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Con el anillo puesto, Bilbo les arrojó piedras y les cantó canciones burlonas para alejarlas, y luego volvió a escondidas y liberó a los enanos. Juntos se abrieron paso entre las telarañas.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_882.jpg",
+   "t": 0.882,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Se habían salvado, y los enanos miraban a Bilbo con asombro. Pero faltaba uno de ellos. Thorin no aparecía por ninguna parte.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_941.jpg",
+   "t": 0.941,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Se habían salvado, y los enanos miraban a Bilbo con asombro. Pero faltaba uno de ellos. Thorin no aparecía por ninguna parte.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Se habían salvado, y los enanos miraban a Bilbo con asombro. Pero faltaba uno de ellos. Thorin no aparecía por ninguna parte.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_2.jpg",
+   "t": 0.2,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "Starving, they left the path and ran toward it. Each time they reached the firelight it went out, and in the last darkness they lost one another.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_075.jpg",
+   "t": 0.075,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "Day after day the path wound on through the dark. Their food ran low, then ran out. And then, among the trees, they saw the lights of a feast.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_2.jpg",
+   "t": 0.2,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "Starving, they left the path and ran toward it. Each time they reached the firelight it went out, and in the last darkness they lost one another.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_075.jpg",
+   "t": 0.075,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "Day after day the path wound on through the dark. Their food ran low, then ran out. And then, among the trees, they saw the lights of a feast.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  }
+ ],
+ "requests": [],
+ "errors": [],
+ "named": [
+  [
+   0,
+   [
+    "opening",
+    "passage hunger"
+   ]
+  ],
+  [
+   0.075,
+   [
+    "during hunger"
+   ]
+  ],
+  [
+   0.12,
+   [
+    "light night"
+   ]
+  ],
+  [
+   0.14,
+   [
+    "reveal canopy 1"
+   ]
+  ],
+  [
+   0.149,
+   [
+    "passage lights"
+   ]
+  ],
+  [
+   0.2,
+   [
+    "dwarves at the fires"
+   ]
+  ],
+  [
+   0.226,
+   [
+    "during lights"
+   ]
+  ],
+  [
+   0.273,
+   [
+    "the scatter"
+   ]
+  ],
+  [
+   0.303,
+   [
+    "passage web"
+   ]
+  ],
+  [
+   0.34,
+   [
+    "light dusk"
+   ]
+  ],
+  [
+   0.38,
+   [
+    "during web"
+   ]
+  ],
+  [
+   0.457,
+   [
+    "passage sting"
+   ]
+  ],
+  [
+   0.531,
+   [
+    "during sting"
+   ]
+  ],
+  [
+   0.605,
+   [
+    "passage bundles"
+   ]
+  ],
+  [
+   0.662,
+   [
+    "during bundles"
+   ]
+  ],
+  [
+   0.718,
+   [
+    "passage rescue"
+   ]
+  ],
+  [
+   0.8,
+   [
+    "during rescue"
+   ]
+  ],
+  [
+   0.882,
+   [
+    "passage thorin",
+    "light night"
+   ]
+  ],
+  [
+   0.941,
+   [
+    "during thorin"
+   ]
+  ],
+  [
+   1,
+   [
+    "end"
+   ]
+  ]
+ ]
+}

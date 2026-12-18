@@ -1,0 +1,1559 @@
+{
+ "id": "welcome-at-lake-town",
+ "base": "https://esgabo.github.io/ardatir/",
+ "shots": [
+  {
+   "file": "1280x800-en-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_054.jpg",
+   "t": 0.054,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "When the raft was moored at last by the shore of the Long Lake, Bilbo pried the dwarves out of their barrels, stiff, bruised, and very cross. It was his birthday, though in all the excitement he forgot.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_1.jpg",
+   "t": 0.1,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "When the raft was moored at last by the shore of the Long Lake, Bilbo pried the dwarves out of their barrels, stiff, bruised, and very cross. It was his birthday, though in all the excitement he forgot.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_154.jpg",
+   "t": 0.154,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "When the raft was moored at last by the shore of the Long Lake, Bilbo pried the dwarves out of their barrels, stiff, bruised, and very cross. It was his birthday, though in all the excitement he forgot.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_2.jpg",
+   "t": 0.2,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Out on the water stood Lake-town, Esgaroth, built on wooden stilts and joined to the shore by a long bridge. And far to the north, the Lonely Mountain rose against the sky.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_286.jpg",
+   "t": 0.286,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Out on the water stood Lake-town, Esgaroth, built on wooden stilts and joined to the shore by a long bridge. And far to the north, the Lonely Mountain rose against the sky.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_372.jpg",
+   "t": 0.372,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin marched up to the startled guards on the bridge and announced himself. He was Thorin, son of Thráin, son of Thrór, King under the Mountain, come home.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_385.jpg",
+   "t": 0.385,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin marched up to the startled guards on the bridge and announced himself. He was Thorin, son of Thráin, son of Thrór, King under the Mountain, come home.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_45.jpg",
+   "t": 0.45,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin marched up to the startled guards on the bridge and announced himself. He was Thorin, son of Thráin, son of Thrór, King under the Mountain, come home.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_452.jpg",
+   "t": 0.452,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin marched up to the startled guards on the bridge and announced himself. He was Thorin, son of Thráin, son of Thrór, King under the Mountain, come home.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_532.jpg",
+   "t": 0.532,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "The people of the lake remembered the old songs, which said that when the king returned, gold would flow down the rivers. Crowds filled the streets, singing.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_534.jpg",
+   "t": 0.534,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "The people of the lake remembered the old songs, which said that when the king returned, gold would flow down the rivers. Crowds filled the streets, singing.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_609.jpg",
+   "t": 0.609,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "The people of the lake remembered the old songs, which said that when the king returned, gold would flow down the rivers. Crowds filled the streets, singing.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_686.jpg",
+   "t": 0.686,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "The dwarves were feasted and given fine rooms, and after so long in the dark and the barrels, they grew strong and merry again.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_7.jpg",
+   "t": 0.7,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "The dwarves were feasted and given fine rooms, and after so long in the dark and the barrels, they grew strong and merry again.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_756.jpg",
+   "t": 0.756,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "The dwarves were feasted and given fine rooms, and after so long in the dark and the barrels, they grew strong and merry again.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_826.jpg",
+   "t": 0.826,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Only the Master of the town was uneasy. He suspected they were not what they claimed, or would bring trouble, and was glad to give them all they needed to go on their way.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_85.jpg",
+   "t": 0.85,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Only the Master of the town was uneasy. He suspected they were not what they claimed, or would bring trouble, and was glad to give them all they needed to go on their way.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_913.jpg",
+   "t": 0.913,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Only the Master of the town was uneasy. He suspected they were not what they claimed, or would bring trouble, and was glad to give them all they needed to go on their way.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Only the Master of the town was uneasy. He suspected they were not what they claimed, or would bring trouble, and was glad to give them all they needed to go on their way.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_054.jpg",
+   "t": 0.054,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Cuando por fin amarraron la balsa en la orilla del Lago Largo, Bilbo sacó a los enanos de sus barriles, entumecidos, magullados y de muy mal humor. Era su cumpleaños, aunque con tanto ajetreo lo olvidó.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_1.jpg",
+   "t": 0.1,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Cuando por fin amarraron la balsa en la orilla del Lago Largo, Bilbo sacó a los enanos de sus barriles, entumecidos, magullados y de muy mal humor. Era su cumpleaños, aunque con tanto ajetreo lo olvidó.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_154.jpg",
+   "t": 0.154,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Cuando por fin amarraron la balsa en la orilla del Lago Largo, Bilbo sacó a los enanos de sus barriles, entumecidos, magullados y de muy mal humor. Era su cumpleaños, aunque con tanto ajetreo lo olvidó.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_2.jpg",
+   "t": 0.2,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Sobre el agua se alzaba la Ciudad del Lago, Esgaroth, construida sobre pilotes de madera y unida a la orilla por un largo puente. Y lejos, al norte, la Montaña Solitaria se recortaba contra el cielo.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_286.jpg",
+   "t": 0.286,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Sobre el agua se alzaba la Ciudad del Lago, Esgaroth, construida sobre pilotes de madera y unida a la orilla por un largo puente. Y lejos, al norte, la Montaña Solitaria se recortaba contra el cielo.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_372.jpg",
+   "t": 0.372,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin se plantó ante los sorprendidos guardias del puente y se presentó. Era Thorin, hijo de Thráin, hijo de Thrór, el Rey bajo la Montaña, que volvía a casa.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_385.jpg",
+   "t": 0.385,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin se plantó ante los sorprendidos guardias del puente y se presentó. Era Thorin, hijo de Thráin, hijo de Thrór, el Rey bajo la Montaña, que volvía a casa.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_45.jpg",
+   "t": 0.45,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin se plantó ante los sorprendidos guardias del puente y se presentó. Era Thorin, hijo de Thráin, hijo de Thrór, el Rey bajo la Montaña, que volvía a casa.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_452.jpg",
+   "t": 0.452,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin se plantó ante los sorprendidos guardias del puente y se presentó. Era Thorin, hijo de Thráin, hijo de Thrór, el Rey bajo la Montaña, que volvía a casa.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_532.jpg",
+   "t": 0.532,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "La gente del lago recordaba las viejas canciones, que decían que cuando el rey regresara, el oro correría por los ríos. Las calles se llenaron de gente que cantaba.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_534.jpg",
+   "t": 0.534,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "La gente del lago recordaba las viejas canciones, que decían que cuando el rey regresara, el oro correría por los ríos. Las calles se llenaron de gente que cantaba.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_609.jpg",
+   "t": 0.609,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "La gente del lago recordaba las viejas canciones, que decían que cuando el rey regresara, el oro correría por los ríos. Las calles se llenaron de gente que cantaba.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_686.jpg",
+   "t": 0.686,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Los enanos fueron agasajados con banquetes y buenos aposentos, y después de tanto tiempo en la oscuridad y en los barriles, recobraron las fuerzas y la alegría.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_7.jpg",
+   "t": 0.7,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Los enanos fueron agasajados con banquetes y buenos aposentos, y después de tanto tiempo en la oscuridad y en los barriles, recobraron las fuerzas y la alegría.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_756.jpg",
+   "t": 0.756,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Los enanos fueron agasajados con banquetes y buenos aposentos, y después de tanto tiempo en la oscuridad y en los barriles, recobraron las fuerzas y la alegría.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_826.jpg",
+   "t": 0.826,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Solo el Gobernador de la ciudad estaba inquieto. Sospechaba que no eran lo que decían, o que traerían problemas, y les dio con gusto todo lo que necesitaban para que siguieran su camino.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_85.jpg",
+   "t": 0.85,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Solo el Gobernador de la ciudad estaba inquieto. Sospechaba que no eran lo que decían, o que traerían problemas, y les dio con gusto todo lo que necesitaban para que siguieran su camino.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_913.jpg",
+   "t": 0.913,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Solo el Gobernador de la ciudad estaba inquieto. Sospechaba que no eran lo que decían, o que traerían problemas, y les dio con gusto todo lo que necesitaban para que siguieran su camino.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Solo el Gobernador de la ciudad estaba inquieto. Sospechaba que no eran lo que decían, o que traerían problemas, y les dio con gusto todo lo que necesitaban para que siguieran su camino.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_054.jpg",
+   "t": 0.054,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "When the raft was moored at last by the shore of the Long Lake, Bilbo pried the dwarves out of their barrels, stiff, bruised, and very cross. It was his birthday, though in all the excitement he forgot.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_1.jpg",
+   "t": 0.1,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "When the raft was moored at last by the shore of the Long Lake, Bilbo pried the dwarves out of their barrels, stiff, bruised, and very cross. It was his birthday, though in all the excitement he forgot.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_154.jpg",
+   "t": 0.154,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "When the raft was moored at last by the shore of the Long Lake, Bilbo pried the dwarves out of their barrels, stiff, bruised, and very cross. It was his birthday, though in all the excitement he forgot.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_2.jpg",
+   "t": 0.2,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Out on the water stood Lake-town, Esgaroth, built on wooden stilts and joined to the shore by a long bridge. And far to the north, the Lonely Mountain rose against the sky.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_286.jpg",
+   "t": 0.286,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Out on the water stood Lake-town, Esgaroth, built on wooden stilts and joined to the shore by a long bridge. And far to the north, the Lonely Mountain rose against the sky.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_372.jpg",
+   "t": 0.372,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin marched up to the startled guards on the bridge and announced himself. He was Thorin, son of Thráin, son of Thrór, King under the Mountain, come home.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_385.jpg",
+   "t": 0.385,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin marched up to the startled guards on the bridge and announced himself. He was Thorin, son of Thráin, son of Thrór, King under the Mountain, come home.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_45.jpg",
+   "t": 0.45,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin marched up to the startled guards on the bridge and announced himself. He was Thorin, son of Thráin, son of Thrór, King under the Mountain, come home.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_452.jpg",
+   "t": 0.452,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin marched up to the startled guards on the bridge and announced himself. He was Thorin, son of Thráin, son of Thrór, King under the Mountain, come home.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_532.jpg",
+   "t": 0.532,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "The people of the lake remembered the old songs, which said that when the king returned, gold would flow down the rivers. Crowds filled the streets, singing.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_534.jpg",
+   "t": 0.534,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "The people of the lake remembered the old songs, which said that when the king returned, gold would flow down the rivers. Crowds filled the streets, singing.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_609.jpg",
+   "t": 0.609,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "The people of the lake remembered the old songs, which said that when the king returned, gold would flow down the rivers. Crowds filled the streets, singing.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_686.jpg",
+   "t": 0.686,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "The dwarves were feasted and given fine rooms, and after so long in the dark and the barrels, they grew strong and merry again.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_7.jpg",
+   "t": 0.7,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "The dwarves were feasted and given fine rooms, and after so long in the dark and the barrels, they grew strong and merry again.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_756.jpg",
+   "t": 0.756,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "The dwarves were feasted and given fine rooms, and after so long in the dark and the barrels, they grew strong and merry again.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_826.jpg",
+   "t": 0.826,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Only the Master of the town was uneasy. He suspected they were not what they claimed, or would bring trouble, and was glad to give them all they needed to go on their way.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_85.jpg",
+   "t": 0.85,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Only the Master of the town was uneasy. He suspected they were not what they claimed, or would bring trouble, and was glad to give them all they needed to go on their way.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_913.jpg",
+   "t": 0.913,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Only the Master of the town was uneasy. He suspected they were not what they claimed, or would bring trouble, and was glad to give them all they needed to go on their way.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Only the Master of the town was uneasy. He suspected they were not what they claimed, or would bring trouble, and was glad to give them all they needed to go on their way.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_054.jpg",
+   "t": 0.054,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Cuando por fin amarraron la balsa en la orilla del Lago Largo, Bilbo sacó a los enanos de sus barriles, entumecidos, magullados y de muy mal humor. Era su cumpleaños, aunque con tanto ajetreo lo olvidó.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_1.jpg",
+   "t": 0.1,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Cuando por fin amarraron la balsa en la orilla del Lago Largo, Bilbo sacó a los enanos de sus barriles, entumecidos, magullados y de muy mal humor. Era su cumpleaños, aunque con tanto ajetreo lo olvidó.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_154.jpg",
+   "t": 0.154,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Cuando por fin amarraron la balsa en la orilla del Lago Largo, Bilbo sacó a los enanos de sus barriles, entumecidos, magullados y de muy mal humor. Era su cumpleaños, aunque con tanto ajetreo lo olvidó.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_2.jpg",
+   "t": 0.2,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Sobre el agua se alzaba la Ciudad del Lago, Esgaroth, construida sobre pilotes de madera y unida a la orilla por un largo puente. Y lejos, al norte, la Montaña Solitaria se recortaba contra el cielo.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_286.jpg",
+   "t": 0.286,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Sobre el agua se alzaba la Ciudad del Lago, Esgaroth, construida sobre pilotes de madera y unida a la orilla por un largo puente. Y lejos, al norte, la Montaña Solitaria se recortaba contra el cielo.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_372.jpg",
+   "t": 0.372,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin se plantó ante los sorprendidos guardias del puente y se presentó. Era Thorin, hijo de Thráin, hijo de Thrór, el Rey bajo la Montaña, que volvía a casa.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_385.jpg",
+   "t": 0.385,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin se plantó ante los sorprendidos guardias del puente y se presentó. Era Thorin, hijo de Thráin, hijo de Thrór, el Rey bajo la Montaña, que volvía a casa.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_45.jpg",
+   "t": 0.45,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin se plantó ante los sorprendidos guardias del puente y se presentó. Era Thorin, hijo de Thráin, hijo de Thrór, el Rey bajo la Montaña, que volvía a casa.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_452.jpg",
+   "t": 0.452,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin se plantó ante los sorprendidos guardias del puente y se presentó. Era Thorin, hijo de Thráin, hijo de Thrór, el Rey bajo la Montaña, que volvía a casa.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_532.jpg",
+   "t": 0.532,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "La gente del lago recordaba las viejas canciones, que decían que cuando el rey regresara, el oro correría por los ríos. Las calles se llenaron de gente que cantaba.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_534.jpg",
+   "t": 0.534,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "La gente del lago recordaba las viejas canciones, que decían que cuando el rey regresara, el oro correría por los ríos. Las calles se llenaron de gente que cantaba.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_609.jpg",
+   "t": 0.609,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "La gente del lago recordaba las viejas canciones, que decían que cuando el rey regresara, el oro correría por los ríos. Las calles se llenaron de gente que cantaba.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_686.jpg",
+   "t": 0.686,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Los enanos fueron agasajados con banquetes y buenos aposentos, y después de tanto tiempo en la oscuridad y en los barriles, recobraron las fuerzas y la alegría.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_7.jpg",
+   "t": 0.7,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Los enanos fueron agasajados con banquetes y buenos aposentos, y después de tanto tiempo en la oscuridad y en los barriles, recobraron las fuerzas y la alegría.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_756.jpg",
+   "t": 0.756,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Los enanos fueron agasajados con banquetes y buenos aposentos, y después de tanto tiempo en la oscuridad y en los barriles, recobraron las fuerzas y la alegría.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_826.jpg",
+   "t": 0.826,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Solo el Gobernador de la ciudad estaba inquieto. Sospechaba que no eran lo que decían, o que traerían problemas, y les dio con gusto todo lo que necesitaban para que siguieran su camino.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_85.jpg",
+   "t": 0.85,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Solo el Gobernador de la ciudad estaba inquieto. Sospechaba que no eran lo que decían, o que traerían problemas, y les dio con gusto todo lo que necesitaban para que siguieran su camino.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_913.jpg",
+   "t": 0.913,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Solo el Gobernador de la ciudad estaba inquieto. Sospechaba que no eran lo que decían, o que traerían problemas, y les dio con gusto todo lo que necesitaban para que siguieran su camino.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Solo el Gobernador de la ciudad estaba inquieto. Sospechaba que no eran lo que decían, o que traerían problemas, y les dio con gusto todo lo que necesitaban para que siguieran su camino.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_6.jpg",
+   "t": 0.6,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "The people of the lake remembered the old songs, which said that when the king returned, gold would flow down the rivers. Crowds filled the streets, singing.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_1.jpg",
+   "t": 0.1,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "When the raft was moored at last by the shore of the Long Lake, Bilbo pried the dwarves out of their barrels, stiff, bruised, and very cross. It was his birthday, though in all the excitement he forgot.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_6.jpg",
+   "t": 0.6,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "The people of the lake remembered the old songs, which said that when the king returned, gold would flow down the rivers. Crowds filled the streets, singing.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_1.jpg",
+   "t": 0.1,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "When the raft was moored at last by the shore of the Long Lake, Bilbo pried the dwarves out of their barrels, stiff, bruised, and very cross. It was his birthday, though in all the excitement he forgot.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  }
+ ],
+ "requests": [],
+ "errors": [],
+ "named": [
+  [
+   0,
+   [
+    "opening",
+    "passage barrels"
+   ]
+  ],
+  [
+   0.0537,
+   [
+    "kili sit"
+   ]
+  ],
+  [
+   0.1,
+   [
+    "during barrels"
+   ]
+  ],
+  [
+   0.1544,
+   [
+    "balin sit"
+   ]
+  ],
+  [
+   0.2,
+   [
+    "passage town"
+   ]
+  ],
+  [
+   0.286,
+   [
+    "during town"
+   ]
+  ],
+  [
+   0.372,
+   [
+    "passage king"
+   ]
+  ],
+  [
+   0.385,
+   [
+    "light dusk"
+   ]
+  ],
+  [
+   0.45,
+   [
+    "reveal roof 1"
+   ]
+  ],
+  [
+   0.452,
+   [
+    "during king"
+   ]
+  ],
+  [
+   0.532,
+   [
+    "passage songs"
+   ]
+  ],
+  [
+   0.534,
+   [
+    "light night"
+   ]
+  ],
+  [
+   0.609,
+   [
+    "during songs"
+   ]
+  ],
+  [
+   0.686,
+   [
+    "passage feast"
+   ]
+  ],
+  [
+   0.7,
+   [
+    "light feast"
+   ]
+  ],
+  [
+   0.756,
+   [
+    "during feast"
+   ]
+  ],
+  [
+   0.826,
+   [
+    "passage master"
+   ]
+  ],
+  [
+   0.85,
+   [
+    "light morning"
+   ]
+  ],
+  [
+   0.913,
+   [
+    "during master"
+   ]
+  ],
+  [
+   1,
+   [
+    "end"
+   ]
+  ]
+ ]
+}

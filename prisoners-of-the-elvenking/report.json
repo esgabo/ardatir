@@ -1,0 +1,1337 @@
+{
+ "id": "prisoners-of-the-elvenking",
+ "base": "http://localhost:4311/",
+ "shots": [
+  {
+   "file": "1280x800-en-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_116.jpg",
+   "t": 0.116,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin had walked into the firelight of the Wood-elves' feast, and been taken. Now the elves came back for the rest, who were too worn out from the spiders to resist, and led them away.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_232.jpg",
+   "t": 0.232,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Their path ended at a river and a pair of great doors in a hillside. Bilbo, invisible with his ring, slipped through just before the gates closed behind them.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_322.jpg",
+   "t": 0.322,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Their path ended at a river and a pair of great doors in a hillside. Bilbo, invisible with his ring, slipped through just before the gates closed behind them.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_324.jpg",
+   "t": 0.324,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Their path ended at a river and a pair of great doors in a hillside. Bilbo, invisible with his ring, slipped through just before the gates closed behind them.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_4.jpg",
+   "t": 0.4,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Their path ended at a river and a pair of great doors in a hillside. Bilbo, invisible with his ring, slipped through just before the gates closed behind them.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_415.jpg",
+   "t": 0.415,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Deep inside sat the Elvenking. He asked the dwarves why they had come into his forest. They would not tell him their errand.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_488.jpg",
+   "t": 0.488,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Deep inside sat the Elvenking. He asked the dwarves why they had come into his forest. They would not tell him their errand.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_56.jpg",
+   "t": 0.56,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "So he had each of them locked away, apart from the others, until they learned some manners and told the truth.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_582.jpg",
+   "t": 0.582,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "So he had each of them locked away, apart from the others, until they learned some manners and told the truth.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_619.jpg",
+   "t": 0.619,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "So he had each of them locked away, apart from the others, until they learned some manners and told the truth.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_671.jpg",
+   "t": 0.671,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "So he had each of them locked away, apart from the others, until they learned some manners and told the truth.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_677.jpg",
+   "t": 0.677,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "For weeks Bilbo crept through the halls, lonely and afraid of being found, stealing food when he could and learning the palace's ways.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_747.jpg",
+   "t": 0.747,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "For weeks Bilbo crept through the halls, lonely and afraid of being found, stealing food when he could and learning the palace's ways.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_817.jpg",
+   "t": 0.817,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "At last he found the cell where Thorin was kept and whispered through the door. Thorin's heart rose, and he sent word to the others to keep silent and trust their burglar.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_909.jpg",
+   "t": 0.909,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "At last he found the cell where Thorin was kept and whispered through the door. Thorin's heart rose, and he sent word to the others to keep silent and trust their burglar.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "At last he found the cell where Thorin was kept and whispered through the door. Thorin's heart rose, and he sent word to the others to keep silent and trust their burglar.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_116.jpg",
+   "t": 0.116,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin había entrado en la luz de las hogueras del banquete de los Elfos del Bosque, y lo habían apresado. Ahora los elfos volvieron por los demás, que estaban demasiado agotados tras la lucha con las arañas para resistirse, y se los llevaron.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_232.jpg",
+   "t": 0.232,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "El camino terminaba junto a un río, ante unas grandes puertas en la ladera de una colina. Bilbo, invisible gracias al anillo, se coló justo antes de que las puertas se cerraran tras ellos.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_322.jpg",
+   "t": 0.322,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "El camino terminaba junto a un río, ante unas grandes puertas en la ladera de una colina. Bilbo, invisible gracias al anillo, se coló justo antes de que las puertas se cerraran tras ellos.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_324.jpg",
+   "t": 0.324,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "El camino terminaba junto a un río, ante unas grandes puertas en la ladera de una colina. Bilbo, invisible gracias al anillo, se coló justo antes de que las puertas se cerraran tras ellos.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_4.jpg",
+   "t": 0.4,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "El camino terminaba junto a un río, ante unas grandes puertas en la ladera de una colina. Bilbo, invisible gracias al anillo, se coló justo antes de que las puertas se cerraran tras ellos.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_415.jpg",
+   "t": 0.415,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "En lo más hondo estaba sentado el Rey Elfo. Preguntó a los enanos por qué habían entrado en su bosque. No quisieron contarle a qué habían venido.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_488.jpg",
+   "t": 0.488,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "En lo más hondo estaba sentado el Rey Elfo. Preguntó a los enanos por qué habían entrado en su bosque. No quisieron contarle a qué habían venido.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_56.jpg",
+   "t": 0.56,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Así que mandó encerrar a cada uno por separado, hasta que aprendieran modales y dijeran la verdad.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_582.jpg",
+   "t": 0.582,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Así que mandó encerrar a cada uno por separado, hasta que aprendieran modales y dijeran la verdad.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_619.jpg",
+   "t": 0.619,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Así que mandó encerrar a cada uno por separado, hasta que aprendieran modales y dijeran la verdad.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_671.jpg",
+   "t": 0.671,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Así que mandó encerrar a cada uno por separado, hasta que aprendieran modales y dijeran la verdad.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_677.jpg",
+   "t": 0.677,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Durante semanas, Bilbo recorrió las estancias a hurtadillas, solo y con miedo de que lo descubrieran, robando comida cuando podía y aprendiendo los caminos del palacio.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_747.jpg",
+   "t": 0.747,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Durante semanas, Bilbo recorrió las estancias a hurtadillas, solo y con miedo de que lo descubrieran, robando comida cuando podía y aprendiendo los caminos del palacio.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_817.jpg",
+   "t": 0.817,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Por fin encontró la celda donde estaba Thorin y le susurró a través de la puerta. Thorin recobró el ánimo, y mandó decir a los demás que guardaran silencio y confiaran en su saqueador.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_909.jpg",
+   "t": 0.909,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Por fin encontró la celda donde estaba Thorin y le susurró a través de la puerta. Thorin recobró el ánimo, y mandó decir a los demás que guardaran silencio y confiaran en su saqueador.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Por fin encontró la celda donde estaba Thorin y le susurró a través de la puerta. Thorin recobró el ánimo, y mandó decir a los demás que guardaran silencio y confiaran en su saqueador.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_116.jpg",
+   "t": 0.116,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin had walked into the firelight of the Wood-elves' feast, and been taken. Now the elves came back for the rest, who were too worn out from the spiders to resist, and led them away.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_232.jpg",
+   "t": 0.232,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Their path ended at a river and a pair of great doors in a hillside. Bilbo, invisible with his ring, slipped through just before the gates closed behind them.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_322.jpg",
+   "t": 0.322,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Their path ended at a river and a pair of great doors in a hillside. Bilbo, invisible with his ring, slipped through just before the gates closed behind them.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_324.jpg",
+   "t": 0.324,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Their path ended at a river and a pair of great doors in a hillside. Bilbo, invisible with his ring, slipped through just before the gates closed behind them.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_4.jpg",
+   "t": 0.4,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Their path ended at a river and a pair of great doors in a hillside. Bilbo, invisible with his ring, slipped through just before the gates closed behind them.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_415.jpg",
+   "t": 0.415,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Deep inside sat the Elvenking. He asked the dwarves why they had come into his forest. They would not tell him their errand.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_488.jpg",
+   "t": 0.488,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Deep inside sat the Elvenking. He asked the dwarves why they had come into his forest. They would not tell him their errand.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_56.jpg",
+   "t": 0.56,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "So he had each of them locked away, apart from the others, until they learned some manners and told the truth.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_582.jpg",
+   "t": 0.582,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "So he had each of them locked away, apart from the others, until they learned some manners and told the truth.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_619.jpg",
+   "t": 0.619,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "So he had each of them locked away, apart from the others, until they learned some manners and told the truth.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_671.jpg",
+   "t": 0.671,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "So he had each of them locked away, apart from the others, until they learned some manners and told the truth.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_677.jpg",
+   "t": 0.677,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "For weeks Bilbo crept through the halls, lonely and afraid of being found, stealing food when he could and learning the palace's ways.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_747.jpg",
+   "t": 0.747,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "For weeks Bilbo crept through the halls, lonely and afraid of being found, stealing food when he could and learning the palace's ways.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_817.jpg",
+   "t": 0.817,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "At last he found the cell where Thorin was kept and whispered through the door. Thorin's heart rose, and he sent word to the others to keep silent and trust their burglar.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_909.jpg",
+   "t": 0.909,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "At last he found the cell where Thorin was kept and whispered through the door. Thorin's heart rose, and he sent word to the others to keep silent and trust their burglar.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "At last he found the cell where Thorin was kept and whispered through the door. Thorin's heart rose, and he sent word to the others to keep silent and trust their burglar.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_116.jpg",
+   "t": 0.116,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin había entrado en la luz de las hogueras del banquete de los Elfos del Bosque, y lo habían apresado. Ahora los elfos volvieron por los demás, que estaban demasiado agotados tras la lucha con las arañas para resistirse, y se los llevaron.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_232.jpg",
+   "t": 0.232,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "El camino terminaba junto a un río, ante unas grandes puertas en la ladera de una colina. Bilbo, invisible gracias al anillo, se coló justo antes de que las puertas se cerraran tras ellos.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_322.jpg",
+   "t": 0.322,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "El camino terminaba junto a un río, ante unas grandes puertas en la ladera de una colina. Bilbo, invisible gracias al anillo, se coló justo antes de que las puertas se cerraran tras ellos.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_324.jpg",
+   "t": 0.324,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "El camino terminaba junto a un río, ante unas grandes puertas en la ladera de una colina. Bilbo, invisible gracias al anillo, se coló justo antes de que las puertas se cerraran tras ellos.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_4.jpg",
+   "t": 0.4,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "El camino terminaba junto a un río, ante unas grandes puertas en la ladera de una colina. Bilbo, invisible gracias al anillo, se coló justo antes de que las puertas se cerraran tras ellos.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_415.jpg",
+   "t": 0.415,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "En lo más hondo estaba sentado el Rey Elfo. Preguntó a los enanos por qué habían entrado en su bosque. No quisieron contarle a qué habían venido.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_488.jpg",
+   "t": 0.488,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "En lo más hondo estaba sentado el Rey Elfo. Preguntó a los enanos por qué habían entrado en su bosque. No quisieron contarle a qué habían venido.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_56.jpg",
+   "t": 0.56,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Así que mandó encerrar a cada uno por separado, hasta que aprendieran modales y dijeran la verdad.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_582.jpg",
+   "t": 0.582,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Así que mandó encerrar a cada uno por separado, hasta que aprendieran modales y dijeran la verdad.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_619.jpg",
+   "t": 0.619,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Así que mandó encerrar a cada uno por separado, hasta que aprendieran modales y dijeran la verdad.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_671.jpg",
+   "t": 0.671,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Así que mandó encerrar a cada uno por separado, hasta que aprendieran modales y dijeran la verdad.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_677.jpg",
+   "t": 0.677,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Durante semanas, Bilbo recorrió las estancias a hurtadillas, solo y con miedo de que lo descubrieran, robando comida cuando podía y aprendiendo los caminos del palacio.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_747.jpg",
+   "t": 0.747,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Durante semanas, Bilbo recorrió las estancias a hurtadillas, solo y con miedo de que lo descubrieran, robando comida cuando podía y aprendiendo los caminos del palacio.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_817.jpg",
+   "t": 0.817,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Por fin encontró la celda donde estaba Thorin y le susurró a través de la puerta. Thorin recobró el ánimo, y mandó decir a los demás que guardaran silencio y confiaran en su saqueador.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_909.jpg",
+   "t": 0.909,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Por fin encontró la celda donde estaba Thorin y le susurró a través de la puerta. Thorin recobró el ánimo, y mandó decir a los demás que guardaran silencio y confiaran en su saqueador.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Por fin encontró la celda donde estaba Thorin y le susurró a través de la puerta. Thorin recobró el ánimo, y mandó decir a los demás que guardaran silencio y confiaran en su saqueador.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_75.jpg",
+   "t": 0.75,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "For weeks Bilbo crept through the halls, lonely and afraid of being found, stealing food when he could and learning the palace's ways.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_2.jpg",
+   "t": 0.2,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "Thorin had walked into the firelight of the Wood-elves' feast, and been taken. Now the elves came back for the rest, who were too worn out from the spiders to resist, and led them away.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_75.jpg",
+   "t": 0.75,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "For weeks Bilbo crept through the halls, lonely and afraid of being found, stealing food when he could and learning the palace's ways.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_2.jpg",
+   "t": 0.2,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "Thorin had walked into the firelight of the Wood-elves' feast, and been taken. Now the elves came back for the rest, who were too worn out from the spiders to resist, and led them away.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  }
+ ],
+ "requests": [],
+ "errors": [],
+ "named": [
+  [
+   0,
+   [
+    "opening",
+    "passage thorin"
+   ]
+  ],
+  [
+   0.116,
+   [
+    "during thorin"
+   ]
+  ],
+  [
+   0.232,
+   [
+    "passage gates"
+   ]
+  ],
+  [
+   0.322,
+   [
+    "reveal hall 1"
+   ]
+  ],
+  [
+   0.324,
+   [
+    "during gates"
+   ]
+  ],
+  [
+   0.4,
+   [
+    "light firelight"
+   ]
+  ],
+  [
+   0.415,
+   [
+    "passage king"
+   ]
+  ],
+  [
+   0.488,
+   [
+    "during king"
+   ]
+  ],
+  [
+   0.56,
+   [
+    "passage cells"
+   ]
+  ],
+  [
+   0.582,
+   [
+    "reveal cells 1"
+   ]
+  ],
+  [
+   0.619,
+   [
+    "during cells"
+   ]
+  ],
+  [
+   0.671,
+   [
+    "reveal cellar 1"
+   ]
+  ],
+  [
+   0.677,
+   [
+    "passage wander"
+   ]
+  ],
+  [
+   0.747,
+   [
+    "during wander"
+   ]
+  ],
+  [
+   0.817,
+   [
+    "passage hope"
+   ]
+  ],
+  [
+   0.909,
+   [
+    "during hope"
+   ]
+  ],
+  [
+   1,
+   [
+    "end"
+   ]
+  ]
+ ]
+}
