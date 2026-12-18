@@ -373,8 +373,9 @@ def build_parts():
 
 
 def mail_parts():
-    """The shirt of mail over his waistcoat: a body to the thighs, sleeves to the elbows, two darker
-    bands that read as links and a gold collar."""
+    """The shirt of mail over his waistcoat: a body to the thighs, two darker bands that read as
+    links and a gold collar, and sleeves to the wrists: he stands with his forearms across his chest,
+    and in white shirt sleeves they read as a light on the mail."""
     silver = carried.mail_silver()
     dark = lp.material('mail_shade', '#a6afbb', roughness=0.35, metallic=0.7)
     gold = lp.material('mail_gold', '#d0a640', roughness=0.35, metallic=0.5)
@@ -385,10 +386,12 @@ def mail_parts():
              lp.Part('mail_collar', limb((0, 0.004, 0.77), (0, 0.005, 0.805), [0.066, 0.056], sides=9), gold,
                      lp.blend_weights([(0.78, 'chest'), (0.81, 'neck')]))]
     for s in ('L', 'R'):
-        sh, el = J[f'shoulder.{s}'], J[f'elbow.{s}']
-        parts.append(lp.Part(f'mail_shoulder.{s}', lp.blob(sh + Vector((0, 0.004, -0.004)), (0.046, 0.05, 0.043), subdiv=2),
+        sh, el, wr = J[f'shoulder.{s}'], J[f'elbow.{s}'], J[f'wrist.{s}']
+        parts.append(lp.Part(f'mail_shoulder.{s}', lp.blob(sh + Vector((0, 0.004, -0.004)), (0.039, 0.043, 0.037), subdiv=2),
                              silver, lp.blend_weights([(0.72, f'upper_arm.{s}'), (0.78, 'chest')])))
-        parts.append(lp.Part(f'mail_sleeve.{s}', limb(sh, el, [0.052, 0.05, 0.044]), silver, f'upper_arm.{s}'))
+        parts.append(lp.Part(f'mail_sleeve.{s}', limb(sh, el, [0.044, 0.043, 0.041]), silver, f'upper_arm.{s}'))
+        parts.append(lp.Part(f'mail_elbow.{s}', lp.blob(el, (0.041, 0.041, 0.041), subdiv=1), silver, f'forearm.{s}'))
+        parts.append(lp.Part(f'mail_forearm.{s}', limb(el, wr, [0.04, 0.039, 0.042]), silver, f'forearm.{s}'))
     return parts
 
 
@@ -399,8 +402,11 @@ def build_mesh():
 def variant_clips(table, joints, bones):
     """A variant keeps only the clips its scene plays (carried.py: each is bytes downloaded)."""
     if HOLDS == 'stone':
-        table = carried.clips(table, lambda fn: carried.holding(fn, joints, bones, 0.2, 0.62, -0.38),
-                              carried.ARKENSTONE_CLIPS)
+        # crouched, the hands are down and out where the stone lay; standing, it is before his chest
+        def cupped(clip, fn):
+            forward, up = (0.8, -0.55) if clip == 'hide' else (0.62, -0.38)
+            return carried.holding(fn, joints, bones, carried.ARKENSTONE_WIDTH, forward, up)
+        table = {c: (table[c][0], cupped(c, table[c][1])) for c in carried.ARKENSTONE_CLIPS}
     elif WEAR:
         table = {c: table[c] for c in carried.MAIL_CLIPS}
     return table

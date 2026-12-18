@@ -18,14 +18,28 @@ import { framingAt, framingWidth, PHONE_ASPECT } from '../src/scene/framing.ts';
 import { GRADES, graded } from '../src/scene/grade.ts';
 import { heightField } from '../src/scene/ground.ts';
 import { kitAt } from '../src/scene/kitState.ts';
+import { clipLayers, GAIT_PACE } from '../src/scene/modelClips.ts';
 import { lightAt, LIGHTS } from '../src/scene/lighting.ts';
-import { parseModel, type Model } from '../src/scene/models.ts';
+import { instantiate, parseModel, type Model, type ModelInstance } from '../src/scene/models.ts';
 import { FIGURE_HEIGHT } from '../src/scene/seats.ts';
-import { headingAt, modelAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
-import { faces, loadCharacter, posedBy } from './helpers/model.ts';
+import { loadSet } from '../src/scene/sets.ts';
+import { lyingMix } from '../src/scene/sleep.ts';
+import { headingAt, modelAt, onTile, poseHeight, samplePose, strideSeconds } from '../src/timeline.ts';
+import { faces, loadCharacter, posedBy, vertices } from './helpers/model.ts';
 import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable } from './helpers/scene.ts';
 
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
+// The set is loaded from the packed kit on disk, not fetched.
+vi.mock('../src/scene/models', async (original) => {
+  const real = await original<typeof import('../src/scene/models')>();
+  return {
+    ...real,
+    loadModel: () => {
+      const b = fs.readFileSync(path.join(import.meta.dirname, '../assets/kits/erebor/treasure-hall.glb'));
+      return real.parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
+    },
+  };
+});
 
 const root = path.resolve(import.meta.dirname, '..');
 const built = buildContent(path.join(root, 'content'));
@@ -210,6 +224,110 @@ describe('the Arkenstone', () => {
   });
 });
 
+// --- the models as the stage plays them ---------------------------------------------------------------
+
+const instances = new Map<string, ModelInstance>();
+const layers = (id: string, t: number) => {
+  const height = FIGURE_HEIGHT * scaleOf(id);
+  const strides = strideSeconds(track(id), t, scene.durationSeconds, (a) => (GAIT_PACE[a] ?? 0) * height);
+  return clipLayers(lyingMix(track(id), t, scene.durationSeconds), scene.durationSeconds, t, strides);
+};
+/** The figure as it is drawn at t, at its own origin: the model it wears, its clips cross-faded. */
+function drawnAt(id: string, t: number) {
+  const file = fileOf(id, t);
+  const key = `${id} ${file}`;
+  if (!instances.has(key)) instances.set(key, instantiate(models.get(file)!, FIGURE_HEIGHT * scaleOf(id)));
+  const inst = instances.get(key)!;
+  inst.play(layers(id, t));
+  inst.object.updateMatrixWorld(true);
+  return inst;
+}
+/** A time in seconds, as a step of t. */
+const seconds = (s: number) => s / scene.durationSeconds;
+/** Every moment a figure changes the model it wears. */
+const swaps = () => scene.tracks.flatMap((k) => [k.becomes ?? []].flat().map((b) => [k.characterId, b.t] as const));
+
+describe('a model changes without a jump', () => {
+  it('moves no head or hips further in one frame than a cross-fade would', () => {
+    const jumps: string[] = [];
+    for (const [id, swap] of swaps()) {
+      let before: THREE.Vector3[] | undefined;
+      for (let frame = -10; frame <= 20; frame++) {
+        const t = swap + seconds(frame / 30);
+        const inst = drawnAt(id, t);
+        const now = ['head', 'hips'].map((n) => inst.object.getObjectByName(n)!.getWorldPosition(new THREE.Vector3()));
+        const far = before && Math.max(...now.map((p, i) => p.distanceTo(before![i]))) / (FIGURE_HEIGHT * scaleOf(id));
+        if (far !== undefined && far > 0.12) jumps.push(`${id} at ${t.toFixed(4)}: ${far.toFixed(2)} of their height`);
+        before = now;
+      }
+    }
+    expect(jumps).toEqual([]);
+  });
+
+  it('has, in the model changed to, the clip of every action it is asked to play', () => {
+    const missing = new Set<string>();
+    for (const [id, swap] of swaps()) {
+      for (let frame = 0; frame <= 10; frame++) {
+        const t = swap + seconds(frame / 30);
+        const has = models.get(fileOf(id, t))!.clips.map((c) => c.name);
+        for (const l of layers(id, t)) if (l.w > 0 && !has.includes(l.action)) missing.add(`${fileOf(id, t)}: ${l.action}`);
+      }
+    }
+    expect([...missing]).toEqual([]);
+  });
+});
+
+describe('the Arkenstone passes from the heap to his hands', () => {
+  const taken = () => first((t) => wears('bilbo', t) === STONE_MODEL);
+  const pocketed = () => first((t) => t > taken() && wears('bilbo', t) !== STONE_MODEL);
+  /** The stone between his hands, where it is on the tile. */
+  const held = (t: number) => {
+    const p = at('bilbo', t), turn = new THREE.Matrix4().makeRotationY(heading('bilbo', t));
+    const to = new THREE.Vector3(p.x, poseHeight(p, ground), p.z);
+    return vertices(drawnAt('bilbo', t).object).filter((v) => v.bone === 'prop').map((v) => v.p.applyMatrix4(turn).add(to));
+  };
+  const lying = () => {
+    const out: THREE.Vector3[] = [];
+    tile.getObjectByName('sink-arkenstone')!.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      const p = o.geometry.getAttribute('position');
+      for (let i = 0; i < p.count; i++) out.push(new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld));
+    });
+    return out;
+  };
+  const across = (pts: THREE.Vector3[]) => Math.max(...pts.flatMap((a) => pts.map((b) => Math.hypot(a.x - b.x, a.z - b.z))));
+  const middle = (pts: THREE.Vector3[]) => new THREE.Box3().setFromPoints(pts).getCenter(new THREE.Vector3());
+
+  it('is the same stone: about as wide in his hands as it was on the heap', () => {
+    const ratio = across(held(taken() + seconds(1))) / across(lying());
+    expect(ratio).toBeGreaterThan(0.8);
+    expect(ratio).toBeLessThan(1.2);
+  });
+
+  it('is in his hands where it lay, the moment he takes it', () => {
+    expect(middle(held(taken())).distanceTo(middle(lying()))).toBeLessThan(0.3);
+  });
+
+  it('keeps its light while he holds it, and takes it into his pocket', async () => {
+    const set = await loadSet(scene.set!);
+    const lamp = () => {
+      let light: THREE.PointLight | undefined;
+      set.object.getObjectByName('fx-lamp-stone')!.traverse((o) => { if (o instanceof THREE.PointLight) light = o; });
+      return light!;
+    };
+    const run = (t: number) => {
+      set.update(graded(lightAt(scene.light, t), GRADES.cave), 0, [], {}, kitAt(scene.kit, t));
+      set.object.updateMatrixWorld(true);
+      return lamp();
+    };
+    for (const t of [0.2, taken() - 0.001, taken(), (taken() + pocketed()) / 2, pocketed() - 0.001]) {
+      expect(run(t).intensity, `at ${t}`).toBeGreaterThan(0);
+      expect(lamp().getWorldPosition(new THREE.Vector3()).distanceTo(middle(lying())), `at ${t}`).toBeLessThan(0.8);
+    }
+    for (const t of [pocketed(), 0.6, 1]) expect(run(t).intensity, `at ${t}`).toBe(0);
+  });
+});
+
 describe('the dwarves come down with torches', () => {
   const inHall = (id: string, t: number) => !inTunnel(at(id, t));
 
@@ -219,7 +337,7 @@ describe('the dwarves come down with torches', () => {
     for (const id of TORCHES) expect(wears(id, passage('hoard')), id).toBe(variant(id, 'torch'));
   });
 
-  it('has every one of them down in the hall a third of the way through', () => {
+  it('has every one of them down in the hall just past the middle of the passage', () => {
     const t = passage('hoard') + (passage('mithril') - passage('hoard')) * 0.55;
     for (const id of DWARVES) expect(inHall(id, t), id).toBe(true);
   });
@@ -421,9 +539,9 @@ describe('the dark', () => {
   });
 
   it('is dim until the torches come, and warm after', () => {
-    expect(framingAt(scene.camera, 0)).toBeDefined();
-    const before = lightAt(scene.light, passage('hoard') - 0.01), after = lightAt(scene.light, passage('hoard') + 0.08);
-    expect(before.hearth).toBeGreaterThanOrEqual(0);
+    // nothing warms the hall while Bilbo is alone in it: not before the passage that brings the torches
+    for (const t of during(0, passage('hoard'))) expect(lightAt(scene.light, t), `at ${t}`).toEqual(lightAt(scene.light, 0));
+    const before = lightAt(scene.light, 0), after = lightAt(scene.light, passage('hoard') + 0.08);
     expect(onFigure(graded(after, GRADES.cave))).toBeGreaterThanOrEqual(1);
     expect(parseInt(after.fill.slice(1, 3), 16), 'warm').toBeGreaterThan(parseInt(after.fill.slice(5, 7), 16));
     expect(parseInt(before.fill.slice(5, 7), 16), 'cold in the dark').toBeGreaterThan(parseInt(before.fill.slice(1, 3), 16));

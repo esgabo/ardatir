@@ -25,8 +25,8 @@ What the two scenes change, each a part (they start shown, and a `burn-` part un
   `burn-glow` (the red glints in the gold and the fire light of the dragon, `fx-fire-glow`),
   `sink-smoke` (the wisp at the sleeper's nostrils, `fx-smoke-nose`), `burn-torches` (the torches
   on the walls, `fx-fire-torches`), `sink-cup` (the great two-handled cup), `sink-arkenstone`
-  (the white stone and its small lamp, `fx-lamp-stone`), `sink-mithril` (the mail shirt, not the
-  stake it hangs on), and
+  (the white stone), `sink-stonelight` (its small lamp, `fx-lamp-stone`, with nothing drawn),
+  `sink-mithril` (the mail shirt, not the stake it hangs on), and
   `sink-daylight` (the pale day at the head of the stair).
 
 Everything shared with the other tiles is in `kit.py`.
@@ -486,12 +486,13 @@ def cup():
 
 
 def arkenstone():
-    """The Heart of the Mountain: a faceted white stone that shines of itself, with a small lamp."""
+    """The Heart of the Mountain: a faceted white stone that shines of itself. Its small lamp is a part
+    of its own, so that the light stays while the stone is in Bilbo's hands (#298)."""
     x, z = STONE
     y = base_height(x, z)
 
     def build():
-        add(lp.blob(P(x, y + 0.14, z), (0.14, 0.14, 0.17), subdiv=1, rotation=Euler((0.3, 0.2, 0.4)).to_matrix()),
+        add(lp.blob(P(x, y + 0.11, z), (0.11, 0.11, 0.135), subdiv=1, rotation=Euler((0.3, 0.2, 0.4)).to_matrix()),
             STONE_LIGHT)
 
     return lp.finish('sink-arkenstone', bucket_of(build))
@@ -594,10 +595,13 @@ def main():
     tris = triangles(objs)
 
     by = {o.name: o for o in parts}
-    marks = [child('fx-lamp-stone', (STONE[0], STONE_Y + 0.45, STONE[1]), by['sink-arkenstone']),
+    stonelight = empty('sink-stonelight', (STONE[0], STONE_Y, STONE[1]))
+    bpy.context.view_layer.update()
+    marks = [stonelight, child('fx-lamp-stone', (STONE[0], STONE_Y + 0.45, STONE[1]), stonelight),
              child('fx-fire-glow', (NEST[0] + 0.4, 1.9, NEST[1] + 0.4), by['burn-glow']),
              child('fx-smoke-nose', NOSE, by['sink-smoke']),
-             child('fx-fire-torches', (-1.2, 2.0, -0.4), by['burn-torches'])]
+             # one light for the four torches: out from the corner they stand round, not over the mound
+             child('fx-fire-torches', (-2.9, 2.0, -2.9), by['burn-torches'])]
 
     print(f'treasure-hall: {tris} triangles, {len(kit.parts)} parts')
     blend = Path(ARGS[ARGS.index('--blend') + 1]) if '--blend' in ARGS else None

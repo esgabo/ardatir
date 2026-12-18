@@ -29,7 +29,7 @@ const MOUTH = { x: 3.6, z: -3.6 };                  // the foot of the tunnel, w
 const STONE = { x: 1.0, z: 3.2, top: 1.0 };         // the Arkenstone, on its own heap
 const CUP = { x: 1.3, z: -1.7 };
 const STAIR = { z: 4.6, foot: -4.4, head: -6.9 };
-const PARTS = ['sink-cup', 'sink-arkenstone', 'sink-mithril', 'sink-daylight', 'burn-glow', 'burn-torches', 'sink-smoke'];
+const PARTS = ['sink-cup', 'sink-arkenstone', 'sink-stonelight', 'sink-mithril', 'sink-daylight', 'burn-glow', 'burn-torches', 'sink-smoke'];
 const SMAUG_SCALE = built.index.characters.find((c) => c.id === 'smaug')!.scale!;
 
 const event = (id: string) => built.details.find((d) => d.id === id)!;
@@ -89,7 +89,7 @@ describe('the treasure hall kit', () => {
 
   it('has the ground, the stair, the lid over the hall and a part for each thing the two scenes change', () => {
     for (const n of ['terrain', 'walk', 'cover-hall', ...PARTS]) expect(tile.getObjectByName(n), n).toBeDefined();
-    for (const [mark, part] of [['fx-fire-glow', 'burn-glow'], ['fx-fire-torches', 'burn-torches'], ['fx-smoke-nose', 'sink-smoke'], ['fx-lamp-stone', 'sink-arkenstone']]) {
+    for (const [mark, part] of [['fx-fire-glow', 'burn-glow'], ['fx-fire-torches', 'burn-torches'], ['fx-smoke-nose', 'sink-smoke'], ['fx-lamp-stone', 'sink-stonelight']]) {
       expect(under(node(mark), part), `${mark} under ${part}`).toBe(true);
     }
   });
@@ -196,6 +196,7 @@ describe('the hall as the two scenes stage it', () => {
   it('has Smaug’s glow, his smoke while he sleeps, no Arkenstone to be seen and no daylight, while Bilbo meets him', () => {
     for (const t of samples) {
       expect(amount('bilbo-meets-smaug', t, 'sink-arkenstone'), `${t}`).toBe(1);
+      expect(amount('bilbo-meets-smaug', t, 'sink-stonelight'), `${t}: its light too`).toBe(1);
       expect(amount('bilbo-meets-smaug', t, 'sink-daylight'), `${t}`).toBe(1);
       expect(amount('bilbo-meets-smaug', t, 'burn-torches'), `${t}`).toBe(0);
     }

@@ -54,7 +54,7 @@ def _shining(name, colour, light, strength):
 def mail_silver():
     """The mail's silver, with a faint light of its own: it gleams on the side turned from the sun,
     in the warm light of the hoard too. One finish, so still one draw call."""
-    mat = lp.material('mail_silver', '#d5dbe3', roughness=0.28, metallic=0.75)
+    mat = lp.material('mail_silver', '#d5dbe3', roughness=0.5, metallic=0.5)   # even: no facet glares alone
     bsdf = mat.node_tree.nodes.get('Principled BSDF')
     bsdf.inputs['Emission Color'].default_value = (*lp.srgb('#b9c8e0'), 1.0)
     bsdf.inputs['Emission Strength'].default_value = 0.22
@@ -186,10 +186,11 @@ def mail_shirt(j, width=MAIL_WIDTH, height=0.46):
     return parts
 
 
-ARKENSTONE_CLIPS = ('idle',)
+ARKENSTONE_CLIPS = ('idle', 'hide')     # stood with, and taken up in a crouch
+ARKENSTONE_WIDTH = 0.26                 # between the hands that cup it
 
 
-def arkenstone(j, width=0.2, radius=0.085):
+def arkenstone(j, width=ARKENSTONE_WIDTH, radius=0.12):
     """The Arkenstone between Bilbo's two hands: a faceted white stone that shines of itself. Built
     where the hands will bring it: at the middle between them when `holding` poses them `width`
     apart, measured from the left hand, which the prop bone follows."""
