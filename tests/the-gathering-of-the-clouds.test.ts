@@ -22,7 +22,7 @@ import { parseModel } from '../src/scene/models.ts';
 import { FIGURE_HEIGHT } from '../src/scene/seats.ts';
 import { actionMix, headingAt, modelAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
 import { loadCharacter } from './helpers/model.ts';
-import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable } from './helpers/scene.ts';
+import { expectInFrame, expectNoCrowding, expectNoMarkingTime, expectOnPhone, expectReadable } from './helpers/scene.ts';
 
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
 
@@ -146,6 +146,8 @@ describe('the gathering of the clouds, passage by passage', () => {
     expect(at('roac', passage('wall') + 0.04).x, 'and then flies off east').toBeGreaterThan(1);
     expect(onTile(at('roac', passage('parley')))).toBe(false);
   });
+
+  it('has nobody march on the spot: whoever stands still is not on a walk or run key', () => expectNoMarkingTime(scene));
 
   it('has the company run down to the Gate once Thorin will not hear of it', () => {
     for (const id of COMPANY) {
