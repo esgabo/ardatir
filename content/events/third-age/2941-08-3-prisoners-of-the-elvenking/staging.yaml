@@ -82,7 +82,8 @@ camera:
   - { t: 0.35, x: -3.7, z: -3.2, width: 7.8, portrait: 5.4 }
   - { t: 0.415, x: -3.4, z: -3.9, width: 7.6, portrait: 4.2 }
   - { t: 0.55, x: -3.4, z: -3.9, width: 7.6, portrait: 4.2 }
-  - { t: 0.56, x: -0.4, z: -3.0, width: 11.2, portrait: 7.4 }
+  # and a calm pull back to the cells as the first are led off (#463)
+  - { t: 0.595, x: -0.4, z: -3.0, width: 11.2, portrait: 7.4 }
   - { t: 0.66, x: -0.4, z: -2.6, width: 11.2, portrait: 7.4 }
   - { t: 0.677, x: -0.4, z: -0.8, width: 11.4, portrait: 6.4 }
   - { t: 0.8, x: 0.6, z: -1.0, width: 11.0, portrait: 6.4 }
