@@ -8,6 +8,7 @@ import { buildContent } from '../scripts/content/build.ts';
 import { MODEL_BUDGETS } from '../scripts/content/models.ts';
 import { heightField } from '../src/scene/ground.ts';
 import { kitAt } from '../src/scene/kitState.ts';
+import { revealAt } from '../src/scene/reveal.ts';
 import { clipLayers, GAIT_PACE } from '../src/scene/modelClips.ts';
 import { instantiate, parseModel } from '../src/scene/models.ts';
 import { FIGURE_HEIGHT } from '../src/scene/seats.ts';
@@ -121,6 +122,86 @@ describe("the Elvenking's halls kit", () => {
     expect(stations.filter(([n, x, z]) => n.startsWith('audience') && blocked(x, z, 0.4)).map(([n]) => n)).toEqual([]);
     expect([['king', -3.6, -5.35, 0.75], ['king’s lap', -3.6, -5.2, 0.55]].filter(([, x, z, up]) => blocked(x as number, z as number, up as number)).map(([n]) => n)).toEqual([]);
   });
+});
+
+// The cellar's and the cells' lids are still shut through the gates and the audience, and stood so high
+// that they were a dark mass in front of the hall, hiding a quarter of its floor from the camera (#461).
+describe('the lids in front of the hall (#461)', () => {
+  const LIDS = ['cover-cells', 'cover-cellar'];
+  const tileOf = async () => {
+    const bytes = fs.readFileSync(path.join(root, KIT));
+    const tile = (await parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer)).scene;
+    tile.updateMatrixWorld(true);
+    return { tile, lids: LIDS.map((n) => tile.getObjectByName(n)!) };
+  };
+  /** The top of whichever of the two lids lies over (x, z), looking down. */
+  const topOf = (lids: THREE.Object3D[]) => {
+    const ray = new THREE.Raycaster(), seen = new Map<string, number | undefined>();
+    return (x: number, z: number) => {
+      const key = `${x.toFixed(2)},${z.toFixed(2)}`;
+      if (!seen.has(key)) {
+        ray.set(new THREE.Vector3(x, 20, z), new THREE.Vector3(0, -1, 0));
+        seen.set(key, ray.intersectObjects(lids, true)[0]?.point.y);
+      }
+      return seen.get(key);
+    };
+  };
+
+  it('the camera sees the whole hall over them, a standing figure’s middle everywhere on its floor', async () => {
+    const { tile, lids } = await tileOf();
+    const el = (35 * Math.PI) / 180;
+    const toCamera = new THREE.Vector3(Math.cos(el) / Math.SQRT2, Math.sin(el), Math.cos(el) / Math.SQRT2);
+    const ray = new THREE.Raycaster();
+    ray.far = 8;
+    const ground = heightField(tile.getObjectByName('terrain')!, tile.getObjectByName('walk')!);
+    const hidden: string[] = [];
+    for (let x = -6; x <= -1; x += 0.25) for (let z = -5.9; z <= -0.6; z += 0.25) {
+      ray.set(new THREE.Vector3(x, ground(x, z)! + 0.9, z), toCamera);
+      if (ray.intersectObjects(lids, true).length) hidden.push(`${x},${z.toFixed(2)}`);
+    }
+    expect(hidden.length, hidden.slice(0, 5).join(' ')).toBe(0);
+  }, 30_000);
+
+  // Lowering a lid must not let anything under it through: that would be a hole in the rock.
+  it('nothing the kit builds under them stands through them', async () => {
+    const { tile, lids } = await tileOf();
+    const top = topOf(lids);
+    const through = new Map<string, string>();
+    const v = new THREE.Vector3();
+    for (const part of tile.children.filter((o) => !o.name.startsWith('cover-'))) part.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      const at = o.geometry.getAttribute('position');
+      for (let i = 0; i < at.count; i++) {
+        v.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld);
+        const lid = top(v.x, v.z);
+        if (lid !== undefined && v.y > lid + 0.02 && !through.has(part.name)) through.set(part.name, `${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)} over ${lid.toFixed(2)}`);
+      }
+    });
+    expect([...through]).toEqual([]);
+  }, 30_000);
+
+  it('nobody under a shut one has their head through it', async () => {
+    const { tile, lids } = await tileOf();
+    const top = topOf(lids);
+    const ground = heightField(tile.getObjectByName('terrain')!, tile.getObjectByName('walk')!);
+    const bad: string[] = [];
+    for (const id of ['prisoners-of-the-elvenking', 'barrels-out-of-bond']) {
+      const scene = details.find((d) => d.id === id)!;
+      for (let i = 0; i <= 400; i++) {
+        const t = i / 400, open = revealAt(scene.reveal, t);
+        for (const tr of scene.tracks) {
+          const p = samplePose(tr, t);
+          if (!onTile(p)) continue;
+          const lid = top(p.x, p.z);
+          const name = lids.find((l) => new THREE.Raycaster(new THREE.Vector3(p.x, 20, p.z), new THREE.Vector3(0, -1, 0)).intersectObject(l, true).length)?.name;
+          if (lid === undefined || (open[name!.slice('cover-'.length)] ?? 0) > 0) continue;
+          const head = poseHeight(p, (x, z) => ground(x, z) ?? 0) + 0.9 * FIGURE_HEIGHT * (built.index.characters.find((c) => c.id === tr.characterId)!.scale ?? 1);
+          if (head > lid) bad.push(`${id}: ${tr.characterId} at ${t} (${p.x.toFixed(2)}, ${p.z.toFixed(2)})`);
+        }
+      }
+    }
+    expect(bad.slice(0, 4)).toEqual([]);
+  }, 60_000);
 });
 
 // Every dwarf going in or out of a cell went through its bars: the open way was 0.36 of a tile and a

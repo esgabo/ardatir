@@ -33,9 +33,8 @@
 #     and run to a ring when the last is cut.
 #   thorin: the ring comes off at the last cut; the dwarves stand round him and miss Thorin.
 #
-# Hour: hunger evening (the forest's gloom by day); lights night, lit only by the vanishing fires;
-#   the binding stays night until 0.31, then web, sting, bundles and rescue are dusk, a dim grey
-#   light under the trees; thorin night.
+# Hour: hunger evening (the forest's gloom by day); from the lights on, night, lit by the vanishing fires
+#   while they stand. All of it graded `glade` (Mirkwood lifted, #461), so it reads on a phone.
 #
 # Cast: bilbo (characters/bilbo/bilbo-travel.glb) and twelve dwarves without Thorin
 #   (characters/<id>/<id>.glb, existing). Crowds: spiders as an army of spiders-of-mirkwood (#253; `size: one` is the spider Bilbo kills, a small army the ones that gather). Props: the cocoons (#268, `becomes` as a list, #256), the feast
@@ -43,16 +42,12 @@
 stage: diorama
 duration: 79
 set: kits/mirkwood/mirkwood.glb
+grade: glade   # Mirkwood lifted, so the figures are made out on a phone (#461)
 light:
-  # hunger evening; the feast's fires are the light of lights (night between them: when they go out it is dark);
-  # web to rescue a dim grey dusk under the trees; thorin night.
+  # hunger evening, then night to the end. The feast's fires are the light of lights: when they go out it is darker.
   - { t: 0, preset: evening }
   - { t: 0.09, preset: evening }
   - { t: 0.12, preset: night }
-  - { t: 0.31, preset: night }
-  - { t: 0.34, preset: dusk }
-  - { t: 0.86, preset: dusk }
-  - { t: 0.882, preset: night }
 kit:
   # The elves' feast stands in the clearing and goes under three times as the dwarves reach for it (amount 0 is there, 1 is gone);
   # its three fires burn while it stands and go out with it, and their light with them. It does not come back.
@@ -137,8 +132,8 @@ armies:
     size: small
     keyframes:
       - { t: 0, x: 11, z: -4.5 }
-      - { t: 0.25, x: 11, z: -4.5 }
-      - { t: 0.28, x: -1.7, z: -2.6, action: run }
+      - { t: 0.256, x: 11, z: -4.5 }
+      - { t: 0.29, x: -1.7, z: -2.6, action: run }   # after the running dwarves are past (#461)
       - { t: 0.31, x: -1.7, z: -2.6, action: fight }
       - { t: 0.72, x: -1.7, z: -2.6 }
       - { t: 0.76, x: 5.3, z: -3.3, action: run }
@@ -276,16 +271,16 @@ tracks:
       - { t: 0.236, x: 0.6, z: 0.35, action: idle, look: { x: -2.3, z: -2.4 } }
       - { t: 0.2597, x: -0.8, z: -0.75, action: walk, look: { x: -2.3, z: -2.4 } }
       - { t: 0.26, x: -0.8, z: -0.75, action: idle, look: { x: -2.3, z: -2.4 } }
-      - { t: 0.2689, x: 0.6, z: -2.2, action: run }
-      - { t: 0.2751, x: 0.55, z: -3.6, action: run }
+      - { t: 0.2689, x: 0.6, z: -2.05, action: run }
+      - { t: 0.2751, x: 0.6, z: -3.62, action: run }
       - { t: 0.28, x: -0.12, z: -4.48, action: run }
       - { t: 0.283, x: -0.12, z: -4.48, y: 0, action: idle }
       - { t: 0.292, x: -0.12, z: -4.48, y: 1.34, action: idle }
       - { t: 0.8156, x: -0.12, z: -4.48, y: 1.34, action: idle }
       - { t: 0.8186, x: -0.12, z: -4.48, y: 0, action: idle }
       - { t: 0.8902, x: -0.12, z: -4.48, y: 0, action: idle }
-      - { t: 0.8949, x: 0.55, z: -3.6, action: run }
-      - { t: 0.9001, x: 0.65, z: -2.4, action: run }
+      - { t: 0.8949, x: 0.6, z: -3.62, action: run }
+      - { t: 0.9001, x: 0.75, z: -2.35, action: run }
       - { t: 0.908, x: -0.32, z: -0.84, action: run, look: { x: -1.6, z: 0.7 } }
       - { t: 0.93, x: -0.32, z: -0.84, action: fight, look: { x: 0.95, z: -2.38 } }
       - { t: 0.945, x: -0.32, z: -0.84, action: idle, look: { x: -1.6, z: 0.7 } }
@@ -314,7 +309,7 @@ tracks:
       - { t: 0.821, x: 0.83, z: -4.65, y: 1.31, action: idle }
       - { t: 0.824, x: 0.83, z: -4.65, y: 0, action: idle }
       - { t: 0.8902, x: 0.83, z: -4.65, y: 0, action: idle }
-      - { t: 0.9, x: 1.3, z: -2.6, action: run }
+      - { t: 0.9, x: 1.08, z: -2.58, action: run }
       - { t: 0.9127, x: 0.25, z: -0.07, action: run, look: { x: -1.6, z: 0.7 } }
       - { t: 0.93, x: 0.25, z: -0.07, action: fight, look: { x: 2.09, z: -0.84 } }
       - { t: 0.945, x: 0.25, z: -0.07, action: idle, look: { x: -1.6, z: 0.7 } }
@@ -335,7 +330,7 @@ tracks:
       - { t: 0.236, x: -2.2, z: 1.05, action: idle, look: { x: -2.3, z: -2.4 } }
       - { t: 0.2597, x: -3.6, z: -0.05, action: walk, look: { x: -2.3, z: -2.4 } }
       - { t: 0.26, x: -3.6, z: -0.05, action: idle, look: { x: -2.3, z: -2.4 } }
-      - { t: 0.2686, x: -3.6, z: -1.7, action: run }
+      - { t: 0.2686, x: -3.5, z: -1.7, action: run }
       - { t: 0.2776, x: -4.11, z: -3.34, action: run }
       - { t: 0.2806, x: -4.11, z: -3.34, y: 0, action: idle }
       - { t: 0.2896, x: -4.11, z: -3.34, y: 1.16, action: idle }
@@ -486,9 +481,9 @@ tracks:
       - { t: 0.272, x: 2.2, z: 1, action: sleep, look: { x: 1.5, z: 1.7 } }
       - { t: 0.324, x: 2.2, z: 1, action: sleep, look: { x: 1.5, z: 1.7 } }
       - { t: 0.338, x: 2.2, z: 1, action: fight, look: { x: 0.9, z: 0.3 }, thought: { en: "A spider! Please, not alone.", es: "¡Una araña! Por favor, no solo." } }
-      - { t: 0.405, x: 2.2, z: 1, action: fight, look: { x: 0.9, z: 0.3 } }
-      - { t: 0.42, x: 2.2, z: 1, action: idle, look: { x: 0.9, z: 0.3 } }
-      - { t: 0.465, x: 2.2, z: 1, action: talk, look: { x: 0.9, z: 0.3 }, thought: { en: "You are called Sting now. I like you.", es: "Ahora te llamas Dardo. Me gustas." } }
+      - { t: 0.393, x: 2.2, z: 1, action: fight, once: true, look: { x: 0.9, z: 0.3 } }   # the blow: its jab lands as the spider goes over (0.4)
+      - { t: 0.413, x: 2.2, z: 1, action: idle, look: { x: 3, z: 2.4 } }   # it is dead: he turns from it, to be seen as he names his blade
+      - { t: 0.465, x: 2.2, z: 1, action: talk, look: { x: 3, z: 2.4 }, thought: { en: "You are called Sting now. I like you.", es: "Ahora te llamas Dardo. Me gustas." } }
       - { t: 0.566, x: 2.2, z: 1, action: idle, look: { x: 1, z: -0.2 } }
       - { t: 0.5855, x: 1, z: -0.2, action: walk }
       - { t: 0.62, x: 1, z: -0.2, action: idle, look: { x: -1.5, z: -2 }, thought: { en: "There they hang in a row, like parcels.", es: "Ahí cuelgan en fila, como fardos." } }
@@ -510,8 +505,8 @@ tracks:
       - { t: 0.8367, x: 1.8, z: -2.4, action: run }
       - { t: 0.8441, x: 0.31, z: -1.5, action: run }
       - { t: 0.8454, x: 0.31, z: -1.5, action: fight, look: { x: -0.08, z: -0.86 } }
-      - { t: 0.8492, x: -0.5, z: -1.91, action: run }
-      - { t: 0.8505, x: -0.5, z: -1.91, action: fight, look: { x: -0.89, z: -1.27 } }
+      - { t: 0.8492, x: -0.56, z: -1.8, action: run }
+      - { t: 0.8505, x: -0.56, z: -1.8, action: fight, look: { x: -0.89, z: -1.27 } }
       - { t: 0.8544, x: -1.31, z: -2.35, action: run }
       - { t: 0.8557, x: -1.31, z: -2.35, action: fight, look: { x: -1.7, z: -1.71 } }
       - { t: 0.8596, x: -2.11, z: -2.84, action: run }
@@ -541,8 +536,9 @@ camera:
   - { t: 0.304, x: -2.31, z: -3.28, width: 8, portrait: 4 }
   - { t: 0.318, x: 2.10, z: 0.00, width: 6.5, portrait: 4.75 }
   - { t: 0.44, x: 2.10, z: 0.00, width: 6.5, portrait: 4.75 }
-  - { t: 0.45, x: 3.20, z: -2.61, width: 8, portrait: 5.5 }
-  - { t: 0.56, x: 3.20, z: -2.61, width: 8, portrait: 5.5 }
+  # Sting: close on a phone, and no bundle cut by the left edge (#461)
+  - { t: 0.45, x: 2.10, z: -0.27, width: 8, portrait: 3.6 }
+  - { t: 0.56, x: 2.10, z: -0.27, width: 8, portrait: 3.6 }
   - { t: 0.57, x: -1.20, z: -0.71, width: 7.25, portrait: 2.75 }
   - { t: 0.605, x: -1.20, z: -0.71, width: 7.25, portrait: 2.75 }
   - { t: 0.61, x: 0.90, z: -4.65, width: 11.75, portrait: 7 }
@@ -552,4 +548,6 @@ camera:
   - { t: 0.826, x: -0.86, z: -2.65, width: 13.25, portrait: 7.5 }
   - { t: 0.88, x: -0.86, z: -2.65, width: 13.25, portrait: 7.5 }
   - { t: 0.89, x: -0.83, z: -1.40, width: 9, portrait: 6.25 }
-  - { t: 1, x: -0.83, z: -1.40, width: 9, portrait: 6.25 }
+  # saved: a phone closes on the company (#461)
+  - { t: 0.915, x: -2.00, z: -0.20, width: 9, portrait: 4.4 }
+  - { t: 1, x: -2.00, z: -0.20, width: 9, portrait: 4.4 }
