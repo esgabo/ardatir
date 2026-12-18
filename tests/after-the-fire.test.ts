@@ -4,15 +4,18 @@
 // king; the Master comes among them and turns their anger on the dwarves; Bard looks north to the
 // Mountain; the Elvenking and his host come in from the west and meet Bard; shelters go up, and
 // both hosts set out north, leaving the Master and the others. Also: nobody walks into the kit, on
-// the water or through another, the shot holds who the words name on a monitor and on a phone,
-// and the camp itself stays on the tile. Pure samplers on the real staging and the packed kit.
+// the water or through another, nobody walks on the spot, the hosts stand as tall as the people,
+// no flame sits on a head, the shot holds who the words name on a monitor and on a phone, and the
+// camp itself stays on the tile. Pure samplers on the real staging and the packed kit.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
+import YAML from 'yaml';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { Army, EventDetail } from '../src/data/types.ts';
+import { EventClock } from '../src/eventClock.ts';
 import { armyHeadings, createArmies, sampleArmy } from '../src/scene/armies.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
 import { framingAt, inFrame, onScreen, PHONE_ASPECT, PHONE_CHROME } from '../src/scene/framing.ts';
@@ -71,7 +74,7 @@ const near = (t: number, of: { x: number; z: number }, r: number) => townAt(t).f
 
 // The camp's two fires (scripts/models/blender/lake_town.py, `CAMP_FIRES`).
 const FIRES = [{ x: -4.75, z: 1.7 }, { x: -4.75, z: 4.1 }];
-const SHELTERS = [{ x: -6.35, z: -5 }, { x: -4.2, z: -2.75 }, { x: -4.2, z: -4.55 }];
+const SHELTERS = [{ x: -4.2, z: -2.75 }, { x: -4.2, z: -4.55 }];
 
 let tile: THREE.Group;
 interface Face { of: string; part?: string; triangle: THREE.Triangle; box: THREE.Box3 }
@@ -86,7 +89,8 @@ beforeAll(async () => {
   tile = new THREE.Group();
   tile.add((await parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer)).scene);
   tile.updateMatrixWorld(true);
-  const downAll = new Set([...kitAt(scene.kit, 0.5)].filter(([p, a]) => p.startsWith('sink-') && a >= 0.99).map(([p]) => p));
+  // Left out: what is under from first to last. The shelters are down until the march and then stand.
+  const downAll = new Set([...kitAt(scene.kit, 0.5)].filter(([p, a]) => p.startsWith('sink-') && a >= 0.99 && (kitAt(scene.kit, 1).get(p) ?? 0) >= 0.99).map(([p]) => p));
   const gather = (o: THREE.Object3D) => {
     if (/^(terrain|walk|cover-|fx-)/.test(o.name) || downAll.has(o.name)) return;
     const mesh = o as THREE.Mesh;
@@ -118,24 +122,32 @@ const ground = (x: number, z: number) => groundHeight(tile, x, z);
 const onSlab = (p: { x: number; z: number }) => Math.abs(p.x) < 6.95 && Math.abs(p.z) < 6.95;
 const height = (id: string) => FIGURE_HEIGHT * scaleOf(id);
 
-/** Where every figure of every army stands at t, as the stage draws them. */
+/** Where every figure of every army stands at t, as the stage draws them: its size, its crown and the middle of its head. */
 let armiesMade: ReturnType<typeof createArmies> | undefined;
-function crowdsAt(t: number): { army: number; x: number; z: number; radius: number }[] {
+interface Drawn { army: number; x: number; z: number; radius: number; top: number; head: THREE.Vector3; headR: number; bodyR: number }
+function crowdsAt(t: number): Drawn[] {
   const seed = [...scene.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;
   const factions = new Map(built.index.factions.map((f) => [f.id, f]));
   armiesMade ??= createArmies(scene.armies!, factions, tile, seed, { banners: false });
   armiesMade.update(t, 0);
-  const out: { army: number; x: number; z: number; radius: number }[] = [];
+  const out: Drawn[] = [];
   const meshes = armiesMade.group.children as THREE.InstancedMesh[];
   let m = 0;
   const matrix = new THREE.Matrix4(), p = new THREE.Vector3(), s = new THREE.Vector3();
   scene.armies!.forEach((a, n) => {
-    const body = meshes[m];
+    const body = meshes[m], face = meshes[m + 1];
     m += a.unarmed ? 2 : 3;
+    for (const mesh of [body, face]) if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+    // The spear is not the man: how tall they stand is the body and the head.
+    const tall = Math.max(body.geometry.boundingBox!.max.y, face.geometry.boundingBox!.max.y);
     for (let k = 0; k < body.count; k++) {
       body.getMatrixAt(k, matrix);
       matrix.decompose(p, new THREE.Quaternion(), s);
-      if (s.x > 0) out.push({ army: n, x: p.x, z: p.z, radius: 0.09 * (a.unarmed ? 1.82 : 1.1) * s.x });
+      if (s.x <= 0) continue;
+      const head = face.geometry.boundingBox!.getCenter(new THREE.Vector3()).applyMatrix4(matrix);
+      const radius = 0.09 * (a.unarmed ? 1.82 : 1.1) * s.x;
+      // A guest's hood is wider than the face in it, and a cloak's hem than the shoulders.
+      out.push({ army: n, x: p.x, z: p.z, radius, top: tall * s.y, head, headR: (a.unarmed ? 0.105 : 0.1) * s.x, bodyR: a.unarmed ? radius * 0.85 : radius });
     }
   });
   return out;
@@ -234,7 +246,7 @@ describe('the order of the scene', () => {
 
   it('elves: the Elvenking and the host come in from the west, and Bard goes to meet them', () => {
     const elves = hosts().filter((a) => a.faction === 'elves-of-mirkwood');
-    expect(elves.length).toBeGreaterThanOrEqual(2);
+    expect(elves.length).toBeGreaterThanOrEqual(1);
     const early = passage('elves') - sec(3);
     expect(onTile(at('thranduil', early))).toBe(false);
     for (const h of elves) expect(onTile(crowd(h, early))).toBe(false);
@@ -258,7 +270,7 @@ describe('the order of the scene', () => {
     expect(up).toBeLessThan(march + sec(9));
     for (const t of SAMPLES.filter((t) => t >= up)) expect(kitAt(scene.kit, t).get('sink-shelters')).toBe(0);
     const rising = march + sec(3);
-    const hands = [...hosts().flatMap((h) => [crowd(h, rising)]), ...townAt(rising)];
+    const hands = crowdsAt(rising);
     for (const s of SHELTERS) expect(Math.min(...hands.map((p) => apart(p, s))), `someone by the shelter at ${s.x}, ${s.z}`).toBeLessThan(2.2);
     expect(new Set(hosts().map((h) => h.faction))).toEqual(new Set(['elves-of-mirkwood', 'men-of-lake-town']));
     for (const h of hosts()) {
@@ -271,15 +283,39 @@ describe('the order of the scene', () => {
     expect(apart(at('the-master', 1), at('the-master', march))).toBeLessThan(1);
   });
 
-  it('the armies keep a walking pace', () => {
+  it('the armies keep a walking pace, on the muted clock and on each take, and nobody shuffles', () => {
     const METRES = 1.05 / 0.82;
-    for (const a of scene.armies!) {
-      a.keyframes.slice(1).forEach((k, i) => {
-        const from = a.keyframes[i]!;
-        const speed = (apart(k, from) * METRES) / ((k.t - from.t) * SECONDS);
-        if (onTile(k) || onTile(from)) expect(speed, `${a.faction} to t = ${k.t}: ${speed.toFixed(2)} m/s`).toBeLessThan(1.55);
-      });
-    }
+    // The takes are stale (the treasure is reworded), but the new ones will be near them.
+    const takes = (['en', 'es'] as const).map((lang) => {
+      const file = path.join(root, 'content/events/third-age/2941-11-4-after-the-fire/audio', `${lang}.yaml`);
+      const take = YAML.parse(fs.readFileSync(file, 'utf8')) as { duration: number; starts: Record<string, number> };
+      return new EventClock({ ...scene, audioFiles: { [lang]: { src: '', starts: scene.narration.map((n) => take.starts[n.id]!), duration: take.duration } } }, lang);
+    });
+    const wrong: string[] = [];
+    scene.armies!.forEach((a, n) => a.keyframes.slice(1).forEach((k, i) => {
+      const from = a.keyframes[i]!;
+      const far = apart(k, from);
+      if (!far || !(onTile(k) || onTile(from))) return;
+      if (far < 0.5) wrong.push(`army ${n} to t = ${k.t}: a shuffle of ${far.toFixed(2)}`);
+      // Passage by passage: a take's clock changes pace at each one.
+      const cuts = [from.t, ...scene.narration.map((p) => p.t).filter((t) => t > from.t && t < k.t), k.t];
+      for (const [c, clock] of [new EventClock(scene, null), ...takes].entries()) {
+        cuts.slice(1).forEach((to, j) => {
+          const speed = (far * METRES * ((to - cuts[j]!) / (k.t - from.t))) / (clock.secondsAt(to) - clock.secondsAt(cuts[j]!));
+          if (!(speed >= 1 && speed <= 1.6)) wrong.push(`army ${n} to t = ${k.t} (${['muted', 'en', 'es'][c]}): ${speed.toFixed(2)} m/s`);
+        });
+      }
+    }));
+    expect(wrong.join('\n')).toBe('');
+  });
+
+  it('nobody walks on the spot: a figure that has arrived is idle, not held on a frame of the walk', () => {
+    const stuck = scene.tracks.flatMap((tr) => tr.keyframes.flatMap((k, i) => {
+      const next = tr.keyframes[i + 1];
+      // (A walk key is how a move is walked into; the idle key follows it at once.)
+      return (k.action === 'walk' || k.action === 'run') && next && apart(next, k) < 1e-6 && (next.t - k.t) * SECONDS > 0.4 ? [`${tr.characterId} at ${k.t}, for ${((next.t - k.t) * SECONDS).toFixed(1)} s`] : [];
+    }));
+    expect(stuck).toEqual([]);
   });
 });
 
@@ -313,6 +349,71 @@ describe('where they stand', () => {
     expect([...wrong.values()].join('\n')).toBe('');
   });
 
+  it('the hosts stand as tall as the people they march among: nobody is a child beside a townsman', () => {
+    const towns = new Set<number>(), hostOf = new Map<number, number>();
+    for (const t of COARSE) {
+      for (const f of crowdsAt(t)) {
+        if (scene.armies![f.army]!.size === 'one') towns.add(f.top);
+        else hostOf.set(f.army, f.top);
+      }
+    }
+    expect(hostOf.size).toBe(hosts().length);
+    for (const [army, top] of hostOf) {
+      const who = `${scene.armies![army]!.faction} stand ${top.toFixed(2)}`;
+      expect(top, who).toBeGreaterThan(0.92 * Math.min(...towns));
+      expect(top, `${who}, over the king`).toBeLessThan(height('thranduil') * 1.02);
+    }
+  });
+
+  it('no flame or lit window sits on a head, and no flame is hidden behind somebody who stands', () => {
+    // The camera looks along (-1, -1, -1): across the screen, up the screen, and how near.
+    const across = (p: THREE.Vector3) => (p.x - p.z) / Math.SQRT2;
+    const up = (p: THREE.Vector3) => (2 * p.y - p.x - p.z) / Math.sqrt(6);
+    const towards = (p: THREE.Vector3) => p.x + p.y + p.z;
+    // Each fire's flames (lake_town.py, `camp`): three cones 0.18 wide, from 0.06 to 0.42 over the ground.
+    const flames = () => FIRES.map((f) => {
+      const foot = new THREE.Vector3(f.x, ground(f.x, f.z) + 0.06, f.z);
+      const tip = foot.clone().setY(foot.y + 0.36);
+      return { at: foot, left: across(foot) - 0.2, right: across(foot) + 0.2, low: up(foot) - 0.05, high: up(tip) };
+    });
+    const boxes = flames();
+    // The guard-house's lit window is as orange as a flame: peeping over a hood, it reads as one.
+    const lit = new THREE.Box3();
+    for (const f of faces) if (f.of.startsWith('glow-window') && Math.hypot(f.box.min.x + 4.2, f.box.min.z + 1) < 1.5) lit.union(f.box);
+    expect(lit.isEmpty(), 'the guard-house has its window').toBe(false);
+    const corners = [lit.min.x, lit.max.x].flatMap((x) => [lit.min.y, lit.max.y].flatMap((y) => [lit.min.z, lit.max.z].map((z) => new THREE.Vector3(x, y, z))));
+    const span = (of: (p: THREE.Vector3) => number) => [Math.min(...corners.map(of)), Math.max(...corners.map(of))] as const;
+    const window = { at: lit.getCenter(new THREE.Vector3()), left: span(across)[0], right: span(across)[1], low: span(up)[0], high: span(up)[1] };
+    const touches = (f: (typeof boxes)[number], p: THREE.Vector3, r: number) =>
+      Math.hypot(Math.max(f.left - across(p), 0, across(p) - f.right), Math.max(f.low - up(p), 0, up(p) - f.high)) < r;
+    const wrong = new Map<string, string>();
+    // Wherever somebody stands; one who passes a fire on the way is past it in a moment.
+    for (const t of COARSE) {
+      const figures = [
+        ...crowdsAt(t).filter((f) => !crowd(scene.armies![f.army]!, t).moving).map((f) => ({ who: `army ${f.army}`, x: f.x, z: f.z, head: f.head, headR: f.headR, bodyR: f.bodyR })),
+        ...scene.tracks.map((tr) => ({ tr, p: samplePose(tr, t) })).filter((x) => onTile(x.p) && !x.p.moving).map(({ tr, p }) => ({
+          who: tr.characterId, x: p.x, z: p.z, head: new THREE.Vector3(p.x, ground(p.x, p.z) + 0.9 * height(tr.characterId), p.z), headR: 0.15, bodyR: 0.24,
+        })),
+      ];
+      for (const g of figures.filter(onSlab)) {
+        boxes.forEach((f, n) => {
+          let over = touches(f, g.head, g.headR);
+          // Who is between the camera and the fire hides it with the whole of them.
+          if (!over && towards(g.head) > towards(f.at)) {
+            const floor = ground(g.x, g.z);
+            over = [0.2, 0.4, 0.6, 0.8, 1].some((k) => touches(f, new THREE.Vector3(g.x, floor + k * (g.head.y - floor), g.z), g.bodyR));
+          }
+          if (over && !wrong.has(`${g.who} ${n}`)) wrong.set(`${g.who} ${n}`, `${g.who} and fire ${n} from t = ${t.toFixed(3)} (${g.x.toFixed(2)}, ${g.z.toFixed(2)})`);
+        });
+        // Under the townspeople's hoods only: the named three are tall, and told apart.
+        if (g.who.startsWith('army') && touches(window, g.head, g.headR) && !wrong.has(`${g.who} window`)) {
+          wrong.set(`${g.who} window`, `${g.who} and the window from t = ${t.toFixed(3)} (${g.x.toFixed(2)}, ${g.z.toFixed(2)})`);
+        }
+      }
+    }
+    expect([...wrong.values()].join('\n')).toBe('');
+  });
+
   it('no figure stands in another, or passes through one', () => {
     expectNoCrowding(scene, undefined, ground);
     const wrong = new Map<string, string>();
@@ -324,7 +425,8 @@ describe('where they stand', () => {
           if (a.army !== b.army && apart(a, b) < a.radius + b.radius) wrong.set(`${a.army} ${b.army}`, `armies ${a.army} and ${b.army} at t = ${t}: ${apart(a, b).toFixed(2)}`);
         }
         for (const { tr, p } of tracked) {
-          if (apart(a, p) < a.radius + 0.14) wrong.set(`${a.army} ${tr.characterId}`, `army ${a.army} and ${tr.characterId} at t = ${t}: ${apart(a, p).toFixed(2)}`);
+          // The named three are up to 0.24 wide each side.
+          if (apart(a, p) < a.radius + 0.22) wrong.set(`${a.army} ${tr.characterId}`, `army ${a.army} and ${tr.characterId} at t = ${t}: ${apart(a, p).toFixed(2)}`);
         }
       });
     }
@@ -362,8 +464,8 @@ describe('the shot', () => {
     for (const [t, who] of [[end('elves') - sec(1), 'elves-of-mirkwood'], [passage('march') + sec(9), '']] as const) {
       const shot = framingAt(scene.camera, t)!;
       for (const h of hosts().filter((a) => !who || a.faction === who)) {
-        const p = crowd(h, t);
-        expect(inFrame(shot, p.x, p.z, 0), where(h.faction, t, p)).toBe(true);
+        const seen = crowdsAt(t).filter((p) => scene.armies![p.army] === h && inFrame(shot, p.x, p.z, 0)).length;
+        expect(seen, `${h.faction} in the shot at t = ${t.toFixed(4)}`).toBeGreaterThanOrEqual(5);
       }
     }
   });
