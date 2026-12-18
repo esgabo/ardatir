@@ -774,7 +774,6 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
   // placeholder tracks, timed for no particular ground. The staging issue retimes them and takes
   // its event out of this list; nothing else leaves it.
   const AWAITING_STAGING = [
-    'the-parley-at-the-gate', // #302
     'battle-of-five-armies', // #304
     'the-arkenstone', // #303
     'thorins-farewell', // #305

@@ -344,7 +344,9 @@ OFFERED = (0.82, -0.12)
 LOCK = (0.40, 0.915)
 # What a variant is called, per thing held.
 NAMES = {'sword': 'orcrist', 'map': 'map', 'pick': 'pick', 'key': 'key', 'push': 'push',
-         'torch': 'torch', 'axe': 'axe', 'mail': 'mail', 'bow': 'bow'}
+         'torch': 'torch', 'axe': 'axe', 'mail': 'mail', 'bow': 'bow', 'seize': 'seize'}
+# Bilbo taken by the waist (#302): the width between the hands (m), and in arm lengths from the shoulders.
+SEIZE = (0.36, 0.86, -0.06)
 # The mail held out before him, in arm lengths from the shoulders: forward and up.
 MAIL_OFFERED = (0.8, -0.02)
 
@@ -375,6 +377,8 @@ def held_clips(holds, table, d):
         stood = carried.pushing(table['idle'][1], j, rig_bones)
         made['idle'] = made['fight'] = (carried.PUSH_SECONDS, stood)
         return made
+    if holds == 'seize':
+        return carried.clips(table, lambda fn: carried.seizing(fn, j, rig_bones, *SEIZE))
     if holds == 'map':
         return carried.clips(table, lambda fn: carried.holding(fn, j, rig_bones, MAP[0], *OFFERED))
     if holds in ('torch', 'axe'):
@@ -397,14 +401,14 @@ def held_clips(holds, table, d):
 
 def make(did, spec, holds=None):
     """One dwarf; `holds` makes the variant with a sword, Thrór's map, a pick, a key, a torch, an
-    axe, the mail shirt, a bow or both palms out to push (carried.py)."""
+    axe, the mail shirt, a bow, both palms out to push or both hands out to seize (carried.py)."""
     lp.reset_scene()
     d = Dwarf(did, spec)
     name = did
     if holds:
         name = f'{did}-{NAMES[holds]}'
         d.instrument = None
-        if holds == 'push':                 # nothing in his hands: only the poses differ
+        if holds in ('push', 'seize'):     # nothing in his hands: only the poses differ
             d.j, d.bones = rig.joints_for(HEIGHT, spec['width']), rig.bones_for(None)
         else:
             side = 'R' if holds == 'key' else 'L'
@@ -457,7 +461,7 @@ def main():
         make_branch()
         return
     only = args[args.index('--only') + 1].split(',') if '--only' in args else list(DWARVES)
-    holds = args[args.index('--holds') + 1] if '--holds' in args else None   # sword, map, pick, key, push, torch, axe, mail or bow
+    holds = args[args.index('--holds') + 1] if '--holds' in args else None   # sword, map, pick, key, push, seize, torch, axe, mail or bow
     for did in only:
         make(did, DWARVES[did], holds)
 

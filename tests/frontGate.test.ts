@@ -341,17 +341,20 @@ describe('the Gate as the three scenes stage it', () => {
     expect(amounts(id, half)['sink-wall-crown']).toBeGreaterThan(0.5);
   });
 
-  it('has the wall standing at the parley, the arms laid down as the party comes and the rope for Bilbo', () => {
+  it('has the wall standing at the parley, the arms laid down while the party is up and the rope for Bilbo', () => {
     const id = 'the-parley-at-the-gate';
     for (const t of samples) {
       const a = amounts(id, t);
       for (const p of BUILT) expect(a[p], `${p} at ${t}`).toBe(0);
       expect(a['sink-rubble'], `${t}`).toBe(1);
-      if (t >= passage(id, 'stone')) expect(a['sink-weapons'], `${t}`).toBe(0);
-      if (t < passage(id, 'bargain')) expect(a['sink-rope'], `${t}`).toBe(1);
-      if (t >= passage(id, 'host')) expect(a['sink-rope'], `${t}`).toBe(0);
+      // laid down as the party comes, and taken up again as it goes back with Bilbo
+      if (t >= passage(id, 'stone') && t < passage(id, 'bargain')) expect(a['sink-weapons'], `${t}`).toBe(0);
+      if (t >= passage(id, 'host')) expect(a['sink-weapons'], `${t}`).toBe(1);
+      // the rope is out only while Bilbo goes down it
+      if (t < passage(id, 'bargain') || t >= passage(id, 'host')) expect(a['sink-rope'], `${t}`).toBe(1);
     }
     expect(amounts(id, 0)['sink-weapons']).toBe(1);
+    expect(samples.some((t) => amounts(id, t)['sink-rope'] === 0), 'the rope is let down').toBe(true);
   });
 
   it('has the breach thrown down into the pool when Thorin charges', () => {

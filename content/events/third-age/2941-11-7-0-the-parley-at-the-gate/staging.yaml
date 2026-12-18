@@ -1,31 +1,32 @@
-# Scene brief (#248). The Hobbit ch. 17.
+# Scene brief (#248, staged in #302). The Hobbit ch. 17.
 #
 # Tile: the Front Gate of the Mountain, the same as the-gathering-of-the-clouds: the wall of stones
-#   across the gate with the dwarves on it, the river running out, the southern spur, and the valley
-#   floor before the gate where the besiegers stand.
+#   across the gate with the dwarves on it, the pool before it, the river running out, the southern
+#   spur, and the valley floor before the gate where the besiegers stand.
 #
-# Off the tile: the camp is down the valley, beyond the near edge, and the party comes up from it
-#   and goes back to it with Bilbo. Dáin's host comes round the eastern spur; the Iron Hills are far
-#   away and only told.
+# Off the tile: the camp is down the valley, beyond the near edge; the party comes up from it, and at
+#   the end of `bargain` the camp marches up after them. Dáin's host comes round the eastern spur; the
+#   Iron Hills are far away and only told.
 #
-# Order: passage by passage.
-#   ask: Bard, the Elvenking and a cloaked old man come up with a few companions, who lay down their
-#     weapons at the foot of the path and reach the wall unarmed; Bard asks, Thorin refuses.
-#   stone: the old man opens a casket and holds up the Arkenstone; Thorin is struck dumb.
-#   fury: Bilbo owns that he gave it; Thorin seizes him on top of the wall.
-#   gandalf: the old man throws back his hood; Thorin lets Bilbo go.
-#   bargain: Thorin agrees to the fourteenth share; Bilbo is let down the wall and joins the
-#     besiegers.
-#   host: the next days: Dáin's host comes round the eastern spur, and the camp turns to face it.
+# Order: passage by passage. The company starts where the Gathering left them.
+#   ask: Bard, the Elvenking and a cloaked old man come up the path with three companions, who lay
+#     down their weapons at the foot of it; the three walk on to the wall unarmed. Bard asks, Thorin
+#     refuses.
+#   stone: the old man opens a casket and holds up the Arkenstone; Thorin is struck dumb, then asks.
+#   fury: Bilbo owns that he gave it; Thorin takes him by the waist and holds him out over the pool.
+#   gandalf: the old man throws back his hood; Gandalf speaks, and Thorin sets Bilbo down.
+#   bargain: Thorin agrees to the fourteenth share; the rope is let down, Bilbo climbs down it and
+#     goes back with the party, who take up their arms; the camp marches up.
+#   host: the next days: Dáin's host comes round the eastern spur, and all turn to face it.
 #
-# Hour: midday (`day`) from ask to bargain; early morning, under a dull sky, at host.
+# Hour: midday (`day`) from ask to bargain; early morning (`dawn`) at host.
 #
-# Cast: thorin, bilbo (characters/bilbo/bilbo-travel.glb), balin, dwalin, fili, kili, dori, nori,
-#   ori, oin, gloin, bifur, bofur, bombur, gandalf (existing; cloaked and hooded until `gandalf`);
-#   bard (to make, characters/bard/bard.glb, #259); thranduil (to make,
-#   characters/thranduil/thranduil.glb, #258); dain (to make, #262; on the tile only at `host`). Crowd: the party's companions and the camp as armies
-#   of men-of-lake-town and elves-of-mirkwood, Dáin's host as dwarves-of-the-iron-hills (#253).
-#   Props: the wall, the rope, the iron-bound casket and the Arkenstone, the weapons laid down.
+# Cast: thorin (thorin-seize while he holds Bilbo), bilbo (bilbo-travel.glb; bilbo-held while off
+#   his feet), balin, dwalin, fili, kili, dori, nori, ori, oin, gloin, bifur, bofur, bombur on the
+#   wall; gandalf (gandalf-hooded, the iron-bound casket in his hands, until `gandalf`), bard,
+#   thranduil, dain (on the tile only at `host`). Crowd: three unarmed companions, the camp of men-of-lake-town and elves-of-mirkwood, and
+#   Dáin's host of dwarves-of-the-iron-hills. Props: the wall, the rope, the casket and the Arkenstone,
+#   the weapons laid down.
 stage: diorama
 set: kits/erebor/front-gate.glb   # the Front Gate and its valley (#280): scripts/models/blender/erebor_gate.py
 duration: 90
@@ -41,97 +42,269 @@ beats:
   gandalf: 0.5
   bargain: 0.635
   host: 0.84
-# The wall stands and the middle of it is whole; the party lays down its arms as it comes up, and the
-# rope goes over the wall when Bilbo goes down it.
+light:
+  - { t: 0, preset: day }
+  - { t: 0.815, preset: day }
+  - { t: 0.855, preset: dawn }
+camera:
+  - { t: 0, x: -1.2, z: 1.0, width: 10, portrait: 9 }
+  - { t: 0.05, x: -0.4, z: -0.4, width: 9, portrait: 8 }
+  - { t: 0.1, x: 1.3, z: -2.7, width: 6.5, portrait: 5.5 }
+  - { t: 0.2, x: 1.5, z: -3.0, width: 6, portrait: 5 }
+  - { t: 0.36, x: 1.5, z: -3.2, width: 6, portrait: 5 }
+  - { t: 0.39, x: 2.6, z: -3.9, width: 3.0, portrait: 2.4 }
+  - { t: 0.49, x: 2.6, z: -3.9, width: 3.0, portrait: 2.4 }
+  - { t: 0.5, x: 2.1, z: -3.9, width: 3.8, portrait: 3.2 }
+  - { t: 0.51, x: 1.3, z: -3.6, width: 5.5, portrait: 4.5 }
+  - { t: 0.52, x: 1.3, z: -3.6, width: 5.5, portrait: 4.5 }
+  - { t: 0.6, x: 1.5, z: -3.8, width: 5, portrait: 4.2 }
+  - { t: 0.66, x: 1.7, z: -3.9, width: 5, portrait: 4.2 }
+  - { t: 0.7, x: 1.1, z: -3.6, width: 4.5, portrait: 3.8 }
+  - { t: 0.75, x: 0.3, z: -2.2, width: 6, portrait: 5 }
+  - { t: 0.8, x: 0.0, z: -1.2, width: 7, portrait: 6 }
+  - { t: 0.84, x: 0.0, z: -0.8, width: 8, portrait: 7 }
+  - { t: 0.9, x: 3.1, z: 2.9, width: 10, portrait: 8.5 }
+  - { t: 1, x: 3.1, z: 2.9, width: 10, portrait: 8.5 }
+# The wall stands and the rubble is used up in it, as the Gathering left them. The party's weapons lie
+# at the foot of the path from when they are laid down until they are taken up again, and the rope
+# hangs only while Bilbo goes down it.
 kit:
   - { t: 0, part: sink-rubble, amount: 1 }
-  - { t: 0.06, part: sink-weapons, amount: 1 }
+  - { t: 0, part: sink-weapons, amount: 1 }
+  - { t: 0.1, part: sink-weapons, amount: 1 }
   - { t: 0.1, part: sink-weapons, amount: 0 }
-  - { t: 0.72, part: sink-rope, amount: 1 }
-  - { t: 0.72, part: sink-rope, amount: 0 }
+  - { t: 0.746, part: sink-weapons, amount: 0 }
+  - { t: 0.746, part: sink-weapons, amount: 1 }
+  - { t: 0, part: sink-rope, amount: 1 }
+  - { t: 0.656, part: sink-rope, amount: 1 }
+  - { t: 0.656, part: sink-rope, amount: 0 }
+  - { t: 0.73, part: sink-rope, amount: 0 }
+  - { t: 0.73, part: sink-rope, amount: 1 }
+armies:
+  # the few who come with them, and lay their arms at the foot of the path
+  - faction: men-of-lake-town
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: -3.35, z: 6.7 }
+      - { t: 0.0322, x: -2.9, z: 4.0, action: walk }
+      - { t: 0.0662, x: -2.2, z: 1.2, action: walk }
+      - { t: 0.098, x: -1.2, z: -1.3, action: walk }
+  - faction: elves-of-mirkwood
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: -2.6, z: 6.9 }
+      - { t: 0.0342, x: -2.4, z: 4.0, action: walk }
+      - { t: 0.0676, x: -1.9, z: 1.2, action: walk }
+      - { t: 0.1022, x: -1.75, z: -1.75, action: walk }
+  - faction: men-of-lake-town
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: -2.25, z: 6.9 }
+      - { t: 0.0343, x: -2.1, z: 4.0, action: walk }
+      - { t: 0.068, x: -1.3, z: 1.2, action: walk }
+      - { t: 0.1146, x: -0.7, z: -2.75, action: walk }
+  # the camp marches up from down the valley, and wheels to face the host
+  - faction: men-of-lake-town
+    size: small
+    scale: 1.85
+    abreast: 3
+    keyframes:
+      - { t: 0, x: -2.7, z: 8.5 }
+      - { t: 0.66, x: -2.7, z: 8.5 }
+      - { t: 0.79, x: -2.7, z: -0.9, action: walk }
+      - { t: 0.856, x: -2.7, z: -0.9 }
+      - { t: 0.863, x: -2.05, z: -0.9, action: walk }
+  - faction: elves-of-mirkwood
+    size: small
+    scale: 1.85
+    abreast: 3
+    keyframes:
+      - { t: 0, x: -2.7, z: 11.0 }
+      - { t: 0.66, x: -2.7, z: 11.0 }
+      - { t: 0.79, x: -2.7, z: 1.0, action: walk }
+      - { t: 0.856, x: -2.7, z: 1.0 }
+      - { t: 0.87, x: -1.55, z: 1.0, action: walk }
+  # Dáin's host, round the eastern spur
+  - faction: dwarves-of-the-iron-hills
+    size: medium
+    scale: 1.85
+    abreast: 6
+    keyframes:
+      - { t: 0, x: 10.3, z: 3.2 }
+      - { t: 0.84, x: 10.3, z: 3.2 }
+      - { t: 0.92, x: 4.4, z: 3.0, action: walk }
 tracks:
   - characterId: thorin
+    becomes:
+      - { t: 0.377, model: characters/thorin/thorin-seize.glb }
+      - { t: 0.5645 }
     keyframes:
-      - { t: 0, x: 3.4, z: -4.5, y: 1.35, action: idle, thought: { en: "Come to beg at my gate again?", es: "¿Otra vez a mendigar ante mi puerta?" } }
-      - { t: 0.14, x: 3.4, z: -4.5, y: 1.35, action: talk, thought: { en: "Keep your offers. I need none of them.", es: "Guardaos las ofertas. No necesito ninguna." } }
-      - { t: 0.22, x: 3.4, z: -4.5, y: 1.35, action: idle, thought: { en: "The Arkenstone... in their hands.", es: "La Piedra del Arca... en sus manos." } }
-      - { t: 0.37, x: 3.4, z: -4.5, y: 1.35, action: idle }
-      - { t: 0.4, x: 3.05, z: -4.45, y: 1.35, action: fight, thought: { en: "Traitor! I trusted you!", es: "¡Traidor! ¡Y yo confiaba en ti!" } }
-      - { t: 0.52, x: 3.05, z: -4.45, y: 1.35, action: idle }
-      - { t: 0.57, x: 3.4, z: -4.5, y: 1.35, action: idle }
-      - { t: 0.635, x: 3.4, z: -4.5, y: 1.35, action: talk, thought: { en: "The stone comes back to me. Now get out of my sight.", es: "La joya volverá a mí. Y ahora, fuera de mi vista." } }
-      - { t: 0.84, x: 3.4, z: -4.5, y: 1.35, action: idle, thought: { en: "Dáin is near. We shall see who pays.", es: "Dáin está cerca. Ya veremos quién paga." } }
+      - { t: 0, x: 3.45, z: -4.24, y: 1.35, action: idle, look: { x: -2.0, z: 1.0 }, thought: { en: "Come to beg at my gate again?", es: "¿Otra vez a mendigar ante mi puerta?" } }
+      - { t: 0.1, x: 3.45, z: -4.24, y: 1.35, action: idle, look: { x: 0.85, z: -2.9 } }
+      - { t: 0.15, x: 3.45, z: -4.24, y: 1.35, action: talk, look: { x: 0.85, z: -2.9 }, thought: { en: "Keep your offers. I need none of them.", es: "Guardaos las ofertas. No necesito ninguna." } }
+      - { t: 0.2, x: 3.45, z: -4.24, y: 1.35, action: idle, look: { x: 0.85, z: -2.9 } }
+      - { t: 0.22, x: 3.45, z: -4.24, y: 1.35, action: idle, look: { x: -0.1, z: -3.0 } }
+      - { t: 0.24, x: 3.45, z: -4.24, y: 1.35, action: idle, look: { x: -0.1, z: -3.0 }, thought: { en: "The Arkenstone... in their hands.", es: "La Piedra del Arca... en sus manos." } }
+      - { t: 0.3, x: 3.45, z: -4.24, y: 1.35, action: talk, look: { x: -0.1, z: -3.0 } }
+      - { t: 0.345, x: 3.45, z: -4.24, y: 1.35, action: idle, look: { x: 2.3, z: -4.24 } }
+      - { t: 0.377, x: 3.45, z: -4.24, y: 1.35, action: idle, look: { x: 2.3, z: -4.24 } }
+      - { t: 0.387, x: 2.7, z: -4.1, y: 1.35, action: idle, look: { x: 2.6, z: -3.0 } }
+      - { t: 0.39, x: 2.7, z: -4.1, y: 1.35, action: talk, look: { x: 2.6, z: -3.0 }, thought: { en: "Traitor! I trusted you!", es: "¡Traidor! ¡Y yo confiaba en ti!" } }
+      - { t: 0.47, x: 2.7, z: -4.1, y: 1.35, action: talk, look: { x: 2.6, z: -3.0 } }
+      - { t: 0.52, x: 2.7, z: -4.1, y: 1.35, action: idle, look: { x: 2.6, z: -3.0 } }
+      - { t: 0.5622, x: 2.7, z: -4.1, y: 1.35, action: idle, look: { x: 2.6, z: -3.0 } }
+      - { t: 0.573, x: 3.45, z: -4.24, y: 1.35, action: idle, look: { x: -0.1, z: -3.0 } }
+      - { t: 0.6, x: 3.45, z: -4.24, y: 1.35, action: idle, look: { x: -0.1, z: -3.0 } }
+      - { t: 0.642, x: 3.45, z: -4.24, y: 1.35, action: talk, look: { x: -0.1, z: -3.0 }, thought: { en: "The stone comes back to me. Now get out of my sight.", es: "La joya volverá a mí. Y ahora, fuera de mi vista." } }
+      - { t: 0.7, x: 3.45, z: -4.24, y: 1.35, action: idle, look: { x: 1.15, z: -4.1 } }
+      - { t: 0.865, x: 3.45, z: -4.24, y: 1.35, action: idle, look: { x: 4.4, z: 3.0 } }
+      - { t: 0.89, x: 3.45, z: -4.24, y: 1.35, action: idle, look: { x: 4.4, z: 3.0 }, thought: { en: "Dáin is near. We shall see who pays.", es: "Dáin está cerca. Ya veremos quién paga." } }
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
+    becomes:
+      - { t: 0.3885, model: characters/bilbo/bilbo-held.glb }
+      - { t: 0.566 }
     keyframes:
-      - { t: 0, x: 2.4, z: -4.5, y: 1.35, action: idle, thought: { en: "I know what is in that casket.", es: "Yo sé lo que hay en ese cofre." } }
-      - { t: 0.37, x: 2.4, z: -4.5, y: 1.35, action: talk, thought: { en: "I gave it to them.", es: "Se la di yo." } }
-      - { t: 0.5, x: 2.4, z: -4.5, y: 1.35, action: idle }
-      - { t: 0.72, x: 2.4, z: -4.5, y: 1.35, action: walk, thought: { en: "Down the rope again. In daylight, this time.", es: "Otra vez cuerda abajo. Esta vez, de día." } }
-      - { t: 0.8, x: -1.2, z: 0.2, action: idle }
-      - { t: 0.84, x: -1.2, z: 0.2, action: idle, thought: { en: "Dwarves in mail. This looks bad.", es: "Enanos con cota de malla. Mala cosa." } }
-  - characterId: bard
-    keyframes:
-      - { t: 0, x: -8, z: 7.6, action: walk }
-      - { t: 0.1, x: 0.9, z: -0.6, action: talk, thought: { en: "Will you part with none of it, at any price?", es: "¿No cederás ni una parte, a ningún precio?" } }
-      - { t: 0.22, x: 0.9, z: -0.6, action: talk, thought: { en: "Perhaps this will change your mind.", es: "Quizá esto te haga cambiar de idea." } }
-      - { t: 0.37, x: 0.9, z: -0.6, action: idle }
-      - { t: 0.84, x: 0.9, z: -0.6, action: idle, thought: { en: "More dwarves. They will not get past us.", es: "Más enanos. No pasarán." } }
-  - characterId: thranduil
-    keyframes:
-      - { t: 0, x: -9, z: 7.2, action: walk }
-      - { t: 0.11, x: -1.2, z: -1.2, action: idle, thought: { en: "Let the man speak first.", es: "Que hable primero el hombre." } }
-      - { t: 0.84, x: -1.2, z: -1.2, action: idle, thought: { en: "Let them strike first. Gold is a poor cause to die for.", es: "Que ataquen ellos primero. El oro es mala causa para morir." } }
-  - characterId: gandalf
-    keyframes:
-      - { t: 0, x: -7.6, z: 8.6, action: walk }
-      - { t: 0.12, x: 0.4, z: 0.5, action: idle }
-      - { t: 0.22, x: 0.4, z: 0.5, action: talk, thought: { en: "Here it is. Look well.", es: "Aquí está. Míralo bien." } }
-      - { t: 0.37, x: 0.4, z: 0.5, action: idle }
-      - { t: 0.5, x: 0.4, z: 0.5, action: talk, thought: { en: "Let him go, Thorin. Do you know me now?", es: "Suéltalo, Thorin. ¿Me reconoces ahora?" } }
-      - { t: 0.635, x: 0.4, z: 0.5, action: idle }
-      - { t: 0.84, x: 0.4, z: 0.5, action: idle, thought: { en: "This quarrel goes from bad to worse.", es: "Esta disputa va de mal en peor." } }
+      - { t: 0, x: 2.3, z: -4.24, y: 1.35, action: idle, look: { x: -2.0, z: 1.0 } }
+      - { t: 0.2, x: 2.3, z: -4.24, y: 1.35, action: idle, look: { x: -0.1, z: -3.0 }, thought: { en: "I know what is in that casket.", es: "Yo sé lo que hay en ese cofre." } }
+      - { t: 0.372, x: 2.3, z: -4.24, y: 1.35, action: talk, look: { x: 3.45, z: -4.24 }, thought: { en: "I gave it to them.", es: "Se la di yo." } }
+      - { t: 0.382, x: 2.3, z: -4.24, y: 1.35, action: hide, look: { x: 3.45, z: -4.24 } }
+      - { t: 0.3885, x: 2.32, z: -3.96, y: 1.36, action: hide }
+      - { t: 0.3918, x: 2.7, z: -3.71, y: 1.855, action: hide, look: { x: 2.7, z: -2.0 } }
+      - { t: 0.4, x: 2.7, z: -3.71, y: 1.865, action: talk, look: { x: 2.7, z: -2.0 } }
+      - { t: 0.41, x: 2.7, z: -3.71, y: 1.85, action: talk, look: { x: 2.7, z: -2.0 } }
+      - { t: 0.42, x: 2.7, z: -3.71, y: 1.865, action: talk, look: { x: 2.7, z: -2.0 } }
+      - { t: 0.43, x: 2.7, z: -3.71, y: 1.85, action: talk, look: { x: 2.7, z: -2.0 } }
+      - { t: 0.44, x: 2.7, z: -3.71, y: 1.865, action: talk, look: { x: 2.7, z: -2.0 } }
+      - { t: 0.45, x: 2.7, z: -3.71, y: 1.85, action: talk, look: { x: 2.7, z: -2.0 } }
+      - { t: 0.46, x: 2.7, z: -3.71, y: 1.865, action: talk, look: { x: 2.7, z: -2.0 } }
+      - { t: 0.47, x: 2.7, z: -3.71, y: 1.85, action: talk, look: { x: 2.7, z: -2.0 } }
+      - { t: 0.48, x: 2.7, z: -3.71, y: 1.855, action: talk, look: { x: 2.7, z: -2.0 } }
+      - { t: 0.52, x: 2.7, z: -3.71, y: 1.855, action: idle }
+      - { t: 0.56, x: 2.7, z: -3.71, y: 1.855, action: hide }
+      - { t: 0.5615, x: 2.62, z: -3.72, y: 1.65, action: hide }
+      - { t: 0.5645, x: 2.25, z: -3.95, y: 1.5, action: hide }
+      - { t: 0.5676, x: 2.3, z: -4.24, y: 1.35, action: hide, look: { x: -0.1, z: -3.0 } }
+      - { t: 0.6, x: 2.3, z: -4.24, y: 1.35, action: idle, look: { x: -0.1, z: -3.0 } }
+      - { t: 0.656, x: 2.3, z: -4.24, y: 1.35, action: idle, look: { x: 1.15, z: -4.1 } }
+      - { t: 0.6633, x: 1.7, z: -4.1, y: 1.35, action: walk }
+      - { t: 0.67, x: 1.15, z: -4.1, y: 1.35, action: hide }
+      - { t: 0.675, x: 1.15, z: -4.02, y: 1.35, action: hide, thought: { en: "Down the rope again. In daylight, this time.", es: "Otra vez cuerda abajo. Esta vez, de día." } }
+      - { t: 0.7, x: 1.15, z: -3.9, y: 0, action: hide }
+      - { t: 0.706, x: 1.15, z: -3.9, y: 0, action: idle, look: { x: -0.1, z: -3.0 } }
+      - { t: 0.7195, x: 0.38, z: -3.05, action: walk }
+      - { t: 0.7284, x: 0.45, z: -2.3, action: walk }
+      - { t: 0.7376, x: 0.1, z: -1.6, action: idle }
+      - { t: 0.865, x: 0.1, z: -1.6, action: idle, look: { x: 4.4, z: 3.0 } }
+      - { t: 0.875, x: 0.1, z: -1.6, action: idle, look: { x: 4.4, z: 3.0 }, thought: { en: "Dwarves in mail. This looks bad.", es: "Enanos con cota de malla. Mala cosa." } }
   - characterId: balin
     keyframes:
-      - { t: 0, x: 2.6, z: -2.1, action: idle }
-      - { t: 0.4, x: 2.6, z: -2.1, action: idle, thought: { en: "Thorin, no! Not the hobbit!", es: "¡Thorin, no! ¡Al hobbit no!" } }
+      - { t: 0, x: 1.2, z: -4.89, y: 1.35, action: idle, look: { x: -2.0, z: 1.0 } }
+      - { t: 0.395, x: 1.2, z: -4.89, y: 1.35, action: idle, look: { x: 2.3, z: -4.0 }, thought: { en: "Thorin, no! Not the hobbit!", es: "¡Thorin, no! ¡Al hobbit no!" } }
+      - { t: 0.866, x: 1.2, z: -4.89, y: 1.35, action: idle, look: { x: 4.4, z: 3.0 } }
   - characterId: dwalin
     keyframes:
-      - { t: 0, x: 3.3, z: -2.1, action: idle }
+      - { t: 0, x: 1.15, z: -4.24, y: 1.35, action: idle, look: { x: -2.0, z: 1.0 } }
+      - { t: 0.656, x: 1.15, z: -4.24, y: 1.35, action: idle, look: { x: 2.3, z: -4.24 } }
+      - { t: 0.6625, x: 1.6, z: -4.55, y: 1.35, action: walk }
+      - { t: 0.6712, x: 2.31, z: -4.38, y: 1.35, action: idle }
+      - { t: 0.874, x: 2.31, z: -4.38, y: 1.35, action: idle, look: { x: 4.4, z: 3.0 } }
   - characterId: fili
     keyframes:
-      - { t: 0, x: 4, z: -2.1, action: idle }
-      - { t: 0.84, x: 4, z: -2.1, action: idle, thought: { en: "Dáin has come for us!", es: "¡Dáin ha venido a por nosotros!" } }
+      - { t: 0, x: 1.9, z: -4.89, y: 1.35, action: idle, look: { x: -2.0, z: 1.0 } }
+      - { t: 0.868, x: 1.9, z: -4.89, y: 1.35, action: idle, look: { x: 4.4, z: 3.0 } }
+      - { t: 0.88, x: 1.9, z: -4.89, y: 1.35, action: idle, look: { x: 4.4, z: 3.0 }, thought: { en: "Dáin has come for us!", es: "¡Dáin ha venido a por nosotros!" } }
   - characterId: kili
     keyframes:
-      - { t: 0, x: 4.7, z: -2.1, action: idle }
+      - { t: 0, x: 5.42, z: -4.24, y: 1.35, action: idle, look: { x: -2.0, z: 1.0 } }
+      - { t: 0.87, x: 5.42, z: -4.24, y: 1.35, action: idle, look: { x: 4.4, z: 3.0 } }
   - characterId: dori
     keyframes:
-      - { t: 0, x: 2.6, z: -1.4, action: idle }
+      - { t: 0, x: 2.72, z: -4.89, y: 1.35, action: idle, look: { x: -2.0, z: 1.0 } }
+      - { t: 0.878, x: 2.72, z: -4.89, y: 1.35, action: idle, look: { x: 4.4, z: 3.0 } }
   - characterId: nori
     keyframes:
-      - { t: 0, x: 3.3, z: -1.4, action: idle }
+      - { t: 0, x: 3.45, z: -4.89, y: 1.35, action: idle, look: { x: -2.0, z: 1.0 } }
+      - { t: 0.872, x: 3.45, z: -4.89, y: 1.35, action: idle, look: { x: 4.4, z: 3.0 } }
   - characterId: ori
     keyframes:
-      - { t: 0, x: 4, z: -1.4, action: idle }
+      - { t: 0, x: 4.77, z: -4.89, y: 1.35, action: idle, look: { x: -2.0, z: 1.0 } }
+      - { t: 0.882, x: 4.77, z: -4.89, y: 1.35, action: idle, look: { x: 4.4, z: 3.0 } }
   - characterId: oin
     keyframes:
-      - { t: 0, x: 4.7, z: -1.4, action: idle }
+      - { t: 0, x: 5.42, z: -4.89, y: 1.35, action: idle, look: { x: -2.0, z: 1.0 } }
+      - { t: 0.876, x: 5.42, z: -4.89, y: 1.35, action: idle, look: { x: 4.4, z: 3.0 } }
   - characterId: gloin
     keyframes:
-      - { t: 0, x: 2.6, z: -0.7, action: idle }
+      - { t: 0, x: 4.77, z: -4.24, y: 1.35, action: idle, look: { x: -2.0, z: 1.0 } }
+      - { t: 0.866, x: 4.77, z: -4.24, y: 1.35, action: idle, look: { x: 4.4, z: 3.0 } }
   - characterId: bifur
     keyframes:
-      - { t: 0, x: 3.3, z: -0.7, action: idle }
+      - { t: 0, x: 4.11, z: -4.89, y: 1.35, action: idle, look: { x: -2.0, z: 1.0 } }
+      - { t: 0.884, x: 4.11, z: -4.89, y: 1.35, action: idle, look: { x: 4.4, z: 3.0 } }
   - characterId: bofur
     keyframes:
-      - { t: 0, x: 4, z: -0.7, action: idle }
+      - { t: 0, x: 4.11, z: -4.24, y: 1.35, action: idle, look: { x: -2.0, z: 1.0 } }
+      - { t: 0.874, x: 4.11, z: -4.24, y: 1.35, action: idle, look: { x: 4.4, z: 3.0 } }
   - characterId: bombur
     keyframes:
-      - { t: 0, x: 4.7, z: -0.7, action: idle }
-      - { t: 0.635, x: 4.7, z: -0.7, action: idle, thought: { en: "A fourteenth. Does it come with dinner?", es: "Una catorceava parte. ¿Incluye la comida?" } }
+      - { t: 0, x: 1.9, z: -6.1, y: 0, action: idle, look: { x: -2.0, z: 1.0 } }
+      - { t: 0.66, x: 1.9, z: -6.1, y: 0, action: idle, look: { x: -2.0, z: 1.0 }, thought: { en: "A fourteenth. Does it come with dinner?", es: "Una catorceava parte. ¿Incluye la comida?" } }
+  - characterId: bard
+    keyframes:
+      - { t: 0, x: -2.85, z: 3.8, action: walk }
+      - { t: 0.0315, x: -2.2, z: 1.2, action: walk }
+      - { t: 0.0596, x: -0.9, z: -0.8, action: walk }
+      - { t: 0.0788, x: 0.2, z: -2.0, action: walk }
+      - { t: 0.0919, x: 0.85, z: -2.9, action: idle, look: { x: 3.45, z: -4.24 } }
+      - { t: 0.097, x: 0.85, z: -2.9, action: talk, look: { x: 3.45, z: -4.24 }, thought: { en: "Will you part with none of it, at any price?", es: "¿No cederás ni una parte, a ningún precio?" } }
+      - { t: 0.14, x: 0.85, z: -2.9, action: idle, look: { x: 3.45, z: -4.24 } }
+      - { t: 0.21, x: 0.85, z: -2.9, action: idle, look: { x: 3.45, z: -4.24 }, thought: { en: "Perhaps this will change your mind.", es: "Quizá esto te haga cambiar de idea." } }
+      - { t: 0.4, x: 0.85, z: -2.9, action: idle, look: { x: 2.3, z: -4.0 } }
+      - { t: 0.712, x: 0.85, z: -2.9, action: idle, look: { x: 0.2, z: -2.0 } }
+      - { t: 0.723, x: 0.2, z: -2.0, action: walk }
+      - { t: 0.743, x: 0.0, z: 0.0, action: idle, look: { x: -2.0, z: 2.0 } }
+      - { t: 0.862, x: 0.0, z: 0.0, action: idle, look: { x: 4.4, z: 3.0 } }
+      - { t: 0.87, x: 0.0, z: 0.0, action: idle, look: { x: 4.4, z: 3.0 }, thought: { en: "More dwarves. They will not get past us.", es: "Más enanos. No pasarán." } }
+  - characterId: thranduil
+    keyframes:
+      - { t: 0, x: -3.2, z: 5.8, action: walk }
+      - { t: 0.0556, x: -2.2, z: 1.2, action: walk }
+      - { t: 0.0838, x: -0.9, z: -0.8, action: walk }
+      - { t: 0.0997, x: 0.3, z: -1.4, action: idle, look: { x: 3.45, z: -4.24 } }
+      - { t: 0.11, x: 0.3, z: -1.4, action: idle, look: { x: 3.45, z: -4.24 }, thought: { en: "Let the man speak first.", es: "Que hable primero el hombre." } }
+      - { t: 0.712, x: 0.3, z: -1.4, action: idle, look: { x: 0.35, z: 1.2 } }
+      - { t: 0.743, x: 0.35, z: 1.2, action: idle, look: { x: -2.0, z: 2.0 } }
+      - { t: 0.862, x: 0.35, z: 1.2, action: idle, look: { x: 4.4, z: 3.0 } }
+      - { t: 0.882, x: 0.35, z: 1.2, action: idle, look: { x: 4.4, z: 3.0 }, thought: { en: "Let them strike first. Gold is a poor cause to die for.", es: "Que ataquen ellos primero. El oro es mala causa para morir." } }
+  - characterId: gandalf
+    becomes:
+      - { t: 0, model: characters/gandalf/gandalf-hooded.glb }
+      - { t: 0.512 }
+    keyframes:
+      - { t: 0, x: -3.03, z: 4.8, action: walk }
+      - { t: 0.0436, x: -2.2, z: 1.2, action: walk }
+      - { t: 0.0717, x: -0.9, z: -0.8, action: walk }
+      - { t: 0.0993, x: -0.1, z: -3.0, action: idle, look: { x: 3.45, z: -4.24 } }
+      - { t: 0.224, x: -0.1, z: -3.0, action: idle, look: { x: 3.45, z: -4.24 } }
+      - { t: 0.225, x: -0.1, z: -3.0, action: talk, look: { x: 3.45, z: -4.24 }, thought: { en: "Here it is. Look well.", es: "Aquí está. Míralo bien." } }
+      - { t: 0.364, x: -0.1, z: -3.0, action: talk, look: { x: 3.45, z: -4.24 } }
+      - { t: 0.512, x: -0.1, z: -3.0, action: idle, look: { x: 3.45, z: -4.24 } }
+      - { t: 0.56, x: -0.1, z: -3.0, action: talk, look: { x: 3.45, z: -4.24 }, thought: { en: "Let him go, Thorin. Do you know me now?", es: "Suéltalo, Thorin. ¿Me reconoces ahora?" } }
+      - { t: 0.63, x: -0.1, z: -3.0, action: idle, look: { x: 3.45, z: -4.24 } }
+      - { t: 0.718, x: -0.1, z: -3.0, action: idle, look: { x: -0.45, z: -0.78 } }
+      - { t: 0.743, x: -0.45, z: -0.78, action: idle, look: { x: -2.0, z: 2.0 } }
+      - { t: 0.855, x: -0.45, z: -0.78, action: idle, look: { x: -2.0, z: 2.0 }, thought: { en: "This quarrel goes from bad to worse.", es: "Esta disputa va de mal en peor." } }
+      - { t: 0.865, x: -0.45, z: -0.78, action: idle, look: { x: 4.4, z: 3.0 } }
   - characterId: dain
     keyframes:
-      - { t: 0, x: 12, z: -4, action: idle }
-      - { t: 0.84, x: 12, z: -4, action: idle }
-      - { t: 0.9, x: 6.4, z: -3.8, action: walk, thought: { en: "My cousin called, and the Iron Hills came.", es: "Mi primo llamó, y las Colinas de Hierro han venido." } }
+      - { t: 0, x: 8.5, z: 3.2, action: idle }
+      - { t: 0.84, x: 8.5, z: 3.2, action: idle }
+      - { t: 0.92, x: 2.4, z: 3.0, action: idle }
+      - { t: 0.93, x: 2.4, z: 3.0, action: idle, look: { x: -1.0, z: 1.0 }, thought: { en: "My cousin called, and the Iron Hills came.", es: "Mi primo llamó, y las Colinas de Hierro han venido." } }

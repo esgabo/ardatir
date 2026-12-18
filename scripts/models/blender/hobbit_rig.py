@@ -385,7 +385,9 @@ def pose_lie(p, j):
 HELD_ONLY = {'instrument': 'play', 'branch': 'fight', 'sword': 'fight', 'flame': ('fight', 'fly-fire')}
 # bones named whole, for a name too short to match by prefix (Bard's bow, its string and its arrow)
 HELD_EXACT = {'bow': 'fight', 'bow_string': 'fight', 'bow_arrow': 'fight',
-              'prop_string': ('idle', 'talk')}   # Thorin's bow at rest: its string is straight (#301)
+              'prop_string': ('idle', 'talk'),   # Thorin's bow at rest: its string is straight (#301)
+              # Gandalf's casket at the parley: shut, then open on the stone as he talks (#302)
+              'casket_shut': ('idle', 'walk'), 'casket_open': 'talk', 'casket_stone': 'talk'}
 
 
 def held_only(bone):

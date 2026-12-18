@@ -41,6 +41,8 @@ HAT_BAND = lp.material('hat_band', '#2b4570')
 BOOT = lp.material('boot', '#23211f', roughness=0.6)
 STAFF = lp.material('staff', '#6b4a2e')
 EYE = lp.material('eye', '#2b2621', roughness=0.4)
+DRAB = lp.material('drab', '#565a62')                 # the cloak he is wrapped in at the parley
+SHADOW = lp.material('shadowed_skin', '#8a6a58')
 
 J = rig.joints_for(HEIGHT)
 
@@ -217,17 +219,17 @@ def boots():
     return parts
 
 
-def arms():
+def arms(cloth=ROBE):
     parts = []
     for s in ('L', 'R'):
         sh, el, wr, tip = J[f'shoulder.{s}'], J[f'elbow.{s}'], J[f'wrist.{s}'], J[f'hand_tip.{s}']
         parts.append(lp.Part(f'shoulder.{s}', lp.blob(sh + Vector((0, 0.0, -0.01)), (0.058, 0.062, 0.055), subdiv=2),
-                             ROBE, lp.blend_weights([(1.36, f'upper_arm.{s}'), (1.44, 'chest')])))
-        parts.append(lp.Part(f'upper_arm.{s}', lp.limb(sh, el, [0.054, 0.05, 0.048]), ROBE, f'upper_arm.{s}'))
-        parts.append(lp.Part(f'elbow.{s}', lp.blob(el, (0.048, 0.048, 0.048), subdiv=1), ROBE, f'forearm.{s}'))
+                             cloth, lp.blend_weights([(1.36, f'upper_arm.{s}'), (1.44, 'chest')])))
+        parts.append(lp.Part(f'upper_arm.{s}', lp.limb(sh, el, [0.054, 0.05, 0.048]), cloth, f'upper_arm.{s}'))
+        parts.append(lp.Part(f'elbow.{s}', lp.blob(el, (0.048, 0.048, 0.048), subdiv=1), cloth, f'forearm.{s}'))
         d = (wr - el).normalized()
         # wide wizard's sleeves, open at the wrist
-        parts.append(lp.Part(f'sleeve.{s}', lp.limb(el, wr + d * 0.01, [0.048, 0.058, 0.074]), ROBE, f'forearm.{s}'))
+        parts.append(lp.Part(f'sleeve.{s}', lp.limb(el, wr + d * 0.01, [0.048, 0.058, 0.074]), cloth, f'forearm.{s}'))
         c = wr + (tip - wr) * 0.5
         parts.append(lp.Part(f'hand.{s}', lp.blob(c, (0.026, 0.036, 0.046) if s == 'L' else (0.034, 0.042, 0.036),
                                                   subdiv=1), SKIN, f'hand.{s}'))
@@ -248,7 +250,55 @@ def staff():
     return parts
 
 
-def build_mesh(held=()):
+def hood():
+    """A deep cowl up over the head and shoulders, its peak as high as the hat's tip, so that he stands
+    as tall hooded as in the hat (the site scales a model by its height at rest)."""
+    levels = [  # (z, centre y, half-width, half-depth, half-opening at the face, radians)
+        (1.40, 0.022, 0.215, 0.160, 0.30), (1.49, 0.014, 0.140, 0.140, 0.70), (1.57, 0.004, 0.128, 0.138, 0.82),
+        (1.67, 0.002, 0.128, 0.138, 0.78), (1.76, 0.012, 0.106, 0.122, 0.25), (1.84, 0.046, 0.068, 0.084, 0.0),
+        (1.92, 0.090, 0.034, 0.044, 0.0), (1.998, 0.135, 0.004, 0.004, 0.0),
+    ]
+    bm = bmesh.new()
+    sides = 12
+    grid = []
+    for z, cy, rx, ry, a0 in levels:
+        row = []
+        for k in range(sides + 1):
+            a = a0 + (2 * math.pi - 2 * a0) * k / sides
+            deep = 0.045 * max(0.0, math.cos(a)) if 1.53 < z < 1.8 else 0.0    # the brow overhangs
+            row.append(bm.verts.new(Vector((math.sin(a) * rx, cy - math.cos(a) * ry - deep, z))))
+        grid.append(row)
+    for r0, r1 in zip(grid, grid[1:]):
+        for k in range(sides):
+            bm.faces.new((r0[k], r0[k + 1], r1[k + 1], r1[k]))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.001)
+    return lp.solidify(bm, 0.008)
+
+
+def hooded_parts():
+    """The old man at the parley (The Hobbit ch. 17): wrapped to the chin in a dark cloak, the hood
+    drawn forward over a shadowed face; no hat, scarf, beard or staff to know him by."""
+    hc = Vector((0, 0.0, 1.605))
+    parts = [
+        lp.Part('robe', robe(), DRAB, robe_weights),
+        lp.Part('belt', belt(), BELT, lp.blend_weights([(1.0, 'hips'), (1.12, 'spine')])),
+        lp.Part('cloak', cloak(), CLOAK, CLOAK_WEIGHTS),
+        lp.Part('neck', lp.limb((0, 0.02, 1.42), (0, 0.01, 1.56), [0.07, 0.062], sides=8), DRAB,
+                lp.blend_weights([(1.47, 'neck'), (1.53, 'head')])),
+        lp.Part('skull', lp.blob(hc, (0.08, 0.092, 0.108), subdiv=2), SHADOW, 'head'),
+        lp.Part('nose', lp.blob(hc + Vector((0, -0.094, -0.022)), (0.017, 0.026, 0.03), subdiv=1,
+                                rotation=Euler((0.3, 0, 0)).to_matrix()), SHADOW, 'head'),
+        lp.Part('hood', hood(), CLOAK, lp.blend_weights([(1.42, 'chest'), (1.53, 'head')])),
+    ]
+    for sgn in (1, -1):
+        parts.append(lp.Part('eye', lp.blob(hc + Vector((0.029 * sgn, -0.088, 0.002)), (0.008, 0.005, 0.007), subdiv=1),
+                             EYE, 'head'))
+    return parts + boots() + arms(DRAB)
+
+
+def build_mesh(held=(), hooded=False):
+    if hooded:
+        return lp.finish('gandalf', hooded_parts() + list(held))
     parts = [
         lp.Part('robe', robe(), ROBE, robe_weights),
         lp.Part('belt', belt(), BELT, lp.blend_weights([(1.0, 'hips'), (1.12, 'spine')])),
@@ -264,25 +314,35 @@ def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     blaze = '--blaze' in args       # the same sword shining by itself: Glamdring among goblins (#288)
     sword = '--sword' in args or blaze   # Glamdring in his free hand (carried.py, #285)
-    name = 'gandalf-glamdring-blazing' if blaze else 'gandalf-glamdring' if sword else 'gandalf'
+    hooded = '--hooded' in args     # cloaked and hooded, the casket in his hands (#302)
+    name = ('gandalf-hooded' if hooded else
+            'gandalf-glamdring-blazing' if blaze else 'gandalf-glamdring' if sword else 'gandalf')
     out = Path(args[args.index('--out') + 1]) if '--out' in args else ROOT / 'out' / 'models' / f'{name}.glb'
     blend = ROOT / 'assets' / 'characters' / 'gandalf' / 'gandalf.blend'
     out.parent.mkdir(parents=True, exist_ok=True)
     blend.parent.mkdir(parents=True, exist_ok=True)
 
-    j = carried.joints(J) if sword else J
-    bones = carried.bones(rig.BONES) if sword else rig.BONES
+    j = carried.casket_joints(J) if hooded else carried.joints(J) if sword else J
+    bones = (carried.casket_bones(rig.BONES) if hooded else
+             carried.bones(rig.BONES) if sword else rig.BONES)
     arm = base.build_armature('gandalf', j, bones)
-    mesh = build_mesh(carried.sword(j, 1.0, scale=1.1, blaze=blaze) if sword else ())
+    held = (carried.casket(j) if hooded else
+            carried.sword(j, 1.0, scale=1.1, blaze=blaze) if sword else ())
+    mesh = build_mesh(held, hooded)
     base.bind(mesh, arm)
     table = rig.clips(HEIGHT, J)
     if sword:
         table = carried.clips(table, lambda fn: carried.showing(fn, j, bones))
+    if hooded:                      # shut at his waist as he comes; raised and open as he speaks
+        def offered(forward, up):
+            return lambda fn: carried.holding(fn, j, bones, carried.CASKET_WIDTH, forward, up)
+        table = {**carried.clips(table, offered(0.55, -0.55), ('idle', 'walk')),
+                 **carried.clips(table, offered(0.85, -0.12), ('talk',))}
     made = base.make_clips(arm, table, j)
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
     print(f'{name}: {tris} triangles, {len(arm.data.bones)} bones, clips: '
           + ', '.join(f'{n} ({f} frames)' for n, f in made))
-    if not sword:                   # the variant's source is this script
+    if not (sword or hooded):       # the variant's source is this script
         bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
     base.export_glb(out, [arm, mesh])
     print(f'wrote {out}')
