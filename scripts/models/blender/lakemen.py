@@ -1,6 +1,9 @@
-"""Bard the Bowman and the Master of Lake-town (#259): one man's body, two variants.
+"""Bard the Bowman, the Master of Lake-town (#259) and Bard's herald (#301): one man's body, three looks.
 
     blender --background --python scripts/models/blender/lakemen.py -- [--only bard] [--out-dir out/models]
+
+The herald (ch. 15) is also written as `herald-of-lake-town-arrow.glb`, the same man with Thorin's
+arrow standing in his shield, for `becomes` in the-gathering-of-the-clouds.
 
 For each writes `out/models/bard-black-arrow.glb` too (Bard with the black arrow nocked and an empty
 quiver, for the scene of the dragon's death), and for each `assets/characters/<id>/<id>.blend` and the raw export `out/models/<id>.glb`;
@@ -21,13 +24,19 @@ From The Hobbit, and our own where it is silent (nothing from a film, series or 
   over a gold under-gown (both skirts stop above the knee or at it, so that sat down they lie on the
   thighs and hang through nothing: `tests/seats.test.ts`), a heavy gold chain of office and a sash of cloth of gold (not a black belt and white fur on red: that is somebody else's costume).
 
+* Bard's herald (ch. 15) comes with a trumpet to repeat his demand, and takes Thorin's arrow in his
+  shield. The book gives no more than that, so the rest is ours: a young clean-shaven man in a blue
+  surcoat of Lake-town's colour with a pale band, a soft cap, a round shield on his left arm and a
+  brass trumpet in his right hand. Both are drawn large so they read on a tile.
+
 Low-poly and flat-shaded. Colours cost nothing, so each is two finishes: cloth, and `lp.METAL`
 (the Master's chain, Bard's knife and buckle, every arrowhead and the bow's tips). Two finishes are two draw
 calls (#356); don't give either a third.
 
 Clips: the base six and `sit`; Bard's `fight` draws the bow instead of a sword stroke (it is
 the only clip the bow is seen in: `HELD_ONLY` in hobbit_rig.py). No `sleep` or `lie`: no scene
-of the quest puts either of them down.
+of the quest puts either of them down. The herald has `idle`, `walk`, `talk` and `play` (the trumpet
+blown), the variant with the arrow all but `play`: the scene never blows it after he is shot.
 """
 
 import math
@@ -50,11 +59,17 @@ HEIGHT = 1.85
 MEN = {
     'bard': dict(skin='#c49676', hair='#241c18', tunic='#4d5b52', hem='#3a4640', jerkin='#6b4c33',
                  hose='#3a342e', boot='#2d2520', belt='#3a2a20', build=1.06, belly=0.0),
+    'herald-of-lake-town': dict(skin='#d2a282', hair='#6a4a2c', tunic='#4670a8', hem='#d8d0bc',
+                                 jerkin='#4670a8', hose='#3a3a42', boot='#3a2c22', belt='#4a3424',
+                                 build=0.98, belly=0.0),
     'the-master': dict(skin='#e0b49a', hair='#d9d6d0', tunic='#2f4a3c', hem='#6d4a30', jerkin='#c2a050',
                        hose='#3a2c26', boot='#4a3426', belt='#b08a40', build=1.0, belly=1.0),
 }
 
-SEAT_RADIUS = {'bard': 0.115, 'the-master': 0.170}  # hip joint to what he sits on (the thigh)
+SEAT_RADIUS = {'bard': 0.115, 'the-master': 0.170, 'herald-of-lake-town': 0.115}
+HERALD = 'herald-of-lake-town'
+SHIELD_R = 0.30       # his shield's radius (m): larger than life, so the arrow in it is seen
+MOUTH = Vector((0, -0.095, 1.69))  # hip joint to what he sits on (the thigh)
 
 J_BASE = rig.joints_for(HEIGHT)
 HIPS_Z = J_BASE['hips'].z
@@ -62,10 +77,13 @@ HC = Vector((0, 0.004, 1.745))   # the skull's centre
 
 
 class Man:
-    def __init__(self, mid, look, black_arrow=False):
+    def __init__(self, mid, look, black_arrow=False, arrow_in_shield=False):
         self.id, self.s = mid, look
         self.black_arrow = black_arrow
+        self.arrow_in_shield = arrow_in_shield
         self.master = mid == 'the-master'
+        self.herald = mid == HERALD
+        self.bard = mid == 'bard'
         m = lambda name, key_or_hex, **kw: lp.material(f'{mid}.{name}', look.get(key_or_hex, key_or_hex), **kw)
         self.skin = m('skin', 'skin')
         self.hair = m('hair', 'hair')
@@ -86,7 +104,14 @@ class Man:
         self.pale = m('pale', '#ece8dc')            # its fletching: it must read on a moonlit night
         self.j = dict(J_BASE)
         self.bones = dict(rig.BONES)
-        if not self.master:
+        if self.herald:
+            grip = self._hand('L')
+            self.j['shield'], self.j['shield_top'] = grip.copy(), grip + Vector((0, 0, 0.2))
+            trumpet = self._hand('R')
+            self.j['prop'], self.j['prop_tip'] = trumpet, trumpet + Vector((0, -0.12, 0))
+            self.bones['shield'] = ('shield', 'shield_top', 'forearm.L')
+            self.bones['prop'] = ('prop', 'prop_tip', 'hand.R')
+        if self.bard:
             # the bow rides the left hand and the string the right, each seen only in `fight`:
             # rest pose, the bow stands in the hand and the string runs from its tips to the right
             # hand, which is where a drawn string is. Nowhere else is either drawn.
@@ -310,6 +335,8 @@ class Man:
         parts.append(lp.Part('hair_fall', lp.jitter(lp.loft([((0, y, z), rx, ry) for z, y, rx, ry in sections], sides=8),
                                                     0.007, 23), self.hair,
                              lp.blend_weights([(1.50, 'hair'), (1.66, 'hair'), (1.74, 'head')])))
+        if self.herald:
+            return parts
         # a short, dark, close beard: jaw and chin only, and a moustache
         beard = lp.loft([((0, -0.050, 1.715), 0.072, 0.046), ((0, -0.066, 1.670), 0.078, 0.052),
                          ((0, -0.074, 1.628), 0.052, 0.042), ((0, -0.066, 1.604), 0.028, 0.026)], sides=8)
@@ -381,6 +408,59 @@ class Man:
                                                            [0.056, 0.056], sides=8), self.boot, f'shin.{s}'))
         return parts
 
+    # --- the herald's cap, surcoat band, shield and trumpet -------------------------------------
+
+    def herald_gear(self):
+        parts = []
+        top = lp.blend_weights([(HIPS_Z + 0.1, 'spine'), (HIPS_Z + 0.34, 'chest')])
+        rings = []                                     # a pale band across the surcoat
+        for z in (1.30, 1.38):
+            cy, rx, ry = self.at(z)
+            rings.append(((0, cy, z), rx + 0.010, ry + 0.012))
+        parts.append(lp.Part('band', lp.loft(rings, sides=12, cap_start=False, cap_end=False), self.hem, top))
+        cap = lp.loft([((0, 0.012, HC.z + 0.062), 0.100, 0.104), ((0, 0.022, HC.z + 0.13), 0.078, 0.082),
+                       ((0, 0.040, HC.z + 0.165), 0.028, 0.030)], sides=8)
+        parts.append(lp.Part('cap', cap, self.tunic, 'head'))
+        parts.append(lp.Part('cap_feather', lp.cone(HC + Vector((0.05, 0.02, 0.13)), HC + Vector((0.14, 0.12, 0.25)),
+                                                    0.018, sides=4), self.pale, 'head'))
+        return parts + self.shield() + self.trumpet() + (self.stuck_arrow() if self.arrow_in_shield else [])
+
+    def shield(self):
+        """A round shield facing forward (-Y): a pale field, a rim of Lake-town blue, a metal boss."""
+        g = self.j['shield']
+        centre = g + Vector((0, -0.075, 0.03))
+
+        def disc(name, y0, y1, r, mat, x=0.0, z=0.0):
+            rings = [((centre.x + x, centre.y + y0, centre.z + z), r, r), ((centre.x + x, centre.y + y1, centre.z + z), r, r)]
+            return lp.Part(name, lp.loft(rings, sides=12, u=Vector((1, 0, 0)), v=Vector((0, 0, 1))), mat, 'shield')
+
+        return [disc('shield_rim', 0.020, -0.006, SHIELD_R, self.tunic),
+                disc('shield_field', 0.000, -0.016, SHIELD_R * 0.80, self.fletch),
+                disc('shield_boss', -0.014, -0.050, SHIELD_R * 0.20, self.steel)]
+
+    def trumpet(self):
+        """A long brass trumpet, lying forward (-Y) from the grip at rest, its bell at the far end."""
+        g = self.j['prop']
+        a, b = g + Vector((0, 0.10, 0)), g + Vector((0, -0.46, 0))
+        return [lp.Part('trumpet', lp.limb(a, b, [0.016, 0.018], sides=6), self.gold, 'prop'),
+                lp.Part('trumpet_bell', lp.cone(b + Vector((0, -0.16, 0)), b + Vector((0, 0.04, 0)), 0.082, sides=8),
+                        self.gold, 'prop'),
+                lp.Part('trumpet_mouth', lp.limb(a, a + Vector((0, 0.03, 0)), [0.026, 0.026], sides=6), self.gold, 'prop')]
+
+    def stuck_arrow(self):
+        """Thorin's arrow, its head in the field above the boss, the shaft standing out and up."""
+        g = self.j['shield']
+        head = g + Vector((0.07, -0.090, 0.13))
+        along = Vector((0.40, -0.62, 0.66)).normalized()
+        tail = head + along * 0.62
+        parts = [lp.Part('stuck_shaft', lp.limb(head - along * 0.03, tail, [0.022, 0.022], sides=5), self.black, 'shield')]
+        side = along.cross(Vector((0, 0, 1))).normalized()
+        for k, off in enumerate((side, -side, along.cross(side).normalized())):
+            parts.append(lp.Part(f'stuck_fletch.{k}',
+                                 lp.limb(tail - along * 0.02 + off * 0.045, tail - along * 0.20 + off * 0.012,
+                                         [0.034, 0.008], sides=4), self.pale, 'shield'))
+        return parts
+
     # --- the yew bow (Bard only; seen only in `fight`) -----------------------------------------
 
     BOW_HALF = 0.84       # half its length: as tall as he is, near enough, strung
@@ -447,7 +527,12 @@ class Man:
                 if p.weights == 'head':
                     for v in p.bm.verts:
                         v.co = HC + (v.co - HC) * 1.16
-        parts += self.master_gear() if self.master else self.bard_gear() + self.bow() + self.arrow()
+        if self.master:
+            parts += self.master_gear()
+        elif self.herald:
+            parts += self.herald_gear()
+        else:
+            parts += self.bard_gear() + self.bow() + self.arrow()
         return parts
 
 
@@ -505,10 +590,36 @@ def bard_fight(man):
     return pose_fn
 
 
-def build(mid, out_dir, black_arrow=False):
+def herald_pose(man, fn, blowing=False):
+    """`fn` with the shield carried before his left breast and the trumpet in his right hand, held low,
+    or put to his lips (`blowing`)."""
+    j, bones = man.j, man.bones
+    grip = man._hand('R') - j['wrist.R']
+
+    def pose_fn(p, jn):
+        pose = fn(p, jn)
+        ls, _ = base.placed(pose, j, 'upper_arm.L', bones)
+        base.reach(pose, j, 'upper_arm.L', 'forearm.L', ls + Vector((-0.03, -0.27, -0.30)), (1.0, 0.5, -0.4), bones)
+        hold(pose, 'hand.L', bones, j)
+        hold(pose, 'shield', bones, j, (0, 0, -8))
+        if blowing:
+            pose['neck'] = (-4, 0, 0)
+            pose['head'] = (-8, 0, 0)
+            mouth, _ = base.placed(pose, j, 'head', bones)
+            at = mouth + Vector((0, MOUTH.y - j['head'].y - 0.10, MOUTH.z - j['head'].z + 0.01))
+            base.reach(pose, j, 'upper_arm.R', 'forearm.R', at - grip, (-1.0, 0.2, -0.6), bones)
+            hold(pose, 'hand.R', bones, j)
+            hold(pose, 'prop', bones, j, (-12 - 3 * math.sin(base._tau(2 * p)), 0, 0))
+        else:
+            hold(pose, 'prop', bones, j, (38, 0, 0))
+        return pose
+    return pose_fn
+
+
+def build(mid, out_dir, black_arrow=False, arrow_in_shield=False):
     look = MEN[mid]
-    man = Man(mid, look, black_arrow)
-    name = f'{mid}-black-arrow' if black_arrow else mid
+    man = Man(mid, look, black_arrow, arrow_in_shield)
+    name = f'{mid}-black-arrow' if black_arrow else f'{mid}-arrow' if arrow_in_shield else mid
     out = out_dir / f'{name}.glb'
     blend = ROOT / 'assets' / 'characters' / mid / f'{mid}.blend'
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -518,13 +629,22 @@ def build(mid, out_dir, black_arrow=False):
     base.bind(mesh, arm)
     table = rig.clips(HEIGHT, man.j)
     table['sit'] = rig.rest_clips(SEAT_RADIUS[mid])['sit']
-    if not man.master:
+    if man.bard:
         table['fight'] = (2.4, bard_fight(man))
+    if man.herald:
+        # only what the scene plays: each clip is bytes a visitor downloads
+        walk = herald_pose(man, table['walk'][1])
+        idle = herald_pose(man, table['idle'][1])
+        talk = herald_pose(man, table['talk'][1])
+        made_clips = {'idle': (table['idle'][0], idle), 'walk': (table['walk'][0], walk), 'talk': (table['talk'][0], talk)}
+        if not man.arrow_in_shield:
+            made_clips['play'] = (2.0, herald_pose(man, table['idle'][1], blowing=True))
+        table = made_clips
     made = base.make_clips(arm, table, man.j)
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
     print(f'{name}: {tris} triangles, {len(arm.data.bones)} bones, clips: '
           + ', '.join(f'{n} ({f} frames)' for n, f in made))
-    if not black_arrow:  # the variant's source is this script
+    if not black_arrow and not arrow_in_shield:  # a variant's source is this script
         bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
     base.export_glb(out, [arm, mesh])
     print(f'wrote {out}')
@@ -540,6 +660,9 @@ def main():
         if mid == 'bard':   # the black arrow (ch. 14) is a second model of him, for #299's `becomes`
             lp.reset_scene()
             build(mid, out_dir, black_arrow=True)
+        if mid == HERALD:   # with Thorin's arrow in his shield (ch. 15)
+            lp.reset_scene()
+            build(mid, out_dir, arrow_in_shield=True)
 
 
 if __name__ == '__main__':
