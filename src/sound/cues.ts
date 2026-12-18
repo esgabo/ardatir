@@ -15,7 +15,7 @@
 // Pure: given the same pair of moments it returns the same cues, so a scrub cannot double a
 // footstep and a deep link cannot miss one. It only reports; sound/engine.ts makes the noise.
 
-import type { CueKind, Keyframe, SoundKey, Track } from '../data/types';
+import type { CueKind, PoseAction, SoundKey, Track } from '../data/types';
 import { onTile, samplePose, strideSeconds } from '../timeline';
 
 /** A cue to play now. `seed` lets the engine vary one from the next without a random number. */
@@ -55,7 +55,7 @@ export interface Walker {
  * (`GAIT_PACE` in scene/modelClips.ts, times the height). Passed in rather than imported so this
  * file stays free of anything the content build cannot load.
  */
-export type Pace = (action: NonNullable<Keyframe['action']>, height: number) => number;
+export type Pace = (action: PoseAction, height: number) => number;
 
 /** How loud a figure's foot is: bigger figures land harder, and a run harder than a walk. */
 export function stepGain(height: number, running: boolean): number {

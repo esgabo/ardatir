@@ -21,7 +21,7 @@ import {
 import { narrationHash, passageHash, TEXT_HASH } from '../narration/text.ts';
 import type { Lexicon } from '../narration/pronounce.ts';
 import { pronounceProblem } from '../../src/data/pronounce.ts';
-import { aloftDismounts, crowding } from '../../src/timeline.ts';
+import { aloftDismounts, crowding, flownFight } from '../../src/timeline.ts';
 import { factionsInArcs, readArcs, resolveArcTellings, type ArcContext } from './arcs.ts';
 import { battlesByFaction, factionsInArmies, readArmies, readFactions, readSides } from './factions.ts';
 import { deriveFamily, FAMILY_KEYS, type LifeDeclaration, readFamily, readLifeEvents, standsInParentage } from './kin.ts';
@@ -852,8 +852,10 @@ export function buildContent(contentDir: string): BuildResult {
         // Only the keyframe a move goes to says it flies, so one that leaves the air without
         // saying so would walk, or run, down through it.
         const from = kfs.at(-2), to = kfs.at(-1)!;
-        if (from?.action === 'fly' && (from.y ?? 0) > 0 && to.action !== 'fly' && Math.hypot(to.x - from.x, to.z - from.z) > 1e-3) {
-          R.error(sf, `${what}: walks or runs down from the air; a move leaving a "fly" keyframe above the ground ends on "fly" (land with a "fly" keyframe where it comes down)`);
+        // A "fight" come to from a flight is up there too, breathing, and may be flown on to (#440).
+        const up = (j: number) => kfs[j]?.action === 'fly' || flownFight(kfs, j);
+        if (up(kfs.length - 2) && (from!.y ?? 0) > 0 && !up(kfs.length - 1) && Math.hypot(to.x - from!.x, to.z - from!.z) > 1e-3) {
+          R.error(sf, `${what}: walks or runs down from the air; a move leaving a "fly" keyframe (or a "fight" one in the air) above the ground ends on one (land with a "fly" keyframe where it comes down)`);
         }
       });
       tracks.push({ characterId: tr.characterId, keyframes: kfs, ...model !== undefined ? { model } : {}, ...becomes ? { becomes } : {} });
