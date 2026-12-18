@@ -1,4 +1,4 @@
-## Performance run, 2026-12-18 (bb6bdc3c with changes)
+## Performance run, 2026-12-18 (e0c2ed2a with changes)
 
 Every browser draws in software. The scenarios are measured on Chromium (swiftshader): render counts are the same on any machine and are what gates; times are held against targets and never fail a run; frame rates are the software renderer — not a device measurement. Firefox and WebKit run the smoke checks only; WebKit is Safari's engine, not Safari or iOS.
 
@@ -16,9 +16,9 @@ Every browser draws in software. The scenarios are measured on Chromium (swiftsh
 
 | Scenario | First paint | First canvas frame | `ready()` |
 | --- | --- | --- | --- |
-| the-arkenstone-low | 0.37 s | 1.12 s | 1.12 s |
-| the-arkenstone-medium | 0.27 s | 0.97 s | 0.97 s |
-| the-arkenstone-high | 0.32 s | 0.94 s | 0.94 s |
+| the-arkenstone-low | 0.28 s | 0.64 s | 0.64 s |
+| the-arkenstone-medium | 0.22 s | 0.55 s | 0.55 s |
+| the-arkenstone-high | 0.23 s | 0.67 s | 0.67 s |
 
 #### Bytes on the wire (as GitHub Pages compresses them; `npm run budget` counts models unpacked)
 
@@ -34,9 +34,9 @@ Recordings fetched: none
 
 | Scenario | fps | Median | p95 | Over 50 ms |
 | --- | --- | --- | --- | --- |
-| the-arkenstone-low | 1.8 | 467 ms | 883 ms | 19 |
-| the-arkenstone-medium | 1.7 | 467 ms | 1217 ms | 15 |
-| the-arkenstone-high | 1.6 | 508 ms | 967 ms | 15 |
+| the-arkenstone-low | 4.3 | 217 ms | 433 ms | 37 |
+| the-arkenstone-medium | 3.7 | 250 ms | 483 ms | 33 |
+| the-arkenstone-high | 3.9 | 233 ms | 467 ms | 33 |
 
 ### android-mid
 
@@ -44,7 +44,7 @@ Recordings fetched: none
 
 | Scenario | Quality | Draw calls / budget | at t | Triangles / budget | at t |
 | --- | --- | --- | --- | --- | --- |
-| the-arkenstone-low | low | 40 / 150 | 0.615 | 31,697 / 300,000 | 0.333 |
+| the-arkenstone-low | low | 40 / 150 | 0.615 | 31,697 / 300,000 | 0.359 |
 | the-arkenstone-medium | medium | 72 / 300 | 0.615 | 56,418 / 500,000 | 0.615 |
 | the-arkenstone-high | high | 72 / 400 | 0.615 | 56,418 / 750,000 | 0.615 |
 
@@ -52,9 +52,9 @@ Recordings fetched: none
 
 | Scenario | First paint | First canvas frame | `ready()` |
 | --- | --- | --- | --- |
-| the-arkenstone-low | 0.98 s (≤ 1 s) | 7.43 s | 7.43 s (≤ 15 s) |
-| the-arkenstone-medium | 0.96 s (≤ 1 s) | 7.36 s | 7.37 s (≤ 15 s) |
-| the-arkenstone-high | 0.93 s (≤ 1 s) | 7.62 s | 7.63 s (≤ 15 s) |
+| the-arkenstone-low | 0.74 s (≤ 1 s) | 6.48 s | 6.49 s (≤ 15 s) |
+| the-arkenstone-medium | 0.74 s (≤ 1 s) | 6.55 s | 6.56 s (≤ 15 s) |
+| the-arkenstone-high | 0.75 s (≤ 1 s) | 6.56 s | 6.56 s (≤ 15 s) |
 
 #### Bytes on the wire (as GitHub Pages compresses them; `npm run budget` counts models unpacked)
 
@@ -70,9 +70,9 @@ Recordings fetched: none
 
 | Scenario | fps | Median | p95 | Over 50 ms |
 | --- | --- | --- | --- | --- |
-| the-arkenstone-low | 4.9 | 200 ms | 400 ms | 44 |
-| the-arkenstone-medium | 2.4 | 358 ms | 700 ms | 22 |
-| the-arkenstone-high | 1.6 | 517 ms | 1350 ms | 15 |
+| the-arkenstone-low | 9.5 | 100 ms | 200 ms | 74 |
+| the-arkenstone-medium | 4.9 | 200 ms | 400 ms | 42 |
+| the-arkenstone-high | 3.3 | 267 ms | 600 ms | 28 |
 
 ### Console errors
 
