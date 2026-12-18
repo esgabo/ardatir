@@ -49,6 +49,7 @@ const WALKED: Record<string, RegExp> = {
   'prancing-pony': /^(road_earth|flag|stone)$/,
   'secret-door': /^path_stone$/,
   'treasure-hall': /^hall_carved$/,
+  'front-gate': /^(gate_path|gate_flag)$/,
 };
 const PROPS = /^(pony|hedge|thorn)/;
 
@@ -747,6 +748,9 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
   const AWAITING_STAGING = [
     'death-of-smaug', // #299
     'after-the-fire', // #300
+    'the-gathering-of-the-clouds', // #301
+    'the-parley-at-the-gate', // #302
+    'battle-of-five-armies', // #304
   ];
 
   // The list is for what is off pace and nobody has retimed yet. When a staging issue does its event,
