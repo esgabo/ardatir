@@ -73,8 +73,8 @@ camera:
   - { t: 0.015, x: 1.7, z: -2.5, width: 13, portrait: 9.2 }
   - { t: 0.05, x: 5.2, z: -5.2, width: 6, portrait: 3.6 }
   - { t: 0.16, x: 4.3, z: -4.3, width: 5.5, portrait: 2.9 }
-  - { t: 0.232, x: 3.9, z: -3.9, width: 5.5, portrait: 2.9 }
-  - { t: 0.265, x: 0.8, z: -1.6, width: 9, portrait: 6.4 }
+  - { t: 0.226, x: 3.9, z: -3.9, width: 5.5, portrait: 2.9 }
+  - { t: 0.248, x: 0.8, z: -1.6, width: 9, portrait: 6.4 }
   - { t: 0.283, x: 0.8, z: -1.6, width: 9, portrait: 6.4 }
   - { t: 0.315, x: 1.4, z: -1.8, width: 3.6, portrait: 2.2 }
   - { t: 0.385, x: 1.4, z: -1.8, width: 3.6, portrait: 2.2 }
@@ -83,7 +83,8 @@ camera:
   # the view drops as he climbs, so he leaves it by the top, and Bilbo up the tunnel is out of it
   - { t: 0.478, x: 0.6, z: 0.5, width: 9, portrait: 4.5 }
   - { t: 0.53, x: 0.6, z: 0.5, width: 9, portrait: 4.5 }
-  - { t: 0.56, x: 0.6, z: -0.8, width: 7.5, portrait: 5.2 }
+  - { t: 0.547, x: 1.8, z: -2.2, width: 10, portrait: 8 }
+  - { t: 0.598, x: 0.6, z: -0.8, width: 7.5, portrait: 5.2 }
   - { t: 0.715, x: 0.6, z: -0.8, width: 7.5, portrait: 5.2 }
   - { t: 0.755, x: -0.9, z: 0.6, width: 5, portrait: 3.1 }
   - { t: 0.84, x: -0.9, z: 0.6, width: 5, portrait: 3.1 }

@@ -524,6 +524,19 @@ describe('the camera', () => {
     expectOnPhone(scene, t, ids);
   });
 
+  it.each([
+    ['tunnel', ['bilbo']],
+    ['courage', ['bilbo']],
+    ['hoard', ['bilbo', 'smaug']],
+    ['rage', ['smaug']],
+    ['talk', ['bilbo', 'smaug']],
+    ['patch', ['bilbo', 'smaug']],
+    ['thrush', ['bilbo', 'smaug']],
+  ])('has whoever the %s passage names on screen as it begins', (id, ids) => {
+    expectInFrame(scene, passage(id), ids);
+    expectOnPhone(scene, passage(id), ids);
+  });
+
   const width = (t: number) => framingWidth(framingAt(scene.camera, t)!, PHONE_ASPECT);
   it.each([
     ['the tunnel', 0.07, 4],
