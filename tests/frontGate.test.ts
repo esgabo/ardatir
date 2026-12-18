@@ -11,7 +11,7 @@ import { buildContent } from '../scripts/content/build.ts';
 import { MODEL_BUDGETS } from '../scripts/content/models.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
 import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
-import { kitAt } from '../src/scene/kitState.ts';
+import { kitAt, sinkMatrix } from '../src/scene/kitState.ts';
 import { parseModel } from '../src/scene/models.ts';
 import { onTile, poseHeight, samplePose } from '../src/timeline.ts';
 
@@ -324,11 +324,17 @@ describe('the Gate as the three scenes stage it', () => {
 
   it('has no wall and no pool at the Gathering until the dwarves build it', () => {
     const id = 'the-gathering-of-the-clouds';
+    // the pool fills once the builders are up out of its bed, as Bard asks across it
+    const filled = passage(id, 'parley') + 0.035;
     for (const t of samples) {
       const a = amounts(id, t);
-      if (t <= passage(id, 'wall')) for (const p of BUILT) expect(a[p], `${p} at ${t}`).toBe(1);
-      if (t >= passage(id, 'parley')) for (const p of BUILT) expect(a[p], `${p} at ${t}`).toBe(0);
-      for (const p of ['sink-rubble', 'sink-weapons', 'sink-rope']) expect(a[p], `${p} at ${t}`).toBe(1);
+      if (t <= passage(id, 'wall')) for (const p of [...BUILT, 'sink-rubble', 'sink-rope']) expect(a[p], `${p} at ${t}`).toBe(1);
+      if (t >= passage(id, 'parley')) for (const p of WALL_PARTS) expect(a[p], `${p} at ${t}`).toBe(0);
+      if (t >= filled) expect(a['sink-pool'], `sink-pool at ${t}`).toBe(0);
+      // the heap the wall is built from is used up, and the rope they went up by taken in
+      if (t >= passage(id, 'parley')) expect(a['sink-rubble'], `sink-rubble at ${t}`).toBe(1);
+      if (t >= filled + 0.01) expect(a['sink-rope'], `sink-rope at ${t}`).toBe(1);
+      expect(a['sink-weapons'], `sink-weapons at ${t}`).toBe(1);
     }
     // built course on course
     const half = samples.find((t) => amounts(id, t)['sink-wall-lower'] < 0.5)!;
@@ -389,12 +395,24 @@ describe('nobody inside the Gate', () => {
           if (!onTile(p) || (p.moving && !fighting)) continue;
           const feet = poseHeight(p, height);
           const at = kitAt(e.kit, t);
-          yield { id, track, t, p, feet, standing: PARTS.filter((part) => (at.get(part) ?? 0) < 0.99) };
+          // Whoever stands on a part of the wall as it comes up (#301) is on it, not in it.
+          const standing = PARTS.filter((part) => (at.get(part) ?? 0) < 0.99
+            && !(WALL_PARTS.includes(part) && feet > topAt(part, at.get(part) ?? 0, p.x, p.z) - 0.12));
+          yield { id, track, t, p, feet, standing };
         }
       }
     }
   }
   const first = (wrong: Map<string, string>, key: string, what: string) => { if (!wrong.has(key)) wrong.set(key, what); };
+  const boxes = new Map<string, THREE.Box3>();
+  /** How high the top of a wall part stands over (x, z), gone down as far as `amount` says. */
+  function topAt(part: string, amount: number, x: number, z: number): number {
+    let box = boxes.get(part);
+    if (!box) boxes.set(part, box = new THREE.Box3().setFromObject(node(part)));
+    const foot = box.getCenter(new THREE.Vector3()).setY(box.min.y);
+    const move = sinkMatrix(part, foot, box.max.y - box.min.y, amount);
+    return new THREE.Vector3(x, part === 'sink-wall-lower' || part === 'sink-breach-low' ? CROWN / 2 : CROWN, z).applyMatrix4(move).y;
+  }
 
   it('nobody on the ground stays within a part of the wall that is shown', () => {
     const wrong = new Map<string, string>();

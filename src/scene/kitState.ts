@@ -1,8 +1,9 @@
 // How far each of a set's parts has burnt or sunk at a moment (staging.yaml `kit`, types.ts
-// `KitKey`; DESIGN §9.7), and what follows from it that is not geometry: how a sinking part fades
-// and where the one fire light stands. Pure in `t`, like a cover's lift, so a town burnt by
-// scrubbing back and forth is the town burnt by playing through.
+// `KitKey`; DESIGN §9.7), and what follows from it: where a sinking part stands, how it fades and
+// where the one fire light goes. Pure in `t`, like a cover's lift, so a town burnt by scrubbing
+// back and forth is the town burnt by playing through.
 
+import * as THREE from 'three';
 import type { KitKey } from '../data/types';
 import { amountAt } from './reveal';
 
@@ -19,6 +20,28 @@ export function kitAt(keys: readonly KitKey[] | undefined, t: number): Map<strin
     else tracks.set(k.part, [k]);
   }
   return new Map([...tracks].map(([part, track]) => [part, amountAt(track, t)]));
+}
+
+/** How far a part leans as it goes under, radians: a few degrees, enough to read as foundering. */
+export const SINK_TILT = (8 * Math.PI) / 180;
+
+/** A tiny repeatable hash in [0, 1). */
+export function rnd(i: number, k: number): number {
+  const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+
+/**
+ * Where a sinking part stands at an amount, as a move of the part as built: down by its own height,
+ * leaning about its foot the way its name says. The set draws it so, and a staging that stands
+ * somebody on a part that is coming up or going down reads the same place.
+ */
+export function sinkMatrix(name: string, foot: THREE.Vector3, height: number, amount: number): THREE.Matrix4 {
+  const way = rnd([...name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0), 5) * Math.PI * 2;
+  const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.cos(way), 0, Math.sin(way)), SINK_TILT * amount);
+  return new THREE.Matrix4()
+    .compose(new THREE.Vector3(foot.x, foot.y - amount * height, foot.z), turn, new THREE.Vector3(1, 1, 1))
+    .multiply(new THREE.Matrix4().makeTranslation(-foot.x, -foot.y, -foot.z));
 }
 
 /** How much of a sinking part is still seen: whole while it goes under, gone by the end. */

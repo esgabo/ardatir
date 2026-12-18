@@ -12,7 +12,7 @@
 
 import * as THREE from 'three';
 import { KIT_PART } from '../data/types';
-import { fireLightAt, sinkFade } from './kitState';
+import { fireLightAt, rnd, sinkFade, sinkMatrix } from './kitState';
 import { fireAt, type Light } from './lighting';
 import { loadModel } from './models';
 import { QUALITY, type QualitySettings } from './quality';
@@ -45,8 +45,6 @@ const LIFT = 0.55;
 /** What a burnt thing's colour goes towards, and how far towards it when burnt out. */
 const CHAR = new THREE.Color('#241c18');
 const CHARRED = 0.85;
-/** How far a part leans as it goes under, radians: a few degrees, enough to read as foundering. */
-const TILT = (8 * Math.PI) / 180;
 /** A burning part's own light on its flames, against the hearth's full 2 (`fireAt`). */
 const BLAZE = 2;
 
@@ -65,12 +63,6 @@ export function flameGlow(burn: number): number {
 
 /** The parts a thing of the kit belongs to, itself counted: the names that burn it and sink it. */
 interface Parted { burn: string[]; sink: string[] }
-
-/** A tiny repeatable hash in [0, 1). */
-function rnd(i: number, k: number): number {
-  const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
-  return s - Math.floor(s);
-}
 
 // Steam leaps higher and swells wider than a chimney's or a burning house's smoke (#299).
 const STEAM_RISE = 3;
@@ -298,14 +290,22 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
   const flames = surfaces.filter((s) => s.flame)
     .map(({ mesh, over }) => ({ move: mover(mesh, foot(clusters.get(mesh.parent!)!)), over }));
 
-  // What sinks: down by its own height, leaning the way its name says.
+  // What sinks: down by its own height, leaning the way its name says (`sinkMatrix`).
   const sinking = marker('sink-').filter((o) => KIT_PART.test(o.name)).map((o) => {
     const box = new THREE.Box3().setFromObject(o);
-    const way = rnd([...o.name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0), 5) * Math.PI * 2;
-    const axis = new THREE.Vector3(Math.cos(way), 0, Math.sin(way));
     // A part with nothing drawn (a lamp alone) has no height to go down by: it only goes out.
     const height = box.isEmpty() ? 0 : box.max.y - box.min.y;
-    return { name: o.name, axis, height, move: mover(o, box.isEmpty() ? at(o) : foot(box)), lean: new THREE.Quaternion() };
+    const pivot = box.isEmpty() ? at(o) : foot(box);
+    const built = o.matrixWorld.clone();
+    const toParent = o.parent!.matrixWorld.clone().invert();
+    o.matrixAutoUpdate = false;
+    return {
+      name: o.name,
+      place(amount: number) {
+        o.matrix.multiplyMatrices(toParent, sinkMatrix(o.name, pivot, height, amount)).multiply(built);
+        o.matrixWorldNeedsUpdate = true;
+      },
+    };
   });
 
   return {
@@ -334,10 +334,7 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
         for (const f of figures) near = Math.min(near, Math.hypot(f.x - centre.x, f.z - centre.z));
         d.rotation.y = rest + 1.7 * doorOpen(near);
       }
-      for (const s of sinking) {
-        const amount = gone(s.name);
-        s.move(s.lean.setFromAxisAngle(s.axis, TILT * amount), 1, amount * s.height);
-      }
+      for (const s of sinking) s.place(gone(s.name));
       const hearth = fireAt(light, room);
       for (const f of flames) {
         const burn = burnt(f.over);

@@ -11,6 +11,7 @@ import { expectNoCrowding, expectNoTiedLoops, expectReadable, type GeneralFighti
 const FINISHED = [
   'unexpected-party', 'bilbo-runs-to-the-green-dragon', 'roast-mutton', 'guests-of-beorn', 'yule-at-beorns',
   'elrond-reads-the-moon-letters', 'return-to-rivendell', 'meeting-in-bree', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'rescued-by-the-eagles', 'spiders-of-mirkwood', 'prisoners-of-the-elvenking', 'barrels-out-of-bond', 'welcome-at-lake-town', 'the-secret-door', 'not-at-home', 'bilbo-meets-smaug', 'death-of-smaug',
+  'the-gathering-of-the-clouds',
 ];
 
 /**
@@ -33,6 +34,8 @@ const GENERAL: Record<string, GeneralFighting[]> = {
     why: 'the key turned in the lock and the long heave at the leaf; the sounds are the leaf giving way' }],
   'death-of-smaug': [{ who: ['bard'], from: 0.33, to: 0.47, cues: ['whoosh', 'splash'],
     why: 'he shoots arrow after arrow; what is heard is the dragon passing and people leaping into the lake' }],
+  'the-gathering-of-the-clouds': [{ who: ['dwalin', 'gloin'], from: 0.566, to: 0.639, cues: ['thud', 'crack', 'rumble'],
+    why: 'their picks dress stone for the wall, no stroke timed to anything; what is heard is each course going up' }],
 };
 
 const root = path.resolve(import.meta.dirname, '..');
