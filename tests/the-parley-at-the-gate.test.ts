@@ -172,9 +172,13 @@ describe('the parley at the Gate, passage by passage', () => {
     expect(Math.min(...held), 'held before the hood is thrown back').toBeLessThan(passage('gandalf'));
   });
 
-  it('keeps him up until Gandalf speaks, then has Thorin set him down', () => {
-    const speaks = first((t) => action('gandalf', t) === 'talk', passage('gandalf'));
-    expect(aloft('bilbo', speaks), 'still held as Gandalf speaks').toBeGreaterThan(0.3);
+  it('keeps him up while Gandalf speaks, then has Thorin set him down', () => {
+    const off = first((t) => wears('gandalf', t) !== HOODED);
+    const speaks = first((t) => action('gandalf', t) === 'talk', off);
+    expect((speaks - off) * scene.durationSeconds, 'he speaks as soon as he is known').toBeLessThan(1);
+    expect(at('gandalf', speaks).thought?.en).toContain('Let him go');
+    const stirs = first((t) => aloft('bilbo', t) < aloft('bilbo', speaks) - 0.05, speaks);
+    expect((stirs - speaks) * scene.durationSeconds, 'his words are heard before Bilbo comes down').toBeGreaterThan(3);
     const down = first((t) => aloft('bilbo', t) < 0.02, speaks);
     expect(down).toBeLessThan(passage('bargain'));
     for (const t of during(down, passage('bargain'))) expect(aloft('bilbo', t), `on his feet at ${t}`).toBeCloseTo(0, 1);
@@ -240,6 +244,63 @@ describe('the parley at the Gate, passage by passage', () => {
     expect(dwarfHost()).toBeDefined();
   });
 
+  /** Every crowd figure at t, where the stage stands it. */
+  function crowdFigures() {
+    const seed = [...scene.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;
+    const factions = new Map(built.index.factions.map((f) => [f.id, f]));
+    const made = createArmies(scene.armies!, factions, tile, seed, { banners: false });
+    // one mesh of bodies per army, first of its own meshes
+    const bodies: THREE.InstancedMesh[] = [];
+    let next = 0;
+    for (const a of scene.armies!) {
+      bodies.push(made.group.children[next] as THREE.InstancedMesh);
+      next += createArmies([a], factions, tile, seed, { banners: false }).group.children.length;
+    }
+    const matrix = new THREE.Matrix4(), p = new THREE.Vector3(), s = new THREE.Vector3(), q = new THREE.Quaternion();
+    return (t: number) => {
+      made.update(t, 0);
+      return bodies.flatMap((mesh, army) => Array.from({ length: mesh.count }, (_, k) => {
+        mesh.getMatrixAt(k, matrix);
+        matrix.decompose(p, q, s);
+        return { army, k, x: p.x, y: p.y, z: p.z, seen: s.x > 0 && Math.max(Math.abs(p.x), Math.abs(p.z)) < 7 };
+      }).filter((f) => f.seen));
+    };
+  }
+
+  it('has no crowd figure inside another, or inside anybody named', () => {
+    const at_ = crowdFigures();
+    const worst = new Map<string, string>();
+    const note = (who: string, d: number, t: number) => {
+      if (d < 0.4 && !worst.has(who)) worst.set(who, `${who}: ${d.toFixed(2)} at ${t}`);
+    };
+    for (const t of during(0, 1).filter((_, i) => i % 2 === 0)) {
+      const figures = at_(t);
+      const named = scene.tracks.map((k) => k.characterId).filter((id) => onTile(at(id, t)));
+      figures.forEach((a, i) => {
+        for (const b of figures.slice(i + 1)) note(`army ${a.army} and army ${b.army}`, Math.hypot(a.x - b.x, a.z - b.z), t);
+        for (const id of named) {
+          if (Math.abs(feet(id, t) - a.y) < 0.8) note(`army ${a.army} and ${id}`, Math.hypot(a.x - at(id, t).x, a.z - at(id, t).z), t);
+        }
+      });
+    }
+    expect([...worst.values()]).toEqual([]);
+  });
+
+  it('turns every crowd at a marching pace, never in one frame', () => {
+    const wrong: string[] = [];
+    for (const [n, a] of scene.armies!.entries()) {
+      let was = crowd(a, 0).heading, fastest = 0, when = 0;
+      for (let i = 1; i <= 4000; i++) {
+        const is = crowd(a, i / 4000).heading;
+        const rate = (Math.abs(Math.atan2(Math.sin(is - was), Math.cos(is - was))) * 180 / Math.PI) / (scene.durationSeconds / 4000);
+        if (rate > fastest) { fastest = rate; when = i / 4000; }
+        was = is;
+      }
+      if (fastest > 100) wrong.push(`army ${n} (${a.faction}) turns at ${fastest.toFixed(0)}°/s at ${when}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
   it('keeps every host out of the river', () => {
     const seed = [...scene.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;
     const factions = new Map(built.index.factions.map((f) => [f.id, f]));
@@ -284,8 +345,9 @@ describe('the parley at the Gate, passage by passage', () => {
 /**
  * The scene has no recording, so what a take would do to it is estimated from the Gathering's, read
  * by the same Third Age narrator: its words a second over the passages that still read as written.
+ * The narrator's own takes run from about 2 to 2.9 words a second, so walks are held over that too.
  */
-function estimatedClock(lang: Lang): EventClock {
+function estimatedClock(lang: Lang, even?: number): EventClock {
   const events = path.join(root, 'content/events/third-age');
   const dir = path.join(events, '2941-11-5-the-gathering-of-the-clouds');
   const take = YAML.parse(fs.readFileSync(path.join(dir, 'audio', `${lang}.yaml`), 'utf8')) as {
@@ -298,7 +360,7 @@ function estimatedClock(lang: Lang): EventClock {
     return Math.min(take.duration, ...Object.values(take.starts).filter((s) => s > from)) - from;
   };
   const same = written.filter((p) => take.passages[p.id] === passageHash({ id: p.id, text: p }, lang));
-  const rate = same.reduce((n, p) => n + words(passageText({ id: p.id, text: p }, lang)), 0) / same.reduce((n, p) => n + taken(p.id), 0);
+  const rate = even ?? same.reduce((n, p) => n + words(passageText({ id: p.id, text: p }, lang)), 0) / same.reduce((n, p) => n + taken(p.id), 0);
   const starts: number[] = [];
   let duration = 0;
   for (const n of scene.narration) {
@@ -311,6 +373,8 @@ function estimatedClock(lang: Lang): EventClock {
 describe('the parley at the Gate, on every clock it can be told on', () => {
   const clocks = (): [string, EventClock][] => [['muted', new EventClock(scene, null)],
     ...LANGS.map((l): [string, EventClock] => [l, estimatedClock(l)])];
+  /** The slowest and fastest a narrator's take runs: a walk is linear in the rate, so the ends hold all between. */
+  const rates = (): [string, EventClock][] => LANGS.flatMap((l) => [2, 2.9].map((r): [string, EventClock] => [`${l} at ${r} words/s`, estimatedClock(l, r)]));
 
   it('walks at a walking pace, passage by passage', () => {
     const METRES = 1.05 / 0.82;
@@ -322,7 +386,7 @@ describe('the parley at the Gate, on every clock it can be told on', () => {
         if (!mid.moving || (mid.action !== 'walk' && mid.action !== 'run') || !(onTile(a) || onTile(b))) continue;
         const cuts = [a.t, ...scene.narration.map((n) => n.t).filter((t) => t > a.t && t < b.t), b.t];
         const band = mid.action === 'run' ? [1.6, 4.5] : [1, 1.6];
-        for (const [name, clock] of clocks()) {
+        for (const [name, clock] of [...clocks(), ...rates()]) {
           cuts.slice(1).forEach((to, c) => {
             const speed = (apart(b, a) * METRES * ((to - cuts[c]!) / (b.t - a.t))) / (clock.secondsAt(to) - clock.secondsAt(cuts[c]!));
             if (!(speed >= band[0]! && speed <= band[1]!)) wrong.push(`${k.characterId} ${a.t}-${b.t} (${name}): ${speed.toFixed(2)} m/s`);
@@ -458,6 +522,25 @@ describe('the parley at the Gate, seen', () => {
       expect(low, `the lowest feet at ${t}`).toBeLessThan(CAPTION_TOP);
       expect(left, `past the sidebar at ${t}`).toBeGreaterThan(sidebar);
       expect(right, `past the right edge at ${t}`).toBeLessThan(1280);
+    }
+  });
+
+  it.each(desks)('keeps Gandalf from behind anybody once the party has gone back, sidebar %s', (_name, sidebar) => {
+    for (const t of during(0.75, 1)) {
+      const screen = onDesk(t, sidebar);
+      const box = (p: { x: number; z: number }, foot: number, tall: number) => {
+        const a = screen(p.x, foot, p.z);
+        return { left: a.x - 0.2 * tall * a.ppu, right: a.x + 0.2 * tall * a.ppu, top: screen(p.x, foot + tall, p.z).y, bottom: a.y, near: p.x + p.z };
+      };
+      const g = box(at('gandalf', t), feet('gandalf', t), FIGURE_HEIGHT * scaleOf('gandalf'));
+      const others = [
+        ...PARTY.concat('bilbo', 'dain').filter((id) => id !== 'gandalf' && onTile(at(id, t))).map((id) => ({ id, ...box(at(id, t), feet(id, t), FIGURE_HEIGHT * scaleOf(id)) })),
+        ...companions().map((a, n) => ({ id: `companion ${n}`, ...box(crowd(a, t), ground(crowd(a, t).x, crowd(a, t).z), 0.6) })),
+      ];
+      for (const o of others.filter((o) => o.near > g.near)) {
+        const over = Math.max(0, Math.min(o.right, g.right) - Math.max(o.left, g.left)) * Math.max(0, Math.min(o.bottom, g.bottom) - Math.max(o.top, g.top));
+        expect(over / ((g.right - g.left) * (g.bottom - g.top)), `${o.id} stands before him at ${t}`).toBeLessThan(0.15);
+      }
     }
   });
 
