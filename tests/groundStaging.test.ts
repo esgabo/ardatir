@@ -15,7 +15,7 @@ import { LANGS, type EventDetail, type Lang, type Track } from '../src/data/type
 import { EventClock } from '../src/eventClock.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
 import { framingAt, inFrame } from '../src/scene/framing.ts';
-import { kitAt } from '../src/scene/kitState.ts';
+import { kitAt, sinkMatrix } from '../src/scene/kitState.ts';
 import { revealAt } from '../src/scene/reveal.ts';
 import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
 import { parseModel } from '../src/scene/models.ts';
@@ -67,8 +67,10 @@ interface Kit {
   drawn: Face[];
   /** What a ray dropped from `from` lands on. */
   under(x: number, z: number, from: number, gone: readonly string[]): { y: number; of: string } | undefined;
-  /** What has a face inside `column`, plants apart: a post through a figure, not only a stump under it. */
-  crossing(column: THREE.Box3, gone: readonly string[]): string | undefined;
+  /** What has a face inside `column`, plants apart: a post through a figure, not only a stump under it.
+   *  A part under way (`amounts`, as `kitAt` gives them) is asked where it stands then, so whoever
+   *  rides a rising wall is on it and not in it. */
+  crossing(column: THREE.Box3, gone: readonly string[], amounts?: ReadonlyMap<string, number>): string | undefined;
 }
 const kits = new Map<string, Kit>();
 
@@ -97,6 +99,28 @@ async function loadKit(set: string): Promise<Kit> {
     });
   };
   const faces = built.flatMap(facesOf).filter((f) => !GROWING.test(f.of) && f.part !== 'sink-flowers');
+  // Each sinking part's foot and height, which the set moves it by.
+  const sunk = new Map<string, { foot: THREE.Vector3; height: number }>();
+  tile.traverse((o) => {
+    if (!o.name.startsWith('sink-')) return;
+    const box = new THREE.Box3().setFromObject(o);
+    if (!box.isEmpty()) sunk.set(o.name, { foot: box.getCenter(new THREE.Vector3()).setY(box.min.y), height: box.max.y - box.min.y });
+  });
+  // A flame's size follows the burn and not the sink, so it is asked where it was built.
+  const isFlame = (f: Face) => f.of.startsWith('glow-fire');
+  const movedFaces = new Map<string, Face[]>();
+  const movedBy = (part: string, amount: number) => {
+    const key = `${part} ${amount.toFixed(3)}`;
+    let moved = movedFaces.get(key);
+    if (!moved) {
+      const m = sinkMatrix(part, sunk.get(part)!.foot, sunk.get(part)!.height, amount);
+      movedFaces.set(key, moved = faces.filter((f) => f.part === part && !isFlame(f)).map((f) => {
+        const [a, b, c] = [f.triangle.a, f.triangle.b, f.triangle.c].map((v) => v.clone().applyMatrix4(m));
+        return { of: f.of, part, triangle: new THREE.Triangle(a, b, c), box: new THREE.Box3().setFromPoints([a, b, c]) };
+      }));
+    }
+    return moved;
+  };
   const drawn: Face[] = [];
   tile.traverse((o) => { if ((o as THREE.Mesh).isMesh && !o.name.startsWith('door')) drawn.push(...facesOf(o as THREE.Mesh)); });
   const crossed = new Map<string, string | undefined>();
@@ -113,11 +137,14 @@ async function loadKit(set: string): Promise<Kit> {
       }
       return asked.get(spot);
     },
-    crossing(column, gone) {
-      const spot = `${[...column.min.toArray(), ...column.max.toArray()].map((n) => n.toFixed(3)).join(' ')} ${gone}`;
+    crossing(column, gone, amounts) {
+      const under = [...amounts ?? []].filter(([part, amount]) => amount > 0 && amount < 0.99 && sunk.has(part));
+      const spot = `${[...column.min.toArray(), ...column.max.toArray()].map((n) => n.toFixed(3)).join(' ')} ${gone} ${under.map(([p, a]) => `${p} ${a.toFixed(3)}`)}`;
       if (!crossed.has(spot)) {
-        crossed.set(spot, faces.find((f) => !gone.includes(f.part!)
-          && column.intersectsBox(f.box) && column.intersectsTriangle(f.triangle))?.of);
+        const hit = (f: Face) => column.intersectsBox(f.box) && column.intersectsTriangle(f.triangle);
+        const moving = new Set(under.map(([part]) => part));
+        crossed.set(spot, (faces.find((f) => !gone.includes(f.part!) && (!moving.has(f.part!) || isFlame(f)) && hit(f))
+          ?? under.flatMap(([part, amount]) => movedBy(part, amount)).find(hit))?.of);
       }
       return crossed.get(spot);
     },
@@ -166,7 +193,7 @@ describe('the kit events on their ground', () => {
           const of = kit.crossing(new THREE.Box3(
             new THREE.Vector3(p.x - half, feet + SKIN, p.z - half),
             new THREE.Vector3(p.x + half, feet + Math.max(0.6 * height(track), SKIN + 0.05), p.z + half),
-          ), goneAt(e, t));
+          ), goneAt(e, t), kitAt(e.kit, t));
           if (!of) continue;
           const key = `${e.id}/${track.characterId}/${p.x.toFixed(1)},${p.z.toFixed(1)}`;
           if (!wrong.has(key)) wrong.set(key, where(e, track, t, of));
@@ -572,7 +599,7 @@ describe('Gandalf\'s mark and its words (#227)', () => {
  * held on the old takes' lengths for the passages whose words have not changed, and on the same
  * reading rate for the others.
  */
-const OLD_TAKES = ['guests-of-beorn', 'yule-at-beorns', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'spiders-of-mirkwood', 'welcome-at-lake-town', 'not-at-home', 'bilbo-meets-smaug'];
+const OLD_TAKES = ['guests-of-beorn', 'yule-at-beorns', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'spiders-of-mirkwood', 'welcome-at-lake-town', 'not-at-home', 'bilbo-meets-smaug', 'the-gathering-of-the-clouds'];
 
 function oldTakesClock(e: EventDetail, lang: Lang) {
   const events = path.join(root, 'content/events/third-age');
@@ -747,7 +774,6 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
   // its event out of this list; nothing else leaves it.
   const AWAITING_STAGING = [
     'after-the-fire', // #300
-    'the-gathering-of-the-clouds', // #301
     'the-parley-at-the-gate', // #302
     'battle-of-five-armies', // #304
   ];
