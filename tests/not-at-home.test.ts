@@ -312,9 +312,12 @@ describe('out by the Front Gate', () => {
 });
 
 describe('nobody passes through anybody or anything', () => {
-  it('has no figure’s mesh through another’s at any of 1001 moments', () => {
+  it('has no figure’s mesh through another’s at any of 1001 moments', async () => {
     const hits: string[] = [];
     for (let n = 0; n <= 1000 && hits.length < 8; n++) {
+      // A turn of the event loop every so often: this runs for a minute on CI, and a worker that
+      // never comes up for air loses its link to Vitest.
+      if (n % 20 === 0) await new Promise((r) => setImmediate(r));
       const t = n / 1000;
       const made = new Map<string, Body>();
       const of = (id: string, f: number) => made.get(id + f) ?? made.set(id + f, body(id, t, f)).get(id + f)!;
