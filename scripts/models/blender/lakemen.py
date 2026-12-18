@@ -476,7 +476,8 @@ def bard_fight(man):
         else:
             d = 0.0
         shake = max(0.0, 1 - abs(p - 0.86) / 0.07) * math.sin(base._tau(p * 9))   # the bow's kick
-        gone = 0.0 if 0.79 <= p < 0.90 else 1.0                                     # the arrow in flight
+        # the arrow is gone from the loose until he nocks the next; there is no next black arrow
+        gone = 0.0 if 0.79 <= p and (man.black_arrow or p < 0.90) else 1.0
         # the chest comes further round than the hips, so the rear shoulder is drawn back behind him
         pose = {
             'hips_loc': (0, 0, -0.012 - 0.01 * d),

@@ -1395,6 +1395,11 @@ ground cannot say is that a character is standing **on** something the kit built
   `aloft` and plays `fly-fire`, a pose no staging writes (`flownFight`, docs/MODELS.md, "Clips").
   Anything else between the flight and the `fight`, or ground under it, and the figure has landed
   and fights where it stands. The author still writes one word for a fight, on land or wing.
+- **Done once** (#299): a clip loops on the event's seconds, `t` × the clock's length, which is the
+  recording's where there is one. Anything tuned to a moment inside a clip would drift with the
+  language. `once` on a keyframe fits the clip between it and the next (`actionMix`'s `through`),
+  so Bard looses his arrow at the same `t` on every clock, in step with the camera, the sound and
+  the dragon. Test what happens inside a clip on every clock the event has.
 - **Tipped in the air** (#299): a keyframe in the air may say `bank` (rolled about the figure's own
   length, its left side up) and `pitch` (nose up, or down for a dive), in degrees, eased like `y`
   (`attitudeAt`; `turnTo` in `scene/attitude.ts` turns the figure about the middle of its height).

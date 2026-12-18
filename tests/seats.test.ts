@@ -181,15 +181,15 @@ describe('the instruments', () => {
   });
 
   // The arrow is nocked on the string, flies at the loose and is nocked again before the next draw
-  // (#259); the black arrow's variant does the same.
-  it.each(['bard', 'bard-black-arrow'])('%s: the arrow is on the string while he draws and gone from the loose', async (file) => {
+  // (#259); there is one black arrow, and once loosed it is gone for good (#299).
+  it.each([['bard', true], ['bard-black-arrow', false]])('%s: the arrow is on the string while he draws and gone from the loose', async (file, another) => {
     const arrow = async (f: number) => {
       let k = -1;
       posed(await loadFile('bard', file), 'fight', f).traverse((o) => { if ((o as THREE.Bone).isBone && o.name === 'bow_arrow') k = o.getWorldScale(new THREE.Vector3()).length() / Math.sqrt(3); });
       return k;
     };
-    for (const f of [0.02, 0.3, 0.6, 0.77, 0.95]) expect(await arrow(f), `nocked at ${f}`).toBeCloseTo(1, 2);
-    for (const f of [0.82, 0.86]) expect(await arrow(f), `loosed at ${f}`).toBeCloseTo(0, 2);
+    for (const f of [0.02, 0.3, 0.6, 0.77, ...another ? [0.95] : []]) expect(await arrow(f), `nocked at ${f}`).toBeCloseTo(1, 2);
+    for (const f of [0.82, 0.86, ...another ? [] : [0.95, 0.99]]) expect(await arrow(f), `loosed at ${f}`).toBeCloseTo(0, 2);
   });
 
   // At full draw the drawing elbow is behind the shoulder at its height, not up beside his head (review of PR 371).

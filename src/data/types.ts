@@ -518,6 +518,12 @@ export interface Keyframe {
    * seated (a dwarf on an eagle's back).
    */
   action?: (typeof TRACK_ACTIONS)[number];
+  /**
+   * The action is done once, from its clip's first frame at this keyframe to its last at the
+   * next, instead of looping on the event's seconds. The length of the clock (the recording's,
+   * or the staging's) can't then move a moment inside the clip, like the loosing of an arrow.
+   */
+  once?: boolean;
   thought?: LocalizedText;
   /**
    * A point on the ground the figure turns to face from this keyframe on, standing still or
