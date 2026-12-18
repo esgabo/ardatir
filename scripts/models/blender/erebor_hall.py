@@ -25,7 +25,8 @@ What the two scenes change, each a part (they start shown, and a `burn-` part un
   `burn-glow` (the red glints in the gold and the fire light of the dragon, `fx-fire-glow`),
   `sink-smoke` (the wisp at the sleeper's nostrils, `fx-smoke-nose`), `burn-torches` (the torches
   on the walls, `fx-fire-torches`), `sink-cup` (the great two-handled cup), `sink-arkenstone`
-  (the white stone and its small lamp, `fx-lamp-stone`), `sink-mithril` (the mail shirt), and
+  (the white stone and its small lamp, `fx-lamp-stone`), `sink-mithril` (the mail shirt, not the
+  stake it hangs on), and
   `sink-daylight` (the pale day at the head of the stair).
 
 Everything shared with the other tiles is in `kit.py`.
@@ -496,13 +497,19 @@ def arkenstone():
     return lp.finish('sink-arkenstone', bucket_of(build))
 
 
+def mail_stake():
+    """The stake by the heap the shirt of mail hangs on: it stays when the shirt is taken (#298)."""
+    x, z = MAIL
+    y = base_height(x, z) - 0.02
+    add(lp.cone(P(x, y, z), P(x, y + 0.55, z), 0.035, sides=5), SHAFT)
+
+
 def mithril():
-    """The shirt of mail on a stake by the heap, for Thorin to take."""
+    """The shirt of mail on its stake, for Thorin to take."""
     x, z = MAIL
     y = base_height(x, z) - 0.02
 
     def build():
-        add(lp.cone(P(x, y, z), P(x, y + 0.55, z), 0.035, sides=5), SHAFT)
         mail_coat(x, y + 0.6, z + 0.03, SILVER, a=0.5)
 
     return painted_part('sink-mithril', bucket_of(build))
@@ -577,6 +584,7 @@ def main():
     hoard_scatter()
     wall_things()
     jambs()
+    mail_stake()
     stair()
     arch()
     parts = [cup(), arkenstone(), mithril(), daylight(), glow_glints(), nose_smoke(), torches()]

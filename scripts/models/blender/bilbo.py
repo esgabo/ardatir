@@ -1,6 +1,6 @@
 """Bilbo Baggins, in two looks: built, rigged, animated and exported.
 
-    blender --background --python scripts/models/blender/bilbo.py -- [--look travel] [--out <glb>] [--blend <path>]
+    blender --background --python scripts/models/blender/bilbo.py -- [--look travel] [--wear mithril] [--holds stone] [--out <glb>] [--blend <path>]
 
 `home` (the default, the Unexpected Party) writes the source `assets/characters/bilbo/bilbo.blend`
 and the raw export `out/models/bilbo.glb`; `travel` writes `out/models/bilbo-travel.glb` (the
@@ -16,6 +16,10 @@ Travelling (chapter 2 on): he ran out of the door without a hat, a stick or a ha
 Dwalin lent him a dark-green hood and cloak, both too big for him. So: the same hobbit in shirt
 sleeves and waistcoat (the coat stays at home), under a borrowed cloak that hangs nearly to his
 ankles, the hood pushed back in folds behind his neck, a brass clasp at the throat.
+
+Two variants of the travelling look, for the treasure hall (#298): `--holds stone` writes
+`bilbo-stone.glb`, the Arkenstone held in both hands, and `--wear mithril` writes
+`bilbo-mithril.glb`, Thorin's shirt of mail over his waistcoat (ch. 13).
 """
 
 import math
@@ -27,12 +31,16 @@ import bpy
 from mathutils import Euler, Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
+import carried  # noqa: E402
 import hobbit_rig as rig  # noqa: E402
 import lowpoly as lp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-LOOK = ARGS[ARGS.index('--look') + 1] if '--look' in ARGS else 'home'
+HOLDS = ARGS[ARGS.index('--holds') + 1] if '--holds' in ARGS else None   # stone
+WEAR = ARGS[ARGS.index('--wear') + 1] if '--wear' in ARGS else None      # mithril
+assert HOLDS in (None, 'stone') and WEAR in (None, 'mithril'), (HOLDS, WEAR)
+LOOK = ARGS[ARGS.index('--look') + 1] if '--look' in ARGS else ('travel' if HOLDS or WEAR else 'home')
 assert LOOK in ('home', 'travel'), LOOK
 HEIGHT = 1.05
 HEAD_SCALE = 0.9
@@ -364,21 +372,66 @@ def build_parts():
     return parts
 
 
+def mail_parts():
+    """The shirt of mail over his waistcoat: a body to the thighs, sleeves to the elbows, two darker
+    bands that read as links and a gold collar."""
+    silver = carried.mail_silver()
+    dark = lp.material('mail_shade', '#a6afbb', roughness=0.35, metallic=0.7)
+    gold = lp.material('mail_gold', '#d0a640', roughness=0.35, metallic=0.5)
+    weights = lp.blend_weights([(0.5, 'hips'), (0.56, 'spine'), (0.66, 'spine'), (0.73, 'chest')])
+    parts = [lp.Part('mail', lp.loft(body_rings(0.46, 0.79, grow=0.012, levels=8), sides=12), silver, weights),
+             lp.Part('mail_hem', lp.loft(body_rings(0.45, 0.485, grow=0.018, levels=2), sides=12), dark, weights),
+             lp.Part('mail_band', lp.loft(body_rings(0.6, 0.63, grow=0.017, levels=2), sides=12), dark, weights),
+             lp.Part('mail_collar', limb((0, 0.004, 0.77), (0, 0.005, 0.805), [0.066, 0.056], sides=9), gold,
+                     lp.blend_weights([(0.78, 'chest'), (0.81, 'neck')]))]
+    for s in ('L', 'R'):
+        sh, el = J[f'shoulder.{s}'], J[f'elbow.{s}']
+        parts.append(lp.Part(f'mail_shoulder.{s}', lp.blob(sh + Vector((0, 0.004, -0.004)), (0.046, 0.05, 0.043), subdiv=2),
+                             silver, lp.blend_weights([(0.72, f'upper_arm.{s}'), (0.78, 'chest')])))
+        parts.append(lp.Part(f'mail_sleeve.{s}', limb(sh, el, [0.052, 0.05, 0.044]), silver, f'upper_arm.{s}'))
+    return parts
+
+
 def build_mesh():
     return lp.finish('bilbo', build_parts())
 
 
+def variant_clips(table, joints, bones):
+    """A variant keeps only the clips its scene plays (carried.py: each is bytes downloaded)."""
+    if HOLDS == 'stone':
+        table = carried.clips(table, lambda fn: carried.holding(fn, joints, bones, 0.2, 0.62, -0.38),
+                              carried.ARKENSTONE_CLIPS)
+    elif WEAR:
+        table = {c: table[c] for c in carried.MAIL_CLIPS}
+    return table
+
+
 def main():
     name = 'bilbo' if LOOK == 'home' else 'bilbo-travel'
+    if HOLDS:
+        name = f'bilbo-{HOLDS}'
+    elif WEAR:
+        name = f'bilbo-{WEAR}'
     out = Path(ARGS[ARGS.index('--out') + 1]) if '--out' in ARGS else ROOT / 'out' / 'models' / f'{name}.glb'
     out.parent.mkdir(parents=True, exist_ok=True)
 
     travel = LOOK == 'travel'
-    arm = rig.build_armature('bilbo', J, rig.CLOAK_BONES if travel else None)
-    mesh = build_mesh()
+    joints, bones = J, rig.CLOAK_BONES if travel else None
+    if HOLDS:
+        joints, bones = carried.joints(J), carried.bones(rig.CLOAK_BONES)
+    arm = rig.build_armature('bilbo', joints, bones)
+    parts = build_parts()
+    if WEAR:
+        parts += mail_parts()
+    if HOLDS:
+        parts += carried.arkenstone(joints)
+    mesh = lp.finish('bilbo', parts)
     rig.bind(mesh, arm)
-    table = rig.clips(HEIGHT, J)
-    made = rig.make_clips(arm, rig.with_cloak(table) if travel else table, J)
+    table = rig.clips(HEIGHT, joints)
+    table = rig.with_cloak(table) if travel else table
+    if HOLDS or WEAR:
+        table = variant_clips(table, joints, bones)
+    made = rig.make_clips(arm, table, joints)
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
     print(f'{name}: {tris} triangles, {len(arm.data.bones)} bones, clips: '
           + ', '.join(f'{n} ({f} frames)' for n, f in made))

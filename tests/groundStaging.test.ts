@@ -571,7 +571,7 @@ describe('Gandalf\'s mark and its words (#227)', () => {
  * held on the old takes' lengths for the passages whose words have not changed, and on the same
  * reading rate for the others.
  */
-const OLD_TAKES = ['guests-of-beorn', 'yule-at-beorns', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'spiders-of-mirkwood', 'welcome-at-lake-town'];
+const OLD_TAKES = ['guests-of-beorn', 'yule-at-beorns', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'spiders-of-mirkwood', 'welcome-at-lake-town', 'not-at-home'];
 
 function oldTakesClock(e: EventDetail, lang: Lang) {
   const events = path.join(root, 'content/events/third-age');
@@ -748,7 +748,6 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
     'death-of-smaug', // #299
     'after-the-fire', // #300
     'bilbo-meets-smaug', // #297
-    'not-at-home', // #298
   ];
 
   // The list is for what is off pace and nobody has retimed yet. When a staging issue does its event,
