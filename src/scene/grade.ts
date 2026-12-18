@@ -56,6 +56,9 @@ export const GRADES: Record<string, Grade> = {
   // Two caves a visitor has to see figures in on a phone (staging `grade: cave`, Riddles in the Dark and the Goblin-town flight, #420):
   // the underground's own tint and greyness, with the sun, the sky and the soft second light lifted a little more than batch 1 lifted night.
   cave: { tint: '#4a4452', amount: 0.28, sun: 0.75, ambient: 0.9, saturation: 0.82, fog: 1.3, fill: 2.9 },
+  // The spiders' glade (staging `grade: glade`, #461): Mirkwood's own tint, lifted so Bilbo, the dwarves and the spiders are made out
+  // on a phone. Most of it is the soft second light, which night and the evening carry; still well short of day.
+  glade: { tint: '#3f4a33', amount: 0.2, sun: 0.95, ambient: 1.45, saturation: 0.82, fog: 1.3, fill: 2.6 },
   // Snow country (staging `grade: winter`, Yule at Beorn's): the place's own grade would warm the snow; this keeps it cool.
   winter: { tint: '#c4d4ec', amount: 0.16, sun: 1, ambient: 1.04, saturation: 0.92, fog: 1.1 },
   // Mordor: nothing here is comfortable, and the air is full of what the mountain throws up.

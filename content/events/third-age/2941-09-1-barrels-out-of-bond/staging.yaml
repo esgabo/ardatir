@@ -137,10 +137,10 @@ tracks:
     keyframes:
       - { t: 0, x: -1.15, z: -1.6, action: walk, unseen: true }
       - { t: 0.024, x: -1.15, z: 0.5, action: walk }
-      - { t: 0.0306, x: -1, z: 1.05, action: walk, thought: { en: "Wine, barrels, and a trapdoor over the river. I have an idea.", es: "Vino, barriles y una trampilla sobre el río. Se me ocurre una idea." } }
+      - { t: 0.0306, x: -1, z: 1.05, action: idle, thought: { en: "Wine, barrels, and a trapdoor over the river. I have an idea.", es: "Vino, barriles y una trampilla sobre el río. Se me ocurre una idea." } }
       - { t: 0.1132, x: -1, z: 1.05, action: idle }
       - { t: 0.1325, x: 0.4, z: 1.05, action: walk }
-      - { t: 0.1519, x: 0.42, z: 2.45, action: walk, look: { x: -0.05, z: 2.5 }, thought: { en: "Two sleepers and a ring of keys. How kind of them.", es: "Dos dormidos y un manojo de llaves. Qué amables." } }
+      - { t: 0.1519, x: 0.42, z: 2.45, action: idle, look: { x: -0.05, z: 2.5 }, thought: { en: "Two sleepers and a ring of keys. How kind of them.", es: "Dos dormidos y un manojo de llaves. Qué amables." } }
       - { t: 0.1756, x: 0.42, z: 2.45, action: idle }
       - { t: 0.24071, x: 0.42, z: 2.45, action: idle, unseen: true }
       - { t: 0.25517, x: 0.5, z: 1.2, action: walk, unseen: true }

@@ -30,7 +30,8 @@ with hollows, the front (south-east) low and the back (north-west) high, so the 
 
 The rock is part of `terrain` (one height per x, z), so nobody can stand in it by accident. Over
 each hollow lies a lid of rock (`cover-hall`, `cover-cells`, `cover-cellar`), which the staging
-lifts like the lid of a doll's house. Light: the hall's two braziers are `burn-brazier-a/b` parts
+lifts like the lid of a doll's house (the two south-east of the hall are low beside it, so that,
+still shut, they don't stand in front of it: `near_lid_height`). Light: the hall's two braziers are `burn-brazier-a/b` parts
 with an `fx-fire-*` marker under each, the cellar's is `burn-brazier-c`, so the staging lights
 them (amount 1) as `goblin_town.py`'s fires are lit; `fx-lamp-*` are the torches and lanterns.
 
@@ -182,6 +183,21 @@ def lid_height(x, z):
     return max(flat, base_height(x, z) + 0.05)
 
 
+# The cellar's and the cells' lids are still shut through the gates and the audience, south-east of the
+# hall, where the camera looks from: at the hall's height they were a dark mass in front of it (#461).
+# So they are low beside the hall, clear of the cells' jambs (1.4) and the captain's chair, and rise to
+# the hall's height further off, over the lamp-posts and torches. Measured from the floor indoors, not
+# from the ground: over the water the ground drops, and the water-gate's arch stood through the lid.
+LID_LOW = 1.5
+
+
+def near_lid_height(x, z):
+    d = _sd(HALL, x - 1.2, z - 1.2)                    # how far out of the hall's shadow, along the view
+    far = smooth(0.8, 1.9, d)
+    flat = FLOOR + LID_LOW + (CEIL - LID_LOW) * far + (noise(x * 0.8, z * 0.8, 23) - 0.5) * (0.08 + 0.22 * far)
+    return max(flat, base_height(x, z) + 0.05)
+
+
 kit.ground = kit.top = base_height
 kit.DEPTH = 1.9
 
@@ -303,13 +319,13 @@ def lid_colour(x, z, seed):
     return clamp_colour(c, j)
 
 
-def lid(name, member):
+def lid(name, member, height=lid_height):
     """A slab of the hill over the cells where `member(x, z)` holds, with its cut sides down to the rock."""
     p = Painted(tuned=True)
     n = round(2 * HALF / STEP)
     xs = [-HALF + 2 * HALF * i / n for i in range(n + 1)]
     zs = [-HALF + 2 * HALF * j / n for j in range(n + 1)]
-    H = [[lid_height(x, z) for z in zs] for x in xs]
+    H = [[height(x, z) for z in zs] for x in xs]
     inside = [[member((xs[i] + xs[i + 1]) / 2, (zs[j] + zs[j + 1]) / 2) for j in range(n)] for i in range(n)]
 
     def has(i, j):
@@ -874,7 +890,8 @@ def main():
 
     decor = lp.finish('elvenkings-halls', kit.parts)
     objs += [walk_object(), decor, door, keys, *cell_doors,
-             lid('cover-hall', in_hall), lid('cover-cells', in_cells), lid('cover-cellar', in_cellar)]
+             lid('cover-hall', in_hall),
+             lid('cover-cells', in_cells, near_lid_height), lid('cover-cellar', in_cellar, near_lid_height)]
     tris = triangles(objs)
 
     burn_objs = [lp.finish(name, bucket) for name, bucket in flames]
