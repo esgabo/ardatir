@@ -8,8 +8,11 @@ import { buildContent } from '../scripts/content/build.ts';
 import { MODEL_BUDGETS } from '../scripts/content/models.ts';
 import { heightField } from '../src/scene/ground.ts';
 import { kitAt } from '../src/scene/kitState.ts';
-import { parseModel } from '../src/scene/models.ts';
-import { headingAt, modelAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
+import { clipLayers, GAIT_PACE } from '../src/scene/modelClips.ts';
+import { instantiate, parseModel } from '../src/scene/models.ts';
+import { FIGURE_HEIGHT } from '../src/scene/seats.ts';
+import { actionMix, headingAt, modelAt, onTile, poseHeight, samplePose, strideSeconds } from '../src/timeline.ts';
+import { loadCharacter } from './helpers/model.ts';
 import { halfWidth } from './helpers/width.ts';
 
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
@@ -184,6 +187,49 @@ describe("the cells' doorways (#445)", () => {
     expect(narrow).toEqual([]);
   }, 30_000);
 
+  // Two finishes on one plane flicker as the camera moves: black strips came and went on Thorin's posts
+  // where the iron jambs stood inside the stone, face on face (the review of PR 447). Every box the kit
+  // builds stands square to the tile, so only faces square to it are asked about.
+  it('no two finishes share a face among the cells and their doors', async () => {
+    const bytes = fs.readFileSync(path.join(root, KIT));
+    const tile = (await parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer)).scene;
+    tile.updateMatrixWorld(true);
+    type Face = { finish: string; corners: [number, number][] };
+    const planes = new Map<string, Face[]>();
+    tile.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      for (let of: THREE.Object3D | null = o; of; of = of.parent) if (/^(cover-|walk|burn-|terrain|door)/.test(of.name)) return;
+      const at = o.geometry.getAttribute('position'), index = o.geometry.index, paint = o.geometry.getAttribute('color');
+      for (let i = 0; i < (index?.count ?? at.count); i += 3) {
+        const ids = [0, 1, 2].map((k) => (index ? index.getX(i + k) : i + k));
+        const [a, b, c] = ids.map((id) => new THREE.Vector3().fromBufferAttribute(at, id).applyMatrix4(o.matrixWorld));
+        const middle = a.clone().add(b).add(c).divideScalar(3);
+        if (!PLACES[0].containsPoint(new THREE.Vector2(middle.x, middle.z))) continue;
+        const normal = new THREE.Vector3().crossVectors(b.clone().sub(a), c.clone().sub(a)).normalize();
+        const axis = ([0, 1, 2] as const).find((k) => Math.abs(normal.getComponent(k)) > 0.999);
+        if (axis === undefined || (axis === 1 && normal.y < 0)) continue;                 // (nobody looks up at the floor)
+        const [u, v] = [(axis + 1) % 3, (axis + 2) % 3];
+        const finish = `#${(o.material as THREE.MeshStandardMaterial).color.getHexString()}${paint ? `/${[paint.getX(ids[0]), paint.getY(ids[0]), paint.getZ(ids[0])].map((n) => n.toFixed(3))}` : ''}`;
+        const key = `${'xyz'[axis]}${normal.getComponent(axis) > 0 ? '+' : '-'} ${a.getComponent(axis).toFixed(3)}`;
+        if (!planes.has(key)) planes.set(key, []);
+        planes.get(key)!.push({ finish, corners: [a, b, c].map((p) => [p.getComponent(u), p.getComponent(v)]) });
+      }
+    });
+    /** Separating axes: two triangles share ground unless a side of one parts them (touching is let be). */
+    const overlap = (a: Face, b: Face) => [a, b].every(({ corners }) => corners.every((p, i) => {
+      const q = corners[(i + 1) % 3], length = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const span = (f: Face) => f.corners.map(([x, y]) => (x * (q[1] - p[1]) - y * (q[0] - p[0])) / length);
+      const m = span(a), n = span(b);
+      return Math.min(Math.max(...m), Math.max(...n)) - Math.max(Math.min(...m), Math.min(...n)) > 0.002;
+    }));
+    const shared = new Set<string>();
+    for (const [plane, faces] of planes) faces.forEach((a, i) => faces.slice(i + 1).forEach((b) => {
+      if (a.finish !== b.finish && overlap(a, b)) shared.add(`${plane}: ${[a.finish, b.finish].sort().join(' and ')}`);
+    }));
+    expect(planes.size).toBeGreaterThan(50);
+    expect([...shared].sort()).toEqual([]);
+  }, 30_000);
+
   it.each(['prisoners-of-the-elvenking', 'barrels-out-of-bond'])('%s: nobody’s width goes through a cell wall, grate, post, shut door or the bridge’s parapet', async (event) => {
     const scene = details.find((d) => d.id === event)!;
     const { solid, leaves, floorAt } = await tileOf();
@@ -218,5 +264,104 @@ describe("the cells' doorways (#445)", () => {
     expect(looked, 'figures are looked at in the cells').toBeGreaterThan(200);
     const who = [...new Set(touched.map((s) => s.split(' ')[0]))];
     expect(touched.slice(0, 6), `${touched.length} samples of ${who.join(', ')} go through the kit's stone and iron`).toEqual([]);
+  }, 60_000);
+});
+
+// Sideways is not the only way into something: Bilbo's stride and arms reached Thorin's grate and a jamb
+// as he ran back down the passage (the review of PR 447). So in the cells and the passage he is posed here
+// as the site draws him at each moment, and held clear all round.
+describe('Bilbo, as he is drawn, is in none of the cells’ stone or iron (#445)', () => {
+  const ALLOWED = 0.02;                              // a fingertip
+  const STRAW = ['c8a85a', 'a8884a'];                // the cells' pallets: feet go into them
+  /** The passage, the cells either side of it and Thorin's. */
+  const CELLS = new THREE.Box2(new THREE.Vector2(-0.9, -5.45), new THREE.Vector2(6.7, -1.35));
+  /** The hull of a set of points on the ground. */
+  const hull = (points: [number, number][]) => {
+    const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const half = (list: [number, number][]) => {
+      const out: [number, number][] = [];
+      for (const p of list) {
+        while (out.length > 1) {
+          const [a, b] = out.slice(-2);
+          if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 0) break;
+          out.pop();
+        }
+        out.push(p);
+      }
+      return out.slice(0, -1);
+    };
+    return [...half(sorted), ...half([...sorted].reverse())];
+  };
+
+  it.each(['prisoners-of-the-elvenking', 'barrels-out-of-bond'])('%s', async (event) => {
+    const scene = details.find((d) => d.id === event)!;
+    const bytes = fs.readFileSync(path.join(root, KIT));
+    const tile = (await parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer)).scene;
+    tile.updateMatrixWorld(true);
+    const ground = heightField(tile.getObjectByName('terrain')!, tile.getObjectByName('walk')!);
+    const triangles: { part: string; corners: THREE.Vector3[]; box: THREE.Box2 }[] = [];
+    for (const part of tile.children.filter((o) => !/^(cover-|walk|door)/.test(o.name))) part.traverse((o) => {
+      if (!(o instanceof THREE.Mesh) || STRAW.includes((o.material as THREE.MeshStandardMaterial).color.getHexString())) return;
+      const at = o.geometry.getAttribute('position'), index = o.geometry.index;
+      for (let i = 0; i < (index?.count ?? at.count); i += 3) {
+        const corners = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(at, index ? index.getX(i + k) : i + k).applyMatrix4(o.matrixWorld));
+        const box = new THREE.Box2().setFromPoints(corners.map((c) => new THREE.Vector2(c.x, c.z)));
+        if (CELLS.intersectsBox(box)) triangles.push({ part: part.name, corners, box });
+      }
+    });
+    const bilbo = scene.tracks.find((t) => t.characterId === 'bilbo')!;
+    const scale = built.index.characters.find((c) => c.id === 'bilbo')!.scale ?? 1;
+    const drawn = instantiate(await loadCharacter('bilbo', 'bilbo-travel'), 1), size = FIGURE_HEIGHT * scale;
+    const meshes: THREE.SkinnedMesh[] = [];
+    drawn.object.traverse((o) => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) meshes.push(o as THREE.SkinnedMesh); });
+    const ray = new THREE.Ray(), v = new THREE.Vector3(), met = new THREE.Vector3();
+    const seconds = scene.durationSeconds;
+    const found: { t: number; deep: number; at: string }[] = [];
+    const stood = new Set<string>();                 // a figure standing still is looked at once
+    let looked = 0;
+    for (let i = 0; i <= 2000; i++) {
+      const t = i / 2000;
+      const p = samplePose(bilbo, t);
+      if (!onTile(p) || !CELLS.containsPoint(new THREE.Vector2(p.x, p.z))) continue;
+      const h = headingAt(bilbo, t, seconds);
+      const shown = (part: string) => !part.startsWith('sink-') || (kitAt(scene.kit, t).get(part) ?? 0) < 0.99;
+      if (!p.moving) {
+        const key = `${p.x.toFixed(2)},${p.z.toFixed(2)},${h.toFixed(1)},${p.action}`;
+        if (stood.has(key)) continue;
+        stood.add(key);
+      }
+      looked++;
+      const strides = strideSeconds(bilbo, t, seconds, (a) => (GAIT_PACE[a] ?? 0) * size);
+      drawn.play(clipLayers(actionMix(bilbo, t, seconds), seconds, t, strides));
+      drawn.object.updateMatrixWorld(true);
+      const y = poseHeight(p, (x, z) => ground(x, z) ?? 0);
+      const bands = new Map<number, [number, number][]>();
+      for (const mesh of meshes) {
+        mesh.skeleton.update();
+        for (let k = 0; k < mesh.geometry.getAttribute('position').count; k++) {
+          mesh.getVertexPosition(k, v).applyMatrix4(mesh.matrixWorld).multiplyScalar(size);
+          if (v.y < 0.1) continue;                   // (feet on the floor)
+          const band = Math.floor(v.y * 10);
+          if (!bands.has(band)) bands.set(band, []);
+          bands.get(band)!.push([v.x * Math.cos(h) + v.z * Math.sin(h), v.z * Math.cos(h) - v.x * Math.sin(h)]);
+        }
+      }
+      const round = new THREE.Box2(new THREE.Vector2(p.x - 0.8, p.z - 0.8), new THREE.Vector2(p.x + 0.8, p.z + 0.8));
+      const near = triangles.filter((f) => f.box.intersectsBox(round) && shown(f.part));
+      let deep = 0;
+      for (const [band, points] of bands) for (const [dx, dz] of hull(points)) {
+        const out = Math.hypot(dx, dz);
+        if (out < 0.05) continue;
+        ray.origin.set(p.x, y + (band + 0.5) / 10, p.z);
+        ray.direction.set(dx / out, 0, dz / out);
+        for (const { corners: [a, b, c] } of near) {
+          if (ray.intersectTriangle(a, b, c, false, met)) deep = Math.max(deep, out - ray.origin.distanceTo(met));
+        }
+      }
+      if (deep > ALLOWED) found.push({ t, deep, at: `(${p.x.toFixed(2)}, ${p.z.toFixed(2)})` });
+    }
+    expect(looked).toBeGreaterThan(50);
+    const worst = [...found].sort((a, b) => b.deep - a.deep).slice(0, 8).map((f) => `${f.t} ${f.at} ${f.deep.toFixed(2)}`);
+    expect(worst, `${found.length} moments of Bilbo in the kit`).toEqual([]);
   }, 60_000);
 });
