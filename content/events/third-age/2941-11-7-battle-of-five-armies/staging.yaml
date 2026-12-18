@@ -137,15 +137,15 @@ tracks:
     keyframes:
       - { t: 0, x: 3.3, z: -6.75, action: idle, thought: { en: "Behind the gate again. Thorin is in no mood to listen.", es: "Tras la puerta otra vez. Thorin no está para escuchar." } }
       - { t: 0.284, x: 3.28, z: -6.8, action: idle }
-      - { t: 0.342, x: 0.76, z: -4.41, action: run }
-      - { t: 0.425, x: 0.95, z: -4.04, action: fight }
-      - { t: 0.727, x: 1.19, z: -4.51, action: fight }
+      - { t: 0.342, x: 2.23, z: -3.94, action: run }
+      - { t: 0.425, x: 0.95, z: -3.75, action: fight }
+      - { t: 0.727, x: 1.25, z: -3.7, action: fight }
       - { t: 0.884, x: 3.87, z: -4.72, action: idle, thought: { en: "We held the field, but I would give it back to have them whole.", es: "Ganamos el campo, pero lo daría por tenerlos enteros." } }
   - characterId: dwalin
     keyframes:
       - { t: 0, x: 3.98, z: -6.73, action: idle }
       - { t: 0.284, x: 3.96, z: -6.8, action: idle }
-      - { t: 0.342, x: 1.88, z: -4.22, action: run }
+      - { t: 0.342, x: 2.58, z: -3.35, action: run }
       - { t: 0.425, x: 1.61, z: -4.01, action: fight }
       - { t: 0.727, x: 2.16, z: -3.69, action: fight }
       - { t: 0.884, x: 4.5, z: -3.16, action: idle }
@@ -153,15 +153,15 @@ tracks:
     keyframes:
       - { t: 0, x: 4.66, z: -6.74, action: idle }
       - { t: 0.284, x: 4.64, z: -6.8, action: idle }
-      - { t: 0.342, x: 2.61, z: -4.57, action: run, thought: { en: "For Thorin! Stay close to him!", es: "¡Por Thorin! ¡Quedaos cerca de él!" } }
-      - { t: 0.425, x: 2.4, z: -4.09, action: fight }
-      - { t: 0.727, x: 2.48, z: -5.01, action: fight }
-      - { t: 0.884, x: 1.45, z: -5.68, action: hide }
+      - { t: 0.342, x: 2.68, z: -3.89, action: run, thought: { en: "For Thorin! Stay close to him!", es: "¡Por Thorin! ¡Quedaos cerca de él!" } }
+      - { t: 0.425, x: 2.55, z: -3.72, action: fight }
+      - { t: 0.727, x: 2.6, z: -3.7, action: fight }
+      - { t: 0.884, x: 4.01, z: -6.5, action: hide }
   - characterId: kili
     keyframes:
       - { t: 0, x: 5.34, z: -6.7, action: idle }
       - { t: 0.284, x: 5.34, z: -6.8, action: idle }
-      - { t: 0.342, x: 3.4, z: -4.65, action: run, thought: { en: "No one reaches my uncle while I stand.", es: "Nadie llegará a mi tío mientras yo siga en pie." } }
+      - { t: 0.342, x: 3.27, z: -3.93, action: run, thought: { en: "No one reaches my uncle while I stand.", es: "Nadie llegará a mi tío mientras yo siga en pie." } }
       - { t: 0.425, x: 3.21, z: -4.12, action: fight }
       - { t: 0.727, x: 3.25, z: -4.54, action: fight }
       - { t: 0.884, x: 1.43, z: -6.25, action: hide }
@@ -169,7 +169,7 @@ tracks:
     keyframes:
       - { t: 0, x: 3.3, z: -5.72, action: idle }
       - { t: 0.284, x: 3.3, z: -6.06, action: idle }
-      - { t: 0.342, x: 3.86, z: -4.02, action: run }
+      - { t: 0.342, x: 4.34, z: -3.77, action: run }
       - { t: 0.425, x: 3.91, z: -3.83, action: fight }
       - { t: 0.727, x: 3.85, z: -3.28, action: fight }
       - { t: 0.884, x: 2.03, z: -2.12, action: idle }
@@ -177,10 +177,10 @@ tracks:
     keyframes:
       - { t: 0, x: 3.98, z: -5.81, action: idle }
       - { t: 0.284, x: 3.96, z: -6.2, action: idle }
-      - { t: 0.342, x: 4.59, z: -4.01, action: run }
-      - { t: 0.425, x: 4.68, z: -3.98, action: fight }
-      - { t: 0.727, x: 4.87, z: -4.58, action: fight }
-      - { t: 0.884, x: 1.33, z: -3.56, action: idle }
+      - { t: 0.342, x: 4.7, z: -3.65, action: run }
+      - { t: 0.425, x: 4.68, z: -3.8, action: fight }
+      - { t: 0.727, x: 4.87, z: -3.75, action: fight }
+      - { t: 0.884, x: 4.87, z: -3.75, action: idle }
   - characterId: ori
     keyframes:
       - { t: 0, x: 4.66, z: -5.99, action: idle }
@@ -188,7 +188,7 @@ tracks:
       - { t: 0.342, x: 1.14, z: -2.98, action: run }
       - { t: 0.425, x: 0.92, z: -3.06, action: fight }
       - { t: 0.727, x: 0.92, z: -3.15, action: fight }
-      - { t: 0.884, x: 0.42, z: -4.2, action: idle }
+      - { t: 0.884, x: 0.45, z: -3.2, action: idle }
   - characterId: oin
     keyframes:
       - { t: 0, x: 5.34, z: -5.88, action: idle }
@@ -196,7 +196,7 @@ tracks:
       - { t: 0.342, x: 1.77, z: -3.12, action: run }
       - { t: 0.425, x: 1.67, z: -3.1, action: fight }
       - { t: 0.727, x: 1.59, z: -2.56, action: fight }
-      - { t: 0.884, x: 1.15, z: -4.34, action: idle }
+      - { t: 0.884, x: 1.37, z: -3.57, action: idle }
   - characterId: gloin
     keyframes:
       - { t: 0, x: 3.3, z: -5.03, action: idle }
@@ -211,8 +211,8 @@ tracks:
       - { t: 0.284, x: 4.05, z: -4.99, action: idle }
       - { t: 0.342, x: 3.15, z: -2.64, action: run }
       - { t: 0.425, x: 3.16, z: -3.3, action: fight }
-      - { t: 0.727, x: 3.16, z: -3.81, action: fight }
-      - { t: 0.884, x: 3.01, z: -6.19, action: idle }
+      - { t: 0.727, x: 3.1, z: -3.0, action: fight }
+      - { t: 0.884, x: 3.84, z: -5.28, action: idle }
   - characterId: bofur
     keyframes:
       - { t: 0, x: 4.66, z: -5.11, action: idle }
@@ -228,7 +228,7 @@ tracks:
       - { t: 0.342, x: 4.69, z: -3.28, action: run }
       - { t: 0.425, x: 4.69, z: -3.29, action: fight }
       - { t: 0.727, x: 5.02, z: -3.22, action: fight }
-      - { t: 0.884, x: 4.27, z: -5.22, action: idle }
+      - { t: 0.884, x: 5.15, z: -3.1, action: idle }
 # The armies (Hobbit ch. 17), drawn as blocks of small figures in their banner colours; the named
 # characters above lead them on their own tracks. Seen from the camera, the Front Gate is on the
 # right, the goblins come down the valley from the far corner, and the allies form below the line

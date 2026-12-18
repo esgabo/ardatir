@@ -60,6 +60,7 @@ COURSE = CROWN / 6              # three courses to a part
 RIVER = [(2.35, -7.0), (2.0, -6.0), (1.8, -5.0), (1.8, -4.0), (2.9, -2.7), (2.4, -1.2), (1.5, 0.5), (-0.3, 2.4),
          (-1.4, 4.4), (-1.4, 7.0)]
 RIVER_Y, BED_Y = -0.04, -0.14
+SILL_Y = -0.05                  # the bed under the wall: a figure on the crown stands on this plus its `y`
 POOL_Y = -0.012
 POOL = [(1.55, -4.12), (5.75, -4.12), (5.8, -3.4), (5.2, -2.75), (4.0, -2.5), (2.9, -2.55), (1.9, -3.0), (1.5, -3.6)]
 # The way up the west bank and along the foot of the western cliff to the wall's end (ch. 15).
@@ -67,7 +68,9 @@ LEDGE = [(-3.4, 7.0), (-2.9, 4.0), (-2.2, 1.2), (-0.9, -0.8), (0.2, -2.0), (0.85
 RAVEN_Y = 1.5                   # the flat top of Ravenhill, where the old guard post stands
 RAMP = [(-3.6, 1.35), (-2.9, 0.45), (-1.5, -0.6)]
 ROAC_AT, ROAC_STONE = (-4.2, 1.0), 0.3
-ARMS_AT = (-0.45, -2.15)
+ARMS_AT = (-0.6, -2.3)
+# The level crest of the eastern spur: x from SHELF_X to the edge, broad enough for two hosts.
+SHELF_X, SHELF_Z0, SHELF_Z1, SHELF_Y = 4.9, -1.75, 1.4, 1.35
 TORCHES = (1.72, 4.88)
 
 # --- colours -----------------------------------------------------------------------------------
@@ -126,7 +129,8 @@ def east_spur(x, z):
     """The root of the eastern spur: a low shoulder by the wall, a ridge further south."""
     d, _ = polyline_dist([(7.1, -5.8), (6.8, -2.6), (6.7, 0.0), (6.7, 2.0)], x, z)
     crest = 0.55 + 0.8 * smooth(-3.0, -1.0, z) - 1.05 * smooth(0.6, 2.2, z)
-    return crest * (1 - smooth(0.2, 1.5, d))
+    off = math.hypot(max(SHELF_X - x, 0.0), max(SHELF_Z0 - z, 0.0, z - SHELF_Z1))
+    return max(crest * (1 - smooth(0.2, 1.5, d)), SHELF_Y * (1 - smooth(0.0, 0.9, off)))
 
 
 def base_height(x, z):
@@ -140,7 +144,12 @@ def base_height(x, z):
     river, _ = polyline_dist(RIVER, x, z)
     bed = BED_Y + (h - BED_Y) * smooth(0.3, 0.55, river)
     pool = -0.1 * smooth(-0.05, 0.3, signed(POOL, x, z))
-    return min(h, bed, h + pool)
+    low = min(h, bed, h + pool)
+    # Under the wall the river's bed stands just below the water, where nobody sees it: the grid row
+    # south of the wall a little lower, so the water before it still has its depth.
+    if WALL_X0 - kit.STEP < x < WALL_X1 + kit.STEP and WALL_Z0 - kit.STEP < z < WALL_Z1 + kit.STEP:
+        low = max(low, SILL_Y if z < WALL_Z1 else SILL_Y - 0.02)
+    return low
 
 
 kit.ground = kit.top = base_height
@@ -426,12 +435,18 @@ def rubble():
     fallen = []
     into(fallen)
     rnd = lp.seeded(91)
+    heart = [(x, z) for x in (3.15, 3.42, 3.68, 3.92) for z in (-3.86, -3.66, -3.48)]
     for k in range(34):
-        x, z = rnd.uniform(BREACH_X0 + 0.1, BREACH_X1 - 0.1), rnd.uniform(WALL_Z1 + 0.22, -3.25)
-        near = 1 - (z - WALL_Z1) / 0.9                      # heaped against the foot of the wall
-        r = rnd.uniform(0.1, 0.17)
-        rock((x, -0.02 + 0.14 * max(0.0, near) * rnd.random(), z), r, 500 + k, mat=WALL_STONES[k % 4], moss=False,
-             squash=0.55)
+        if k < len(heart):                                  # the middle of the heap, stone by stone
+            x, z = (c + rnd.uniform(-0.04, 0.04) for c in heart[k])
+            y, r, squash = rnd.uniform(0.02, 0.09), rnd.uniform(0.17, 0.19), 0.8   # round: no gaps between
+        else:                                               # and what rolled out of it
+            x, z = rnd.uniform(BREACH_X0 + 0.1, BREACH_X1 - 0.1), rnd.uniform(WALL_Z1 + 0.22, -3.25)
+            near = 1 - (z - WALL_Z1) / 0.9                  # heaped against the foot of the wall
+            r = rnd.uniform(0.1, 0.17)
+            y = -0.02 + 0.14 * max(0.0, near) * rnd.random()
+            squash = 0.55
+        rock((x, y, z), r, 500 + k, mat=WALL_STONES[k % 4], moss=False, squash=squash)
     out_of()
     return painted_part('sink-rubble', fallen)
 
@@ -458,7 +473,7 @@ def weapons():
         return (x - dx, base_height(x - dx, z - dz) + 0.035, z - dz), (x + dx, base_height(x + dx, z + dz) + 0.045, z + dz)
 
     for k in range(5):                                      # spears
-        a, b = lay(1.25, 0.8 + rnd.uniform(-0.25, 0.25))
+        a, b = lay(1.25, 2.3 + rnd.uniform(-0.2, 0.2))       # along the way, not across it
         rod(a, b, 0.02, SHAFT)
         rod(b, (b[0] + (b[0] - a[0]) * 0.13, b[1], b[2] + (b[2] - a[2]) * 0.13), 0.04, STEEL)
     for k in range(4):                                      # swords
@@ -527,8 +542,8 @@ def outcrops():
     """Rock breaking out of the two spurs."""
     for k, (x, z, r) in enumerate((
             (-6.75, -2.0, 0.3), (-6.7, -0.6, 0.35), (-6.0, -0.8, 0.22), (-5.0, -0.1, 0.2), (-6.7, 3.6, 0.3),
-            (-4.6, 3.75, 0.24), (6.75, -2.3, 0.28), (6.7, -0.9, 0.35), (6.8, 0.5, 0.3), (6.15, -1.6, 0.2),
-            (6.55, 1.7, 0.22), (6.75, -3.4, 0.25), (-6.6, -5.9, 0.35), (-6.3, -6.7, 0.45))):
+            (-4.6, 3.75, 0.24), (6.75, -2.3, 0.28), (6.55, 1.7, 0.22), (6.75, -3.4, 0.25), (-6.6, -5.9, 0.35),
+            (-6.3, -6.7, 0.45))):
         if clear(x, z, 0.5):
             edge = kit.HALF - 1.35 * r                   # a jittered rock reaches past its radius
             x, z = max(-edge, min(edge, x)), max(-edge, min(edge, z))
