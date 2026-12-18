@@ -116,8 +116,9 @@ export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)
   const { heads, first } = h;
   const seg = Math.min(i, heads.length - 1);
   let heading = heads[seg] ?? first;
-  // Wheel smoothly into a new heading at the start of the segment that turns.
-  if (seg > 0 && heads[seg - 1] !== heading) {
+  // Wheel smoothly into a new heading at the start of the segment that turns. Past the last
+  // keyframe (`i > seg`) there is no segment to start, and the wheel is over.
+  if (i === seg && seg > 0 && heads[seg - 1] !== heading) {
     const from = heads[seg - 1], w = Math.min(WHEEL, span * 0.5 || WHEEL);
     const p = Math.min(Math.max((t - k0.t) / w, 0), 1);
     let d = heading - from;
