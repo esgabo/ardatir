@@ -272,8 +272,9 @@ describe('the two scenes key the camp', () => {
     for (const t of samples) {
       const a = amounts(id, t);
       expect(a['sink-after'], `${t}`).toBe(1);
+      // set down within the passage that says so (tests/the-arkenstone.test.ts has the instant)
       if (t <= gift) expect(a['sink-arkenstone'], `${t}`).toBe(1);
-      if (t >= gift + 0.05) expect(a['sink-arkenstone'], `${t}`).toBe(0);
+      if (t >= passage(id, 'gandalf')) expect(a['sink-arkenstone'], `${t}`).toBe(0);
       expect(liftOf(revealAt(event(id).reveal, t), 'tent'), `${t}`).toBe(0);
     }
   });
@@ -292,7 +293,7 @@ describe('the two scenes key the camp', () => {
     const at = (id: string, t: number) => lightAt(event(id).light, t);
     expect(at('the-arkenstone', 0)).toEqual(LIGHTS.dusk);
     expect(at('the-arkenstone', passage('the-arkenstone', 'night') + 0.1)).toEqual(LIGHTS.night);
-    expect(at('the-arkenstone', passage('the-arkenstone', 'gift') + 0.05)).toEqual(LIGHTS.firelight);
+    expect(at('the-arkenstone', passage('the-arkenstone', 'gift') + 0.05)).toEqual(LIGHTS.feast);       // by the fire, with faces lit (#303)
     expect(at('thorins-farewell', 0)).toEqual(LIGHTS.morning);
     expect(at('thorins-farewell', passage('thorins-farewell', 'words'))).toEqual(LIGHTS.day);
     expect(at('thorins-farewell', 1)).toEqual(LIGHTS.evening);

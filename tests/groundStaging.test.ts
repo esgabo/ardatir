@@ -21,9 +21,11 @@ import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
 import { parseModel } from '../src/scene/models.ts';
 import { SIT_HIP } from '../src/scene/seats.ts';
 import { crowding, headingAt, inFlight, modelAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
+import { oldTakeClock } from './helpers/scene.ts';
 
 // The kits with their materials as authored: the bake (#188) joins the same triangles under one
 // name, and this has to tell bracken from a bench.
+
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -600,32 +602,7 @@ describe('Gandalf\'s mark and its words (#227)', () => {
  * held on the old takes' lengths for the passages whose words have not changed, and on the same
  * reading rate for the others.
  */
-const OLD_TAKES = ['guests-of-beorn', 'yule-at-beorns', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'spiders-of-mirkwood', 'welcome-at-lake-town', 'not-at-home', 'bilbo-meets-smaug', 'the-gathering-of-the-clouds', 'after-the-fire'];
-
-function oldTakesClock(e: EventDetail, lang: Lang) {
-  const events = path.join(root, 'content/events/third-age');
-  const dir = path.join(events, fs.readdirSync(events).find((f) => f.endsWith(`-${e.id}`))!);
-  const take = YAML.parse(fs.readFileSync(path.join(dir, 'audio', `${lang}.yaml`), 'utf8')) as {
-    duration: number; starts: Record<string, number>; passages: Record<string, string>;
-  };
-  const written = YAML.parse(fs.readFileSync(path.join(dir, 'narration.yaml'), 'utf8')) as ({ id: string } & Passage['text'])[];
-  const words = (text: string) => text.split(/\s+/).length;
-  // A passage's length on the take: from its start to the next start the take has.
-  const taken = (id: string) => {
-    const from = take.starts[id];
-    return Math.min(take.duration, ...Object.values(take.starts).filter((at) => at > from)) - from;
-  };
-  const same = new Set(written.filter((p) => take.passages[p.id] === passageHash({ id: p.id, text: p }, lang)).map((p) => p.id));
-  const kept = e.narration.filter((n) => same.has(n.id));
-  const rate = kept.reduce((sum, n) => sum + words(n.text[lang]!), 0) / kept.reduce((sum, n) => sum + taken(n.id), 0);
-  const starts: number[] = [];
-  let duration = 0;
-  for (const n of e.narration) {
-    starts.push(duration);
-    duration += same.has(n.id) ? taken(n.id) : words(n.text[lang]!) / rate;
-  }
-  return new EventClock({ ...e, audioFiles: { [lang]: { src: '', starts, duration } } }, lang);
-}
+const OLD_TAKES = ['guests-of-beorn', 'yule-at-beorns', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'spiders-of-mirkwood', 'welcome-at-lake-town', 'not-at-home', 'bilbo-meets-smaug', 'the-gathering-of-the-clouds', 'after-the-fire', 'the-arkenstone'];
 
 /** The stretches of an event's walks and runs that are not at that gait's pace, in words. */
 function offPace(e: EventDetail): string[] {
@@ -647,7 +624,7 @@ function walks(e: EventDetail) {
       ? LANGS.filter((l) => !e.audioFiles[l]).map((l) => ({ name: `${l}, as the narrator reads it`, clock: narratorsClock(e, l) }))
       : []),
     ...(OLD_TAKES.includes(e.id)
-      ? LANGS.filter((l) => !e.audioFiles[l]).map((l) => ({ name: `${l}, on the old take`, clock: oldTakesClock(e, l) }))
+      ? LANGS.filter((l) => !e.audioFiles[l]).map((l) => ({ name: `${l}, on the old take`, clock: oldTakeClock(e, l) }))
       : []),
   ];
   // In the Unexpected Party nobody runs (the book has no run there): every move counts, whatever it
@@ -775,7 +752,6 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
   // its event out of this list; nothing else leaves it.
   const AWAITING_STAGING = [
     'battle-of-five-armies', // #304
-    'the-arkenstone', // #303
     'thorins-farewell', // #305
   ];
 

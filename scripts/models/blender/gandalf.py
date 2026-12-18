@@ -315,7 +315,8 @@ def main():
     blaze = '--blaze' in args       # the same sword shining by itself: Glamdring among goblins (#288)
     sword = '--sword' in args or blaze   # Glamdring in his free hand (carried.py, #285)
     hooded = '--hooded' in args     # cloaked and hooded, the casket in his hands (#302)
-    name = ('gandalf-hooded' if hooded else
+    cloaked = '--cloaked' in args   # the same old man with nothing in his hands, and every clip (#303)
+    name = ('gandalf-hooded' if hooded else 'gandalf-cloaked' if cloaked else
             'gandalf-glamdring-blazing' if blaze else 'gandalf-glamdring' if sword else 'gandalf')
     out = Path(args[args.index('--out') + 1]) if '--out' in args else ROOT / 'out' / 'models' / f'{name}.glb'
     blend = ROOT / 'assets' / 'characters' / 'gandalf' / 'gandalf.blend'
@@ -328,9 +329,18 @@ def main():
     arm = base.build_armature('gandalf', j, bones)
     held = (carried.casket(j) if hooded else
             carried.sword(j, 1.0, scale=1.1, blaze=blaze) if sword else ())
-    mesh = build_mesh(held, hooded)
+    mesh = build_mesh(held, hooded or cloaked)
     base.bind(mesh, arm)
     table = rig.clips(HEIGHT, J)
+    if cloaked:                     # no staff to plant as he sits: both hands in his lap
+        seconds, sit = table['sit']
+
+        def in_lap(p, j):
+            pose = sit(p, j)
+            rig._reach(pose, j, 'R', (-0.1, -0.3, rig.SIT_HIP + 0.16), (-1, 0.4, -0.2))
+            base.hold(pose, j, 'hand.R', bones=rig.BONES)
+            return pose
+        table['sit'] = (seconds, in_lap)
     if sword:
         table = carried.clips(table, lambda fn: carried.showing(fn, j, bones))
     if hooded:                      # shut at his waist as he comes; raised and open as he speaks
@@ -342,7 +352,7 @@ def main():
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
     print(f'{name}: {tris} triangles, {len(arm.data.bones)} bones, clips: '
           + ', '.join(f'{n} ({f} frames)' for n, f in made))
-    if not (sword or hooded):       # the variant's source is this script
+    if not (sword or hooded or cloaked):   # the variant's source is this script
         bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
     base.export_glb(out, [arm, mesh])
     print(f'wrote {out}')
