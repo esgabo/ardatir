@@ -8,12 +8,14 @@ variant turns the bone to where it is shown. A variant keeps only the clips its 
 and what a pick or a key adds): each is bytes a visitor downloads.
 
 A pick is swung two-handed in `fight`, and a key is put in a lock and turned in `fight` (#296).
+A torch and an axe are held up in the left hand (`showing`); a shirt of mail and the Arkenstone are
+held in both hands (`holding`), for the treasure hall (#298).
 """
 
 import math
 
 import bmesh
-from mathutils import Vector
+from mathutils import Euler, Vector
 
 import hobbit_rig as base
 import lowpoly as lp
@@ -46,6 +48,16 @@ def _shining(name, colour, light, strength):
     bsdf = mat.node_tree.nodes.get('Principled BSDF')
     bsdf.inputs['Emission Color'].default_value = (*lp.srgb(light), 1.0)
     bsdf.inputs['Emission Strength'].default_value = strength
+    return mat
+
+
+def mail_silver():
+    """The mail's silver, with a faint light of its own: it gleams on the side turned from the sun,
+    in the warm light of the hoard too. One finish, so still one draw call."""
+    mat = lp.material('mail_silver', '#d5dbe3', roughness=0.28, metallic=0.75)
+    bsdf = mat.node_tree.nodes.get('Principled BSDF')
+    bsdf.inputs['Emission Color'].default_value = (*lp.srgb('#b9c8e0'), 1.0)
+    bsdf.inputs['Emission Strength'].default_value = 0.22
     return mat
 
 
@@ -95,6 +107,97 @@ def showing(fn, j, rig_bones):
         base.hold(pose, j, 'prop', SHOWN, rig_bones)
         return pose
     return pose_fn
+
+
+# --- the torch and the axe ---------------------------------------------------------------------
+
+HAND_CLIPS = ('idle', 'walk', 'hide')   # a torch or an axe is carried, stood with, and stooped with
+
+
+def torch(j, length=0.42):
+    """A torch: a dark haft lying forward (-Y) from the grip at rest, a bound head and the flame
+    beyond it. The flame is a `glow-fire*` finish, which throws no shadow (scene/models.ts)."""
+    wood = lp.material('torch_wood', '#6a4a2c')
+    binding = lp.material('torch_binding', '#3d2a1c', roughness=0.9)
+    flame = _shining('glow-fire-torch', '#ff9a3a', '#ffb050', 2.6)
+    core = _shining('glow-fire-core', '#ffe08a', '#ffe9a0', 3.0)
+    g = j['prop']
+
+    def at(y, x=0.0, z=0.0):
+        return (g.x + x, g.y - y, g.z + z)
+
+    return [lp.Part('haft', lp.limb(at(-0.10), at(length), [0.022, 0.028], sides=6), wood, 'prop'),
+            lp.Part('binding', lp.limb(at(length - 0.06), at(length + 0.02), [0.05, 0.055], sides=7), binding, 'prop'),
+            lp.Part('flame', lp.cone(at(length + 0.01), at(length + 0.24), 0.07, sides=6), flame, 'prop'),
+            lp.Part('flame_core', lp.cone(at(length + 0.02), at(length + 0.15, z=0.0), 0.042, sides=5), core, 'prop')]
+
+
+def axe(j, length=0.6):
+    """A dwarf's war axe out of the hoard: a long haft lying forward (-Y) from the grip at rest, a
+    broad crescent blade at its far end, a little brighter than the pick's iron so it reads as treasure."""
+    wood = lp.material('axe_wood', '#5a3a24')
+    steel = lp.material('axe_steel', '#cfd6df', roughness=0.3, metallic=0.6)
+    gold = lp.material('axe_gold', '#d0a640', roughness=0.35, metallic=0.5)
+    g = j['prop']
+
+    def at(y, x=0.0, z=0.0):
+        return (g.x + x, g.y - y, g.z + z)
+
+    parts = [lp.Part('haft', lp.limb(at(-0.12), at(length + 0.05), [0.022, 0.022], sides=6), wood, 'prop'),
+             _box(at(length - 0.02), (0.06, 0.09, 0.06), gold, 'axe_collar'),
+             _box(at(-0.11), (0.05, 0.05, 0.05), gold, 'axe_butt')]
+    outline = [(length - 0.05, 0.02), (length - 0.14, 0.17), (length - 0.02, 0.24), (length + 0.10, 0.17), (length + 0.01, 0.02)]
+    bm = bmesh.new()
+    face = bm.faces.new([bm.verts.new(at(y, -0.012, z)) for y, z in outline])
+    top = bmesh.ops.extrude_face_region(bm, geom=[face])
+    bmesh.ops.translate(bm, vec=(0.024, 0, 0), verts=[v for v in top['geom'] if isinstance(v, bmesh.types.BMVert)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    parts.append(lp.Part('axe_blade', bm, steel, 'prop'))
+    return parts
+
+
+# --- the mail and the Arkenstone -----------------------------------------------------------------
+
+MAIL_CLIPS = ('idle', 'walk', 'talk')
+MAIL_WIDTH = 0.34                    # between the two hands that hold the shoulders of the shirt
+
+
+def mail_shirt(j, width=MAIL_WIDTH, height=0.46):
+    """A shirt of mail held up by its shoulders between the two hands and hanging below them: a
+    body flaring to the hem, short sleeves, a gold collar, and two darker bands that read as links."""
+    silver = mail_silver()
+    dark = lp.material('mail_shade', '#a6afbb', roughness=0.35, metallic=0.7)
+    gold = lp.material('mail_gold', '#d0a640', roughness=0.35, metallic=0.5)
+    g = j['prop']                                    # the left hand, which the prop bone follows
+    c = Vector((g.x - (width / 2 - 0.02), g.y - 0.02, g.z - height / 2 + 0.03))   # between the posed hands
+
+    def slab(name, z0, z1, w0, w1, mat, depth=0.06, x=0.0, y=0.0):
+        bm = lp.loft([((c.x + x, c.y + y, c.z + z0), w0 / 2, depth / 2), ((c.x + x, c.y + y, c.z + z1), w1 / 2, depth / 2)], sides=8)
+        return lp.Part(name, bm, mat, 'prop')
+
+    half = height / 2
+    parts = [slab('body', -half, half - 0.07, width + 0.02, width * 0.8, silver),
+             slab('shoulders', half - 0.07, half, width * 0.8, width * 0.68, silver),
+             slab('hem_band', -half + 0.02, -half + 0.08, width + 0.02, width + 0.01, dark, depth=0.072),
+             slab('chest_band', 0.0, 0.05, width * 0.9, width * 0.88, dark, depth=0.072),
+             slab('collar', half - 0.012, half + 0.02, 0.15, 0.12, gold, depth=0.075)]
+    for sgn in (1, -1):
+        parts.append(slab('sleeve', half - 0.2, half - 0.01, 0.1, 0.12, silver, x=sgn * (width / 2 - 0.01)))
+    return parts
+
+
+ARKENSTONE_CLIPS = ('idle',)
+
+
+def arkenstone(j, width=0.2, radius=0.085):
+    """The Arkenstone between Bilbo's two hands: a faceted white stone that shines of itself. Built
+    where the hands will bring it: at the middle between them when `holding` poses them `width`
+    apart, measured from the left hand, which the prop bone follows."""
+    light = _shining('arkenstone_light', '#f4f8ff', '#e4f0ff', 2.8)
+    g = j['prop']
+    centre = (g.x - (width / 2 - 0.02), g.y - 0.01, g.z + 0.015)
+    stone = lp.blob(centre, (radius, radius * 0.92, radius * 1.1), subdiv=1, rotation=Euler((0.3, 0.2, 0.4)).to_matrix())
+    return [lp.Part('arkenstone', stone, light, 'prop')]
 
 
 # --- the map -----------------------------------------------------------------------------------

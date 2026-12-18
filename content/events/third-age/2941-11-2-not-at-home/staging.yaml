@@ -1,39 +1,46 @@
 # Scene brief (#246). The Hobbit ch. 13.
 #
 # Tile: the same hall and tunnel as `bilbo-meets-smaug`, now dark and without the dragon: the heaped
-#   treasure to climb, the Arkenstone shining white on top of it, mail and weapons to arm from, and
-#   the stair up toward the Front Gate at the far side.
+#   treasure to climb, the Arkenstone shining white on top of it, the shirt of mail on its stake, the
+#   torches on the walls, and the stair up toward the Front Gate at the far side.
 #
-# Off the tile: Smaug striking the mountainside and the fall of rock at the secret door are heard of
-#   from the tunnel, not shown. The deep halls beyond the stair and the Front Gate run off the far
-#   edge: the company leaves that way, toward daylight.
+# Off the tile: Smaug striking the mountainside and the fall of rock at the secret door are told of
+#   from the tunnel, not shown, and make no sound here (nobody is seen making it). The deep halls and
+#   the Front Gate run off the far edge: the company climbs the stair into the arch's daylight, and the
+#   last of them are still on the way when the scene ends.
 #
-# Order: passage by passage.
-#   shut: the company crouches in the tunnel in the dark as the rocks come down.
-#   silence: nothing stirs below; Bilbo goes down first into the dark hall.
-#   stone: he climbs the heaps, sees the white light, takes the Arkenstone and pockets it.
-#   hoard: the dwarves come down together with torches, run their hands through the gold and arm
-#     themselves; Bilbo keeps quiet.
-#   mithril: Thorin puts the coat of mail on Bilbo.
-#   gate: Thorin leads them all in file up the stair and off the tile.
+# Order: passage by passage, and only what is taken by somebody goes.
+#   shut: the whole company crouches in the tunnel in the dark, looking back up it.
+#   silence: Bilbo alone stands, listens and goes down into the hall; the dwarves rise and wait.
+#   stone: he climbs the heap, sees the white light, stoops, holds the Arkenstone up in his hands, and
+#     pockets it. It is gone from the heap from the moment it is in his hands.
+#   hoard: the dwarves come down, Balin and Oin with torches; Balin reaches the north wall and the wall
+#     torches light; they spread over the gold and stoop to run their hands through it; Dwalin and
+#     Gloin stand up with axes out of the hoard; Bilbo steps down from his heap and says nothing.
+#   mithril: Thorin goes to the stake, takes the shirt off it (the stake stays), holds it out to Bilbo,
+#     and then it is on Bilbo; the others gather round behind them.
+#   gate: Thorin leads; Bilbo and the dwarves follow in pairs up the stair into the daylight.
 #
-# Hour: underground: dark at shut and silence; at stone only the Arkenstone and Bilbo's small light;
-#   torchlight from hoard on, and a pale touch of daylight at the head of the stair at gate.
+# Hour: underground: dark at shut, silence and stone, but lifted so the figures are seen (#420), with
+#   the Arkenstone's own lamp; warm torchlight from hoard on; a pale touch of daylight at the head of
+#   the stair at gate.
 #
-# Cast: bilbo (characters/bilbo/bilbo-travel.glb) and thorin, balin, dwalin, fili, kili, dori, nori,
-#   ori, oin, gloin, bifur, bofur, bombur (characters/<id>/<id>.glb), all existing. No crowd.
-#   Props: torches, the hoard, the Arkenstone, the coat of mail.
+# Cast: bilbo (characters/bilbo/bilbo-travel.glb; `bilbo-stone.glb` holding the Arkenstone and
+#   `bilbo-mithril.glb` in the mail), thorin (`thorin-mail.glb` holding the mail), balin and oin
+#   (`-torch.glb`), dwalin and gloin (`-axe.glb`), and fili, kili, dori, nori, ori, bifur, bofur,
+#   bombur. No crowd. Props: the torches, the hoard, the Arkenstone, the coat of mail.
 stage: diorama
 set: kits/erebor/treasure-hall.glb
 grade: cave
 light:
   - { t: 0, preset: night }
-  - { t: 0.494, preset: night }
-  - { t: 0.52, preset: firelight }
+  - { t: 0.47, preset: night }
+  - { t: 0.53, preset: feast }
 reveal:
   - { t: 0, cover: hall, amount: 1 }
 # The kit's parts start shown, its fires unlit: the cup is gone, the dragon's glow and smoke never lit; the
-# torches come with the company, Bilbo takes the stone, Thorin the mail, and day shows at the gate.
+# wall torches light as Balin reaches them; Bilbo takes the stone and Thorin the shirt, each in the
+# instant it is in his hands; day shows at the gate.
 kit:
   - { t: 0, part: sink-cup, amount: 1 }
   - { t: 0, part: sink-smoke, amount: 1 }
@@ -41,14 +48,33 @@ kit:
   - { t: 0.872, part: sink-daylight, amount: 1 }
   - { t: 0.872, part: sink-daylight, amount: 0 }
   - { t: 0, part: sink-arkenstone, amount: 0 }
-  - { t: 0.42, part: sink-arkenstone, amount: 0 }
-  - { t: 0.42, part: sink-arkenstone, amount: 1 }
+  - { t: 0.456, part: sink-arkenstone, amount: 0 }
+  - { t: 0.456, part: sink-arkenstone, amount: 1 }
   - { t: 0, part: sink-mithril, amount: 0 }
-  - { t: 0.694, part: sink-mithril, amount: 0 }
-  - { t: 0.694, part: sink-mithril, amount: 1 }
+  - { t: 0.712, part: sink-mithril, amount: 0 }
+  - { t: 0.712, part: sink-mithril, amount: 1 }
   - { t: 0, part: burn-torches, amount: 0 }
-  - { t: 0.494, part: burn-torches, amount: 0 }
-  - { t: 0.494, part: burn-torches, amount: 1 }
+  - { t: 0.525, part: burn-torches, amount: 0 }
+  - { t: 0.525, part: burn-torches, amount: 1 }
+# Heard only where somebody is seen making it: the gold under their hands, the axes taken up.
+sound:
+  - { t: 0.62, cue: clatter }
+  - { t: 0.645, cue: clang }
+camera:
+  - { t: 0, x: 5.0, z: -5.0, width: 8, portrait: 5.2 }
+  - { t: 0.2, x: 5.0, z: -5.0, width: 8, portrait: 5 }
+  - { t: 0.24, x: 3.2, z: -3.0, width: 7, portrait: 3.4 }
+  - { t: 0.275, x: 2.3, z: -0.2, width: 6.5, portrait: 3.2 }
+  - { t: 0.31, x: 2.0, z: 2.0, width: 5.5, portrait: 3 }
+  - { t: 0.34, x: 1.2, z: 3.1, width: 4.5, portrait: 2.3 }
+  - { t: 0.486, x: 1.2, z: 3.1, width: 4.5, portrait: 2.3 }
+  - { t: 0.52, x: 0.6, z: -3.0, width: 9, portrait: 5.6 }
+  - { t: 0.57, x: -1.0, z: -0.1, width: 9, portrait: 4.8 }
+  - { t: 0.69, x: -1.0, z: -0.1, width: 9, portrait: 4.8 }
+  - { t: 0.715, x: 0.3, z: 3.1, width: 4.5, portrait: 2.4 }
+  - { t: 0.86, x: 0.3, z: 3.1, width: 4.5, portrait: 2.4 }
+  - { t: 0.89, x: -1.0, z: 2.6, width: 7, portrait: 4.6 }
+  - { t: 0.96, x: -4.8, z: 4.2, width: 8, portrait: 5 }
 duration: 88
 narration:
   shut: 0
@@ -65,117 +91,280 @@ beats:
   gate: 0.872
 tracks:
   - characterId: bilbo
+    model: characters/bilbo/bilbo-travel.glb
+    becomes: [{ t: 0.456, model: characters/bilbo/bilbo-stone.glb }, { t: 0.484 }, { t: 0.765, model: characters/bilbo/bilbo-mithril.glb }]
     keyframes:
-      - { t: 0, x: 4.95, z: -5.29, action: hide, thought: { en: "Inside, all of you! Quick!", es: "¡Adentro, todos! ¡Rápido!" } }
-      - { t: 0.156, x: 5.01, z: -5.21, action: idle, thought: { en: Not a sound from below. No way out but down., es: Ni un ruido abajo. No hay más salida que bajar. } }
-      - { t: 0.224, x: 3.13, z: -2.81, action: walk }
-      - { t: 0.32, x: 0.6, z: 0.2, action: idle, thought: { en: "That light... the Heart of the Mountain. Into my pocket, before I think.", es: "Esa luz... el Corazón de la Montaña. Al bolsillo, antes de pensarlo." } }
-      - { t: 0.494, x: 0.15, z: 0.91, action: idle, thought: { en: I will say nothing. Not yet., es: No diré nada. Todavía no. } }
-      - { t: 0.694, x: -0.79, z: 1.41, action: idle, thought: { en: Mithril! It weighs nothing at all., es: ¡Mithril! No pesa nada. } }
-      - { t: 0.872, x: -2.88, z: 3.01, action: walk }
-      - { t: 1, x: -5.68, z: 5.13, action: walk, thought: { en: Daylight. But where is the dragon?, es: La luz del día. Pero ¿dónde está el dragón? } }
+      - { t: 0, x: 3.85, z: -3.85, action: hide, look: { x: 6.9, z: -6.9 }, thought: { en: "Keep still. He will tire of it.", es: "Quietos. Ya se cansará." } }
+      - { t: 0.156, x: 3.85, z: -3.85, action: idle, look: { x: 0, z: 0 } }
+      - { t: 0.19, x: 3.85, z: -3.85, action: idle, thought: { en: "Not a sound from below. No way out but down.", es: "Ni un ruido abajo. No hay más salida que bajar." } }
+      - { t: 0.216, x: 3.85, z: -3.85, action: walk }
+      - { t: 0.2375, x: 2.7, z: -2.5, action: walk }
+      - { t: 0.266, x: 2.2, z: -0.2, action: walk }
+      - { t: 0.2945, x: 2.1, z: 2.15, action: idle, look: { x: 1, z: 3.2 } }
+      - { t: 0.322, x: 2.1, z: 2.15, action: walk }
+      - { t: 0.3285, x: 1.76, z: 2.57, action: walk }
+      - { t: 0.3357, x: 1.38, z: 3.02, action: idle, look: { x: 1, z: 3.2 } }
+      - { t: 0.37, x: 1.38, z: 3.02, action: idle, look: { x: 1, z: 3.2 }, thought: { en: "That light... the Heart of the Mountain.", es: "Esa luz... el Corazón de la Montaña." } }
+      - { t: 0.42, x: 1.38, z: 3.02, action: hide, look: { x: 1, z: 3.2 } }
+      - { t: 0.456, x: 1.38, z: 3.02, action: idle, look: { x: 1, z: 3.2 } }
+      - { t: 0.484, x: 1.38, z: 3.02, action: idle, thought: { en: "Into my pocket, before I think.", es: "Al bolsillo, antes de pensarlo." } }
+      - { t: 0.55, x: 1.38, z: 3.02, action: walk }
+      - { t: 0.5597, x: 0.6, z: 2.85, action: idle, look: { x: -1.6, z: 0.2 } }
+      - { t: 0.66, x: 0.6, z: 2.85, action: idle, thought: { en: "I will say nothing. Not yet.", es: "No diré nada. Todavía no." } }
+      - { t: 0.714, x: 0.6, z: 2.85, action: idle, look: { x: -0.15, z: 2.85 } }
+      - { t: 0.772, x: 0.6, z: 2.85, action: idle, look: { x: 3.6, z: 5.9 } }
+      - { t: 0.79, x: 0.6, z: 2.85, action: idle, look: { x: 3.6, z: 5.9 }, thought: { en: "Mithril! It weighs nothing at all.", es: "¡Mithril! No pesa nada." } }
+      - { t: 0.9074, x: 0.6, z: 2.85, action: walk }
+      - { t: 0.9235, x: -0.55, z: 2.18, action: walk }
+      - { t: 0.9346, x: -1.3, z: 2.7, action: walk }
+      - { t: 0.9441, x: -2, z: 3.05, action: walk }
+      - { t: 0.964, x: -3, z: 4.35, action: walk }
+      - { t: 0.9812, x: -4.4, z: 4.6, action: walk, thought: { en: "Daylight. But where is the dragon?", es: "La luz del día. Pero ¿dónde está el dragón?" } }
+      - { t: 1, x: -5.95, z: 4.6, action: walk }
   - characterId: thorin
+    becomes: [{ t: 0.712, model: characters/thorin/thorin-mail.glb }, { t: 0.765 }]
     keyframes:
-      - { t: 0, x: 5.9, z: -4.06, action: hide, thought: { en: "Shut in, and the dragon raging outside.", es: "Encerrados, y el dragón rugiendo fuera." } }
-      - { t: 0.378, x: 5.76, z: -3.67, action: idle }
-      - { t: 0.475, x: 1.19, z: -0.36, action: walk, thought: { en: The gold of my fathers. All of it ours again., es: El oro de mis padres. Todo nuestro otra vez. } }
-      - { t: 0.65, x: -0.02, z: 1.14, action: walk }
-      - { t: 0.694, x: -0.15, z: 1.61, action: talk, thought: { en: "Put this on, burglar. You have earned it.", es: "Ponte esto, saqueador. Te lo has ganado." } }
-      - { t: 0.872, x: -2.11, z: 2.51, action: walk, thought: { en: I know the way to the Front Gate., es: Conozco el camino hasta la Puerta Principal. } }
-      - { t: 1, x: -5.05, z: 5.6, action: walk }
+      - { t: 0, x: 4.27, z: -4.27, action: hide, look: { x: 6.9, z: -6.9 } }
+      - { t: 0.1, x: 4.27, z: -4.27, action: hide, thought: { en: "Shut in, and the dragon raging outside.", es: "Encerrados, y el dragón rugiendo fuera." } }
+      - { t: 0.33, x: 4.27, z: -4.27, action: idle, look: { x: 0, z: 0 } }
+      - { t: 0.464, x: 4.27, z: -4.27, action: walk }
+      - { t: 0.4792, x: 3.1, z: -3.3, action: walk }
+      - { t: 0.5352, x: -0.7, z: 0.78, action: idle, look: { x: -1.6, z: 0.2 } }
+      - { t: 0.606, x: -0.7, z: 0.78, action: hide }
+      - { t: 0.665, x: -0.7, z: 0.78, action: hide }
+      - { t: 0.671, x: -0.7, z: 0.78, action: idle }
+      - { t: 0.672, x: -0.7, z: 0.78, action: walk, thought: { en: "The gold of my fathers. All of it ours again.", es: "El oro de mis padres. Todo nuestro otra vez." } }
+      - { t: 0.698, x: -0.15, z: 2.85, action: idle, look: { x: -0.55, z: 2.95 } }
+      - { t: 0.712, x: -0.15, z: 2.85, action: idle, look: { x: 0.6, z: 2.85 } }
+      - { t: 0.73, x: -0.15, z: 2.85, action: talk, thought: { en: "Put this on, burglar. You have earned it.", es: "Ponte esto, saqueador. Te lo has ganado." } }
+      - { t: 0.765, x: -0.15, z: 2.85, action: talk, look: { x: 0.6, z: 2.85 } }
+      - { t: 0.84, x: -0.15, z: 2.85, action: idle, look: { x: 0.6, z: 2.85 } }
+      - { t: 0.874, x: -0.15, z: 2.85, action: walk }
+      - { t: 0.8805, x: -0.2, z: 3.45, action: walk }
+      - { t: 0.8907, x: -1.15, z: 3.4, action: walk }
+      - { t: 0.9006, x: -2, z: 3.05, action: walk }
+      - { t: 0.9183, x: -3, z: 4.35, action: walk }
+      - { t: 0.9336, x: -4.4, z: 4.6, action: walk }
+      - { t: 0.9584, x: -6.7, z: 4.6, action: idle, look: { x: -7, z: 4.6 } }
+      - { t: 0.972, x: -6.7, z: 4.6, action: idle, look: { x: -7, z: 4.6 }, thought: { en: "This way. The Front Gate.", es: "Por aquí. La Puerta Principal." } }
+      - { t: 1, x: -6.7, z: 4.6, action: idle, look: { x: -7, z: 4.6 } }
   - characterId: balin
+    becomes: [{ t: 0.4, model: characters/balin/balin-torch.glb }]
     keyframes:
-      - { t: 0, x: 4.4, z: -6.5, action: hide, thought: { en: Hush. Let it pass., es: Silencio. Dejad que pase. } }
-      - { t: 0.378, x: 4.4, z: -6.47, action: idle }
-      - { t: 0.475, x: 1.55, z: -1.7, action: walk }
-      - { t: 0.583, x: 1.2, z: -1.34, action: idle }
-      - { t: 0.872, x: -1.2, z: 1.19, action: walk }
-      - { t: 1, x: -4.82, z: 4.11, action: walk }
+      - { t: 0, x: 3.74, z: -4.8, action: hide, look: { x: 6.9, z: -6.9 } }
+      - { t: 0.06, x: 3.74, z: -4.8, action: hide, thought: { en: "Hush. Let it pass.", es: "Silencio. Dejad que pase." } }
+      - { t: 0.33, x: 3.74, z: -4.8, action: idle, look: { x: 0, z: 0 } }
+      - { t: 0.4683, x: 3.74, z: -4.8, action: walk }
+      - { t: 0.4822, x: 3, z: -3.8, action: walk }
+      - { t: 0.508, x: 0.7, z: -3.85, action: walk }
+      - { t: 0.5147, x: 0.75, z: -4.45, action: idle, look: { x: 0.9, z: -7 } }
+      - { t: 0.57, x: 0.75, z: -4.45, action: walk }
+      - { t: 0.6013, x: -0.33, z: -2.1, action: idle, look: { x: -1.6, z: 0.2 } }
+      - { t: 0.606, x: -0.33, z: -2.1, action: hide }
+      - { t: 0.665, x: -0.33, z: -2.1, action: hide }
+      - { t: 0.671, x: -0.33, z: -2.1, action: idle }
+      - { t: 0.7404, x: -0.33, z: -2.1, action: walk }
+      - { t: 0.7801, x: 2.1, z: 0.1, action: idle, look: { x: -0.3, z: 2.5 } }
+      - { t: 0.9404, x: 2.1, z: 0.1, action: walk }
+      - { t: 0.9817, x: -0.345, z: 2.476, action: walk }
+      - { t: 0.9931, x: -1.115, z: 3.009, action: walk }
+      - { t: 1, x: -1.631, z: 3.253, action: walk }
   - characterId: dwalin
+    becomes: [{ t: 0.645, model: characters/dwalin/dwalin-axe.glb }]
     keyframes:
-      - { t: 0, x: 5.06, z: -6.41, action: hide }
-      - { t: 0.378, x: 5.13, z: -6.47, action: idle }
-      - { t: 0.475, x: 2.34, z: -1.75, action: walk }
-      - { t: 0.583, x: 2.1, z: -1.29, action: idle }
-      - { t: 0.872, x: -0.28, z: 1.04, action: walk }
-      - { t: 1, x: -3.9, z: 4.18, action: walk }
+      - { t: 0, x: 5.26, z: -4.2, action: hide, look: { x: 6.9, z: -6.9 } }
+      - { t: 0.33, x: 5.26, z: -4.2, action: idle, look: { x: 0, z: 0 } }
+      - { t: 0.4746, x: 5.26, z: -4.2, action: walk }
+      - { t: 0.4981, x: 3.1, z: -3.3, action: walk }
+      - { t: 0.5798, x: -3.47, z: 1.52, action: idle, look: { x: -1.6, z: 0.2 } }
+      - { t: 0.606, x: -3.47, z: 1.52, action: hide }
+      - { t: 0.643, x: -3.47, z: 1.52, action: hide }
+      - { t: 0.649, x: -3.47, z: 1.52, action: idle }
+      - { t: 0.7271, x: -3.47, z: 1.52, action: walk }
+      - { t: 0.7856, x: 1.35, z: 1.7, action: idle, look: { x: -0.3, z: 2.5 } }
+      - { t: 0.9106, x: 1.35, z: 1.7, action: walk }
+      - { t: 0.9332, x: -0.345, z: 2.476, action: walk }
+      - { t: 0.9445, x: -1.115, z: 3.009, action: walk }
+      - { t: 0.953, x: -1.749, z: 3.308, action: walk }
+      - { t: 0.9738, x: -2.805, z: 4.652, action: walk }
+      - { t: 0.9932, x: -4.376, z: 4.959, action: walk }
+      - { t: 1, x: -4.936, z: 4.959, action: walk }
   - characterId: fili
     keyframes:
-      - { t: 0, x: 6.02, z: -6.5, action: hide }
-      - { t: 0.378, x: 5.89, z: -6.49, action: idle }
-      - { t: 0.475, x: 3.01, z: -1.6, action: walk }
-      - { t: 0.583, x: 2.79, z: -1.1, action: idle }
-      - { t: 0.872, x: 0.36, z: 1.3, action: walk }
-      - { t: 1, x: -3.16, z: 4.3, action: walk }
+      - { t: 0, x: 4.2, z: -5.26, action: hide, look: { x: 6.9, z: -6.9 } }
+      - { t: 0.33, x: 4.2, z: -5.26, action: idle, look: { x: 0, z: 0 } }
+      - { t: 0.4693, x: 4.2, z: -5.26, action: walk }
+      - { t: 0.4918, x: 3.1, z: -3.3, action: walk }
+      - { t: 0.5524, x: -2.36, z: -0.73, action: idle, look: { x: -1.6, z: 0.2 } }
+      - { t: 0.606, x: -2.36, z: -0.73, action: hide }
+      - { t: 0.665, x: -2.36, z: -0.73, action: hide }
+      - { t: 0.671, x: -2.36, z: -0.73, action: idle }
+      - { t: 0.7556, x: -2.36, z: -0.73, action: walk }
+      - { t: 0.8003, x: 1.3, z: -0.3, action: idle, look: { x: -0.3, z: 2.5 } }
+      - { t: 0.926, x: 1.3, z: -0.3, action: walk }
+      - { t: 0.9624, x: -0.755, z: 1.884, action: walk }
+      - { t: 0.9731, x: -1.485, z: 2.391, action: walk }
+      - { t: 0.9836, x: -2.251, z: 2.792, action: walk }
+      - { t: 1, x: -3.065, z: 3.874, action: walk }
   - characterId: kili
     keyframes:
-      - { t: 0, x: 6.89, z: -6.3, action: hide }
-      - { t: 0.378, x: 6.89, z: -6.3, action: idle }
-      - { t: 0.475, x: 3.74, z: -1.5, action: walk }
-      - { t: 0.583, x: 3.7, z: -1.1, action: idle }
-      - { t: 0.872, x: 1.23, z: 1.3, action: walk }
-      - { t: 1, x: -2.45, z: 4.3, action: walk }
+      - { t: 0, x: 4.73, z: -4.73, action: hide, look: { x: 6.9, z: -6.9 } }
+      - { t: 0.33, x: 4.73, z: -4.73, action: idle, look: { x: 0, z: 0 } }
+      - { t: 0.4824, x: 4.73, z: -4.73, action: walk }
+      - { t: 0.5042, x: 3.1, z: -3.3, action: walk }
+      - { t: 0.5746, x: -2.94, z: 0.29, action: idle, look: { x: -1.6, z: 0.2 } }
+      - { t: 0.606, x: -2.94, z: 0.29, action: hide }
+      - { t: 0.665, x: -2.94, z: 0.29, action: hide }
+      - { t: 0.671, x: -2.94, z: 0.29, action: idle }
+      - { t: 0.7466, x: -2.94, z: 0.29, action: walk }
+      - { t: 0.7902, x: 0.5, z: 1.35, action: idle, look: { x: -0.3, z: 2.5 } }
+      - { t: 0.9167, x: 0.5, z: 1.35, action: walk }
+      - { t: 0.9332, x: -0.755, z: 1.884, action: walk }
+      - { t: 0.944, x: -1.485, z: 2.391, action: walk }
+      - { t: 0.9545, x: -2.251, z: 2.792, action: walk }
+      - { t: 0.9735, x: -3.195, z: 4.048, action: walk }
+      - { t: 0.9886, x: -4.424, z: 4.241, action: walk }
+      - { t: 1, x: -5.363, z: 4.24, action: walk }
   - characterId: dori
     keyframes:
-      - { t: 0, x: 4.48, z: -5.7, action: hide }
-      - { t: 0.378, x: 4.44, z: -5.65, action: idle }
-      - { t: 0.475, x: 1.63, z: -0.98, action: walk }
-      - { t: 0.583, x: 1.26, z: -0.28, action: idle }
-      - { t: 0.872, x: -1.17, z: 2.08, action: walk }
-      - { t: 1, x: -4.67, z: 5, action: walk }
+      - { t: 0, x: 5.19, z: -5.19, action: hide, look: { x: 6.9, z: -6.9 } }
+      - { t: 0.33, x: 5.19, z: -5.19, action: idle, look: { x: 0, z: 0 } }
+      - { t: 0.4886, x: 5.19, z: -5.19, action: walk }
+      - { t: 0.5169, x: 3.1, z: -3.3, action: walk }
+      - { t: 0.5645, x: -1.17, z: -1.23, action: idle, look: { x: -1.6, z: 0.2 } }
+      - { t: 0.606, x: -1.17, z: -1.23, action: hide }
+      - { t: 0.665, x: -1.17, z: -1.23, action: hide }
+      - { t: 0.671, x: -1.17, z: -1.23, action: idle }
+      - { t: 0.7258, x: -1.17, z: -1.23, action: walk }
+      - { t: 0.7816, x: 3.05, z: 0.6, action: idle, look: { x: -0.3, z: 2.5 } }
+      - { t: 0.925, x: 3.05, z: 0.6, action: walk }
+      - { t: 0.972, x: -0.345, z: 2.476, action: walk }
+      - { t: 0.9834, x: -1.115, z: 3.009, action: walk }
+      - { t: 0.9919, x: -1.749, z: 3.308, action: walk }
+      - { t: 1, x: -2.163, z: 3.835, action: walk }
   - characterId: nori
     keyframes:
-      - { t: 0, x: 5.49, z: -5.78, action: hide }
-      - { t: 0.378, x: 5.32, z: -5.76, action: idle }
-      - { t: 0.475, x: 2.34, z: -0.96, action: walk }
-      - { t: 0.583, x: 2.02, z: -0.38, action: idle }
-      - { t: 0.872, x: -0.38, z: 1.96, action: walk }
-      - { t: 1, x: -3.93, z: 4.93, action: walk }
+      - { t: 0, x: 5.72, z: -4.66, action: hide, look: { x: 6.9, z: -6.9 } }
+      - { t: 0.33, x: 5.72, z: -4.66, action: idle, look: { x: 0, z: 0 } }
+      - { t: 0.5013, x: 5.72, z: -4.66, action: walk }
+      - { t: 0.5309, x: 3.1, z: -3.3, action: walk }
+      - { t: 0.5966, x: -1.84, z: 1, action: idle, look: { x: -1.6, z: 0.2 } }
+      - { t: 0.606, x: -1.84, z: 1, action: hide }
+      - { t: 0.665, x: -1.84, z: 1, action: hide }
+      - { t: 0.671, x: -1.84, z: 1, action: idle }
+      - { t: 0.7226, x: -1.84, z: 1, action: walk }
+      - { t: 0.7737, x: 2.2, z: 2.2, action: idle, look: { x: -0.3, z: 2.5 } }
+      - { t: 0.9216, x: 2.2, z: 2.2, action: walk }
+      - { t: 0.9526, x: -0.345, z: 2.476, action: walk }
+      - { t: 0.964, x: -1.115, z: 3.009, action: walk }
+      - { t: 0.9725, x: -1.749, z: 3.308, action: walk }
+      - { t: 0.9932, x: -2.805, z: 4.652, action: walk }
+      - { t: 1, x: -3.355, z: 4.76, action: walk }
   - characterId: ori
     keyframes:
-      - { t: 0, x: 6.12, z: -5.6, action: hide }
-      - { t: 0.378, x: 6.11, z: -5.6, action: idle }
-      - { t: 0.475, x: 2.99, z: -0.76, action: walk }
-      - { t: 0.583, x: 2.78, z: -0.4, action: idle }
-      - { t: 0.872, x: 0.37, z: 2, action: walk }
-      - { t: 1, x: -3.2, z: 5, action: walk }
+      - { t: 0, x: 5.12, z: -6.18, action: hide, look: { x: 6.9, z: -6.9 } }
+      - { t: 0.33, x: 5.12, z: -6.18, action: idle, look: { x: 0, z: 0 } }
+      - { t: 0.4887, x: 5.12, z: -6.18, action: walk }
+      - { t: 0.524, x: 3.1, z: -3.3, action: walk }
+      - { t: 0.5939, x: -2.5, z: 0.85, action: idle, look: { x: -1.6, z: 0.2 } }
+      - { t: 0.606, x: -2.5, z: 0.85, action: hide }
+      - { t: 0.665, x: -2.5, z: 0.85, action: hide }
+      - { t: 0.671, x: -2.5, z: 0.85, action: idle }
+      - { t: 0.7267, x: -2.5, z: 0.85, action: walk }
+      - { t: 0.7728, x: 1.3, z: 0.75, action: idle, look: { x: -0.3, z: 2.5 } }
+      - { t: 0.9334, x: 1.3, z: 0.75, action: walk }
+      - { t: 0.9623, x: -0.345, z: 2.476, action: walk }
+      - { t: 0.9736, x: -1.115, z: 3.009, action: walk }
+      - { t: 0.9822, x: -1.749, z: 3.308, action: walk }
+      - { t: 1, x: -2.657, z: 4.464, action: walk }
   - characterId: oin
+    becomes: [{ t: 0.4, model: characters/oin/oin-torch.glb }]
     keyframes:
-      - { t: 0, x: 6.89, z: -5.6, action: hide }
-      - { t: 0.378, x: 6.89, z: -5.6, action: idle }
-      - { t: 0.475, x: 3.74, z: -0.8, action: walk }
-      - { t: 0.583, x: 3.71, z: -0.4, action: idle }
-      - { t: 0.872, x: 1.23, z: 2, action: walk }
-      - { t: 1, x: -2.41, z: 5, action: walk }
+      - { t: 0, x: 4.8, z: -3.74, action: hide, look: { x: 6.9, z: -6.9 } }
+      - { t: 0.33, x: 4.8, z: -3.74, action: idle, look: { x: 0, z: 0 } }
+      - { t: 0.4677, x: 4.8, z: -3.74, action: walk }
+      - { t: 0.4853, x: 3.1, z: -3.3, action: walk }
+      - { t: 0.5235, x: -0.6, z: -2.4, action: walk }
+      - { t: 0.554, x: -3.58, z: -1.8, action: idle, look: { x: -1.6, z: 0.2 } }
+      - { t: 0.606, x: -3.58, z: -1.8, action: hide }
+      - { t: 0.665, x: -3.58, z: -1.8, action: hide }
+      - { t: 0.671, x: -3.58, z: -1.8, action: idle }
+      - { t: 0.76, x: -3.58, z: -1.8, action: walk }
+      - { t: 0.806, x: -0.05, z: -0.4, action: idle, look: { x: -0.3, z: 2.5 } }
+      - { t: 0.9431, x: -0.05, z: -0.4, action: walk }
+      - { t: 0.9721, x: -0.755, z: 1.884, action: walk }
+      - { t: 0.9829, x: -1.485, z: 2.391, action: walk }
+      - { t: 0.9933, x: -2.251, z: 2.792, action: walk }
+      - { t: 1, x: -2.584, z: 3.235, action: walk }
   - characterId: gloin
+    becomes: [{ t: 0.645, model: characters/gloin/gloin-axe.glb }]
     keyframes:
-      - { t: 0, x: 4.16, z: -4.94, action: hide }
-      - { t: 0.378, x: 3.84, z: -4.8, action: idle }
-      - { t: 0.475, x: 1.24, z: 0.65, action: walk }
-      - { t: 0.583, x: 1.4, z: 0.39, action: idle }
-      - { t: 0.872, x: -0.99, z: 2.8, action: walk }
-      - { t: 1, x: -4.53, z: 6.04, action: walk }
+      - { t: 0, x: 4.66, z: -5.72, action: hide, look: { x: 6.9, z: -6.9 } }
+      - { t: 0.33, x: 4.66, z: -5.72, action: idle, look: { x: 0, z: 0 } }
+      - { t: 0.4815, x: 4.66, z: -5.72, action: walk }
+      - { t: 0.5104, x: 3.1, z: -3.3, action: walk }
+      - { t: 0.5475, x: -0.6, z: -3.46, action: idle, look: { x: -1.6, z: 0.2 } }
+      - { t: 0.606, x: -0.6, z: -3.46, action: hide }
+      - { t: 0.643, x: -0.6, z: -3.46, action: hide }
+      - { t: 0.649, x: -0.6, z: -3.46, action: idle }
+      - { t: 0.7365, x: -0.6, z: -3.46, action: walk }
+      - { t: 0.7881, x: 0.05, z: 0.75, action: idle, look: { x: -0.3, z: 2.5 } }
+      - { t: 0.9261, x: 0.05, z: 0.75, action: walk }
+      - { t: 0.943, x: -0.755, z: 1.884, action: walk }
+      - { t: 0.9537, x: -1.485, z: 2.391, action: walk }
+      - { t: 0.9642, x: -2.251, z: 2.792, action: walk }
+      - { t: 0.9833, x: -3.195, z: 4.048, action: walk }
+      - { t: 0.9983, x: -4.424, z: 4.241, action: walk }
+      - { t: 1, x: -4.563, z: 4.241, action: walk }
   - characterId: bifur
     keyframes:
-      - { t: 0, x: 5.36, z: -4.44, action: hide }
-      - { t: 0.378, x: 5.26, z: -4.94, action: idle }
-      - { t: 0.475, x: 2.49, z: -0.13, action: walk }
-      - { t: 0.583, x: 2.21, z: 0.46, action: idle }
-      - { t: 0.872, x: -0.27, z: 2.79, action: walk }
-      - { t: 1, x: -3.95, z: 5.71, action: walk }
+      - { t: 0, x: 5.65, z: -5.65, action: hide, look: { x: 6.9, z: -6.9 } }
+      - { t: 0.33, x: 5.65, z: -5.65, action: idle, look: { x: 0, z: 0 } }
+      - { t: 0.5119, x: 5.65, z: -5.65, action: walk }
+      - { t: 0.5467, x: 3.1, z: -3.3, action: walk }
+      - { t: 0.6084, x: -2.73, z: -1.35, action: idle, look: { x: -1.6, z: 0.2 } }
+      - { t: 0.6104, x: -2.73, z: -1.35, action: hide }
+      - { t: 0.665, x: -2.73, z: -1.35, action: hide }
+      - { t: 0.671, x: -2.73, z: -1.35, action: idle }
+      - { t: 0.7573, x: -2.73, z: -1.35, action: walk }
+      - { t: 0.8029, x: 0.7, z: 0.2, action: idle, look: { x: -0.3, z: 2.5 } }
+      - { t: 0.9257, x: 0.7, z: 0.2, action: walk }
+      - { t: 0.9527, x: -0.755, z: 1.884, action: walk }
+      - { t: 0.9635, x: -1.485, z: 2.391, action: walk }
+      - { t: 0.9739, x: -2.251, z: 2.792, action: walk }
+      - { t: 0.993, x: -3.195, z: 4.048, action: walk }
+      - { t: 1, x: -3.771, z: 4.138, action: walk }
   - characterId: bofur
     keyframes:
-      - { t: 0, x: 5.94, z: -4.97, action: hide }
-      - { t: 0.378, x: 5.93, z: -4.9, action: idle }
-      - { t: 0.475, x: 3.21, z: -0.01, action: walk }
-      - { t: 0.583, x: 2.98, z: 0.31, action: idle }
-      - { t: 0.872, x: 0.62, z: 2.7, action: walk }
-      - { t: 1, x: -3.06, z: 5.71, action: walk }
+      - { t: 0, x: 6.18, z: -5.12, action: hide, look: { x: 6.9, z: -6.9 } }
+      - { t: 0.33, x: 6.18, z: -5.12, action: idle, look: { x: 0, z: 0 } }
+      - { t: 0.5038, x: 6.18, z: -5.12, action: walk }
+      - { t: 0.5397, x: 3.1, z: -3.3, action: walk }
+      - { t: 0.5931, x: -1.05, z: 0.03, action: idle, look: { x: -1.6, z: 0.2 } }
+      - { t: 0.606, x: -1.05, z: 0.03, action: hide }
+      - { t: 0.665, x: -1.05, z: 0.03, action: hide }
+      - { t: 0.671, x: -1.05, z: 0.03, action: idle }
+      - { t: 0.7246, x: -1.05, z: 0.03, action: walk }
+      - { t: 0.7657, x: 2.15, z: 1.15, action: idle, look: { x: -0.3, z: 2.5 } }
+      - { t: 0.9087, x: 2.15, z: 1.15, action: walk }
+      - { t: 0.9429, x: -0.345, z: 2.476, action: walk }
+      - { t: 0.9543, x: -1.115, z: 3.009, action: walk }
+      - { t: 0.9628, x: -1.749, z: 3.308, action: walk }
+      - { t: 0.9835, x: -2.805, z: 4.652, action: walk }
+      - { t: 1, x: -4.14, z: 4.913, action: walk }
   - characterId: bombur
     keyframes:
-      - { t: 0, x: 6.89, z: -4.89, action: hide }
-      - { t: 0.378, x: 6.9, z: -4.89, action: idle }
-      - { t: 0.475, x: 4.02, z: -0.12, action: walk }
-      - { t: 0.583, x: 3.9, z: 0.29, action: idle, thought: { en: So much gold I could sleep on it., es: Tanto oro que podría dormir encima. } }
-      - { t: 0.872, x: 1.42, z: 2.7, action: walk }
-      - { t: 1, x: -2.27, z: 5.7, action: walk }
+      - { t: 0, x: 6.11, z: -6.11, action: hide, look: { x: 6.9, z: -6.9 } }
+      - { t: 0.33, x: 6.11, z: -6.11, action: idle, look: { x: 0, z: 0 } }
+      - { t: 0.5154, x: 6.11, z: -6.11, action: walk }
+      - { t: 0.5567, x: 3.1, z: -3.3, action: walk }
+      - { t: 0.609, x: -1.87, z: -1.74, action: idle, look: { x: -1.6, z: 0.2 } }
+      - { t: 0.611, x: -1.87, z: -1.74, action: hide }
+      - { t: 0.665, x: -1.87, z: -1.74, action: hide }
+      - { t: 0.671, x: -1.87, z: -1.74, action: idle }
+      - { t: 0.7505, x: -1.87, z: -1.74, action: walk }
+      - { t: 0.8019, x: 2.3, z: -0.95, action: idle, look: { x: -0.3, z: 2.5 } }
+      - { t: 0.9312, x: 2.3, z: -0.95, action: walk }
+      - { t: 0.9817, x: -0.755, z: 1.884, action: walk }
+      - { t: 0.9925, x: -1.485, z: 2.391, action: walk }
+      - { t: 1, x: -2.033, z: 2.678, action: walk }

@@ -159,8 +159,9 @@ const BEFORE_410: Record<string, Record<string, Rgb>> = {
     'cover-hall': [0.0470, 0.0402, 0.0292],
     plinth: [0.0353, 0.0286, 0.0197],
     // untuned: the cup and the mail are their flat metals' colours, the ground the stated gold and stone
+    // (the mail's mean is the coat alone since #298: its stake is no longer part of it)
     'sink-cup': [0.5592, 0.3380, 0.1188],
-    'sink-mithril': [0.5244, 0.4633, 0.4020],
+    'sink-mithril': [0.6010, 0.5451, 0.4784],
     terrain: [0.2858, 0.1853, 0.1011],
   },
   'assets/kits/lake-town/lake-town.glb': {

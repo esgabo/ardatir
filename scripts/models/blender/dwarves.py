@@ -343,7 +343,10 @@ OFFERED = (0.82, -0.12)
 # above the ground on the tile and Thorin is drawn 1.066 tall there, so 0.91 m on his 1.35 m).
 LOCK = (0.40, 0.915)
 # What a variant is called, per thing held.
-NAMES = {'sword': 'orcrist', 'map': 'map', 'pick': 'pick', 'key': 'key', 'push': 'push'}
+NAMES = {'sword': 'orcrist', 'map': 'map', 'pick': 'pick', 'key': 'key', 'push': 'push',
+         'torch': 'torch', 'axe': 'axe', 'mail': 'mail'}
+# The mail held out before him, in arm lengths from the shoulders: forward and up.
+MAIL_OFFERED = (0.8, -0.02)
 
 
 def held_parts(holds, j):
@@ -351,6 +354,12 @@ def held_parts(holds, j):
         return carried.sword(j, 0.78)
     if holds == 'map':
         return carried.parchment(j, *MAP)
+    if holds == 'torch':
+        return carried.torch(j)
+    if holds == 'axe':
+        return carried.axe(j)
+    if holds == 'mail':
+        return carried.mail_shirt(j)
     return carried.pick(j) if holds == 'pick' else carried.key(j)
 
 
@@ -366,6 +375,11 @@ def held_clips(holds, table, d):
         return made
     if holds == 'map':
         return carried.clips(table, lambda fn: carried.holding(fn, j, rig_bones, MAP[0], *OFFERED))
+    if holds in ('torch', 'axe'):
+        return carried.clips(table, lambda fn: carried.showing(fn, j, rig_bones), carried.HAND_CLIPS)
+    if holds == 'mail':
+        return carried.clips(table, lambda fn: carried.holding(fn, j, rig_bones, carried.MAIL_WIDTH, *MAIL_OFFERED),
+                             carried.MAIL_CLIPS)
     if holds == 'pick':
         made = carried.clips(table, lambda fn: carried.showing(fn, j, rig_bones), carried.PICK_CLIPS)
         made['fight'] = (carried.PICK_SECONDS, carried.picking(table['fight'][1], j, rig_bones))
@@ -376,8 +390,8 @@ def held_clips(holds, table, d):
 
 
 def make(did, spec, holds=None):
-    """One dwarf; `holds` makes the variant with a sword, Thrór's map, a pick, a key or both palms
-    out to push (carried.py)."""
+    """One dwarf; `holds` makes the variant with a sword, Thrór's map, a pick, a key, a torch, an
+    axe, the mail shirt or both palms out to push (carried.py)."""
     lp.reset_scene()
     d = Dwarf(did, spec)
     name = did
@@ -435,7 +449,7 @@ def main():
         make_branch()
         return
     only = args[args.index('--only') + 1].split(',') if '--only' in args else list(DWARVES)
-    holds = args[args.index('--holds') + 1] if '--holds' in args else None   # sword, map, pick, key or push
+    holds = args[args.index('--holds') + 1] if '--holds' in args else None   # sword, map, pick, key, push, torch, axe or mail
     for did in only:
         make(did, DWARVES[did], holds)
 
