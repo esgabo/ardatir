@@ -14,7 +14,8 @@
 //     same greens, and the ring was a tenth as bright (review of PR 414).
 //   * the Elvenking's cell doors (#293): barred leaves of the kit's own flat oak and iron, shown beside flat
 //     oak and iron posts, so they are the colours their script states.
-//   * Lake-town's quarters, hall and bridge planks (#276, the hall rebuilt with its feast in #295): houses whose walls, posts and shutters are painted in
+//   * Lake-town's quarters, hall, bridge planks and loose stores (#276, the hall rebuilt with its feast in #295,
+//     the stores a part since #300): houses, barrels and racks whose walls, posts and wood are painted in
 //     the same palette as the flat piles, decks and boats round them, so they are the colours their script states.
 //   * the treasure hall's ground (#278): its gold lies beside flat gold coins and cups, so it is the colours
 //     its script states (its earth sides and lid are in the old tone, like every other tile's).
@@ -180,7 +181,8 @@ const BEFORE_410: Record<string, Record<string, Rgb>> = {
   'assets/kits/lake-town/lake-town.glb': {
     plinth: [0.0865, 0.0396, 0.0394],
     'sink-bridge-planks': [0.1692, 0.0894, 0.0384],
-    'sink-camp': [0.2727, 0.2298, 0.1464],
+    // the camp holds the ruin's charred beams and stumps and two boats since #300, which darken its mean
+    'sink-camp': [0.2492, 0.2061, 0.1299],
     'sink-e': [0.1809, 0.1270, 0.0696],
     'sink-hall': [0.1976, 0.1250, 0.0668],
     'sink-lanterns': [0.0588, 0.0314, 0.0235],
@@ -188,6 +190,7 @@ const BEFORE_410: Record<string, Record<string, Rgb>> = {
     'sink-ne': [0.1541, 0.1087, 0.0640],
     'sink-nw': [0.1573, 0.1114, 0.0644],
     'sink-shelters': [0.3403, 0.2572, 0.1356],
+    'sink-stores': [0.0979, 0.0687, 0.0486],
     'sink-w': [0.1351, 0.0912, 0.0495],
     terrain: [0.0413, 0.0395, 0.0145],
   },

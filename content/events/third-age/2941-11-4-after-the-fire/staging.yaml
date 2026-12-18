@@ -1,48 +1,54 @@
-# Scene brief (#246). The Hobbit ch. 14.
+# Scene brief (#246), as staged (#300). The Hobbit ch. 14.
 #
-# Tile: the western shore of the Long Lake the morning after: the survivors' camp on the stones with
-#   small fires and rough shelters, boats drawn up, and out on the water the burnt piles of the town.
+# Tile: the western shore of the Long Lake the morning after (kits/lake-town, the same tile as the
+#   death of Smaug, as that leaves it): the town gone under, its piles, streets and stumps standing,
+#   steam still on the water; on the shore the survivors' camp: three rough tents, two small fires,
+#   bundles and boats drawn up, charred timbers adrift.
 #
-# Off the tile: the Elvenking's march through the forest is told; his host arrives at the western
+# Off the tile: the Elvenking's march through the forest is told; his host comes in at the western
 #   edge. The Mountain lies to the north: the two hosts leave by the north edge.
 #
 # Order: passage by passage.
-#   shore: the people huddle by the water; Bard among them, the Master apart.
-#   king: voices call for Bard to be king, against the Master.
-#   master: the Master speaks and turns them on the dwarves; Bard keeps to the people.
-#   treasure: Bard looks north to the Mountain.
-#   elves: Thranduil arrives with his host.
-#   march: elves and men put up shelters; then both hosts set out north, leaving the others.
+#   shore: the homeless huddle round the two fires, Bard among them, the Master apart to the south.
+#   king: the people crowd in on Bard, to make him king.
+#   master: the Master comes in among them and turns them on the dwarves; Bard keeps with them.
+#   treasure: Bard walks north to the edge of the camp and looks to the Mountain.
+#   elves: the Elvenking and two files of Wood-elves come in from the west; Bard goes to meet the
+#     king.
+#   march: shelters go up with the elves by them, then both hosts set out north (the armed men
+#     coming up from the south), Bard and the Elvenking among them; the Master and the people stay.
 #
 # Hour: dawn at shore, morning through master; day from treasure on (the days until the march).
 #
-# Cast: bard (characters/bard/bard.glb, to make, #259), the-master
-#   (characters/the-master/the-master.glb, to make, #259), thranduil (to make,
-#   characters/thranduil/thranduil.glb, #258). Crowd: armies of men-of-lake-town and
-#   elves-of-mirkwood (#253). Props: shelters, fires, boats.
+# Cast: bard (bard.glb), the-master, thranduil (thranduil.glb, without his staff). Townsfolk are men
+#   of Lake-town, one to an army, at a man's height; the hosts are two files of elves-of-mirkwood and
+#   one of men-of-lake-town.
+#
+# Not staged: the rafts of stores and the days of work (the shelters stand for them); the march
+#   through the forest; nobody is seen making a sound beyond the walkers' feet.
 stage: diorama
-duration: 78
+duration: 88
 narration:
   shore: 0
-  king: 0.155
-  master: 0.315
-  treasure: 0.5
-  elves: 0.66
-  march: 0.84
+  king: 0.15
+  master: 0.3
+  treasure: 0.48
+  elves: 0.64
+  march: 0.82
 beats:
   shore: 0
-  king: 0.155
-  master: 0.315
-  elves: 0.66
-  march: 0.84
+  king: 0.15
+  master: 0.3
+  elves: 0.64
+  march: 0.82
 set: kits/lake-town/lake-town.glb
-# Dawn, then morning, then day. The town is gone: every quarter has foundered and the bridge has no
-# planks or lanterns; what is left is the burnt piles, the streets' planking and the hall's stone hearth,
-# and on the western bank the survivors' camp.
+# Dawn, then morning, then day. The town is as the death of Smaug leaves it: every quarter has
+# foundered and the bridge has no planks or lanterns. What is left is the burnt piles and stumps, the
+# streets' planking and the hall's stone hearth, and on the western bank the survivors' camp.
 light:
   - { t: 0, preset: dawn }
-  - { t: 0.155, preset: morning }
-  - { t: 0.5, preset: day }
+  - { t: 0.15, preset: morning }
+  - { t: 0.48, preset: day }
 kit:
   - { t: 0, part: sink-nw, amount: 1 }
   - { t: 0, part: sink-n, amount: 1 }
@@ -52,32 +58,226 @@ kit:
   - { t: 0, part: sink-hall, amount: 1 }
   - { t: 0, part: sink-bridge-planks, amount: 1 }
   - { t: 0, part: sink-lanterns, amount: 1 }
+  - { t: 0, part: sink-stores, amount: 1 }
+  # The lake still steams where the dragon went in, and clears as the morning comes.
+  - { t: 0, part: burn-steam, amount: 0.3 }
+  - { t: 0.13, part: burn-steam, amount: 0 }
   # The camp: the first tents and two small fires from dawn, more shelters put up in the march.
   - { t: 0, part: burn-camp, amount: 0.4 }
   - { t: 0, part: sink-shelters, amount: 1 }
-  - { t: 0.84, part: sink-shelters, amount: 1 }
-  - { t: 0.92, part: sink-shelters, amount: 0 }
+  - { t: 0.82, part: sink-shelters, amount: 1 }
+  - { t: 0.89, part: sink-shelters, amount: 0 }
+# A monitor's square holds who the passage names; `portrait` is the same for a phone.
+camera:
+  - { t: 0, x: -1.8, z: 0.6, width: 12, portrait: 10 }
+  - { t: 0.03, x: -1.8, z: 0.6, width: 12, portrait: 10 }
+  - { t: 0.1, x: -4.6, z: 3.5, width: 6.6, portrait: 5.2 }
+  - { t: 0.3, x: -4.6, z: 3.5, width: 6.6, portrait: 5.2 }
+  - { t: 0.36, x: -4.6, z: 4.3, width: 5.8, portrait: 4.6 }
+  - { t: 0.48, x: -4.6, z: 4.3, width: 5.8, portrait: 4.6 }
+  - { t: 0.53, x: -5, z: 0.4, width: 6, portrait: 4.8 }
+  - { t: 0.62, x: -5, z: 0.4, width: 6, portrait: 4.8 }
+  - { t: 0.66, x: -5.4, z: -0.9, width: 8, portrait: 6.4 }
+  - { t: 0.82, x: -5.4, z: -0.9, width: 8, portrait: 6.4 }
+  - { t: 0.9, x: -5, z: -1, width: 12, portrait: 9 }
+  - { t: 1, x: -5, z: -2.4, width: 11, portrait: 9 }
 tracks:
   - characterId: bard
     keyframes:
-      - { t: 0, x: 0.4, z: 2, action: idle, thought: { en: So much lost in one night., es: Tanto perdido en una sola noche. } }
-      - { t: 0.155, x: 0.4, z: 2, action: idle, thought: { en: King? I want a roof for these people first., es: ¿Rey? Antes quiero un techo para esta gente. } }
-      - { t: 0.315, x: 0.4, z: 2, action: talk }
-      - { t: 0.5, x: 0.4, z: 2, action: idle, thought: { en: The gold of the Mountain could rebuild all of this., es: El oro de la Montaña podría reconstruir todo esto. } }
-      - { t: 0.66, x: -1.2, z: 2.4, action: walk }
-      - { t: 0.72, x: -1.6, z: 2.4, action: talk, thought: { en: "Help, and in time. We will not forget it.", es: "Ayuda, y a tiempo. No lo olvidaremos." } }
-      - { t: 0.84, x: -1.6, z: 2.4, action: idle }
-      - { t: 1, x: -5.8, z: -4.8, action: walk, thought: { en: "North, then, to the Mountain.", es: "Al norte, pues, a la Montaña." } }
+      - { t: 0, x: -4.35, z: 2.85, action: idle, look: { x: -4.7, z: 4 }, thought: { en: "So much lost in one night.", es: "Tanto perdido en una sola noche." } }
+      - { t: 0.19, x: -4.35, z: 2.85, action: idle, look: { x: -4.7, z: 4 }, thought: { en: "King? I want a roof for these people first.", es: "¿Rey? Antes quiero un techo para esta gente." } }
+      - { t: 0.3, x: -4.35, z: 2.85, action: idle, look: { x: -4.9, z: 4.6 } }
+      - { t: 0.42, x: -4.35, z: 2.85, action: talk, look: { x: -4.5, z: 3.8 } }
+      - { t: 0.482, x: -4.35, z: 2.85, action: idle, look: { x: -4.5, z: 3.8 } }
+      - { t: 0.497, x: -5.35, z: 2.45, action: walk }
+      - { t: 0.524, x: -5.3, z: 0.35, action: walk }
+      - { t: 0.527, x: -5.3, z: 0.35, action: idle, look: { x: -5.6, z: -7 }, thought: { en: "The gold of the Mountain could rebuild all of this.", es: "El oro de la Montaña podría reconstruir todo esto." } }
+      - { t: 0.665, x: -5.3, z: 0.35, action: idle, look: { x: -7, z: 0.2 } }
+      - { t: 0.69, x: -5.3, z: 0.35, action: talk, look: { x: -6.3, z: 0.15 }, thought: { en: "Help, and in time. We will not forget it.", es: "Ayuda, y a tiempo. No lo olvidaremos." } }
+      - { t: 0.82, x: -5.3, z: 0.35, action: idle, look: { x: -6.3, z: 0.15 } }
+      - { t: 0.9, x: -5.3, z: 0.35, action: idle, look: { x: -5.3, z: -7 }, thought: { en: "North, then, to the Mountain.", es: "Al norte, pues, a la Montaña." } }
+      - { t: 0.928, x: -5.85, z: -1.6, action: walk }
+      - { t: 1, x: -5.5, z: -6.7, action: walk }
   - characterId: the-master
     keyframes:
-      - { t: 0, x: 3.4, z: 3.4, action: idle, thought: { en: "My town in ashes. And look how they glare at me.", es: "Mi ciudad en cenizas. Y hay que ver cómo me miran." } }
-      - { t: 0.315, x: 2.2, z: 2.6, action: talk, thought: { en: "Blame the dwarves, not me. They woke the dragon.", es: "Culpad a los enanos, no a mí. Ellos despertaron al dragón." } }
-      - { t: 0.5, x: 2.6, z: 3, action: idle }
-      - { t: 0.84, x: 3.4, z: 3.6, action: idle, thought: { en: Let them go. I will stay and see to the town., es: Que se vayan. Yo me quedaré a cuidar de la ciudad. } }
+      - { t: 0, x: -4.6, z: 5.75, action: idle, look: { x: -4.4, z: 3 }, thought: { en: "My town in ashes. And look how they glare at me.", es: "Mi ciudad en cenizas. Y hay que ver cómo me miran." } }
+      - { t: 0.31, x: -4.6, z: 5.75, action: idle, look: { x: -4.4, z: 3 } }
+      - { t: 0.3285, x: -5.25, z: 4.6, action: walk }
+      - { t: 0.35, x: -5.25, z: 4.6, action: talk, look: { x: -4.0, z: 3.6 }, thought: { en: "Blame the dwarves, not me. They woke the dragon.", es: "Culpad a los enanos, no a mí. Ellos despertaron al dragón." } }
+      - { t: 0.45, x: -5.25, z: 4.6, action: talk, look: { x: -4.0, z: 3.6 } }
+      - { t: 0.49, x: -5.25, z: 4.6, action: idle, look: { x: -4.0, z: 3.6 } }
+      - { t: 0.5075, x: -4.6, z: 5.75, action: walk }
+      - { t: 0.84, x: -4.6, z: 5.75, action: idle, look: { x: -5.5, z: 2 }, thought: { en: "Let them go. I will stay and see to the town.", es: "Que se vayan. Yo me quedaré a cuidar de la ciudad." } }
+      - { t: 1, x: -4.6, z: 5.75, action: idle, look: { x: -5.5, z: 0 } }
   - characterId: thranduil
     keyframes:
-      - { t: 0, x: -11, z: 4, action: walk }
-      - { t: 0.637, x: -11, z: 4, action: walk }
-      - { t: 0.68, x: -3.4, z: 2.8, action: walk, thought: { en: The lake-men are our friends. The Mountain can wait a few days., es: Los hombres del lago son nuestros amigos. La Montaña puede esperar unos días. } }
-      - { t: 0.84, x: -3, z: 2.6, action: talk }
-      - { t: 1, x: -6.2, z: -4, action: walk, thought: { en: "Now, to the dragon's gold.", es: "Ahora, al oro del dragón." } }
+      - { t: 0, x: -8.6, z: 0.15, action: idle }
+      - { t: 0.62, x: -8.6, z: 0.15, action: idle }
+      - { t: 0.649, x: -6.3, z: 0.15, action: walk }
+      - { t: 0.67, x: -6.3, z: 0.15, action: talk, look: { x: -5.3, z: 0.35 }, thought: { en: "The lake-men are our friends. The Mountain can wait a few days.", es: "Los hombres del lago son nuestros amigos. La Montaña puede esperar unos días." } }
+      - { t: 0.73, x: -6.3, z: 0.15, action: talk, look: { x: -5.3, z: 0.35 } }
+      - { t: 0.9, x: -6.3, z: 0.15, action: idle, look: { x: -5.3, z: 0.35 }, thought: { en: "Now, to the dragon's gold.", es: "Ahora, al oro del dragón." } }
+      - { t: 0.9265, x: -6.3, z: 0.15, action: idle, look: { x: -5.9, z: -7 } }
+      - { t: 0.9395, x: -5.9, z: -0.7, action: walk }
+      - { t: 0.9632, x: -5.75, z: -2.5, action: walk }
+      - { t: 1, x: -5.5, z: -5.3, action: walk }
+# The townsfolk, one to an army, at a man's height; the hosts come in files.
+armies:
+  - faction: men-of-lake-town
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: -5.25, z: 2.87 }
+      - { t: 0.155, x: -5.25, z: 2.87 }
+      - { t: 0.175, x: -3.91, z: 4.0, action: walk }
+      - { t: 0.335, x: -3.91, z: 4.0 }
+      - { t: 0.355, x: -4.1, z: 4.21, action: walk }
+      - { t: 0.51, x: -4.1, z: 4.21 }
+      - { t: 0.528, x: -3.51, z: 5.1, action: walk }
+      - { t: 1, x: -3.51, z: 5.1 }
+  - faction: men-of-lake-town
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: -3.77, z: 2.17 }
+      - { t: 0.155, x: -3.77, z: 2.17 }
+      - { t: 0.175, x: -4.82, z: 2.46, action: walk }
+      - { t: 0.335, x: -4.82, z: 2.46 }
+      - { t: 0.355, x: -5.7, z: 0.7, action: walk }
+      - { t: 0.51, x: -5.7, z: 0.7 }
+      - { t: 0.528, x: -4.1, z: -0.1, action: walk }
+      - { t: 1, x: -4.1, z: -0.1 }
+  - faction: men-of-lake-town
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: -5.62, z: 2.03 }
+      - { t: 0.155, x: -5.62, z: 2.03 }
+      - { t: 0.175, x: -4.58, z: 3.54, action: walk }
+      - { t: 0.335, x: -4.58, z: 3.54 }
+      - { t: 0.355, x: -4.66, z: 3.76, action: walk }
+      - { t: 0.51, x: -4.66, z: 3.76 }
+      - { t: 0.528, x: -4.06, z: 2.34, action: walk }
+      - { t: 1, x: -4.06, z: 2.34 }
+  - faction: men-of-lake-town
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: -3.56, z: 0.99 }
+      - { t: 0.155, x: -3.56, z: 0.99 }
+      - { t: 0.175, x: -4.05, z: 2.25, action: walk }
+      - { t: 0.335, x: -4.05, z: 2.25 }
+      - { t: 0.355, x: -3.49, z: 1.86, action: walk }
+      - { t: 0.51, x: -3.49, z: 1.86 }
+      - { t: 0.528, x: -3.66, z: 3.47, action: walk }
+      - { t: 1, x: -3.66, z: 3.47 }
+  - faction: men-of-lake-town
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: -4.68, z: 0.46 }
+      - { t: 0.155, x: -4.68, z: 0.46 }
+      - { t: 0.175, x: -3.81, z: 1.36, action: walk }
+      - { t: 0.335, x: -3.81, z: 1.36 }
+      - { t: 0.355, x: -3.86, z: 1.2, action: walk }
+      - { t: 0.51, x: -3.86, z: 1.2 }
+      - { t: 0.528, x: -4.38, z: 0.79, action: walk }
+      - { t: 1, x: -4.38, z: 0.79 }
+  - faction: men-of-lake-town
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: -3.75, z: 4.01 }
+      - { t: 0.155, x: -3.75, z: 4.01 }
+      - { t: 0.175, x: -4.16, z: 4.65, action: walk }
+      - { t: 0.335, x: -4.16, z: 4.65 }
+      - { t: 0.355, x: -4.59, z: 4.74, action: walk }
+      - { t: 0.51, x: -4.59, z: 4.74 }
+      - { t: 0.528, x: -4.77, z: 4.95, action: walk }
+      - { t: 1, x: -4.77, z: 4.95 }
+  - faction: men-of-lake-town
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: -5.49, z: 4.8 }
+      - { t: 0.155, x: -5.49, z: 4.8 }
+      - { t: 0.175, x: -5.3, z: 3.66, action: walk }
+      - { t: 0.335, x: -5.3, z: 3.66 }
+      - { t: 0.355, x: -5.36, z: 3.96, action: walk }
+      - { t: 0.51, x: -5.36, z: 3.96 }
+      - { t: 0.528, x: -4.36, z: 3.49, action: walk }
+      - { t: 1, x: -4.36, z: 3.49 }
+  - faction: men-of-lake-town
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: -3.7, z: 3.28 }
+      - { t: 0.155, x: -3.7, z: 3.28 }
+      - { t: 0.175, x: -3.57, z: 2.91, action: walk }
+      - { t: 0.335, x: -3.57, z: 2.91 }
+      - { t: 0.355, x: -3.89, z: 3.42, action: walk }
+      - { t: 0.51, x: -3.89, z: 3.42 }
+      - { t: 0.528, x: -3.88, z: 4.35, action: walk }
+      - { t: 1, x: -3.88, z: 4.35 }
+  - faction: men-of-lake-town
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: -5.45, z: 0.55 }
+      - { t: 0.155, x: -5.45, z: 0.55 }
+      - { t: 0.175, x: -5.42, z: 1.58, action: walk }
+      - { t: 0.335, x: -5.42, z: 1.58 }
+      - { t: 0.355, x: -5.11, z: -0.05, action: walk }
+      - { t: 0.51, x: -5.11, z: -0.05 }
+      - { t: 0.528, x: -6.6, z: -0.8, action: walk }
+      - { t: 1, x: -6.6, z: -0.8 }
+  - faction: men-of-lake-town
+    size: one
+    unarmed: true
+    scale: 0.8
+    keyframes:
+      - { t: 0, x: -5.55, z: 3.94 }
+      - { t: 0.155, x: -5.55, z: 3.94 }
+      - { t: 0.175, x: -5.62, z: 2.9, action: walk }
+      - { t: 0.335, x: -5.62, z: 2.9 }
+      - { t: 0.355, x: -5.58, z: 3.28, action: walk }
+      - { t: 0.51, x: -5.58, z: 3.28 }
+      - { t: 0.528, x: -4.79, z: 2.67, action: walk }
+      - { t: 1, x: -4.79, z: 2.67 }
+  - faction: elves-of-mirkwood # in from the west behind the king, then north up the lane
+    size: small
+    abreast: 2
+    keyframes:
+      - { t: 0, x: -9.8, z: -2.0 }
+      - { t: 0.645, x: -9.8, z: -2.0 }
+      - { t: 0.705, x: -5.8, z: -2.0, action: walk }
+      - { t: 0.89, x: -5.8, z: -2.0 }
+      - { t: 0.905, x: -5.5, z: -2.9, action: walk }
+      - { t: 1, x: -5.5, z: -10.2, action: walk }
+  - faction: elves-of-mirkwood # the second file
+    size: small
+    abreast: 2
+    keyframes:
+      - { t: 0, x: -9.9, z: -4.6 }
+      - { t: 0.66, x: -9.9, z: -4.6 }
+      - { t: 0.72, x: -5.9, z: -4.6, action: walk }
+      - { t: 0.89, x: -5.9, z: -4.6 }
+      - { t: 0.905, x: -5.5, z: -5.5, action: walk }
+      - { t: 1, x: -5.5, z: -12.4, action: walk }
+  - faction: men-of-lake-town # the armed men, up from the south
+    size: small
+    abreast: 2
+    keyframes:
+      - { t: 0, x: -5.5, z: 9 }
+      - { t: 0.835, x: -5.5, z: 9 }
+      - { t: 0.875, x: -5.5, z: 6.1, action: walk }
+      - { t: 1, x: -5.5, z: -1.0, action: walk }

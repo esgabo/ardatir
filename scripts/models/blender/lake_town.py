@@ -610,11 +610,6 @@ def pool_rails():
                 continue
             bx((xp, DECK + 0.25, zz), (0.08, 0.5, 0.08), WOOD_DARK)
     bx(((x0 + x1) / 2, DECK + 0.5, z0 - 0.06), (x1 - x0, 0.06, 0.06), WOOD_DARK)
-    # barrels at the pool's east side and a hoist at its south edge, clear of where the town gathers
-    for k, (bxp, bzp) in enumerate(((3.75, -2.6), (3.75, -2.95), (3.75, -3.3), (4.05, -2.8), (4.05, -3.15))):
-        barrel_up(bxp, DECK, bzp)
-    bx((2.45, DECK + 0.6, -4.12), (0.1, 1.2, 0.1), WOOD_DARK)
-    bx((2.2, DECK + 1.15, -4.12), (0.6, 0.08, 0.08), WOOD_DARK)
 
 
 def barrel_up(x, y, z, r=0.14, h=0.34):
@@ -632,12 +627,13 @@ def barrel_lying(x, y, z, rot=0.0, r=0.14, h=0.34):
     add(bm, BARREL_W)
 
 
-def boat(cx, cz, heading, length, width, hull, trim=None):
-    """A small open boat: a bottom, two flared sides and two pointed ends, riding with its keel at WATER - 0.05."""
+def boat(cx, cz, heading, length, width, hull, trim=None, keel_y=WATER - 0.05):
+    """A small open boat: a bottom, two flared sides and two pointed ends, its keel at `keel_y` (afloat by
+    default; drawn up on the shore at the ground's height)."""
     sin, cos = math.sin(heading), math.cos(heading)
 
     def site(u, v, w):
-        return P(cx + u * cos + v * sin, WATER - 0.05 + w, cz - u * sin + v * cos)
+        return P(cx + u * cos + v * sin, keel_y + w, cz - u * sin + v * cos)
 
     bm = bmesh.new()
     L, W = length / 2, width / 2
@@ -660,7 +656,7 @@ def boat(cx, cz, heading, length, width, hull, trim=None):
                 u0, w0, _, t0 = stations[k]
                 u1, w1, _, t1 = stations[k + 1]
                 add(lp.cone(site(u0, s * w0, t0 + 0.02), site(u1, s * w1, t1 + 0.02), 0.025, sides=4), trim)
-    bx((cx, WATER + 0.1, cz), (min(width, 0.2), 0.04, width * 0.7), BOAT_IN, rot=-heading)
+    bx((cx, keel_y + 0.15, cz), (min(width, 0.2), 0.04, width * 0.7), BOAT_IN, rot=-heading)
 
 
 def raft_and_landing():
@@ -731,11 +727,21 @@ def lanterns():
 
 
 # The survivors' camp of ch. 14, on the western bank, clear of the trees and of the ways the figures
-# walk: (x, z, ridge direction, canvas). The first stand from the first morning; the rest are put up
-# during the march.
-CAMP = [(-5.6, 0.9, 'x', '#b3a27c'), (-5.7, 4.5, 'z', '#8f7a58'), (-4.3, 5.4, 'x', '#7d8578')]
-SHELTERS = [(-5.7, -2.4, 'z', '#a08c66'), (-4.0, -3.7, 'x', '#b3a27c'), (-3.9, 6.5, 'x', '#8f7a58')]
-CAMP_FIRES = [(-4.5, 1.4), (-4.7, 3.9)]
+# walk: (x, z, ridge direction, canvas). The first stand from the first morning along the bank's back;
+# the rest are put up during the march, east of the lane the hosts take north and behind it. None stands
+# so near the tile's edge that its lean, as it rises, shows past the cut side (#300).
+CAMP = [(-6.36, 1.0, 'z', '#b3a27c'), (-6.36, 3.1, 'z', '#8f7a58'), (-6.36, 5.1, 'z', '#7d8578')]
+SHELTERS = [(-6.35, -5.0, 'z', '#a08c66'), (-4.2, -2.75, 'z', '#b3a27c'), (-4.2, -4.55, 'x', '#8f7a58')]
+CAMP_FIRES = [(-4.75, 1.7), (-4.75, 4.1)]
+# Boats drawn up on the shingle by the camp: (x, z, heading along the shore).
+DRAWN_UP = [(-3.95, 5.75, math.pi / 2 + 0.12), (-3.95, -6.1, math.pi / 2 - 0.2)]
+# What the fire left in the water: charred beams adrift near the shore and the burnt piles (x, z, turn)
+# and the stumps of house posts that stand up where a quarter went down (x, z, height over the water).
+DRIFT = [(-2.5, -2.4, 0.5), (-2.9, -4.2, 2.1), (-1.6, 1.4, 1.2), (-2.6, 5.6, 0.2), (-1.0, -5.6, 2.6),
+         (0.4, 0.7, 1.7), (2.2, 6.4, 0.9)]
+STUMPS = [(0.25, -5.7, 0.62), (0.45, -4.3, 0.4), (-0.2, -2.55, 0.5), (2.35, -5.9, 0.7), (3.8, -5.75, 0.45),
+          (5.5, -5.8, 0.66), (5.2, -4.3, 0.38), (6.25, -0.35, 0.55), (0.35, 3.7, 0.5)]
+CHAR_WOOD = lp.material('char_wood', '#2b241f')
 
 
 def shelter(x, z, axis, canvas):
@@ -765,8 +771,16 @@ def camp():
         for a in (0.4, 2.0):
             add(lp.cone(P(fx + math.cos(a) * 0.2, y + 0.05, fz + math.sin(a) * 0.2),
                         P(fx - math.cos(a) * 0.2, y + 0.08, fz - math.sin(a) * 0.2), 0.05, sides=5), LOG)
-    for k, (x, z) in enumerate(((-4.9, 0.6), (-5.1, 4.1), (-4.1, 4.7))):
+    for k, (x, z) in enumerate(((-6.3, 2.05), (-6.1, 4.15), (-4.05, 6.35))):
         bx((x, base_height(x, z) + 0.1, z), (0.3, 0.2, 0.22), pm((RED_C, CLOTH_C, BENCH_C)[k]), rot=0.5 * k)
+    for x, z, heading in DRAWN_UP:
+        boat(x, z, heading, 1.25, 0.5, BOAT_HULL, BOAT_HULL, keel_y=base_height(x, z) - 0.04)
+    for k, (x, z, turn) in enumerate(DRIFT):
+        dx, dz = math.cos(turn) * 0.32, math.sin(turn) * 0.32
+        add(lp.cone(P(x - dx, WATER + 0.02, z - dz), P(x + dx, WATER + 0.05 + 0.03 * (k % 2), z + dz), 0.055, sides=5), CHAR_WOOD)
+    for k, (x, z, h) in enumerate(STUMPS):
+        lean = (_hash(x, z, 7) - 0.5) * 0.14
+        add(lp.cone(P(x, BED, z), P(x + lean, WATER + h, z - lean), 0.09, sides=5), CHAR_WOOD)
     kit.out_of()
     kit.into(later)
     for spot in SHELTERS:
@@ -780,8 +794,9 @@ def camp():
             add(lp.cone(P(x, y + 0.06, fz), P(x, y + 0.34 + 0.08 * (k % 2), fz), 0.09, sides=4), FLAME)
     kit.out_of()
     fire = lp.finish('burn-camp', flames)
-    mid = [sum(f[i] for f in CAMP_FIRES) / len(CAMP_FIRES) for i in (0, 1)]
-    mark = empty('fx-fire-camp', (mid[0], base_height(*mid) + 0.45, mid[1]))
+    # one light for both: over the northern fire, the one the people crowd round, not the ground between
+    x, z = CAMP_FIRES[0]
+    mark = empty('fx-fire-camp', (x, base_height(x, z) + 0.45, z))
     link(mark, fire)
     return [painted_part('sink-camp', first), painted_part('sink-shelters', later), fire, mark]
 
@@ -802,7 +817,8 @@ def shore_things():
         rock((x, base_height(x, z) + r * 0.15, z), r, 100 + n, mat=SHINGLE_C if n % 2 else SHINGLE_D, moss=False)
         n += 1
     for k, (x, z) in enumerate(((-6.4, -5.6), (-5.6, -3.8), (-6.2, -1.2), (-5.9, 6.1), (-6.6, 4.4), (-1.0, 6.2))):
-        if land_sd(x, z) < -0.8 and not any(math.dist((x, z), p) < 0.9 for p in KEEP):
+        camp_spots = [c[:2] for c in CAMP + SHELTERS]
+        if land_sd(x, z) < -0.8 and not any(math.dist((x, z), p) < 0.9 for p in KEEP + camp_spots):
             tree(x, z, size=1.1 - 0.1 * (k % 3), kind='willow' if k % 2 else 'poplar', seed=k)
     tufts(120, 6, lambda x, z: land_sd(x, z) < -1.3 and not any(math.dist((x, z), p) < 0.3 for p in KEEP))
     # reeds standing in the shallows along the shore
@@ -841,15 +857,24 @@ def boats():
     boat(0.6, 3.9, 0.0, 1.3, 0.5, BOAT_HULL)
 
 
-def nets_and_stacks():
-    # fish racks and net frames at the east shed, barrels stacked at the market, crates on the quay
-    for z in (-0.95, 1.2):                                     # south of the east street
+def stores():
+    """What stands loose in the town: the barrels by the pool and at the market, the hoist, the fish rack.
+    One painted part, `sink-stores`, which After the Fire keys under: none of it came through the fire."""
+    items = []
+    kit.into(items)
+    for bxp, bzp in ((3.75, -2.6), (3.75, -2.95), (3.75, -3.3), (4.05, -2.8), (4.05, -3.15)):
+        barrel_up(bxp, DECK, bzp)
+    bx((2.45, DECK + 0.6, -4.12), (0.1, 1.2, 0.1), WOOD_DARK)              # a hoist at the pool's south edge
+    bx((2.2, DECK + 1.15, -4.12), (0.6, 0.08, 0.08), WOOD_DARK)
+    for z in (-0.95, 1.2):                                     # fish racks, south of the east street
         bx((6.2, DECK + 0.45, z), (0.08, 0.9, 0.08), WOOD_DARK)
     bx((6.2, DECK + 0.85, 0.125), (0.08, 0.08, 2.2), WOOD_DARK)
     for k in range(4):
         bx((6.2, DECK + 0.62, -0.7 + 0.5 * k), (0.04, 0.4, 0.08), STEEL)
-    for k, (x, z) in enumerate(((4.55, 0.85), (4.8, 0.9), (4.65, 1.05))):
+    for x, z in ((4.55, 0.85), (4.8, 0.9), (4.65, 1.05)):
         barrel_up(x, DECK, z)
+    kit.out_of()
+    return painted_part('sink-stores', items)
 
 
 # --- the water: `walk`, one sheet --------------------------------------------------------------------------
@@ -916,7 +941,7 @@ def main():
     shore_things()
     landing()
     boats()
-    nets_and_stacks()
+    loose = stores()
     water()
     lamps = lanterns()
 
@@ -940,7 +965,7 @@ def main():
     parts += steam()
 
     decor = lp.finish('lake-town', kit.parts)
-    objs += [walk_object(), decor, planks]
+    objs += [walk_object(), decor, planks, loose]
     tris = triangles([o for o in objs] + [o for o in parts if o.type == 'MESH'])
     print(f'lake-town: {tris} triangles, {len(kit.parts)} parts')
     blend = Path(ARGS[ARGS.index('--blend') + 1]) if '--blend' in ARGS else None
