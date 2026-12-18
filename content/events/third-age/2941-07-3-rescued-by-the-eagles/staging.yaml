@@ -246,7 +246,7 @@ tracks:
       - { t: 0.045, x: -8.2, z: 3.9, action: walk, unseen: true }
       - { t: 0.062, x: -7.1, z: 3.7, action: walk, unseen: true, thought: { en: "I have been walking for hours. Where are they?", es: "Llevo horas caminando. ¿Dónde están?" } }
       - { t: 0.071, x: -6.4, z: 3.5, action: walk, unseen: true }
-      - { t: 0.094, x: -4.9, z: 2.7, action: walk, unseen: true, thought: { en: "Still invisible. Let me see how they take it.", es: "Aún invisible. A ver cómo lo toman." } }
+      - { t: 0.094, x: -4.9, z: 2.7, action: idle, unseen: true, thought: { en: "Still invisible. Let me see how they take it.", es: "Aún invisible. A ver cómo lo toman." } }
       - { t: 0.13, x: -4.9, z: 2.7, action: idle, unseen: false, look: { x: -3.5, z: 2.7 } }
       - { t: 0.213, x: -4.9, z: 2.7, action: idle }
       - { t: 0.238, x: -1.5, z: -1, action: run }

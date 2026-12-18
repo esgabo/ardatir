@@ -6,7 +6,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkAnimated } from '../scripts/content/animated.ts';
 import { buildContent } from '../scripts/content/build.ts';
-import { expectNoCrowding, expectNoTiedLoops, expectReadable, type GeneralFighting } from './helpers/scene.ts';
+import { expectNoCrowding, expectNoMarkingTime, expectNoTiedLoops, expectReadable, type GeneralFighting } from './helpers/scene.ts';
 
 const FINISHED = [
   'unexpected-party', 'bilbo-runs-to-the-green-dragon', 'roast-mutton', 'guests-of-beorn', 'yule-at-beorns',
@@ -63,5 +63,6 @@ describe.each(FINISHED)('%s is finished but for its recordings', (id) => {
 
   it('can be read muted', () => expectReadable(detail));
   it('has nobody standing in anybody', () => expectNoCrowding(detail));
+  it('has nobody marching on the spot', () => expectNoMarkingTime(detail));
   it('ties no moment to a looping clip', () => expectNoTiedLoops(detail, GENERAL[id]));
 });

@@ -199,11 +199,11 @@ tracks:
       - { t: 0, x: 4.29, z: 4.69, action: walk }
       - { t: 0.0587, x: 1.89, z: 2.29, action: idle }
       - { t: 0.205, x: 1.89, z: 2.29, action: idle }
-      - { t: 0.2593, x: 4.10, z: 0.60, action: walk }
+      - { t: 0.2593, x: 4.10, z: 0.60, action: idle }
       - { t: 0.3293, x: 4.10, z: 0.60, action: idle }
-      - { t: 0.3837, x: 1.89, z: 2.29, action: walk }
+      - { t: 0.3837, x: 1.89, z: 2.29, action: idle }
       - { t: 0.749, x: 1.89, z: 2.29, action: idle }
-      - { t: 0.799, x: 4.10, z: 0.60, action: walk }
+      - { t: 0.799, x: 4.10, z: 0.60, action: idle }
       - { t: 0.84, x: 4.10, z: 0.60, action: idle }
       - { t: 0.8744, x: 2.81, z: 1.95, action: walk }
       - { t: 0.9222, x: 0.94, z: 0.16, action: walk }
@@ -228,11 +228,11 @@ tracks:
       - { t: 0, x: 4.78, z: 5.32, action: walk }
       - { t: 0.0587, x: 2.38, z: 2.92, action: idle }
       - { t: 0.225, x: 2.38, z: 2.92, action: idle }
-      - { t: 0.2609, x: 3.55, z: 1.50, action: walk }
+      - { t: 0.2609, x: 3.55, z: 1.50, action: idle }
       - { t: 0.3309, x: 3.55, z: 1.50, action: idle }
-      - { t: 0.3669, x: 2.38, z: 2.92, action: walk }
+      - { t: 0.3669, x: 2.38, z: 2.92, action: idle }
       - { t: 0.7549, x: 2.38, z: 2.92, action: idle }
-      - { t: 0.788, x: 3.55, z: 1.50, action: walk }
+      - { t: 0.788, x: 3.55, z: 1.50, action: idle }
       - { t: 0.834, x: 3.55, z: 1.50, action: idle }
       - { t: 0.8567, x: 2.70, z: 2.39, action: walk }
       - { t: 0.9088, x: 0.66, z: 0.44, action: walk }
@@ -252,11 +252,11 @@ tracks:
       - { t: 0, x: 5.46, z: 5.86, action: walk }
       - { t: 0.0587, x: 3.06, z: 3.46, action: idle }
       - { t: 0.24, x: 3.06, z: 3.46, action: idle }
-      - { t: 0.2692, x: 4.00, z: 2.30, action: walk }
+      - { t: 0.2692, x: 4.00, z: 2.30, action: idle }
       - { t: 0.3392, x: 4.00, z: 2.30, action: idle }
-      - { t: 0.3683, x: 3.06, z: 3.46, action: walk }
+      - { t: 0.3683, x: 3.06, z: 3.46, action: idle }
       - { t: 0.7452, x: 3.06, z: 3.46, action: idle }
-      - { t: 0.772, x: 4.00, z: 2.30, action: walk }
+      - { t: 0.772, x: 4.00, z: 2.30, action: idle }
       - { t: 0.804, x: 4.00, z: 2.30, action: idle }
       - { t: 0.8138, x: 3.65, z: 2.70, action: walk }
       - { t: 0.8264, x: 3.14, z: 2.25, action: walk }
