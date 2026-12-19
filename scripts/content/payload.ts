@@ -10,7 +10,7 @@ export type { PayloadFile };
 /**
  * Every file the event can fetch, each once: the set, the models its tracks use (a track's own,
  * else its character's, and every `becomes` model: the same choice scene/dioramaStage.ts makes), its
- * beasts', then
+ * beasts' (theirs too), then
  * the recording of each language. `modelOf` gives a character's usual model, `sizeOf` the bytes of
  * a file the build publishes.
  */
@@ -24,7 +24,9 @@ export function eventPayload(
   for (const t of event.tracks) {
     for (const src of [t.model ?? modelOf(t.characterId), ...(t.becomes ?? []).map((b) => b.model)]) if (src) files.set(src, 'model');
   }
-  for (const b of event.beasts ?? []) files.set(b.model, 'model');
+  for (const b of event.beasts ?? []) {
+    for (const src of [b.model, ...(b.becomes ?? []).map((v) => v.model)]) if (src) files.set(src, 'model');
+  }
   for (const rec of Object.values(event.audioFiles)) files.set(rec.src, 'recording');
   return [...files].map(([src, kind]) => ({ src, bytes: sizeOf(src), kind }));
 }

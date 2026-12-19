@@ -792,6 +792,27 @@ export function buildContent(contentDir: string): BuildResult {
 
     // Tracks.
     let tracks: Track[] = [];
+    /** A `becomes` list (or one `{ t, model }`); in a list, an entry without a model goes back to the usual. */
+    const readBecomes = (v: unknown, at: string): Track['becomes'] => {
+      let becomes: Track['becomes'];
+      const list = Array.isArray(v);
+      const entries: unknown[] = Array.isArray(v) ? v : [v];
+      if (!entries.length) R.error(sf, `${at}: a list of { t, model? }`);
+      let before = -1;
+      entries.forEach((b, j) => {
+        const what = list ? `${at}[${j}]` : at;
+        if (!isObj(b) || typeof b.t !== 'number' || b.t < 0 || b.t > 1 || (!list && b.model === undefined)) {
+          R.error(sf, `${what}: expected { t: 0–1, ${list ? 'model?' : 'model'} }`);
+          return;
+        }
+        if (b.t <= before) R.error(sf, `${what}.t: must rise`);
+        before = b.t;
+        keys(sf, b, ['t', 'model'], what);
+        const m = b.model === undefined ? undefined : readModel(R, sf, b.model, `${what}.model`, assetsDir, copies, ['characters', 'props']);
+        if (b.model === undefined || m) (becomes ??= []).push({ t: b.t, ...m ? { model: m } : {} });
+      });
+      return becomes;
+    };
     (Array.isArray(s.tracks) ? s.tracks : []).forEach((tr, i) => {
       if (!isObj(tr) || typeof tr.characterId !== 'string' || !Array.isArray(tr.keyframes)) { R.error(sf, `tracks[${i}]: expected { characterId, keyframes }`); return; }
       if (!r.summary.characters.includes(tr.characterId)) R.error(sf, `tracks[${i}]: "${tr.characterId}" is not in the event's characters`);
@@ -800,26 +821,7 @@ export function buildContent(contentDir: string): BuildResult {
       // or `placeholder`, to draw them without it ('' in the built track).
       const model = tr.model === undefined ? undefined : tr.model === 'placeholder' ? '' : readModel(R, sf, tr.model, `tracks[${i}].model`, assetsDir, copies, 'characters');
       // Other models from a moment onwards: the trolls caught by the dawn, a dwarf in a barrel.
-      // A list, or one `{ t, model }`; in a list, an entry without a model goes back to the usual.
-      let becomes: Track['becomes'];
-      if (tr.becomes !== undefined) {
-        const at = `tracks[${i}].becomes`, list = Array.isArray(tr.becomes);
-        const entries: unknown[] = Array.isArray(tr.becomes) ? tr.becomes : [tr.becomes];
-        if (!entries.length) R.error(sf, `${at}: a list of { t, model? }`);
-        let before = -1;
-        entries.forEach((b, j) => {
-          const what = list ? `${at}[${j}]` : at;
-          if (!isObj(b) || typeof b.t !== 'number' || b.t < 0 || b.t > 1 || (!list && b.model === undefined)) {
-            R.error(sf, `${what}: expected { t: 0–1, ${list ? 'model?' : 'model'} }`);
-            return;
-          }
-          if (b.t <= before) R.error(sf, `${what}.t: must rise`);
-          before = b.t;
-          keys(sf, b, ['t', 'model'], what);
-          const m = b.model === undefined ? undefined : readModel(R, sf, b.model, `${what}.model`, assetsDir, copies, ['characters', 'props']);
-          if (b.model === undefined || m) (becomes ??= []).push({ t: b.t, ...m ? { model: m } : {} });
-        });
-      }
+      const becomes = tr.becomes === undefined ? undefined : readBecomes(tr.becomes, `tracks[${i}].becomes`);
       const kfs: Keyframe[] = [];
       let lt = -1;
       tr.keyframes.forEach((k, j) => {
@@ -897,6 +899,7 @@ export function buildContent(contentDir: string): BuildResult {
         if (kind !== 'props' && kind !== 'characters') { R.error(sf, `${what}: expected a model under props/ or characters/, got ${String(v)}`); return undefined; }
         return readModel(R, sf, v, what, assetsDir, copies, kind);
       },
+      becomes: readBecomes,
       cast: r.summary.characters,
       character: (id) => characters.find((c) => c.id === id),
     }, s.beasts, tracks);

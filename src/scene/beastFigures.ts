@@ -5,7 +5,7 @@
 
 import * as THREE from 'three';
 import type { Beast, Track } from '../data/types';
-import { actionMix, headingAt, onTile, poseHeight, samplePose, strideSeconds } from '../timeline';
+import { actionMix, headingAt, modelAt, onTile, poseHeight, samplePose, strideSeconds } from '../timeline';
 import type { Spot } from './contact';
 import { clipLayers } from './modelClips';
 import type { ModelInstance } from './models';
@@ -44,31 +44,37 @@ export function createBeasts(beasts: readonly Beast[], base: string): Beasts {
   const loads = new Map<string, Promise<void>>();
   let disposed = false;
   const made = beasts.map((beast) => {
-    const track: Track = { characterId: beast.id, keyframes: beast.keyframes };
+    const track: Track = { characterId: beast.id, keyframes: beast.keyframes, ...beast.becomes ? { becomes: beast.becomes } : {} };
     const height = BEAST_HEIGHT * (beast.scale ?? 1);
     const object = new THREE.Group();
     object.name = `beast-${beast.id}`;
     const placeholder = standIn(height);
     object.add(placeholder);
     group.add(object);
-    const one: { track: Track; height: number; object: THREE.Group; model?: ModelInstance } = { track, height, object };
-    const loaded = loader.then((M) => M.loadModel(base + beast.model).then((model) => {
-      if (disposed) return;
-      one.model = M.instantiate(model, height);
-      object.remove(placeholder);
-      placeholder.geometry.dispose();
-      placeholder.material.dispose();
-      object.add(one.model.object);
-    })).catch((e) => { console.warn(`model for beast ${beast.id} (${beast.model}) did not load; keeping the stand-in`, e); });
-    const before = loads.get(beast.model);
-    loads.set(beast.model, whenSettled(before ? [before, loaded] : [loaded]));
-    return one;
+    // Its model, and any a `becomes` gives it, each by its file; one is shown at a time.
+    const models = new Map<string, ModelInstance>();
+    for (const url of new Set([beast.model, ...(beast.becomes ?? []).flatMap((b) => b.model ?? [])])) {
+      const loaded = loader.then((M) => M.loadModel(base + url).then((model) => {
+        if (disposed) return;
+        const made = M.instantiate(model, height);
+        made.object.visible = false;
+        models.set(url, made);
+        object.add(made.object);
+        if (url !== beast.model) return;
+        object.remove(placeholder);
+        placeholder.geometry.dispose();
+        placeholder.material.dispose();
+      })).catch((e) => { console.warn(`model for beast ${beast.id} (${url}) did not load`, e); });
+      const before = loads.get(url);
+      loads.set(url, whenSettled(before ? [before, loaded] : [loaded]));
+    }
+    return { beast, track, height, object, models };
   });
   return {
     group,
     loads,
     update(t, eventSeconds, ground, spots, atGround) {
-      for (const { track, height, object, model } of made) {
+      for (const { beast, track, height, object, models } of made) {
         const pose = samplePose(track, t);
         object.visible = onTile(pose);
         if (!object.visible) continue;
@@ -76,6 +82,9 @@ export function createBeasts(beasts: readonly Beast[], base: string): Beasts {
         const y = poseHeight(pose, ground);
         object.position.set(pose.x, y, pose.z);
         object.rotation.y = headingAt(track, t, eventSeconds);
+        // The one that stands for it at t; its usual one where that hasn't come (or never will).
+        const model = models.get(modelAt(track, t) ?? beast.model) ?? models.get(beast.model);
+        for (const m of models.values()) m.object.visible = m === model;
         model?.play(clipLayers(actionMix(track, t, eventSeconds), eventSeconds, t, strideSeconds(track, t, eventSeconds, () => STRIDE * height)));
         if (!pose.aloft) {
           atGround.push(object.position);
@@ -90,11 +99,12 @@ export function createBeasts(beasts: readonly Beast[], base: string): Beasts {
     },
     dispose() {
       disposed = true;
-      for (const { model } of made) {
-        if (!model) continue;
-        // The geometry is the loader's cache's: out of the scene before the scene is freed.
-        model.dispose();
-        model.object.removeFromParent();
+      for (const { models } of made) {
+        for (const model of models.values()) {
+          // The geometry is the loader's cache's: out of the scene before the scene is freed.
+          model.dispose();
+          model.object.removeFromParent();
+        }
       }
     },
   };

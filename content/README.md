@@ -224,12 +224,13 @@ beasts:
     saddle: 0.69                         # with a rider: how high its back is above the ground
     from: 0.9                            # optional: when they mount (0 by default)
     scale: 0.82                          # optional: its height against the model's own, 0.5 to 2
+    becomes: { t: 0.9, model: props/pony/pony-bay-sack.glb }   # optional: another model of it from t, as for a track
     keyframes:                           # t, x, z, and optionally y and look: no action, no thought
       - { t: 0, x: 3.7, z: 2.2 }
       - { t: 0.6, x: 6.0, z: 2.4 }
 ```
 
-A beast is not a character: it has no page and no name. It walks while its keyframes take it somewhere and stands otherwise, so time its keyframes at a walking pace. **A rider's way is written on the beast**: from `from` on, the build writes the rider's keyframes from the beast's (seated, at the seated hip height for their body below `saddle`), so give the rider no keyframes of their own from then on. One who mounts partway needs their own keyframes before it; one up from the start needs no track at all. Hobbits, dwarves, men, elves, wizards, goblins, trolls and gollums have a seat. There is no mounting animation, only a cut: the rider stays where their last keyframe left them until `from`, and from that instant is on the beast, facing as it does. So bring them to its flank just before. The build counts beasts when it warns about two things in one spot (never a beast and its own rider), and `animated` asks each beast's model for both clips.
+A beast is not a character: it has no page and no name. It walks while its keyframes take it somewhere and stands otherwise, so time its keyframes at a walking pace. **A rider's way is written on the beast**: from `from` on, the build writes the rider's keyframes from the beast's (seated, at the seated hip height for their body below `saddle`), so give the rider no keyframes of their own from then on. One who mounts partway needs their own keyframes before it; one up from the start needs no track at all. Hobbits, dwarves, men, elves, wizards, goblins, trolls and gollums have a seat. There is no mounting animation, only a cut: the rider stays where their last keyframe left them until `from`, and from that instant is on the beast, facing as it does. So bring them to its flank just before. The build counts beasts when it warns about two things in one spot (never a beast and its own rider), and `animated` asks each beast's model, and every one it `becomes`, for both clips. `becomes` changes what is drawn and nothing else (a pony with a sack hung on it): one change or a list, and no `model` returns to its usual one.
 
 ### `camera`: how the scene is framed
 

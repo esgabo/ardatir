@@ -1119,6 +1119,7 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'a mounting with no rider', changes: withBeasts(beast('    from: 0.5\n')), error: 'beasts[0]: `from` and `saddle` are for a `rider`' },
   { name: 'a rider with keyframes of their own after mounting', changes: withBeasts(beast(BILBO_RIDES)), error: 'beasts[0].rider: "bilbo" mounts at t = 0.5, and from then the beast says where they are; remove their keyframes from then on' },
   { name: 'a rider who mounts later with nowhere to mount from', changes: [...withBeasts(beast(BILBO_RIDES)), { file: `${PARTY}/staging.yaml`, replace: ['  - characterId: bilbo\n    keyframes:\n      - { t: 0, x: 0, z: 0, action: idle }\n      - { t: 1, x: 1, z: 0, action: walk, thought: { en: So many dwarves., es: Cuántos enanos. } }\n', ''] }], error: 'beasts[0].from: a rider who mounts after t = 0 needs keyframes of their own before it' },
+  { name: 'animated with a beast whose other model cannot walk', changes: animatedBut(...withBeasts(beast(`    becomes: [ { t: 0.5, model: ${STONE} } ]\n`)), { file: `../assets/${STONE}`, write: glb({ scenes: [{}], animations: [{ name: 'idle' }], extensionsUsed: ['EXT_meshopt_compression'] }) }), error: `status "animated": beast "pony" needs a "walk" clip in assets/${STONE}` },
   { name: 'animated with a beast that cannot walk', changes: animatedBut(...withBeasts(beast()), ponyModel('idle')), error: `status "animated": beast "pony" needs a "walk" clip in assets/${PONY}` },
 
   // Status `animated`: finished, so nothing may be a placeholder (content/README.md)
@@ -1378,6 +1379,22 @@ describe('beasts (#283)', () => {
   it('raises the seat with a beast on a raised deck', () => {
     const r = buildWith([...withBeasts(beast(BILBO_RIDES, 'pony', 'x: -3, z: -3').replace('x: 3, z: -3 }', 'x: 3, z: -3, y: 0.2 }')), BEFORE_MOUNTING]);
     expect(bilbo(r).at(-1)!.y).toBe(0.636);
+  });
+
+  const LOADED = `beasts[0].becomes`;
+  const loaded = (becomes: string, ...changes: Change[]) => [...withBeasts(beast(`    becomes: ${becomes}\n`)), ...changes];
+
+  it('gives a beast another model from a moment on, and counts it in what the event downloads (#307)', () => {
+    const r = buildWith(loaded(`[ { t: 0.5, model: ${TEST_MODEL} }, { t: 0.9 } ]`));
+    expect(r.errors).toEqual([]);
+    expect(party(r).beasts![0].becomes).toEqual([{ t: 0.5, model: `data/models/${TEST_MODEL}` }, { t: 0.9 }]);
+    expect(party(r).payload.map((f) => f.src)).toContain(`data/models/${TEST_MODEL}`);
+  });
+
+  it('checks a beast\'s other models as it checks a figure\'s (#307)', () => {
+    expect(buildWith(loaded(`[ { t: 0.5, model: ${TEST_MODEL} }, { t: 0.5 } ]`)).errors.join('\n')).toContain(`${LOADED}[1].t: must rise`);
+    expect(buildWith(loaded(`[ { model: ${TEST_MODEL} } ]`)).errors.join('\n')).toContain(`${LOADED}[0]: expected { t: 0–1, model? }`);
+    expect(buildWith(loaded(`[ { t: 0.5, model: ${TEST_KIT} } ]`)).errors.join('\n')).toContain(`${LOADED}[0].model: expected a model under`);
   });
 
   it('counts the beast\'s model in what the event downloads', () => {

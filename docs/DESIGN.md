@@ -1415,7 +1415,8 @@ ground cannot say is that a character is standing **on** something the kit built
   and casts the rider's contact shadow. Mounting is a cut, with no
   glide, turn or cross-fade: the rider stands at the beast's flank until `from`, and in that
   instant is on its back, facing as it does. Horses with riders elsewhere (the
-  Elvenking's hunt, Gandalf's) can use the same list.
+  Elvenking's hunt, Gandalf's) can use the same list. A beast takes `becomes` as a track does
+  (#307): what is hung on a pony is another model of it, swapped at an instant.
 - **A beast may fly** (#290): the same list carries what flies and has a rider: its keyframes
   say `action: fly` (the only action a beast keyframe may say; the model may be under `props/` or
   `characters/`, so the rescue's eagles are the Lord of the Eagles' own model at a smaller `scale`).

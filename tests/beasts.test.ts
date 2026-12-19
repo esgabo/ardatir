@@ -143,6 +143,23 @@ describe('the diorama stage', () => {
     expect(played.get(model())).toBe('idle');
   });
 
+  it('draws the model a beast has at t: the same pony, a sack on its back from then on (#307)', async () => {
+    const characters = new Map([['bilbo', { id: 'bilbo', color: '#888' }]] as [string, Character][]);
+    const loaded: Beast[] = [{ ...beasts[0]!, becomes: [{ t: 0.6, model: 'data/models/props/pony/pony-sack.glb' }] }];
+    const stage = createDioramaStage({ id: 'x', place: 'green-dragon', durationSeconds: 20, tracks: [rider], beasts: loaded } as unknown as EventDetail, characters, 'en', new Map(), { ...QUALITY.low, contactShadows: false });
+    await stage.ready;
+    expect([...stage.loads!.keys()]).toContain('data/models/props/pony/pony-sack.glb');
+    const pony = stage.scene.getObjectByName('beast-bilbos-pony')!;
+    const shown = () => pony.children.filter((o) => o.visible).map((o) => o.name);
+    stage.update(0.55, 0, 20);
+    expect(shown()).toEqual(['pony.glb']);
+    stage.update(0.6, 0, 20);
+    expect(shown()).toEqual(['pony-sack.glb']);
+    expect(played.get(pony.getObjectByName('pony-sack.glb')!)).toBe('idle');
+    stage.update(0.2, 0, 20);                                             // a scrub back
+    expect(shown()).toEqual(['pony.glb']);
+  });
+
   it('frees the stand-in it drew while the pony was coming', async () => {
     const freed: string[] = [];
     const characters = new Map([['bilbo', { id: 'bilbo', color: '#888' }]] as [string, Character][]);
