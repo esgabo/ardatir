@@ -169,3 +169,6 @@ export function lightAt(keys: readonly LightKey[] | undefined, t: number): Light
   }
   return LIGHTS[keys[keys.length - 1].preset];
 }
+
+/** How far the sun has gone: 0 in evening light or brighter, 1 by night. What a dark coat needs to be seen. */
+export const dimness = (light: Light): number => Math.min(1, Math.max(0, 1.5 - light.sunIntensity));
