@@ -15,7 +15,9 @@ Low-poly and flat-shaded: detail only where it carries character (curls, feet, b
 Travelling (chapter 2 on): he ran out of the door without a hat, a stick or a handkerchief, and
 Dwalin lent him a dark-green hood and cloak, both too big for him. So: the same hobbit in shirt
 sleeves and waistcoat (the coat stays at home), under a borrowed cloak that hangs nearly to his
-ankles, the hood pushed back in folds behind his neck, a brass clasp at the throat.
+ankles, the hood pushed back in folds behind his neck, a brass clasp at the throat. The plain
+travelling model alone also has `hang` (hobbit_rig.py): Bilbo clinging on under the eagle. (Not
+`--hang`, which is the sword just hung over the mantelpiece.)
 
 Variants of the travelling look, for the treasure hall (#298, #297): `--holds stone` writes
 `bilbo-stone.glb`, the Arkenstone held in both hands, `--holds cup` `bilbo-cup.glb`, the great
@@ -732,6 +734,8 @@ def main():
     mesh = lp.finish('bilbo', parts)
     rig.bind(mesh, arm)
     table = rig.clips(HEIGHT, joints)
+    if name == 'bilbo-travel':   # he clings to Dori's legs under the eagle (ch. 6, #404)
+        table['hang'] = (rig.HANG_SECONDS, rig.pose_hang)
     table = rig.with_cloak(table) if travel else table
     if HOLDS or WEAR or HELD or HANG or GRIEVING:
         table = variant_clips(table, joints, bones)

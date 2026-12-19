@@ -20,8 +20,9 @@
 #     are only part-burnt, about 0.3 to 0.75, when the eagles lift anyone, and wholly ablaze by 0.74).
 #   eagles (0.479-0.658): the Lord of the Eagles takes Gandalf first (0.505); thirteen eagles, the
 #     Lord's model smaller, take the dwarves one each, in five rounds, each along its own line in from
-#     off the tile and out again; Bilbo is carried across to Dori's eagle
-#     as it hovers and hangs under its body, his head at its talons, by Dori's feet.
+#     off the tile and out again; Dori is last, and as the eagle takes Dori (0.63) Bilbo, on the bough
+#     just below, catches hold and is borne off hanging from its feet (`hang`, #404). That last eagle
+#     leaves westward, not the way it came: eastward a tall fir hid Bilbo within a second.
 #   eyrie (0.658-0.853): the tile is empty of the company; the wargs and goblins leave (0.74) and the
 #     firs burn on to the dawn; the camera lifts. The night on the ledge is told only.
 #   carrock (0.853-1): wider and to the east as the morning comes up; nothing of the company is left
@@ -40,10 +41,9 @@
 #   carry a rider that way. Each eagle hangs just inside its tree for 0.012 of t beside the dwarf and
 #   takes him on its back in an instant (a cut; no glide through the bough).
 #
-# Given up, and why: Bilbo has no clip for hanging from Dori's legs (a model limit: he is drawn
-#   sitting, as a carried figure is, under the eagle: a `hang` clip on the hobbit rig is a follow-up);
-#   the eagles hang among the boughs, which they cannot help, so only their path to each tree is kept
-#   clear of every trunk; the sitters in the near firs are partly hidden by them from the staged angle
+# Given up, and why: Dori rides the eagle's back, so the legs Bilbo catches are drawn as the eagle's
+#   feet under Dori; the eagles hang among the boughs, which they cannot help, so only their path to
+#   each tree is kept clear of every trunk; the sitters in the near firs are partly hidden by them from the staged angle
 #   (an effect of the kit's ring, named above). What is left
 #   to `status: animated` is the sign-off (docs/ART.md, "Scene review") and the recordings,
 #   which are current for these words and wait for the one session (#243) like the others.
@@ -180,7 +180,7 @@ tracks:
       - { t: 0.24, x: 1, z: -2, action: run }
       - { t: 0.248, x: 2.52, z: -2.21, action: run }
       - { t: 0.255, x: 2.26, z: -2.65, y: 1.82, action: sit, look: { x: 0.3, z: 0.2 } }
-      - { t: 0.636, x: 2.26, z: -2.65, y: 1.82, action: sit }
+      - { t: 0.629, x: 2.26, z: -2.65, y: 1.82, action: sit }
   - characterId: nori
     keyframes:
       - { t: 0, x: -2.15, z: 2.7, action: talk, look: { x: -4.9, z: 2.7 } }
@@ -252,12 +252,14 @@ tracks:
       - { t: 0.238, x: -1.5, z: -1, action: run }
       - { t: 0.247, x: -0.5, z: -2.5, action: run }
       - { t: 0.255, x: 0.89, z: -3.15, action: run }
-      - { t: 0.261, x: 1.39, z: -3.15, y: 0.81, action: sit, look: { x: 0.3, z: 0.2 }, thought: { en: "Wolves! Thank goodness Dori hauled me up.", es: "¡Lobos! Menos mal que Dori me subió." } }
-      - { t: 0.624, x: 1.39, z: -3.15, y: 0.81, action: sit }
-      - { t: 0.637, x: 2.05, z: -2.14, y: 0.44, action: sit, look: { x: 2.26, z: -2.65 } }
-      - { t: 0.646, x: 3.7, z: -4.65, y: 1.8, action: sit, thought: { en: "Higher than any tree. I am not going to look down.", es: "Más alto que cualquier árbol. No voy a mirar abajo." } }
-      - { t: 0.664, x: 6.83, z: -9.41, y: 2.3, action: sit }
-      - { t: 0.665, x: 6.83, z: -9.41, y: 2.3, action: idle }
+      - { t: 0.261, x: 1.7, z: -2.75, action: run }
+      - { t: 0.268, x: 2.2, z: -2.35, y: 0.8, action: sit, look: { x: 0.3, z: 0.2 }, thought: { en: "Wolves! Thank goodness Dori hauled me up.", es: "¡Lobos! Menos mal que Dori me subió." } }
+      # he catches hold of Dori's legs as the eagle takes Dori (ch. 6): a cut, then hanging by his
+      # fists from its feet, 0.61 behind its middle and 0.42 under it, all the way out, looking back
+      # at the burning glade: facing the other way his cloak hid his legs from the camera
+      - { t: 0.63, x: 2.41, z: -2.1, y: 0.88, action: hang, look: { x: 3.4, z: -1.94 } }
+      - { t: 0.644, x: 2.41, z: -2.1, y: 0.88, action: hang, thought: { en: "Higher than any tree. I am not going to look down.", es: "Más alto que cualquier árbol. No voy a mirar abajo." } }
+      - { t: 0.674, x: -7.47, z: -3.69, y: 3.58, action: hang }
   - characterId: lord-of-the-eagles
     keyframes:
       - { t: 0, x: 10.5, z: -0.66, y: 2.2, action: fly }
@@ -332,13 +334,14 @@ beasts:
     scale: 1.5
     rider: dori
     saddle: 1.01
-    from: 0.637
+    from: 0.63
     keyframes:
       - { t: 0.595, x: 6.83, z: -9.41, y: 2.7, action: fly }
-      - { t: 0.625, x: 2.05, z: -2.14, y: 1.04, action: fly, look: { x: 2.26, z: -2.65 } }
-      - { t: 0.637, x: 2.05, z: -2.14, y: 1.04, action: fly, look: { x: 2.26, z: -2.65 } }
-      - { t: 0.646, x: 3.7, z: -4.65, y: 2.4, action: fly }
-      - { t: 0.664, x: 6.83, z: -9.41, y: 2.9, action: fly }
+      - { t: 0.622, x: 1.8, z: -2.2, y: 1.3, action: fly, look: { x: 0.81, z: -2.36 } }
+      - { t: 0.644, x: 1.8, z: -2.2, y: 1.3, action: fly, look: { x: 0.81, z: -2.36 } }
+      # the last one out: west between the firs, where nothing stands between the camera and the one
+      # who hangs from it (the eagles' one exit that is not the way they came)
+      - { t: 0.674, x: -8.08, z: -3.78, y: 4, action: fly }
   - id: eagle-nori
     model: characters/lord-of-the-eagles/lord-of-the-eagles.glb
     scale: 1.5
