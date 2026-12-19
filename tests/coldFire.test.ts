@@ -10,7 +10,7 @@ import { buildContent } from '../scripts/content/build.ts';
 import { KIT_PART, type EventDetail } from '../src/data/types.ts';
 import { kitAt } from '../src/scene/kitState.ts';
 import { lightAt } from '../src/scene/lighting.ts';
-import { heard, scapeFor, SCAPES } from '../src/sound/scape.ts';
+import { heard, scapeAt, SCAPES } from '../src/sound/scape.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const built = buildContent(path.join(root, 'content'));
@@ -47,7 +47,7 @@ function alight(detail: EventDetail, fires: readonly Mark[], t: number): boolean
   });
 }
 
-const crackle = (detail: EventDetail, t: number) => heard(scapeFor(detail.place, detail.scape), lightAt(detail.light, t)).fire;
+const crackle = (detail: EventDetail, t: number) => heard(scapeAt(detail.place, detail.scape, t), lightAt(detail.light, t)).fire;
 
 describe('a fire is heard only where one burns', () => {
   it('has staged events to look at', () => expect(dioramas.length).toBeGreaterThan(20));
@@ -65,6 +65,6 @@ describe('a fire is heard only where one burns', () => {
 
   it('takes nothing but the fire from the cold camp', () => {
     const gold = event('the-troll-gold');
-    expect({ ...scapeFor(gold.place, gold.scape), fire: SCAPES.camp!.fire }).toEqual(SCAPES.camp);
+    expect({ ...scapeAt(gold.place, gold.scape, 0.5), fire: SCAPES.camp!.fire }).toEqual(SCAPES.camp);
   });
 });

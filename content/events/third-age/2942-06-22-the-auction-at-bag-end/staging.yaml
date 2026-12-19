@@ -35,7 +35,10 @@ stage: diorama
 # 68 s muted: the walks at a walking pace, the chair carried and the cousins out of the door.
 duration: 68
 set: kits/shire/bag-end-auction.glb
-scape: shire
+# Out of doors until the firelight comes in, then the hall by its hearth (#493).
+scape:
+  - { t: 0.82, scape: shire }
+  - { t: 0.89, scape: hall }
 narration:
   hill: 0
   auction: 0.17

@@ -10,6 +10,7 @@
 // the way the terrain is built out of a few flat faces: original, weightless, and honest about
 // being a made thing rather than a photograph of a wood.
 
+import type { ScapeKey } from '../data/types';
 import type { Light } from '../scene/lighting';
 
 /**
@@ -124,6 +125,23 @@ export const PLACE_SCAPES: Record<string, keyof typeof SCAPES> = {
  * place nobody has listened for yet. */
 export function scapeFor(placeId: string | undefined, named?: string): Layers {
   return SCAPES[named || (placeId && PLACE_SCAPES[placeId]) || 'silence'] ?? SILENCE;
+}
+
+/**
+ * A place's layers at `t`: as `scapeFor`, or between the staging's `scape` keys where it gives a
+ * list of them, held at the first and last and faded evenly in between, as `light` is.
+ */
+export function scapeAt(placeId: string | undefined, scape: string | readonly ScapeKey[] | undefined, t: number): Layers {
+  if (typeof scape !== 'object') return scapeFor(placeId, scape);
+  const next = scape.findIndex((k) => k.t > t);
+  const b = scape[next < 0 ? scape.length - 1 : next]!;
+  const a = scape[next < 0 ? scape.length - 1 : Math.max(0, next - 1)]!;
+  const from = scapeFor(placeId, a.scape), to = scapeFor(placeId, b.scape);
+  if (a === b || a.scape === b.scape) return from;
+  const f = (t - a.t) / (b.t - a.t);
+  const out = { ...from };
+  for (const layer of Object.keys(out) as (keyof Layers)[]) out[layer] += (to[layer] - from[layer]) * f;
+  return out;
 }
 
 /**

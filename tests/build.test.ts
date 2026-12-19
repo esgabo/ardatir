@@ -1056,6 +1056,10 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'light without a time', changes: [withSet('light:\n  - { preset: day }\n')], error: 'light[0]: needs a time t, 0–1' },
   { name: 'grade that does not exist', changes: [withSet('grade: tropical\n')], error: 'grade: one of plain' },
   { name: 'scape that does not exist', changes: [withSet('scape: ocean\n')], error: 'scape: one of silence' },
+  { name: 'scape key that does not exist', changes: [withSet('scape: [{ t: 0, scape: ocean }]\n')], error: 'scape[0].scape: one of silence' },
+  { name: 'scape key with no time', changes: [withSet('scape: [{ scape: cave }]\n')], error: 'scape[0]: needs a time t' },
+  { name: 'scape keys out of order', changes: [withSet('scape: [{ t: 0.5, scape: cave }, { t: 0.2, scape: hall }]\n')], error: 'scape[1]: t must rise' },
+  { name: 'empty list of scapes', changes: [withSet('scape: []\n')], error: 'scape: a name, or a list of { t, scape }' },
   // The framing (#28): a look-at point on the tile, and how much ground to hold around it.
   { name: 'camera looking off the tile', changes: [withSet('camera:\n  - { t: 0, x: 40, z: 0, width: 6 }\n')], error: 'camera[0]: x and z are a point on the tile, -7 to 7' },
   { name: 'camera framing less than a figure', changes: [withSet('camera:\n  - { t: 0, x: 0, z: 0, width: 0.4 }\n')], error: 'camera[0].width: how much ground to hold in frame, 2 to 30 tile units' },
@@ -1924,5 +1928,7 @@ describe('a staging that names its own sound (#306)', () => {
     const party = (r: BuildResult) => r.details.find((d) => d.id === 'the-party')!;
     expect(party(buildWith([withSet('scape: cave\n')])).scape).toBe('cave');
     expect(party(buildWith([])).scape).toBeUndefined();
+    expect(party(buildWith([withSet('scape: [{ t: 0.2, scape: shire }, { t: 0.4, scape: hall }]\n')])).scape)
+      .toEqual([{ t: 0.2, scape: 'shire' }, { t: 0.4, scape: 'hall' }]);
   });
 });

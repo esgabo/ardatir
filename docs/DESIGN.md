@@ -1587,7 +1587,10 @@ every staged event in a listed place is heard without anyone writing a line of s
 event in Bag End sounds like Bag End on the day it is staged. An event may name its own scape instead
 (`scape:` in `staging.yaml`, a key of `SCAPES`, checked by the build, as `grade:` is), where its set
 is not what the place sounds like: Thorin's tomb deep under the Mountain is a cave, while the
-Mountain's slopes are windy (#306).
+Mountain's slopes are windy (#306). Where one scene goes from one sound to another, `scape:` is a
+list of `{ t, scape }` instead, held at the first and last and faded evenly between, as `light` is:
+*The Auction at Bag End* is out of doors until the firelight comes in, then the hall by its hearth
+(#493; `scapeAt`).
 
 A place nobody has listened for gets **silence**, the way an ungraded place gets `plain` light.
 That is a real answer and not a gap: the cosmos events have no place and make no sound, because

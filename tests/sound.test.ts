@@ -1,10 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import type { SoundKey, Track } from '../src/data/types';
 import { LIGHTS, mixLights } from '../src/scene/lighting';
-import { DUCK, heard, scapeFor, SCAPES, SILENCE } from '../src/sound/scape';
+import { DUCK, heard, scapeAt, scapeFor, SCAPES, SILENCE } from '../src/sound/scape';
 import { authored, cuesBetween, footsteps, MAX_SPAN, RUN_CYCLE, stepGain, WALK_CYCLE, type Walker } from '../src/sound/cues';
 
 const pace = (action: string, height: number) => ({ walk: 0.8, run: 2.0 }[action as 'walk' | 'run'] ?? 0) * height;
+
+describe('scapeAt', () => {
+  const keys = [{ t: 0.2, scape: 'shire' }, { t: 0.6, scape: 'hall' }];
+
+  it('holds the first and last keys and fades between them', () => {
+    expect(scapeAt('bag-end', keys, 0)).toEqual(SCAPES.shire);
+    expect(scapeAt('bag-end', keys, 0.9)).toEqual(SCAPES.hall);
+    expect(scapeAt('bag-end', keys, 0.4).fire).toBeCloseTo(SCAPES.hall!.fire / 2, 6);
+    expect(scapeAt('bag-end', keys, 0.4).birds).toBeCloseTo((SCAPES.shire!.birds + SCAPES.hall!.birds) / 2, 6);
+  });
+
+  it('is what scapeFor says where there is one name, or none', () => {
+    expect(scapeAt('erebor', 'cave', 0.5)).toBe(SCAPES.cave);
+    expect(scapeAt('erebor', undefined, 0.5)).toBe(SCAPES.mountain);
+  });
+});
 
 describe('scapeFor', () => {
   it('takes the scape a staging names over its place’s', () => {
