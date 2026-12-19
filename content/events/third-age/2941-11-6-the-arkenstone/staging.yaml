@@ -137,17 +137,17 @@ tracks:
       - { t: 0.1871, x: 0.95, z: -6.4, action: idle, look: { x: 0.2, z: -2.0 }, thought: { en: "Thorin will give them nothing. And I am keeping a secret.", es: "Thorin no les dará nada. Y yo guardo un secreto." } }
       - { t: 0.24, x: 0.95, z: -6.4, action: idle, look: { x: 0.2, z: -2.0 }, thought: { en: "The Heart of the Mountain. It could stop a war.", es: "El Corazón de la Montaña. Podría evitar una guerra." } }
       - { t: 0.34, x: 0.95, z: -6.4, action: idle, unseen: true, thought: { en: "Ring on, rope down, and not a sound.", es: "Anillo puesto, cuerda abajo, y ni un ruido." } }
-      - { t: 0.346, x: 0.95, z: -6.4, action: idle, unseen: true }
-      - { t: 0.361, x: 0.7, z: -5.2, action: walk, unseen: true }
-      - { t: 0.386, x: 0.3, z: -3.2, action: walk, unseen: true }
-      - { t: 0.399, x: -0.1, z: -2.2, action: walk, unseen: true }
-      - { t: 0.3991, x: -0.1, z: -2.2, action: idle, unseen: true, look: { x: -0.75, z: -1.5 } }
-      - { t: 0.401, x: -0.1, z: -2.2, action: idle, unseen: false, look: { x: -0.75, z: -1.5 } }
-      - { t: 0.404, x: -0.1, z: -2.2, action: talk, look: { x: -0.75, z: -1.5 }, thought: { en: "It is only me, the hobbit. Take me to Bard.", es: "Soy yo, el hobbit. Llevadme ante Bardo." } }
-      - { t: 0.436, x: -0.1, z: -2.2, action: idle }
-      - { t: 0.4475, x: -0.45, z: -1.4, action: walk }
-      - { t: 0.4679, x: -0.35, z: 0.15, action: walk }
-      - { t: 0.4845, x: -0.75, z: 1.35, action: walk }
+      - { t: 0.356, x: 0.95, z: -6.4, action: idle, unseen: true }
+      - { t: 0.3704, x: 0.7, z: -5.2, action: walk, unseen: true }
+      - { t: 0.3945, x: 0.3, z: -3.2, action: walk, unseen: true }
+      - { t: 0.4071, x: -0.1, z: -2.2, action: walk, unseen: true }
+      - { t: 0.4072, x: -0.1, z: -2.2, action: idle, unseen: true, look: { x: -0.75, z: -1.5 } }
+      - { t: 0.409, x: -0.1, z: -2.2, action: idle, unseen: false, look: { x: -0.75, z: -1.5 } }
+      - { t: 0.412, x: -0.1, z: -2.2, action: talk, look: { x: -0.75, z: -1.5 }, thought: { en: "It is only me, the hobbit. Take me to Bard.", es: "Soy yo, el hobbit. Llevadme ante Bardo." } }
+      - { t: 0.441, x: -0.1, z: -2.2, action: idle }
+      - { t: 0.4515, x: -0.45, z: -1.4, action: walk }
+      - { t: 0.4703, x: -0.35, z: 0.15, action: walk }
+      - { t: 0.4856, x: -0.75, z: 1.35, action: walk }
       - { t: 0.4995, x: -1.82, z: 1.75, action: walk }
       - { t: 0.4996, x: -1.82, z: 1.75, action: idle, look: { x: -2.3, z: 1.7 } }
       - { t: 0.505, x: -1.82, z: 1.75, action: idle, look: { x: -2.3, z: 1.7 }, thought: { en: "Take it. With this, perhaps there will be no battle.", es: "Tomadla. Con ella, quizá no haya batalla." } }

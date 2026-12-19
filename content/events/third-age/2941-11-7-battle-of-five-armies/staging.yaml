@@ -335,9 +335,9 @@ tracks:
       - { t: 0.7862, x: -1.55, z: -0.8, action: idle }
       - { t: 0.7927, x: -1.55, z: -0.8, action: idle }
       - { t: 0.8138, x: -4.25, z: -1.4, action: run }
-      - { t: 0.8143, x: -4.25, z: -1.4, action: idle, look: { x: -5.3, z: -1.1 } }
-      - { t: 0.8158, x: -4.25, z: -1.4, action: fight, once: true, look: { x: -5.3, z: -1.1 } }
-      - { t: 0.8438, x: -4.25, z: -1.4, action: idle, look: { x: -5.3, z: -1.1 } }
+      - { t: 0.8143, x: -4.25, z: -1.4, action: idle, look: { x: -5.35, z: -0.85 } }
+      - { t: 0.8158, x: -4.25, z: -1.4, action: fight, once: true, look: { x: -5.35, z: -0.85 } }
+      - { t: 0.8438, x: -4.25, z: -1.4, action: idle, look: { x: -5.35, z: -0.85 } }
   - characterId: dain
     keyframes:
       - { t: 0, x: 2.4, z: 3, action: idle, look: { x: -6, z: -3 }, thought: { en: "My cousin has shut himself in. I will not leave him alone.", es: "Mi primo se ha encerrado. No lo dejaré solo." } }
@@ -414,10 +414,10 @@ tracks:
       - { t: 0.13, x: -12, z: -7, action: idle }
       - { t: 0.215, x: -6.3, z: -3.4, action: idle, thought: { en: "Fall on them! The Mountain is ours!", es: "¡A por ellos! ¡La Montaña será nuestra!" } }
       - { t: 0.4355, x: -6.3, z: -3.4, action: idle }
-      - { t: 0.4575, x: -6, z: -1.6, action: idle }
-      - { t: 0.467, x: -5.3, z: -1.1, action: fight, thought: { en: "Break their line!", es: "¡Romped su línea!" } }
-      - { t: 0.8288, x: -5.3, z: -1.1, action: fight }
-      - { t: 0.8328, x: -5.66, z: -1.15, action: lie, look: { x: -7, z: 0.19 }, thought: { en: "A bear... a huge bear...", es: "Un oso... un oso enorme..." } }
+      - { t: 0.4575, x: -6, z: -1.45, action: idle }
+      - { t: 0.467, x: -5.35, z: -0.85, action: fight, thought: { en: "Break their line!", es: "¡Romped su línea!" } }
+      - { t: 0.8288, x: -5.35, z: -0.85, action: fight }
+      - { t: 0.8328, x: -5.6, z: -1.15, action: lie, look: { x: -7, z: 0.19 }, thought: { en: "A bear... a huge bear...", es: "Un oso... un oso enorme..." } }
   - characterId: lord-of-the-eagles
     keyframes:
       - { t: 0, x: -12, z: 5, action: idle }
@@ -491,9 +491,10 @@ armies:
       - { t: 0.56, x: -3.6, z: -2.65, action: fight }
       - { t: 0.6, x: -3.6, z: -2.2, action: walk }
       - { t: 0.645, x: -2.6, z: -2.4, action: run }
-      - { t: 0.723, x: -2.6, z: -2.4, action: fight }
-      - { t: 0.743, x: -5.85, z: -4.25, action: run }
-      - { t: 0.752, x: -5.75, z: -4.2, action: walk }
+      # they hold until the bear is seen, and only then run from him (#313)
+      - { t: 0.742, x: -2.6, z: -2.4, action: fight }
+      - { t: 0.762, x: -5.85, z: -4.25, action: run }
+      - { t: 0.771, x: -5.75, z: -4.2, action: walk }
       - { t: 0.833, x: -5.75, z: -4.2, action: fight }
       - { t: 0.882, x: -12, z: -6.5, action: run }
   - faction: wargs

@@ -189,7 +189,8 @@ describe('Thorin is laid to rest, passage by passage', () => {
     const let_go = released();
     expect(let_go).toBeGreaterThan(0.05);
     for (const t of during(0, let_go - 0.001).filter((_, i) => i % 6 === 0)) {
-      const poles = drawn('thorin', t).all.filter((v) => BIER.test(v.bone)).map((v) => v.p);
+      // the pole on the camera's side: a hand on the far one only left this one carrying itself (#313)
+      const poles = drawn('thorin', t).all.filter((v) => BIER.test(v.bone) && v.p.z > at('thorin', t).z + 0.1).map((v) => v.p);
       expect(poles.length, 'a bier to hold').toBeGreaterThan(20);
       for (const [id, hand] of [['gloin', /^hand\.?L$/], ['oin', /^hand\.?R$/]] as const) {
         const grip = drawn(id, t).all.filter((v) => hand.test(v.bone));
@@ -479,6 +480,27 @@ describe('Thorin is laid to rest, seen', () => {
     }
     expect([...worst.values()]).toEqual([]);
   });
+
+  // Óin stood straight in front of him as he waited, and his legs were behind the dwarf (#313).
+  it('has nobody cover the Elvenking’s legs while he waits with the sword', () => {
+    const worst: string[] = [];
+    for (const t of during(passage('stone'), passage('sword')).filter((_, i) => i % 30 === 0)) {
+      const elf = at('thranduil', t);
+      if (elf.moving) continue;
+      const legs = drawn('thranduil', t).all.filter((v) => /^(thigh|shin|foot)/.test(v.bone)).filter((_, i) => i % 12 === 0).map((v) => v.p);
+      expect(legs.length).toBeGreaterThan(20);
+      for (const k of scene.tracks) {
+        const o = at(k.characterId, t);
+        // only somebody nearer the camera and close to the line to him can be in the way
+        const near = (o.x + o.z) - (elf.x + elf.z), aside = Math.abs((o.x - o.z) - (elf.x - elf.z)) / Math.SQRT2;
+        if (k.characterId === 'thorin' || k.characterId === 'thranduil' || near < 0 || near > 3 || aside > 0.8) continue;
+        const them = drawn(k.characterId, t).mesh;
+        const covered = legs.filter((p) => hidden(p, [them])).length / legs.length;
+        if (covered > 0.05) worst.push(`t=${t.toFixed(3)}: ${k.characterId} covers ${(covered * 100).toFixed(0)}% of them`);
+      }
+    }
+    expect(worst).toEqual([]);
+  }, 60_000);
 
   // What each passage names, at its own `t` and at the moments it is told.
   const HELD: [number, string[]][] = [
