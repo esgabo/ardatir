@@ -96,6 +96,15 @@ export function modelAt(track: Track, t: number): string | undefined {
  */
 const mounts = (a: Keyframe | undefined, b: Keyframe | undefined) => !a?.mounted && !!b?.mounted;
 
+/**
+ * Does the figure catch hold of something between these two keyframes (`hang`)? As with mounting,
+ * nobody glides there: they stay as they are until the `hang` keyframe, and from that instant hang.
+ */
+const grabs = (a: Keyframe | undefined, b: Keyframe | undefined) => a?.action !== 'hang' && b?.action === 'hang';
+
+/** Is there no way between these two keyframes, only the instant of the second one? */
+const cuts = (a: Keyframe | undefined, b: Keyframe | undefined) => mounts(a, b) || grabs(a, b);
+
 export function samplePose(track: Track, t: number): Pose {
   const ks = track.keyframes;
   if (ks.length === 0) return { x: 0, z: 0, y: 0, heading: 0, action: 'idle', moving: false };
@@ -104,7 +113,7 @@ export function samplePose(track: Track, t: number): Pose {
   while (i < ks.length - 1 && ks[i + 1].t <= t) i++;
   const a = ks[i];
   const next = ks[Math.min(i + 1, ks.length - 1)];
-  const b = mounts(a, next) ? a : next;
+  const b = cuts(a, next) ? a : next;
 
   const span = b.t - a.t;
   const u = span > 0 ? Math.min(Math.max((t - a.t) / span, 0), 1) : 0;
@@ -113,15 +122,15 @@ export function samplePose(track: Track, t: number): Pose {
   const ay = a.y ?? 0, by = b.y ?? 0;
   const y = ay + (by - ay) * u;
   const dx = b.x - a.x, dz = b.z - a.z;
-  // A move flies if the keyframe it is going to says so. Nobody walks seated or laid out, so one
-  // who sits, or lies (a body borne to its tomb), at both ends is carried. Either leaves the
-  // ground, and can go straight up.
+  // A move flies if the keyframe it is going to says so. Nobody walks seated, laid out or hanging,
+  // so one who sits, lies (a body borne to its tomb) or hangs at both ends is carried. Either
+  // leaves the ground, and can go straight up.
   const mounted = !!a.mounted;
   // A `fight` come to through the air is flown there too, breathing.
   const breathes = b !== a && flownFight(ks, i + 1);
   // A rider on a beast that flies takes the beast's line (the build says which moves: `flown`).
   const flies = b !== a && (b.action === 'fly' || breathes || (mounted && !!b.mounted && !!b.flown));
-  const carried = b !== a && (a.action === 'sit' || a.action === 'lie') && b.action === a.action && !mounted;
+  const carried = b !== a && (a.action === 'sit' || a.action === 'lie' || a.action === 'hang') && b.action === a.action && !mounted;
   const moving = span > 0 && u < 1 && (Math.hypot(dx, dz) > 1e-3 || ((flies || carried) && Math.abs(by - ay) > 1e-3));
 
   let thought: LocalizedText | undefined;
@@ -136,7 +145,7 @@ export function samplePose(track: Track, t: number): Pose {
     heading: Math.atan2(dx, dz),
     action,
     // (One spread for both: the build samples this millions of times.)
-    ...mounted ? { aloft: true, mounted } : inFlight(action) || (action === 'sit' && riding(ks, i)) || (action === 'lie' && moving) ? { aloft: true } : {},
+    ...mounted ? { aloft: true, mounted } : inFlight(action) || action === 'hang' || (action === 'sit' && riding(ks, i)) || (action === 'lie' && moving) ? { aloft: true } : {},
     thought,
     moving,
     ...moving && (flies || carried) ? { flight: { ax: a.x, ay, az: a.z, bx: b.x, by, bz: b.z, u } } : {},
@@ -197,7 +206,7 @@ export function aloftDismounts(tracks: readonly Track[]): AloftDismount[] {
     for (let k = 0; k < ks.length - 1; k++) {
       const from = ks[k], to = ks[k + 1];
       // A way down: it goes somewhere from above the ground, neither flying nor still riding.
-      if (!goes(from, to) || !((from.y ?? 0) > 0) || to.action === 'fly' || flownFight(ks, k + 1) || ((from.action === 'sit' || from.action === 'lie') && to.action === from.action)) continue;
+      if (!goes(from, to) || !((from.y ?? 0) > 0) || to.action === 'fly' || to.action === 'hang' || flownFight(ks, k + 1) || ((from.action === 'sit' || from.action === 'lie') && to.action === from.action)) continue;
       // The seat they got up from: this keyframe, or an earlier one if they have only stood since.
       let seat = k;
       while (seat > 0 && ks[seat].action !== 'sit' && !goes(ks[seat - 1], ks[seat])) seat--;
@@ -234,7 +243,7 @@ function segmentAt(track: Track, t: number): number {
 /** Does the segment from keyframe k to k + 1 move the figure? */
 function moves(track: Track, k: number): boolean {
   const a = track.keyframes[k], b = track.keyframes[k + 1];
-  return !!b && b.t > a.t && !mounts(a, b) && Math.hypot(b.x - a.x, b.z - a.z) > 1e-3;
+  return !!b && b.t > a.t && !cuts(a, b) && Math.hypot(b.x - a.x, b.z - a.z) > 1e-3;
 }
 
 export interface ActionMix {
@@ -263,7 +272,7 @@ export function actionMix(track: Track, t: number, eventSeconds: number, fade = 
   // Done once: the clip fits the way to the next keyframe, whatever the clock makes of it.
   const now = { action, ...ks[i].once && ks[i + 1] && t >= start ? { through: (t - start) / (ks[i + 1].t - start) } : {} };
   if (start <= 0 || t < start) return { ...now, w: 1 };
-  if (mounts(ks[i - 1], ks[i])) return { action, w: 1 }; // on its back at once, sitting
+  if (cuts(ks[i - 1], ks[i])) return { action, w: 1 }; // on its back at once, or holding on
   const previous = samplePose(track, start - 1e-9).action;
   const u = ((t - start) * eventSeconds) / fade;
   if (previous === action || u >= 1) return { ...now, w: 1 };
@@ -287,6 +296,8 @@ function turnBetween(a: number, b: number): number {
  * to get there: facing away from the look (or turned at most a quarter to do so) it tips back
  * onto it; facing toward it, it turns to the look and falls forward, `ahead`
  * (src/scene/sleep.ts rolls it onto its back on the way down). Carried, it keeps the way it lay.
+ * One hanging on (`hang`) keeps the way it looked too: whoever holds on need not face the way
+ * they are borne.
  */
 export function facingAt(track: Track, t: number, eventSeconds: number, turn = TURN_SECONDS): { heading: number; ahead: boolean } {
   const ks = track.keyframes;
@@ -318,14 +329,14 @@ export function facingAt(track: Track, t: number, eventSeconds: number, turn = T
     // not; a move from the same keyframe then takes the heading back.
     if (k > 0 && look && Math.hypot(look.x - x, look.z - z) > 1e-3) {
       const toward = Math.atan2(look.x - x, look.z - z);
-      if (mounts(ks[k - 1], ks[k])) { from = to = toward; since = -Infinity; } // up, facing the beast's way
+      if (cuts(ks[k - 1], ks[k])) { from = to = toward; since = -Infinity; } // up, facing the beast's way, or the carrier's
       else if (action !== 'lie') turnTo(toward, now);
       else {
         if (!down) ahead = Math.abs(turnBetween(at(now), toward)) < Math.PI / 2 - 1e-6;
         turnTo(ahead ? toward : toward + Math.PI, now);
       }
     }
-    const carried = action === 'lie' && ks[k + 1]?.action === 'lie';
+    const carried = (action === 'lie' || action === 'hang') && ks[k + 1]?.action === action;
     if (k < ks.length - 1 && moves(track, k) && !carried) turnTo(Math.atan2(ks[k + 1].x - x, ks[k + 1].z - z), now);
   }
   return { heading: at(t), ahead };

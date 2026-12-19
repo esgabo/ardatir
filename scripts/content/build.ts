@@ -880,8 +880,10 @@ export function buildContent(contentDir: string): BuildResult {
         const up = (j: number) => kfs[j]?.action === 'fly' || flownFight(kfs, j);
         // Tipped over on the ground it would be through it.
         if ((to.bank || to.pitch) && !up(kfs.length - 1)) R.error(sf, `${what}: \`bank\` and \`pitch\` are for a figure in the air: a "fly" keyframe, or a "fight" one come to from it`);
-        if (up(kfs.length - 2) && (from!.y ?? 0) > 0 && !up(kfs.length - 1) && Math.hypot(to.x - from!.x, to.z - from!.z) > 1e-3) {
-          R.error(sf, `${what}: walks or runs down from the air; a move leaving a "fly" keyframe (or a "fight" one in the air) above the ground ends on one (land with a "fly" keyframe where it comes down)`);
+        // One holding on (`hang`) is up there as surely as a flier, and lets go the same way.
+        const held = (j: number) => up(j) || kfs[j]?.action === 'hang';
+        if (held(kfs.length - 2) && (from!.y ?? 0) > 0 && !held(kfs.length - 1) && Math.hypot(to.x - from!.x, to.z - from!.z) > 1e-3) {
+          R.error(sf, `${what}: walks or runs down from the air; a move leaving a "fly" keyframe (or a "fight" one in the air, or a "hang") above the ground ends on one (land with a "fly" keyframe where it comes down)`);
         }
         // A "fight" where a flight ended reads like a blow struck on a perch, but stays on the wing.
         if (from?.action === 'fly' && flownFight(kfs, kfs.length - 1) && Math.hypot(to.x - from.x, to.z - from.z, to.y! - (from.y ?? 0)) <= 1e-3) {

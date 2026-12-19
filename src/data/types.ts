@@ -515,7 +515,8 @@ export interface Keyframe {
   /**
    * What the figure does from here. A figure moving between keyframes walks, or runs or flies if
    * the keyframe it is going to says `run` or `fly`; seated at both ends it is carried, and stays
-   * seated (a dwarf on an eagle's back).
+   * seated (a dwarf on an eagle's back). `hang` is one holding on under what carries them (Bilbo
+   * from Dori's legs): caught hold of in an instant, at that keyframe, and carried from there.
    */
   action?: (typeof TRACK_ACTIONS)[number];
   /**
@@ -551,7 +552,7 @@ export interface Keyframe {
 }
 
 /** Every action a character's keyframe may name; the build rejects any other. */
-export const TRACK_ACTIONS = ['idle', 'walk', 'run', 'fly', 'fight', 'talk', 'hide', 'sit', 'play', 'sleep', 'lie'] as const;
+export const TRACK_ACTIONS = ['idle', 'walk', 'run', 'fly', 'fight', 'talk', 'hide', 'sit', 'play', 'sleep', 'lie', 'hang'] as const;
 
 /**
  * What a figure is seen to do: a keyframe's action, or `fly-fire`, which no staging writes. It is

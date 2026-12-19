@@ -19,6 +19,7 @@ const FALLBACK: Record<Action, Action[]> = {
   play: ['sit', 'idle'],
   sleep: ['idle'], // held still and laid down by the diorama (sleep.ts)
   lie: ['idle'], // as sleep
+  hang: ['idle'],
 };
 
 /** The clip a model plays for `action`: its own, a fallback, or none (the placeholder's motion stays). */
