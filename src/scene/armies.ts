@@ -81,7 +81,8 @@ export interface Figure {
 
 export interface Armies {
   group: THREE.Group;
-  update(t: number, ambient: number): void;
+  /** `dim`: how far the sun has gone (`dimness`), for the coats that give a little light back. */
+  update(t: number, ambient: number, dim?: number): void;
   /** Draw the people, once their file has arrived (creatures and sleepers are drawn at once). */
   dress(bodies: ReadonlyMap<CrowdModel, CrowdBody>): void;
   /** The figures of army `n`. */
@@ -542,7 +543,11 @@ export function createArmies(
         },
       }));
     },
-    update(t, ambient) {
+    update(t, ambient, dim = 0) {
+      for (const mesh of group.children) {
+        const body = mesh.userData.body as CrowdBody | undefined;
+        if (body?.lift) ((mesh as THREE.InstancedMesh).material as THREE.Material).userData.uLift.value = body.lift * dim;
+      }
       for (const b of built) {
         const s = sampleArmy(b.army, t, b.headings);
         const cos = Math.cos(s.heading), sin = Math.sin(s.heading);
