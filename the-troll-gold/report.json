@@ -1,0 +1,1027 @@
+{
+ "site": "https://esgabo.github.io/ardatir/",
+ "errors": [],
+ "recordings": [],
+ "shots": {
+  "1280x800-en-high-t0.jpg": {
+   "t": 0,
+   "caption": "Press play to begin",
+   "box": {
+    "l": 298,
+    "t": 645,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_14.jpg": {
+   "t": 0.14,
+   "caption": "Leaving Rivendell, Bilbo and Gandalf rode west along the road, through country that had been wet and wild a year before.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_202.jpg": {
+   "t": 0.202,
+   "caption": "They came to the place where the trolls had caught them. The three still stood there, stone from head to foot, with birds perching on their heads.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_32.jpg": {
+   "t": 0.32,
+   "caption": "They came to the place where the trolls had caught them. The three still stood there, stone from head to foot, with birds perching on their heads.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_416.jpg": {
+   "t": 0.416,
+   "caption": "Nearby, the company had buried the gold from the trolls' cave, on their way out. Now the two travellers dug it up again, still safe in its hiding place.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_502.jpg": {
+   "t": 0.502,
+   "caption": "Nearby, the company had buried the gold from the trolls' cave, on their way out. Now the two travellers dug it up again, still safe in its hiding place.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_534.jpg": {
+   "t": 0.534,
+   "caption": "Nearby, the company had buried the gold from the trolls' cave, on their way out. Now the two travellers dug it up again, still safe in its hiding place.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_59.jpg": {
+   "t": 0.59,
+   "caption": "Nearby, the company had buried the gold from the trolls' cave, on their way out. Now the two travellers dug it up again, still safe in its hiding place.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_632.jpg": {
+   "t": 0.632,
+   "caption": "Bilbo wanted Gandalf to keep it all. The wizard would only take half, and told Bilbo that a hobbit coming home might be glad of some gold.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_668.jpg": {
+   "t": 0.668,
+   "caption": "Bilbo wanted Gandalf to keep it all. The wizard would only take half, and told Bilbo that a hobbit coming home might be glad of some gold.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_701.jpg": {
+   "t": 0.701,
+   "caption": "Bilbo wanted Gandalf to keep it all. The wizard would only take half, and told Bilbo that a hobbit coming home might be glad of some gold.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_744.jpg": {
+   "t": 0.744,
+   "caption": "Bilbo wanted Gandalf to keep it all. The wizard would only take half, and told Bilbo that a hobbit coming home might be glad of some gold.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_875.jpg": {
+   "t": 0.875,
+   "caption": "They loaded the gold onto the ponies and rode on, toward the Shire.",
+   "box": {
+    "l": 298,
+    "t": 645,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_892.jpg": {
+   "t": 0.892,
+   "caption": "They loaded the gold onto the ponies and rode on, toward the Shire.",
+   "box": {
+    "l": 298,
+    "t": 645,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_94.jpg": {
+   "t": 0.94,
+   "caption": "They loaded the gold onto the ponies and rode on, toward the Shire.",
+   "box": {
+    "l": 298,
+    "t": 645,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t1.jpg": {
+   "t": 1,
+   "caption": "They loaded the gold onto the ponies and rode on, toward the Shire.",
+   "box": {
+    "l": 298,
+    "t": 645,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0.jpg": {
+   "t": 0,
+   "caption": "Pulsa reproducir para comenzar",
+   "box": {
+    "l": 298,
+    "t": 645,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_14.jpg": {
+   "t": 0.14,
+   "caption": "Al dejar Rivendel, Bilbo y Gandalf cabalgaron hacia el oeste por el camino, a través de unas tierras que un año antes habían estado empapadas y salvajes.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_202.jpg": {
+   "t": 0.202,
+   "caption": "Llegaron al lugar donde los trolls los habían atrapado. Los tres seguían allí, de piedra de los pies a la cabeza, con pájaros posados encima.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_32.jpg": {
+   "t": 0.32,
+   "caption": "Llegaron al lugar donde los trolls los habían atrapado. Los tres seguían allí, de piedra de los pies a la cabeza, con pájaros posados encima.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_416.jpg": {
+   "t": 0.416,
+   "caption": "Cerca de allí, la compañía había enterrado el oro de la cueva de los trolls cuando iba de camino. Ahora los dos viajeros volvieron a desenterrarlo, todavía a salvo en su escondite.",
+   "box": {
+    "l": 298,
+    "t": 584,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_502.jpg": {
+   "t": 0.502,
+   "caption": "Cerca de allí, la compañía había enterrado el oro de la cueva de los trolls cuando iba de camino. Ahora los dos viajeros volvieron a desenterrarlo, todavía a salvo en su escondite.",
+   "box": {
+    "l": 298,
+    "t": 584,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_534.jpg": {
+   "t": 0.534,
+   "caption": "Cerca de allí, la compañía había enterrado el oro de la cueva de los trolls cuando iba de camino. Ahora los dos viajeros volvieron a desenterrarlo, todavía a salvo en su escondite.",
+   "box": {
+    "l": 298,
+    "t": 584,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_59.jpg": {
+   "t": 0.59,
+   "caption": "Cerca de allí, la compañía había enterrado el oro de la cueva de los trolls cuando iba de camino. Ahora los dos viajeros volvieron a desenterrarlo, todavía a salvo en su escondite.",
+   "box": {
+    "l": 298,
+    "t": 584,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_632.jpg": {
+   "t": 0.632,
+   "caption": "Bilbo quería que Gandalf se lo quedara todo. El mago solo aceptó la mitad, y le dijo a Bilbo que a un hobbit que vuelve a casa quizá le venga bien algo de oro.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_668.jpg": {
+   "t": 0.668,
+   "caption": "Bilbo quería que Gandalf se lo quedara todo. El mago solo aceptó la mitad, y le dijo a Bilbo que a un hobbit que vuelve a casa quizá le venga bien algo de oro.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_701.jpg": {
+   "t": 0.701,
+   "caption": "Bilbo quería que Gandalf se lo quedara todo. El mago solo aceptó la mitad, y le dijo a Bilbo que a un hobbit que vuelve a casa quizá le venga bien algo de oro.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_744.jpg": {
+   "t": 0.744,
+   "caption": "Bilbo quería que Gandalf se lo quedara todo. El mago solo aceptó la mitad, y le dijo a Bilbo que a un hobbit que vuelve a casa quizá le venga bien algo de oro.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_875.jpg": {
+   "t": 0.875,
+   "caption": "Cargaron el oro en los poneys y siguieron cabalgando hacia la Comarca.",
+   "box": {
+    "l": 298,
+    "t": 645,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_892.jpg": {
+   "t": 0.892,
+   "caption": "Cargaron el oro en los poneys y siguieron cabalgando hacia la Comarca.",
+   "box": {
+    "l": 298,
+    "t": 645,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_94.jpg": {
+   "t": 0.94,
+   "caption": "Cargaron el oro en los poneys y siguieron cabalgando hacia la Comarca.",
+   "box": {
+    "l": 298,
+    "t": 645,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t1.jpg": {
+   "t": 1,
+   "caption": "Cargaron el oro en los poneys y siguieron cabalgando hacia la Comarca.",
+   "box": {
+    "l": 298,
+    "t": 645,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-low-t0.jpg": {
+   "t": 0,
+   "caption": "Press play to begin",
+   "box": {
+    "l": 298,
+    "t": 645,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-low-t0_701.jpg": {
+   "t": 0.701,
+   "caption": "Bilbo wanted Gandalf to keep it all. The wizard would only take half, and told Bilbo that a hobbit coming home might be glad of some gold.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0.jpg": {
+   "t": 0,
+   "caption": "Press play to begin",
+   "box": {
+    "l": 12,
+    "t": 660,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_14.jpg": {
+   "t": 0.14,
+   "caption": "Leaving Rivendell, Bilbo and Gandalf rode west along the road, through country that had been wet and wild a year before.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_202.jpg": {
+   "t": 0.202,
+   "caption": "They came to the place where the trolls had caught them. The three still stood there, stone from head to foot, with birds perching on their heads.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_32.jpg": {
+   "t": 0.32,
+   "caption": "They came to the place where the trolls had caught them. The three still stood there, stone from head to foot, with birds perching on their heads.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_416.jpg": {
+   "t": 0.416,
+   "caption": "Nearby, the company had buried the gold from the trolls' cave, on their way out. Now the two travellers dug it up again, still safe in its hiding place.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_502.jpg": {
+   "t": 0.502,
+   "caption": "Nearby, the company had buried the gold from the trolls' cave, on their way out. Now the two travellers dug it up again, still safe in its hiding place.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_534.jpg": {
+   "t": 0.534,
+   "caption": "Nearby, the company had buried the gold from the trolls' cave, on their way out. Now the two travellers dug it up again, still safe in its hiding place.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_59.jpg": {
+   "t": 0.59,
+   "caption": "Nearby, the company had buried the gold from the trolls' cave, on their way out. Now the two travellers dug it up again, still safe in its hiding place.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_632.jpg": {
+   "t": 0.632,
+   "caption": "Bilbo wanted Gandalf to keep it all. The wizard would only take half, and told Bilbo that a hobbit coming home might be glad of some gold.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_668.jpg": {
+   "t": 0.668,
+   "caption": "Bilbo wanted Gandalf to keep it all. The wizard would only take half, and told Bilbo that a hobbit coming home might be glad of some gold.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_701.jpg": {
+   "t": 0.701,
+   "caption": "Bilbo wanted Gandalf to keep it all. The wizard would only take half, and told Bilbo that a hobbit coming home might be glad of some gold.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_744.jpg": {
+   "t": 0.744,
+   "caption": "Bilbo wanted Gandalf to keep it all. The wizard would only take half, and told Bilbo that a hobbit coming home might be glad of some gold.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_875.jpg": {
+   "t": 0.875,
+   "caption": "They loaded the gold onto the ponies and rode on, toward the Shire.",
+   "box": {
+    "l": 12,
+    "t": 636,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_892.jpg": {
+   "t": 0.892,
+   "caption": "They loaded the gold onto the ponies and rode on, toward the Shire.",
+   "box": {
+    "l": 12,
+    "t": 636,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_94.jpg": {
+   "t": 0.94,
+   "caption": "They loaded the gold onto the ponies and rode on, toward the Shire.",
+   "box": {
+    "l": 12,
+    "t": 636,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t1.jpg": {
+   "t": 1,
+   "caption": "They loaded the gold onto the ponies and rode on, toward the Shire.",
+   "box": {
+    "l": 12,
+    "t": 636,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0.jpg": {
+   "t": 0,
+   "caption": "Pulsa reproducir para comenzar",
+   "box": {
+    "l": 12,
+    "t": 660,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_14.jpg": {
+   "t": 0.14,
+   "caption": "Al dejar Rivendel, Bilbo y Gandalf cabalgaron hacia el oeste por el camino, a través de unas tierras que un año antes habían estado empapadas y salvajes.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_202.jpg": {
+   "t": 0.202,
+   "caption": "Llegaron al lugar donde los trolls los habían atrapado. Los tres seguían allí, de piedra de los pies a la cabeza, con pájaros posados encima.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_32.jpg": {
+   "t": 0.32,
+   "caption": "Llegaron al lugar donde los trolls los habían atrapado. Los tres seguían allí, de piedra de los pies a la cabeza, con pájaros posados encima.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_416.jpg": {
+   "t": 0.416,
+   "caption": "Cerca de allí, la compañía había enterrado el oro de la cueva de los trolls cuando iba de camino. Ahora los dos viajeros volvieron a desenterrarlo, todavía a salvo en su escondite.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_502.jpg": {
+   "t": 0.502,
+   "caption": "Cerca de allí, la compañía había enterrado el oro de la cueva de los trolls cuando iba de camino. Ahora los dos viajeros volvieron a desenterrarlo, todavía a salvo en su escondite.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_534.jpg": {
+   "t": 0.534,
+   "caption": "Cerca de allí, la compañía había enterrado el oro de la cueva de los trolls cuando iba de camino. Ahora los dos viajeros volvieron a desenterrarlo, todavía a salvo en su escondite.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_59.jpg": {
+   "t": 0.59,
+   "caption": "Cerca de allí, la compañía había enterrado el oro de la cueva de los trolls cuando iba de camino. Ahora los dos viajeros volvieron a desenterrarlo, todavía a salvo en su escondite.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_632.jpg": {
+   "t": 0.632,
+   "caption": "Bilbo quería que Gandalf se lo quedara todo. El mago solo aceptó la mitad, y le dijo a Bilbo que a un hobbit que vuelve a casa quizá le venga bien algo de oro.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_668.jpg": {
+   "t": 0.668,
+   "caption": "Bilbo quería que Gandalf se lo quedara todo. El mago solo aceptó la mitad, y le dijo a Bilbo que a un hobbit que vuelve a casa quizá le venga bien algo de oro.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_701.jpg": {
+   "t": 0.701,
+   "caption": "Bilbo quería que Gandalf se lo quedara todo. El mago solo aceptó la mitad, y le dijo a Bilbo que a un hobbit que vuelve a casa quizá le venga bien algo de oro.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_744.jpg": {
+   "t": 0.744,
+   "caption": "Bilbo quería que Gandalf se lo quedara todo. El mago solo aceptó la mitad, y le dijo a Bilbo que a un hobbit que vuelve a casa quizá le venga bien algo de oro.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_875.jpg": {
+   "t": 0.875,
+   "caption": "Cargaron el oro en los poneys y siguieron cabalgando hacia la Comarca.",
+   "box": {
+    "l": 12,
+    "t": 636,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_892.jpg": {
+   "t": 0.892,
+   "caption": "Cargaron el oro en los poneys y siguieron cabalgando hacia la Comarca.",
+   "box": {
+    "l": 12,
+    "t": 636,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_94.jpg": {
+   "t": 0.94,
+   "caption": "Cargaron el oro en los poneys y siguieron cabalgando hacia la Comarca.",
+   "box": {
+    "l": 12,
+    "t": 636,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t1.jpg": {
+   "t": 1,
+   "caption": "Cargaron el oro en los poneys y siguieron cabalgando hacia la Comarca.",
+   "box": {
+    "l": 12,
+    "t": 636,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-low-t0.jpg": {
+   "t": 0,
+   "caption": "Press play to begin",
+   "box": {
+    "l": 12,
+    "t": 660,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-low-t0_701.jpg": {
+   "t": 0.701,
+   "caption": "Bilbo wanted Gandalf to keep it all. The wizard would only take half, and told Bilbo that a hobbit coming home might be glad of some gold.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  }
+ }
+}

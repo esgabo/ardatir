@@ -1,0 +1,1327 @@
+{
+ "site": "https://esgabo.github.io/ardatir/",
+ "errors": [],
+ "recordings": [],
+ "shots": {
+  "1280x800-en-high-t0.jpg": {
+   "t": 0,
+   "caption": "Press play to begin",
+   "box": {
+    "l": 298,
+    "t": 645,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_054.jpg": {
+   "t": 0.054,
+   "caption": "At last, more than a year after he had run out of his door, Bilbo saw his own Hill again. Gandalf looked at him and saw a hobbit greatly changed.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_14.jpg": {
+   "t": 0.14,
+   "caption": "At last, more than a year after he had run out of his door, Bilbo saw his own Hill again. Gandalf looked at him and saw a hobbit greatly changed.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_17.jpg": {
+   "t": 0.17,
+   "caption": "But at Bag End there was a crowd, and a notice on the gate. Bilbo had been gone so long that everyone thought him dead, and his belongings were being sold at auction.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_268.jpg": {
+   "t": 0.268,
+   "caption": "But at Bag End there was a crowd, and a notice on the gate. Bilbo had been gone so long that everyone thought him dead, and his belongings were being sold at auction.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_36.jpg": {
+   "t": 0.36,
+   "caption": "Most things had gone already. To get it over with, Bilbo paid to get back many of his own chairs and tables, and some of his silver spoons were never seen again.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_419.jpg": {
+   "t": 0.419,
+   "caption": "Most things had gone already. To get it over with, Bilbo paid to get back many of his own chairs and tables, and some of his silver spoons were never seen again.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_445.jpg": {
+   "t": 0.445,
+   "caption": "Most things had gone already. To get it over with, Bilbo paid to get back many of his own chairs and tables, and some of his silver spoons were never seen again.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_47.jpg": {
+   "t": 0.47,
+   "caption": "Most things had gone already. To get it over with, Bilbo paid to get back many of his own chairs and tables, and some of his silver spoons were never seen again.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_515.jpg": {
+   "t": 0.515,
+   "caption": "Most things had gone already. To get it over with, Bilbo paid to get back many of his own chairs and tables, and some of his silver spoons were never seen again.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_56.jpg": {
+   "t": 0.56,
+   "caption": "His cousins the Sackville-Bagginses, who had been measuring his rooms, were especially disappointed to see him alive.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_624.jpg": {
+   "t": 0.624,
+   "caption": "His cousins the Sackville-Bagginses, who had been measuring his rooms, were especially disappointed to see him alive.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_7.jpg": {
+   "t": 0.7,
+   "caption": "He had lost something else, too. His neighbours never again thought him quite respectable, and called him odd.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_766.jpg": {
+   "t": 0.766,
+   "caption": "He had lost something else, too. His neighbours never again thought him quite respectable, and called him odd.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_82.jpg": {
+   "t": 0.82,
+   "caption": "He had lost something else, too. His neighbours never again thought him quite respectable, and called him odd.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_84.jpg": {
+   "t": 0.84,
+   "caption": "Bilbo did not mind at all. His sword hung over the fireplace, elves and wizards came to visit, and he was content in his hobbit-hole ever after.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_883.jpg": {
+   "t": 0.883,
+   "caption": "Bilbo did not mind at all. His sword hung over the fireplace, elves and wizards came to visit, and he was content in his hobbit-hole ever after.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_89.jpg": {
+   "t": 0.89,
+   "caption": "Bilbo did not mind at all. His sword hung over the fireplace, elves and wizards came to visit, and he was content in his hobbit-hole ever after.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_905.jpg": {
+   "t": 0.905,
+   "caption": "Bilbo did not mind at all. His sword hung over the fireplace, elves and wizards came to visit, and he was content in his hobbit-hole ever after.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t0_935.jpg": {
+   "t": 0.935,
+   "caption": "Bilbo did not mind at all. His sword hung over the fireplace, elves and wizards came to visit, and he was content in his hobbit-hole ever after.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-high-t1.jpg": {
+   "t": 1,
+   "caption": "Bilbo did not mind at all. His sword hung over the fireplace, elves and wizards came to visit, and he was content in his hobbit-hole ever after.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0.jpg": {
+   "t": 0,
+   "caption": "Pulsa reproducir para comenzar",
+   "box": {
+    "l": 298,
+    "t": 645,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_054.jpg": {
+   "t": 0.054,
+   "caption": "Por fin, más de un año después de salir corriendo por su puerta, Bilbo volvió a ver su Colina. Gandalf lo miró y vio a un hobbit muy cambiado.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_14.jpg": {
+   "t": 0.14,
+   "caption": "Por fin, más de un año después de salir corriendo por su puerta, Bilbo volvió a ver su Colina. Gandalf lo miró y vio a un hobbit muy cambiado.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_17.jpg": {
+   "t": 0.17,
+   "caption": "Pero en Bolsón Cerrado había una multitud, y un cartel en la verja. Bilbo llevaba tanto tiempo fuera que todos lo daban por muerto, y sus pertenencias se estaban subastando.",
+   "box": {
+    "l": 298,
+    "t": 584,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_268.jpg": {
+   "t": 0.268,
+   "caption": "Pero en Bolsón Cerrado había una multitud, y un cartel en la verja. Bilbo llevaba tanto tiempo fuera que todos lo daban por muerto, y sus pertenencias se estaban subastando.",
+   "box": {
+    "l": 298,
+    "t": 584,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_36.jpg": {
+   "t": 0.36,
+   "caption": "Ya se había vendido casi todo. Para acabar cuanto antes, Bilbo pagó por recuperar muchas de sus propias sillas y mesas, y algunas de sus cucharas de plata no volvieron a aparecer.",
+   "box": {
+    "l": 298,
+    "t": 584,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_419.jpg": {
+   "t": 0.419,
+   "caption": "Ya se había vendido casi todo. Para acabar cuanto antes, Bilbo pagó por recuperar muchas de sus propias sillas y mesas, y algunas de sus cucharas de plata no volvieron a aparecer.",
+   "box": {
+    "l": 298,
+    "t": 584,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_445.jpg": {
+   "t": 0.445,
+   "caption": "Ya se había vendido casi todo. Para acabar cuanto antes, Bilbo pagó por recuperar muchas de sus propias sillas y mesas, y algunas de sus cucharas de plata no volvieron a aparecer.",
+   "box": {
+    "l": 298,
+    "t": 584,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_47.jpg": {
+   "t": 0.47,
+   "caption": "Ya se había vendido casi todo. Para acabar cuanto antes, Bilbo pagó por recuperar muchas de sus propias sillas y mesas, y algunas de sus cucharas de plata no volvieron a aparecer.",
+   "box": {
+    "l": 298,
+    "t": 584,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_515.jpg": {
+   "t": 0.515,
+   "caption": "Ya se había vendido casi todo. Para acabar cuanto antes, Bilbo pagó por recuperar muchas de sus propias sillas y mesas, y algunas de sus cucharas de plata no volvieron a aparecer.",
+   "box": {
+    "l": 298,
+    "t": 584,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_56.jpg": {
+   "t": 0.56,
+   "caption": "Sus primos los Sacovilla-Bolsón, que ya estaban midiendo sus habitaciones, se llevaron una especial decepción al verlo vivo.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_624.jpg": {
+   "t": 0.624,
+   "caption": "Sus primos los Sacovilla-Bolsón, que ya estaban midiendo sus habitaciones, se llevaron una especial decepción al verlo vivo.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_7.jpg": {
+   "t": 0.7,
+   "caption": "También había perdido otra cosa. Sus vecinos nunca volvieron a considerarlo del todo respetable, y lo tenían por raro.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_766.jpg": {
+   "t": 0.766,
+   "caption": "También había perdido otra cosa. Sus vecinos nunca volvieron a considerarlo del todo respetable, y lo tenían por raro.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_82.jpg": {
+   "t": 0.82,
+   "caption": "También había perdido otra cosa. Sus vecinos nunca volvieron a considerarlo del todo respetable, y lo tenían por raro.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_84.jpg": {
+   "t": 0.84,
+   "caption": "A Bilbo no le importó lo más mínimo. Su espada colgaba sobre la chimenea, elfos y magos venían a visitarlo, y vivió contento en su agujero-hobbit para siempre.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_883.jpg": {
+   "t": 0.883,
+   "caption": "A Bilbo no le importó lo más mínimo. Su espada colgaba sobre la chimenea, elfos y magos venían a visitarlo, y vivió contento en su agujero-hobbit para siempre.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_89.jpg": {
+   "t": 0.89,
+   "caption": "A Bilbo no le importó lo más mínimo. Su espada colgaba sobre la chimenea, elfos y magos venían a visitarlo, y vivió contento en su agujero-hobbit para siempre.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_905.jpg": {
+   "t": 0.905,
+   "caption": "A Bilbo no le importó lo más mínimo. Su espada colgaba sobre la chimenea, elfos y magos venían a visitarlo, y vivió contento en su agujero-hobbit para siempre.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t0_935.jpg": {
+   "t": 0.935,
+   "caption": "A Bilbo no le importó lo más mínimo. Su espada colgaba sobre la chimenea, elfos y magos venían a visitarlo, y vivió contento en su agujero-hobbit para siempre.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-es-high-t1.jpg": {
+   "t": 1,
+   "caption": "A Bilbo no le importó lo más mínimo. Su espada colgaba sobre la chimenea, elfos y magos venían a visitarlo, y vivió contento en su agujero-hobbit para siempre.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-low-t0.jpg": {
+   "t": 0,
+   "caption": "Press play to begin",
+   "box": {
+    "l": 298,
+    "t": 645,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "1280x800-en-low-t1.jpg": {
+   "t": 1,
+   "caption": "Bilbo did not mind at all. His sword hung over the fireplace, elves and wizards came to visit, and he was content in his hobbit-hole ever after.",
+   "box": {
+    "l": 298,
+    "t": 614,
+    "r": 1058,
+    "b": 696
+   },
+   "overlaps": [],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0.jpg": {
+   "t": 0,
+   "caption": "Press play to begin",
+   "box": {
+    "l": 12,
+    "t": 660,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_054.jpg": {
+   "t": 0.054,
+   "caption": "At last, more than a year after he had run out of his door, Bilbo saw his own Hill again. Gandalf looked at him and saw a hobbit greatly changed.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_14.jpg": {
+   "t": 0.14,
+   "caption": "At last, more than a year after he had run out of his door, Bilbo saw his own Hill again. Gandalf looked at him and saw a hobbit greatly changed.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_17.jpg": {
+   "t": 0.17,
+   "caption": "But at Bag End there was a crowd, and a notice on the gate. Bilbo had been gone so long that everyone thought him dead, and his belongings were being sold at auction.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_268.jpg": {
+   "t": 0.268,
+   "caption": "But at Bag End there was a crowd, and a notice on the gate. Bilbo had been gone so long that everyone thought him dead, and his belongings were being sold at auction.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_36.jpg": {
+   "t": 0.36,
+   "caption": "Most things had gone already. To get it over with, Bilbo paid to get back many of his own chairs and tables, and some of his silver spoons were never seen again.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_419.jpg": {
+   "t": 0.419,
+   "caption": "Most things had gone already. To get it over with, Bilbo paid to get back many of his own chairs and tables, and some of his silver spoons were never seen again.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_445.jpg": {
+   "t": 0.445,
+   "caption": "Most things had gone already. To get it over with, Bilbo paid to get back many of his own chairs and tables, and some of his silver spoons were never seen again.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_47.jpg": {
+   "t": 0.47,
+   "caption": "Most things had gone already. To get it over with, Bilbo paid to get back many of his own chairs and tables, and some of his silver spoons were never seen again.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_515.jpg": {
+   "t": 0.515,
+   "caption": "Most things had gone already. To get it over with, Bilbo paid to get back many of his own chairs and tables, and some of his silver spoons were never seen again.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_56.jpg": {
+   "t": 0.56,
+   "caption": "His cousins the Sackville-Bagginses, who had been measuring his rooms, were especially disappointed to see him alive.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_624.jpg": {
+   "t": 0.624,
+   "caption": "His cousins the Sackville-Bagginses, who had been measuring his rooms, were especially disappointed to see him alive.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_7.jpg": {
+   "t": 0.7,
+   "caption": "He had lost something else, too. His neighbours never again thought him quite respectable, and called him odd.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_766.jpg": {
+   "t": 0.766,
+   "caption": "He had lost something else, too. His neighbours never again thought him quite respectable, and called him odd.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_82.jpg": {
+   "t": 0.82,
+   "caption": "He had lost something else, too. His neighbours never again thought him quite respectable, and called him odd.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_84.jpg": {
+   "t": 0.84,
+   "caption": "Bilbo did not mind at all. His sword hung over the fireplace, elves and wizards came to visit, and he was content in his hobbit-hole ever after.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_883.jpg": {
+   "t": 0.883,
+   "caption": "Bilbo did not mind at all. His sword hung over the fireplace, elves and wizards came to visit, and he was content in his hobbit-hole ever after.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_89.jpg": {
+   "t": 0.89,
+   "caption": "Bilbo did not mind at all. His sword hung over the fireplace, elves and wizards came to visit, and he was content in his hobbit-hole ever after.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_905.jpg": {
+   "t": 0.905,
+   "caption": "Bilbo did not mind at all. His sword hung over the fireplace, elves and wizards came to visit, and he was content in his hobbit-hole ever after.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t0_935.jpg": {
+   "t": 0.935,
+   "caption": "Bilbo did not mind at all. His sword hung over the fireplace, elves and wizards came to visit, and he was content in his hobbit-hole ever after.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-high-t1.jpg": {
+   "t": 1,
+   "caption": "Bilbo did not mind at all. His sword hung over the fireplace, elves and wizards came to visit, and he was content in his hobbit-hole ever after.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0.jpg": {
+   "t": 0,
+   "caption": "Pulsa reproducir para comenzar",
+   "box": {
+    "l": 12,
+    "t": 660,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_054.jpg": {
+   "t": 0.054,
+   "caption": "Por fin, más de un año después de salir corriendo por su puerta, Bilbo volvió a ver su Colina. Gandalf lo miró y vio a un hobbit muy cambiado.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_14.jpg": {
+   "t": 0.14,
+   "caption": "Por fin, más de un año después de salir corriendo por su puerta, Bilbo volvió a ver su Colina. Gandalf lo miró y vio a un hobbit muy cambiado.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_17.jpg": {
+   "t": 0.17,
+   "caption": "Pero en Bolsón Cerrado había una multitud, y un cartel en la verja. Bilbo llevaba tanto tiempo fuera que todos lo daban por muerto, y sus pertenencias se estaban subastando.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_268.jpg": {
+   "t": 0.268,
+   "caption": "Pero en Bolsón Cerrado había una multitud, y un cartel en la verja. Bilbo llevaba tanto tiempo fuera que todos lo daban por muerto, y sus pertenencias se estaban subastando.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_36.jpg": {
+   "t": 0.36,
+   "caption": "Ya se había vendido casi todo. Para acabar cuanto antes, Bilbo pagó por recuperar muchas de sus propias sillas y mesas, y algunas de sus cucharas de plata no volvieron a aparecer.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_419.jpg": {
+   "t": 0.419,
+   "caption": "Ya se había vendido casi todo. Para acabar cuanto antes, Bilbo pagó por recuperar muchas de sus propias sillas y mesas, y algunas de sus cucharas de plata no volvieron a aparecer.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_445.jpg": {
+   "t": 0.445,
+   "caption": "Ya se había vendido casi todo. Para acabar cuanto antes, Bilbo pagó por recuperar muchas de sus propias sillas y mesas, y algunas de sus cucharas de plata no volvieron a aparecer.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_47.jpg": {
+   "t": 0.47,
+   "caption": "Ya se había vendido casi todo. Para acabar cuanto antes, Bilbo pagó por recuperar muchas de sus propias sillas y mesas, y algunas de sus cucharas de plata no volvieron a aparecer.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_515.jpg": {
+   "t": 0.515,
+   "caption": "Ya se había vendido casi todo. Para acabar cuanto antes, Bilbo pagó por recuperar muchas de sus propias sillas y mesas, y algunas de sus cucharas de plata no volvieron a aparecer.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_56.jpg": {
+   "t": 0.56,
+   "caption": "Sus primos los Sacovilla-Bolsón, que ya estaban midiendo sus habitaciones, se llevaron una especial decepción al verlo vivo.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_624.jpg": {
+   "t": 0.624,
+   "caption": "Sus primos los Sacovilla-Bolsón, que ya estaban midiendo sus habitaciones, se llevaron una especial decepción al verlo vivo.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_7.jpg": {
+   "t": 0.7,
+   "caption": "También había perdido otra cosa. Sus vecinos nunca volvieron a considerarlo del todo respetable, y lo tenían por raro.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_766.jpg": {
+   "t": 0.766,
+   "caption": "También había perdido otra cosa. Sus vecinos nunca volvieron a considerarlo del todo respetable, y lo tenían por raro.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_82.jpg": {
+   "t": 0.82,
+   "caption": "También había perdido otra cosa. Sus vecinos nunca volvieron a considerarlo del todo respetable, y lo tenían por raro.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_84.jpg": {
+   "t": 0.84,
+   "caption": "A Bilbo no le importó lo más mínimo. Su espada colgaba sobre la chimenea, elfos y magos venían a visitarlo, y vivió contento en su agujero-hobbit para siempre.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_883.jpg": {
+   "t": 0.883,
+   "caption": "A Bilbo no le importó lo más mínimo. Su espada colgaba sobre la chimenea, elfos y magos venían a visitarlo, y vivió contento en su agujero-hobbit para siempre.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_89.jpg": {
+   "t": 0.89,
+   "caption": "A Bilbo no le importó lo más mínimo. Su espada colgaba sobre la chimenea, elfos y magos venían a visitarlo, y vivió contento en su agujero-hobbit para siempre.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_905.jpg": {
+   "t": 0.905,
+   "caption": "A Bilbo no le importó lo más mínimo. Su espada colgaba sobre la chimenea, elfos y magos venían a visitarlo, y vivió contento en su agujero-hobbit para siempre.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t0_935.jpg": {
+   "t": 0.935,
+   "caption": "A Bilbo no le importó lo más mínimo. Su espada colgaba sobre la chimenea, elfos y magos venían a visitarlo, y vivió contento en su agujero-hobbit para siempre.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-es-high-t1.jpg": {
+   "t": 1,
+   "caption": "A Bilbo no le importó lo más mínimo. Su espada colgaba sobre la chimenea, elfos y magos venían a visitarlo, y vivió contento en su agujero-hobbit para siempre.",
+   "box": {
+    "l": 12,
+    "t": 589,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-low-t0.jpg": {
+   "t": 0,
+   "caption": "Press play to begin",
+   "box": {
+    "l": 12,
+    "t": 660,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  },
+  "390x844-en-low-t1.jpg": {
+   "t": 1,
+   "caption": "Bilbo did not mind at all. His sword hung over the fireplace, elves and wizards came to visit, and he was content in his hobbit-hole ever after.",
+   "box": {
+    "l": 12,
+    "t": 613,
+    "r": 378,
+    "b": 704
+   },
+   "overlaps": [
+    "foot"
+   ],
+   "outside": false,
+   "clipped": false,
+   "sideways": false
+  }
+ }
+}
