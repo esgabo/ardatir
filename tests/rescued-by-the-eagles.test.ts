@@ -1,7 +1,7 @@
 // "Rescued by the Eagles" (#290), read as the site reads it: who is where at each passage (the
 // scene's order, docs/ART.md "Lessons from the Unexpected Party"), the firs that catch only as the
 // eagles come (ch. 6), the thirteen eagles that carry the company, the Lord who carries Gandalf and
-// the one on which Bilbo hangs from Dori. Pure samplers on the real staging and the real kit.
+// the one that has Dori in its talons with Bilbo on his boots (#404). Pure samplers on the real staging and the real kit.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,7 +15,7 @@ import { FIGURE_HEIGHT as FIGURE } from '../src/scene/figure.ts';
 import { kitAt } from '../src/scene/kitState.ts';
 import { flameGlow, flameSize } from '../src/scene/sets.ts';
 import { parseModel, type Model } from '../src/scene/models.ts';
-import { headingAt, onTile, poseHeight, samplePose, unseenAt, type Pose } from '../src/timeline.ts';
+import { headingAt, modelAt, onTile, poseHeight, samplePose, unseenAt, type Pose } from '../src/timeline.ts';
 import { loadCharacter, posedBy } from './helpers/model.ts';
 import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable } from './helpers/scene.ts';
 
@@ -30,8 +30,12 @@ const track = (id: string) => scene.tracks.find((t) => t.characterId === id)!;
 const at = (id: string, t: number) => samplePose(track(id), t);
 const beast = (id: string) => scene.beasts!.find((b) => b.id === id)!;
 const beastAt = (b: Beast, t: number) => samplePose({ characterId: b.id, keyframes: b.keyframes }, t);
-/** The moment a rider is on its beast: the build writes the rider's first `mounted` keyframe. */
-const mountOf = (b: Beast) => track(b.rider!).keyframes.find((k) => k.mounted)!.t;
+/** When the last eagle takes Dori: nobody sits on that one, Dori hangs from its talons (#404). */
+const taken = () => track('dori').keyframes.find((k) => k.action === 'hang')!.t;
+/** Who an eagle takes: its rider, and Dori for the one that has none. */
+const carried = (b: Beast) => b.rider ?? 'dori';
+/** When it takes them: the build writes a rider's first `mounted` keyframe. */
+const mountOf = (b: Beast) => (b.rider ? track(b.rider).keyframes.find((k) => k.mounted)!.t : taken());
 const passage = (id: string) => scene.narration.find((n) => n.id === id)!.t;
 const SAMPLES = Array.from({ length: 4001 }, (_, i) => i / 4000);
 const between = (from: number, to: number) => SAMPLES.filter((t) => t >= from && t <= to);
@@ -147,14 +151,17 @@ describe('the order of the scene', () => {
 
   it('eagles: thirteen eagles carry the thirteen, one each, and the Lord carries Gandalf', () => {
     expect(scene.beasts).toHaveLength(13);
-    expect(scene.beasts!.map((b) => b.rider).sort()).toEqual([...DWARVES].sort());
+    expect(scene.beasts!.map(carried).sort()).toEqual([...DWARVES].sort());
+    expect(scene.beasts!.filter((b) => !b.rider).map((b) => b.id), 'only Dori is carried underneath').toEqual(['eagle-dori']);
     for (const b of scene.beasts!) {
       expect(b.model).toMatch(/characters\/lord-of-the-eagles\/lord-of-the-eagles\.glb$/);
       expect(b.keyframes.every((k) => k.action === 'fly'), `${b.id} only flies`).toBe(true);
       // they come in from off the tile, hang by their tree and leave over the rim
       expect(onTile(beastAt(b, 0)), `${b.id} is not on the tile before its time`).toBe(false);
       expect(onTile(beastAt(b, 1)), `${b.id} is gone by the end`).toBe(false);
-      // the dwarf is in the tree until the eagle is there, then is on its back, and with it
+      // the dwarf is in the tree until the eagle is there, then is on its back, and with it (Dori,
+      // under it, has a test of his own)
+      if (!b.rider) continue;
       const mount = mountOf(b);
       expect(at(b.rider!, mount - 0.01).action).toBe('sit');
       const before = at(b.rider!, mount - 0.005), after = at(b.rider!, mount + 0.005);
@@ -173,54 +180,74 @@ describe('the order of the scene', () => {
     expect(at('lord-of-the-eagles', tLeave).action).toBe('fly');
   });
 
-  it('eagles: Bilbo sits on his bough until Dori is lifted, and catches hold in that instant, with no seated glide', () => {
-    const lift = mountOf(beast('eagle-dori'));
+  it('eagles: Bilbo sits on his bough until Dori is taken, and catches hold in that instant, with no seated glide', () => {
+    const lift = taken();
     for (const t of between(passage('fire'), lift - 0.0001)) {
       expect(at('bilbo', t).action, `${t}`).toBe('sit');
       expect(at('bilbo', t).moving, `he stays on the bough at ${t}`).toBe(false);
+      expect(at('dori', t).action, `Dori waits in the tree at ${t}`).toBe('sit');
     }
-    for (const t of between(lift, passage('eyrie'))) expect(at('bilbo', t).action, `${t}`).toBe('hang');
-    // the grab is within reach of the bough he leaves, not a jump across the glade
-    const from = at('bilbo', lift - 0.0001), to = at('bilbo', lift);
-    expect(Math.hypot(to.x - from.x, to.z - from.z, poseHeight(to, ground) - poseHeight(from, ground))).toBeLessThan(0.7);
+    for (const t of between(lift, passage('eyrie'))) {
+      expect(at('bilbo', t).action, `${t}`).toBe('hang');
+      expect(at('dori', t).action, `${t}`).toBe('hang');
+    }
+    // Dori has a model of his own for it, from that instant
+    expect(modelAt(track('dori'), lift - 0.0001)).toBeUndefined();
+    expect(modelAt(track('dori'), lift)).toMatch(/characters\/dori\/dori-hang\.glb$/);
+    // the grab is within reach of the boughs they leave, not a jump across the glade
+    for (const id of ['bilbo', 'dori']) {
+      const from = at(id, lift - 0.0001), to = at(id, lift);
+      expect(Math.hypot(to.x - from.x, to.z - from.z, poseHeight(to, ground) - poseHeight(from, ground)), id).toBeLessThan(0.7);
+    }
     // and from just under Dori, whose legs he catches
-    expect(apart(from, at('dori', lift - 0.0001))).toBeLessThan(0.5);
+    expect(apart(at('bilbo', lift - 0.0001), at('dori', lift - 0.0001))).toBeLessThan(0.5);
   });
 
-  it('eagles: Bilbo\u2019s fists are on the eagle\u2019s feet all the way out, under Dori', async () => {
-    const dori = beast('eagle-dori');
-    const [bird, hobbit] = await Promise.all([loadCharacter('lord-of-the-eagles'), loadCharacter('bilbo', 'bilbo-travel')]);
+  it('eagles: the eagle has Dori in its talons and Bilbo has Dori by the boots, all the way out', async () => {
+    const eagle = beast('eagle-dori');
+    const [bird, dwarf, hobbit] = await Promise.all(
+      [loadCharacter('lord-of-the-eagles'), loadCharacter('dori', 'dori-hang'), loadCharacter('bilbo', 'bilbo-travel')]);
     /** Where a bone's box is in the world: the model's own offset, turned by the figure's heading. */
     const place = (p: Pose, heading: number, offset: THREE.Vector3, scale: number) => {
       const o = offset.clone().multiplyScalar(FIGURE * scale).applyAxisAngle(new THREE.Vector3(0, 1, 0), heading);
       return o.add(new THREE.Vector3(p.x, poseHeight(p, ground), p.z));
     };
-    const offsets = (model: Model, clip: string, f: number, bones: RegExp[]) => {
-      const { of } = posedBy(model, clip, f);
-      return bones.map((b) => of(b).getCenter(new THREE.Vector3()));
-    };
-    const eagleTrack = { characterId: dori.id, keyframes: dori.keyframes };
-    let worst = 0;
-    for (const [i, t] of between(mountOf(dori), passage('eyrie')).entries()) {
-      const f = (i % 7) / 7; // the wingbeat and the sway, at whatever phase the clock gives them
-      const feet = offsets(bird, 'fly', f, [/^footL$/, /^footR$/]);
-      const fists = offsets(hobbit, 'hang', f, [/^handL$/, /^handR$/]);
-      const e = beastAt(dori, t), b = at('bilbo', t);
-      const eh = headingAt(eagleTrack, t, scene.durationSeconds), bh = headingAt(track('bilbo'), t, scene.durationSeconds);
-      const hands = fists.map((o) => place(b, bh, o, 1)), talons = feet.map((o) => place(e, eh, o, dori.scale!));
-      // one fist to a foot, either way round: he may face the way the eagle goes or back
-      worst = Math.max(worst, Math.min(...[[0, 1], [1, 0]].map((take) => Math.max(...take.map((foot, hand) => hands[hand].distanceTo(talons[foot]))))));
-      // and he clears the ground, the rock edge included
+    /** Both of a figure's `bones` at phase `f` of `clip`, posed once per phase. */
+    const posed = (model: Model, clip: string, bones: RegExp[]) =>
+      Array.from({ length: 24 }, (_, i) => {
+        const { of } = posedBy(model, clip, i / 24);
+        return bones.map((b) => of(b).getCenter(new THREE.Vector3()));
+      });
+    const HANDS = [/^handL$/, /^handR$/], FEET = [/^footL$/, /^footR$/];
+    const talonsAt = posed(bird, 'fly', FEET), fistsAt = posed(dwarf, 'hang', HANDS), bootsAt = posed(dwarf, 'hang', FEET);
+    const grabAt = posed(hobbit, 'hang', HANDS);
+    /** The farther of two holds: one fist to a foot, either way round, since either may face back. */
+    const hold = (hands: THREE.Vector3[], feet: THREE.Vector3[]) =>
+      Math.min(...[[0, 1], [1, 0]].map((take) => Math.max(...take.map((foot, hand) => hands[hand].distanceTo(feet[foot])))));
+    const eagleTrack = { characterId: eagle.id, keyframes: eagle.keyframes };
+    let talons = 0, boots = 0;
+    for (const [i, t] of between(taken(), passage('eyrie')).entries()) {
+      // the wingbeat at its own phase; the two hang clips are one length on one clock, so in step
+      const wing = i % 24, sway = (i * 7) % 24;
+      const e = beastAt(eagle, t), d = at('dori', t), b = at('bilbo', t);
+      const eh = headingAt(eagleTrack, t, scene.durationSeconds);
+      const dh = headingAt(track('dori'), t, scene.durationSeconds), bh = headingAt(track('bilbo'), t, scene.durationSeconds);
+      const dori = scaleOf('dori'), bilbo = scaleOf('bilbo');
+      talons = Math.max(talons, hold(fistsAt[sway].map((o) => place(d, dh, o, dori)), talonsAt[wing].map((o) => place(e, eh, o, eagle.scale!))));
+      boots = Math.max(boots, hold(grabAt[sway].map((o) => place(b, bh, o, bilbo)), bootsAt[sway].map((o) => place(d, dh, o, dori))));
+      // Dori is under the eagle, and Bilbo clears the ground, the rock edge included
+      expect(poseHeight(e, ground) - poseHeight(d, ground), `Dori is under the eagle at ${t}`).toBeGreaterThan(0.5);
       if (onTile(b)) expect(poseHeight(b, ground) - ground(b.x, b.z), `his feet are off the ground at ${t}`).toBeGreaterThan(0.1);
     }
-    expect(worst, 'how far a fist is from the foot it holds, tile units').toBeLessThan(0.22);
+    expect(talons, 'how far one of Dori\u2019s fists is from the talon it holds, tile units').toBeLessThan(0.15);
+    expect(boots, 'how far one of Bilbo\u2019s fists is from the boot it holds, tile units').toBeLessThan(0.15);
   });
 
   it('eagles: Bilbo thinks after what he answers (lesson 3)', () => {
     const when = (id: string, re: RegExp) => track(id).keyframes.find((k) => re.test(k.thought?.en ?? ''))!.t;
     expect(when('bilbo', /Still invisible/)).toBeGreaterThan(when('bilbo', /walking for hours/));
     expect(when('bilbo', /Wolves/)).toBeGreaterThan(passage('wargs'));
-    expect(when('bilbo', /Higher than any tree/)).toBeGreaterThan(mountOf(beast('eagle-dori')));
+    expect(when('bilbo', /Higher than any tree/)).toBeGreaterThan(taken());
     expect(when('lord-of-the-eagles', /not forgotten/)).toBeGreaterThan(passage('eagles'));
     expect(when('gandalf', /Fire cones/)).toBeGreaterThan(passage('fire') - 0.001);
   });
@@ -258,9 +285,9 @@ describe('the eagles in the glade', () => {
   it('each of the company is lifted from the tree they sat in, within reach of its bough', () => {
     for (const b of scene.beasts!) {
       const t = mountOf(b) - 0.002;
-      const p = beastAt(b, t), r = at(b.rider!, t);
-      expect(apart(p, r), `${b.rider} sits within a stride of ${b.id}`).toBeLessThan(1.6);
-      expect(trunks.some((tr) => apart(r, tr) < 1.5), `${b.rider} sits by a fir`).toBe(true);
+      const p = beastAt(b, t), r = at(carried(b), t);
+      expect(apart(p, r), `${carried(b)} sits within a stride of ${b.id}`).toBeLessThan(1.6);
+      expect(trunks.some((tr) => apart(r, tr) < 1.5), `${carried(b)} sits by a fir`).toBe(true);
     }
   });
 

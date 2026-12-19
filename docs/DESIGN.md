@@ -1396,12 +1396,13 @@ ground cannot say is that a character is standing **on** something the kit built
   has no kit's ground and takes it for level, so the kit tests run it again on the kit's own. A
   rider on a *walking* carrier would not follow the ground; no scene has one.
 - **Holding on** (#404): `action: hang` is one who catches hold of what carries them and dangles
-  from it, as Bilbo does from Dori's legs. It is entered by a cut, as mounting a pony is: a glide
+  from it, as Bilbo does from Dori's legs while Dori hangs from the eagle's talons. It is entered by a cut, as mounting a pony is: a glide
   to it drew a seated hobbit floating from his bough to the eagle. From then a move to another
   `hang` is carried in a straight line and `aloft`, as a rider's is, and the hanger keeps the way
-  the grab's `look` faced them (a carried rider faces the way they are borne). The clip is
-  Bilbo's (docs/MODELS.md, "Riders"). Where the fists meet the carrier is the staging's word, and
-  the rescue's test reads both posed models to hold them there.
+  the grab's `look` faced them (a carried rider faces the way they are borne). Bilbo's travel
+  model and Dori's hanging variant have the clip (docs/MODELS.md, "Riders"). Where the fists meet
+  what they hold is the staging's word, and the rescue's test reads the posed models to hold them
+  there.
 - **Fire in the air** (#440): a `fight` keyframe up off the ground, come to from a `fly` one (or
   from another such `fight`), is flown: the move to it goes through the air, and the figure is
   `aloft` and plays `fly-fire`, a pose no staging writes (`flownFight`, docs/MODELS.md, "Clips").

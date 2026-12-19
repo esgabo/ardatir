@@ -299,6 +299,21 @@ def _skirted(fn):
     return pose
 
 
+# held up by the fists in an eagle's talons (#404): each wrist (the left's, metres at height 1.35, out
+# past the hood) and the height of the fists, over its point
+HANG_WRIST = (0.215, -0.02, 1.43)
+HANG_GRIP = 1.49
+
+
+def pose_hang(p, j):
+    """The hobbit's hang with a dwarf's reach, and hardly a swing: somebody holds on to his boots."""
+    k = j['head_top'].z / 1.35
+    wrist = Vector(HANG_WRIST) * k
+    wrist.x = j['shoulder.L'].x + 0.015 * k
+    pose = base.pose_hang(p, j, wrist=wrist, grip_z=HANG_GRIP * k, k=1.0, sway=0.8)
+    return _beard(pose, p, back=2, sway=0.8)
+
+
 def clips(height, joints, instrument=None):
     table = {
         'idle': (2.6, pose_idle),
