@@ -6,6 +6,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkAnimated } from '../scripts/content/animated.ts';
 import { buildContent } from '../scripts/content/build.ts';
+import { expectCrowdHeights } from './helpers/heights.ts';
 import { expectNoCrowding, expectNoMarkingTime, expectNoTiedLoops, expectReadable, type GeneralFighting } from './helpers/scene.ts';
 
 const FINISHED = [
@@ -43,6 +44,7 @@ const GENERAL: Record<string, GeneralFighting[]> = {
 
 const root = path.resolve(import.meta.dirname, '..');
 const built = buildContent(path.join(root, 'content'));
+const factions = new Map(built.index.factions.map((f) => [f.id, f]));
 const modelOf = (id: string) => built.index.characters.find((c) => c.id === id)?.model;
 
 it('lists general fighting only for finished events', () => {
@@ -66,4 +68,5 @@ describe.each(FINISHED)('%s is finished but for its recordings', (id) => {
   it('has nobody standing in anybody', () => expectNoCrowding(detail));
   it('has nobody marching on the spot', () => expectNoMarkingTime(detail));
   it('ties no moment to a looping clip', () => expectNoTiedLoops(detail, GENERAL[id]));
+  it('stands its crowds at their people’s height beside whoever is named', () => expectCrowdHeights(detail, factions));
 });
