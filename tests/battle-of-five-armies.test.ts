@@ -16,7 +16,7 @@ import { buildContent } from '../scripts/content/build.ts';
 import { LANGS, type EventDetail, type Track } from '../src/data/types.ts';
 import { sampleArmy } from '../src/scene/armies.ts';
 import { dressedArmies, everyone, shapeOf } from './helpers/crowd.ts';
-import { framingAt, HALF_HEIGHT, PHONE_ASPECT, PHONE_CHROME, SET_LOOK, zoomForShot } from '../src/scene/framing.ts';
+import { framingAt, HALF_HEIGHT, PHONE_ASPECT, PHONE_CHROME, SET_LOOK, zoomForShot, onScreen } from '../src/scene/framing.ts';
 import { heightField } from '../src/scene/ground.ts';
 import { lightAt } from '../src/scene/lighting.ts';
 import { parseModel } from '../src/scene/models.ts';
@@ -284,6 +284,20 @@ describe('the Battle of Five Armies', () => {
       expect(onTile(where(foe, passage('cost'))), `${foe} fled`).toBe(false);
       expect(where(foe, bolg + 0.01).x, `${foe} going west`).toBeLessThan(where(foe, bolg - 0.03).x + 0.01);
     }
+  });
+
+  it('has the goblins hold until the bear is in sight, and only then run', () => {
+    const goes = first((t) => where('goblins-of-the-misty-mountains', t).moving, 0.71);
+    const bear = at('beorn', goes);
+    expect(onScreen(framingAt(scene.camera, goes), bear.x, bear.z, 1.6), `the bear at ${goes}`).toBe(true);
+  });
+
+  it('has the bear strike Bolg from his side, leaving him in view', () => {
+    // the camera looks from the south-east: x + z is how near it, x − z how far to the right (#313)
+    const stroke = track('beorn').keyframes.find((k) => k.action === 'fight' && k.once)!;
+    const bear = at('beorn', stroke.t), bolg = at('bolg', stroke.t);
+    expect(bear.x - bear.z - (bolg.x - bolg.z), 'beside him on the screen').toBeGreaterThan(1.5);
+    expect(bear.x + bear.z - (bolg.x + bolg.z), 'and less in front of him').toBeLessThan(0.6);
   });
 
   it('ends on Thorin laid with Balin by him and Fíli and Kíli where they fell', () => {
