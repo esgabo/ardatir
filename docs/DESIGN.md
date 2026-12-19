@@ -1367,7 +1367,10 @@ could not mend feet (#216). That is one height per
 leaves `terrain` as a node with the mesh under it, so the ground is that node and all below it
 (asking the node alone found nothing and stood every figure at height 0, #208). Its triangles are
 read once into a grid (`src/scene/ground.ts`) and looked up there, because every figure asks every
-frame and a ray against a kit's whole ground costs milliseconds a frame on a phone. What the
+frame and a ray against a kit's whole ground costs milliseconds a frame on a phone. A kit's
+mesh ends 7 units from the middle and a figure is drawn out to `TILE_LIMIT` (7.2), so in that
+margin the ground is the edge's height; without it a figure walking in over a corner stood at 0
+and then stepped up (#382). What the
 ground cannot say is that a character is standing **on** something the kit built above it.
 
 - **`y` on a keyframe** (`src/data/types.ts`) is the author saying how high that surface is: the

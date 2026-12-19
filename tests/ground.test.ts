@@ -6,6 +6,7 @@ import path from 'node:path';
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { groundHeight } from '../src/scene/diorama.ts';
+import { TILE_LIMIT } from '../src/timeline.ts';
 import { parseModel, type Model } from '../src/scene/models.ts';
 import { loadSet } from '../src/scene/sets.ts';
 
@@ -98,10 +99,33 @@ describe('the ground of every shipped kit', () => {
     expect(over, 'places where the terrain alone would sink a foot').toBeGreaterThan(5);
   });
 
+  // The stage draws a figure up to TILE_LIMIT from the middle and a kit's mesh ends at 7 (#382):
+  // one walking in over an edge or a corner must not stand lower out there than at the edge.
+  it.each(KITS)('%s: no drop for a figure entering over a corner or an edge', async (kit) => {
+    const tile = new THREE.Group();
+    tile.add((await load(kit)).scene.clone(true));
+    const edge = 7;
+    const ways: [string, (r: number) => [number, number]][] = [];
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) ways.push([`corner ${sx},${sz}`, (r) => [sx * r, sz * r]]);
+      for (const along of [-5.3, -0.4, 3.1]) {
+        ways.push([`edge x=${sx} z=${along}`, (r) => [sx * r, along]]);
+        ways.push([`edge z=${sx} x=${along}`, (r) => [along, sx * r]]);
+      }
+    }
+    for (const [name, at] of ways) {
+      const rim = groundHeight(tile, ...at(edge - 1e-4));
+      for (let r = edge; r <= TILE_LIMIT + 1e-9; r += 0.02) {
+        expect(groundHeight(tile, ...at(r)), `${name} at ${r.toFixed(2)}`).toBeCloseTo(rim, 2);
+      }
+    }
+  });
+
   it('is 0 off the tile', async () => {
     const tile = new THREE.Group();
     tile.add((await load(KITS[0])).scene.clone(true));
     expect(groundHeight(tile, 30, 0)).toBe(0);
+    expect(groundHeight(tile, TILE_LIMIT + 0.01, 0)).toBe(0);
   });
 
   it.each(KITS)('%s: the terrain alone is raycast, and it casts no shadow', async (kit) => {
