@@ -84,8 +84,11 @@ tracks:
     keyframes:
       - { t: 0, x: 5.6, z: 4.6, action: walk, thought: { en: "The elves are singing. They are laughing at me, kindly.", es: "Los elfos cantan. Se ríen de mí, pero con cariño." } }
       - { t: 0.096, x: 1.2, z: 1.7, action: idle, look: { x: -0.1, z: 0.9 } }
-      - { t: 0.2, x: 1.2, z: 1.7, action: idle }
-      - { t: 0.238, x: 0.05, z: 3.45, action: idle }
+      - { t: 0.185, x: 1.2, z: 1.7, action: idle }
+      # round the far side of the little table: the straight way ran through the end of the bench
+      - { t: 0.206, x: 1.45, z: 3.0, action: walk }
+      - { t: 0.2185, x: 1.25, z: 3.75, action: walk }
+      - { t: 0.238, x: 0.05, z: 3.5, action: idle }
       - { t: 0.2445, x: 0.05, z: 3.1, y: 0.181, action: sit, look: { x: 0.05, z: 6 } }
       - { t: 0.26, x: 0.05, z: 3.1, y: 0.181, action: sit, look: { x: -1.3, z: 2.4 }, thought: { en: "And then the dragon said... and I said...", es: "Y entonces el dragón dijo... y yo dije..." } }
       - { t: 0.39, x: 0.05, z: 3.1, y: 0.181, action: sit, look: { x: 0.05, z: 6 }, thought: { en: "So warm. So comfortable. I could close my eyes just a little.", es: "Qué calor. Qué comodidad. Podría cerrar los ojos un momentito." } }
