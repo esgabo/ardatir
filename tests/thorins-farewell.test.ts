@@ -21,7 +21,7 @@ import { parseModel, type Model } from '../src/scene/models.ts';
 import { liftOf, revealAt } from '../src/scene/reveal.ts';
 import { FIGURE_HEIGHT, sitY } from '../src/scene/seats.ts';
 import { headingAt, modelAt, onTile, poseHeight, samplePose, unseenAt } from '../src/timeline.ts';
-import { loadCharacter, posedBy } from './helpers/model.ts';
+import { faces, loadCharacter, posedBy, vertices } from './helpers/model.ts';
 import {
   expectInFrame, expectNoCrowding, expectNoMarkingTime, expectNoTiedLoops, expectOnPhone, expectReadable, expectSeated, oldTakeClock,
 } from './helpers/scene.ts';
@@ -330,9 +330,6 @@ describe('Thorin\'s farewell, passage by passage', () => {
     const bows = first((t) => at('bilbo', t).action === 'hide', passage('words') + 0.05);
     expect(bows).toBeGreaterThanOrEqual(died);
     expect(c.secondsAt(bows) - c.secondsAt(died)).toBeLessThan(2.5);
-    const leaves = first((t) => at('bilbo', t).moving, bows);
-    // the passage goes straight on to him sitting alone, so he cannot stay long for a quick reader
-    expect(c.secondsAt(leaves) - c.secondsAt(bows), 'held').toBeGreaterThan(0.6);
   });
 
   it('has Gandalf stay while Bilbo goes out alone', () => {
@@ -370,8 +367,9 @@ describe('Thorin\'s farewell, passage by passage', () => {
     const c = clock();
     const sits = first((t) => at('bilbo', t).action === 'sit', passage('grief'));
     const thankful = told(c, lang, 'grief', lang === 'en' ? 'thankful' : 'agradecía');
-    expect(sits).toBeLessThan(thankful);
-    expect(c.duration - c.secondsAt(sits), 'seconds on the stone').toBeGreaterThan(2.5);
+    // at a walking pace from the bedside he is down on it just after the word
+    expect(sits).toBeLessThan(thankful + 0.02);
+    expect(c.duration - c.secondsAt(sits), 'seconds on the stone').toBeGreaterThan(2.3);
     expect(said('bilbo', 'glad I was here')).toBeGreaterThanOrEqual(thankful - 0.02);
     expect(c.duration - c.secondsAt(said('bilbo', 'glad I was here')), 'time to read it').toBeGreaterThan(2);
   });
@@ -542,7 +540,7 @@ describe('Thorin\'s farewell, seen', () => {
   // of the camp, the tent and everybody else, and big enough to read on a phone.
   const FACES: [number, string][] = [
     ...[0.48, 0.55, passage('wisdom'), 0.7, 0.76, passage('grief'), 0.81].flatMap((t): [number, string][] => [[t, 'bilbo'], [t, 'thorin']]),
-    [0.91, 'bilbo'], [0.96, 'bilbo'],
+    [0.932, 'bilbo'], [0.96, 'bilbo'],
   ];
   it.each(FACES)('at t = %s shows %s’s face, with nobody and nothing before it', (t, id) => {
     const made = hosts();
@@ -616,5 +614,220 @@ describe('Thorin\'s farewell, seen', () => {
   it('wears Bilbo’s travelling cloak whenever he is not on his knees or under the blanket', () => {
     expect(track('bilbo').model).toBe(TRAVEL);
     for (const b of track('bilbo').becomes ?? []) expect([undefined, GRIEVING]).toContain(b.model);
+  });
+});
+
+// The review of PR 475: what a close look at the frames found.
+describe('Thorin\'s farewell, close to', () => {
+  /** The first sample with him up off the ground, and the first after it with him down again. */
+  const off = (t: number) => poseHeight(at('bilbo', t), ground) - ground(at('bilbo', t).x, at('bilbo', t).z);
+  const FINE = Array.from({ length: 16001 }, (_, i) => i / 16000);
+  const ride = () => {
+    const up = FINE.find((t) => t > passage('camp') && at('bilbo', t).action === 'sit' && off(t) > 0.9)!;
+    const down = FINE.find((t) => t > up && off(t) < 0.5)!;
+    return { up, down };
+  };
+  const wraps = () => first((t) => sunk('sink-blanket', t) === 1);
+
+  it('puts him on the man’s shoulder and down again in a frame, never floating between', () => {
+    const { up, down } = ride();
+    expect(up, 'he is taken up').toBeGreaterThan(passage('camp'));
+    expect(down).toBeLessThan(passage('words'));
+    const rising = FINE.filter((t) => t > passage('camp') && t < passage('words') && off(t) > 0.05 && off(t) < 0.9);
+    // each way takes under a sixtieth of a second on the muted clock
+    expect(rising.length / (FINE.length - 1) * scene.durationSeconds, 'seconds between ground and shoulder').toBeLessThan(2 / 60);
+    // and he is never drawn sitting on nothing, with his feet on the ground
+    const sitting = FINE.filter((t) => t > passage('camp') && t < passage('words') && at('bilbo', t).action === 'sit' && off(t) < 0.9);
+    expect(sitting.length / (FINE.length - 1) * scene.durationSeconds, 'seconds seated on the air').toBeLessThan(2 / 60);
+  });
+
+  // A seat beside the shoulder is a hobbit sitting on the air.
+  it('has the man under him the whole ride', () => {
+    const made = hosts();
+    const index = armies().indexOf(bearer());
+    const man = [made.group.children[index * 2]!, made.group.children[index * 2 + 1]!] as THREE.InstancedMesh[];
+    const { up, down } = ride();
+    const ray = new THREE.Raycaster();
+    for (let t = up; t < down; t += 0.002) {
+      made.at(t);
+      const p = at('bilbo', t), h = headingAt(track('bilbo'), t, scene.durationSeconds), c = Math.cos(h), s = Math.sin(h);
+      const seat = poseHeight(p, ground) + sitY(0, 'hobbit', 1) * -1;
+      let held = 0;
+      for (const dx of [-0.07, -0.035, 0, 0.035, 0.07]) {
+        for (const dz of [-0.05, -0.01, 0.03, 0.07, 0.11]) {
+          ray.set(new THREE.Vector3(p.x + dx * c + dz * s, seat + 0.05, p.z + dz * c - dx * s), new THREE.Vector3(0, -1, 0));
+          const hit = ray.intersectObjects(man, false)[0];
+          if (hit && hit.distance < 0.2) held++;
+        }
+      }
+      expect(held, `points of his seat with the man under them at ${t.toFixed(3)}`).toBeGreaterThanOrEqual(10);
+    }
+  });
+
+  // A step of two centimetres back on the shoulder turned him round, his back to the camera.
+  it('keeps him facing the way he is carried, from the climb to the setting down', () => {
+    const { up, down } = ride();
+    for (const t of during(up + 0.001, down - 0.001)) expect(offLook('bilbo', t, { x: at('bilbo', t).x + 1, z: at('bilbo', t).z }), `facing east at ${t}`).toBeLessThan(40);
+  });
+
+  it('takes him up from the open, not from behind the ruined wall', () => {
+    const { up } = ride();
+    for (const t of during(said('bilbo', 'Here I am'), up - 0.005)) {
+      if (t % 0.01 > 0.0005) continue;
+      const seen = body('bilbo', t).filter((_, i) => i % 9 === 0);
+      const behind = seen.filter(({ v }) => new THREE.Raycaster(v, TO_CAMERA).intersectObjects(shown(t), false).length > 0);
+      expect(behind.length / seen.length, `hidden at ${t}`).toBeLessThan(0.08);
+    }
+  });
+
+  it('sits him with his soles on the stone and nothing of him inside it', () => {
+    // only what is about the stone, and only what is low enough on him to be in it
+    const about = new THREE.Box3(new THREE.Vector3(SEAT.x - 0.8, 0.05, SEAT.z - 0.8), new THREE.Vector3(SEAT.x + 0.8, 0.75, SEAT.z + 0.8));
+    for (const t of [wraps() + 0.004, 0.95, 0.96, 0.975, 1]) {
+      const near = shown(t).filter((m) => !under(m, 'cover-tent') && new THREE.Box3().setFromObject(m).intersectsBox(about));
+      const all = body('bilbo', t);
+      const buried = all.filter((v) => v.v.y < SEAT.top + 0.06).filter((v) => {
+        const hit = new THREE.Raycaster(new THREE.Vector3(v.v.x, 0.75, v.v.z), new THREE.Vector3(0, -1, 0)).intersectObjects(near, false)[0];
+        return (hit ? hit.point.y : ground(v.v.x, v.v.z)) > v.v.y + 0.02;
+      });
+      expect([...new Set(buried.map((v) => v.bone))], `parts inside the stone at ${t}`).toEqual([]);
+      const soles = Math.min(...all.filter((v) => v.bone.startsWith('foot')).map((v) => v.v.y));
+      expect(soles, `soles at ${t}`).toBeGreaterThan(SEAT.top - 0.02);
+      expect(soles, `soles at ${t}`).toBeLessThan(SEAT.top + 0.04);
+    }
+  });
+
+  /** The grieving model as it sits, in drawn units: its blanket's faces and the rest of him. */
+  const wrapped = (f: number) => {
+    const model = models.get(GRIEVING)!;
+    const all = posedBy(model, 'sit', f).all.map((v) => ({ bone: v.bone, v: v.p.clone().multiplyScalar(FIGURE_HEIGHT) }));
+    const tris = faces(model);
+    const cloth = tris.filter(([a]) => all[a]!.bone === 'blanket');
+    const geo = new THREE.BufferGeometry().setFromPoints(all.map((v) => v.v));
+    geo.setIndex(cloth.flat());
+    return {
+      all, cloth,
+      mesh: new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })),
+    };
+  };
+  const covered = (w: ReturnType<typeof wrapped>, bones: RegExp, toward: THREE.Vector3) => {
+    const of = w.all.filter((v) => bones.test(v.bone));
+    expect(of.length).toBeGreaterThan(10);
+    return of.filter(({ v }) => new THREE.Raycaster(v, toward).intersectObject(w.mesh).length > 0).length / of.length;
+  };
+
+  // It was a wide shell standing behind him, his chest, arms and legs all outside it.
+  it.each([0, 0.25, 0.6])('wraps him in the blanket, over his shoulders and across his front (clip at %s)', (f) => {
+    const w = wrapped(f);
+    expect(w.cloth.length).toBeGreaterThan(20);
+    const ahead = new THREE.Vector3(0, 0.35, 1).normalize(), above = new THREE.Vector3(0, 1, 0);
+    // It parts low down over his shins and feet, as cloth held round a sitter does.
+    expect(covered(w, /^(chest|upper_arm)/, ahead), 'his chest and arms from the front').toBeGreaterThan(0.85);
+    expect(covered(w, /^thigh/, ahead), 'his thighs from the front').toBeGreaterThan(0.6);
+    expect(covered(w, /^upper_arm/, above), 'over his shoulders').toBeGreaterThan(0.6);
+    expect(covered(w, /^head/, ahead), 'but not over his face').toBeLessThan(0.25);
+    expect(covered(w, /^cloak/, new THREE.Vector3(0, 0.35, -1).normalize()), 'his own cloak stays under it').toBeGreaterThan(0.95);
+  });
+
+  // It stood out from him all round, a drum and then a bell with his head on top.
+  it('lets the blanket fall close about him, not standing out like a bell', () => {
+    const { all } = wrapped(0.25);
+    const cloth = all.filter((v) => v.bone === 'blanket').map((v) => v.v);
+    const him = all.filter((v) => !/^(blanket|cloak|root)/.test(v.bone)).map((v) => v.v);
+    const low = Math.min(...cloth.map((v) => v.y)), high = Math.max(...cloth.map((v) => v.y));
+    for (const at of [0.1, 0.3, 0.5, 0.7]) {
+      const y = low + (high - low) * at;
+      const half = (of: THREE.Vector3[]) => Math.max(...of.filter((v) => Math.abs(v.y - y) < 0.05).map((v) => Math.abs(v.x)));
+      expect(half(cloth) - half(him), `wider than him ${at} of the way up`).toBeLessThan(0.045);
+    }
+  });
+
+  // The weeping came two or three seconds after the words, and the bow over him lasted one.
+  it.each(CLOCKS)('weeps without a break from the death, bowed, on the way out and on the stone (%s)', (name, lang, clock) => {
+    const c = clock();
+    const cried = told(c, lang, 'grief', lang === 'en' ? 'cried' : 'llorando');
+    const bows = first((t) => at('bilbo', t).action === 'hide', passage('words') + 0.05);
+    expect(bows).toBeLessThan(cried);
+    for (const t of during(bows, 1)) {
+      expect(wears('bilbo', t), `${t}`).toBe(GRIEVING);
+      expect(['hide', 'walk', 'sit'], `${t}`).toContain(at('bilbo', t).action);
+    }
+    const leaves = first((t) => at('bilbo', t).moving, bows);
+    // as long as the walk to the stone allows: a faster reader than any take gets less of it
+    expect(c.secondsAt(leaves) - c.secondsAt(bows), 'bowed over him').toBeGreaterThan(/^(muted|take)/.test(name) ? 1.8 : 1.2);
+  });
+
+  it.each(['hide', 'walk', 'sit'])('has a hand to his eyes as he weeps (%s)', (clip) => {
+    for (const f of [0, 0.3, 0.7]) {
+      const all = posedBy(models.get(GRIEVING)!, clip, f).all.map((v) => ({ bone: v.bone, v: v.p.clone().multiplyScalar(FIGURE_HEIGHT) }));
+      const head = all.filter((v) => v.bone === 'head');
+      let near = Infinity;
+      for (const h of all.filter((v) => v.bone === 'handR')) for (const v of head) near = Math.min(near, h.v.distanceTo(v.v));
+      expect(near, `at ${f}`).toBeLessThan(0.035);
+    }
+  });
+
+  it('closes Thorin’s eyes when he dies', () => {
+    const lids = (t: number) => {
+      const names = new Set<string>();
+      models.get(fileOf('thorin', t))!.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) names.add(material(o)); });
+      return { open: names.has('eye'), shut: names.has('lid') };
+    };
+    const dies = first((t) => !lids(t).open, passage('grief') - 0.01);
+    expect(dies, 'as it is told').toBeLessThan(passage('grief') + 0.02);
+    for (const t of during(0, passage('grief') - 0.001)) expect(lids(t), `${t}`).toEqual({ open: true, shut: false });
+    for (const t of during(dies, 1)) expect(lids(t), `${t}`).toEqual({ open: false, shut: true });
+  });
+
+  it('leaves Gandalf clear of him as they greet', () => {
+    for (const t of during(said('gandalf', 'There you are'), first((u) => at('bilbo', u).moving, said('gandalf', 'There you are') + 0.01) + 0.005)) {
+      const g = body('gandalf', t);
+      const geo = new THREE.BufferGeometry().setFromPoints(g.map((v) => v.v));
+      geo.setIndex(faces(models.get(fileOf('gandalf', t))!).flat());
+      const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+      const seen = body('bilbo', t).filter((_, i) => i % 9 === 0);
+      const behind = seen.filter(({ v }) => new THREE.Raycaster(v, TO_CAMERA).intersectObject(mesh).length > 0);
+      expect(behind.length / seen.length, `behind Gandalf at ${t}`).toBeLessThan(0.08);
+    }
+  });
+
+  // Put away by scaling to nothing, a bone with another on it blended into a long green spike.
+  it('keeps all of him about him as he sits down and the blanket goes on', () => {
+    const model = models.get(GRIEVING)!;
+    const clip = (name: string) => model.clips.find((c) => c.name === name)!;
+    const mixer = new THREE.AnimationMixer(model.scene);
+    for (const w of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+      mixer.stopAllAction();
+      mixer.clipAction(clip('walk')).setEffectiveWeight(1 - w).play();
+      mixer.clipAction(clip('sit')).setEffectiveWeight(w).play();
+      mixer.update(0);
+      const height = model.box.max.y - model.box.min.y;
+      const far = Math.max(...vertices(model.scene).map((v) => Math.hypot(v.p.x, v.p.z) / height));
+      expect(far, `furthest from him, ${w} of the way down`).toBeLessThan(0.6);
+    }
+    mixer.stopAllAction();
+  });
+
+  // His own hood lay between the wounded dwarf's face and the camera: a red heap.
+  it('shows the face of each of the wounded', () => {
+    const made = hosts();
+    made.at(0);
+    const ray = new THREE.Raycaster();
+    for (const a of wounded()) {
+      const i = armies().indexOf(a);
+      const [bodyMesh, headMesh] = [made.group.children[i * 2], made.group.children[i * 2 + 1]] as THREE.InstancedMesh[];
+      const matrix = new THREE.Matrix4();
+      headMesh!.getMatrixAt(0, matrix);
+      const at3 = headMesh!.geometry.getAttribute('position');
+      const points = Array.from({ length: at3.count }, (_, k) => new THREE.Vector3().fromBufferAttribute(at3, k));
+      const centre = new THREE.Box3().setFromPoints(points).getCenter(new THREE.Vector3()).applyMatrix4(matrix);
+      const facing = points.map((p) => p.applyMatrix4(matrix)).filter((p) => p.clone().sub(centre).dot(TO_CAMERA) > 0);
+      expect(facing.length).toBeGreaterThan(6);
+      const clear = facing.filter((p) => {
+        ray.set(p, TO_CAMERA);
+        return ray.intersectObjects([bodyMesh!, ...shown(0)], false).length === 0;
+      });
+      expect(clear.length / facing.length, `${a.faction}'s face`).toBeGreaterThan(0.6);
+    }
   });
 });
