@@ -1,0 +1,1263 @@
+{
+ "id": "thorins-farewell",
+ "base": "http://localhost:4313/",
+ "shots": [
+  {
+   "file": "1280x800-en-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_079.jpg",
+   "t": 0.079,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Up on Ravenhill, Bilbo woke on cold stone, with an aching head and a sad quiet over the valley below. The battle was over.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_157.jpg",
+   "t": 0.157,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "He slipped off his ring, and a man sent to look for him could see him at last, and carried him down to the camp at Dale. There Gandalf, his arm in a sling, was waiting, and took him to a tent where Thorin lay dying.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_3.jpg",
+   "t": 0.3,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "He slipped off his ring, and a man sent to look for him could see him at last, and carried him down to the camp at Dale. There Gandalf, his arm in a sling, was waiting, and took him to a tent where Thorin lay dying.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_35.jpg",
+   "t": 0.35,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "He slipped off his ring, and a man sent to look for him could see him at last, and carried him down to the camp at Dale. There Gandalf, his arm in a sling, was waiting, and took him to a tent where Thorin lay dying.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_4.jpg",
+   "t": 0.4,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "He slipped off his ring, and a man sent to look for him could see him at last, and carried him down to the camp at Dale. There Gandalf, his arm in a sling, was waiting, and took him to a tent where Thorin lay dying.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_43.jpg",
+   "t": 0.43,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "He slipped off his ring, and a man sent to look for him could see him at last, and carried him down to the camp at Dale. There Gandalf, his arm in a sling, was waiting, and took him to a tent where Thorin lay dying.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_443.jpg",
+   "t": 0.443,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin was sorry, he said, for his angry words at the gate, and for what he had done. He did not want them to part as enemies, but as friends.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_529.jpg",
+   "t": 0.529,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin was sorry, he said, for his angry words at the gate, and for what he had done. He did not want them to part as enemies, but as friends.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_614.jpg",
+   "t": 0.614,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin spoke warmly of Bilbo's courage and good sense. He wished, he said, that his own people had cared as much for a full table and a song as they had for gold.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_707.jpg",
+   "t": 0.707,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin spoke warmly of Bilbo's courage and good sense. He wished, he said, that his own people had cared as much for a full table and a song as they had for gold.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_8.jpg",
+   "t": 0.8,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then Thorin died. Bilbo sat alone for a long while and cried for his friend. Still, he was thankful that he had been there to say goodbye.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_9.jpg",
+   "t": 0.9,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then Thorin died. Bilbo sat alone for a long while and cried for his friend. Still, he was thankful that he had been there to say goodbye.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_91.jpg",
+   "t": 0.91,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then Thorin died. Bilbo sat alone for a long while and cried for his friend. Still, he was thankful that he had been there to say goodbye.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_93.jpg",
+   "t": 0.93,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then Thorin died. Bilbo sat alone for a long while and cried for his friend. Still, he was thankful that he had been there to say goodbye.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then Thorin died. Bilbo sat alone for a long while and cried for his friend. Still, he was thankful that he had been there to say goodbye.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_079.jpg",
+   "t": 0.079,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "En lo alto de la Colina del Cuervo, Bilbo se despertó sobre la piedra fría, con la cabeza dolorida y una calma triste en el valle. La batalla había terminado.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_157.jpg",
+   "t": 0.157,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Se quitó el anillo, y un hombre enviado a buscarlo pudo verlo por fin, y lo llevó al campamento de Valle. Allí lo esperaba Gandalf, con el brazo en cabestrillo, que lo condujo a una tienda donde Thorin yacía moribundo.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_3.jpg",
+   "t": 0.3,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Se quitó el anillo, y un hombre enviado a buscarlo pudo verlo por fin, y lo llevó al campamento de Valle. Allí lo esperaba Gandalf, con el brazo en cabestrillo, que lo condujo a una tienda donde Thorin yacía moribundo.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_35.jpg",
+   "t": 0.35,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Se quitó el anillo, y un hombre enviado a buscarlo pudo verlo por fin, y lo llevó al campamento de Valle. Allí lo esperaba Gandalf, con el brazo en cabestrillo, que lo condujo a una tienda donde Thorin yacía moribundo.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_4.jpg",
+   "t": 0.4,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Se quitó el anillo, y un hombre enviado a buscarlo pudo verlo por fin, y lo llevó al campamento de Valle. Allí lo esperaba Gandalf, con el brazo en cabestrillo, que lo condujo a una tienda donde Thorin yacía moribundo.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_43.jpg",
+   "t": 0.43,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Se quitó el anillo, y un hombre enviado a buscarlo pudo verlo por fin, y lo llevó al campamento de Valle. Allí lo esperaba Gandalf, con el brazo en cabestrillo, que lo condujo a una tienda donde Thorin yacía moribundo.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_443.jpg",
+   "t": 0.443,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin le dijo que lamentaba sus palabras de ira junto a la puerta y lo que había hecho. No quería que se separaran como enemigos, sino como amigos.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_529.jpg",
+   "t": 0.529,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin le dijo que lamentaba sus palabras de ira junto a la puerta y lo que había hecho. No quería que se separaran como enemigos, sino como amigos.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_614.jpg",
+   "t": 0.614,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin elogió el valor y el buen juicio de Bilbo. Ojalá, dijo, su propio pueblo hubiera apreciado tanto una mesa bien servida y una canción como había apreciado el oro.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_707.jpg",
+   "t": 0.707,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin elogió el valor y el buen juicio de Bilbo. Ojalá, dijo, su propio pueblo hubiera apreciado tanto una mesa bien servida y una canción como había apreciado el oro.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_8.jpg",
+   "t": 0.8,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces Thorin murió. Bilbo se quedó solo largo rato, llorando por su amigo. Aun así, agradecía haber estado allí para despedirse.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_9.jpg",
+   "t": 0.9,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces Thorin murió. Bilbo se quedó solo largo rato, llorando por su amigo. Aun así, agradecía haber estado allí para despedirse.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_91.jpg",
+   "t": 0.91,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces Thorin murió. Bilbo se quedó solo largo rato, llorando por su amigo. Aun así, agradecía haber estado allí para despedirse.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_93.jpg",
+   "t": 0.93,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces Thorin murió. Bilbo se quedó solo largo rato, llorando por su amigo. Aun así, agradecía haber estado allí para despedirse.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces Thorin murió. Bilbo se quedó solo largo rato, llorando por su amigo. Aun así, agradecía haber estado allí para despedirse.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_079.jpg",
+   "t": 0.079,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Up on Ravenhill, Bilbo woke on cold stone, with an aching head and a sad quiet over the valley below. The battle was over.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_157.jpg",
+   "t": 0.157,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "He slipped off his ring, and a man sent to look for him could see him at last, and carried him down to the camp at Dale. There Gandalf, his arm in a sling, was waiting, and took him to a tent where Thorin lay dying.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_3.jpg",
+   "t": 0.3,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "He slipped off his ring, and a man sent to look for him could see him at last, and carried him down to the camp at Dale. There Gandalf, his arm in a sling, was waiting, and took him to a tent where Thorin lay dying.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_35.jpg",
+   "t": 0.35,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "He slipped off his ring, and a man sent to look for him could see him at last, and carried him down to the camp at Dale. There Gandalf, his arm in a sling, was waiting, and took him to a tent where Thorin lay dying.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_4.jpg",
+   "t": 0.4,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "He slipped off his ring, and a man sent to look for him could see him at last, and carried him down to the camp at Dale. There Gandalf, his arm in a sling, was waiting, and took him to a tent where Thorin lay dying.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_43.jpg",
+   "t": 0.43,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "He slipped off his ring, and a man sent to look for him could see him at last, and carried him down to the camp at Dale. There Gandalf, his arm in a sling, was waiting, and took him to a tent where Thorin lay dying.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_443.jpg",
+   "t": 0.443,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin was sorry, he said, for his angry words at the gate, and for what he had done. He did not want them to part as enemies, but as friends.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_529.jpg",
+   "t": 0.529,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin was sorry, he said, for his angry words at the gate, and for what he had done. He did not want them to part as enemies, but as friends.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_614.jpg",
+   "t": 0.614,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin spoke warmly of Bilbo's courage and good sense. He wished, he said, that his own people had cared as much for a full table and a song as they had for gold.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_707.jpg",
+   "t": 0.707,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Thorin spoke warmly of Bilbo's courage and good sense. He wished, he said, that his own people had cared as much for a full table and a song as they had for gold.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_8.jpg",
+   "t": 0.8,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then Thorin died. Bilbo sat alone for a long while and cried for his friend. Still, he was thankful that he had been there to say goodbye.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_9.jpg",
+   "t": 0.9,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then Thorin died. Bilbo sat alone for a long while and cried for his friend. Still, he was thankful that he had been there to say goodbye.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_91.jpg",
+   "t": 0.91,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then Thorin died. Bilbo sat alone for a long while and cried for his friend. Still, he was thankful that he had been there to say goodbye.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_93.jpg",
+   "t": 0.93,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then Thorin died. Bilbo sat alone for a long while and cried for his friend. Still, he was thankful that he had been there to say goodbye.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then Thorin died. Bilbo sat alone for a long while and cried for his friend. Still, he was thankful that he had been there to say goodbye.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_079.jpg",
+   "t": 0.079,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "En lo alto de la Colina del Cuervo, Bilbo se despertó sobre la piedra fría, con la cabeza dolorida y una calma triste en el valle. La batalla había terminado.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_157.jpg",
+   "t": 0.157,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Se quitó el anillo, y un hombre enviado a buscarlo pudo verlo por fin, y lo llevó al campamento de Valle. Allí lo esperaba Gandalf, con el brazo en cabestrillo, que lo condujo a una tienda donde Thorin yacía moribundo.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_3.jpg",
+   "t": 0.3,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Se quitó el anillo, y un hombre enviado a buscarlo pudo verlo por fin, y lo llevó al campamento de Valle. Allí lo esperaba Gandalf, con el brazo en cabestrillo, que lo condujo a una tienda donde Thorin yacía moribundo.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_35.jpg",
+   "t": 0.35,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Se quitó el anillo, y un hombre enviado a buscarlo pudo verlo por fin, y lo llevó al campamento de Valle. Allí lo esperaba Gandalf, con el brazo en cabestrillo, que lo condujo a una tienda donde Thorin yacía moribundo.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_4.jpg",
+   "t": 0.4,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Se quitó el anillo, y un hombre enviado a buscarlo pudo verlo por fin, y lo llevó al campamento de Valle. Allí lo esperaba Gandalf, con el brazo en cabestrillo, que lo condujo a una tienda donde Thorin yacía moribundo.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_43.jpg",
+   "t": 0.43,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Se quitó el anillo, y un hombre enviado a buscarlo pudo verlo por fin, y lo llevó al campamento de Valle. Allí lo esperaba Gandalf, con el brazo en cabestrillo, que lo condujo a una tienda donde Thorin yacía moribundo.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_443.jpg",
+   "t": 0.443,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin le dijo que lamentaba sus palabras de ira junto a la puerta y lo que había hecho. No quería que se separaran como enemigos, sino como amigos.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_529.jpg",
+   "t": 0.529,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin le dijo que lamentaba sus palabras de ira junto a la puerta y lo que había hecho. No quería que se separaran como enemigos, sino como amigos.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_614.jpg",
+   "t": 0.614,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin elogió el valor y el buen juicio de Bilbo. Ojalá, dijo, su propio pueblo hubiera apreciado tanto una mesa bien servida y una canción como había apreciado el oro.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_707.jpg",
+   "t": 0.707,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Thorin elogió el valor y el buen juicio de Bilbo. Ojalá, dijo, su propio pueblo hubiera apreciado tanto una mesa bien servida y una canción como había apreciado el oro.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_8.jpg",
+   "t": 0.8,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces Thorin murió. Bilbo se quedó solo largo rato, llorando por su amigo. Aun así, agradecía haber estado allí para despedirse.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_9.jpg",
+   "t": 0.9,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces Thorin murió. Bilbo se quedó solo largo rato, llorando por su amigo. Aun así, agradecía haber estado allí para despedirse.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_91.jpg",
+   "t": 0.91,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces Thorin murió. Bilbo se quedó solo largo rato, llorando por su amigo. Aun así, agradecía haber estado allí para despedirse.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_93.jpg",
+   "t": 0.93,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces Thorin murió. Bilbo se quedó solo largo rato, llorando por su amigo. Aun así, agradecía haber estado allí para despedirse.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces Thorin murió. Bilbo se quedó solo largo rato, llorando por su amigo. Aun así, agradecía haber estado allí para despedirse.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_93.jpg",
+   "t": 0.93,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "Then Thorin died. Bilbo sat alone for a long while and cried for his friend. Still, he was thankful that he had been there to say goodbye.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_93.jpg",
+   "t": 0.93,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "Then Thorin died. Bilbo sat alone for a long while and cried for his friend. Still, he was thankful that he had been there to say goodbye.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  }
+ ],
+ "requests": [],
+ "errors": [],
+ "named": [
+  [
+   0,
+   [
+    "opening",
+    "passage wake"
+   ]
+  ],
+  [
+   0.079,
+   [
+    "during wake"
+   ]
+  ],
+  [
+   0.157,
+   [
+    "passage camp"
+   ]
+  ],
+  [
+   0.3,
+   [
+    "during camp"
+   ]
+  ],
+  [
+   0.35,
+   [
+    "gandalf talk"
+   ]
+  ],
+  [
+   0.4,
+   [
+    "light day"
+   ]
+  ],
+  [
+   0.43,
+   [
+    "reveal tent 1"
+   ]
+  ],
+  [
+   0.443,
+   [
+    "passage words"
+   ]
+  ],
+  [
+   0.529,
+   [
+    "during words"
+   ]
+  ],
+  [
+   0.614,
+   [
+    "passage wisdom"
+   ]
+  ],
+  [
+   0.707,
+   [
+    "during wisdom"
+   ]
+  ],
+  [
+   0.8,
+   [
+    "passage grief"
+   ]
+  ],
+  [
+   0.9,
+   [
+    "during grief"
+   ]
+  ],
+  [
+   0.91,
+   [
+    "reveal tent 0"
+   ]
+  ],
+  [
+   0.93,
+   [
+    "light evening"
+   ]
+  ],
+  [
+   1,
+   [
+    "end"
+   ]
+  ]
+ ]
+}

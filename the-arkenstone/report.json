@@ -1,0 +1,1190 @@
+{
+ "id": "the-arkenstone",
+ "base": "http://localhost:4313/",
+ "shots": [
+  {
+   "file": "1280x800-en-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_086.jpg",
+   "t": 0.086,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Day after day the siege went on. The men and elves waited in their camp at Dale, and behind the wall at the gate Thorin would not give way, hoping for Dáin's army.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_171.jpg",
+   "t": 0.171,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo still kept his secret, the Arkenstone, the shining Heart of the Mountain, the treasure Thorin longed for most of all, hidden away among his things.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_239.jpg",
+   "t": 0.239,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo still kept his secret, the Arkenstone, the shining Heart of the Mountain, the treasure Thorin longed for most of all, hidden away among his things.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_306.jpg",
+   "t": 0.306,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "One cold night, on his watch, he slipped on his ring, climbed down a rope from the wall, and made his way through the dark to the camp at Dale.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_384.jpg",
+   "t": 0.384,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "One cold night, on his watch, he slipped on his ring, climbed down a rope from the wall, and made his way through the dark to the camp at Dale.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_462.jpg",
+   "t": 0.462,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Brought before Bard and the Elvenking, he set the Arkenstone in front of them. With this, he said, they could bargain with Thorin, and perhaps there would be no war.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_48.jpg",
+   "t": 0.48,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Brought before Bard and the Elvenking, he set the Arkenstone in front of them. With this, he said, they could bargain with Thorin, and perhaps there would be no war.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_54.jpg",
+   "t": 0.54,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Brought before Bard and the Elvenking, he set the Arkenstone in front of them. With this, he said, they could bargain with Thorin, and perhaps there would be no war.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_617.jpg",
+   "t": 0.617,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "As he was led through the camp, an old man in a cloak got up from beside a tent and told him he had done well. It was Gandalf, back at last, and Bilbo was truly glad.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_66.jpg",
+   "t": 0.66,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "As he was led through the camp, an old man in a cloak got up from beside a tent and told him he had done well. It was Gandalf, back at last, and Bilbo was truly glad.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_713.jpg",
+   "t": 0.713,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "As he was led through the camp, an old man in a cloak got up from beside a tent and told him he had done well. It was Gandalf, back at last, and Bilbo was truly glad.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_809.jpg",
+   "t": 0.809,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "He had turned down the Elvenking's offer of a safe place among them. He would not leave his friends, and he had Bombur to wake for the next watch. So back up the rope he went.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_905.jpg",
+   "t": 0.905,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "He had turned down the Elvenking's offer of a safe place among them. He would not leave his friends, and he had Bombur to wake for the next watch. So back up the rope he went.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "He had turned down the Elvenking's offer of a safe place among them. He would not leave his friends, and he had Bombur to wake for the next watch. So back up the rope he went.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_086.jpg",
+   "t": 0.086,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "El asedio siguió día tras día. Los hombres y los elfos esperaban en su campamento de Valle, y tras el muro de la puerta Thorin no cedía, a la espera del ejército de Dáin.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_171.jpg",
+   "t": 0.171,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo guardaba aún su secreto, la Piedra del Arca, el resplandeciente Corazón de la Montaña, la joya que Thorin más ansiaba, escondida entre sus cosas.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_239.jpg",
+   "t": 0.239,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo guardaba aún su secreto, la Piedra del Arca, el resplandeciente Corazón de la Montaña, la joya que Thorin más ansiaba, escondida entre sus cosas.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_306.jpg",
+   "t": 0.306,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Una noche fría, durante su guardia, se puso el anillo, bajó por una cuerda desde la muralla y atravesó la oscuridad hasta el campamento de Valle.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_384.jpg",
+   "t": 0.384,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Una noche fría, durante su guardia, se puso el anillo, bajó por una cuerda desde la muralla y atravesó la oscuridad hasta el campamento de Valle.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_462.jpg",
+   "t": 0.462,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Llevado ante Bardo y el Rey Elfo, puso la Piedra del Arca delante de ellos. Con ella, les dijo, podrían negociar con Thorin, y quizá no habría guerra.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_48.jpg",
+   "t": 0.48,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Llevado ante Bardo y el Rey Elfo, puso la Piedra del Arca delante de ellos. Con ella, les dijo, podrían negociar con Thorin, y quizá no habría guerra.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_54.jpg",
+   "t": 0.54,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Llevado ante Bardo y el Rey Elfo, puso la Piedra del Arca delante de ellos. Con ella, les dijo, podrían negociar con Thorin, y quizá no habría guerra.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_617.jpg",
+   "t": 0.617,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Mientras lo conducían por el campamento, un anciano con capa se levantó junto a una tienda y le dijo que había hecho bien. Era Gandalf, que por fin había vuelto, y Bilbo se alegró de veras.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_66.jpg",
+   "t": 0.66,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Mientras lo conducían por el campamento, un anciano con capa se levantó junto a una tienda y le dijo que había hecho bien. Era Gandalf, que por fin había vuelto, y Bilbo se alegró de veras.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_713.jpg",
+   "t": 0.713,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Mientras lo conducían por el campamento, un anciano con capa se levantó junto a una tienda y le dijo que había hecho bien. Era Gandalf, que por fin había vuelto, y Bilbo se alegró de veras.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_809.jpg",
+   "t": 0.809,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Había rechazado el ofrecimiento del Rey Elfo de quedarse con ellos, a salvo. No quería abandonar a sus amigos, y además tenía que despertar a Bombur para la siguiente guardia. Así que volvió a subir por la cuerda.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_905.jpg",
+   "t": 0.905,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Había rechazado el ofrecimiento del Rey Elfo de quedarse con ellos, a salvo. No quería abandonar a sus amigos, y además tenía que despertar a Bombur para la siguiente guardia. Así que volvió a subir por la cuerda.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Había rechazado el ofrecimiento del Rey Elfo de quedarse con ellos, a salvo. No quería abandonar a sus amigos, y además tenía que despertar a Bombur para la siguiente guardia. Así que volvió a subir por la cuerda.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_086.jpg",
+   "t": 0.086,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Day after day the siege went on. The men and elves waited in their camp at Dale, and behind the wall at the gate Thorin would not give way, hoping for Dáin's army.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_171.jpg",
+   "t": 0.171,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo still kept his secret, the Arkenstone, the shining Heart of the Mountain, the treasure Thorin longed for most of all, hidden away among his things.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_239.jpg",
+   "t": 0.239,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo still kept his secret, the Arkenstone, the shining Heart of the Mountain, the treasure Thorin longed for most of all, hidden away among his things.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_306.jpg",
+   "t": 0.306,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "One cold night, on his watch, he slipped on his ring, climbed down a rope from the wall, and made his way through the dark to the camp at Dale.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_384.jpg",
+   "t": 0.384,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "One cold night, on his watch, he slipped on his ring, climbed down a rope from the wall, and made his way through the dark to the camp at Dale.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_462.jpg",
+   "t": 0.462,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Brought before Bard and the Elvenking, he set the Arkenstone in front of them. With this, he said, they could bargain with Thorin, and perhaps there would be no war.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_48.jpg",
+   "t": 0.48,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Brought before Bard and the Elvenking, he set the Arkenstone in front of them. With this, he said, they could bargain with Thorin, and perhaps there would be no war.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_54.jpg",
+   "t": 0.54,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Brought before Bard and the Elvenking, he set the Arkenstone in front of them. With this, he said, they could bargain with Thorin, and perhaps there would be no war.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_617.jpg",
+   "t": 0.617,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "As he was led through the camp, an old man in a cloak got up from beside a tent and told him he had done well. It was Gandalf, back at last, and Bilbo was truly glad.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_66.jpg",
+   "t": 0.66,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "As he was led through the camp, an old man in a cloak got up from beside a tent and told him he had done well. It was Gandalf, back at last, and Bilbo was truly glad.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_713.jpg",
+   "t": 0.713,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "As he was led through the camp, an old man in a cloak got up from beside a tent and told him he had done well. It was Gandalf, back at last, and Bilbo was truly glad.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_809.jpg",
+   "t": 0.809,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "He had turned down the Elvenking's offer of a safe place among them. He would not leave his friends, and he had Bombur to wake for the next watch. So back up the rope he went.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_905.jpg",
+   "t": 0.905,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "He had turned down the Elvenking's offer of a safe place among them. He would not leave his friends, and he had Bombur to wake for the next watch. So back up the rope he went.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "He had turned down the Elvenking's offer of a safe place among them. He would not leave his friends, and he had Bombur to wake for the next watch. So back up the rope he went.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_086.jpg",
+   "t": 0.086,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "El asedio siguió día tras día. Los hombres y los elfos esperaban en su campamento de Valle, y tras el muro de la puerta Thorin no cedía, a la espera del ejército de Dáin.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_171.jpg",
+   "t": 0.171,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo guardaba aún su secreto, la Piedra del Arca, el resplandeciente Corazón de la Montaña, la joya que Thorin más ansiaba, escondida entre sus cosas.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_239.jpg",
+   "t": 0.239,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo guardaba aún su secreto, la Piedra del Arca, el resplandeciente Corazón de la Montaña, la joya que Thorin más ansiaba, escondida entre sus cosas.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_306.jpg",
+   "t": 0.306,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Una noche fría, durante su guardia, se puso el anillo, bajó por una cuerda desde la muralla y atravesó la oscuridad hasta el campamento de Valle.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_384.jpg",
+   "t": 0.384,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Una noche fría, durante su guardia, se puso el anillo, bajó por una cuerda desde la muralla y atravesó la oscuridad hasta el campamento de Valle.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_462.jpg",
+   "t": 0.462,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Llevado ante Bardo y el Rey Elfo, puso la Piedra del Arca delante de ellos. Con ella, les dijo, podrían negociar con Thorin, y quizá no habría guerra.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_48.jpg",
+   "t": 0.48,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Llevado ante Bardo y el Rey Elfo, puso la Piedra del Arca delante de ellos. Con ella, les dijo, podrían negociar con Thorin, y quizá no habría guerra.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_54.jpg",
+   "t": 0.54,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Llevado ante Bardo y el Rey Elfo, puso la Piedra del Arca delante de ellos. Con ella, les dijo, podrían negociar con Thorin, y quizá no habría guerra.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_617.jpg",
+   "t": 0.617,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Mientras lo conducían por el campamento, un anciano con capa se levantó junto a una tienda y le dijo que había hecho bien. Era Gandalf, que por fin había vuelto, y Bilbo se alegró de veras.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_66.jpg",
+   "t": 0.66,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Mientras lo conducían por el campamento, un anciano con capa se levantó junto a una tienda y le dijo que había hecho bien. Era Gandalf, que por fin había vuelto, y Bilbo se alegró de veras.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_713.jpg",
+   "t": 0.713,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Mientras lo conducían por el campamento, un anciano con capa se levantó junto a una tienda y le dijo que había hecho bien. Era Gandalf, que por fin había vuelto, y Bilbo se alegró de veras.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_809.jpg",
+   "t": 0.809,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Había rechazado el ofrecimiento del Rey Elfo de quedarse con ellos, a salvo. No quería abandonar a sus amigos, y además tenía que despertar a Bombur para la siguiente guardia. Así que volvió a subir por la cuerda.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_905.jpg",
+   "t": 0.905,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Había rechazado el ofrecimiento del Rey Elfo de quedarse con ellos, a salvo. No quería abandonar a sus amigos, y además tenía que despertar a Bombur para la siguiente guardia. Así que volvió a subir por la cuerda.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Había rechazado el ofrecimiento del Rey Elfo de quedarse con ellos, a salvo. No quería abandonar a sus amigos, y además tenía que despertar a Bombur para la siguiente guardia. Así que volvió a subir por la cuerda.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_48.jpg",
+   "t": 0.48,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "Brought before Bard and the Elvenking, he set the Arkenstone in front of them. With this, he said, they could bargain with Thorin, and perhaps there would be no war.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_48.jpg",
+   "t": 0.48,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "Brought before Bard and the Elvenking, he set the Arkenstone in front of them. With this, he said, they could bargain with Thorin, and perhaps there would be no war.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  }
+ ],
+ "requests": [],
+ "errors": [],
+ "named": [
+  [
+   0,
+   [
+    "opening",
+    "passage siege"
+   ]
+  ],
+  [
+   0.086,
+   [
+    "during siege"
+   ]
+  ],
+  [
+   0.171,
+   [
+    "passage stone"
+   ]
+  ],
+  [
+   0.239,
+   [
+    "during stone"
+   ]
+  ],
+  [
+   0.306,
+   [
+    "passage night",
+    "light night"
+   ]
+  ],
+  [
+   0.384,
+   [
+    "during night"
+   ]
+  ],
+  [
+   0.462,
+   [
+    "passage gift"
+   ]
+  ],
+  [
+   0.48,
+   [
+    "light feast"
+   ]
+  ],
+  [
+   0.54,
+   [
+    "during gift"
+   ]
+  ],
+  [
+   0.617,
+   [
+    "passage gandalf"
+   ]
+  ],
+  [
+   0.66,
+   [
+    "light night"
+   ]
+  ],
+  [
+   0.713,
+   [
+    "during gandalf"
+   ]
+  ],
+  [
+   0.809,
+   [
+    "passage back"
+   ]
+  ],
+  [
+   0.905,
+   [
+    "during back"
+   ]
+  ],
+  [
+   1,
+   [
+    "end"
+   ]
+  ]
+ ]
+}

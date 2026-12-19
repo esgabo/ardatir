@@ -1,0 +1,1189 @@
+{
+ "id": "thorin-is-laid-to-rest",
+ "base": "http://localhost:4313/",
+ "shots": [
+  {
+   "file": "1280x800-en-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_073.jpg",
+   "t": 0.073,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "They carried Thorin deep under the Mountain he had won back, and laid him in a tomb of stone.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_145.jpg",
+   "t": 0.145,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bard placed the Arkenstone on Thorin's breast, to lie with him for as long as the Mountain stands.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_22.jpg",
+   "t": 0.22,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bard placed the Arkenstone on Thorin's breast, to lie with him for as long as the Mountain stands.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_296.jpg",
+   "t": 0.296,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "On the tomb the Elvenking set Orcrist, which his people had taken from Thorin in their halls. It is told that from then on the blade shone whenever foes drew near, giving the dwarves warning in good time.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_344.jpg",
+   "t": 0.344,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "On the tomb the Elvenking set Orcrist, which his people had taken from Thorin in their halls. It is told that from then on the blade shone whenever foes drew near, giving the dwarves warning in good time.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_438.jpg",
+   "t": 0.438,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "On the tomb the Elvenking set Orcrist, which his people had taken from Thorin in their halls. It is told that from then on the blade shone whenever foes drew near, giving the dwarves warning in good time.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_579.jpg",
+   "t": 0.579,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "They mourned Fíli and Kíli too, who had given their lives defending him.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_626.jpg",
+   "t": 0.626,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "They mourned Fíli and Kíli too, who had given their lives defending him.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_672.jpg",
+   "t": 0.672,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Dáin became King under the Mountain, and ruled wisely. He shared out the treasure fairly, and Bard had his share at last, to rebuild Dale.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_72.jpg",
+   "t": 0.72,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Dáin became King under the Mountain, and ruled wisely. He shared out the treasure fairly, and Bard had his share at last, to rebuild Dale.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_765.jpg",
+   "t": 0.765,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Dáin became King under the Mountain, and ruled wisely. He shared out the treasure fairly, and Bard had his share at last, to rebuild Dale.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_858.jpg",
+   "t": 0.858,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Where there had been a dragon, there was now a king again, and friendship between the Mountain and its neighbours.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_929.jpg",
+   "t": 0.929,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Where there had been a dragon, there was now a king again, and friendship between the Mountain and its neighbours.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Where there had been a dragon, there was now a king again, and friendship between the Mountain and its neighbours.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_073.jpg",
+   "t": 0.073,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Llevaron a Thorin a lo más hondo de la Montaña que había recuperado, y lo depositaron en una tumba de piedra.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_145.jpg",
+   "t": 0.145,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bardo colocó la Piedra del Arca sobre el pecho de Thorin, para que reposara con él mientras la Montaña siguiera en pie.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_22.jpg",
+   "t": 0.22,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bardo colocó la Piedra del Arca sobre el pecho de Thorin, para que reposara con él mientras la Montaña siguiera en pie.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_296.jpg",
+   "t": 0.296,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Sobre la tumba, el Rey Elfo puso a Orcrist, la espada que los suyos le habían quitado a Thorin en sus salones. Se cuenta que desde entonces la hoja brillaba cuando se acercaban enemigos, y avisaba a tiempo a los enanos.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_344.jpg",
+   "t": 0.344,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Sobre la tumba, el Rey Elfo puso a Orcrist, la espada que los suyos le habían quitado a Thorin en sus salones. Se cuenta que desde entonces la hoja brillaba cuando se acercaban enemigos, y avisaba a tiempo a los enanos.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_438.jpg",
+   "t": 0.438,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Sobre la tumba, el Rey Elfo puso a Orcrist, la espada que los suyos le habían quitado a Thorin en sus salones. Se cuenta que desde entonces la hoja brillaba cuando se acercaban enemigos, y avisaba a tiempo a los enanos.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_579.jpg",
+   "t": 0.579,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Lloraron también a Fíli y a Kíli, que habían dado la vida defendiéndolo.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_626.jpg",
+   "t": 0.626,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Lloraron también a Fíli y a Kíli, que habían dado la vida defendiéndolo.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_672.jpg",
+   "t": 0.672,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Dáin se convirtió en Rey bajo la Montaña y gobernó con sabiduría. Repartió el tesoro con justicia, y Bardo recibió por fin su parte, para reconstruir Valle.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_72.jpg",
+   "t": 0.72,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Dáin se convirtió en Rey bajo la Montaña y gobernó con sabiduría. Repartió el tesoro con justicia, y Bardo recibió por fin su parte, para reconstruir Valle.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_765.jpg",
+   "t": 0.765,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Dáin se convirtió en Rey bajo la Montaña y gobernó con sabiduría. Repartió el tesoro con justicia, y Bardo recibió por fin su parte, para reconstruir Valle.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_858.jpg",
+   "t": 0.858,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Donde antes había un dragón, ahora volvía a haber un rey, y amistad entre la Montaña y sus vecinos.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_929.jpg",
+   "t": 0.929,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Donde antes había un dragón, ahora volvía a haber un rey, y amistad entre la Montaña y sus vecinos.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Donde antes había un dragón, ahora volvía a haber un rey, y amistad entre la Montaña y sus vecinos.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_073.jpg",
+   "t": 0.073,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "They carried Thorin deep under the Mountain he had won back, and laid him in a tomb of stone.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 636.40625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_145.jpg",
+   "t": 0.145,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bard placed the Arkenstone on Thorin's breast, to lie with him for as long as the Mountain stands.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_22.jpg",
+   "t": 0.22,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bard placed the Arkenstone on Thorin's breast, to lie with him for as long as the Mountain stands.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_296.jpg",
+   "t": 0.296,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "On the tomb the Elvenking set Orcrist, which his people had taken from Thorin in their halls. It is told that from then on the blade shone whenever foes drew near, giving the dwarves warning in good time.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_344.jpg",
+   "t": 0.344,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "On the tomb the Elvenking set Orcrist, which his people had taken from Thorin in their halls. It is told that from then on the blade shone whenever foes drew near, giving the dwarves warning in good time.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_438.jpg",
+   "t": 0.438,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "On the tomb the Elvenking set Orcrist, which his people had taken from Thorin in their halls. It is told that from then on the blade shone whenever foes drew near, giving the dwarves warning in good time.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_579.jpg",
+   "t": 0.579,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "They mourned Fíli and Kíli too, who had given their lives defending him.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 636.40625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_626.jpg",
+   "t": 0.626,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "They mourned Fíli and Kíli too, who had given their lives defending him.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 636.40625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_672.jpg",
+   "t": 0.672,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Dáin became King under the Mountain, and ruled wisely. He shared out the treasure fairly, and Bard had his share at last, to rebuild Dale.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_72.jpg",
+   "t": 0.72,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Dáin became King under the Mountain, and ruled wisely. He shared out the treasure fairly, and Bard had his share at last, to rebuild Dale.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_765.jpg",
+   "t": 0.765,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Dáin became King under the Mountain, and ruled wisely. He shared out the treasure fairly, and Bard had his share at last, to rebuild Dale.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_858.jpg",
+   "t": 0.858,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Where there had been a dragon, there was now a king again, and friendship between the Mountain and its neighbours.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_929.jpg",
+   "t": 0.929,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Where there had been a dragon, there was now a king again, and friendship between the Mountain and its neighbours.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Where there had been a dragon, there was now a king again, and friendship between the Mountain and its neighbours.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_073.jpg",
+   "t": 0.073,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Llevaron a Thorin a lo más hondo de la Montaña que había recuperado, y lo depositaron en una tumba de piedra.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_145.jpg",
+   "t": 0.145,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bardo colocó la Piedra del Arca sobre el pecho de Thorin, para que reposara con él mientras la Montaña siguiera en pie.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_22.jpg",
+   "t": 0.22,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bardo colocó la Piedra del Arca sobre el pecho de Thorin, para que reposara con él mientras la Montaña siguiera en pie.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_296.jpg",
+   "t": 0.296,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Sobre la tumba, el Rey Elfo puso a Orcrist, la espada que los suyos le habían quitado a Thorin en sus salones. Se cuenta que desde entonces la hoja brillaba cuando se acercaban enemigos, y avisaba a tiempo a los enanos.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_344.jpg",
+   "t": 0.344,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Sobre la tumba, el Rey Elfo puso a Orcrist, la espada que los suyos le habían quitado a Thorin en sus salones. Se cuenta que desde entonces la hoja brillaba cuando se acercaban enemigos, y avisaba a tiempo a los enanos.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_438.jpg",
+   "t": 0.438,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Sobre la tumba, el Rey Elfo puso a Orcrist, la espada que los suyos le habían quitado a Thorin en sus salones. Se cuenta que desde entonces la hoja brillaba cuando se acercaban enemigos, y avisaba a tiempo a los enanos.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_579.jpg",
+   "t": 0.579,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Lloraron también a Fíli y a Kíli, que habían dado la vida defendiéndolo.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 636.40625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_626.jpg",
+   "t": 0.626,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Lloraron también a Fíli y a Kíli, que habían dado la vida defendiéndolo.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 636.40625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_672.jpg",
+   "t": 0.672,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Dáin se convirtió en Rey bajo la Montaña y gobernó con sabiduría. Repartió el tesoro con justicia, y Bardo recibió por fin su parte, para reconstruir Valle.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_72.jpg",
+   "t": 0.72,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Dáin se convirtió en Rey bajo la Montaña y gobernó con sabiduría. Repartió el tesoro con justicia, y Bardo recibió por fin su parte, para reconstruir Valle.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_765.jpg",
+   "t": 0.765,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Dáin se convirtió en Rey bajo la Montaña y gobernó con sabiduría. Repartió el tesoro con justicia, y Bardo recibió por fin su parte, para reconstruir Valle.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_858.jpg",
+   "t": 0.858,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Donde antes había un dragón, ahora volvía a haber un rey, y amistad entre la Montaña y sus vecinos.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_929.jpg",
+   "t": 0.929,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Donde antes había un dragón, ahora volvía a haber un rey, y amistad entre la Montaña y sus vecinos.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Donde antes había un dragón, ahora volvía a haber un rey, y amistad entre la Montaña y sus vecinos.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "Where there had been a dragon, there was now a king again, and friendship between the Mountain and its neighbours.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "Where there had been a dragon, there was now a king again, and friendship between the Mountain and its neighbours.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  }
+ ],
+ "requests": [],
+ "errors": [],
+ "named": [
+  [
+   0,
+   [
+    "opening",
+    "passage tomb"
+   ]
+  ],
+  [
+   0.073,
+   [
+    "during tomb"
+   ]
+  ],
+  [
+   0.145,
+   [
+    "passage stone"
+   ]
+  ],
+  [
+   0.22,
+   [
+    "during stone"
+   ]
+  ],
+  [
+   0.296,
+   [
+    "passage sword"
+   ]
+  ],
+  [
+   0.34400000000000003,
+   [
+    "thranduil thought"
+   ]
+  ],
+  [
+   0.438,
+   [
+    "during sword"
+   ]
+  ],
+  [
+   0.579,
+   [
+    "passage mourning"
+   ]
+  ],
+  [
+   0.626,
+   [
+    "during mourning"
+   ]
+  ],
+  [
+   0.672,
+   [
+    "passage dain"
+   ]
+  ],
+  [
+   0.72,
+   [
+    "dain talk"
+   ]
+  ],
+  [
+   0.765,
+   [
+    "during dain"
+   ]
+  ],
+  [
+   0.858,
+   [
+    "passage peace"
+   ]
+  ],
+  [
+   0.929,
+   [
+    "during peace"
+   ]
+  ],
+  [
+   1,
+   [
+    "end"
+   ]
+  ]
+ ]
+}

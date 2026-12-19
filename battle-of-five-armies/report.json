@@ -1,0 +1,1485 @@
+{
+ "id": "battle-of-five-armies",
+ "base": "http://localhost:4313/",
+ "shots": [
+  {
+   "file": "1280x800-en-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_109.jpg",
+   "t": 0.109,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Before the Mountain, Dáin's dwarves from the Iron Hills stood facing elves and men, and battle was about to begin. Then the sky grew dark, and Gandalf cried out a warning. Goblins and wolves were coming, led by Bolg, son of Azog.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_115.jpg",
+   "t": 0.115,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Before the Mountain, Dáin's dwarves from the Iron Hills stood facing elves and men, and battle was about to begin. Then the sky grew dark, and Gandalf cried out a warning. Goblins and wolves were coming, led by Bolg, son of Azog.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_18.jpg",
+   "t": 0.18,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Before the Mountain, Dáin's dwarves from the Iron Hills stood facing elves and men, and battle was about to begin. Then the sky grew dark, and Gandalf cried out a warning. Goblins and wolves were coming, led by Bolg, son of Azog.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_217.jpg",
+   "t": 0.217,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "In a moment, old quarrels were forgotten. Dwarves, elves and men stood together against the common enemy in the valley before the Mountain's gate.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_28.jpg",
+   "t": 0.28,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "In a moment, old quarrels were forgotten. Dwarves, elves and men stood together against the common enemy in the valley before the Mountain's gate.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_34.jpg",
+   "t": 0.34,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "In a moment, old quarrels were forgotten. Dwarves, elves and men stood together against the common enemy in the valley before the Mountain's gate.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_342.jpg",
+   "t": 0.342,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "The goblins swarmed over the slopes, and the day began to go against the allies. Then Thorin broke down the wall and came out with his companions, shining in golden armour, and dwarves, elves and men rallied to him.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_435.jpg",
+   "t": 0.435,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "The goblins swarmed over the slopes, and the day began to go against the allies. Then Thorin broke down the wall and came out with his companions, shining in golden armour, and dwarves, elves and men rallied to him.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_528.jpg",
+   "t": 0.528,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Still the enemy was too strong. But Bilbo, watching from the hillside, saw great shapes against the western sky, and knew the eagles had come. A moment later a stone struck his head, and everything went black.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_575.jpg",
+   "t": 0.575,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Still the enemy was too strong. But Bilbo, watching from the hillside, saw great shapes against the western sky, and knew the eagles had come. A moment later a stone struck his head, and everything went black.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_628.jpg",
+   "t": 0.628,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Still the enemy was too strong. But Bilbo, watching from the hillside, saw great shapes against the western sky, and knew the eagles had come. A moment later a stone struck his head, and everything went black.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_68.jpg",
+   "t": 0.68,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Still the enemy was too strong. But Bilbo, watching from the hillside, saw great shapes against the western sky, and knew the eagles had come. A moment later a stone struck his head, and everything went black.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_727.jpg",
+   "t": 0.727,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Last of all came Beorn, in the shape of a huge bear. He carried the wounded Thorin out of the fight, then went back to crush Bolg, and the enemy broke and fled.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_806.jpg",
+   "t": 0.806,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Last of all came Beorn, in the shape of a huge bear. He carried the wounded Thorin out of the fight, then went back to crush Bolg, and the enemy broke and fled.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_884.jpg",
+   "t": 0.884,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "The battle was won, but at a bitter price. Fíli and Kíli had fallen defending their uncle, and Thorin lay gravely hurt.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_942.jpg",
+   "t": 0.942,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "The battle was won, but at a bitter price. Fíli and Kíli had fallen defending their uncle, and Thorin lay gravely hurt.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_98.jpg",
+   "t": 0.98,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "The battle was won, but at a bitter price. Fíli and Kíli had fallen defending their uncle, and Thorin lay gravely hurt.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "The battle was won, but at a bitter price. Fíli and Kíli had fallen defending their uncle, and Thorin lay gravely hurt.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_109.jpg",
+   "t": 0.109,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Ante la Montaña, los enanos de Dáin, llegados de las Colinas de Hierro, se enfrentaban a elfos y hombres, y la batalla estaba a punto de empezar. Entonces el cielo se oscureció, y Gandalf gritó una advertencia. Venían trasgos y lobos, guiados por Bolg, hijo de Azog.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 552.8125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_115.jpg",
+   "t": 0.115,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Ante la Montaña, los enanos de Dáin, llegados de las Colinas de Hierro, se enfrentaban a elfos y hombres, y la batalla estaba a punto de empezar. Entonces el cielo se oscureció, y Gandalf gritó una advertencia. Venían trasgos y lobos, guiados por Bolg, hijo de Azog.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 552.8125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_18.jpg",
+   "t": 0.18,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Ante la Montaña, los enanos de Dáin, llegados de las Colinas de Hierro, se enfrentaban a elfos y hombres, y la batalla estaba a punto de empezar. Entonces el cielo se oscureció, y Gandalf gritó una advertencia. Venían trasgos y lobos, guiados por Bolg, hijo de Azog.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 552.8125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_217.jpg",
+   "t": 0.217,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "En un instante se olvidaron las viejas disputas. Enanos, elfos y hombres se unieron contra el enemigo común en el valle ante la puerta de la Montaña.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_28.jpg",
+   "t": 0.28,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "En un instante se olvidaron las viejas disputas. Enanos, elfos y hombres se unieron contra el enemigo común en el valle ante la puerta de la Montaña.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_34.jpg",
+   "t": 0.34,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "En un instante se olvidaron las viejas disputas. Enanos, elfos y hombres se unieron contra el enemigo común en el valle ante la puerta de la Montaña.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_342.jpg",
+   "t": 0.342,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Los trasgos invadieron las laderas, y la jornada empezó a torcerse para los aliados. Entonces Thorin derribó el muro y salió con sus compañeros, resplandeciente en su armadura dorada, y enanos, elfos y hombres se reunieron a su alrededor.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_435.jpg",
+   "t": 0.435,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Los trasgos invadieron las laderas, y la jornada empezó a torcerse para los aliados. Entonces Thorin derribó el muro y salió con sus compañeros, resplandeciente en su armadura dorada, y enanos, elfos y hombres se reunieron a su alrededor.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_528.jpg",
+   "t": 0.528,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Aun así, el enemigo era demasiado fuerte. Pero Bilbo, que miraba desde la ladera, vio grandes siluetas contra el cielo del oeste, y supo que habían llegado las águilas. Un instante después, una piedra le golpeó la cabeza y todo se volvió negro.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_575.jpg",
+   "t": 0.575,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Aun así, el enemigo era demasiado fuerte. Pero Bilbo, que miraba desde la ladera, vio grandes siluetas contra el cielo del oeste, y supo que habían llegado las águilas. Un instante después, una piedra le golpeó la cabeza y todo se volvió negro.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_628.jpg",
+   "t": 0.628,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Aun así, el enemigo era demasiado fuerte. Pero Bilbo, que miraba desde la ladera, vio grandes siluetas contra el cielo del oeste, y supo que habían llegado las águilas. Un instante después, una piedra le golpeó la cabeza y todo se volvió negro.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_68.jpg",
+   "t": 0.68,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Aun así, el enemigo era demasiado fuerte. Pero Bilbo, que miraba desde la ladera, vio grandes siluetas contra el cielo del oeste, y supo que habían llegado las águilas. Un instante después, una piedra le golpeó la cabeza y todo se volvió negro.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_727.jpg",
+   "t": 0.727,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "El último en llegar fue Beorn, convertido en un oso enorme. Sacó a Thorin, malherido, de la refriega, volvió para aplastar a Bolg, y el enemigo se desbandó y huyó.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_806.jpg",
+   "t": 0.806,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "El último en llegar fue Beorn, convertido en un oso enorme. Sacó a Thorin, malherido, de la refriega, volvió para aplastar a Bolg, y el enemigo se desbandó y huyó.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_884.jpg",
+   "t": 0.884,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "La batalla estaba ganada, pero a un precio amargo. Fíli y Kíli habían caído defendiendo a su tío, y Thorin yacía con heridas muy graves.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_942.jpg",
+   "t": 0.942,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "La batalla estaba ganada, pero a un precio amargo. Fíli y Kíli habían caído defendiendo a su tío, y Thorin yacía con heridas muy graves.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_98.jpg",
+   "t": 0.98,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "La batalla estaba ganada, pero a un precio amargo. Fíli y Kíli habían caído defendiendo a su tío, y Thorin yacía con heridas muy graves.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "La batalla estaba ganada, pero a un precio amargo. Fíli y Kíli habían caído defendiendo a su tío, y Thorin yacía con heridas muy graves.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_109.jpg",
+   "t": 0.109,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Before the Mountain, Dáin's dwarves from the Iron Hills stood facing elves and men, and battle was about to begin. Then the sky grew dark, and Gandalf cried out a warning. Goblins and wolves were coming, led by Bolg, son of Azog.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_115.jpg",
+   "t": 0.115,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Before the Mountain, Dáin's dwarves from the Iron Hills stood facing elves and men, and battle was about to begin. Then the sky grew dark, and Gandalf cried out a warning. Goblins and wolves were coming, led by Bolg, son of Azog.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_18.jpg",
+   "t": 0.18,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Before the Mountain, Dáin's dwarves from the Iron Hills stood facing elves and men, and battle was about to begin. Then the sky grew dark, and Gandalf cried out a warning. Goblins and wolves were coming, led by Bolg, son of Azog.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_217.jpg",
+   "t": 0.217,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "In a moment, old quarrels were forgotten. Dwarves, elves and men stood together against the common enemy in the valley before the Mountain's gate.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_28.jpg",
+   "t": 0.28,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "In a moment, old quarrels were forgotten. Dwarves, elves and men stood together against the common enemy in the valley before the Mountain's gate.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_34.jpg",
+   "t": 0.34,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "In a moment, old quarrels were forgotten. Dwarves, elves and men stood together against the common enemy in the valley before the Mountain's gate.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_342.jpg",
+   "t": 0.342,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "The goblins swarmed over the slopes, and the day began to go against the allies. Then Thorin broke down the wall and came out with his companions, shining in golden armour, and dwarves, elves and men rallied to him.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_435.jpg",
+   "t": 0.435,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "The goblins swarmed over the slopes, and the day began to go against the allies. Then Thorin broke down the wall and came out with his companions, shining in golden armour, and dwarves, elves and men rallied to him.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_528.jpg",
+   "t": 0.528,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Still the enemy was too strong. But Bilbo, watching from the hillside, saw great shapes against the western sky, and knew the eagles had come. A moment later a stone struck his head, and everything went black.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_575.jpg",
+   "t": 0.575,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Still the enemy was too strong. But Bilbo, watching from the hillside, saw great shapes against the western sky, and knew the eagles had come. A moment later a stone struck his head, and everything went black.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_628.jpg",
+   "t": 0.628,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Still the enemy was too strong. But Bilbo, watching from the hillside, saw great shapes against the western sky, and knew the eagles had come. A moment later a stone struck his head, and everything went black.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_68.jpg",
+   "t": 0.68,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Still the enemy was too strong. But Bilbo, watching from the hillside, saw great shapes against the western sky, and knew the eagles had come. A moment later a stone struck his head, and everything went black.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_727.jpg",
+   "t": 0.727,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Last of all came Beorn, in the shape of a huge bear. He carried the wounded Thorin out of the fight, then went back to crush Bolg, and the enemy broke and fled.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_806.jpg",
+   "t": 0.806,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Last of all came Beorn, in the shape of a huge bear. He carried the wounded Thorin out of the fight, then went back to crush Bolg, and the enemy broke and fled.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_884.jpg",
+   "t": 0.884,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "The battle was won, but at a bitter price. Fíli and Kíli had fallen defending their uncle, and Thorin lay gravely hurt.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_942.jpg",
+   "t": 0.942,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "The battle was won, but at a bitter price. Fíli and Kíli had fallen defending their uncle, and Thorin lay gravely hurt.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_98.jpg",
+   "t": 0.98,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "The battle was won, but at a bitter price. Fíli and Kíli had fallen defending their uncle, and Thorin lay gravely hurt.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "The battle was won, but at a bitter price. Fíli and Kíli had fallen defending their uncle, and Thorin lay gravely hurt.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_109.jpg",
+   "t": 0.109,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Ante la Montaña, los enanos de Dáin, llegados de las Colinas de Hierro, se enfrentaban a elfos y hombres, y la batalla estaba a punto de empezar. Entonces el cielo se oscureció, y Gandalf gritó una advertencia. Venían trasgos y lobos, guiados por Bolg, hijo de Azog.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 541.21875,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_115.jpg",
+   "t": 0.115,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Ante la Montaña, los enanos de Dáin, llegados de las Colinas de Hierro, se enfrentaban a elfos y hombres, y la batalla estaba a punto de empezar. Entonces el cielo se oscureció, y Gandalf gritó una advertencia. Venían trasgos y lobos, guiados por Bolg, hijo de Azog.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 541.21875,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_18.jpg",
+   "t": 0.18,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Ante la Montaña, los enanos de Dáin, llegados de las Colinas de Hierro, se enfrentaban a elfos y hombres, y la batalla estaba a punto de empezar. Entonces el cielo se oscureció, y Gandalf gritó una advertencia. Venían trasgos y lobos, guiados por Bolg, hijo de Azog.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 541.21875,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_217.jpg",
+   "t": 0.217,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "En un instante se olvidaron las viejas disputas. Enanos, elfos y hombres se unieron contra el enemigo común en el valle ante la puerta de la Montaña.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_28.jpg",
+   "t": 0.28,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "En un instante se olvidaron las viejas disputas. Enanos, elfos y hombres se unieron contra el enemigo común en el valle ante la puerta de la Montaña.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_34.jpg",
+   "t": 0.34,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "En un instante se olvidaron las viejas disputas. Enanos, elfos y hombres se unieron contra el enemigo común en el valle ante la puerta de la Montaña.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_342.jpg",
+   "t": 0.342,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Los trasgos invadieron las laderas, y la jornada empezó a torcerse para los aliados. Entonces Thorin derribó el muro y salió con sus compañeros, resplandeciente en su armadura dorada, y enanos, elfos y hombres se reunieron a su alrededor.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 541.21875,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_435.jpg",
+   "t": 0.435,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Los trasgos invadieron las laderas, y la jornada empezó a torcerse para los aliados. Entonces Thorin derribó el muro y salió con sus compañeros, resplandeciente en su armadura dorada, y enanos, elfos y hombres se reunieron a su alrededor.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 541.21875,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_528.jpg",
+   "t": 0.528,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Aun así, el enemigo era demasiado fuerte. Pero Bilbo, que miraba desde la ladera, vio grandes siluetas contra el cielo del oeste, y supo que habían llegado las águilas. Un instante después, una piedra le golpeó la cabeza y todo se volvió negro.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 541.21875,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_575.jpg",
+   "t": 0.575,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Aun así, el enemigo era demasiado fuerte. Pero Bilbo, que miraba desde la ladera, vio grandes siluetas contra el cielo del oeste, y supo que habían llegado las águilas. Un instante después, una piedra le golpeó la cabeza y todo se volvió negro.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 541.21875,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_628.jpg",
+   "t": 0.628,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Aun así, el enemigo era demasiado fuerte. Pero Bilbo, que miraba desde la ladera, vio grandes siluetas contra el cielo del oeste, y supo que habían llegado las águilas. Un instante después, una piedra le golpeó la cabeza y todo se volvió negro.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 541.21875,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_68.jpg",
+   "t": 0.68,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Aun así, el enemigo era demasiado fuerte. Pero Bilbo, que miraba desde la ladera, vio grandes siluetas contra el cielo del oeste, y supo que habían llegado las águilas. Un instante después, una piedra le golpeó la cabeza y todo se volvió negro.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 541.21875,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_727.jpg",
+   "t": 0.727,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "El último en llegar fue Beorn, convertido en un oso enorme. Sacó a Thorin, malherido, de la refriega, volvió para aplastar a Bolg, y el enemigo se desbandó y huyó.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_806.jpg",
+   "t": 0.806,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "El último en llegar fue Beorn, convertido en un oso enorme. Sacó a Thorin, malherido, de la refriega, volvió para aplastar a Bolg, y el enemigo se desbandó y huyó.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_884.jpg",
+   "t": 0.884,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "La batalla estaba ganada, pero a un precio amargo. Fíli y Kíli habían caído defendiendo a su tío, y Thorin yacía con heridas muy graves.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_942.jpg",
+   "t": 0.942,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "La batalla estaba ganada, pero a un precio amargo. Fíli y Kíli habían caído defendiendo a su tío, y Thorin yacía con heridas muy graves.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_98.jpg",
+   "t": 0.98,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "La batalla estaba ganada, pero a un precio amargo. Fíli y Kíli habían caído defendiendo a su tío, y Thorin yacía con heridas muy graves.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "La batalla estaba ganada, pero a un precio amargo. Fíli y Kíli habían caído defendiendo a su tío, y Thorin yacía con heridas muy graves.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_115.jpg",
+   "t": 0.115,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "Before the Mountain, Dáin's dwarves from the Iron Hills stood facing elves and men, and battle was about to begin. Then the sky grew dark, and Gandalf cried out a warning. Goblins and wolves were coming, led by Bolg, son of Azog.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_245.jpg",
+   "t": 0.245,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "In a moment, old quarrels were forgotten. Dwarves, elves and men stood together against the common enemy in the valley before the Mountain's gate.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_115.jpg",
+   "t": 0.115,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "Before the Mountain, Dáin's dwarves from the Iron Hills stood facing elves and men, and battle was about to begin. Then the sky grew dark, and Gandalf cried out a warning. Goblins and wolves were coming, led by Bolg, son of Azog.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_245.jpg",
+   "t": 0.245,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "In a moment, old quarrels were forgotten. Dwarves, elves and men stood together against the common enemy in the valley before the Mountain's gate.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  }
+ ],
+ "requests": [],
+ "errors": [],
+ "named": [
+  [
+   0,
+   [
+    "opening",
+    "passage brink"
+   ]
+  ],
+  [
+   0.109,
+   [
+    "during brink"
+   ]
+  ],
+  [
+   0.115,
+   [
+    "light dusk"
+   ]
+  ],
+  [
+   0.18,
+   [
+    "light evening"
+   ]
+  ],
+  [
+   0.217,
+   [
+    "passage alliance"
+   ]
+  ],
+  [
+   0.28,
+   [
+    "during alliance"
+   ]
+  ],
+  [
+   0.34,
+   [
+    "light day"
+   ]
+  ],
+  [
+   0.342,
+   [
+    "passage charge"
+   ]
+  ],
+  [
+   0.435,
+   [
+    "during charge"
+   ]
+  ],
+  [
+   0.528,
+   [
+    "passage eagles"
+   ]
+  ],
+  [
+   0.575,
+   [
+    "light evening"
+   ]
+  ],
+  [
+   0.628,
+   [
+    "during eagles"
+   ]
+  ],
+  [
+   0.68,
+   [
+    "thorin lie"
+   ]
+  ],
+  [
+   0.727,
+   [
+    "passage beorn"
+   ]
+  ],
+  [
+   0.806,
+   [
+    "during beorn"
+   ]
+  ],
+  [
+   0.884,
+   [
+    "passage cost"
+   ]
+  ],
+  [
+   0.942,
+   [
+    "during cost"
+   ]
+  ],
+  [
+   0.98,
+   [
+    "light dusk"
+   ]
+  ],
+  [
+   1,
+   [
+    "end"
+   ]
+  ]
+ ]
+}

@@ -1,0 +1,1115 @@
+{
+ "id": "the-parley-at-the-gate",
+ "base": "http://localhost:4313/",
+ "shots": [
+  {
+   "file": "1280x800-en-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_11.jpg",
+   "t": 0.11,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Next day Bard and the Elvenking came up to the Front Gate with a few unarmed companions, among them an old man in a hood and cloak. Bard asked whether any price would make Thorin share the gold, and Thorin would not hear of it.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_22.jpg",
+   "t": 0.22,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then the old man opened an iron-bound casket, and there shone the Arkenstone. Thorin was struck dumb, and at last asked how his family's jewel had come into their hands.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_295.jpg",
+   "t": 0.295,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then the old man opened an iron-bound casket, and there shone the Arkenstone. Thorin was struck dumb, and at last asked how his family's jewel had come into their hands.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_37.jpg",
+   "t": 0.37,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo, trembling on the wall, said that he had given it to them. In a rage Thorin seized him and threatened to hurl him from the wall.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_435.jpg",
+   "t": 0.435,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo, trembling on the wall, said that he had given it to them. In a rage Thorin seized him and threatened to hurl him from the wall.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_5.jpg",
+   "t": 0.5,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "The old man flung back his hood, and it was Gandalf. He would not see his hobbit harmed, he said, and first Bilbo must explain himself. Thorin let go.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_568.jpg",
+   "t": 0.568,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "The old man flung back his hood, and it was Gandalf. He would not see his hobbit harmed, he said, and first Bilbo must explain himself. Thorin let go.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_635.jpg",
+   "t": 0.635,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bitterly, Thorin agreed to buy back the stone with a fourteenth part of the silver and gold, Bilbo's own share, and sent him down the wall to his new friends. Already he was wondering whether Dáin could win it back for him without any payment.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_738.jpg",
+   "t": 0.738,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bitterly, Thorin agreed to buy back the stone with a fourteenth part of the silver and gold, Bilbo's own share, and sent him down the wall to his new friends. Already he was wondering whether Dáin could win it back for him without any payment.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_84.jpg",
+   "t": 0.84,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Before the exchange could be made, the camp raised the alarm early one morning. Dáin had come round the eastern spur with some five hundred dwarves of the Iron Hills, armed for war.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_855.jpg",
+   "t": 0.855,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Before the exchange could be made, the camp raised the alarm early one morning. Dáin had come round the eastern spur with some five hundred dwarves of the Iron Hills, armed for war.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t0_92.jpg",
+   "t": 0.92,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Before the exchange could be made, the camp raised the alarm early one morning. Dáin had come round the eastern spur with some five hundred dwarves of the Iron Hills, armed for war.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "high",
+   "caption": "Before the exchange could be made, the camp raised the alarm early one morning. Dáin had come round the eastern spur with some five hundred dwarves of the Iron Hills, armed for war.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_11.jpg",
+   "t": 0.11,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Al día siguiente, Bardo y el Rey Elfo subieron a la Puerta Principal con unos pocos acompañantes desarmados, entre ellos un anciano con capa y capucha. Bardo preguntó si algún precio haría que Thorin compartiera el oro, y Thorin no quiso ni oírlo.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 552.8125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_22.jpg",
+   "t": 0.22,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces el anciano abrió un cofre reforzado con hierro, y allí brilló la Piedra del Arca. Thorin se quedó sin habla, y al fin preguntó cómo había llegado a sus manos la joya de su familia.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_295.jpg",
+   "t": 0.295,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces el anciano abrió un cofre reforzado con hierro, y allí brilló la Piedra del Arca. Thorin se quedó sin habla, y al fin preguntó cómo había llegado a sus manos la joya de su familia.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_37.jpg",
+   "t": 0.37,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo, temblando en lo alto del muro, dijo que se la había dado él. Furioso, Thorin lo agarró y amenazó con arrojarlo del muro.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_435.jpg",
+   "t": 0.435,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo, temblando en lo alto del muro, dijo que se la había dado él. Furioso, Thorin lo agarró y amenazó con arrojarlo del muro.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_5.jpg",
+   "t": 0.5,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "El anciano se echó atrás la capucha, y era Gandalf. No consentiría que hicieran daño a su hobbit, dijo, y antes Bilbo tenía que explicarse. Thorin lo soltó.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_568.jpg",
+   "t": 0.568,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "El anciano se echó atrás la capucha, y era Gandalf. No consentiría que hicieran daño a su hobbit, dijo, y antes Bilbo tenía que explicarse. Thorin lo soltó.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 614.40625,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_635.jpg",
+   "t": 0.635,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Con amargura, Thorin aceptó rescatar la joya con una catorceava parte de la plata y el oro, la parte de Bilbo, y lo mandó muro abajo con sus nuevos amigos. Ya entonces se preguntaba si Dáin podría recuperarla para él sin pagar nada.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_738.jpg",
+   "t": 0.738,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Con amargura, Thorin aceptó rescatar la joya con una catorceava parte de la plata y el oro, la parte de Bilbo, y lo mandó muro abajo con sus nuevos amigos. Ya entonces se preguntaba si Dáin podría recuperarla para él sin pagar nada.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_84.jpg",
+   "t": 0.84,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Antes de que pudiera hacerse el canje, el campamento dio la alarma una mañana temprano. Dáin había rodeado la estribación del este con unos quinientos enanos de las Colinas de Hierro, armados para la guerra.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_855.jpg",
+   "t": 0.855,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Antes de que pudiera hacerse el canje, el campamento dio la alarma una mañana temprano. Dáin había rodeado la estribación del este con unos quinientos enanos de las Colinas de Hierro, armados para la guerra.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t0_92.jpg",
+   "t": 0.92,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Antes de que pudiera hacerse el canje, el campamento dio la alarma una mañana temprano. Dáin había rodeado la estribación del este con unos quinientos enanos de las Colinas de Hierro, armados para la guerra.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-es-high-t1.jpg",
+   "t": 1,
+   "view": "1280x800",
+   "lang": "es",
+   "q": "high",
+   "caption": "Antes de que pudiera hacerse el canje, el campamento dio la alarma una mañana temprano. Dáin había rodeado la estribación del este con unos quinientos enanos de las Colinas de Hierro, armados para la guerra.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_11.jpg",
+   "t": 0.11,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Next day Bard and the Elvenking came up to the Front Gate with a few unarmed companions, among them an old man in a hood and cloak. Bard asked whether any price would make Thorin share the gold, and Thorin would not hear of it.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_22.jpg",
+   "t": 0.22,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then the old man opened an iron-bound casket, and there shone the Arkenstone. Thorin was struck dumb, and at last asked how his family's jewel had come into their hands.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_295.jpg",
+   "t": 0.295,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Then the old man opened an iron-bound casket, and there shone the Arkenstone. Thorin was struck dumb, and at last asked how his family's jewel had come into their hands.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_37.jpg",
+   "t": 0.37,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo, trembling on the wall, said that he had given it to them. In a rage Thorin seized him and threatened to hurl him from the wall.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_435.jpg",
+   "t": 0.435,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bilbo, trembling on the wall, said that he had given it to them. In a rage Thorin seized him and threatened to hurl him from the wall.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_5.jpg",
+   "t": 0.5,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "The old man flung back his hood, and it was Gandalf. He would not see his hobbit harmed, he said, and first Bilbo must explain himself. Thorin let go.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_568.jpg",
+   "t": 0.568,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "The old man flung back his hood, and it was Gandalf. He would not see his hobbit harmed, he said, and first Bilbo must explain himself. Thorin let go.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_635.jpg",
+   "t": 0.635,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bitterly, Thorin agreed to buy back the stone with a fourteenth part of the silver and gold, Bilbo's own share, and sent him down the wall to his new friends. Already he was wondering whether Dáin could win it back for him without any payment.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 541.21875,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_738.jpg",
+   "t": 0.738,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Bitterly, Thorin agreed to buy back the stone with a fourteenth part of the silver and gold, Bilbo's own share, and sent him down the wall to his new friends. Already he was wondering whether Dáin could win it back for him without any payment.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 541.21875,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_84.jpg",
+   "t": 0.84,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Before the exchange could be made, the camp raised the alarm early one morning. Dáin had come round the eastern spur with some five hundred dwarves of the Iron Hills, armed for war.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_855.jpg",
+   "t": 0.855,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Before the exchange could be made, the camp raised the alarm early one morning. Dáin had come round the eastern spur with some five hundred dwarves of the Iron Hills, armed for war.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t0_92.jpg",
+   "t": 0.92,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Before the exchange could be made, the camp raised the alarm early one morning. Dáin had come round the eastern spur with some five hundred dwarves of the Iron Hills, armed for war.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "en",
+   "q": "high",
+   "caption": "Before the exchange could be made, the camp raised the alarm early one morning. Dáin had come round the eastern spur with some five hundred dwarves of the Iron Hills, armed for war.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Pulsa reproducir para comenzar",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_11.jpg",
+   "t": 0.11,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Al día siguiente, Bardo y el Rey Elfo subieron a la Puerta Principal con unos pocos acompañantes desarmados, entre ellos un anciano con capa y capucha. Bardo preguntó si algún precio haría que Thorin compartiera el oro, y Thorin no quiso ni oírlo.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 541.21875,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_22.jpg",
+   "t": 0.22,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces el anciano abrió un cofre reforzado con hierro, y allí brilló la Piedra del Arca. Thorin se quedó sin habla, y al fin preguntó cómo había llegado a sus manos la joya de su familia.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_295.jpg",
+   "t": 0.295,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Entonces el anciano abrió un cofre reforzado con hierro, y allí brilló la Piedra del Arca. Thorin se quedó sin habla, y al fin preguntó cómo había llegado a sus manos la joya de su familia.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_37.jpg",
+   "t": 0.37,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo, temblando en lo alto del muro, dijo que se la había dado él. Furioso, Thorin lo agarró y amenazó con arrojarlo del muro.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_435.jpg",
+   "t": 0.435,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Bilbo, temblando en lo alto del muro, dijo que se la había dado él. Furioso, Thorin lo agarró y amenazó con arrojarlo del muro.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 612.609375,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_5.jpg",
+   "t": 0.5,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "El anciano se echó atrás la capucha, y era Gandalf. No consentiría que hicieran daño a su hobbit, dijo, y antes Bilbo tenía que explicarse. Thorin lo soltó.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_568.jpg",
+   "t": 0.568,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "El anciano se echó atrás la capucha, y era Gandalf. No consentiría que hicieran daño a su hobbit, dijo, y antes Bilbo tenía que explicarse. Thorin lo soltó.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_635.jpg",
+   "t": 0.635,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Con amargura, Thorin aceptó rescatar la joya con una catorceava parte de la plata y el oro, la parte de Bilbo, y lo mandó muro abajo con sus nuevos amigos. Ya entonces se preguntaba si Dáin podría recuperarla para él sin pagar nada.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_738.jpg",
+   "t": 0.738,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Con amargura, Thorin aceptó rescatar la joya con una catorceava parte de la plata y el oro, la parte de Bilbo, y lo mandó muro abajo con sus nuevos amigos. Ya entonces se preguntaba si Dáin podría recuperarla para él sin pagar nada.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_84.jpg",
+   "t": 0.84,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Antes de que pudiera hacerse el canje, el campamento dio la alarma una mañana temprano. Dáin había rodeado la estribación del este con unos quinientos enanos de las Colinas de Hierro, armados para la guerra.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_855.jpg",
+   "t": 0.855,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Antes de que pudiera hacerse el canje, el campamento dio la alarma una mañana temprano. Dáin había rodeado la estribación del este con unos quinientos enanos de las Colinas de Hierro, armados para la guerra.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t0_92.jpg",
+   "t": 0.92,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Antes de que pudiera hacerse el canje, el campamento dio la alarma una mañana temprano. Dáin había rodeado la estribación del este con unos quinientos enanos de las Colinas de Hierro, armados para la guerra.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-es-high-t1.jpg",
+   "t": 1,
+   "view": "390x844",
+   "lang": "es",
+   "q": "high",
+   "caption": "Antes de que pudiera hacerse el canje, el campamento dio la alarma una mañana temprano. Dáin había rodeado la estribación del este con unos quinientos enanos de las Colinas de Hierro, armados para la guerra.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 565.015625,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0_855.jpg",
+   "t": 0.855,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "Before the exchange could be made, the camp raised the alarm early one morning. Dáin had come round the eastern spur with some five hundred dwarves of the Iron Hills, armed for war.",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 583.609375,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "1280x800-en-low-t0.jpg",
+   "t": 0,
+   "view": "1280x800",
+   "lang": "en",
+   "q": "low",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 298,
+    "y": 645.203125,
+    "r": 1058,
+    "b": 696
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0_855.jpg",
+   "t": 0.855,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "Before the exchange could be made, the camp raised the alarm early one morning. Dáin had come round the eastern spur with some five hundred dwarves of the Iron Hills, armed for war.",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 588.8125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  },
+  {
+   "file": "390x844-en-low-t0.jpg",
+   "t": 0,
+   "view": "390x844",
+   "lang": "en",
+   "q": "low",
+   "caption": "Press play to begin",
+   "cap": {
+    "s": "#caption",
+    "x": 12,
+    "y": 660.203125,
+    "r": 378,
+    "b": 704
+   },
+   "over": [],
+   "overflow": 0
+  }
+ ],
+ "requests": [],
+ "errors": [],
+ "named": [
+  [
+   0,
+   [
+    "opening",
+    "passage ask"
+   ]
+  ],
+  [
+   0.11,
+   [
+    "during ask"
+   ]
+  ],
+  [
+   0.22,
+   [
+    "passage stone"
+   ]
+  ],
+  [
+   0.295,
+   [
+    "during stone"
+   ]
+  ],
+  [
+   0.37,
+   [
+    "passage fury"
+   ]
+  ],
+  [
+   0.435,
+   [
+    "during fury"
+   ]
+  ],
+  [
+   0.5,
+   [
+    "passage gandalf"
+   ]
+  ],
+  [
+   0.568,
+   [
+    "during gandalf"
+   ]
+  ],
+  [
+   0.635,
+   [
+    "passage bargain"
+   ]
+  ],
+  [
+   0.738,
+   [
+    "during bargain"
+   ]
+  ],
+  [
+   0.84,
+   [
+    "passage host"
+   ]
+  ],
+  [
+   0.855,
+   [
+    "light dawn"
+   ]
+  ],
+  [
+   0.92,
+   [
+    "during host"
+   ]
+  ],
+  [
+   1,
+   [
+    "end"
+   ]
+  ]
+ ]
+}
