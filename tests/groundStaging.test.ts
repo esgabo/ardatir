@@ -608,7 +608,7 @@ describe('Gandalf\'s mark and its words (#227)', () => {
  * held on the old takes' lengths for the passages whose words have not changed, and on the same
  * reading rate for the others.
  */
-const OLD_TAKES = ['thorin-is-laid-to-rest', 'guests-of-beorn', 'yule-at-beorns', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'spiders-of-mirkwood', 'welcome-at-lake-town', 'not-at-home', 'bilbo-meets-smaug', 'the-gathering-of-the-clouds', 'after-the-fire', 'the-arkenstone', 'thorins-farewell'];
+const OLD_TAKES = ['thorin-is-laid-to-rest', 'guests-of-beorn', 'yule-at-beorns', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'spiders-of-mirkwood', 'welcome-at-lake-town', 'not-at-home', 'bilbo-meets-smaug', 'the-gathering-of-the-clouds', 'after-the-fire', 'the-arkenstone', 'thorins-farewell', 'the-troll-gold'];
 
 /** The stretches of an event's walks and runs that are not at that gait's pace, in words. */
 function offPace(e: EventDetail): string[] {

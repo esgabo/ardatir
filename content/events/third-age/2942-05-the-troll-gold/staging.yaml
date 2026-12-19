@@ -1,62 +1,203 @@
-# Scene brief (#247). The Hobbit ch. 19.
+# Scene brief (#247, staged in #307). The Hobbit ch. 19.
 #
-# Tile: the clearing in the Trollshaws where the trolls were caught (ch. 2): the three stone trolls
-#   with birds perched on them, the ashes of their old fire, and the spot where the gold lies
-#   buried under stones, with room to dig and three ponies.
+# Tile: the clearing in the Trollshaws where the company met the trolls (ch. 2): the three of them
+#   in stone, exactly where Roast Mutton left them, birds on their heads; their fire long cold; and,
+#   south of the ashes, the stones over the gold.
 #
-# Off the tile: Rivendell behind them and the Shire ahead are told only; they come in at the east
-#   edge and leave by the west.
+# Off the tile: Rivendell behind them and the Shire ahead are told only. They come along the road
+#   from the east, and the scene ends as they ride on west, still in sight.
 #
 # Order: passage by passage.
-#   west: Bilbo and Gandalf come along the road leading their ponies.
-#   trolls: they stop before the stone trolls.
-#   dig: both dig up the gold at the hiding place.
-#   share: Bilbo offers it all; Gandalf takes half.
-#   on: they load the gold on the ponies and leave westward.
+#   west: Bilbo and Gandalf ride in along the road, the baggage pony with Bilbo's two chests
+#     (ch. 18) behind them.
+#   trolls: they get down where the ponies will wait, walk up into the clearing and stand before the
+#     stone trolls.
+#   dig: each takes a spade off the baggage pony and they dig at the stones from either side; the
+#     stones come off the hole, and then the gold shows in it.
+#   share: Bilbo lays by the spade, lifts both sacks and holds one out to Gandalf; Gandalf takes it
+#     and leaves him the other.
+#   on: each puts his sack to a pony's pack; they mount and ride west with the baggage pony.
 #
 # Hour: day throughout, a dry May day.
 #
-# Cast: bilbo (characters/bilbo/bilbo-travel.glb), gandalf, bert, tom, william (stone, existing).
-#   Props: two riding ponies and a baggage pony, bags of gold, a dug hole. Kit: the Trollshaws tile
-#   as it is.
+# Cast: bilbo (in his travelling cloak; with a spade, two sacks, one sack), gandalf (with a spade,
+#   with a sack), william, bert and tom in stone with birds. Props: two riding ponies and a baggage
+#   pony. Kit: the Trollshaws tile, its fire put out and the hiding place shown part by part.
 stage: diorama
-duration: 53
+# Long enough for every walk to be a walk (1.0-1.6 m/s, muted and on the takes).
+duration: 52
+set: kits/trollshaws/trolls-camp.glb
+light:
+  - { t: 0, preset: day }
+  - { t: 1, preset: day }
+# A year on, the fire Roast Mutton burned is gone. Over the gold lie the stones; as the spades get
+# under them they are off the pit, then the gold shows in it, and it is gone when Bilbo lifts it.
+# Both keys of a change are at one moment: a part is there or it is not.
+kit:
+  - { t: 0, part: sink-fire, amount: 1 }
+  - { t: 0, part: sink-cache-stones, amount: 0 }
+  - { t: 0.534, part: sink-cache-stones, amount: 0 }
+  - { t: 0.534, part: sink-cache-stones, amount: 1 }
+  - { t: 0, part: sink-cache-pit, amount: 1 }
+  - { t: 0.534, part: sink-cache-pit, amount: 1 }
+  - { t: 0.534, part: sink-cache-pit, amount: 0 }
+  - { t: 0, part: sink-cache-gold, amount: 1 }
+  - { t: 0.59, part: sink-cache-gold, amount: 1 }
+  - { t: 0.59, part: sink-cache-gold, amount: 0 }
+  - { t: 0.657, part: sink-cache-gold, amount: 0 }
+  - { t: 0.657, part: sink-cache-gold, amount: 1 }
+  - { t: 0, part: sink-cache-spades, amount: 1 }
+  - { t: 0.657, part: sink-cache-spades, amount: 1 }
+  - { t: 0.657, part: sink-cache-spades, amount: 0 }
+camera:
+  - { t: 0, x: 3, z: 3.6, width: 8, portrait: 5.8 }
+  - { t: 0.09, x: 0.6, z: 3.4, width: 8, portrait: 6 }
+  - { t: 0.2, x: 0.3, z: 1.8, width: 8, portrait: 6.4 }      # the three, and the two before them
+  - { t: 0.32, x: 0.2, z: 1.4, width: 7, portrait: 6 }       # the birds
+  - { t: 0.42, x: 0.1, z: 3.1, width: 6, portrait: 4.6 }
+  - { t: 0.51, x: 0.6, z: 3.2, width: 4.6, portrait: 3 }     # in on the hiding place
+  - { t: 0.64, x: 0.6, z: 3.3, width: 4.4, portrait: 3 }
+  - { t: 0.69, x: 0.35, z: 4, width: 3.6, portrait: 2.6 }     # the two sacks, held out
+  - { t: 0.77, x: 0.35, z: 4, width: 3.6, portrait: 2.6 }
+  - { t: 0.86, x: -1.6, z: 3.9, width: 5.6, portrait: 4.6 }  # the loading
+  - { t: 0.91, x: -1.9, z: 4, width: 5.6, portrait: 4.6 }
+  - { t: 1, x: -4.2, z: 4.2, width: 8, portrait: 6 }
+# A spade in the ground, each time one goes in.
+sound:
+  - { t: 0.534, cue: thud, gain: 0.7 }
+  - { t: 0.548, cue: thud, gain: 0.6 }
+  - { t: 0.562, cue: thud, gain: 0.7 }
+  - { t: 0.576, cue: thud, gain: 0.6 }
+  - { t: 0.59, cue: thud, gain: 0.7 }
+  - { t: 0.604, cue: thud, gain: 0.6 }
 narration:
   west: 0
-  trolls: 0.201
-  dig: 0.409
-  share: 0.647
-  on: 0.9
+  trolls: 0.202
+  dig: 0.4
+  share: 0.632
+  on: 0.875
 beats:
-  trolls: 0.201
-  dig: 0.409
-  share: 0.647
-  on: 0.9
+  trolls: 0.202
+  dig: 0.4
+  share: 0.632
+  on: 0.875
 tracks:
+  # Walks are timed from their length (tests/groundStaging.test.ts). Each `fight` done `once` is one
+  # spit of the spade, the blade in the ground half way through it.
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
+    becomes:
+      - { t: 0.441, model: characters/bilbo/bilbo-spade.glb }
+      - { t: 0.657, model: characters/bilbo/bilbo-two-bags.glb }
+      - { t: 0.752, model: characters/bilbo/bilbo-bag.glb }
+      - { t: 0.892 }
     keyframes:
-      - { t: 0, x: 6, z: 2.5, action: walk, thought: { en: "The road is dry this time. What a difference a year makes.", es: "El camino está seco esta vez. Cómo cambia todo en un año." } }
-      - { t: 0.201, x: 3.2, z: 0.2, action: idle, thought: { en: "There they are, still stone. The birds like them.", es: "Ahí están, todavía de piedra. A los pájaros les gustan." } }
-      - { t: 0.409, x: 4.3, z: -1.8, action: fight, thought: { en: "Here, under the stones. The gold is still where we left it.", es: "Aquí, bajo las piedras. El oro sigue donde lo dejamos." } }
-      - { t: 0.647, x: 4, z: -0.8, action: talk, thought: { en: "Take it all, Gandalf. I hardly need it.", es: "Llévatelo todo, Gandalf. Yo casi no lo necesito." } }
-      - { t: 0.9, x: -5, z: 3.8, action: walk, thought: { en: "Loaded up. On to the Shire.", es: "Cargados. Rumbo a la Comarca." } }
+      - { t: 0, x: 3.4, z: 4.62, y: 0.396, action: sit, thought: { en: "The road is dry this time. What a difference a year makes.", es: "El camino está seco esta vez. Cómo cambia todo en un año." } }
+      - { t: 0.046, x: 1.4, z: 4.75, y: 0.396, action: sit }
+      - { t: 0.102, x: -1, z: 4.5, y: 0.396, action: sit }
+      - { t: 0.125, x: -2, z: 4.4, y: 0.396, action: sit }
+      - { t: 0.135, x: -2, z: 3.95, action: idle }     # down out of the saddle
+      - { t: 0.14, x: -2, z: 3.95, action: idle }
+      - { t: 0.186, x: -0.35, z: 2.75, action: idle, look: { x: 2, z: 0 }, thought: { en: "There they are, still stone. The birds like them.", es: "Ahí están, todavía de piedra. A los pájaros les gustan." } }
+      - { t: 0.416, x: -0.35, z: 2.75, action: idle, look: { x: 2, z: 0 } }
+      - { t: 0.437, x: -0.65, z: 3.7, action: idle, look: { x: -0.9, z: 4.55 } }
+      - { t: 0.458, x: -0.65, z: 3.7, action: idle }
+      - { t: 0.478, x: 0.15, z: 3.35, action: idle, look: { x: 0.8, z: 3.2 }, thought: { en: "Here, under the stones. The gold is still where we left it.", es: "Aquí, bajo las piedras. El oro sigue donde lo dejamos." } }
+      - { t: 0.52, x: 0.15, z: 3.35, action: fight, once: true, look: { x: 0.8, z: 3.2 } }
+      - { t: 0.548, x: 0.15, z: 3.35, action: fight, once: true, look: { x: 0.8, z: 3.2 } }
+      - { t: 0.576, x: 0.15, z: 3.35, action: fight, once: true, look: { x: 0.8, z: 3.2 } }
+      - { t: 0.604, x: 0.15, z: 3.35, action: idle, look: { x: 0.8, z: 3.2 } }
+      - { t: 0.657, x: 0.15, z: 3.35, action: hide, look: { x: 0.8, z: 3.2 } }
+      - { t: 0.675, x: 0.15, z: 3.35, action: idle, look: { x: 0.8, z: 3.2 } }
+      - { t: 0.695, x: 0.05, z: 4.35, action: talk, look: { x: 0.64, z: 4 }, thought: { en: "Take it all, Gandalf. I hardly need it.", es: "Llévatelo todo, Gandalf. Yo casi no lo necesito." } }
+      - { t: 0.752, x: 0.05, z: 4.35, action: idle, look: { x: 0.64, z: 4 } }
+      - { t: 0.847, x: 0.05, z: 4.35, action: idle, look: { x: 0.64, z: 4 } }
+      - { t: 0.869, x: -0.9, z: 4, action: idle, look: { x: -0.9, z: 4.55 } }
+      - { t: 0.892, x: -0.9, z: 4, action: idle, look: { x: -0.9, z: 4.55 }, thought: { en: "Loaded up. On to the Shire.", es: "Cargados. Rumbo a la Comarca." } }
+      - { t: 0.894, x: -0.9, z: 4, action: idle }
+      - { t: 0.919, x: -2, z: 3.95, action: idle, look: { x: -2, z: 4.4 } }
   - characterId: gandalf
+    becomes:
+      - { t: 0.482, model: characters/gandalf/gandalf-spade.glb }
+      - { t: 0.657 }
+      - { t: 0.752, model: characters/gandalf/gandalf-bag.glb }
+      - { t: 0.885 }
     keyframes:
-      - { t: 0, x: 6.2, z: 3.5, action: walk }
-      - { t: 0.201, x: 3.8, z: 1.2, action: idle }
-      - { t: 0.409, x: 5.3, z: -2.4, action: fight, thought: { en: "Safe in its hiding place. Good.", es: "A salvo en su escondite. Bien." } }
-      - { t: 0.647, x: 5, z: -1.6, action: talk, thought: { en: "Half for me, half for you. A hobbit coming home may be glad of it.", es: "La mitad para mí y la mitad para ti. Un hobbit que vuelve a casa lo agradecerá." } }
-      - { t: 0.9, x: -5.8, z: 2.8, action: walk }
-  - characterId: bert
-    model: characters/bert/bert-stone.glb   # turned to stone at the dawn in roast-mutton
-    keyframes:
-      - { t: 0, x: 0.4, z: -3.4, action: idle }
-  - characterId: tom
-    model: characters/tom/tom-stone.glb   # turned to stone at the dawn in roast-mutton
-    keyframes:
-      - { t: 0, x: 2, z: -3, action: idle }
+      - { t: 0, x: 2.2, z: 4.69, y: 0.482, action: sit }
+      - { t: 0.019, x: 1.4, z: 4.75, y: 0.482, action: sit }
+      - { t: 0.077, x: -1, z: 4.5, y: 0.482, action: sit }
+      - { t: 0.125, x: -3, z: 4.4, y: 0.482, action: sit }
+      - { t: 0.136, x: -3, z: 3.85, action: idle }     # down out of the saddle
+      - { t: 0.14, x: -3, z: 3.85, action: idle }
+      - { t: 0.186, x: -1.25, z: 2.9, action: idle, look: { x: 2.4, z: 2.3 } }
+      - { t: 0.42, x: -1.25, z: 2.9, action: idle, look: { x: 2.4, z: 2.3 } }
+      - { t: 0.431, x: -1.25, z: 2.9, action: idle, look: { x: -0.05, z: 3.1 } }
+      - { t: 0.458, x: -0.05, z: 3.1, action: walk }
+      - { t: 0.478, x: 0.25, z: 4.1, action: idle, look: { x: -0.9, z: 4.55 } }
+      - { t: 0.486, x: 0.25, z: 4.1, action: idle }
+      - { t: 0.498, x: 0.85, z: 4.1, action: walk }
+      - { t: 0.514, x: 1.45, z: 3.65, action: walk }
+      - { t: 0.526, x: 1.5, z: 3.05, action: idle, look: { x: 0.8, z: 3.2 } }
+      - { t: 0.534, x: 1.5, z: 3.05, action: fight, once: true, look: { x: 0.8, z: 3.2 } }
+      - { t: 0.562, x: 1.5, z: 3.05, action: fight, once: true, look: { x: 0.8, z: 3.2 } }
+      - { t: 0.59, x: 1.5, z: 3.05, action: fight, once: true, look: { x: 0.8, z: 3.2 } }
+      - { t: 0.618, x: 1.5, z: 3.05, action: idle, look: { x: 0.8, z: 3.2 }, thought: { en: "Safe in its hiding place. Good.", es: "A salvo en su escondite. Bien." } }
+      - { t: 0.67, x: 1.5, z: 3.05, action: idle }
+      - { t: 0.685, x: 1.45, z: 3.8, action: walk }
+      - { t: 0.701, x: 0.64, z: 4, action: idle, look: { x: 0.05, z: 4.35 } }
+      - { t: 0.752, x: 0.64, z: 4, action: idle, look: { x: 0.05, z: 4.35 }, thought: { en: "Half for me, half for you. A hobbit coming home may be glad of it.", es: "La mitad para mí y la mitad para ti. Un hobbit que vuelve a casa lo agradecerá." } }
+      - { t: 0.775, x: 0.64, z: 4, action: idle, look: { x: 0.05, z: 4.35 } }
+      - { t: 0.793, x: -0.1, z: 3.55, action: walk }
+      - { t: 0.832, x: -2, z: 3.55, action: walk }
+      - { t: 0.856, x: -3, z: 3.85, action: idle, look: { x: -3, z: 4.4 } }
+      - { t: 0.885, x: -3, z: 3.85, action: idle, look: { x: -3, z: 4.4 } }
   - characterId: william
-    model: characters/william/william-stone.glb   # turned to stone at the dawn in roast-mutton
+    model: characters/william/william-stone-birds.glb
     keyframes:
-      - { t: 0, x: -1.2, z: -3, action: idle }
+      - { t: 0, x: -1.9, z: 1.75, action: idle, look: { x: 2.4, z: 2.3 } }
+  - characterId: bert
+    model: characters/bert/bert-stone-birds.glb
+    keyframes:
+      - { t: 0, x: 2, z: 0, action: idle, look: { x: 2.4, z: 2.3 } }
+  - characterId: tom
+    model: characters/tom/tom-stone-birds.glb
+    keyframes:
+      - { t: 0, x: 2.4, z: 2.3, action: idle, look: { x: 2, z: 0 } }
+# The ponies: the grey for Gandalf, the bay for Bilbo, and the dun with the two chests. The two
+# ride in (their `sit` keys above copy their pony's), and `from` is where they mount again.
+beasts:
+  - id: pony-gandalf
+    model: props/pony/pony-grey.glb
+    scale: 1.2
+    rider: gandalf
+    saddle: 0.83
+    from: 0.925
+    keyframes:
+      - { t: 0, x: 2.2, z: 4.69 }
+      - { t: 0.019, x: 1.4, z: 4.75 }
+      - { t: 0.077, x: -1, z: 4.5 }
+      - { t: 0.125, x: -3, z: 4.4, look: { x: -6, z: 4.4 } }
+      - { t: 0.93, x: -3, z: 4.4 }
+      - { t: 1, x: -6, z: 4.4 }
+  - id: pony-bilbo
+    model: props/pony/pony-bay.glb
+    scale: 0.82
+    rider: bilbo
+    saddle: 0.56
+    from: 0.932
+    keyframes:
+      - { t: 0, x: 3.4, z: 4.62 }
+      - { t: 0.046, x: 1.4, z: 4.75 }
+      - { t: 0.102, x: -1, z: 4.5 }
+      - { t: 0.125, x: -2, z: 4.4, look: { x: -6, z: 4.4 } }
+      - { t: 0.933, x: -2, z: 4.4 }
+      - { t: 1, x: -4.9, z: 4.4 }
+  - id: pony-baggage
+    model: props/pony/pony-dun-chests.glb
+    keyframes:
+      - { t: 0, x: 4.6, z: 4.43 }
+      - { t: 0.018, x: 3.8, z: 4.6 }
+      - { t: 0.073, x: 1.4, z: 4.75 }
+      - { t: 0.125, x: -0.9, z: 4.55, look: { x: -6, z: 4.55 } }
+      - { t: 0.935, x: -0.9, z: 4.55 }
+      - { t: 1, x: -3.7, z: 4.4 }
