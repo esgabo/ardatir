@@ -11,10 +11,19 @@ great fire burns, with the trolls' supper on a spit, a cask, a heap of empty sac
 they have been grumbling over. A rock face at the back of the clearing holds the heavy door of
 their cave. Everything is sodden: puddles stand in the mud and the bracken is beaten flat.
 
-The event plays from night to dawn, so this tile is built for the dark: the fire is the only
+*Roast Mutton* plays from night to dawn, so this tile is built for the dark: the fire is the only
 light in it (`glow-fire*` and the `fx-fire` marker), and when the sun comes up over the eastern
 trees it is the light preset that does it, not the set. The trolls turning to stone is their
 track's `becomes` model, not anything here.
+
+*The Troll Gold* comes back the next spring (ch. 19), so what a year takes away or adds is in
+parts its staging keys, and *Roast Mutton*'s keys the rest away (docs/MODELS.md, "Kit parts"):
+
+  * `sink-fire` is the flames, the embers, the mutton on the spit, the smoke and the `fx-fire`
+    marker, so the fire's light goes out with them.
+  * `sink-cache-stones` is the pile of stones over the company's hiding place by the road,
+    `sink-cache-pit` the same stones pulled off with the pit and its spoil, `sink-cache-gold`
+    the two crocks in it and `sink-cache-spades` the spades laid down beside it.
 
 Everything shared with the other tiles — the coordinate map, the palette, the terrain, the
 plinth, the decor helpers — is in `kit.py`; what the site reads by name is listed there.
@@ -50,6 +59,15 @@ SACK = lp.material('sack', '#8e7a53')
 SACK_DARK = lp.material('sack_dark', '#6f5e3f')
 PUDDLE = lp.material('puddle', '#4a5a62', roughness=0.12, metallic=0.2)
 CAVE_DARK = lp.material('cave_dark', '#1d1714')
+ASH = lp.material('ash', '#8c857d')
+PIT = lp.material('pit', '#2a1d14')
+EARTH = lp.material('earth', '#5a3f28')
+EARTH_DARK = lp.material('earth_dark', '#47311f')
+CROCK = lp.material('crock', '#8a4f35')
+COIN = lp.material('coin', '#f2c53d')
+COIN_DARK = lp.material('coin_dark', '#c98f22')
+HAFT = lp.material('haft', '#7a5632')
+SPADE = lp.material('spade', '#7d838c')
 MUD = lp.material('mud', '#8a7050')
 MUD_LIP = lp.material('mud_lip', '#7a6244')
 THORN_LEAF = lp.material('thorn', '#4d6b34')            # walkers go round it (tests/groundStaging)
@@ -59,6 +77,9 @@ FIRE = (0.2, 0.5)        # the heart of the clearing: everything is placed aroun
 CAVE = (4.5, -3.05)      # the door into the hill, standing in the crag's south face
 
 cave_door = []           # the cave's door: its own object, so the site can swing it open
+fire_parts = []          # `sink-fire`: what is gone from a cold hearth
+
+CACHE = (0.8, 3.2)       # the company's hiding place, off the trodden way by the road (ch. 2, 19)
 
 # --- the plan: the road, the clearing, the rock -------------------------------------------------
 
@@ -197,6 +218,8 @@ def campfire():
         add(lp.cone(P(x + math.cos(a) * 0.95, y + 0.05, z + math.sin(a) * 0.95),
                     P(x - math.cos(a) * 0.34, y + 0.42, z - math.sin(a) * 0.34), 0.1, sides=5),
             CHAR if k % 2 else WOOD_DARK)
+    bl((x, y + 0.012, z), (0.95, 0.01, 0.95), ASH, subdiv=1)      # the ash left in a cold hearth
+    into(fire_parts)
     for k in range(9):                      # embers in the heart
         a, d = 6.283 * k / 9, 0.1 + 0.26 * (k % 3)
         bl((x + math.cos(a) * d, y + 0.09, z + math.sin(a) * d), (0.14, 0.06, 0.14), EMBER, subdiv=0)
@@ -208,6 +231,7 @@ def campfire():
             GLOW_FIRE)
     add(lp.cone(P(x, y + 0.1, z), P(x, y + 1.35, z), 0.15, sides=5), GLOW_FIRE_CORE)
     bl((x, y + 0.02, z), (1.0, 0.02, 1.0), EMBER, subdiv=1)      # the ash lit from above
+    out_of()
     return (x, y + 0.55, z)
 
 
@@ -221,8 +245,10 @@ def spit():
         for fork in (-1, 1):
             add(lp.cone(P(px, y + 0.6, z), P(px + fork * 0.1, y + 0.82, z), 0.035, sides=4), WOOD_DARK)
     cyl((x, y + 0.76, z), 0.03, 1.5, IRON, sides=6, axis='x')
+    into(fire_parts)
     for k in range(3):                      # joints turning over the fire
         bl((x - 0.42 + k * 0.42, y + 0.68, z), (0.16, 0.14, 0.15), MUTTON if k != 1 else MUTTON_CHAR)
+    out_of()
     for k in range(3):                      # bones thrown down
         a = 1.4 * k + 0.3
         bx((x + math.cos(a) * 0.95, y + 0.03, z + math.sin(a) * 0.95), (0.19, 0.04, 0.05), BONE, rot=a)
@@ -335,6 +361,82 @@ def scree():
             bz = zf - rnd.uniform(0.6, 2.4)
             r = rnd.uniform(0.25, 0.5)
             rock((bx_, top_height(bx_, bz) + r * 0.25, bz), r, 140 + k, mat=ROCK_DARK, moss=False)
+
+
+# --- the hiding place ---------------------------------------------------------------------------
+
+def painted_part(name, bucket):
+    """Parts of many colours as one painted mesh: a part the site hides is drawn as exported, so each
+    material of it would be a draw call of its own. At its stated colours, beside flat ones (#410)."""
+    painted = Painted(tuned=False)
+    for part in bucket:
+        colour = tuple(part.mat.diffuse_color[:3])
+        for face in part.bm.faces:
+            painted.face([v.co.copy() for v in face.verts], colour)
+        part.bm.free()
+    return finish_painted(name, painted)
+
+
+def _stones(at, spread, high, count=9):
+    """Flat stones carried up from the river, piled (`high`) or thrown down side by side."""
+    x, z = at
+    for k in range(count):
+        a, d = 2.4 * k, 0.0 if k == 8 else spread * (0.55 if k % 2 else 1.0)
+        sx, sz = x + math.cos(a) * d, z + math.sin(a) * d
+        r = 0.17 + 0.03 * (k % 3)
+        up = high * (1 - d / spread) if spread else 0.0
+        rock((sx, base_height(sx, sz) + 0.05 + up, sz), r, 310 + k,
+             mat=STONE if k % 3 else STONE_DARK, moss=False, squash=0.55)
+
+
+def cache():
+    """The company's hiding place: the stones over it, and the same pulled off with the pit they
+    covered, the two crocks of gold in it, and the spades laid down when the digging is done."""
+    x, z = CACHE
+    y = base_height(x, z)
+
+    stones = []
+    into(stones)
+    _stones((x, z), 0.36, 0.2)
+    out_of()
+
+    pit = []
+    into(pit)
+    cyl((x, y - 0.02, z), 0.42, 0.055, PIT, sides=12)                    # just proud of the turf
+    cyl((x, y - 0.03, z), 0.53, 0.05, EARTH_DARK, sides=10)               # the turned earth round it
+    hx, hz = x - 0.05, z - 0.68                                           # the spoil, behind
+    for k, (dx, dz, r) in enumerate(((0, 0, 0.26), (0.24, 0.06, 0.18), (-0.22, 0.05, 0.17))):
+        bl((hx + dx, base_height(hx + dx, hz + dz) + r * 0.25, hz + dz), (r, r * 0.55, r * 0.8),
+           EARTH_DARK if k == 1 else EARTH, subdiv=0)
+    _stones((x - 0.55, z + 0.62), 0.3, 0.02, count=6)
+    out_of()
+
+    gold = []
+    into(gold)
+    for side in (-1, 1):
+        cx, cz = x + side * 0.17, z + 0.03 * side
+        cy = base_height(cx, cz) - 0.04
+        cyl((cx, cy, cz), 0.13, 0.19, CROCK, sides=8)
+        cyl((cx, cy + 0.17, cz), 0.145, 0.04, CROCK, sides=8)
+        bl((cx, cy + 0.21, cz), (0.115, 0.055, 0.115), COIN_DARK, subdiv=0)
+        for k in range(4):
+            a = 1.57 * k + side
+            bl((cx + math.cos(a) * 0.06, cy + 0.25 + 0.01 * (k % 2), cz + math.sin(a) * 0.06),
+               (0.04, 0.02, 0.04), COIN, subdiv=0)
+    out_of()
+
+    spades = []
+    into(spades)
+    for (ax, az), turn in (((x - 0.95, z + 0.2), 0.4), ((x + 1.0, z + 0.4), -0.55)):
+        ay = base_height(ax, az) + 0.035
+        dx, dz = math.sin(turn), math.cos(turn)
+        add(lp.cone(P(ax - dx * 0.28, ay, az - dz * 0.28), P(ax + dx * 0.2, ay, az + dz * 0.2), 0.025, sides=5), HAFT)
+        bx((ax + dx * 0.3, ay - 0.012, az + dz * 0.3), (0.15, 0.022, 0.22), SPADE, rot=turn)
+        bx((ax - dx * 0.29, ay, az - dz * 0.29), (0.11, 0.03, 0.035), HAFT, rot=turn)
+    out_of()
+
+    return [painted_part('sink-cache-stones', stones), painted_part('sink-cache-pit', pit),
+            painted_part('sink-cache-gold', gold), painted_part('sink-cache-spades', spades)]
 
 
 # --- the wood, the road and the wet ground ------------------------------------------------------
@@ -474,13 +576,18 @@ def main():
     puddles()
     leaf_litter()
 
+    hidden = cache()
+    fire_part = lp.finish('sink-fire', fire_parts)
     decor = lp.finish('trollshaws', kit.parts)
-    objs += [walk_object()]
+    objs += [walk_object(), fire_part, *hidden]
     door = hinge_object('door-cave', cave_door, (CAVE[0], base_height(*CAVE), CAVE[1] + 0.06))
     objs += [decor, door]
     tris = triangles(objs)
 
-    empties = [empty('fx-fire', fire), empty('fx-smoke-fire', (fire[0], fire[1] + 0.5, fire[2]))]
+    smoke = empty('fx-smoke-fire', (fire[0], fire[1] + 0.5, fire[2]))
+    hearth = empty('fx-fire', fire)
+    smoke.parent = hearth.parent = fire_part    # the smoke and the light go out with the fire
+    empties = [hearth, smoke]
     empties += [empty(f'fx-fireflies-{k}', at) for k, at in enumerate(
         ((-4.8, 0.9, 1.2), (4.6, 0.9, 1.9)))]
 
