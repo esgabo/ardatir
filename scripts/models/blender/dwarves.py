@@ -344,7 +344,10 @@ OFFERED = (0.82, -0.12)
 LOCK = (0.40, 0.915)
 # What a variant is called, per thing held.
 NAMES = {'sword': 'orcrist', 'map': 'map', 'pick': 'pick', 'key': 'key', 'push': 'push',
-         'torch': 'torch', 'axe': 'axe', 'mail': 'mail', 'bow': 'bow', 'seize': 'seize'}
+         'torch': 'torch', 'axe': 'axe', 'mail': 'mail', 'bow': 'bow', 'seize': 'seize',
+         'bier': 'bier', 'bear': 'bier'}
+# The hand each bearer takes the bier's pole in (#306): Glóin at Thorin's head, Óin at his feet.
+BEARING = {'gloin': 'L', 'oin': 'R'}
 # Bilbo taken by the waist (#302): the width between the hands (m), and in arm lengths from the shoulders.
 SEIZE = (0.36, 0.86, -0.06)
 # The mail held out before him, in arm lengths from the shoulders: forward and up.
@@ -372,6 +375,16 @@ def held_clips(holds, table, d):
     j, rig_bones = d.j, d.bones
     if holds == 'sword':
         return carried.clips(table, lambda fn: carried.showing(fn, j, rig_bones))
+    if holds == 'bier':
+        return carried.clips(table, carried.lain_on, carried.BIER_CLIPS)
+    if holds == 'bear':
+        side = BEARING[d.id]
+        made = {name: (table[name][0], carried.gripping(table[name][1], j, rig_bones, side, carried.GRIP[2]))
+                for name in ('idle', 'walk')}
+        # `hide` is how they let him down: stooped, the hands lower, the back straight
+        made['hide'] = (table['idle'][0], carried.gripping(
+            carried.stooping(table['idle'][1], j), j, rig_bones, side, carried.GRIP_LOW))
+        return made
     if holds == 'push':
         made = carried.clips(table, lambda fn: carried.pushing(fn, j, rig_bones, stance=False), ('walk',))
         stood = carried.pushing(table['idle'][1], j, rig_bones)
@@ -401,15 +414,25 @@ def held_clips(holds, table, d):
 
 def make(did, spec, holds=None):
     """One dwarf; `holds` makes the variant with a sword, Thrór's map, a pick, a key, a torch, an
-    axe, the mail shirt, a bow, both palms out to push or both hands out to seize (carried.py)."""
+    axe, the mail shirt, a bow, both palms out to push or both hands out to seize, lying on a bier
+    or bearing one (carried.py)."""
+    if holds == 'bier':     # the board goes just under whatever reaches furthest behind him
+        lp.reset_scene()
+        plain = Dwarf(did, spec)
+        plain.instrument = None
+        back = max(v.co.y for v in plain.build().data.vertices)
     lp.reset_scene()
     d = Dwarf(did, spec)
     name = did
     if holds:
         name = f'{did}-{NAMES[holds]}'
         d.instrument = None
-        if holds in ('push', 'seize'):     # nothing in his hands: only the poses differ
+        if holds in ('push', 'seize', 'bear'):     # nothing in his hands: only the poses differ
             d.j, d.bones = rig.joints_for(HEIGHT, spec['width']), rig.bones_for(None)
+        elif holds == 'bier':
+            d.j = carried.bier_joints(rig.joints_for(HEIGHT, spec['width']), back)
+            d.bones = carried.bier_bones(rig.bones_for(None))
+            d.held = carried.bier(d.j)
         else:
             side = 'R' if holds == 'key' else 'L'
             d.j = carried.joints(rig.joints_for(HEIGHT, spec['width']), side)
@@ -461,7 +484,7 @@ def main():
         make_branch()
         return
     only = args[args.index('--only') + 1].split(',') if '--only' in args else list(DWARVES)
-    holds = args[args.index('--holds') + 1] if '--holds' in args else None   # sword, map, pick, key, push, seize, torch, axe, mail or bow
+    holds = args[args.index('--holds') + 1] if '--holds' in args else None   # sword, map, pick, key, push, seize, torch, axe, mail, bow, bier or bear
     for did in only:
         make(did, DWARVES[did], holds)
 

@@ -6,7 +6,7 @@ when:
 place: erebor
 # Hobbit ch. 18: Thorin is the one laid in the tomb
 # Hobbit ch. 18: Thorin is the one laid in the tomb; Bilbo is among those present
-characters: [ thorin, bilbo, bard, thranduil, dain ]
+characters: [ thorin, bilbo, bard, thranduil, dain, balin, dwalin, dori, gloin, oin, bofur ]
 arcs: [ the-quest-of-erebor ]
 journeys: []
 tags: [ hobbit ]

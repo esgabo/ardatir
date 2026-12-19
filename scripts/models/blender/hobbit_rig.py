@@ -406,7 +406,7 @@ def settle(arm, fn, joints, trunk_bones=_TRUNK):
     mesh = next(o for o in arm.children if o.type == 'MESH')
     _apply(arm, fn(0.0, joints))
     for pb in arm.pose.bones:
-        pb.scale = (0, 0, 0) if held_only(pb.name) else (1, 1, 1)
+        pb.scale = (0, 0, 0) if held_only(pb.name) else (1, fn(0.0, joints).get('stretch', {}).get(pb.name, 1), 1)
     bpy.context.view_layer.update()
     seen = mesh.evaluated_get(bpy.context.evaluated_depsgraph_get())
     to_rig = arm.matrix_world.inverted() @ seen.matrix_world
@@ -519,6 +519,11 @@ def make_clips(arm, table, joints, trunk_extra=()):
             pose = fn(f / frames, joints)
             _apply(arm, pose)
             for pb in arm.pose.bones:
+                if pb.name in pose.get('stretch', {}):
+                    # a thing made short at rest, so it never changes how big its figure is drawn,
+                    # and longer along its bone in the clip that shows it (the bier's poles, #306)
+                    pb.scale = (1, pose['stretch'][pb.name], 1)
+                    pb.keyframe_insert('scale', frame=f)
                 pb.keyframe_insert('rotation_quaternion', frame=f)
                 if pb.name in ROOTS:
                     pb.keyframe_insert('location', frame=f)

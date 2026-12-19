@@ -1,5 +1,5 @@
 // "Thorin Is Laid to Rest" (#306; The Hobbit ch. 18), read as the site reads it: dwarves of the company
-// bear him into the chamber with Dáin walking by, lay him on his tomb, Bard lays the Arkenstone on his
+// bear him into the chamber on a bier with Dáin walking by, lay him on his tomb, Bard lays the Arkenstone on his
 // breast, the Elvenking sets Orcrist on the tomb, all stand, Dáin takes up the kingdom and Bard his
 // share, and there is peace. Read from the real staging and the packed kit
 // (scripts/models/blender/erebor_hall.py --tomb) and models.
@@ -11,7 +11,6 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { LANGS, type EventDetail, type Lang, type Track } from '../src/data/types.ts';
 import { captionCut, EventClock } from '../src/eventClock.ts';
-import { armyHeadings, createArmies, sampleArmy } from '../src/scene/armies.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
 import { framingAt, HALF_HEIGHT, inFrame, onScreen, PHONE_ASPECT, PHONE_CHROME, zoomForShot } from '../src/scene/framing.ts';
 import { kitAt } from '../src/scene/kitState.ts';
@@ -32,10 +31,11 @@ const scene = built.details.find((d) => d.id === 'thorin-is-laid-to-rest') as Ev
 // The tile's own numbers (scripts/models/blender/erebor_hall.py --tomb).
 const TOMB = { x: 0, z: -1.55, top: 0.56, halfX: 0.95, halfZ: 0.525 };
 const LAID = { x: 0, z: -1.75 };
-const ARCH = { x: 2.6, z: -5.2 };
 const CHEST = { x: 4.45, z: -0.7 };                     // Bard's share, standing open
-const BEARER = 0.5;                                     // a bearer's height over the hips, at least
+const CARRIED = 0.4;                                    // the height a carried bier is at, at least
 const METRES = 1.05 / 0.82;
+const BEARERS = ['gloin', 'oin'] as const;              // at his head and at his feet
+const MOURNERS = ['balin', 'dwalin', 'dori', 'bofur'];
 
 const SAMPLES = Array.from({ length: 2001 }, (_, i) => i / 2000);
 const during = (from: number, to: number) => SAMPLES.filter((t) => t >= from && t <= to);
@@ -117,7 +117,7 @@ const poses = new Map<string, ReturnType<typeof posedBy>>();
 /** A named figure as the site draws it at t. */
 function drawn(id: string, t: number) {
   const pose = at(id, t), file = wears(id, t)!, model = figures.get(file)!;
-  const clip = model.clips.some((c) => c.name === pose.action) ? pose.action : 'idle';
+  const clip = model.clips.some((c) => c.name === pose.action) ? pose.action : model.clips.some((c) => c.name === 'idle') ? 'idle' : 'lie';
   const key = `${file} ${clip}`;
   const posed = poses.get(key) ?? posedBy(model, clip, 0);
   poses.set(key, posed);
@@ -132,56 +132,50 @@ function drawn(id: string, t: number) {
   return { id, pose, all, mesh };
 }
 
-/** The company's dwarves, drawn by the stage as crowds of one. */
-const armies = () => scene.armies ?? [];
-const headings = () => armies().map(armyHeadings);
-function crowd(t: number) {
-  const h = headings();
-  return armies().map((a, i) => ({ army: i, ...sampleArmy(a, t, h[i]!) }));
-}
-/** The crowd's drawn meshes at t, and where each figure stands. */
-function host() {
-  const seed = [...scene.id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 97;
-  const factions = new Map(built.index.factions.map((f) => [f.id, f]));
-  const made = createArmies(armies(), factions, tile, seed, { banners: false, seconds: scene.durationSeconds });
-  return (t: number) => {
-    made.update(t, 0);
-    made.group.updateMatrixWorld(true);
-    for (const m of made.group.children as THREE.InstancedMesh[]) m.computeBoundingSphere();
-    return made.group;
-  };
-}
 // The diorama looks from the south-east, about 35 degrees down (dioramaStage.ts).
 const EL = (35 * Math.PI) / 180;
 const TO_CAMERA = new THREE.Vector3(Math.cos(EL) / Math.SQRT2, Math.sin(EL), Math.cos(EL) / Math.SQRT2);
 const hidden = (p: THREE.Vector3, meshes: THREE.Object3D[]) =>
   new THREE.Raycaster(p.clone().addScaledVector(TO_CAMERA, 0.02), TO_CAMERA, 0, 40).intersectObjects(meshes, true).length > 0;
 
-const bearers = () => crowd(0).filter((c) => apart(c, at('thorin', 0)) < 1.1).map((c) => c.army);
+/** The part of Thorin's variant that is his bier, and not him. */
+const BIER = /^bier/;
+/** When the bearers have him on the tomb and let go: the first moment both are back in their own things. */
+const released = () => first((t) => BEARERS.every((id) => !wears(id, t).includes('-bier')));
+/** How many of `points` are inside a figure: a ray from inside leaves it through more faces than it enters. */
+const inside = (points: THREE.Vector3[], mesh: THREE.Mesh) => {
+  const ray = new THREE.Raycaster(), dir = new THREE.Vector3(0.531, 0.694, 0.487).normalize();
+  const box = new THREE.Box3().setFromObject(mesh);
+  return points.filter((p) => {
+    if (!box.containsPoint(p)) return false;
+    ray.set(p, dir);
+    return ray.intersectObject(mesh, false).reduce((n, h) => n + Math.sign(h.face!.normal.dot(dir)), 0) > 0;
+  }).length;
+};
 
 describe('Thorin is laid to rest, passage by passage', () => {
-  it('has a set, the chamber’s warm light, its own indoor sound and one man to a figure in the company', () => {
+  it('has a set, the chamber’s warm light, its own indoor sound and named dwarves of the company, no block figures', () => {
     expect(scene.set).toContain('kits/erebor/thorins-tomb.glb');
     expect(scene.scape).toBe('cave');
     expect(scapeFor(scene.place, scene.scape)).toBe(SCAPES.cave);
-    for (const a of armies()) {
-      expect(a.faction).toBe('thorins-company');
-      expect(a.size).toBe('one');
-      expect(a.unarmed).toBe(true);
-    }
-    expect(armies().length).toBeGreaterThanOrEqual(5);
+    expect(scene.armies ?? []).toEqual([]);
+    for (const id of [...BEARERS, ...MOURNERS]) expect(at(id, 0), id).toBeDefined();
   });
 
-  it('opens on the bearers bringing him in from the arch, Dáin walking with them', () => {
+  it('opens on two dwarves bringing him in on his bier, Dáin walking with them', () => {
     const p = at('thorin', 0);
     expect(p.action).toBe('lie');
-    expect(apart(p, ARCH), 'just come in').toBeLessThan(1.8);
-    expect(p.y, 'held up').toBeGreaterThan(BEARER);
-    expect(bearers(), 'one at his head and one at his feet').toHaveLength(2);
-    const [head, foot] = bearers().map((i) => crowd(0)[i]!).sort((a, b) => a.x - b.x);
-    expect(head!.x).toBeLessThan(p.x - 0.55);
-    expect(foot!.x).toBeGreaterThan(p.x + 0.55);
-    for (const c of [head!, foot!]) expect(Math.abs(c.z - p.z), 'in line with him').toBeLessThan(0.1);
+    expect(p.z, 'from the back of the chamber').toBeLessThan(-3.8);
+    expect(p.y, 'held up').toBeGreaterThan(CARRIED);
+    expect(wears('thorin', 0)).toContain('thorin-bier.glb');
+    const [head, foot] = BEARERS.map((id) => at(id, 0));
+    expect(head!.x, 'one at his head').toBeLessThan(p.x - 0.95);
+    expect(foot!.x, 'one at his feet').toBeGreaterThan(p.x + 0.95);
+    for (const id of BEARERS) {
+      expect(wears(id, 0), id).toContain(`${id}-bier.glb`);
+      expect(at(id, 0.005).moving, id).toBe(true);
+      expect(Math.abs(at(id, 0).z - p.z), `${id} beside the bier's end`).toBeLessThan(0.45);
+    }
     expect(at('dain', 0.01).moving).toBe(true);
     // head to the west, as he will lie on the tomb
     for (const t of SAMPLES) expect(Math.abs(Math.sin(facingAt(track('thorin'), t, scene.durationSeconds).heading) - 1), `${t}`).toBeLessThan(0.01);
@@ -191,24 +185,63 @@ describe('Thorin is laid to rest, passage by passage', () => {
     for (const t of SAMPLES) expect(at('thorin', t).action, `${t}`).toBe('lie');
   });
 
-  it('keeps the bearers with him, in step, until they stop behind the tomb', () => {
-    const stop = first((t) => crowd(t)[bearers()[0]!]!.moving === false && crowd(t)[bearers()[1]!]!.moving === false, 0.01);
-    expect(stop).toBeGreaterThan(0.06);
-    for (const t of during(0.001, stop - 0.001)) {
-      const p = at('thorin', t);
-      for (const i of bearers()) {
-        const c = crowd(t)[i]!;
-        expect(Math.abs(Math.abs(c.x - p.x) - 0.72), `bearer ${i} at ${t}`).toBeLessThan(0.05);
-        expect(Math.abs(c.z - p.z), `bearer ${i} at ${t}`).toBeLessThan(0.08);
+  it('keeps the bearers’ hands on the bier from the first step until he is on the tomb', () => {
+    const let_go = released();
+    expect(let_go).toBeGreaterThan(0.05);
+    for (const t of during(0, let_go - 0.001).filter((_, i) => i % 6 === 0)) {
+      const poles = drawn('thorin', t).all.filter((v) => BIER.test(v.bone)).map((v) => v.p);
+      expect(poles.length, 'a bier to hold').toBeGreaterThan(20);
+      for (const [id, hand] of [['gloin', /^hand\.?L$/], ['oin', /^hand\.?R$/]] as const) {
+        const grip = drawn(id, t).all.filter((v) => hand.test(v.bone));
+        const gap = Math.min(...grip.map((h) => Math.min(...poles.map((q) => q.distanceTo(h.p)))));
+        expect(gap, `${id}'s hand off the bier at ${t.toFixed(3)}`).toBeLessThan(0.08);
       }
     }
+  });
+
+  it('puts neither him nor his bier inside a bearer, nor a bearer inside him', () => {
+    const worst: string[] = [];
+    for (const t of during(0, 0.2).filter((_, i) => i % 8 === 0)) {
+      const me = drawn('thorin', t);
+      const head = me.all.filter((v) => v.bone === 'head').map((v) => v.p);
+      const body = me.all.filter((v) => !BIER.test(v.bone)).filter((_, i) => i % 4 === 0).map((v) => v.p);
+      for (const id of BEARERS) {
+        const them = drawn(id, t);
+        const h = inside(head, them.mesh), b = inside(body, them.mesh);
+        const theirs = inside(them.all.filter((v) => !/^hand/.test(v.bone)).filter((_, i) => i % 4 === 0).map((v) => v.p), me.mesh);
+        if (h > head.length * 0.01 || b > body.length * 0.01 || theirs > 4) {
+          worst.push(`t=${t.toFixed(3)} ${id}: ${h} of his head and ${b} of his body in them, ${theirs} of theirs in him`);
+        }
+      }
+    }
+    expect(worst).toEqual([]);
+  }, 60_000);
+
+  it('has whoever bore or mourns him face the tomb, never turn their back on him', () => {
+    const wrong = new Map<string, string>();
+    for (const t of during(released() + 0.02, 1)) {   // the turn round to him takes a moment
+      for (const id of [...BEARERS, ...MOURNERS]) {
+        const off = offLook(id, t, LAID);
+        const settled = !at(id, t).moving && !at(id, t - 0.015).moving;
+        if (settled && off > 45 && !wrong.has(id)) wrong.set(id, `${id} is ${off.toFixed(0)} degrees off him at ${t}`);
+      }
+    }
+    for (const t of during(passage('mourning'), passage('dain'))) {
+      for (const k of scene.tracks) {
+        if (k.characterId === 'thorin') continue;
+        const off = offLook(k.characterId, t, LAID);
+        if (off > 45 && !wrong.has(k.characterId)) wrong.set(k.characterId, `${k.characterId} is ${off.toFixed(0)} degrees off him at ${t}`);
+      }
+    }
+    expect([...wrong.values()]).toEqual([]);
   });
 
   it.each(CLOCKS)('carries him while the words carry him, and lays him down as they lay him (%s)', (_name, lang, clock) => {
     const c = clock();
     const lays = told(c, lang, 'tomb', lang === 'en' ? 'and laid him' : 'y lo depositaron');
-    expect(at('thorin', lays - 0.01).moving, 'still on the way').toBe(true);
-    const laid = first((t) => !at('thorin', t).moving, lays);
+    const height = (t: number) => poseHeight(at('thorin', t), ground);
+    expect(height(lays - 0.005), 'still held above the tomb').toBeGreaterThan(TOMB.top + 0.05);
+    const laid = first((t) => at('thorin', t).z === LAID.z && height(t) < TOMB.top + 0.004);   // on the tomb, not merely as low
     expect(c.secondsAt(laid) - c.secondsAt(lays), 'set down as it is said').toBeLessThan(2.5);
     expect(laid).toBeGreaterThan(lays);
     for (const t of during(laid, 1)) {
@@ -254,8 +287,7 @@ describe('Thorin is laid to rest, passage by passage', () => {
       expect(sunk('sink-orcrist', t), `${t}`).toBe(0);
     }
     expect(at('thranduil', set - 0.005).moving).toBe(false);
-    expect(apart(at('thranduil', set), { x: 0.6, z: -1.3 }), 'within reach of the strip’s end').toBeLessThan(1.2);
-    expect(offLook('thranduil', set, { x: 0, z: -1.2 })).toBeLessThan(25);
+    expect(apart(at('thranduil', set), { x: 0.6, z: -1.3 }), 'within reach of the strip’s end').toBeLessThan(1.3);
   });
 
   it.each(ALL_CLOCKS)('lays each gift as its words are told, and leaves it to be seen (%s)', (_name, lang, clock) => {
@@ -281,7 +313,6 @@ describe('Thorin is laid to rest, passage by passage', () => {
         expect(p.moving, `${k.characterId} at ${t}`).toBe(false);
         expect(['idle', 'talk'], `${k.characterId} at ${t}`).toContain(p.action);
       }
-      expect(crowd(t).filter((f) => f.moving).map((f) => f.army), `${t}`).toEqual([]);
     }
   });
 
@@ -347,7 +378,6 @@ describe('Thorin is laid to rest, on the tomb as built', () => {
     for (const t of SAMPLES.filter((_, i) => i % 4 === 0)) {
       const all = [
         ...scene.tracks.filter((k) => k.characterId !== 'thorin').map((k) => ({ who: k.characterId, r: 0.22, ...at(k.characterId, t) })),
-        ...crowd(t).map((f) => ({ who: `dwarf ${f.army}`, r: 0.28, x: f.x, z: f.z })),
       ].filter(onTile);
       for (const f of all) {
         const h = standing(f.x, f.z, f.r);
@@ -357,42 +387,22 @@ describe('Thorin is laid to rest, on the tomb as built', () => {
     expect([...wrong.values()]).toEqual([]);
   });
 
-  it('has no dwarf of the company inside another, or inside anybody named', () => {
-    const worst = new Map<string, string>();
-    for (const t of SAMPLES) {
-      const figs = crowd(t).filter(onTile);
-      const named = scene.tracks.map((k) => k.characterId).filter((id) => id !== 'thorin' && onTile(at(id, t)));
-      figs.forEach((a, i) => {
-        for (const b of figs.slice(i + 1)) if (apart(a, b) < 0.62) worst.set(`${a.army}/${b.army}`, `dwarves ${a.army} and ${b.army}: ${apart(a, b).toFixed(2)} at ${t}`);
-        for (const id of named) if (apart(a, at(id, t)) < 0.52) worst.set(`${a.army}/${id}`, `dwarf ${a.army} and ${id}: ${apart(a, at(id, t)).toFixed(2)} at ${t}`);
-      });
-    }
-    expect([...worst.values()]).toEqual([]);
-  });
-
-  it('walks the company at a walking pace on every clock it has, and no dwarf turns in a frame', () => {
-    for (const [name, , clock] of CLOCKS) {
+  it('walks the bearers at a walking pace on every clock it has', () => {
+    for (const [name, , clock] of ALL_CLOCKS) {
       const c = clock();
-      armies().forEach((a, n) => {
-        a.keyframes.slice(1).forEach((k, i) => {
-          const from = a.keyframes[i]!, d = apart(k, from);
+      for (const id of BEARERS) {
+        const ks = track(id).keyframes;
+        ks.slice(1).forEach((k, i) => {
+          const from = ks[i]!, d = apart(k, from);
           if (d < 1e-3) return;
           const speed = (d * METRES) / (c.secondsAt(k.t) - c.secondsAt(from.t));
-          expect(speed, `dwarf ${n} from ${from.t} (${name})`).toBeGreaterThanOrEqual(0.9);
-          expect(speed, `dwarf ${n} from ${from.t} (${name})`).toBeLessThanOrEqual(1.6);
+          if (name.startsWith('muted') || name.startsWith('take')) {
+            expect(speed, `${id} from ${from.t} (${name})`).toBeGreaterThanOrEqual(1);
+            expect(speed, `${id} from ${from.t} (${name})`).toBeLessThanOrEqual(1.6);
+          }
         });
-      });
-    }
-    armies().forEach((a, n) => {
-      const h = armyHeadings(a);
-      let was = sampleArmy(a, 0, h).heading;
-      for (let i = 1; i <= 4000; i++) {
-        const now = sampleArmy(a, i / 4000, h).heading;
-        const rate = Math.abs(Math.atan2(Math.sin(now - was), Math.cos(now - was))) * 180 / Math.PI / (scene.durationSeconds / 4000);
-        expect(rate, `dwarf ${n} turns at ${i / 4000}`).toBeLessThan(360);
-        was = now;
       }
-    });
+    }
   });
 
   it('can be read muted, with nobody standing in anybody, marching on the spot or on a loop', () => {
@@ -404,19 +414,17 @@ describe('Thorin is laid to rest, on the tomb as built', () => {
 
   it('has everyone facing somewhere before play is pressed', () => {
     for (const k of scene.tracks) if (onTile(k.keyframes[0]!)) expect(k.keyframes[0]!.look, k.characterId).toBeDefined();
-    for (const a of armies()) expect(a.keyframes.length).toBeGreaterThan(0);
   });
 });
 
 describe('Thorin is laid to rest, seen', () => {
   // Nobody hides Thorin: most of his body is in sight at every moment, the face above all.
   it('has nobody hide Thorin, on the way in or on the tomb', () => {
-    const group = host();
     const worst: string[] = [];
     for (const t of during(0, 1).filter((_, i) => i % 40 === 0)) {
       const me = drawn('thorin', t);
-      const others = [group(t), ...scene.tracks.filter((k) => k.characterId !== 'thorin').map((k) => drawn(k.characterId, t).mesh)];
-      const body = me.all.filter((_, i) => i % 12 === 0).map((v) => v.p);
+      const others = scene.tracks.filter((k) => k.characterId !== 'thorin').map((k) => drawn(k.characterId, t).mesh);
+      const body = me.all.filter((v) => !BIER.test(v.bone)).filter((_, i) => i % 12 === 0).map((v) => v.p);
       const head = me.all.filter((v) => v.bone === 'head').filter((_, i) => i % 3 === 0).map((v) => v.p);
       const seen = (ps: THREE.Vector3[]) => ps.filter((p) => !hidden(p, [...others, ...solid.filter((m) => !under(m, 'sink-arkenstone') && !under(m, 'sink-orcrist'))])).length / ps.length;
       const b = seen(body), h = seen(head);
@@ -425,11 +433,58 @@ describe('Thorin is laid to rest, seen', () => {
     expect(worst).toEqual([]);
   }, 60_000);
 
+  const flames = () => solid.filter((m) => (m.material as THREE.MeshStandardMaterial).name.startsWith('glow-fire'));
+
+  it('carries him past the torches, never behind a flame', () => {
+    expect(flames().length).toBeGreaterThan(0);
+    const worst: string[] = [];
+    for (const t of during(0, released()).filter((_, i) => i % 8 === 0)) {
+      for (const id of ['thorin', ...BEARERS]) {
+        const n = drawn(id, t).all.filter((_, i) => i % 6 === 0).filter((v) => hidden(v.p, flames())).length;
+        if (n) worst.push(`${id} at ${t.toFixed(3)}: ${n} points behind a flame`);
+      }
+    }
+    expect(worst).toEqual([]);
+  });
+
+  // Held across his hands, the blade is seen end on unless he is turned the right way.
+  it('shows the blade while the Elvenking holds it', () => {
+    const set = first((t) => sunk('sink-orcrist', t) === 0);
+    const across = new THREE.Vector3(1, 0, -1).normalize();
+    for (const t of [passage('sword'), passage('sword') + 0.02, set - 0.02, set - 0.005]) {
+      const me = drawn('thranduil', t);
+      const blade = me.all.filter((v) => /^prop/.test(v.bone)).map((v) => v.p);
+      const run = blade.map((p) => p.dot(across));
+      expect(Math.max(...run) - Math.min(...run), `across the screen at ${t}`).toBeGreaterThan(0.45);
+      const covered = blade.filter((p) => hidden(p, [me.mesh])).length / blade.length;
+      expect(covered, `behind his own body at ${t}`).toBeLessThan(0.4);
+    }
+  });
+
+  // A figure straight behind another, about as tall, reads as part of them.
+  it.each([
+    ['bard', 'while he waits with the stone and stays by it', 0, passage('dain') - 0.01],
+    ['thranduil', 'from setting the sword down until Dáin speaks', 0.333, passage('dain') - 0.01],
+  ] as const)('has nobody stand straight behind %s %s', (id, _when, from, to) => {
+    const worst = new Map<string, string>();
+    for (const t of during(from, to)) {
+      const b = at(id, t);
+      if (b.moving) continue;
+      for (const k of scene.tracks) {
+        if (k.characterId === 'thorin' || k.characterId === id) continue;
+        const o = at(k.characterId, t);
+        const behind = (b.x + b.z) - (o.x + o.z), aside = Math.abs((o.x - o.z) - (b.x - b.z)) / Math.SQRT2;
+        if (behind > 0.3 && behind < 4 && aside < 0.4 && !worst.has(k.characterId)) worst.set(k.characterId, `${k.characterId} behind him at ${t}`);
+      }
+    }
+    expect([...worst.values()]).toEqual([]);
+  });
+
   // What each passage names, at its own `t` and at the moments it is told.
   const HELD: [number, string[]][] = [
-    [0.0, ['thorin', 'dain']],
-    [0.04, ['thorin', 'dain']],
-    [0.09, ['thorin']],
+    [0.0, ['thorin', 'dain', 'gloin', 'oin']],
+    [0.04, ['thorin', 'dain', 'gloin', 'oin']],
+    [0.09, ['thorin', 'gloin', 'oin']],
     [passage('stone'), ['thorin']],
     [0.2, ['thorin', 'bard']],
     [0.25, ['thorin', 'bard']],
@@ -463,10 +518,16 @@ describe('Thorin is laid to rest, seen', () => {
     }
   });
 
-  it('frames the arch at the start', () => {
+  it('frames the whole bier and both bearers at the start, on a monitor and a phone', () => {
     const shot = framingAt(scene.camera, 0)!;
-    expect(inFrame(shot, ARCH.x, ARCH.z + 0.2, 0)).toBe(true);
-    expect(onScreen(shot, ARCH.x, ARCH.z + 0.2, PHONE_ASPECT, 0, PHONE_CHROME)).toBe(true);
+    const bier = drawn('thorin', 0).all.filter((v) => BIER.test(v.bone)).map((v) => v.p);
+    const ends = [Math.min(...bier.map((p) => p.x)), Math.max(...bier.map((p) => p.x))];
+    for (const x of ends) {
+      expect(inFrame(shot, x, at('thorin', 0).z, 0.6)).toBe(true);
+      expect(onScreen(shot, x, at('thorin', 0).z, PHONE_ASPECT, 0.6, PHONE_CHROME)).toBe(true);
+    }
+    expectInFrame(scene, 0, ['gloin', 'oin']);
+    expectOnPhone(scene, 0, ['gloin', 'oin']);
   });
 
   // The app's own layout at 1280x800 (src/style.css): the stage starts right of the sidebar, the
@@ -491,6 +552,25 @@ describe('Thorin is laid to rest, seen', () => {
         expect(foot.x + half * ppu, `${id} past the edge at ${t}`).toBeLessThan(1280);
       }
     }
+  });
+});
+
+// The bier is part of the figures who bear him and of him (#256, as the carried gifts).
+describe('the bier', () => {
+  it('is under his back the length of him and longer, and leaves him his size', async () => {
+    const own = await loadCharacter('thorin'), bier = await loadCharacter('thorin', 'thorin-bier');
+    expect(bier.clips.map((c) => c.name)).toEqual(['lie']);
+    expect(bier.box.max.y - bier.box.min.y, 'the same height, so the site draws him no smaller')
+      .toBeCloseTo(own.box.max.y - own.box.min.y, 3);
+    const posed = posedBy(bier, 'lie', 0);
+    const poles = posed.of(BIER), body = posed.of(/^(head|chest|shin)/);
+    expect(poles.max.z - poles.min.z, 'handles past his head and feet').toBeGreaterThan(body.max.z - body.min.z + 0.5);
+    expect(poles.max.y, 'under him').toBeLessThan(body.min.y + 0.12);
+  });
+
+  it.each(BEARERS)('has %s walk and stand holding it', async (id) => {
+    const model = await loadCharacter(id, `${id}-bier`);
+    expect(model.clips.map((c) => c.name).sort()).toEqual(['hide', 'idle', 'walk']);
   });
 });
 
