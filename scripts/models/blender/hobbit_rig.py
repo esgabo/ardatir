@@ -2,7 +2,8 @@
 
 One skeleton for every hobbit (Bilbo, Déagol, young Sméagol): sixteen bones, placed from a
 character's joints, and the base clip set the diorama plays (docs/MODELS.md, "Clips"):
-idle, walk, run, talk, hide, fight, sit, sleep, lie. Every clip is made from a pose function of the cycle's
+idle, walk, run, talk, hide, fight, sit, sleep, lie (and `hang`, which a model adds where its scene
+needs it). Every clip is made from a pose function of the cycle's
 phase (0 -> 1), keyed on every frame, so it loops exactly and stays in place (no root motion).
 
 Lying down (#257): `sleep` and `lie`. From The Hobbit: Bilbo sleeps on a straw bed with the
@@ -381,6 +382,36 @@ def pose_lie(p, j):
     return pose
 
 
+# --- hanging on (#404): `hang` ------------------------------------------------------------------
+#
+# From The Hobbit, chapter 6: Bilbo catches Dori's legs as the eagle lifts them, and is borne off
+# dangling. Both fists are over his head, his weight hangs straight under them, his legs loose.
+# The whole of him swings a little about the line through his fists, so the fists stay where the
+# staging puts them. Not in `clips`: `table['hang'] = (HANG_SECONDS, pose_hang)` for a model that
+# needs it (bilbo.py).
+
+HANG_SECONDS = 2.4
+HANG_WRIST = (0.135, -0.01, 1.03)   # each wrist, the left's (metres at 1.05 m): just over his head
+HANG_GRIP = 1.065                   # the height of the fists, which he swings about
+
+
+def pose_hang(p, j):
+    """Hanging from both hands, head tipped up, legs trailing, swaying."""
+    k = j['hips'].z / 0.47
+    lag = math.sin(_tau(p) - 1.0)   # the legs follow the body
+    pose = {'spine': (-2, 0, 0), 'chest': (-2, 0, 0), 'neck': (-4, 0, 0), 'head': (-9, 0, 0)}
+    for side, sgn in (('L', 1), ('R', -1)):
+        x, y, z = HANG_WRIST
+        reach(pose, j, f'upper_arm.{side}', f'forearm.{side}', Vector((x * sgn, y, z)) * k, (sgn, -0.3, 0))
+    _leg(pose, 'L', -16 + 4 * lag, 34 + 5 * lag, toe=30, spread=-3)
+    _leg(pose, 'R', 2 + 3 * lag, 18 + 3 * lag, toe=34, spread=3)
+    swing = 3.5 * math.sin(_tau(p))
+    grip = Vector((0, HANG_WRIST[1], HANG_GRIP)) * k
+    pose['hips'] = (swing, 0, 0)
+    pose['hips_loc'] = grip + _turn(pose['hips']) @ (j['hips'] - grip) - j['hips']
+    return pose
+
+
 # a bone whose name starts so is there only in that one clip: scaled to nothing in every other
 HELD_ONLY = {'instrument': 'play', 'branch': 'fight', 'sword': 'fight', 'flame': ('fight', 'fly-fire')}
 # bones named whole, for a name too short to match by prefix (Bard's bow, its string and its arrow)
@@ -480,6 +511,7 @@ CLOAK_BONES.update({
 _CLOAK_MOTION = {
     'idle': (0, 0.8, 1, 0.6), 'walk': (8, 3, 2, 0.6), 'run': (26, 6, 2, 0.3), 'talk': (0, 1.2, 1, 0.6),
     'hide': (0, 0.5, 1, 0.0), 'fight': (6, 2, 1, 0.6), 'sit': (0, 0.3, 1, 0.0),
+    'hang': (10, 3, 1, 1.0),   # plumb from his shoulders, blown back a little by the flight
     # lying, it goes where his back goes: drawn round the curled legs, or flat under him
     'sleep': (-30, 0, 1, 0.0), 'lie': (-5, 0, 1, 0.0),
 }
