@@ -49,6 +49,15 @@ describe('rain', () => {
   });
 });
 
+describe('rain over the edge of the tile', () => {
+  it('lands only on the tile, all the drops asked for, so none is spent on the air beside it', () => {
+    const wide: Storm = { rain: [{ x: 4.6, z: 3.6, rx: 5.6, rz: 5.6 }], keys: storm.keys, lightning: [] };
+    const drops = rainDrops(wide, 900);
+    expect(drops).toHaveLength(900);
+    for (const d of drops) expect(Math.max(Math.abs(d.x), Math.abs(d.z)), `(${d.x.toFixed(2)}, ${d.z.toFixed(2)})`).toBeLessThanOrEqual(7);
+  });
+});
+
 describe('a dry patch in the picture', () => {
   const inside = (e: { x: number; z: number; rx: number; rz: number }, x: number, z: number) => ((x - e.x) / e.rx) ** 2 + ((z - e.z) / e.rz) ** 2 <= 1;
 
