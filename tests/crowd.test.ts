@@ -10,6 +10,7 @@ import type { ArmyKind } from '../src/data/types.ts';
 import { createArmies } from '../src/scene/armies.ts';
 import { creatureBody, drawnCorners, FIXED, TINT } from '../src/scene/crowd.ts';
 import { EAGLE_PARTS, WOLF_PARTS, PART, variantMask } from '../src/scene/crowdRig.ts';
+import { dimness, LIGHTS } from '../src/scene/lighting.ts';
 import { bodies, dressedArmies, maskOf } from './helpers/crowd.ts';
 
 const built = buildContent(path.join(import.meta.dirname, '../content'));
@@ -184,6 +185,33 @@ describe('the crowd wolf', () => {
     expect(back.length).toBeGreaterThan(0);
     for (const c of back) expect(c.shade).toBeLessThan(0.45);
     expect(Math.max(...coat.map((c) => c.shade))).toBeGreaterThan(0.7);
+  });
+
+  // Under the firs at night the dark coat merged with the ground (#313). The wolf alone gives a
+  // little of its coat's colour back, and only as the sun goes: by day it would undo the dark coat.
+  it('gives a little of its own light back at night, and none by day', () => {
+    expect(body.lift).toBeGreaterThan(0.2);
+    expect(body.lift).toBeLessThan(0.8);
+    for (const other of ['eagle', 'spider'] as const) expect(creatureBody(other).lift ?? 0, other).toBe(0);
+    expect(dimness(LIGHTS.night)).toBe(1);
+    expect(dimness(LIGHTS.dusk)).toBeGreaterThan(0.3);
+    expect(dimness(LIGHTS.evening)).toBe(0);
+    expect(dimness(LIGHTS.day)).toBe(0);
+    const host = { faction: 'wargs', size: 'small' as const, keyframes: [{ t: 0, x: 0, z: 0 }] };
+    const made = createArmies([host], factions, new THREE.Group(), 1, { banners: false, seconds: 60 });
+    const uniform = () => {
+      const mesh = made.group.getObjectByProperty('isInstancedMesh', true) as THREE.InstancedMesh;
+      const material = mesh.material as THREE.MeshStandardMaterial;
+      const shader = { uniforms: {} as Record<string, { value: unknown }>, vertexShader: '', fragmentShader: '#include <common>\n#include <emissivemap_fragment>' };
+      material.onBeforeCompile(shader as never, undefined as never);
+      expect(shader.fragmentShader).toContain('uLift');
+      return shader.uniforms.uLift!;
+    };
+    const lift = uniform();
+    made.update(0.5, 0);
+    expect(lift.value).toBe(0);
+    made.update(0.5, 0, 1);
+    expect(lift.value).toBe(body.lift);
   });
 
   it('is still one small mesh', () => expect(at.count / 3).toBeLessThan(400));
