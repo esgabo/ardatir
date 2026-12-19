@@ -618,7 +618,10 @@ export interface ArmyKeyframe {
   action?: ArmyAction;
   /** How far under the ground the figures stand (0 or less): a crowd that has taken to the water. */
   y?: number;
-  /** The point a sleeper faces (the table); for one down from their first keyframe, their head lies toward it. */
+  /**
+   * The point a standing crowd turns to look at from this keyframe on, until it next moves. For a
+   * sleeper, the point it faces (the table); for one down from their first keyframe, their head lies toward it.
+   */
   look?: { x: number; z: number };
   /** `sleeping` only: the seat's and the table top's height above the ground. */
   seat?: number;

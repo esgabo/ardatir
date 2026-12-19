@@ -26,7 +26,7 @@
 //   * the Dale camp's ground, ruins and tents, Thorin's tent cover and pallet (#281): the Front Gate's
 //     valley again, so they are the colours their script states (its earth sides are in the old tone).
 //   * Gollum's two moored boats: they swap with `gollum-boat.glb`, so they are the model's own hull colours.
-//   * the auction's silver spoons (#282): silver on a dark cloth, new, so the colours their script states.
+//   * the auction's silver spoons and Bilbo's sword (#282, #308): new, so the colours their script states.
 //   * the trolls' camp's hiding place (#307, `trolls-camp-return.glb`): stones, pit, gold and spades
 //     beside flat stone and the figures' own spades and sacks, so they are the colours their script
 //     states (the clearing round them is *Roast Mutton*'s, in the old tone).
@@ -112,6 +112,7 @@ const BEFORE_410: Record<string, Record<string, Rgb>> = {
     'sink-lot-chair': [0.2061, 0.1342, 0.0819],
     'sink-payment': [0.8634, 0.5907, 0.1762],
     'sink-spoons': [0.6667, 0.7098, 0.7608],
+    'sink-sword': [0.5398, 0.4338, 0.3166],
     terrain: [0.0603, 0.1365, 0.0081],
   },
   'assets/kits/beorn/beorns-house.glb': {

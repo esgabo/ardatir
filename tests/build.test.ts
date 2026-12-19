@@ -721,14 +721,16 @@ describe('the valid fixture', () => {
     expect(arm('      - { t: 0.5, x: -3, z: 2, action: fall }\n      - { t: 0.7, x: -1, z: 1 }\n')).toMatch(/nothing may follow a `fall` keyframe/);
   });
 
-  it('lets an army that is down from the start say which way it lies', () => {
+  it('lets an army that is down from the start say which way it lies, and a standing one what it looks at', () => {
     const FIRST = '      - { t: 0, x: -3, z: 2 }\n      - { t: 0.5, x: -1, z: 1, action: walk }\n';
     const arm = (kfs: string) => buildWith([{ file: STAGING, replace: [FIRST, kfs] }]);
     const down = arm('      - { t: 0, x: -3, z: 2, action: fall, look: { x: 0, z: 0 } }\n');
     expect(down.errors).toEqual([]);
     expect(down.details.find((x) => x.id === 'the-party')!.armies![0].keyframes[0]).toMatchObject({ action: 'fall', look: { x: 0, z: 0 } });
-    expect(arm('      - { t: 0, x: -3, z: 2, look: { x: 0, z: 0 } }\n').errors.join('\n')).toMatch(/look: only for `sleeping`, or an army down/);
-    expect(arm('      - { t: 0, x: -3, z: 2 }\n      - { t: 0.5, x: -3, z: 2, action: fall, look: { x: 0, z: 0 } }\n').errors.join('\n')).toMatch(/look: only for `sleeping`, or an army down/);
+    const stands = arm('      - { t: 0, x: -3, z: 2, look: { x: 0, z: 0 } }\n');
+    expect(stands.errors).toEqual([]);
+    expect(stands.details.find((x) => x.id === 'the-party')!.armies![0].keyframes[0]).toMatchObject({ look: { x: 0, z: 0 } });
+    expect(arm('      - { t: 0, x: -3, z: 2 }\n      - { t: 0.5, x: -3, z: 2, action: fall, look: { x: 0, z: 0 } }\n').errors.join('\n')).toMatch(/look: a `fall` says it only as the first keyframe/);
     expect(arm('      - { t: 0, x: -3, z: 2, action: fall, look: west }\n').errors.join('\n')).toMatch(/look: \{ x, z \}/);
   });
 

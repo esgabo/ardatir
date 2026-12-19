@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { crowdBody, isModelled, type CrowdBodyName, type CrowdModel } from '../data/crowd';
-import type { Army, ArmyAction, ArmyKind, ArmySize, Faction } from '../data/types';
+import type { Army, ArmyAction, ArmyKeyframe, ArmyKind, ArmySize, Faction } from '../data/types';
 import { TILE_LIMIT } from '../timeline';
 import { creatureBody, crowdMaterials, drawnCorners, type CrowdBody } from './crowd';
 import {
@@ -66,6 +66,8 @@ const WHEEL = 0.025;
 const EAGLE_HEIGHT = 2.6;
 /** How long (in t) a stopped crowd takes to turn each guest to their own way, and to turn back before it sets off. */
 const SETTLE = 0.02;
+/** How long (in t) a standing crowd takes to turn to what a keyframe says it looks at (`look`). */
+const TURN = 0.012;
 /** Nearest two guests' centres, in girths: two half-widths of shoulder at the tallest size, and a little air. */
 const GUEST_APART = 4;
 /** The same for two soldiers in a rank of a battle, who stand shoulder to shoulder. */
@@ -88,6 +90,21 @@ export interface Armies {
   figures(n: number): Figure[];
 }
 
+const marched = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(b.x - a.x, b.z - a.z) > 1e-3;
+/** A sleeper's or a body's `look` is the way it lies, for good (`armyHeadings`), not a glance. */
+const lies = (k: ArmyKeyframe) => k.action === 'fall' || k.action === 'sleeping';
+/** The way from a keyframe's place to what it `look`s at. */
+const toward = (k: ArmyKeyframe) => Math.atan2(k.look!.x - k.x, k.look!.z - k.z);
+/** The keyframe up to `i` whose `look` still holds there: the last one with no march since. -1 if none. */
+function glanceAt(ks: ArmyKeyframe[], i: number): number {
+  if (lies(ks[0])) return -1;
+  for (let n = i; n >= 0; n--) {
+    if (ks[n].look) return n;
+    if (n > 0 && marched(ks[n - 1], ks[n])) break;
+  }
+  return -1;
+}
+
 /** Each segment's heading (its direction of travel; a pause keeps the last one), and the first. Pure. */
 export interface ArmyHeadings { heads: number[]; first: number }
 export function armyHeadings(a: Army): ArmyHeadings {
@@ -99,9 +116,8 @@ export function armyHeadings(a: Army): ArmyHeadings {
   }
   // A sleeper faces what it is told to (its table). One down from the start turns its back to the look,
   // so that, tipped over backwards, its head lies toward it, as a character's `lie` does.
-  const look = ks[0].look;
-  if (look) {
-    const h = Math.atan2(look.x - ks[0].x, look.z - ks[0].z) + (ks[0].action === 'fall' ? Math.PI : 0);
+  if (ks[0].look && lies(ks[0])) {
+    const h = toward(ks[0]) + (ks[0].action === 'fall' ? Math.PI : 0);
     return { heads: segs.map(() => h), first: h };
   }
   // Never moves: face the tile's centre. A pause before the first march takes that march's heading.
@@ -132,14 +148,20 @@ export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)
   const { heads, first } = h;
   const seg = Math.min(i, heads.length - 1);
   let heading = heads[seg] ?? first;
-  // Wheel smoothly into a new heading at the start of the segment that turns. Past the last
-  // keyframe (`i > seg`) there is no segment to start, and the wheel is over.
-  if (i === seg && seg > 0 && heads[seg - 1] !== heading) {
-    const from = heads[seg - 1], w = Math.min(WHEEL, span * 0.5 || WHEEL);
-    const p = Math.min(Math.max((t - k0.t) / w, 0), 1);
-    let d = heading - from;
-    d = Math.atan2(Math.sin(d), Math.cos(d));
-    heading = from + d * (p * p * (3 - 2 * p));
+  const ease = (p: number) => { const c = Math.min(Math.max(p, 0), 1); return c * c * (3 - 2 * c); };
+  const turned = (from: number, to: number, p: number) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * ease(p);
+  const glance = glanceAt(ks, i);
+  // Wheel smoothly into a new heading at the start of the segment that turns, from the way it went
+  // or was looking. Past the last keyframe (`i > seg`) there is no segment to start, and the wheel is over.
+  const from = i !== seg ? undefined : glance >= 0 && marched(k0, k1) ? toward(ks[glance]) : seg > 0 ? heads[seg - 1] : undefined;
+  if (from !== undefined && from !== heading) heading = turned(from, heading, (t - k0.t) / Math.min(WHEEL, span * 0.5 || WHEEL));
+  // Standing, a `look` turns it from the way it was facing: another `look`, or the way it went.
+  let gazing = 0;
+  if (!moving && glance >= 0) {
+    const prior = glance > 0 && !marched(ks[glance - 1], ks[glance]) ? glanceAt(ks, glance - 1) : -1;
+    const p = glance === 0 ? 1 : (t - ks[glance].t) / TURN;
+    heading = turned(prior >= 0 ? toward(ks[prior]) : heads[seg] ?? first, toward(ks[glance]), p);
+    gazing = prior >= 0 ? 1 : ease(p);
   }
   // A keyframe's action is what the army does on the way to it: walk or run there, or wait (idle)
   // or fight where it stands. After the last keyframe, it keeps doing what that one says.
@@ -147,9 +169,8 @@ export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)
     : !before && k1.action === 'fight' ? 'fight' : 'idle';
   // How far a halted crowd has settled into standing about: eased in after it arrives (not at a
   // start that was never a march) and out before it sets off again, so nobody snaps.
-  const ease = (p: number) => { const c = Math.min(Math.max(p, 0), 1); return c * c * (3 - 2 * c); };
-  const marched = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(b.x - a.x, b.z - a.z) > 1e-3;
-  let settle = moving ? 0 : 1;
+  // Somebody looking at something is not turned their own way as well.
+  let settle = moving ? 0 : 1 - gazing;
   if (!moving && !before) {
     if (i > 0 && marched(ks[i - 1], k0)) settle *= ease((t - k0.t) / SETTLE);
     const k2 = ks[i + 2];

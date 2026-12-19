@@ -50,8 +50,8 @@ RED = lp.material('red_waistcoat', '#8c3a2e')
 RULE = lp.material('rule', '#f0d98a')
 TICK = lp.material('rule_tick', '#4a3520')
 
-# her hair is iron and drawn up; his is thinner and darker than Bilbo's
-bilbo.HAIR = lp.material(f'hair_{WHO}', '#8a8078' if WHO == 'lobelia' else '#3f2c1e')
+# her hair is a young woman's brown, drawn up (she is in her twenties here); his is thinner and darker than Bilbo's
+bilbo.HAIR = lp.material(f'hair_{WHO}', '#7a4620' if WHO == 'lobelia' else '#3f2c1e')
 
 BAG_AT = J['elbow.R'].lerp(J['wrist.R'], 0.75)     # where the handle goes over her arm
 BAG_JOINTS = dict(J, prop=BAG_AT, prop_tip=BAG_AT + Vector((0, 0, -0.1)))

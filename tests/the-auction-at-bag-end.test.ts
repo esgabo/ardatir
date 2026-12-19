@@ -22,7 +22,7 @@ import { revealAt } from '../src/scene/reveal.ts';
 import { lyingMix } from '../src/scene/sleep.ts';
 import { facingAt, modelAt, onTile, poseHeight, samplePose, strideSeconds } from '../src/timeline.ts';
 import { expectCrowdsApart } from './helpers/apart.ts';
-import { dressedArmies, placed, shapeOf } from './helpers/crowd.ts';
+import { dressedArmies, everyone, placed, shapeOf, solids } from './helpers/crowd.ts';
 import { expectCrowdHeights } from './helpers/heights.ts';
 import { faces, loadCharacter, posedBy, type Vertex } from './helpers/model.ts';
 import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable, expectSeated } from './helpers/scene.ts';
@@ -80,6 +80,7 @@ let solid: THREE.Mesh[] = [];
 /** Whatever of it stands at t: not a part that has gone, nor a lid that has lifted. */
 const standing = (t: number) => solid.filter((m) => sunk(sinkOf(m) ?? '', t) < 0.5 && lifted(coverOf(m) ?? '', t) < 0.5);
 const figures = new Map<string, Model>();
+let crowd: ReturnType<typeof dressedArmies>;
 const bytesOf = (file: string) => {
   const b = fs.readFileSync(path.join(root, file));
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
@@ -94,6 +95,7 @@ beforeAll(async () => {
     const mesh = o as THREE.Mesh;
     if (mesh.isMesh && !['terrain', 'walk', 'plinth'].some((n) => under(o, n))) solid.push(mesh);
   });
+  crowd = dressedArmies(armies(), factions, new THREE.Group(), 1, { banners: false });
   for (const k of scene.tracks) {
     const models = [usual(k.characterId), ...(k.becomes ?? []).map((b) => b.model)].filter((m): m is string => !!m);
     for (const m of models) if (!figures.has(m)) figures.set(m, await loadCharacter(fileOf(m)[1]!, fileOf(m)[2]!));
@@ -128,12 +130,25 @@ const EL = (35 * Math.PI) / 180;
 const TO_CAMERA = new THREE.Vector3(Math.cos(EL) / Math.SQRT2, Math.sin(EL), Math.cos(EL) / Math.SQRT2);
 const hidden = (p: THREE.Vector3, meshes: THREE.Object3D[]) =>
   new THREE.Raycaster(p.clone().addScaledVector(TO_CAMERA, 0.02), TO_CAMERA, 0, 40).intersectObjects(meshes, false).length > 0;
+/** Who else is on the tile at t, crowd and named, as solid meshes: posed once a moment. */
+const posed = new Map<number, { crowd: THREE.Mesh[]; named: Map<string, THREE.Mesh> }>();
+function peopleAt(t: number) {
+  let at = posed.get(t);
+  if (!at) {
+    crowd.update(t, 0);
+    const here = scene.tracks.filter((k) => onTile(samplePose(k, t)));
+    at = { crowd: solids(everyone(crowd, armies().length)), named: new Map(here.map((k) => [k.characterId, meshOf(drawn(k.characterId, t))])) };
+    posed.set(t, at);
+  }
+  return at;
+}
 /** How much of a figure's upper half the camera sees past the tile and whoever else is on it, 0 to 1. */
 function seen(id: string, t: number): number {
   const me = drawn(id, t);
   const low = Math.min(...me.all.map((v) => v.p.y)), high = Math.max(...me.all.map((v) => v.p.y));
   const upper = me.all.filter((v, i) => v.p.y > (low + high) / 2 && i % 7 === 0);
-  const others = [...standing(t), ...scene.tracks.filter((k) => k.characterId !== id && onTile(samplePose(k, t))).map((k) => meshOf(drawn(k.characterId, t)))];
+  const people = peopleAt(t);
+  const others = [...standing(t), ...people.crowd, ...[...people.named].filter(([other]) => other !== id).map(([, mesh]) => mesh)];
   return upper.filter((v) => !hidden(v.p, others)).length / upper.length;
 }
 
@@ -158,6 +173,7 @@ const deeds = () => ({
   taken: first((t) => sunk('sink-lot-chair', t) === 1),
   down: first((t) => sunk('sink-home-chair', t) === 0),
   spoons: first((t) => sunk('sink-spoons', t) === 1),
+  hung: first((t) => sunk('sink-sword', t) === 0),
 });
 
 // The crowd as the site draws it: armies of one, the auctioneer the one on the dais.
@@ -275,7 +291,7 @@ describe('the order of the scene', () => {
     expect(thought('bilbo', 'How sorry')).toBeGreaterThanOrEqual(meet);
   });
 
-  it('reputation: he steps out to his door and the neighbours turn to look at him', () => {
+  it('reputation: he steps out to his door and stands there', () => {
     const t = thought('bilbo', 'Odd');
     expect(t).toBeGreaterThan(passage('reputation'));
     expect(t).toBeLessThan(passage('content'));
@@ -283,19 +299,16 @@ describe('the order of the scene', () => {
     expect(b.moving).toBe(false);
     expect(b.z, 'outside').toBeGreaterThan(DOOR.z);
     expect(apart(b, DOOR)).toBeLessThan(1.3);
-    const made = dressedArmies(armies(), factions, new THREE.Group(), 1, { banners: false });
-    made.update(t, 0);
-    let turned = 0, near = 0;
-    armies().forEach((a, k) => {
-      if (a === auctioneer()) return;
-      const f = made.figures(k)[0]!, p = shapeOf(f)!;
-      if (apart(p, b) > 4) return;
-      near++;
-      const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(placed(f).quaternion);
-      if (degrees(Math.atan2(b.x - p.x, b.z - p.z) - Math.atan2(forward.x, forward.z)) < 60) turned++;
-    });
-    expect(near, 'neighbours about').toBeGreaterThanOrEqual(5);
-    expect(turned / near).toBeGreaterThanOrEqual(0.8);
+  });
+
+  it('content: he hangs up his sword, which is not over the mantelpiece before', () => {
+    for (const t of during(0, passage('content'))) expect(sunk('sink-sword', t), `the sword at ${t}`).toBe(1);
+    const hung = deeds().hung;
+    expect(hung).toBeGreaterThan(passage('content'));
+    expect(at('bilbo', hung).moving).toBe(false);
+    expect(apart(at('bilbo', hung), MANTEL), 'he is at the hearth').toBeLessThan(0.85);
+    expect(offLook('bilbo', hung, MANTEL), 'and faces it').toBeLessThan(30);
+    expect(sunk('sink-sword', 1)).toBe(0);
   });
 
   it('content: the sword over the mantelpiece, Bilbo in his armchair and a wizard come to tea', () => {
@@ -311,6 +324,53 @@ describe('the order of the scene', () => {
     expect(lightAt(scene.light, 1)).toEqual(LIGHTS.firelight);
     const blade = new THREE.Vector3(MANTEL.x + 0.1, FLOOR + 1.02, MANTEL.z);
     expect(hidden(blade, [...standing(1), ...['bilbo', 'gandalf'].map((id) => meshOf(drawn(id, 1)))]), 'the sword is seen').toBe(false);
+  });
+});
+
+/** Where each neighbour stands at t, and which way it is drawn facing (radians, 0 is +z). */
+function gazes(t: number) {
+  crowd.update(t, 0);
+  return armies().flatMap((a, k) => {
+    if (a === auctioneer()) return [];
+    const f = crowd.figures(k)[0]!;
+    const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(placed(f).quaternion);
+    return [{ k, p: shapeOf(f)!, heading: Math.atan2(forward.x, forward.z) }];
+  });
+}
+const offPoint = (g: ReturnType<typeof gazes>[number], to: { x: number; z: number }) => degrees(Math.atan2(to.x - g.p.x, to.z - g.p.z) - g.heading);
+
+describe('the neighbours', () => {
+  it('watch the auctioneer while the sale goes on', () => {
+    const rostrum = sampleArmy(auctioneer(), 0.5);
+    const away: string[] = [];
+    for (const t of during(0, passage('reputation') + 0.04).filter((_, i) => i % 20 === 0)) {
+      for (const g of gazes(t)) if (offPoint(g, rostrum) > 15) away.push(`neighbour ${g.k} at ${t.toFixed(3)} is ${Math.round(offPoint(g, rostrum))}° off`);
+    }
+    expect(away.slice(0, 8)).toEqual([]);
+  });
+
+  it('turn clearly to look at Bilbo when he is home, a few at a time and none in a snap', () => {
+    const before = gazes(passage('reputation'));
+    const track = SAMPLES.filter((t) => t >= passage('reputation') && t <= passage('content')).map((t) => ({ t, all: gazes(t) }));
+    const bilbo = at('bilbo', thought('bilbo', 'Odd'));
+    const began: number[] = [], done: number[] = [];
+    before.forEach((was, i) => {
+      const moved = (g: (typeof before)[number]) => degrees(g.heading - was.heading);
+      const start = track.find((s) => moved(s.all[i]!) > 8)?.t ?? NaN;
+      const there = track.find((s) => offPoint(s.all[i]!, bilbo) < 12)?.t ?? NaN;
+      began.push(start); done.push(there);
+      expect(at('bilbo', start).z, `neighbour ${was.k} turns once he is out of his door`).toBeGreaterThan(DOOR.z - 0.05);
+      const then = track.find((s) => s.t >= there + 0.005)!.all[i]!;
+      expect(moved(then), `neighbour ${was.k} turns`).toBeGreaterThanOrEqual(60);
+      expect(offPoint(then, bilbo), `neighbour ${was.k} looks at him`).toBeLessThan(12);
+      for (let n = 1; n < track.length; n++) expect(degrees(track[n]!.all[i]!.heading - track[n - 1]!.all[i]!.heading), `neighbour ${was.k} at ${track[n]!.t}`).toBeLessThan(20);
+    });
+    began.sort((a, b) => a - b);
+    expect(began[began.length - 1]! - began[0]!, 'not all together').toBeGreaterThanOrEqual(0.012);
+    for (const [n, t] of began.entries()) expect(began.slice(n).filter((u) => u - t <= 0.003).length, `at ${t}`).toBeLessThanOrEqual(4);
+    // and he is still standing there, to be stared at, once they all have
+    const last = Math.max(...done);
+    for (const t of during(last, last + 0.015)) expect(at('bilbo', t).moving, `Bilbo at ${t}`).toBe(false);
   });
 });
 
@@ -333,6 +393,7 @@ describe('what the passages name is seen', () => {
       ['the chair down', d.down, ['bilbo']] as const,
       ['the spoons', d.spoons, ['lobelia-sackville-baggins']] as const,
       ['odd', thought('bilbo', 'Odd'), ['bilbo']] as const,
+      ['the sword hung', d.hung, ['bilbo']] as const,
       ['the end', 1, ['bilbo', 'gandalf']] as const,
     ];
   };
@@ -357,7 +418,7 @@ describe('what the passages name is seen', () => {
       }
     }
     expect(covered).toEqual([]);
-  });
+  }, 90_000);   // many rays against the whole crowd: 15 s alone, and more on a shared machine
 
   it('can be read muted', () => expectReadable(scene));
 });
@@ -401,6 +462,16 @@ describe('nobody stands in anything', () => {
     expect(wrong.slice(0, 12), wrong.slice(0, 12).join('\n')).toEqual([]);
   });
 
+  // The flowers are too low for `inside`: the beds are the kit's ellipses (`BEDS`, shire.py).
+  const BEDS = [[-2.2, 1.0, 0.75, 0.42], [0.25, 1.15, 0.7, 0.4], [-2.6, 2.25, 0.85, 0.35], [0.55, 2.2, 0.55, 0.32], [-4.7, -0.15, 0.9, 0.28]] as const;
+  it('no neighbour has their feet among the flowers', () => {
+    const wrong = neighbours().flatMap((a) => {
+      const p = sampleArmy(a, 0);
+      return BEDS.some(([x, z, rx, rz]) => ((p.x - x) / (rx + HALF)) ** 2 + ((p.z - z) / (rz + HALF)) ** 2 < 1) ? [`(${p.x}, ${p.z})`] : [];
+    });
+    expect(wrong).toEqual([]);
+  });
+
   it('nobody walks through a lot, a flower bed or a wall', () => {
     const wrong = new Map<string, string>();
     for (const k of scene.tracks) {
@@ -436,7 +507,7 @@ describe('the story as written', () => {
     for (const k of scene.tracks) {
       for (const f of k.keyframes) if (f.thought) for (const l of LANGS) expect(f.thought[l], `${k.characterId} at ${f.t}`).toBeTruthy();
     }
-    for (const word of ['Lobelia', 'Otho', 'auctioneer', 'chair', 'spoons', 'sword']) expect(header()).toContain(word);
+    for (const word of ['Lobelia', 'Otho', 'auctioneer', 'chair', 'spoons', 'sword', 'turn']) expect(header()).toContain(word);
     const event = YAML.parse(fs.readFileSync(path.join(root, 'content/events/third-age/2942-06-22-the-auction-at-bag-end/event.yaml'), 'utf8')) as { characters: string[] };
     expect(event.characters).toEqual(expect.arrayContaining(['bilbo', 'gandalf', 'lobelia-sackville-baggins', 'otho-sackville-baggins']));
   });

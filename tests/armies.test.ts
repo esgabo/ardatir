@@ -377,6 +377,56 @@ describe('a single creature, and its fall (#292)', () => {
 });
 
 // #305: the wounded in the camp. A person who falls lies on their back; only a creature rolls legs up.
+// #308: a crowd at a sale watches the auctioneer, and then looks round at who has come home.
+describe('a standing crowd told where to `look` (#308)', () => {
+  const one = (keyframes: Army['keyframes']): Army => ({ faction: 'woodmen', size: 'one', unarmed: true, keyframes });
+  const EAST = { x: 4, z: 0 }, WEST = { x: -4, z: 0.01 };
+  const off = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+  const east = Math.PI / 2, west = -Math.PI / 2;
+  const turns = one([{ t: 0, x: 0, z: 0, look: EAST }, { t: 0.5, x: 0, z: 0, look: WEST }]);
+  /** The largest change of heading between two samples over a stretch. */
+  const worst = (a: Army, from: number, to: number) => {
+    let most = 0;
+    for (let t = from; t < to; t += 0.0005) most = Math.max(most, off(sampleArmy(a, t + 0.0005).heading, sampleArmy(a, t).heading));
+    return most;
+  };
+
+  it('faces the point from that keyframe on, and is not turned its own way as well', () => {
+    for (const t of [0, 0.2, 0.499]) expect(off(sampleArmy(turns, t).heading, east), `at ${t}`).toBeLessThan(0.01);
+    for (const t of [0.52, 0.8, 1]) expect(off(sampleArmy(turns, t).heading, west), `at ${t}`).toBeLessThan(0.01);
+    expect(sampleArmy(turns, 0.2).settle).toBe(0);
+    expect(sampleArmy(turns, 0.8).settle).toBe(0);
+  });
+
+  it('turns round to it smoothly, not in a snap', () => {
+    expect(off(sampleArmy(turns, 0.5).heading, east)).toBeLessThan(0.01);
+    expect(worst(turns, 0.49, 0.53)).toBeLessThan(0.25);
+  });
+
+  it('gives up its own turn gradually when it first looks', () => {
+    const late = one([{ t: 0, x: 0, z: 0 }, { t: 0.5, x: 0, z: 0, look: EAST }]);
+    expect(sampleArmy(late, 0.4).settle).toBe(1);
+    expect(sampleArmy(late, 0.52).settle).toBe(0);
+    const drawn = createArmies([late], factions, new THREE.Group(), 3, { banners: false });
+    const yaw = (t: number) => { const { quaternion: q } = placed(drawnAt(drawn, t)[0]); return 2 * Math.atan2(q.y, q.w); };
+    let most = 0;
+    for (let t = 0.49; t < 0.53; t += 0.0005) most = Math.max(most, off(yaw(t + 0.0005), yaw(t)));
+    expect(most).toBeLessThan(0.25);
+  });
+
+  it('arrives and then looks, and forgets the look when it moves off again, without a snap', () => {
+    const goes = one([
+      { t: 0, x: 0, z: 0 }, { t: 0.2, x: 0, z: 4, action: 'walk', look: { x: -4, z: 4 } },
+      { t: 0.5, x: 0, z: 4 }, { t: 0.7, x: 4, z: 4, action: 'walk' }, { t: 0.9, x: 4, z: 4 },
+    ]);
+    expect(off(sampleArmy(goes, 0.1).heading, 0)).toBeLessThan(0.01);
+    expect(off(sampleArmy(goes, 0.4).heading, west)).toBeLessThan(0.01);
+    for (const t of [0.6, 0.8]) expect(off(sampleArmy(goes, t).heading, east), `at ${t}`).toBeLessThan(0.01);
+    expect(worst(goes, 0.19, 0.25)).toBeLessThan(0.25);
+    expect(worst(goes, 0.49, 0.55)).toBeLessThan(0.25);
+  });
+});
+
 describe('a person down: the wounded (#305)', () => {
   const wounded = (keyframes: Army['keyframes']): Army => ({ faction: 'woodmen', size: 'one', unarmed: true, scale: 0.7, keyframes });
   const made = (a: Army, t = 0) => drawnAt(createArmies([a], factions, new THREE.Group(), 1, { banners: false }), t);
