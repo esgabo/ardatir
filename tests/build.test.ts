@@ -82,6 +82,9 @@ const SET_AND_LIGHT = `set: ${TEST_KIT}\nlight:\n  - { t: 0, preset: morning }\n
 const KIT_GLB = { scenes: [{}], nodes: [{ name: 'terrain' }, { name: 'cover-roof' }, { name: 'burn-house' }, { name: 'sink-pier' }], extensionsUsed: ['EXT_meshopt_compression'] };
 const withSet = (yaml: string) => ({ file: `${PARTY}/staging.yaml`, replace: ['duration: 12\n', `duration: 12\n${yaml}`] as [string, string] });
 const TEST_MODEL = 'characters/test-figure/test-figure.glb';
+/** A storm on the party, which is 12 s long: rain until 0.8, two strikes while it lasts. */
+const STORM = (lightning = '[0.1, 0.5]', extra = '') => `storm:\n  rain:\n    - { x: 2, z: 1, rx: 4, rz: 3 }\n  dry:\n    - { x: 2, z: 1, rx: 1, rz: 1 }\n`
+  + `  keys:\n    - { t: 0, amount: 1 }\n    - { t: 0.6, amount: 1 }\n    - { t: 0.8, amount: 0 }\n  lightning: ${lightning}\n${extra}`;
 /** A staging on the fixture kit, for the checks that need a set with a real cover in it. */
 const withKit = (yaml: string) => [{ file: `../assets/${TEST_KIT}`, write: glb(KIT_GLB) }, withSet(`set: ${TEST_KIT}\n${yaml}`)];
 /** A minimal .glb around a glTF JSON (no buffers): enough for the build's checks, which read only the JSON. */
@@ -760,6 +763,22 @@ describe('the valid fixture', () => {
     expect(r.details.find((x) => x.id === 'the-party')!.set).toBeUndefined();
   });
 
+  it('reads an event\'s `storm`: where it rains, how hard, and when lightning strikes', () => {
+    const ok = buildWith([withSet(STORM())]);
+    expect(ok.errors).toEqual([]);
+    expect(ok.details.find((x) => x.id === 'the-party')!.storm).toEqual({
+      rain: [{ x: 2, z: 1, rx: 4, rz: 3 }], dry: [{ x: 2, z: 1, rx: 1, rz: 1 }],
+      keys: [{ t: 0, amount: 1 }, { t: 0.6, amount: 1 }, { t: 0.8, amount: 0 }], lightning: [0.1, 0.5],
+    });
+    expect(r.details.find((x) => x.id === 'the-party')!.storm).toBeUndefined();
+  });
+
+  it('warns of a key in a `storm` that nothing reads', () => {
+    const r = buildWith([withSet(STORM(undefined, '  thunder: [0.2]\n'))]);
+    expect(r.errors).toEqual([]);
+    expect(r.warnings.join('\n')).toContain('unknown field "thunder" in storm');
+  });
+
   it('reads an event\'s `kit`: the parts that burn or sink, and when', () => {
     const ok = buildWith(withKit('kit:\n  - { t: 0.2, part: burn-house, amount: 0 }\n  - { t: 0.6, part: burn-house, amount: 1 }\n'
       + '  - { t: 0.1, part: sink-pier, amount: 0.5 }\n'));
@@ -1081,6 +1100,19 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'reveal with no set to lift', changes: [withSet('reveal:\n  - { t: 0, cover: hill, amount: 1 }\n')], error: 'reveal: only a set has covers to lift; add set: <kit>.glb' },
   { name: 'reveal lifted past the top', changes: withKit('reveal:\n  - { t: 0, cover: roof, amount: 1.4 }\n'), error: 'reveal[0].amount: 0 (closed) to 1 (lifted away)' },
   { name: 'reveal keys out of order', changes: withKit('reveal:\n  - { t: 0.6, cover: roof, amount: 1 }\n  - { t: 0.2, cover: roof, amount: 0 }\n'), error: 'reveal[1]: t must rise within a cover' },
+  // Storms: rain where it is said to fall, and lightning a photosensitive visitor can watch.
+  { name: 'a storm with nowhere to rain', changes: [withSet('storm:\n  keys:\n    - { t: 0, amount: 1 }\n')], error: 'storm.rain: a list of { x, z, rx, rz }' },
+  { name: 'a storm over an ellipse with no width', changes: [withSet(STORM().replace('rx: 4', 'rx: 0'))], error: 'storm.rain[0]: needs x, z and a radius above 0 each way, rx and rz' },
+  { name: 'a storm with a dry patch that is not one', changes: [withSet(STORM().replace('- { x: 2, z: 1, rx: 1, rz: 1 }', '- { x: 2, z: 1 }'))], error: 'storm.dry[0]: needs x, z and a radius above 0 each way, rx and rz' },
+  { name: 'a storm that never says how hard it rains', changes: [withSet('storm:\n  rain:\n    - { x: 2, z: 1, rx: 4, rz: 3 }\n')], error: 'storm.keys: a list of { t, amount }' },
+  { name: 'rain past a downpour', changes: [withSet(STORM().replace('t: 0, amount: 1', 't: 0, amount: 2'))], error: 'storm.keys[0].amount: 0 (dry) to 1 (pouring)' },
+  { name: 'storm keys out of order', changes: [withSet(STORM().replace('t: 0.6, amount', 't: 0.9, amount'))], error: 'storm.keys[2]: t must rise' },
+  { name: 'lightning out of order', changes: [withSet(STORM('[0.5, 0.1]'))], error: 'storm.lightning[1]: t must rise' },
+  { name: 'lightning outside the event', changes: [withSet(STORM('[1.5]'))], error: 'storm.lightning[0]: a time t, 0–1' },
+  { name: 'lightning too soon after lightning', changes: [withSet(STORM('[0.1, 0.3]'))], error: 'storm.lightning[1]: at least 3 s after the strike before' },
+  { name: 'lightning with no rain', changes: [withSet(STORM('[0.9]'))], error: 'storm.lightning[0]: only while it rains' },
+  { name: 'lightning on top of a flash of light', changes: [withSet(`light:\n  - { t: 0.4, preset: flash }\n${STORM()}`)], error: 'storm.lightning[1]: at least 3 s from the flash of light at t = 0.4' },
+  { name: 'a storm at map scale', changes: [{ file: RIDE_STAGING, replace: ['map: middle-earth', 'map: middle-earth\nstorm:\n  lightning: [0.5]'] }], error: 'storm: not at map scale' },
   // One-shot sounds: the vocabulary is closed, because a cue the engine cannot make is silence.
   { name: 'a sound cue nothing can make', changes: [withSet('sound:\n  - { t: 0.3, cue: dragonfire }\n')], error: 'sound[0].cue: one of knock, door' },
   { name: 'a footstep placed by hand', changes: [withSet('sound:\n  - { t: 0.3, cue: step }\n')], error: 'sound[0].cue: one of knock, door' },

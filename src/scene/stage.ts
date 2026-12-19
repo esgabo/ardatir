@@ -37,8 +37,12 @@ export interface Stage {
    * with none has no `rehearse`.
    */
   rehearse?(): () => void;
-  /** `eventSeconds`: the event clock's length (the recording's, when there is one), for motion keyed to seconds. */
-  update(t: number, ambient: number, eventSeconds?: number): void;
+  /**
+   * `eventSeconds`: the event clock's length (the recording's, when there is one), for motion keyed to
+   * seconds. `secondsAt`: where the clock puts a moment, for what is timed in seconds around one (a
+   * lightning strike), where a recording's passages run faster or slower than its average.
+   */
+  update(t: number, ambient: number, eventSeconds?: number, secondsAt?: (t: number) => number): void;
   resize(width: number, height: number): void;
   /** Return a selectable id under the ray, if any. */
   pick?(ray: THREE.Raycaster): string | null;

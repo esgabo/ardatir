@@ -18,6 +18,8 @@ import { QUALITY, type QualitySettings } from './quality';
 import { whenSettled } from './ready';
 import { kitAt } from './kitState';
 import { revealAt } from './reveal';
+import type { createRain } from './rain';
+import { lightningAt, rainAt, reducedMotion, stormLit } from './storm';
 import { lieDown, lyingAt, lyingMix } from './sleep';
 import { createFigure, FIGURE_HEIGHT, setSelected, useModel } from './figure';
 import type { ModelInstance } from './models';
@@ -91,6 +93,9 @@ export function createDioramaStage(
   // Armies and crowds: small figures in their factions' colours (named characters keep their
   // tracks), in a chunk of their own that only an event with some downloads (below).
   let armies: Armies | undefined;
+
+  // A storm's rain (staging `storm`): in a chunk of its own, as the crowds are.
+  let rain: ReturnType<typeof createRain> | undefined;
 
   // Ponies and horses (staging `beasts`).
   const beasts = event.beasts?.length ? createBeasts(event.beasts, import.meta.env.BASE_URL) : undefined;
@@ -203,6 +208,15 @@ export function createDioramaStage(
     pending.push(loaded);
     loads.set(event.set, whenSettled([loaded]));
   }
+  if (event.storm) {
+    const { storm } = event;
+    // The streaks land on the ground, so they are laid once the tile is there.
+    pending.push(Promise.all([import('./rain'), whenSettled([...pending])]).then(([R]) => {
+      if (disposed) return;
+      rain = R.createRain(storm, quality.rainStreaks, (x, z) => groundHeight(diorama, x, z));
+      scene.add(rain.object);
+    }).catch((e) => console.warn('the rain did not load; the storm is dry', e)));
+  }
   if (wanted.length) {
     const loader = import('./models');
     // The loader keeps one promise per URL, so this asks for nothing twice.
@@ -231,8 +245,11 @@ export function createDioramaStage(
     loads,
     ...wearers.length ? { rehearse } : {},
 
-    update(t, ambient, eventSeconds = event.durationSeconds) {
-      const light = graded(lightAt(event.light, t), grade);
+    update(t, ambient, eventSeconds = event.durationSeconds, secondsAt = (u: number) => u * eventSeconds) {
+      // Reduced motion damps a flash and keeps the lightning away (scene/storm.ts).
+      const calm = reducedMotion();
+      const light = stormLit(graded(lightAt(event.light, t, calm), grade), event.storm, t, secondsAt, calm);
+      rain?.update(rainAt(event.storm, t), ambient, calm ? 0 : lightningAt(event.storm, t, secondsAt), calm);
       sun.color.set(light.sun);
       sun.intensity = light.sunIntensity;
       sun.position.set(...light.sunFrom);
@@ -366,6 +383,8 @@ export function createDioramaStage(
       disposed = true;
       contact?.dispose();
       beasts?.dispose();
+      rain?.dispose();
+      rain?.object.removeFromParent();
       set?.dispose(); // shares geometry with the loader's cache: out before the scene is freed
       for (const veil of veils.values()) veil.dispose();
       for (const glint of glints.values()) glint.material.map?.dispose();

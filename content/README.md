@@ -303,6 +303,26 @@ burnt out keeps its flames in a part of their own (`burn-hall-fire`), which the 
 The build checks each name against the kit, and only an event with a `set` can have a `kit`. See
 `docs/DESIGN.md` §9.7.
 
+### `storm`: rain and lightning
+
+```yaml
+storm:
+  rain:                                     # where it falls: ellipses on the ground (middle and radius each way)
+    - { x: 4.6, z: 3.6, rx: 5.6, rz: 5.6 }
+  dry:                                      # and where it doesn't: a cave's floor under a lifted lid
+    - { x: 4.2, z: 3.1, rx: 2.9, rz: 2.8 }
+  keys:                                     # how hard it rains, 0 to 1, eased between
+    - { t: 0, amount: 1 }
+    - { t: 0.43, amount: 1 }
+    - { t: 0.48, amount: 0 }
+  lightning: [0.03, 0.09, 0.17]             # when it strikes; `dry` and `lightning` are optional
+```
+
+A `dry` patch is dry in the picture too: rain in front of it falls from low enough not to be drawn
+across it. A strike needs rain at its `t`, and must be 3 s (of `duration`) or more from the strike
+before and from any `flash` key of the light, so nobody is shown flashes faster than is safe. A
+visitor who has asked for less motion sees no lightning. See `docs/DESIGN.md` §9.8.
+
 ### `sound`: what the scene does
 
 An event's **ambience** needs nothing written here: the wind, the leaves, the birds, the crickets,

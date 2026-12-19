@@ -31,6 +31,7 @@ const NOT_AT_MAP_SCALE: Record<string, string> = {
   sound: 'an arc\'s telling carries the voice and nothing else, as the cosmos is silent (§9.5)',
   reveal: 'a map has no lid to lift',
   kit: 'a map has no kit to burn or sink',
+  storm: 'weather is a place\'s, and a map is not a place',
   tracks: 'a figure is a scene\'s business; at map scale a body of people is a `hosts` mark',
   armies: '`armies` is tile scale; at map scale use `hosts`',
   set: 'the map is the set, named by `map:`',

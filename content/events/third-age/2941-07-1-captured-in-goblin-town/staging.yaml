@@ -5,8 +5,8 @@
 #   crack in the back wall, the way down, and the cavern with its red fires and the flat stone the
 #   Great Goblin sits on. The north tunnel runs round from the cavern to the tile's east edge.
 #
-# Off the tile: the thunder-battle and the stone-giants across the valleys are told, and heard at the
-#   cave mouth (there is no lightning, rain or thunder yet: #383). The tunnels beyond the cavern run off
+# Off the tile: the stone-giants across the valleys are told. The thunder-battle is the `storm` below,
+#   rain and lightning (#383); thunder waits for the sound session. The tunnels beyond the cavern run off
 #   the tile's edge: the north one is the way the company flees by.
 #
 # Order: passage by passage.
@@ -31,7 +31,7 @@
 # Hour: storm night (storm outside); the flash is one bright instant of the night's light; hall
 #   underground, by the goblins' fires (firelight); gandalf and lost with the fires out, the room at
 #   its dimmest (firelight with nothing burning), lit by Glamdring's own blaze.
-#   Not made: the storm's lightning, rain and thunder (#383). No `sound`: nobody is seen making one.
+#   The storm's rain and lightning are `storm` below. No `sound`: nobody is seen making one.
 #
 # Cast: bilbo (characters/bilbo/bilbo-travel.glb), gandalf and the thirteen dwarves
 #   (characters/<id>/<id>.glb), great-goblin (characters/great-goblin/great-goblin.glb, #263; his flat
@@ -68,6 +68,23 @@ light:
   - { t: 0.46, preset: night }
   - { t: 0.5, preset: firelight }
   - { t: 1, preset: firelight }
+# The thunder-battle on the pass (ch. 4): it pours on the lip and the mountain round the cave while
+# the company comes in and shelters, and dies as the view goes underground. It is dry on the cave's
+# floor (its lid is lifted so it can be watched, not gone), in the gap and down the gallery. Five
+# strikes, all while the shot is out on the pass and clear of the staff's flash. The giants hurling
+# rocks are told, not drawn.
+storm:
+  rain:
+    - { x: 4.6, z: 3.6, rx: 5.6, rz: 5.6 }
+  dry:
+    - { x: 4.2, z: 3.1, rx: 2.9, rz: 2.8 }   # the cave
+    - { x: 1.2, z: 0.8, rx: 1.6, rz: 1.6 }   # the gap in its back wall
+    - { x: -1.8, z: -1.8, rx: 3, rz: 3 }     # the gallery down
+  keys:
+    - { t: 0, amount: 1 }
+    - { t: 0.43, amount: 1 }
+    - { t: 0.48, amount: 0 }
+  lightning: [0.03, 0.09, 0.17, 0.27, 0.35]
 # The kit is a cut-away of the mountain; both lids stay lifted so the whole tile can be watched.
 reveal:
   - { t: 0, cover: cavern, amount: 1 }
