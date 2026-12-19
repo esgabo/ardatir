@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import YAML from 'yaml';
 import { buildContent } from '../scripts/content/build.ts';
 import { LANGS, type Army, type EventDetail, type Track } from '../src/data/types.ts';
@@ -124,6 +124,11 @@ const meshOf = (d: ReturnType<typeof drawn>) => {
   mesh.updateMatrixWorld(true);
   return mesh;
 };
+
+// The rays and poses here are long synchronous work: between them the worker has to answer vitest, or
+// the run fails on a timeout with every test passing.
+const breathe = () => new Promise((done) => setImmediate(done));
+afterEach(breathe);
 
 // The diorama looks from the south-east, about 35 degrees down (dioramaStage.ts).
 const EL = (35 * Math.PI) / 180;
@@ -409,10 +414,11 @@ describe('what the passages name is seen', () => {
     }
   });
 
-  it('not behind a wall, a lot or somebody else', () => {
+  it('not behind a wall, a lot or somebody else', async () => {
     const covered: string[] = [];
     for (const [what, t, who] of moments()) {
       for (const id of who) {
+        await breathe();
         const share = seen(id, t);
         if (share < 0.6) covered.push(`${what}: ${id} at ${t.toFixed(3)} is ${Math.round(share * 100)}% seen`);
       }
