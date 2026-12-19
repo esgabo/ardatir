@@ -51,6 +51,7 @@ AUCTION = '--auction' in ARGS
 FLOOR = 0.15         # the floor of Bag End (and the lawn terrace in front of it)
 CUTX = 0.0           # the Hill is cut away east of this plane
 ZF = -0.7            # the Hill's front bank, with the door, faces south along this line
+HEARTH = (-3.7, -4.75)  # the parlour's fireplace (x, z), on the west wall
 door_parts = []      # the door is its own object, hinged on its west edge, so the site can open it
 vault_parts = []     # the rooms' ceilings: part of the lid, so an open hole shows its rooms
 
@@ -370,8 +371,10 @@ def parlour_party(fx, fz):
 
 def parlour_auction(fx, fz):
     """The parlour as Bilbo sits in it at the end: his armchair by the hearth, a tea table, a few jars on
-    the shelves (the rest went at the sale) and his sword over the mantelpiece (ch. 19)."""
-    sword(fx + 0.1, FLOOR + 1.02, fz)
+    the shelves (the rest went at the sale) and two pegs over the mantelpiece, where his sword will hang
+    (the part `sink-sword`, from `lots`; ch. 19)."""
+    for dz in (-0.12, 0.12):
+        bx((fx + 0.05, FLOOR + 0.98, fz + dz), (0.09, 0.025, 0.025), WOOD_DARK)
     armchair(-3.45, -5.7, (0.8, 0.6))
     for dx, dz in ((-0.14, -0.14), (0.14, -0.14), (-0.14, 0.14), (0.14, 0.14)):
         bx((-2.6 + dx, FLOOR + 0.13, -5.55 + dz), (0.04, 0.26, 0.04), WOOD_DARK)
@@ -386,7 +389,7 @@ def parlour_auction(fx, fz):
 
 
 def sword(x, y, z):
-    """Bilbo's little blade, hung level on two pegs: a leaf-shaped blade, our own, with a plain cross."""
+    """Bilbo's little blade, to hang level on the pegs: a leaf-shaped blade, our own, with a plain cross."""
     steel = lp.material('sword_blade', '#cfd8e2', roughness=0.25, metallic=0.55)
     half = 0.5 / 2
     profile = [(-half, 0.022), (-half * 0.4, 0.034), (half * 0.35, 0.052), (half * 0.75, 0.034), (half, 0.0)]
@@ -402,8 +405,30 @@ def sword(x, y, z):
     bx((x, y, z - half - 0.012), (0.04, 0.16, 0.03), BRASS)          # the crosspiece
     cyl((x, y, z - half - 0.09), 0.02, 0.13, WOOD_DARK, sides=6, axis='z')
     bl((x, y, z - half - 0.165), (0.03, 0.03, 0.03), BRASS, subdiv=0)
-    for dz in (-0.12, 0.12):
-        bx((x - 0.05, y - 0.04, z + dz), (0.09, 0.025, 0.025), WOOD_DARK)
+
+
+def hung_sword():
+    """The sword over the mantelpiece as a part: a staging hides it until Bilbo hangs it there."""
+    items = []
+    into(items)
+    sword(HEARTH[0] + 0.1, FLOOR + 1.02, HEARTH[1])
+    out_of()
+    return painted_part('sink-sword', items)
+
+
+def bare_spot(x, z, w, d, turn, dropped=False):
+    """Where a lot stood until it was sold: grass pressed pale, the dents of its four feet and, now and
+    then, a price card somebody let fall."""
+    ca, sa = math.cos(turn), math.sin(turn)
+    at = lambda u, v: (x + u * ca - v * sa, z + u * sa + v * ca)
+    strip([at(-w * 0.58, 0), at(-w * 0.34, 0.02), at(-w * 0.1, -0.02), at(w * 0.14, 0.01), at(w * 0.38, -0.02), at(w * 0.56, 0)],
+          d * 0.48, lp.material('pressed_grass', '#94a453'), lift=0.012, height=base_height, wobble=0.3)
+    for u, v in ((-0.4, -0.38), (0.4, -0.38), (-0.4, 0.38), (0.4, 0.38)):
+        px_, pz = at(u * w, v * d)
+        bx((px_, base_height(px_, pz) + 0.016, pz), (0.055, 0.006, 0.055), lp.material('dent', '#56642f'), rot=-turn)
+    if dropped:
+        px_, pz = at(0.1 * w, 0.05 * d)
+        bx((px_, base_height(px_, pz) + 0.022, pz), (0.11, 0.006, 0.08), lp.material('dropped_ticket', '#f6e7c1'), rot=0.8)
 
 
 def interior():
@@ -497,7 +522,7 @@ def interior():
     # and along z = -4.75 to the hearth, kept clear so whoever comes last can still reach the fire.
     # Everything sits where the hearth reaches (`reach`), and no seat is in the band of floor
     # that the hall's wall hides from the camera (z > -3.5).
-    fx, fz = -3.7, -4.75
+    fx, fz = HEARTH
     bx((fx + 0.12, FLOOR + 0.42, fz), (0.26, 0.84, 1.0), STONE)
     bx((fx + 0.27, FLOOR + 0.86, fz), (0.2, 0.06, 1.15), WOOD)          # mantelpiece
     bx((fx + 0.2, FLOOR + 0.29, fz), (0.14, 0.5, 0.6), SOOT)              # the hearth's mouth
@@ -929,28 +954,19 @@ def lots():
         stool(x, z, SEAT_DWARF + y)
         stool(x, z, SEAT_DWARF + y + 0.23 if k == 0 else SEAT_DWARF + y)
     ticket(-3.55, base_height(-3.55, -0.15) + SEAT_DWARF + 0.24, -0.15)
-    # two kitchen chairs
+    # a kitchen chair
     seat = chair(-4.2, 0.4, (0.4, 1.0))
-    chair(-4.65, 0.3, (-0.3, 1.0))
     ticket(-4.2, seat, 0.4)
     # the dresser, stood out on the grass by the poplars, plates on its shelves
     dresser(-4.3, 2.35)
     ticket(-4.3, base_height(-4.3, 2.35) + 0.9, 2.37)
-    # crates and a rolled rug on the east lawn
-    for x, z, s, seed in ((1.75, 0.92, 0.34, 1), (2.05, 0.62, 0.26, 2)):
-        y = base_height(x, z)
-        bx((x, y + s * 0.4, z), (s, s * 0.82, s), WOOD_LIGHT, rot=0.2 * seed)
-        bx((x, y + s * 0.82, z), (s * 1.06, 0.025, s * 1.06), WOOD, rot=0.2 * seed)
-    cyl((1.72, base_height(1.72, 0.92) + 0.38, 0.92), 0.07, 0.44, RUG, sides=8, axis='x')
-    cyl((1.72, base_height(1.72, 0.92) + 0.38, 0.92), 0.072, 0.04, RUG_GOLD, sides=8, axis='x')
-    ticket(2.05, base_height(2.05, 0.62) + 0.24, 0.62)
     # a sea-chest with a flat lid
     y = base_height(2.3, -0.35)
     bx((2.3, y + 0.14, -0.35), (0.42, 0.28, 0.26), CHAIR, rot=-0.4)
     bx((2.3, y + 0.3, -0.35), (0.44, 0.05, 0.28), WOOD_DARK, rot=-0.4)
     bl((2.36, y + 0.19, -0.19), (0.03, 0.04, 0.02), BRASS, subdiv=0)
     ticket(2.3, y + 0.33, -0.35)
-    # a round table with the parlour's clock and a candlestick, and a coat stand, east of the cut
+    # a round table with the parlour's clock and a candlestick, east of the cut
     y = base_height(0.42, -1.72)
     cyl((0.42, y + 0.3, -1.72), 0.22, 0.04, WOOD, sides=10)
     cyl((0.42, y - 0.02, -1.72), 0.035, 0.34, WOOD_DARK, sides=6)
@@ -958,14 +974,6 @@ def lots():
     disc_z(0.34, y + 0.43, -1.735, 0.042, CLOTH, sides=8)
     cyl((0.52, y + 0.34, -1.66), 0.016, 0.13, BRASS, sides=5)
     ticket(0.5, y + 0.34, -1.74)
-    cy = base_height(0.55, -3.0)
-    cyl((0.55, cy, -3.0), 0.03, 0.9, WOOD_DARK, sides=6)
-    for k in range(4):
-        a = k * math.pi / 2
-        add(lp.cone(P(0.55, cy + 0.8, -3.0), P(0.55 + math.cos(a) * 0.14, cy + 0.9, -3.0 + math.sin(a) * 0.14), 0.016, sides=4), WOOD)
-        add(lp.cone(P(0.55, cy + 0.06, -3.0), P(0.55 + math.cos(a) * 0.16, cy + 0.0, -3.0 + math.sin(a) * 0.16), 0.02, sides=4), WOOD_DARK)
-    bl((0.67, cy + 0.82, -3.0), (0.05, 0.11, 0.07), CHAIR)
-    ticket(0.55, cy + 0.92, -3.0)
 
     # pots and a hat box on the bench by the door
     y = FLOOR + 0.225
@@ -986,6 +994,13 @@ def lots():
     bx((-1.64, y + 0.29, 2.39), (0.22, 0.18, 0.2), WOOD_LIGHT, rot=0.6)
     ticket(-1.64, y + 0.38, 2.39)
 
+    # most of it has gone already: bare places on the lawn where other lots stood
+    bare_spot(1.9, 0.75, 0.6, 0.42, 0.3, dropped=True)
+    bare_spot(-4.75, 0.3, 0.34, 0.32, -0.2)
+    bare_spot(0.55, -3.0, 0.4, 0.36, 0.5, dropped=True)
+    bare_spot(3.0, 1.25, 0.72, 0.4, -0.45)
+    bare_spot(-3.1, 2.3, 0.5, 0.34, 0.15, dropped=True)
+
     # the auctioneer's stand: a low platform (walked on: the auctioneer stands on it) with a lectern
     sx, sz = 1.55, 0.05
     sy = base_height(sx, sz)
@@ -1003,7 +1018,7 @@ def lots():
     # money on the lectern once he has paid.
     chairs = [lot_chair('sink-lot-chair', 0.75, -1.15, (0.35, 1.0), priced=True),
               lot_chair('sink-home-chair', -0.35, -0.42, (0.0, 1.0))]
-    return [spoons, *chairs, payment(sx - 0.21, sy + 0.6, sz - 0.08)]
+    return [spoons, *chairs, payment(sx - 0.21, sy + 0.6, sz - 0.08), hung_sword()]
 
 
 def painted_part(name, items):
