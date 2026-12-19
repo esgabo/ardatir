@@ -210,8 +210,8 @@ describe('Beorn as a bear', () => {
     expect(head, 'taller than he stands').toBeGreaterThan(1.2);
   });
 
-  // The build counts a figure as a disc, but a bear is two and a half units long: from the moment
-  // he has landed and turned to fight, his whole length keeps off the other named figures.
+  // The build counts a figure as a disc, but a bear is two and a half units long: once he has
+  // stepped back off Bolg, his whole length keeps off the other named figures.
   it('stands in the battle with nobody inside its length', async () => {
     const built = buildContent(path.join(root, 'content'));
     const battle = built.details.find((x) => x.id === 'battle-of-five-armies')!;
@@ -221,8 +221,10 @@ describe('Beorn as a bear', () => {
     const [back, front, half] = [m.box.min.z * k, m.box.max.z * k, m.box.max.x * k];
     const me = battle.tracks.find((t) => t.characterId === 'beorn')!;
     const others = battle.tracks.filter((t) => t !== me);
+    const settled = me.keyframes.at(-1)!.t;
+    expect(settled).toBeLessThan(0.9);
     for (let i = 0; i <= 200; i++) {
-      const t = 0.735 + (0.265 * i) / 200;
+      const t = settled + ((1 - settled) * i) / 200;
       const pose = samplePose(me, t), h = headingAt(me, t, battle.durationSeconds!);
       for (const o of others) {
         const q = samplePose(o, t);
@@ -237,12 +239,20 @@ describe('Beorn as a bear', () => {
   });
 
   // A move plays `walk` unless it is to a `run`, so a bear that drifts while he fights never rears.
-  it('runs into the battle, and fights standing', () => {
+  // The blow is one clip done `once`, on every clock, with Bolg under it as it falls.
+  it('runs into the battle, and strikes Bolg down standing', () => {
     const battle = buildContent(path.join(root, 'content')).details.find((x) => x.id === 'battle-of-five-armies')!;
-    const me = battle.tracks.find((t) => t.characterId === 'beorn')!;
-    expect(samplePose(me, 0.67)).toMatchObject({ action: 'run', moving: true });
-    for (const t of [0.735, 0.75, 0.8, 0.88]) {
-      expect(samplePose(me, t), `${t}`).toMatchObject({ action: 'fight', moving: false });
+    const [me, bolg] = ['beorn', 'bolg'].map((id) => battle.tracks.find((t) => t.characterId === id)!);
+    expect(samplePose(me!, 0.73)).toMatchObject({ action: 'run', moving: true });
+    const i = me!.keyframes.findIndex((k) => k.once);
+    const [from, to] = [me!.keyframes[i]!.t, me!.keyframes[i + 1]!.t];
+    for (const f of [0.05, 0.5, 0.95]) {
+      expect(samplePose(me!, from + (to - from) * f), `${f}`).toMatchObject({ action: 'fight', moving: false });
     }
+    const falls = bolg!.keyframes.find((k) => k.action === 'lie')!.t;
+    expect(falls).toBeGreaterThan(from);
+    expect(falls).toBeLessThan(to);
+    const [a, b] = [samplePose(me!, falls), samplePose(bolg!, falls)];
+    expect(Math.hypot(a.x - b.x, a.z - b.z), 'within reach').toBeLessThan(1.5);
   });
 });

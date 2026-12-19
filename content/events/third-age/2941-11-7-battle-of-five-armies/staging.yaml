@@ -1,30 +1,32 @@
-# Scene brief (#246). The Hobbit ch. 17.
+# Scene brief (#246), staged in #304. The Hobbit ch. 17.
 #
-# Tile: the valley before the Front Gate between the Mountain's southern spurs, toward the ruins of
-#   Dale: the Gate and its wall, the river, the southern spur (Ravenhill, where Bilbo stands) and
-#   the eastern spur, and open ground for the hosts.
+# Tile: the valley before the Front Gate between the Mountain's southern spurs: the Gate and its
+#   wall, the river, the southern spur (Ravenhill, where Bilbo stands) and the eastern spur, and
+#   open ground for the hosts.
 #
-# Off the tile: the goblins and wolves come in from the north end of the valley; the eagles from the
-#   western sky; Beorn from outside the field. The Arkenstone at the Gate and Dáin's arrival are
-#   the-parley-at-the-gate, the scene before this one; here Bilbo is already down in the camp.
+# Off the tile: the goblins and wargs come in from the far (north-west) end of the valley; the eagles
+#   from the western sky; Beorn from the south. The Arkenstone at the Gate and Dáin's arrival are
+#   the-parley-at-the-gate, the scene before this one, and the battle opens where it left everybody.
 #
 # Order: passage by passage.
-#   brink: Dáin's dwarves face elves and men; the sky darkens (bats), Gandalf cries out, and the
-#     goblins and wolves under Bolg come on.
-#   alliance: the three peoples draw up together: elves on the southern spur, men and Dáin's dwarves
-#     on the eastern.
-#   charge: the goblins press them; Thorin throws down the wall and comes out with his company.
-#   eagles: from Ravenhill Bilbo sees the eagles in the west; a stone strikes him down.
-#   beorn: Beorn as a bear carries Thorin out, then returns to crush Bolg; the enemy flees.
-#   cost: Thorin lies hurt; Fíli and Kíli lie where they fell.
+#   brink: the company on the wall, the camps and Dáin's host below. The sky darkens, Gandalf cries
+#     out, and the goblins and wargs under Bolg run in.
+#   alliance: elves on the west side under Ravenhill, men beside them and Dáin's dwarves on the east
+#     turn on them; the company comes down off the wall; Bilbo, up on Ravenhill, puts on the Ring.
+#   charge: the goblins press them; the middle of the wall goes into the pool and the thirteen run
+#     out through the gap in golden armour.
+#   eagles: from Ravenhill Bilbo sees the eagles in the west; a stone strikes him down. The eagles
+#     fall on the goblins. Thorin goes down, and Fíli and Kíli stand over him.
+#   beorn: Fíli and Kíli fall. Beorn as a bear runs up the valley, bears Thorin out on his back,
+#     goes back and crushes Bolg in one stroke; the goblins and wargs flee the way they came.
+#   cost: Thorin lies hurt with Balin by him, and Fíli and Kíli lie where they fell. No blood.
 #
-# Hour: morning at brink, under a darkened sky; day through charge; evening from eagles on.
+# Hour: morning at brink, under a darkened sky; day through the charge; evening from the eagles on.
 #
-# Cast: thorin, balin, dwalin, fili, kili, dori, nori, ori, oin, gloin, bifur, bofur, bombur,
-#   gandalf, bilbo (characters/bilbo/bilbo-travel.glb) (existing); dain (to make, #262), bard (to
-#   make, #259), thranduil (to make, #258), bolg (characters/bolg/bolg.glb, existing, #263), beorn as a bear (to make,
-#   characters/beorn/beorn-bear.glb, #261), lord-of-the-eagles (to make, #265). Crowd: armies of the
-#   iron-hills dwarves, elves, lake-men, goblins, wargs and eagles (#253). Props: the wall, banners.
+# Cast: the thirteen in golden armour (<id>-armour.glb, in place of their own models), gandalf,
+#   bilbo (characters/bilbo/bilbo-travel.glb), dain, bard, thranduil, bolg,
+#   beorn (characters/beorn/beorn-bear.glb), lord-of-the-eagles. Crowds: elves, lake-men, the
+#   dwarves of the Iron Hills, goblins, wargs and eagles, one band each.
 stage: diorama
 set: kits/erebor/front-gate.glb   # the Front Gate and its valley (#280): scripts/models/blender/erebor_gate.py
 duration: 84
@@ -42,6 +44,45 @@ beats:
   eagles: 0.528
   beorn: 0.727
   cost: 0.884
+# The sky darkens as they come; it is evening by the time the eagles do.
+light:
+  - { t: 0, preset: morning }
+  - { t: 0.07, preset: morning }
+  - { t: 0.115, preset: dusk }
+  - { t: 0.14, preset: dusk }
+  - { t: 0.18, preset: evening }
+  - { t: 0.25, preset: evening }
+  - { t: 0.34, preset: day }
+  - { t: 0.52, preset: day }
+  - { t: 0.575, preset: evening }
+  - { t: 0.92, preset: evening }
+  - { t: 0.98, preset: dusk }
+camera:
+  - { t: 0, x: 1.0, z: -1.2, width: 9.5, portrait: 9 }
+  - { t: 0.07, x: 0.4, z: -1.6, width: 9.5, portrait: 8 }
+  - { t: 0.14, x: -3.3, z: -3.4, width: 8, portrait: 6.5 }
+  - { t: 0.205, x: -3.6, z: -3.3, width: 8, portrait: 6.5 }
+  - { t: 0.245, x: -1.6, z: -1.0, width: 10, portrait: 9 }
+  - { t: 0.29, x: -1.6, z: -1.2, width: 10, portrait: 9 }
+  - { t: 0.308, x: -5.6, z: 1.6, width: 4, portrait: 3.2 }
+  - { t: 0.336, x: -5.6, z: 1.6, width: 4, portrait: 3.2 }
+  - { t: 0.355, x: 2.6, z: -3.9, width: 6, portrait: 5.5 }
+  - { t: 0.4, x: 2.6, z: -3.9, width: 6, portrait: 5.5 }
+  - { t: 0.452, x: -0.2, z: -2.2, width: 6, portrait: 5.5 }
+  - { t: 0.52, x: -0.8, z: -2.2, width: 7.5, portrait: 6.5 }
+  - { t: 0.552, x: -5.3, z: 1.6, width: 4.4, portrait: 3.4 }
+  - { t: 0.578, x: -5.3, z: 1.6, width: 4.4, portrait: 3.4 }
+  - { t: 0.61, x: -5.8, z: 0.5, width: 7, portrait: 6 }
+  - { t: 0.63, x: -5.8, z: 0.5, width: 7, portrait: 6 }
+  - { t: 0.66, x: -5.6, z: 1.5, width: 4.6, portrait: 4 }
+  - { t: 0.685, x: -2.0, z: -2.2, width: 6, portrait: 5 }
+  - { t: 0.73, x: -1.6, z: -2.0, width: 6, portrait: 5 }
+  - { t: 0.755, x: -1.8, z: -1.6, width: 6, portrait: 5 }
+  - { t: 0.785, x: -1.0, z: -0.8, width: 6, portrait: 5 }
+  - { t: 0.806, x: -5.3, z: -1.8, width: 5.5, portrait: 4.4 }
+  - { t: 0.855, x: -5.3, z: -1.8, width: 5.5, portrait: 4.4 }
+  - { t: 0.9, x: -0.4, z: -1.6, width: 5, portrait: 4.4 }
+  - { t: 1, x: -0.4, z: -1.6, width: 4.6, portrait: 4.2 }
 # The wall stands until Thorin throws down the middle of it into the pool.
 kit:
   - { t: 0.342, part: sink-breach-up, amount: 0 }
@@ -52,258 +93,431 @@ kit:
   - { t: 0.4, part: sink-rubble, amount: 0 }
   - { t: 0, part: sink-weapons, amount: 1 }
   - { t: 0, part: sink-rope, amount: 1 }
+sound:
+  - { t: 0.362, cue: rumble }
+  - { t: 0.39, cue: splash }
+  - { t: 0.47, cue: clang }
+  - { t: 0.56, cue: wings }
+  - { t: 0.65, cue: thud }
 tracks:
   - characterId: thorin
+    model: characters/thorin/thorin-armour.glb
     keyframes:
-      - { t: 0, x: 2.65, z: -5.21, action: idle, thought: { en: "Dáin is here. Now they will have to give way.", es: "Dáin está aquí. Ahora tendrán que ceder." } }
-      - { t: 0.104, x: 2.65, z: -5.21, action: idle, thought: { en: "Behind the gate I stay, whatever they bring.", es: "Tras la puerta me quedo, traigan lo que traigan." } }
-      - { t: 0.309, x: 2.65, z: -4.98, action: idle, thought: { en: "Goblins at our door. The time for walls is over.", es: "Trasgos a nuestra puerta. Se acabó el tiempo de los muros." } }
-      - { t: 0.363, x: 0.33, z: -3.37, action: run }
-      - { t: 0.425, x: 0.37, z: -3.63, action: fight, thought: { en: "Back, you filth! This is Durin's house!", es: "¡Atrás, escoria! ¡Esta es la casa de Durin!" } }
-      - { t: 0.727, x: 0.33, z: -3.91, action: fight }
-      - { t: 0.884, x: 3.2, z: -4.56, action: hide, thought: { en: "I was carried... and I cannot feel my hands.", es: "Me han traído... y no siento las manos." } }
+      - { t: 0, x: 3.45, z: -4.24, y: 1.35, action: idle, look: { x: -2, z: 1 }, thought: { en: "Dáin is here. Now they will have to give way.", es: "Dáin está aquí. Ahora tendrán que ceder." } }
+      - { t: 0.13, x: 3.45, z: -4.24, y: 1.35, action: idle, look: { x: -6, z: -4 }, thought: { en: "Behind the gate I stay, whatever they bring.", es: "Tras la puerta me quedo, traigan lo que traigan." } }
+      - { t: 0.272, x: 3.45, z: -4.24, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.2799, x: 3.45, z: -4.89, y: 1.35, action: idle }
+      - { t: 0.2827, x: 3.45, z: -5.12, y: 1.35, action: walk, thought: { en: "Goblins at our door. The time for walls is over.", es: "Trasgos a nuestra puerta. Se acabó el tiempo de los muros." } }
+      - { t: 0.2868, x: 3.45, z: -5.45, action: walk }
+      - { t: 0.2935, x: 2.9, z: -5.45, action: idle, look: { x: 2.9, z: 0 } }
+      - { t: 0.405, x: 2.9, z: -5.45, action: idle, look: { x: 2.9, z: 0 } }
+      - { t: 0.4098, x: 2.95, z: -4.5, action: run }
+      - { t: 0.416, x: 2.25, z: -3.5, action: run }
+      - { t: 0.4352, x: -1.3, z: -2.2, action: run }
+      - { t: 0.4357, x: -1.3, z: -2.2, action: fight, look: { x: -6, z: -2.2 }, thought: { en: "Back, you filth! This is Durin's house!", es: "¡Atrás, escoria! ¡Esta es la casa de Durin!" } }
+      - { t: 0.696, x: -1.3, z: -2.2, action: fight, look: { x: -6, z: -2.2 } }
+      - { t: 0.7, x: -1.3, z: -2.2, action: lie, look: { x: 3, z: -2.2 } }
+      - { t: 0.7558, x: -1.3, z: -2.2, action: lie, look: { x: 3, z: -2.2 } }
+      - { t: 0.756, x: -2.42, z: -2.2, y: 1.42, action: lie, look: { x: -2.4448, z: -7 } }
+      - { t: 0.7598, x: -2.42, z: -2.2, y: 1.42, action: lie, look: { x: -2.45, z: 3 } }
+      - { t: 0.7708, x: -2.4, z: -0.75, y: 1.42, action: lie, look: { x: -1.2, z: 6 } }
+      - { t: 0.7775, x: -1.55, z: -0.55, y: 1.42, action: lie, look: { x: 6, z: 0.3 } }
+      - { t: 0.7815, x: -1.55, z: -0.55, y: 1.42, action: lie, look: { x: 6, z: -0.5 } }
+      - { t: 0.782, x: -0.2, z: -0.6, action: lie, look: { x: 3, z: -0.6 }, thought: { en: "I was carried... and I cannot feel my hands.", es: "Me han traído... y no siento las manos." } }
+  - characterId: fili
+    model: characters/fili/fili-armour.glb
+    keyframes:
+      - { t: 0, x: 1.9, z: -4.89, y: 1.35, action: idle, look: { x: -2, z: 1 } }
+      - { t: 0.13, x: 1.9, z: -4.89, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.238, x: 1.9, z: -4.89, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.2408, x: 1.9, z: -5.12, y: 1.35, action: walk }
+      - { t: 0.2448, x: 1.9, z: -5.45, action: walk }
+      - { t: 0.2573, x: 2.6, z: -6.2, action: idle, look: { x: 2.6, z: 0 } }
+      - { t: 0.416, x: 2.6, z: -6.2, action: idle, look: { x: 2.6, z: 0 } }
+      - { t: 0.4248, x: 2.95, z: -4.5, action: run }
+      - { t: 0.431, x: 2.25, z: -3.5, action: run }
+      - { t: 0.4482, x: -1.1, z: -3, action: run }
+      - { t: 0.4487, x: -1.1, z: -3, action: fight, look: { x: -6, z: -3 }, thought: { en: "For Thorin! Stay close to him!", es: "¡Por Thorin! ¡Quedaos cerca de él!" } }
+      - { t: 0.733, x: -1.1, z: -3, action: fight, look: { x: -6, z: -3 } }
+      - { t: 0.737, x: -1.1, z: -3, action: lie, look: { x: 3, z: -3 } }
+  - characterId: kili
+    model: characters/kili/kili-armour.glb
+    keyframes:
+      - { t: 0, x: 5.42, z: -4.24, y: 1.35, action: idle, look: { x: -2, z: 1 } }
+      - { t: 0.13, x: 5.42, z: -4.24, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.272, x: 5.42, z: -4.24, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.2799, x: 5.42, z: -4.89, y: 1.35, action: idle }
+      - { t: 0.2827, x: 5.42, z: -5.12, y: 1.35, action: walk }
+      - { t: 0.2868, x: 5.42, z: -5.45, action: walk }
+      - { t: 0.2919, x: 5, z: -5.45, action: idle, look: { x: 5, z: 0 } }
+      - { t: 0.427, x: 5, z: -5.45, action: idle, look: { x: 5, z: 0 } }
+      - { t: 0.4374, x: 3.5, z: -4.5, action: run }
+      - { t: 0.4446, x: 2.8, z: -3.5, action: run }
+      - { t: 0.4705, x: -1.1, z: -1.4, action: run }
+      - { t: 0.471, x: -1.1, z: -1.4, action: fight, look: { x: -6, z: -1.4 }, thought: { en: "No one reaches my uncle while I stand.", es: "Nadie llegará a mi tío mientras yo siga en pie." } }
+      - { t: 0.743, x: -1.1, z: -1.4, action: fight, look: { x: -6, z: -1.4 } }
+      - { t: 0.747, x: -1.1, z: -1.4, action: lie, look: { x: 3, z: -1.4 } }
+  - characterId: dwalin
+    model: characters/dwalin/dwalin-armour.glb
+    keyframes:
+      - { t: 0, x: 2.31, z: -4.38, y: 1.35, action: idle, look: { x: -2, z: 1 } }
+      - { t: 0.13, x: 2.31, z: -4.38, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.272, x: 2.31, z: -4.38, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.2782, x: 2.31, z: -4.89, y: 1.35, action: idle }
+      - { t: 0.281, x: 2.31, z: -5.12, y: 1.35, action: walk }
+      - { t: 0.285, x: 2.31, z: -5.45, action: walk }
+      - { t: 0.2864, x: 2.2, z: -5.45, action: idle, look: { x: 2.2, z: 0 } }
+      - { t: 0.4105, x: 2.2, z: -5.45, action: idle, look: { x: 2.2, z: 0 } }
+      - { t: 0.4182, x: 2.95, z: -4.5, action: run }
+      - { t: 0.4259, x: 2.25, z: -3.5, action: run }
+      - { t: 0.4428, x: 1, z: -1.15, action: run }
+      - { t: 0.4433, x: 1, z: -1.15, action: fight, look: { x: -6, z: -1.15 } }
+      - { t: 0.83, x: 1, z: -1.15, action: fight, look: { x: -6, z: -1.15 } }
+      - { t: 0.834, x: 1, z: -1.15, action: idle, look: { x: -1.2, z: -2.2 } }
+  - characterId: balin
+    model: characters/balin/balin-armour.glb
+    keyframes:
+      - { t: 0, x: 1.2, z: -4.89, y: 1.35, action: idle, look: { x: -2, z: 1 } }
+      - { t: 0.13, x: 1.2, z: -4.89, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.232, x: 1.2, z: -4.89, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.2348, x: 1.2, z: -5.12, y: 1.35, action: walk }
+      - { t: 0.2388, x: 1.2, z: -5.45, action: walk }
+      - { t: 0.2531, x: 1.4, z: -6.6, action: idle, look: { x: 1.4, z: 0 } }
+      - { t: 0.438, x: 1.4, z: -6.6, action: idle, look: { x: 1.4, z: 0 } }
+      - { t: 0.4533, x: 2.95, z: -4.5, action: run }
+      - { t: 0.4605, x: 2.25, z: -3.5, action: run }
+      - { t: 0.4788, x: -0.4, z: -1.85, action: run }
+      - { t: 0.4793, x: -0.4, z: -1.85, action: fight, look: { x: -6, z: -1.85 } }
+      - { t: 0.83, x: -0.4, z: -1.85, action: fight, look: { x: -6, z: -1.85 } }
+      - { t: 0.834, x: -0.4, z: -1.85, action: idle, look: { x: -1.2, z: -2.2 } }
+      - { t: 0.875, x: -0.4, z: -1.85, action: idle, look: { x: -1.2, z: -2.2 } }
+      - { t: 0.8836, x: -0.22, z: -1.14, action: hide, look: { x: -0.2, z: -0.6 }, thought: { en: "We held the field, but I would give it back to have them whole.", es: "Ganamos el campo, pero lo daría por tenerlos enteros." } }
+  - characterId: gloin
+    model: characters/gloin/gloin-armour.glb
+    keyframes:
+      - { t: 0, x: 4.77, z: -4.24, y: 1.35, action: idle, look: { x: -2, z: 1 } }
+      - { t: 0.13, x: 4.77, z: -4.24, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.272, x: 4.77, z: -4.24, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.2799, x: 4.77, z: -4.89, y: 1.35, action: idle }
+      - { t: 0.2827, x: 4.77, z: -5.12, y: 1.35, action: walk }
+      - { t: 0.2868, x: 4.77, z: -5.45, action: walk }
+      - { t: 0.2925, x: 4.3, z: -5.45, action: idle, look: { x: 4.3, z: 0 } }
+      - { t: 0.4215, x: 4.3, z: -5.45, action: idle, look: { x: 4.3, z: 0 } }
+      - { t: 0.4264, x: 4.1, z: -4.5, action: run }
+      - { t: 0.4326, x: 3.4, z: -3.5, action: run }
+      - { t: 0.4515, x: -0.3, z: -3.35, action: run }
+      - { t: 0.452, x: -0.3, z: -3.35, action: fight, look: { x: -6, z: -3.35 } }
+      - { t: 0.83, x: -0.3, z: -3.35, action: fight, look: { x: -6, z: -3.35 } }
+      - { t: 0.834, x: -0.3, z: -3.35, action: idle, look: { x: -1.2, z: -2.2 } }
+  - characterId: dori
+    model: characters/dori/dori-armour.glb
+    keyframes:
+      - { t: 0, x: 2.72, z: -4.89, y: 1.35, action: idle, look: { x: -2, z: 1 } }
+      - { t: 0.13, x: 2.72, z: -4.89, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.244, x: 2.72, z: -4.89, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.2468, x: 2.72, z: -5.12, y: 1.35, action: walk }
+      - { t: 0.2508, x: 2.72, z: -5.45, action: walk }
+      - { t: 0.2624, x: 3.3, z: -6.2, action: idle, look: { x: 3.3, z: 0 } }
+      - { t: 0.449, x: 3.3, z: -6.2, action: idle, look: { x: 3.3, z: 0 } }
+      - { t: 0.459, x: 3.5, z: -4.5, action: run }
+      - { t: 0.4662, x: 2.8, z: -3.5, action: run }
+      - { t: 0.4825, x: 0.35, z: -2.2, action: run }
+      - { t: 0.483, x: 0.35, z: -2.2, action: fight, look: { x: -6, z: -2.2 } }
+      - { t: 0.83, x: 0.35, z: -2.2, action: fight, look: { x: -6, z: -2.2 } }
+      - { t: 0.834, x: 0.35, z: -2.2, action: idle, look: { x: -1.2, z: -2.2 } }
+  - characterId: nori
+    model: characters/nori/nori-armour.glb
+    keyframes:
+      - { t: 0, x: 3.45, z: -4.89, y: 1.35, action: idle, look: { x: -2, z: 1 } }
+      - { t: 0.13, x: 3.45, z: -4.89, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.25, x: 3.45, z: -4.89, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.2528, x: 3.45, z: -5.12, y: 1.35, action: walk }
+      - { t: 0.2568, x: 3.45, z: -5.45, action: walk }
+      - { t: 0.2682, x: 4, z: -6.2, action: idle, look: { x: 4, z: 0 } }
+      - { t: 0.4545, x: 4, z: -6.2, action: idle, look: { x: 4, z: 0 } }
+      - { t: 0.4683, x: 2.95, z: -4.5, action: run }
+      - { t: 0.4768, x: 2.25, z: -3.5, action: run }
+      - { t: 0.4907, x: 1.05, z: -1.9, action: run }
+      - { t: 0.4912, x: 1.05, z: -1.9, action: fight, look: { x: -6, z: -1.9 } }
+      - { t: 0.83, x: 1.05, z: -1.9, action: fight, look: { x: -6, z: -1.9 } }
+      - { t: 0.834, x: 1.05, z: -1.9, action: idle, look: { x: -1.2, z: -2.2 } }
+  - characterId: bofur
+    model: characters/bofur/bofur-armour.glb
+    keyframes:
+      - { t: 0, x: 4.11, z: -4.24, y: 1.35, action: idle, look: { x: -2, z: 1 } }
+      - { t: 0.13, x: 4.11, z: -4.24, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.272, x: 4.11, z: -4.24, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.2799, x: 4.11, z: -4.89, y: 1.35, action: idle }
+      - { t: 0.2827, x: 4.11, z: -5.12, y: 1.35, action: walk }
+      - { t: 0.2868, x: 4.11, z: -5.45, action: walk }
+      - { t: 0.293, x: 3.6, z: -5.45, action: idle, look: { x: 3.6, z: 0 } }
+      - { t: 0.4435, x: 3.6, z: -5.45, action: idle, look: { x: 3.6, z: 0 } }
+      - { t: 0.4503, x: 4.1, z: -4.5, action: run }
+      - { t: 0.4581, x: 3.4, z: -3.5, action: run }
+      - { t: 0.4829, x: -0.4, z: -2.6, action: run }
+      - { t: 0.4834, x: -0.4, z: -2.6, action: fight, look: { x: -6, z: -2.6 } }
+      - { t: 0.83, x: -0.4, z: -2.6, action: fight, look: { x: -6, z: -2.6 } }
+      - { t: 0.834, x: -0.4, z: -2.6, action: idle, look: { x: -1.2, z: -2.2 } }
+      - { t: 0.862, x: -0.4, z: -2.6, action: idle, look: { x: -1.2, z: -2.2 } }
+      - { t: 0.8781, x: 0.4, z: -3.65, action: idle, look: { x: -1.1, z: -3 } }
+  - characterId: bifur
+    model: characters/bifur/bifur-armour.glb
+    keyframes:
+      - { t: 0, x: 4.11, z: -4.89, y: 1.35, action: idle, look: { x: -2, z: 1 } }
+      - { t: 0.13, x: 4.11, z: -4.89, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.256, x: 4.11, z: -4.89, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.2588, x: 4.11, z: -5.12, y: 1.35, action: walk }
+      - { t: 0.2628, x: 4.11, z: -5.45, action: walk }
+      - { t: 0.2745, x: 4.7, z: -6.2, action: idle, look: { x: 4.7, z: 0 } }
+      - { t: 0.4655, x: 4.7, z: -6.2, action: idle, look: { x: 4.7, z: 0 } }
+      - { t: 0.4814, x: 3.5, z: -4.5, action: run }
+      - { t: 0.4907, x: 2.8, z: -3.5, action: run }
+      - { t: 0.5057, x: 1.05, z: -2.6, action: run }
+      - { t: 0.5062, x: 1.05, z: -2.6, action: fight, look: { x: -6, z: -2.6 } }
+      - { t: 0.83, x: 1.05, z: -2.6, action: fight, look: { x: -6, z: -2.6 } }
+      - { t: 0.834, x: 1.05, z: -2.6, action: idle, look: { x: -1.2, z: -2.2 } }
+  - characterId: ori
+    model: characters/ori/ori-armour.glb
+    keyframes:
+      - { t: 0, x: 4.77, z: -4.89, y: 1.35, action: idle, look: { x: -2, z: 1 } }
+      - { t: 0.13, x: 4.77, z: -4.89, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.262, x: 4.77, z: -4.89, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.2648, x: 4.77, z: -5.12, y: 1.35, action: walk }
+      - { t: 0.2688, x: 4.77, z: -5.45, action: walk }
+      - { t: 0.2878, x: 5.45, z: -6.85, action: idle, look: { x: 5.45, z: 0 } }
+      - { t: 0.471, x: 5.45, z: -6.85, action: idle, look: { x: 5.45, z: 0 } }
+      - { t: 0.4917, x: 4.1, z: -4.5, action: run }
+      - { t: 0.501, x: 3.4, z: -3.5, action: run }
+      - { t: 0.5189, x: 1.05, z: -3.3, action: run }
+      - { t: 0.5194, x: 1.05, z: -3.3, action: fight, look: { x: -6, z: -3.3 } }
+      - { t: 0.83, x: 1.05, z: -3.3, action: fight, look: { x: -6, z: -3.3 } }
+      - { t: 0.834, x: 1.05, z: -3.3, action: idle, look: { x: -1.2, z: -2.2 } }
+  - characterId: oin
+    model: characters/oin/oin-armour.glb
+    keyframes:
+      - { t: 0, x: 5.42, z: -4.89, y: 1.35, action: idle, look: { x: -2, z: 1 } }
+      - { t: 0.13, x: 5.42, z: -4.89, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.268, x: 5.42, z: -4.89, y: 1.35, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.2708, x: 5.42, z: -5.12, y: 1.35, action: walk }
+      - { t: 0.2748, x: 5.42, z: -5.45, action: walk }
+      - { t: 0.2822, x: 5.5, z: -6.05, action: idle, look: { x: 5.5, z: 0 } }
+      - { t: 0.46, x: 5.5, z: -6.05, action: idle, look: { x: 5.5, z: 0 } }
+      - { t: 0.4714, x: 4.1, z: -4.5, action: run }
+      - { t: 0.478, x: 3.4, z: -3.5, action: run }
+      - { t: 0.4949, x: 0.35, z: -2.95, action: run }
+      - { t: 0.4954, x: 0.35, z: -2.95, action: fight, look: { x: -6, z: -2.95 } }
+      - { t: 0.83, x: 0.35, z: -2.95, action: fight, look: { x: -6, z: -2.95 } }
+      - { t: 0.834, x: 0.35, z: -2.95, action: idle, look: { x: -1.2, z: -2.2 } }
+  - characterId: bombur
+    model: characters/bombur/bombur-armour.glb
+    keyframes:
+      - { t: 0, x: 1.9, z: -6.1, action: idle, look: { x: -2, z: 1 } }
+      - { t: 0.13, x: 1.9, z: -6.1, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.4325, x: 1.9, z: -6.1, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.4458, x: 2.95, z: -4.5, action: run }
+      - { t: 0.4542, x: 2.25, z: -3.5, action: run }
+      - { t: 0.4736, x: 0.35, z: -1.45, action: run }
+      - { t: 0.4741, x: 0.35, z: -1.45, action: fight, look: { x: -6, z: -1.45 } }
+      - { t: 0.83, x: 0.35, z: -1.45, action: fight, look: { x: -6, z: -1.45 } }
+      - { t: 0.834, x: 0.35, z: -1.45, action: idle, look: { x: -1.2, z: -2.2 } }
+  - characterId: beorn
+    model: characters/beorn/beorn-bear.glb
+    keyframes:
+      - { t: 0, x: -1.6, z: 8.6, action: idle, look: { x: -1.6, z: 0 } }
+      - { t: 0.694, x: -1.6, z: 8.6, action: idle, look: { x: -1.6, z: 0 } }
+      - { t: 0.7024, x: -1.6, z: 7, action: run }
+      - { t: 0.7208, x: -2.4, z: 3.6, action: run }
+      - { t: 0.7316, x: -2.9, z: 1.6, action: run }
+      - { t: 0.7421, x: -2.75, z: -0.4, action: run }
+      - { t: 0.7518, x: -2.42, z: -2.2, action: run }
+      - { t: 0.7523, x: -2.42, z: -2.2, action: idle, thought: { en: "The goblins will learn what a bear can do.", es: "Los trasgos van a saber lo que puede hacer un oso." } }
+      - { t: 0.756, x: -2.42, z: -2.2, action: idle }
+      - { t: 0.7598, x: -2.42, z: -2.2, action: idle }
+      - { t: 0.7708, x: -2.4, z: -0.75, action: run }
+      - { t: 0.7775, x: -1.55, z: -0.55, action: run }
+      - { t: 0.778, x: -1.55, z: -0.55, action: idle }
+      - { t: 0.7845, x: -1.55, z: -0.55, action: idle }
+      - { t: 0.8056, x: -4.28, z: -1.05, action: run }
+      - { t: 0.8061, x: -4.28, z: -1.05, action: idle, look: { x: -5.3, z: -1.1 } }
+      - { t: 0.8076, x: -4.28, z: -1.05, action: fight, once: true, look: { x: -5.3, z: -1.1 } }
+      - { t: 0.8356, x: -4.28, z: -1.05, action: idle, look: { x: -5.3, z: -1.1 } }
+      - { t: 0.8366, x: -4.28, z: -1.05, action: idle, look: { x: -5.3, z: -1.1 } }
+      - { t: 0.8484, x: -3.25, z: -0.9, action: idle, look: { x: -6, z: -2.5 } }
   - characterId: dain
     keyframes:
-      - { t: 0, x: 6.3, z: 2.4, action: idle, thought: { en: "My cousin has shut himself in. I will not leave him alone.", es: "Mi primo se ha encerrado. No lo dejaré solo." } }
-      - { t: 0.056, x: 6.3, z: 2.4, action: idle }
-      - { t: 0.104, x: 3.6, z: 0.2, action: run }
-      - { t: 0.161, x: 3.6, z: 0.2, action: talk, thought: { en: "Thorin is my kin. I stand with him against all comers.", es: "Thorin es mi pariente. Estoy con él contra quien sea." } }
-      - { t: 0.217, x: 1.8, z: -1.2, action: walk }
-      - { t: 0.284, x: 1.8, z: -1.2, action: idle, thought: { en: "Goblins instead of elves. Better.", es: "Trasgos en vez de elfos. Mejor así." } }
-      - { t: 0.342, x: -0.07, z: -1.89, action: run }
-      - { t: 0.425, x: -0.08, z: -1.87, action: fight }
-      - { t: 0.727, x: 0.01, z: -1.44, action: fight }
-      - { t: 0.884, x: 4.61, z: -2.21, action: idle, thought: { en: "Thorin, Fíli, Kíli... too high a price.", es: "Thorin, Fíli, Kíli... demasiado caro." } }
+      - { t: 0, x: 2.4, z: 3, action: idle, look: { x: -6, z: -3 }, thought: { en: "My cousin has shut himself in. I will not leave him alone.", es: "Mi primo se ha encerrado. No lo dejaré solo." } }
+      - { t: 0.13, x: 2.4, z: 3, action: talk, look: { x: -6, z: -4 }, thought: { en: "Thorin is my kin. I stand with him against all comers.", es: "Thorin es mi pariente. Estoy con él contra quien sea." } }
+      - { t: 0.19, x: 2.4, z: 3, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.225, x: 2.4, z: 3, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.2711, x: 1.95, z: -0.75, action: idle, look: { x: -6, z: -4 }, thought: { en: "Goblins instead of elves. Better.", es: "Trasgos en vez de elfos. Mejor así." } }
+      - { t: 0.43, x: 1.95, z: -0.75, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.4317, x: 1.75, z: -0.65, action: run }
+      - { t: 0.4322, x: 1.75, z: -0.65, action: fight, look: { x: -6, z: -1.5 } }
+      - { t: 0.83, x: 1.75, z: -0.65, action: fight, look: { x: -6, z: -1.5 } }
+      - { t: 0.834, x: 1.75, z: -0.65, action: idle, look: { x: -1.2, z: -2.2 } }
+      - { t: 0.93, x: 1.75, z: -0.65, action: idle, look: { x: -1.2, z: -2.2 }, thought: { en: "Thorin, Fíli, Kíli... too high a price.", es: "Thorin, Fíli, Kíli... demasiado caro." } }
   - characterId: bard
     keyframes:
-      - { t: 0, x: -0.44, z: -1.9, action: idle, thought: { en: "Not one dwarf goes to the Mountain until we are paid.", es: "Ningún enano llega a la Montaña hasta que nos paguen." } }
-      - { t: 0.104, x: -0.44, z: -1.9, action: idle }
-      - { t: 0.217, x: -0.02, z: -0.21, action: idle, thought: { en: "Old quarrels are not worth our lives today.", es: "Las viejas disputas no valen hoy nuestras vidas." } }
-      - { t: 0.342, x: -1.41, z: -1.49, action: fight }
-      - { t: 0.727, x: -1.6, z: -1.5, action: fight }
-      - { t: 0.884, x: -1.63, z: -0.69, action: idle, thought: { en: "We have won. But look at the field.", es: "Hemos ganado. Pero mirad el campo." } }
+      - { t: 0, x: 0, z: 0, action: idle, look: { x: 2.4, z: 3 }, thought: { en: "Not one dwarf goes to the Mountain until we are paid.", es: "Ningún enano llega a la Montaña hasta que nos paguen." } }
+      - { t: 0.13, x: 0, z: 0, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.247, x: 0, z: 0, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.2597, x: 0.85, z: 0.6, action: idle, look: { x: -6, z: -4 }, thought: { en: "Old quarrels are not worth our lives today.", es: "Las viejas disputas no valen hoy nuestras vidas." } }
+      - { t: 0.36, x: 0.85, z: 0.6, action: fight, look: { x: -6, z: -4 } }
+      - { t: 0.83, x: 0.85, z: 0.6, action: fight, look: { x: -6, z: -4 } }
+      - { t: 0.834, x: 0.85, z: 0.6, action: idle, look: { x: -1.2, z: -2.2 } }
+      - { t: 0.862, x: 0.85, z: 0.6, action: idle, look: { x: -1.2, z: -2.2 } }
+      - { t: 0.8798, x: 2.1, z: 1.35, action: idle, look: { x: -0.7, z: -1.4 } }
+      - { t: 0.905, x: 2.1, z: 1.35, action: idle, look: { x: -0.7, z: -1.4 }, thought: { en: "We have won. But look at the field.", es: "Hemos ganado. Pero mirad el campo." } }
   - characterId: thranduil
     keyframes:
-      - { t: 0, x: -1.2, z: -1, action: idle, thought: { en: "If the dwarf will not bargain, we will not retreat.", es: "Si el enano no negocia, no retrocederemos." } }
-      - { t: 0.104, x: -1.73, z: -0.4, action: idle }
-      - { t: 0.217, x: -0.96, z: -1.56, action: idle, thought: { en: "Enemies of the old days stand beside us now.", es: "Los enemigos de antaño están hoy a nuestro lado." } }
-      - { t: 0.342, x: -2.59, z: -0.61, action: fight }
-      - { t: 0.727, x: -2.4, z: -0.6, action: fight }
-      - { t: 0.884, x: -2.77, z: -0.11, action: idle }
+      - { t: 0, x: 0.35, z: 1.2, action: idle, look: { x: 2.4, z: 3 }, thought: { en: "If the dwarf will not bargain, we will not retreat.", es: "Si el enano no negocia, no retrocederemos." } }
+      - { t: 0.13, x: 0.35, z: 1.2, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.25, x: 0.35, z: 1.2, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.2566, x: -0.55, z: 0.15, action: run }
+      - { t: 0.2662, x: -2.55, z: 0.35, action: run }
+      - { t: 0.2667, x: -2.55, z: 0.35, action: idle, look: { x: -6, z: -2.5 }, thought: { en: "Enemies of the old days stand beside us now.", es: "Los enemigos de antaño están hoy a nuestro lado." } }
+      - { t: 0.36, x: -2.55, z: 0.35, action: fight, look: { x: -6, z: -2.5 } }
+      - { t: 0.645, x: -2.55, z: 0.35, action: fight, look: { x: -6, z: -2.5 } }
+      - { t: 0.6521, x: -1.6, z: -0.05, action: run }
+      - { t: 0.6626, x: -0.1, z: 0.05, action: run }
+      - { t: 0.6631, x: -0.1, z: 0.05, action: fight, look: { x: -6, z: -2 } }
+      - { t: 0.83, x: -0.1, z: 0.05, action: fight, look: { x: -6, z: -2 } }
+      - { t: 0.834, x: -0.1, z: 0.05, action: idle, look: { x: -1.2, z: -2.2 } }
+      - { t: 0.862, x: -0.1, z: 0.05, action: idle, look: { x: -1.2, z: -2.2 } }
+      - { t: 0.8743, x: 0.9, z: 0.2, action: walk }
+      - { t: 0.8865, x: 1.9, z: 0.2, action: idle, look: { x: -0.7, z: -1.4 } }
   - characterId: gandalf
     keyframes:
-      - { t: 0, x: 1.29, z: -2.92, action: idle, thought: { en: "Three armies, and not one will give way.", es: "Tres ejércitos, y ninguno quiere ceder." } }
-      - { t: 0.104, x: 1.29, z: -2.92, action: talk, thought: { en: "Look up! Goblins and wolves are coming. Put your quarrel aside!", es: "¡Mirad arriba! Vienen trasgos y lobos. ¡Dejad la disputa!" } }
-      - { t: 0.217, x: 0.8, z: -2.8, action: talk }
-      - { t: 0.342, x: 0.16, z: -2.64, action: fight }
-      - { t: 0.727, x: 0.13, z: -2.47, action: fight }
-      - { t: 0.884, x: 2.11, z: -2.99, action: idle, thought: { en: "Victory, and so many gone. I did not wish this.", es: "Victoria, y tantos caídos. Yo no quería esto." } }
+      - { t: 0, x: -0.1, z: -1.13, action: idle, look: { x: 3.45, z: -4.24 }, thought: { en: "Three armies, and not one will give way.", es: "Tres ejércitos, y ninguno quiere ceder." } }
+      - { t: 0.105, x: -0.1, z: -1.13, action: talk, look: { x: -6, z: -4 }, thought: { en: "Look up! Goblins and wolves are coming. Put your quarrel aside!", es: "¡Mirad arriba! Vienen trasgos y lobos. ¡Dejad la disputa!" } }
+      - { t: 0.2, x: -0.1, z: -1.13, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.206, x: -0.1, z: -1.13, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.228, x: 1.4, z: 0, action: walk }
+      - { t: 0.2544, x: 1.5, z: 2.25, action: idle, look: { x: -6, z: -4 } }
+      - { t: 0.9, x: 1.5, z: 2.25, action: idle, look: { x: -1.2, z: -2.2 }, thought: { en: "Victory, and so many gone. I did not wish this.", es: "Victoria, y tantos caídos. Yo no quería esto." } }
   - characterId: bilbo
-    model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
+    model: characters/bilbo/bilbo-travel.glb
     keyframes:
-      - { t: 0, x: -3.6, z: 1.2, action: idle, thought: { en: "All this over one bright stone. Will nobody stop it?", es: "Todo esto por una piedra brillante. ¿Nadie va a pararlo?" } }
-      - { t: 0.217, x: -5.46, z: 2.53, action: walk, thought: { en: "Up on the hillside, out of everyone's way.", es: "Arriba, en la ladera, fuera del paso de todos." } }
-      - { t: 0.528, x: -5.6, z: 2.2, action: idle, thought: { en: "Great shapes in the west. The eagles! They are coming!", es: "Grandes siluetas en el oeste. ¡Las águilas! ¡Vienen!" } }
-      - { t: 0.621, x: -5.6, z: 2.2, action: idle }
-      - { t: 0.647, x: -5.6, z: 2.2, action: hide, thought: { en: "Something hit me. All gone dark...", es: "Algo me ha golpeado. Todo se ha oscurecido..." } }
+      - { t: 0, x: 0.5, z: -1.75, action: idle, look: { x: -2, z: -2 }, thought: { en: "All this over one bright stone. Will nobody stop it?", es: "Todo esto por una piedra brillante. ¿Nadie va a pararlo?" } }
+      - { t: 0.19, x: 0.5, z: -1.75, action: idle, look: { x: -2, z: -2 } }
+      - { t: 0.1962, x: 0.9, z: -0.9, action: run }
+      - { t: 0.2036, x: 1.05, z: 0.2, action: run }
+      - { t: 0.2122, x: 1, z: 1.5, action: run }
+      - { t: 0.2249, x: -0.4, z: 2.8, action: run }
+      - { t: 0.2396, x: -2.6, z: 3.1, action: run }
+      - { t: 0.2566, x: -5, z: 2.2, action: run }
+      - { t: 0.2571, x: -5, z: 2.2, action: idle, look: { x: -6, z: -2 }, thought: { en: "Up on the hillside, out of everyone's way.", es: "Arriba, en la ladera, fuera del paso de todos." } }
+      - { t: 0.314, x: -5, z: 2.2, action: idle, unseen: true, look: { x: -6, z: -2 } }
+      - { t: 0.548, x: -5, z: 2.2, action: idle, look: { x: -7, z: 2.2 } }
+      - { t: 0.566, x: -5, z: 2.2, action: talk, look: { x: -7, z: 2.2 }, thought: { en: "Great shapes in the west. The eagles! They are coming!", es: "Grandes siluetas en el oeste. ¡Las águilas! ¡Vienen!" } }
+      - { t: 0.605, x: -5, z: 2.2, action: idle, look: { x: -7, z: 2.2 } }
+      - { t: 0.646, x: -5, z: 2.2, action: idle, look: { x: -7, z: 2.2 } }
+      - { t: 0.65, x: -5, z: 2.2, action: lie, look: { x: 3, z: 2.2 }, thought: { en: "Something hit me. All gone dark...", es: "Algo me ha golpeado. Todo se ha oscurecido..." } }
   - characterId: bolg
     keyframes:
-      - { t: 0, x: -13, z: -13, action: idle }
-      - { t: 0.064, x: -13, z: -13, action: idle }
-      - { t: 0.137, x: -5.6, z: -5.6, action: run, thought: { en: "Fall on them! The Mountain is ours!", es: "¡A por ellos! ¡La Montaña será nuestra!" } }
-      - { t: 0.217, x: -4.5, z: -4.5, action: walk }
-      - { t: 0.342, x: -3, z: -3.4, action: fight, thought: { en: "Break their line!", es: "¡Romped su línea!" } }
-      - { t: 0.661, x: -2.77, z: -3.24, action: fight }
-      - { t: 0.763, x: -3.04, z: -3.37, action: hide, thought: { en: "A bear... a huge bear...", es: "Un oso... un oso enorme..." } }
-  - characterId: beorn
-    model: characters/beorn/beorn-bear.glb   # he comes as a bear (ch. 17), not as the man
-    keyframes:
-      - { t: 0, x: 12, z: -12, action: idle }
-      - { t: 0.608, x: 12, z: -12, action: idle }
-      # He comes in clear of the company, then stands to fight, the goblins' flank before him: a bear
-      # is long, and nobody is inside him.
-      - { t: 0.718, x: -1.92, z: -3.48, action: run }
-      - { t: 0.727, x: -1.7, z: -2.53, action: run, thought: { en: "The goblins will learn what a bear can do.", es: "Los trasgos van a saber lo que puede hacer un oso." } }
-      - { t: 0.729, x: -1.7, z: -2.53, action: fight, look: { x: -3.6, z: -2 } }
-      - { t: 0.884, x: -1.7, z: -2.53, action: idle }
+      - { t: 0, x: -13, z: -9, action: idle }
+      - { t: 0.13, x: -12, z: -7, action: idle }
+      - { t: 0.215, x: -6.3, z: -3.4, action: idle, thought: { en: "Fall on them! The Mountain is ours!", es: "¡A por ellos! ¡La Montaña será nuestra!" } }
+      - { t: 0.4355, x: -6.3, z: -3.4, action: idle }
+      - { t: 0.4575, x: -6, z: -1.6, action: idle }
+      - { t: 0.467, x: -5.3, z: -1.1, action: fight, thought: { en: "Break their line!", es: "¡Romped su línea!" } }
+      - { t: 0.8206, x: -5.3, z: -1.1, action: fight }
+      - { t: 0.8246, x: -5.66, z: -1.15, action: lie, look: { x: -7, z: 0.19 }, thought: { en: "A bear... a huge bear...", es: "Un oso... un oso enorme..." } }
   - characterId: lord-of-the-eagles
     keyframes:
-      - { t: 0, x: -12, z: -12, action: idle }
-      - { t: 0.476, x: -12, z: -12, action: idle }
-      - { t: 0.581, x: -5.8, z: -1.2, action: run, thought: { en: "We are not too late. Strike the goblin host from above.", es: "No llegamos tarde. Golpead a la hueste trasga desde el cielo." } }
-      - { t: 0.727, x: -5.2, z: -1.8, action: fight }
-      - { t: 0.884, x: -5.2, z: -1.8, action: idle }
-  - characterId: balin
-    keyframes:
-      - { t: 0, x: 3.3, z: -6.75, action: idle, thought: { en: "Behind the gate again. Thorin is in no mood to listen.", es: "Tras la puerta otra vez. Thorin no está para escuchar." } }
-      - { t: 0.284, x: 3.28, z: -6.8, action: idle }
-      - { t: 0.342, x: 2.23, z: -3.94, action: run }
-      - { t: 0.425, x: 0.95, z: -3.75, action: fight }
-      - { t: 0.727, x: 1.25, z: -3.7, action: fight }
-      - { t: 0.884, x: 3.87, z: -4.72, action: idle, thought: { en: "We held the field, but I would give it back to have them whole.", es: "Ganamos el campo, pero lo daría por tenerlos enteros." } }
-  - characterId: dwalin
-    keyframes:
-      - { t: 0, x: 3.98, z: -6.73, action: idle }
-      - { t: 0.284, x: 3.96, z: -6.8, action: idle }
-      - { t: 0.342, x: 2.58, z: -3.35, action: run }
-      - { t: 0.425, x: 1.61, z: -4.01, action: fight }
-      - { t: 0.727, x: 2.16, z: -3.69, action: fight }
-      - { t: 0.884, x: 4.5, z: -3.16, action: idle }
-  - characterId: fili
-    keyframes:
-      - { t: 0, x: 4.66, z: -6.74, action: idle }
-      - { t: 0.284, x: 4.64, z: -6.8, action: idle }
-      - { t: 0.342, x: 2.68, z: -3.89, action: run, thought: { en: "For Thorin! Stay close to him!", es: "¡Por Thorin! ¡Quedaos cerca de él!" } }
-      - { t: 0.425, x: 2.55, z: -3.72, action: fight }
-      - { t: 0.727, x: 2.6, z: -3.7, action: fight }
-      - { t: 0.884, x: 4.01, z: -6.5, action: hide }
-  - characterId: kili
-    keyframes:
-      - { t: 0, x: 5.34, z: -6.7, action: idle }
-      - { t: 0.284, x: 5.34, z: -6.8, action: idle }
-      - { t: 0.342, x: 3.27, z: -3.93, action: run, thought: { en: "No one reaches my uncle while I stand.", es: "Nadie llegará a mi tío mientras yo siga en pie." } }
-      - { t: 0.425, x: 3.21, z: -4.12, action: fight }
-      - { t: 0.727, x: 3.25, z: -4.54, action: fight }
-      - { t: 0.884, x: 1.43, z: -6.25, action: hide }
-  - characterId: dori
-    keyframes:
-      - { t: 0, x: 3.3, z: -5.72, action: idle }
-      - { t: 0.284, x: 3.3, z: -6.06, action: idle }
-      - { t: 0.342, x: 4.34, z: -3.77, action: run }
-      - { t: 0.425, x: 3.91, z: -3.83, action: fight }
-      - { t: 0.727, x: 3.85, z: -3.28, action: fight }
-      - { t: 0.884, x: 2.03, z: -2.12, action: idle }
-  - characterId: nori
-    keyframes:
-      - { t: 0, x: 3.98, z: -5.81, action: idle }
-      - { t: 0.284, x: 3.96, z: -6.2, action: idle }
-      - { t: 0.342, x: 4.7, z: -3.65, action: run }
-      - { t: 0.425, x: 4.68, z: -3.8, action: fight }
-      - { t: 0.727, x: 4.87, z: -3.75, action: fight }
-      - { t: 0.884, x: 4.87, z: -3.75, action: idle }
-  - characterId: ori
-    keyframes:
-      - { t: 0, x: 4.66, z: -5.99, action: idle }
-      - { t: 0.284, x: 4.66, z: -5.64, action: idle }
-      - { t: 0.342, x: 1.14, z: -2.98, action: run }
-      - { t: 0.425, x: 0.92, z: -3.06, action: fight }
-      - { t: 0.727, x: 0.92, z: -3.15, action: fight }
-      - { t: 0.884, x: 0.45, z: -3.2, action: idle }
-  - characterId: oin
-    keyframes:
-      - { t: 0, x: 5.34, z: -5.88, action: idle }
-      - { t: 0.284, x: 5.34, z: -5.69, action: idle }
-      - { t: 0.342, x: 1.77, z: -3.12, action: run }
-      - { t: 0.425, x: 1.67, z: -3.1, action: fight }
-      - { t: 0.727, x: 1.59, z: -2.56, action: fight }
-      - { t: 0.884, x: 1.37, z: -3.57, action: idle }
-  - characterId: gloin
-    keyframes:
-      - { t: 0, x: 3.3, z: -5.03, action: idle }
-      - { t: 0.284, x: 3.34, z: -4.99, action: idle }
-      - { t: 0.342, x: 2.46, z: -2.51, action: run }
-      - { t: 0.425, x: 2.51, z: -2.98, action: fight }
-      - { t: 0.727, x: 2.27, z: -2.22, action: fight }
-      - { t: 0.884, x: 1.1, z: -5.15, action: idle }
-  - characterId: bifur
-    keyframes:
-      - { t: 0, x: 3.98, z: -5.09, action: idle }
-      - { t: 0.284, x: 4.05, z: -4.99, action: idle }
-      - { t: 0.342, x: 3.15, z: -2.64, action: run }
-      - { t: 0.425, x: 3.16, z: -3.3, action: fight }
-      - { t: 0.727, x: 3.1, z: -3.0, action: fight }
-      - { t: 0.884, x: 3.84, z: -5.28, action: idle }
-  - characterId: bofur
-    keyframes:
-      - { t: 0, x: 4.66, z: -5.11, action: idle }
-      - { t: 0.284, x: 4.66, z: -5, action: idle }
-      - { t: 0.342, x: 3.95, z: -2.98, action: run }
-      - { t: 0.425, x: 3.86, z: -3.16, action: fight }
-      - { t: 0.727, x: 4.38, z: -2.7, action: fight }
-      - { t: 0.884, x: 3.63, z: -5.77, action: idle }
-  - characterId: bombur
-    keyframes:
-      - { t: 0, x: 5.34, z: -5.16, action: idle }
-      - { t: 0.284, x: 5.34, z: -5.05, action: idle }
-      - { t: 0.342, x: 4.69, z: -3.28, action: run }
-      - { t: 0.425, x: 4.69, z: -3.29, action: fight }
-      - { t: 0.727, x: 5.02, z: -3.22, action: fight }
-      - { t: 0.884, x: 5.15, z: -3.1, action: idle }
-# The armies (Hobbit ch. 17), drawn as blocks of small figures in their banner colours; the named
-# characters above lead them on their own tracks. Seen from the camera, the Front Gate is on the
-# right, the goblins come down the valley from the far corner, and the allies form below the line
-# where the named characters fight. Off the tile = offstage.
+      - { t: 0, x: -12, z: 1.6, action: idle }
+      - { t: 0.54, x: -12, z: 1.6, action: idle }
+      - { t: 0.585, x: -5.8, z: 0.2, y: 2.4, action: fly, thought: { en: "We are not too late. Strike the goblin host from above.", es: "No llegamos tarde. Golpead a la hueste trasga desde el cielo." } }
+      - { t: 0.66, x: -4.2, z: -2.4, y: 1.1, action: fly }
+      - { t: 0.71, x: -5.6, z: -3.8, y: 2.1, action: fly }
+      - { t: 0.77, x: -3.8, z: -2.6, y: 1.8, action: fly }
+      - { t: 0.86, x: -5.8, z: -0.8, y: 2.3, action: fly }
+      - { t: 0.93, x: -12, z: 1.6, y: 2.4, action: fly }
 armies:
-  # The Elvenking's host and the men of the lake begin before the Mountain, facing the gate.
+  # The Elvenking’s host and the men of the lake were before the Mountain, facing Dáin’s dwarves.
   - faction: elves-of-mirkwood
-    size: medium
+    size: small
+    scale: 1.85
+    abreast: 4
     keyframes:
-      - { t: 0, x: 0.3, z: 3.4, action: idle }
-      - { t: 0.032, x: 0.8, z: 3, action: walk }
-      - { t: 0.217, x: 0.8, z: 3, action: idle }
-      - { t: 0.292, x: -0.1, z: 2, action: walk }
-      - { t: 0.363, x: -0.1, z: 2, action: fight }
-      - { t: 0.812, x: -0.1, z: 2, action: fight }
-      - { t: 0.903, x: -0.4, z: 1.5, action: walk }
-      - { t: 1, x: -0.4, z: 1.5, action: idle }
+      - { t: 0, x: -1.9, z: 1.35 }
+      - { t: 0.212, x: -1.9, z: 1.35 }
+      - { t: 0.245, x: -3.4, z: 1.4, action: walk }
+      - { t: 0.262, x: -3.9, z: 0.9, action: walk }
+      - { t: 0.278, x: -4, z: 0.75, action: walk }
+      - { t: 0.36, x: -4.05, z: 0.75 }
+      - { t: 0.37, x: -4.05, z: 0.75, action: fight }
+      - { t: 0.83, x: -4.05, z: 0.75, action: fight }
+      - { t: 0.834, x: -4.05, z: 0.75 }
   - faction: men-of-lake-town
-    size: medium
+    size: small
+    scale: 1.85
+    abreast: 4
     keyframes:
-      - { t: 0, x: 2.2, z: 1.5, action: idle }
-      - { t: 0.032, x: 2.7, z: 1.1, action: walk }
-      - { t: 0.217, x: 2.7, z: 1.1, action: idle }
-      - { t: 0.292, x: 1, z: 0.1, action: walk }
-      - { t: 0.363, x: 1, z: 0.1, action: fight }
-      - { t: 0.812, x: 1, z: 0.1, action: fight }
-      - { t: 0.903, x: 0.8, z: -0.4, action: walk }
-      - { t: 1, x: 0.8, z: -0.4, action: idle }
-  # Dáin's dwarves come from the east, march on the elves and men, then turn with them on the goblins
-  # and press up to Thorin when he charges.
+      - { t: 0, x: -2.2, z: -1.5 }
+      - { t: 0.263, x: -2.2, z: -1.5 }
+      - { t: 0.296, x: -0.75, z: -0.2, action: walk }
+      - { t: 0.323, x: -0.9, z: 1.85, action: walk }
+      - { t: 0.337, x: -0.85, z: 1.6, action: walk }
+      - { t: 0.36, x: -0.85, z: 1.6 }
+      - { t: 0.37, x: -0.85, z: 1.6, action: fight }
+      - { t: 0.83, x: -0.85, z: 1.6, action: fight }
+      - { t: 0.834, x: -0.85, z: 1.6 }
+  # Dáin’s dwarves turn from them to the goblins, and close up to Thorin when he comes out.
   - faction: dwarves-of-the-iron-hills
-    size: medium
+    size: small
+    scale: 1.85
+    abreast: 4
     keyframes:
-      - { t: 0, x: 6.4, z: 4, action: idle }
-      - { t: 0.104, x: 6.4, z: 4, action: idle }
-      - { t: 0.161, x: 4.6, z: 2.7, action: run }
-      - { t: 0.217, x: 4.6, z: 2.7, action: idle }
-      - { t: 0.292, x: 3.4, z: -0.5, action: walk }
-      - { t: 0.342, x: 3.4, z: -0.5, action: idle }
-      - { t: 0.425, x: 2.6, z: -2, action: run }
-      - { t: 0.812, x: 2.6, z: -2, action: fight }
-      - { t: 0.903, x: 3, z: -1.4, action: walk }
-      - { t: 1, x: 3, z: -1.4, action: idle }
-  # Out of the north, the goblins under Bolg, and the wolves running on their flank.
+      - { t: 0, x: 4.4, z: 3 }
+      - { t: 0.225, x: 4.4, z: 3 }
+      - { t: 0.29, x: 3.9, z: 0.2, action: walk }
+      - { t: 0.305, x: 3.75, z: 0.05, action: walk }
+      - { t: 0.43, x: 3.75, z: 0.05 }
+      - { t: 0.475, x: 3.4, z: -0.9, action: walk }
+      - { t: 0.48, x: 3.3, z: -0.95, action: walk }
+      - { t: 0.49, x: 3.3, z: -0.95, action: fight }
+      - { t: 0.83, x: 3.3, z: -0.95, action: fight }
+      - { t: 0.834, x: 3.3, z: -0.95 }
+  # Out of the far end of the valley, the goblins under Bolg, and the wargs on their flank.
   - faction: goblins-of-the-misty-mountains
-    size: large
+    size: medium
+    scale: 1.7
+    abreast: 6
     keyframes:
-      - { t: 0, x: -13, z: -13, action: idle }
-      - { t: 0.08, x: -13, z: -13, action: idle }
-      - { t: 0.161, x: -5.4, z: -5.6, action: run }
-      - { t: 0.342, x: -5.4, z: -5.6, action: idle }
-      - { t: 0.425, x: -2.9, z: -3.6, action: run }
-      - { t: 0.555, x: -2.9, z: -3.6, action: fight }
-      - { t: 0.634, x: -3.9, z: -4.6, action: walk }
-      - { t: 0.763, x: -3.9, z: -4.6, action: fight }
-      - { t: 0.884, x: -13, z: -13, action: run }
-      - { t: 1, x: -13, z: -13, action: idle }
+      - { t: 0, x: -12, z: -6.5 }
+      - { t: 0.1, x: -12, z: -6.5 }
+      - { t: 0.2, x: -4.9, z: -2.9, action: run }
+      - { t: 0.34, x: -4.9, z: -2.9 }
+      - { t: 0.43, x: -3.6, z: -2.65, action: run }
+      - { t: 0.56, x: -3.6, z: -2.65, action: fight }
+      - { t: 0.665, x: -3.6, z: -2.65, action: fight }
+      - { t: 0.72, x: -5.2, z: -3.4, action: walk }
+      - { t: 0.732, x: -5.1, z: -3.35, action: walk }
+      - { t: 0.805, x: -5.1, z: -3.35, action: fight }
+      - { t: 0.875, x: -12, z: -6.5, action: run }
   - faction: wargs
-    size: medium
+    size: small
+    scale: 1.8
     keyframes:
-      - { t: 0, x: -4, z: -13, action: idle }
-      - { t: 0.08, x: -4, z: -13, action: idle }
-      - { t: 0.153, x: -2.4, z: -6.2, action: run }
-      - { t: 0.342, x: -2.4, z: -6.2, action: idle }
-      - { t: 0.425, x: -0.2, z: -5.4, action: run }
-      - { t: 0.763, x: -0.2, z: -5.4, action: fight }
-      - { t: 0.872, x: -4, z: -13, action: run }
-      - { t: 1, x: -4, z: -13, action: idle }
-  # The eagles come out of the west and fall on the goblins on the slopes, then follow them as they flee.
+      - { t: 0, x: -12, z: -9.5 }
+      - { t: 0.095, x: -12, z: -9.5 }
+      - { t: 0.19, x: -2.1, z: -5.3, action: run }
+      - { t: 0.35, x: -2.1, z: -5.3 }
+      - { t: 0.42, x: -1.3, z: -5.5, action: run }
+      - { t: 0.665, x: -1.3, z: -5.5, action: fight }
+      - { t: 0.72, x: -4.1, z: -6.85, action: walk }
+      - { t: 0.732, x: -4, z: -6.8, action: walk }
+      - { t: 0.805, x: -4, z: -6.8, action: fight }
+      - { t: 0.875, x: -12, z: -9.5, action: run }
+  # The eagles come out of the west and fall on the goblins, then harry them as they go.
   - faction: eagles-of-the-misty-mountains
-    size: medium
+    size: small
+    scale: 1.5
     keyframes:
-      - { t: 0, x: -13, z: -6, action: idle }
-      - { t: 0.456, x: -13, z: -6, action: idle }
-      - { t: 0.568, x: -3.6, z: -4.4, action: walk }
-      - { t: 0.787, x: -3.6, z: -4.4, action: fight }
-      - { t: 0.923, x: -13, z: -12, action: walk }
-      - { t: 1, x: -13, z: -12, action: idle }
+      - { t: 0, x: -13, z: 0.5 }
+      - { t: 0.545, x: -13, z: 0.5 }
+      - { t: 0.6, x: -5.8, z: -0.6, action: walk }
+      - { t: 0.66, x: -4.2, z: -2.6, action: walk }
+      - { t: 0.845, x: -4.2, z: -2.6, action: fight }
+      - { t: 0.93, x: -13, z: -1, action: walk }
