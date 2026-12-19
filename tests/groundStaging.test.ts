@@ -20,7 +20,7 @@ import { revealAt } from '../src/scene/reveal.ts';
 import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
 import { parseModel } from '../src/scene/models.ts';
 import { SIT_HIP } from '../src/scene/seats.ts';
-import { crowding, headingAt, inFlight, modelAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
+import { crowded, headingAt, inFlight, modelAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
 import { oldTakeClock } from './helpers/scene.ts';
 
 // The kits with their materials as authored: the bake (#188) joins the same triangles under one
@@ -741,8 +741,8 @@ describe('fliers on the kit\'s own ground (#252)', () => {
     const e = event(id);
     const kit = kits.get(e.set!)!;
     const fliers = new Set(e.tracks.filter((k) => k.keyframes.some((f) => f.action === 'fly')).map((k) => k.characterId));
-    const through = crowding(e.tracks, (c) => characters.get(c)!.scale ?? 1, 1000, false, (x, z) => groundHeight(kit.tile, x, z))
-      .filter((c) => (fliers.has(c.a) || fliers.has(c.b)) && (c.still || c.gap < c.needs * 0.5));
+    const through = crowded(e.tracks, (c) => characters.get(c)!.scale ?? 1, 1000, (x, z) => groundHeight(kit.tile, x, z))
+      .filter((c) => fliers.has(c.a) || fliers.has(c.b));
     expect(through).toEqual([]);
   });
 });
