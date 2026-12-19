@@ -21,7 +21,7 @@ export function expectCrowdsApart(detail: EventDetail, factions: Map<string, Fac
   const armies = detail.armies ?? [];
   if (armies.length < 2) return;
   const seed = [...detail.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;
-  const made = dressedArmies(armies, factions, new THREE.Group(), seed, { banners: false, seconds: detail.durationSeconds });
+  const made = dressedArmies(armies, factions, new THREE.Group(), seed, { banners: !!detail.sides?.length, seconds: detail.durationSeconds });
   const steps = Math.ceil(detail.durationSeconds * 5);
   const since = new Map<string, number>();
   const worst = new Map<string, { seconds: number; from: number; apart: number; x: number; z: number }>();
