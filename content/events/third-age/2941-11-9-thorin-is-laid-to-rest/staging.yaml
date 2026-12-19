@@ -7,10 +7,11 @@
 #   Fíli and Kíli are mourned but have no tomb shown, since the chapter tells none.
 #
 # Order: passage by passage.
-#   tomb: two of the company bear Thorin in from the arch, one at his head and one at his feet, Dáin
-#     walking ahead; they stop behind the tomb and he is set down on it as the words lay him there.
-#   stone: the bearers draw back; Bard walks up with the Arkenstone in his hands and lays it on his
-#     breast.
+#   tomb: Glóin and Óin bear Thorin on a bier out of the back of the chamber, one at his head and
+#     one at his feet, Dáin walking by; they come beside the tomb's ends and stoop to set him on it as
+#     the words lay him there.
+#   stone: the bearers stoop to let him down and step back, Glóin staying at his head and Óin standing
+#     off to the east; Bard walks up with the Arkenstone in his hands and lays it on his breast.
 #   sword: the Elvenking walks up with Orcrist across his hands and sets it on the tomb.
 #   mourning: all stand still.
 #   dain: Dáin steps out before the company and speaks as king; Bard goes to the open chest, his
@@ -21,10 +22,12 @@
 #   faces dark, so it is the warmer `feast`, as at the hoard (#297, #298). The sound is a cave's
 #   (`scape`), not the Mountain's windy slopes.
 #
-# Cast: thorin (lying throughout: carried `lie` to `lie`, so he never falls into it), bilbo
+# Cast: thorin (lying throughout: carried `lie` to `lie`, so he never falls into it; on his bier,
+#   thorin-bier.glb), gloin and oin (bearing it: gloin-bier.glb, oin-bier.glb), balin, dwalin, dori
+#   and bofur (mourning), bilbo
 #   (characters/bilbo/bilbo-travel.glb), bard (holding the stone until it is laid: bard-stone.glb),
-#   thranduil (bearing Orcrist: thranduil-orcrist.glb), dain. Crowd: six of the company as block
-#   figures (two bearers, four mourners). Props: the Arkenstone, Orcrist, torches, treasure.
+#   thranduil (bearing Orcrist: thranduil-orcrist.glb), dain. Props: the bier, the Arkenstone,
+#   Orcrist, torches, treasure.
 stage: diorama
 duration: 57
 # The tomb chamber (#279, erebor_hall.py --tomb).
@@ -33,11 +36,11 @@ grade: cave
 scape: cave   # deep under the Mountain, not on its windy slopes (#306)
 light:
   - { t: 0, preset: feast }
-# Calm: it follows the bier in, holds close on the tomb for the gifts, and opens to the east as the
+# Calm: it follows the bier to the tomb, holds close on the tomb for the gifts, and opens to the east as the
 # king shares out the treasure. `portrait` is what a phone holds.
 camera:
-  - { t: 0, x: 1.3, z: -3.3, width: 7.5, portrait: 6.2 }
-  - { t: 0.035, x: 0.9, z: -3.1, width: 7.5, portrait: 6.0 }
+  - { t: 0, x: 0, z: -3.6, width: 7, portrait: 5.6 }
+  - { t: 0.048, x: 0, z: -2.4, width: 6.5, portrait: 5 }
   - { t: 0.1, x: 0, z: -1.9, width: 6, portrait: 4.6 }
   - { t: 0.19, x: 0, z: -1.9, width: 5.5, portrait: 4.2 }
   - { t: 0.36, x: 0.2, z: -1.7, width: 5.5, portrait: 4.2 }
@@ -69,46 +72,46 @@ beats:
   stone: 0.145
   sword: 0.296
   dain: 0.672
-# The company (#306): two bear him in, one at his head and one at his feet, and set him down on the
-# tomb from behind it; then they stand back with four more, mourning.
-armies:
-  - faction: thorins-company   # at his head
-    size: one
-    unarmed: true
-    scale: 0.82
-    keyframes:
-      - { t: 0, x: 1.98, z: -4.2 }
-      - { t: 0.035, x: 0.48, z: -3.55, action: walk }
-      - { t: 0.057, x: -0.72, z: -3.4, action: walk }
-      - { t: 0.076, x: -0.72, z: -2.45, action: walk }
-      - { t: 0.13, x: -0.72, z: -2.45 }
-      - { t: 0.155, x: -1.1, z: -3.55, action: walk }
-  - faction: thorins-company   # at his feet
-    size: one
-    unarmed: true
-    scale: 0.82
-    keyframes:
-      - { t: 0, x: 3.42, z: -4.2 }
-      - { t: 0.035, x: 1.92, z: -3.55, action: walk }
-      - { t: 0.057, x: 0.72, z: -3.4, action: walk }
-      - { t: 0.076, x: 0.72, z: -2.45, action: walk }
-      - { t: 0.13, x: 0.72, z: -2.45 }
-      - { t: 0.165, x: 1.2, z: -4.1, action: walk }
-  - { faction: thorins-company, size: one, unarmed: true, scale: 0.82, keyframes: [{ t: 0, x: -3.5, z: -3.2 }] }
-  - { faction: thorins-company, size: one, unarmed: true, scale: 0.82, keyframes: [{ t: 0, x: -3.7, z: -1.9 }] }
-  - { faction: thorins-company, size: one, unarmed: true, scale: 0.82, keyframes: [{ t: 0, x: -3.6, z: -0.6 }] }
-  - { faction: thorins-company, size: one, unarmed: true, scale: 0.82, keyframes: [{ t: 0, x: -3.8, z: 0.7 }] }
 tracks:
   - characterId: thorin
+    becomes: [{ t: 0, model: characters/thorin/thorin-bier.glb }]
     keyframes:
-      # Carried in level, head to the west (`look` on the first key only: a carried sleeper keeps the
-      # way they lay), lifted over the dais and laid on the tomb: `y` is over the ground under him, and
-      # the tomb's top is 0.36 over the dais step beneath it.
-      - { t: 0, x: 2.7, z: -4.2, y: 0.62, action: lie, look: { x: -6.9, z: -4.2 } }
-      - { t: 0.035, x: 1.2, z: -3.55, y: 0.62, action: lie }
-      - { t: 0.057, x: 0, z: -3.4, y: 0.62, action: lie }
-      - { t: 0.076, x: 0, z: -2.45, y: 0.46, action: lie }
-      - { t: 0.106, x: 0, z: -1.75, y: 0.36, action: lie }
+      # On his bier, head to the west (`look` on the first key only: a carried sleeper keeps the way
+      # they lay). The keys between are where his bearers step up onto the dais, so the bier stays at
+      # their hands; `y` is over the ground under him, and the tomb's top is 0.36 over the dais there.
+      - { t: 0, x: 0, z: -4.23, y: 0.48, action: lie, look: { x: -6.9, z: -4.23 } }
+      - { t: 0.029, x: 0, z: -2.73, y: 0.38, action: lie }
+      - { t: 0.0358, x: 0, z: -2.38, y: 0.38, action: lie }
+      - { t: 0.0426, x: 0, z: -2.03, y: 0.48, action: lie }
+      - { t: 0.048, x: 0, z: -1.75, y: 0.48, action: lie }
+      # held over the tomb a moment, then down onto it as the bearers stoop
+      - { t: 0.076, x: 0, z: -1.75, y: 0.48, action: lie }
+      - { t: 0.09, x: 0, z: -1.75, y: 0.36, action: lie }
+  - characterId: gloin   # at his head
+    becomes: [{ t: 0, model: characters/gloin/gloin-bier.glb }, { t: 0.093 }]
+    keyframes:
+      - { t: 0, x: -1.19, z: -4.6, action: walk, look: { x: -1.19, z: 0 } }
+      - { t: 0.048, x: -1.19, z: -2.12, action: idle }
+      - { t: 0.076, x: -1.19, z: -2.12, action: hide }
+      - { t: 0.093, x: -1.19, z: -2.12, action: idle, look: { x: 0, z: -1.75 } }
+  - characterId: oin     # at his feet
+    becomes: [{ t: 0, model: characters/oin/oin-bier.glb }, { t: 0.093 }]
+    keyframes:
+      - { t: 0, x: 1.19, z: -4.6, action: walk, look: { x: 1.19, z: 0 } }
+      - { t: 0.048, x: 1.19, z: -2.12, action: idle }
+      - { t: 0.076, x: 1.19, z: -2.12, action: hide }
+      - { t: 0.093, x: 1.19, z: -2.12, action: idle, look: { x: 0, z: -1.75 } }
+      # then stands off to the east of the tomb, out from behind the Elvenking's place
+      - { t: 0.1, x: 1.19, z: -2.12, action: walk }
+      - { t: 0.13, x: 2.6, z: -2.55, action: idle, look: { x: 0, z: -1.75 } }
+  - characterId: balin
+    keyframes: [{ t: 0, x: -3.1, z: -3.3, action: idle, look: { x: 0, z: -1.75 } }]
+  - characterId: dwalin
+    keyframes: [{ t: 0, x: -3.6, z: -2.6, action: idle, look: { x: 0, z: -1.75 } }]
+  - characterId: dori
+    keyframes: [{ t: 0, x: -3.7, z: -0.6, action: idle, look: { x: 0, z: -1.75 } }]
+  - characterId: bofur
+    keyframes: [{ t: 0, x: -3.6, z: 0.4, action: idle, look: { x: 0, z: -1.75 } }]
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
     keyframes:
@@ -126,39 +129,42 @@ tracks:
     becomes: [{ t: 0, model: characters/bard/bard-stone.glb }, { t: 0.2 }]
     keyframes:
       - { t: 0, x: -3, z: -1.3, action: idle, look: { x: 1.5, z: -3.6 } }
-      - { t: 0.145, x: -3, z: -1.3, action: walk }
-      - { t: 0.17, x: -1.6, z: -2.2, action: walk }
-      - { t: 0.195, x: -0.1, z: -2.5, action: idle, look: { x: -0.06, z: -1.75 } }
+      - { t: 0.129, x: -3, z: -1.3, action: walk }
+      - { t: 0.168, x: -1.6, z: -3.1, action: walk }
+      - { t: 0.194, x: -0.1, z: -2.5, action: idle, look: { x: -0.06, z: -1.75 } }
       - { t: 0.2, x: -0.1, z: -2.5, action: talk, look: { x: -0.06, z: -1.75 }, thought: { en: "Take the Arkenstone, king. Keep it for good.", es: "Toma la Piedra del Arca, rey. Guárdala para siempre." } }
       - { t: 0.27, x: -0.1, z: -2.5, action: idle, look: { x: -0.06, z: -1.75 } }
       - { t: 0.684, x: -0.1, z: -2.5, action: walk }
-      - { t: 0.705, x: 0.9, z: -3.2, action: walk }
-      - { t: 0.732, x: 2.6, z: -3.3, action: walk }
-      - { t: 0.752, x: 3.45, z: -2.2, action: walk }
-      - { t: 0.775, x: 3.7, z: -0.8, action: walk }
-      - { t: 0.778, x: 3.7, z: -0.8, action: hide, look: { x: 4.45, z: -0.7 } }
+      - { t: 0.705, x: 0.9, z: -3.3, action: walk }
+      - { t: 0.73, x: 2.6, z: -3.4, action: walk }
+      - { t: 0.745, x: 3.6, z: -3.1, action: walk }
+      - { t: 0.78, x: 3.7, z: -0.8, action: walk }
+      - { t: 0.783, x: 3.7, z: -0.8, action: hide, look: { x: 4.45, z: -0.7 } }
       - { t: 0.815, x: 3.7, z: -0.8, action: idle, look: { x: 2.5, z: -0.2 }, thought: { en: "My share, to rebuild Dale. I thank you, Dáin.", es: "Mi parte, para reconstruir Valle. Te lo agradezco, Dáin." } }
       - { t: 0.858, x: 3.7, z: -0.8, action: idle, look: { x: 2.5, z: -0.6 } }
   - characterId: thranduil
     model: characters/thranduil/thranduil.glb
     becomes: [{ t: 0, model: characters/thranduil/thranduil-orcrist.glb }, { t: 0.34 }]
     keyframes:
-      - { t: 0, x: 3.3, z: -1.9, action: idle, look: { x: 1.5, z: -3.6 } }
-      - { t: 0.296, x: 3.3, z: -1.9, action: walk }
-      - { t: 0.333, x: 1.5, z: -1.55, action: idle, look: { x: 0, z: -1.2 } }
-      - { t: 0.34, x: 1.5, z: -1.55, action: talk, look: { x: 0, z: -1.2 }, thought: { en: "Take this blade back, dwarf-king. It will warn of enemies.", es: "Recupera esta espada, rey enano. Avisará de los enemigos." } }
-      - { t: 0.45, x: 1.5, z: -1.55, action: idle, look: { x: 0, z: -1.6 }, thought: { en: "A feud ends here, over a grave.", es: "Una enemistad termina aquí, junto a una tumba." } }
-      - { t: 0.7, x: 1.5, z: -1.55, action: walk }
-      - { t: 0.719, x: 2.6, z: -1.45, action: idle, look: { x: 3.7, z: -0.8 } }
+      # waiting with the sword across his hands; he comes up once the bier is down, and waits and
+      # walks toward the camera, since the blade is seen end on from any other side
+      - { t: 0, x: 3.7, z: -3.1, action: idle, look: { x: 5.5, z: -1.8 } }
+      - { t: 0.12, x: 3.7, z: -3.1, action: walk }
+      - { t: 0.155, x: 1.8, z: -3.3, action: idle, look: { x: 3.3, z: -1.8 } }
+      - { t: 0.296, x: 1.8, z: -3.3, action: walk }
+      - { t: 0.333, x: 1.8, z: -1.35, action: idle, look: { x: 1.8, z: 0.2 } }
+      - { t: 0.34, x: 1.8, z: -1.35, action: talk, look: { x: 1.8, z: 0.2 }, thought: { en: "Take this blade back, dwarf-king. It will warn of enemies.", es: "Recupera esta espada, rey enano. Avisará de los enemigos." } }
+      - { t: 0.45, x: 1.8, z: -1.35, action: idle, look: { x: 0, z: -1.6 }, thought: { en: "A feud ends here, over a grave.", es: "Una enemistad termina aquí, junto a una tumba." } }
+      - { t: 0.7, x: 1.8, z: -1.35, action: walk }
+      - { t: 0.7145, x: 2.6, z: -1.45, action: idle, look: { x: 3.7, z: -0.8 } }
       - { t: 0.858, x: 2.6, z: -1.45, action: idle, look: { x: 2.5, z: -0.2 }, thought: { en: "Let there be friendship between the Mountain and the forest.", es: "Que haya amistad entre la Montaña y el bosque." } }
   - characterId: dain
     keyframes:
-      # walking with the bier, a little ahead, to stand at the head of the tomb
-      - { t: 0, x: 0.9, z: -4.3, action: walk, look: { x: -3, z: -3.6 }, thought: { en: "We carry him home, my cousin and my king.", es: "Lo llevamos a casa, mi primo y mi rey." } }
-      - { t: 0.03, x: -0.9, z: -4.2, action: walk }
-      - { t: 0.062, x: -2.3, z: -3.1, action: walk }
-      - { t: 0.078, x: -2.25, z: -2.3, action: walk }
-      - { t: 0.1, x: -1.4, z: -1.5, action: idle, look: { x: 0, z: -1.7 } }
+      # walking by the bier on its far side, then up to the head of the tomb
+      - { t: 0, x: -2.4, z: -4.4, action: walk, look: { x: -2.2, z: 0 }, thought: { en: "We carry him home, my cousin and my king.", es: "Lo llevamos a casa, mi primo y mi rey." } }
+      - { t: 0.045, x: -2.2, z: -2.3, action: idle, look: { x: 0, z: -1.75 } }
+      - { t: 0.062, x: -2.2, z: -2.3, action: walk }
+      - { t: 0.086, x: -1.4, z: -1.5, action: idle, look: { x: 0, z: -1.7 } }
       - { t: 0.579, x: -1.4, z: -1.5, action: idle, look: { x: 0, z: -1.7 }, thought: { en: "Fíli and Kíli gone too. A heavy day.", es: "Fíli y Kíli, caídos también. Qué día tan duro." } }
       - { t: 0.672, x: -1.4, z: -1.5, action: walk }
       - { t: 0.692, x: -1.35, z: -0.2, action: walk }

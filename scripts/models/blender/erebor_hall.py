@@ -36,7 +36,7 @@ The tomb (`--tomb`, packed into `assets/kits/erebor/thorins-tomb.glb`, the `set:
 a chamber cut in the same rock, tall at the back and low on the camera's side, with no lid, since the
 whole scene is inside it. A chest tomb on a low two-step dais (`TOMB`), its flat top where Thorin lies
 and a strip of dark stone along its camera side for the sword; a way in climbing out through an arch in
-the north wall; eight-sided pillars against the walls, torches, two iron torch stands, a few chests of
+the north wall; eight-sided pillars against the walls, torches, two iron torch stands toward the back, a few chests of
 treasure, and open floor for the mourners. What the scene changes, each a part (they start shown):
 `sink-arkenstone` (on his breast), `sink-stonelight` (its small lamp, `fx-lamp-stone`) and
 `sink-orcrist` (the sword on the tomb).
@@ -711,9 +711,9 @@ def wall_torches():
 
 
 def torch_stands():
-    """Two iron stands on the dais behind the tomb, one at the head and one at the foot."""
-    for s in (-1, 1):
-        x, z, y = TOMB[0] + s * 1.62, -2.7, DAIS[0][2]
+    """Two iron stands toward the back of the chamber, wide of the bier's way, so that no flame
+    stands between him and whoever watches him carried (#306)."""
+    for x, z, y in ((-3.4, -4.2, 0.0), (3.4, -4.2, 0.0)):
         for k in range(3):
             a = math.tau * k / 3 + 0.5
             add(lp.cone(P(x + math.cos(a) * 0.17, y, z + math.sin(a) * 0.17), P(x, y + 0.45, z), 0.035, sides=4), IRON_OLD)

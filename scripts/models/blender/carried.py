@@ -372,6 +372,80 @@ def bearing(fn, j, rig_bones, width, forward, up, turn=(0, 0, -90)):
     return pose_fn
 
 
+# --- the bier ----------------------------------------------------------------------------------
+
+# Thorin borne to his tomb (#306): under his back a board in a blue pall, on two poles that run well
+# past his head and his feet for the bearers' hands. The poles are modelled inside his height and
+# stretched by their own bone in his clip, since the site sizes a model by its rest pose.
+BIER_CLIPS = ('lie',)
+BIER_MIDDLE = 0.675          # up his rest pose (m)
+BIER_POLE = 0.6              # half a pole as modelled
+BIER_STRETCH = 2.15          # and in the clip
+BIER_SIDE = 0.29             # out from his middle to each pole
+# A bearer's hand on a pole's end, from their own middle (m): inward, ahead, up; and set down.
+GRIP = (0.30, 0.20, 0.64)
+GRIP_LOW = 0.49
+BEARER_CLIPS = ('idle', 'walk', 'hide')
+
+
+def bier_joints(j, back):
+    head = Vector((0, back, BIER_MIDDLE))
+    return {**j, 'bier': head, 'bier_tip': head + Vector((0, 0, 0.3))}
+
+
+def bier_bones(rig_bones):
+    return {**rig_bones, 'bier': ('bier', 'bier_tip', 'hips'), 'bier_poles': ('bier', 'bier_tip', 'hips')}
+
+
+def bier(j):
+    back = j['bier'].y
+    wood = lp.material('bier_wood', '#b08a5c')
+    pall = lp.material('bier_pall', '#31508e')
+    edge = lp.material('bier_edge', '#c9ccd2', roughness=0.35, metallic=0.7)
+
+    def slab(name, z, depth, length, width, mat):
+        return lp.Part(name, lp.box((0, back + depth, z), (width, 0.03, length)), mat, 'bier')
+
+    parts = [slab('bier_board', BIER_MIDDLE, 0.012, 1.2, 2 * BIER_SIDE - 0.02, pall)]
+    parts += [slab(f'bier_edge{i}', z, 0.008, 0.035, 2 * BIER_SIDE + 0.02, edge)
+              for i, z in enumerate((BIER_MIDDLE - 0.6, BIER_MIDDLE + 0.6))]
+    for side, sgn in (('L', 1), ('R', -1)):
+        ends = [(sgn * BIER_SIDE, back + 0.012, BIER_MIDDLE + u * BIER_POLE) for u in (-1, 1)]
+        parts.append(lp.Part(f'bier_pole{side}', lp.limb(*ends, [0.03, 0.03], sides=6), wood, 'bier_poles'))
+    return parts
+
+
+def lain_on(fn):
+    """`fn` (lying) with the poles run out to their length."""
+    return lambda p, j: {**fn(p, j), 'stretch': {'bier_poles': BIER_STRETCH}}
+
+
+def gripping(fn, j, rig_bones, side, up):
+    """`fn` with `side`'s hand down at the end of a bier's pole, `up` above the ground."""
+    sgn = 1 if side == 'L' else -1
+    inward, ahead, _ = GRIP
+
+    def pose_fn(p, joints_):
+        pose = fn(p, joints_)
+        _grip(pose, j, rig_bones, side, Vector((sgn * inward, -ahead, up)), (sgn, 0.3, -0.3))
+        return pose
+    return pose_fn
+
+
+def stooping(fn, j):
+    """`fn` (standing) let down on bent knees with the back kept straight, so that what is held at
+    arm's length goes down with them and nothing of theirs leans out over it."""
+    drop, shift = base._crouch_hips(j, 50, 100)
+
+    def pose_fn(p, joints_):
+        pose = fn(p, joints_)
+        pose['hips_loc'] = (0, shift, -drop)
+        for side, sgn in (('L', 1), ('R', -1)):
+            base._leg(pose, side, -50, 100, spread=-6 * sgn)
+        return pose
+    return pose_fn
+
+
 def clips(table, wrap, keep=CLIPS):
     """The clips a figure with something in its hands plays."""
     return {name: (seconds, wrap(fn)) for name, (seconds, fn) in table.items() if name in keep}
