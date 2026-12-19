@@ -60,7 +60,7 @@ async function seated(id: string, clip: string, f: number) {
 }
 
 describe('sitting', () => {
-  const cases: [string, keyof typeof SIT_HIP, string[]][] = [['bilbo', 'hobbit', ['sit']], ['bilbo/bilbo-grieving', 'hobbit', ['sit']], ...DWARVES.map(
+  const cases: [string, keyof typeof SIT_HIP, string[]][] = [['bilbo', 'hobbit', ['sit']], ...DWARVES.map(
     (d) => [d, 'dwarf', ['sit', 'play']] as [string, keyof typeof SIT_HIP, string[]]),
     ['beorn', 'tallfolk', ['sit']], ['bard', 'tallfolk', ['sit']], ['the-master', 'tallfolk', ['sit']], ['gollum', 'gollum', ['sit']], ['great-goblin', 'goblin', ['sit']],
   ...TROLLS.map((d) => [d, 'troll', ['sit']] as [string, keyof typeof SIT_HIP, string[]])];
@@ -76,11 +76,21 @@ describe('sitting', () => {
     }
   });
 
+  // Grieving, he draws his feet up onto the stone he sits on, so none of him hangs down it (#305).
+  it('bilbo-grieving sits with his soles on the seat beside him, not below it', async () => {
+    for (const f of [0, 0.25, 0.6]) {
+      const s = await seated('bilbo/bilbo-grieving', 'sit', f);
+      expect(s.soles, `sit ${f}: soles`).toBeGreaterThan(SIT_HIP.hobbit - 0.025);
+      expect(s.soles, `sit ${f}: soles`).toBeLessThan(SIT_HIP.hobbit + 0.03);
+      expect(s.seat, `sit ${f}: underside of the thighs`).toBeGreaterThan(SIT_HIP.hobbit - 0.015);
+    }
+  });
+
   // What is not a leg stays on top of the seat: a tunic or a coat that hangs through it shows
   // under a chair.
   // The trolls aren't asked: their stumps and boulder are solid to the ground, so a loincloth
   // hem that drops past the seat is inside the wood and unseen.
-  it.each(cases.filter(([, body]) => body !== 'troll'))('%s hangs nothing through the seat', async (id, body, clips) => {
+  it.each([...cases.filter(([, body]) => body !== 'troll'), ['bilbo/bilbo-grieving', 'hobbit', ['sit']] as (typeof cases)[number]])('%s hangs nothing through the seat', async (id, body, clips) => {
     const m = await load(id);
     const { floor, height } = stature(m);
     for (const clip of clips) {

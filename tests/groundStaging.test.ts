@@ -261,8 +261,8 @@ describe('the kit events on their ground', () => {
           // Getting up or sitting down: a `sit` that has not yet turned into the next action, whose next key is
           // not a `sit` and whose height is changing. A seated figure whose next key is another `sit` (a rider,
           // or one drifting up or down while it rests) is still checked.
-          // Bilbo on the back of the man sent to look for him, a crowd figure no kit holds (#305): its event's
-          // test has it. His other seats in that event are on the ground and the flat stone.
+          // Bilbo on the shoulder of the man sent to look for him, a crowd figure no kit holds (#305): its
+          // event's test has it. His one other seat in that event is the flat stone.
           if (e.id === 'thorins-farewell' && p.y > 0.4) continue;
           const next = track.keyframes.find((k) => k.t > t);
           if (next && next.action !== 'sit' && next.action !== 'play' && Math.abs(samplePose(track, Math.min(1, t + 0.0005)).y - p.y) > 1e-6) continue;

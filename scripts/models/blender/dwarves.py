@@ -2,9 +2,11 @@
 
     blender --background --python scripts/models/blender/dwarves.py -- [--only thorin,balin]
     blender --background --python scripts/models/blender/dwarves.py -- --branch
+    blender --background --python scripts/models/blender/dwarves.py -- --still
 
 `--branch` writes `out/models/thorin-branch.glb` alone: Thorin with a burning branch, seen only
-while he fights (Roast Mutton, ch. 2). For each dwarf writes `assets/characters/<id>/<id>.blend` and the raw export
+while he fights (Roast Mutton, ch. 2). `--still` writes `out/models/thorin-still.glb` alone:
+Thorin laid out with his eyes shut (#305). For each dwarf writes `assets/characters/<id>/<id>.blend` and the raw export
 `out/models/<id>.glb`; `npm run model:pack` then compresses each into assets/ (docs/MODELS.md).
 
 From The Hobbit, chapter 1 (our own designs, not the films'): every dwarf comes hooded, and
@@ -86,10 +88,11 @@ TUNIC = [
 
 
 class Dwarf:
-    def __init__(self, did, spec, branch=False):
+    def __init__(self, did, spec, branch=False, shut=False):
         self.id = did
         self.s = spec
         self.branch = branch
+        self.shut = shut
         # the variant with the branch carries no instrument: it is played in no scene that has it
         self.instrument = None if branch else rig.INSTRUMENTS.get(did)
         self.held = []
@@ -111,6 +114,7 @@ class Dwarf:
         self.boot = m('boot', '#4a3424')
         self.leather = m('leather', '#5e4330')
         self.eye = m('eye', '#2b2018')
+        self.lid = m('lid', '#8a6450')
 
     # the tunic's shape at height z, with this dwarf's width and belly
     def torso_at(self, z):
@@ -206,9 +210,11 @@ class Dwarf:
             lp.Part('nose', lp.blob(hc + Vector((0, -0.098, -0.02)), (0.024, 0.026, 0.03), subdiv=1), self.skin, 'head'),
         ]
         for sgn in (1, -1):
+            eye = hc + Vector((0.032 * sgn, -0.086, 0.008))
             parts += [
-                lp.Part('eye', lp.blob(hc + Vector((0.032 * sgn, -0.086, 0.008)), (0.009, 0.006, 0.008), subdiv=1),
-                        self.eye, 'head'),
+                # shut, in death: a lid over where the eye was, and the line of its lashes
+                lp.Part('lid', lp.box(eye + Vector((0, -0.005, -0.002)), (0.022, 0.006, 0.004)), self.lid, 'head')
+                if self.shut else lp.Part('eye', lp.blob(eye, (0.009, 0.006, 0.008), subdiv=1), self.eye, 'head'),
                 lp.Part('brow', lp.jitter(lp.box(hc + Vector((0.035 * sgn, -0.092, 0.03)), (0.045, 0.022, 0.018),
                                                  rotation=Euler((0.1, -0.12 * sgn, 0.1 * sgn)).to_matrix()), 0.003, 6),
                         self.beard, 'head'),
@@ -478,10 +484,30 @@ def make_branch():
     print(f'{name}: clips: ' + ', '.join(f'{n} ({f})' for n, f in made))
 
 
+def make_still():
+    """Thorin with his eyes shut, laid out, for when he has died (#305): the one clip he needs."""
+    lp.reset_scene()
+    name = 'thorin-still'
+    d = Dwarf('thorin', DWARVES['thorin'], shut=True)
+    d.instrument = None
+    d.j, d.bones = rig.joints_for(HEIGHT, DWARVES['thorin']['width']), rig.bones_for(None)
+    arm = base.build_armature(name, d.j, d.bones)
+    mesh = d.build()
+    base.bind(mesh, arm)
+    made = base.make_clips(arm, {'lie': rig.clips(HEIGHT, d.j)['lie']}, d.j)
+    out = ROOT / 'out' / 'models' / f'{name}.glb'
+    out.parent.mkdir(parents=True, exist_ok=True)
+    base.export_glb(out, [arm, mesh])
+    print(f'{name}: clips: ' + ', '.join(f'{n} ({f})' for n, f in made))
+
+
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     if '--branch' in args:
         make_branch()
+        return
+    if '--still' in args:
+        make_still()
         return
     only = args[args.index('--only') + 1].split(',') if '--only' in args else list(DWARVES)
     holds = args[args.index('--holds') + 1] if '--holds' in args else None   # sword, map, pick, key, push, seize, torch, axe, mail, bow, bier or bear

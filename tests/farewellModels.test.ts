@@ -52,8 +52,8 @@ describe('Bilbo grieving', () => {
     stands = await loadCharacter('bilbo', 'bilbo-travel');
   });
 
-  it('kneels, speaks on his knees, bows his head and sits', () => {
-    expect(clipsOf(m)).toEqual(['hide', 'idle', 'sit', 'talk']);
+  it('kneels, speaks on his knees, bows his head, walks away weeping and sits', () => {
+    expect(clipsOf(m)).toEqual(['hide', 'idle', 'sit', 'talk', 'walk']);
   });
 
   it.each(['idle', 'talk', 'hide'])('is on his knees in %s: shins along the ground, well under his standing height', (clip) => {
