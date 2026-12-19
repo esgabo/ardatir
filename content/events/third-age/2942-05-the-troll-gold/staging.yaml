@@ -29,6 +29,8 @@ stage: diorama
 # Long enough for every walk to be a walk (1.0-1.6 m/s, muted and on the takes).
 duration: 52
 set: kits/trollshaws/trolls-camp-return.glb
+# The fire is cold ash, so nothing here crackles (tests/coldFire.test.ts).
+scape: cold-camp
 light:
   - { t: 0, preset: day }
   - { t: 1, preset: day }

@@ -60,6 +60,9 @@ export const SCAPES: Record<string, Layers> = {
   wood: scape({ wind: 0.24, leaves: 0.7, birds: 0.5, night: 0.8 }),
   // A camp in that wood, with a fire at the middle of it.
   camp: scape({ wind: 0.2, leaves: 0.6, birds: 0.3, night: 0.75, fire: 0.8 }),
+  // The same camp once its fire is cold ash (The Troll Gold): the wood alone. An event names it
+  // (`scape:` in staging.yaml), as the place itself still takes the camp.
+  'cold-camp': scape({ wind: 0.2, leaves: 0.6, birds: 0.3, night: 0.75 }),
   // Mirkwood: the light does not get down here and very little sings. DESIGN §9.1's grade says
   // the same thing about the air; what you hear is leaves with nothing living in them.
   mirkwood: scape({ wind: 0.12, leaves: 0.5, birds: 0.06, night: 0.4, drip: 0.14, room: 0.22 }),
