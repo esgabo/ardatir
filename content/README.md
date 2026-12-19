@@ -128,6 +128,8 @@ light:                        # the look at each t, blended between; without it,
                               # daybreak: a brighter dawn, for a place whose grade halves the sun (a cave's morning)
                               # firelight: dark but for the hearth (a set's `fx-fire`); feast: the same fire, the whole table lit
   - { t: 0.75, preset: dusk }   # lamps, windows and fires light up, fireflies come out
+scape: hall                   # optional: a sound from src/sound/scape.ts in place of the place's own;
+                              # or a list, faded between: [ { t: 0.82, scape: shire }, { t: 0.89, scape: hall } ]
 grade: winter                 # optional: a grade from src/scene/grade.ts in place of the place's own (Yule's snow, cool)   # cave: Riddles in the Dark and the Goblin-town flight, the underground a little lifted
 scape: cave                   # optional: a scape from src/sound/scape.ts in place of the place's own (a tomb under a windy mountain)
 ```

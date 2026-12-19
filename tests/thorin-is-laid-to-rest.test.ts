@@ -15,7 +15,7 @@ import { groundHeight } from '../src/scene/diorama.ts';
 import { framingAt, HALF_HEIGHT, inFrame, onScreen, PHONE_ASPECT, PHONE_CHROME, zoomForShot } from '../src/scene/framing.ts';
 import { kitAt } from '../src/scene/kitState.ts';
 import { parseModel, type Model } from '../src/scene/models.ts';
-import { scapeFor, SCAPES } from '../src/sound/scape.ts';
+import { scapeAt, SCAPES } from '../src/sound/scape.ts';
 import { facingAt, headingAt, modelAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
 import { faces, loadCharacter, posedBy } from './helpers/model.ts';
 import {
@@ -157,7 +157,7 @@ describe('Thorin is laid to rest, passage by passage', () => {
   it('has a set, the chamber’s warm light, its own indoor sound and named dwarves of the company, no block figures', () => {
     expect(scene.set).toContain('kits/erebor/thorins-tomb.glb');
     expect(scene.scape).toBe('cave');
-    expect(scapeFor(scene.place, scene.scape)).toBe(SCAPES.cave);
+    expect(scapeAt(scene.place, scene.scape, 0.5)).toBe(SCAPES.cave);
     expect(scene.armies ?? []).toEqual([]);
     for (const id of [...BEARERS, ...MOURNERS]) expect(at(id, 0), id).toBeDefined();
   });

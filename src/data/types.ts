@@ -708,6 +708,12 @@ export interface ArcScene {
 /** The light of a diorama at a moment (src/scene/lighting.ts has the look of each). */
 export const LIGHT_PRESETS = ['dawn', 'morning', 'day', 'evening', 'dusk', 'night', 'firelight', 'feast', 'flash', 'daybreak'] as const;
 export type LightPreset = (typeof LIGHT_PRESETS)[number];
+/** A scape named at `t` (staging.yaml `scape`): the sound fades evenly from one key to the next. */
+export interface ScapeKey {
+  t: number;
+  scape: string;
+}
+
 /** From `t` on, the light moves towards `preset` (staging.yaml `light`); between keys it blends. */
 export interface LightKey {
   t: number;
@@ -870,8 +876,9 @@ export interface EventDetail extends EventSummary {
   light?: LightKey[];
   /** A grade (src/scene/grade.ts) for this event in place of its place's own: Yule's snow is cool, the summer visit is not. */
   grade?: string;
-  /** A scape (src/sound/scape.ts) for this event in place of its place's own: a chamber deep under a mountain whose slopes are windy. */
-  scape?: string;
+  /** A scape (src/sound/scape.ts) for this event in place of its place's own: a chamber deep under a mountain whose slopes are windy.
+   * A list of them where the scene goes from one to another (out of doors to the hearth). */
+  scape?: string | ScapeKey[];
   /** How the view is framed through the event (staging.yaml `camera`); without it, the whole tile. */
   camera?: CameraKey[];
   /** Covers the set lifts away (staging.yaml `reveal`); without it, the place stays shut. */

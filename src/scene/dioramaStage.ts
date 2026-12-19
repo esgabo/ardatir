@@ -12,7 +12,7 @@ import { framingAt, SET_LOOK } from './framing';
 import { createContactShadows, type Spot } from './contact';
 import { GRADES, gradeFor, graded } from './grade';
 import { cuesBetween, type Walker } from '../sound/cues';
-import { heard, scapeFor } from '../sound/scape';
+import { heard, scapeAt } from '../sound/scape';
 import { FILL_FROM, fogRange, lightAt } from './lighting';
 import { QUALITY, type QualitySettings } from './quality';
 import { whenSettled } from './ready';
@@ -319,7 +319,7 @@ export function createDioramaStage(
       // The scape wants the hour, and the hour is `lamps` in the light the staging asks for; the
       // grade tints light and does not touch it, so the ungraded light is the honest input.
       return {
-        layers: heard(scapeFor(event.place, event.scape), lightAt(event.light, to)),
+        layers: heard(scapeAt(event.place, event.scape, to), lightAt(event.light, to)),
         cues: cuesBetween(event.sound, walkers, from, to, eventSeconds, (a, h) => (GAIT_PACE[a] ?? 0) * h),
       };
     },

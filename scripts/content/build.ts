@@ -14,7 +14,7 @@ import {
   EXTRA_DAYS, LANGS, LIGHT_PRESETS, LINK_TYPES, PRECISIONS, SEASONS, STATUSES,
   type Age, type Arc, type ArcDetail, type AtReason, type Beat, type Character, type ContentIndex, type EventDetail, type EventLink,
   type Family, type House,
-  AUTHORED_CUES, KIT_PART, TRACK_ACTIONS, type CameraKey, type CoverKey, type KitKey, type EventScript, type EventSummary, type Journey, type Keyframe, type Lang, type LaneEntry, type LightKey, type LightPreset, type LinkType, type LocalizedText, type SoundKey,
+  AUTHORED_CUES, KIT_PART, TRACK_ACTIONS, type CameraKey, type CoverKey, type KitKey, type EventScript, type EventSummary, type Journey, type Keyframe, type Lang, type LaneEntry, type LightKey, type ScapeKey, type LightPreset, type LinkType, type LocalizedText, type SoundKey,
   MAP_IDS, type MapGeography, type MapId, type PlacePoint,
   type NarrationAudio, type NarrationSegment, type Narrator, type NarratorVoice, type Place, type Precision, type Span, type StageKind,
   type Status, type StoryDate, type Track, type When,
@@ -938,10 +938,27 @@ export function buildContent(contentDir: string): BuildResult {
       if (typeof s.grade !== 'string' || !(s.grade in GRADES)) R.error(sf, `grade: one of ${Object.keys(GRADES).join(', ')}`);
       else grade = s.grade;
     }
-    let scape: string | undefined;
+    let scape: EventDetail['scape'];
     if (s.scape !== undefined) {
-      if (typeof s.scape !== 'string' || !Object.hasOwn(SCAPES, s.scape)) R.error(sf, `scape: one of ${Object.keys(SCAPES).join(', ')}`);
-      else scape = s.scape;
+      const known = (v: unknown): v is string => typeof v === 'string' && Object.hasOwn(SCAPES, v);
+      const names = Object.keys(SCAPES).join(', ');
+      if (typeof s.scape === 'string') {
+        if (!known(s.scape)) R.error(sf, `scape: one of ${names}`);
+        else scape = s.scape;
+      } else if (!Array.isArray(s.scape) || !s.scape.length) R.error(sf, 'scape: a name, or a list of { t, scape }');
+      else {
+        const list: ScapeKey[] = [];
+        let st = -1;
+        s.scape.forEach((k, i) => {
+          if (!isObj(k) || typeof k.t !== 'number' || k.t < 0 || k.t > 1) { R.error(sf, `scape[${i}]: needs a time t, 0–1`); return; }
+          keys(sf, k, ['t', 'scape'], `scape[${i}]`);
+          if (!known(k.scape)) { R.error(sf, `scape[${i}].scape: one of ${names}`); return; }
+          if (k.t < st) R.error(sf, `scape[${i}]: t must rise`);
+          st = k.t;
+          list.push({ t: k.t, scape: k.scape });
+        });
+        scape = list;
+      }
     }
     let light: LightKey[] | undefined;
     if (s.light !== undefined) {
