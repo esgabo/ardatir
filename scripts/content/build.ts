@@ -23,7 +23,7 @@ import {
 import { narrationHash, passageHash, TEXT_HASH } from '../narration/text.ts';
 import type { Lexicon } from '../narration/pronounce.ts';
 import { pronounceProblem } from '../../src/data/pronounce.ts';
-import { aloftDismounts, crowding, flownFight } from '../../src/timeline.ts';
+import { aloftDismounts, crowded, flownFight } from '../../src/timeline.ts';
 import { factionsInArcs, readArcs, resolveArcTellings, type ArcContext } from './arcs.ts';
 import { battlesByFaction, factionsInArmies, readArmies, readFactions, readSides } from './factions.ts';
 import { deriveFamily, FAMILY_KEYS, type LifeDeclaration, readFamily, readLifeEvents, standsInParentage } from './kin.ts';
@@ -916,15 +916,14 @@ export function buildContent(contentDir: string): BuildResult {
     // at render time (that would make a figure's place depend on the others instead of on `t`),
     // so the staging is where it gets fixed. See src/timeline.ts `crowding`.
     // Two figures brushing as they pass is not worth a line; two standing in each other, or one
-    // walking through the middle of another, is. Only the five worst, so one crowded scene can't
-    // bury the rest of the build.
-    const crowded = crowding(tracks, (id) => charScale.get(id) ?? 1, CROWDING_STEPS, false, undefined, beasts)
-      .filter((c) => c.still || c.gap < c.needs * 0.5);
-    for (const c of crowded.slice(0, 5)) {
+    // walking through the middle of another, is. Only five, the standing ones first, so one crowded
+    // scene can't bury the rest of the build.
+    const overlaps = crowded(tracks, (id) => charScale.get(id) ?? 1, CROWDING_STEPS, undefined, beasts);
+    for (const c of overlaps.slice(0, 5)) {
       const how = c.still ? 'stand inside each other' : 'walk through each other';
       R.warn(sf, `${c.a} and ${c.b} ${how} at t = ${c.t} (${c.gap} apart, needs ${c.needs}); move a keyframe, or stand one of them on something with "y"`);
     }
-    if (crowded.length > 5) R.warn(sf, `and ${crowded.length - 5} more pairs of figures overlapping`);
+    if (overlaps.length > 5) R.warn(sf, `and ${overlaps.length - 5} more overlaps between pairs of figures overlapping`);
 
     const kindOf = new Map(factions.map((x) => [x.id, x.kind]));
     const armies = readArmies(FC, sf, s.armies, r.summary, factionIds, kindOf);
