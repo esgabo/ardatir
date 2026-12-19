@@ -89,6 +89,8 @@ export interface Drop {
  */
 const HEIGHT = 3.5;
 const LOWEST = 0.5;
+/** Half the tile's mesh: rain past it falls on the air beside the tile (#382, review of PR 496). */
+const HALF = 7;
 
 /** Where `count` streaks land, spread over the rain patches and clear of the dry ones: the same every time. */
 export function rainDrops(storm: Storm, count: number): Drop[] {
@@ -107,7 +109,7 @@ export function rainDrops(storm: Storm, count: number): Drop[] {
   // Rain that is all under cover lands nowhere: stop trying after a while rather than for ever.
   for (let i = 0; out.length < count && i < 100 * count; i++) {
     const x = west + (east - west) * rnd(i, 11), z = north + (south - north) * rnd(i, 12);
-    if (!rain.some((p) => inside(p, x, z)) || covered(x, z)) continue;
+    if (Math.abs(x) > HALF || Math.abs(z) > HALF || !rain.some((p) => inside(p, x, z)) || covered(x, z)) continue;
     const top = room(x, z);
     if (top >= LOWEST) out.push({ x, z, phase: rnd(i, 13), top });
   }
