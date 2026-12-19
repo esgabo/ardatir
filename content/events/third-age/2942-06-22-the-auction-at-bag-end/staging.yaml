@@ -21,6 +21,9 @@
 #   Props: furniture, boxes, spoons, the notice, the sword. Kit: Bag End for the auction (#282).
 stage: diorama
 duration: 64
+# Bag End on the day of the auction (scripts/models/blender/shire.py -- --auction, #282): the party's
+# tile with the door standing open and the lots out on the lawn. Part `sink-spoons` carries the spoons.
+set: kits/shire/bag-end-auction.glb
 narration:
   hill: 0
   auction: 0.19

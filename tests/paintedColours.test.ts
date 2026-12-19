@@ -26,6 +26,7 @@
 //   * the Dale camp's ground, ruins and tents, Thorin's tent cover and pallet (#281): the Front Gate's
 //     valley again, so they are the colours their script states (its earth sides are in the old tone).
 //   * Gollum's two moored boats: they swap with `gollum-boat.glb`, so they are the model's own hull colours.
+//   * the auction's silver spoons (#282): silver on a dark cloth, new, so the colours their script states.
 import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
@@ -96,6 +97,14 @@ const BEFORE_410: Record<string, Record<string, Rgb>> = {
     'cover-hill': [0.0439, 0.1311, 0.0080],
     hill: [0.0645, 0.0329, 0.0063],
     plinth: [0.0842, 0.0339, 0.0116],
+    terrain: [0.0603, 0.1365, 0.0081],
+  },
+  // the day of the auction (#282): the party's ground, Hill and lid, and the spoons at their stated colours
+  'assets/kits/shire/bag-end-auction.glb': {
+    'cover-hill': [0.0439, 0.1311, 0.0080],
+    hill: [0.0645, 0.0329, 0.0063],
+    plinth: [0.0842, 0.0339, 0.0116],
+    'sink-spoons': [0.6412, 0.6784, 0.7280],
     terrain: [0.0603, 0.1365, 0.0081],
   },
   'assets/kits/beorn/beorns-house.glb': {
