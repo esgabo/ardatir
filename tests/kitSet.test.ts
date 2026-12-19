@@ -21,8 +21,7 @@ vi.mock('../src/scene/models', async (original) => {
     loadModel: (url: string) => {
       // The fixture kit, or the shipped Bag End: a kit with a hearth and no parts.
       const file = url.endsWith('bag-end.glb') ? '../assets/kits/shire/bag-end.glb'
-        : url.endsWith('lake-town.glb') ? '../assets/kits/lake-town/lake-town.glb'
-          : url.endsWith('trolls-camp.glb') ? '../assets/kits/trollshaws/trolls-camp.glb' : 'fixtures/kits/burning-test.glb';
+        : url.endsWith('lake-town.glb') ? '../assets/kits/lake-town/lake-town.glb' : 'fixtures/kits/burning-test.glb';
       let kit = kits.get(file);
       if (!kit) {
         const b = fs.readFileSync(path.join(import.meta.dirname, file));
@@ -160,26 +159,6 @@ describe('a set with a hearth and no parts', () => {
     const expected = fireAt(LIGHTS.firelight, at('fx-fire').distanceTo(at('fx-fire-reach')));
     expect(fire.intensity).toBeCloseTo(expected.intensity * 0.8, 6); // the flicker at ambient 0
     expect(fire.distance).toBeCloseTo(expected.reach, 6);
-  });
-});
-
-describe('a hearth on a part that sinks', () => {
-  // The trolls' fire (#307): burning in Roast Mutton, gone a year on, its light with it.
-  it('lights as any hearth while it stands, and goes out with it', async () => {
-    const s = await loadSet('trolls-camp.glb');
-    const run = (gone: number) => s.update(LIGHTS.day, 0, [], {}, parts({ 'sink-fire': gone }));
-    run(0);
-    const [fire, ...more] = fires(s.object);
-    expect(more).toEqual([]);
-    expect(fire.intensity).toBeCloseTo(fireAt(LIGHTS.day).intensity * 0.8, 6); // the flicker at ambient 0
-    run(0.75);                                           // half faded (sinkFade)
-    expect(fire.intensity).toBeCloseTo(fireAt(LIGHTS.day).intensity * 0.4, 6);
-    run(1);
-    expect(fire.intensity).toBe(0);
-    // Still on screen, so no material is compiled again.
-    expect(shown(fire)).toBe(true);
-    run(0);
-    expect(fire.intensity).toBeGreaterThan(0);
   });
 });
 

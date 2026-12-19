@@ -1,6 +1,6 @@
 """Gandalf the Grey, as The Hobbit first shows him: built, rigged, animated and exported.
 
-    blender --background --python scripts/models/blender/gandalf.py -- [--out out/models/gandalf.glb] [--sword | --blaze | --spade | --bag | --sling]
+    blender --background --python scripts/models/blender/gandalf.py -- [--out out/models/gandalf.glb] [--sword | --blaze | --spade | --bag | --reach | --sling]
 
 Writes the source `assets/characters/gandalf/gandalf.blend` and the raw export (default
 `out/models/gandalf.glb`); `npm run model:pack` then compresses it into assets/ (docs/MODELS.md).
@@ -351,7 +351,8 @@ def main():
     wounded = '--sling' in args     # his left arm in a sling, after the battle (#305)
     spade = '--spade' in args       # his staff put by, a spade in both hands (#307)
     bag = '--bag' in args           # a sack of gold hanging from his free hand (#307)
-    name = ('gandalf-sling' if wounded else 'gandalf-spade' if spade else 'gandalf-bag' if bag else
+    reach = '--reach' in args       # the same with the hand still empty: he stoops for it, to a hobbit
+    name = ('gandalf-sling' if wounded else 'gandalf-spade' if spade else 'gandalf-bag' if bag else 'gandalf-reach' if reach else
             'gandalf-hooded' if hooded else 'gandalf-cloaked' if cloaked else
             'gandalf-glamdring-blazing' if blaze else 'gandalf-glamdring' if sword else 'gandalf')
     out = Path(args[args.index('--out') + 1]) if '--out' in args else ROOT / 'out' / 'models' / f'{name}.glb'
@@ -362,6 +363,7 @@ def main():
     j = carried.casket_joints(J) if hooded else carried.joints(J) if sword or spade or bag else J
     bones = (carried.casket_bones(rig.BONES) if hooded else
              carried.bones(rig.BONES) if sword or spade or bag else rig.BONES)
+    stooped = 'hide'                # the clip in which `--bag` and `--reach` hold the same long reach
     arm = base.build_armature('gandalf', j, bones)
     held = (carried.casket(j) if hooded else
             carried.sword(j, 1.0, scale=1.1, blaze=blaze) if sword else sling_parts() if wounded else
@@ -387,11 +389,14 @@ def main():
         held_still = carried.clips(table, lambda fn: carried.spaded(fn, j, bones, 0.42, 1.0, 30, 0.34), carried.SPADE_CLIPS)
         held_still['fight'] = (carried.DIG_SECONDS, carried.digging(table['idle'][1], j, bones, dug, 0.34))
         table = held_still
-    if bag:                         # reached out and low to take it, at his side as he goes
-        def one(forward, up, lean=0):
-            return lambda fn: carried.bagging(fn, j, bones, {'L': (0.1, forward, up)}, ('prop',), lean)
-        table = {**carried.clips(table, one(0.82, -0.56, 22), ('idle', 'talk')),
-                 **carried.clips(table, one(0.16, -0.86), ('walk',))}
+    if bag or reach:                # his own poses but one, the sack only hanging from his free
+        held_bones = ('prop',) if bag else ()   # hand: the swaps between these three move nothing
+
+        def sacked(fn, hands=None):
+            return carried.bagging(fn, j, bones, hands or {}, held_bones)
+        table = carried.clips(table, sacked, ('idle', 'walk', 'talk'))
+        table[stooped] = (rig.clips(HEIGHT, J)[stooped][0],   # down and out to what a hobbit holds up
+                          sacked(rig.clips(HEIGHT, J)[stooped][1], {'L': carried.TAKING}))
     if hooded:                      # shut at his waist as he comes; raised and open as he speaks
         def offered(forward, up):
             return lambda fn: carried.holding(fn, j, bones, carried.CASKET_WIDTH, forward, up)
@@ -401,7 +406,7 @@ def main():
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
     print(f'{name}: {tris} triangles, {len(arm.data.bones)} bones, clips: '
           + ', '.join(f'{n} ({f} frames)' for n, f in made))
-    if not (sword or hooded or cloaked or wounded or spade or bag):   # the variant's source is this script
+    if not (sword or hooded or cloaked or wounded or spade or bag or reach):   # the variant's source is this script
         bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
     base.export_glb(out, [arm, mesh])
     print(f'wrote {out}')

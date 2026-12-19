@@ -27,8 +27,9 @@
 //     valley again, so they are the colours their script states (its earth sides are in the old tone).
 //   * Gollum's two moored boats: they swap with `gollum-boat.glb`, so they are the model's own hull colours.
 //   * the auction's silver spoons (#282): silver on a dark cloth, new, so the colours their script states.
-//   * the trolls' camp's hiding place (#307): stones, pit, gold and spades beside flat stone and the
-//     figures' own spades and sacks, so they are the colours their script states.
+//   * the trolls' camp's hiding place (#307, `trolls-camp-return.glb`): stones, pit, gold and spades
+//     beside flat stone and the figures' own spades and sacks, so they are the colours their script
+//     states (the clearing round them is *Roast Mutton*'s, in the old tone).
 import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
@@ -224,11 +225,16 @@ const BEFORE_410: Record<string, Record<string, Rgb>> = {
   'assets/kits/trollshaws/trolls-camp.glb': {
     crag: [0.0522, 0.0406, 0.0275],
     plinth: [0.0801, 0.0331, 0.0121],
-    'sink-cache-gold': [0.6875, 0.3981, 0.0395],
+    terrain: [0.0619, 0.0336, 0.0097],
+  },
+  'assets/kits/trollshaws/trolls-camp-return.glb': {
+    crag: [0.0525, 0.0409, 0.0277],
+    plinth: [0.0800, 0.0333, 0.0123],
+    'sink-cache-gold': [0.8634, 0.5907, 0.1762],
     'sink-cache-pit': [0.1867, 0.1581, 0.1269],
     'sink-cache-spades': [0.1988, 0.1412, 0.1130],
     'sink-cache-stones': [0.2887, 0.2652, 0.2247],
-    terrain: [0.0619, 0.0336, 0.0097],
+    terrain: [0.0620, 0.0336, 0.0097],
   },
 };
 

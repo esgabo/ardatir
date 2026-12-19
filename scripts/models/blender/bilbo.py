@@ -579,14 +579,15 @@ def variant_clips(table, joints, bones):
         return {'idle': (3.2, pose_kneel), 'talk': (2.4, pose_kneel_talk), 'hide': (3.0, pose_kneel_bowed),
                 'walk': (table['walk'][0], pose_weep_walk), 'sit': (3.6, pose_weep)}
     if HOLDS == 'two-bags':
-        # both held out before him; low at his sides as he walks; down at the pit as he lifts them
+        # both held out before him, and higher as he offers them up to a wizard; low at his sides as
+        # he walks; down at the pit, resting on the earth, as he takes them up
         def both(clip, fn):
-            at = {'walk': (0.12, 0.22, -0.82), 'hide': (0.1, 0.72, -0.66)}.get(clip, (0.34, 0.8, -0.24))
+            at = {'walk': (0.12, 0.22, -0.82), 'hide': (0.1, 0.55, -0.84), 'talk': carried.OFFERED}.get(clip, (0.34, 0.8, -0.24))
             return carried.bagging(fn, joints, bones, {'L': at, 'R': at}, ('prop', 'prop2'))
         table = {c: (table[c][0], both(c, table[c][1])) for c in carried.TWO_BAG_CLIPS}
     elif HOLDS == 'bag':
         def one(clip, fn):
-            at = (0.12, 0.22, -0.82) if clip == 'walk' else (0.14, 0.74, -0.32)
+            at = {'walk': (0.12, 0.22, -0.82), 'talk': carried.OFFERED}.get(clip, (0.14, 0.74, -0.32))
             return carried.bagging(fn, joints, bones, {'L': at}, ('prop',))
         table = {c: (table[c][0], one(c, table[c][1])) for c in carried.BAG_CLIPS}
     elif HOLDS == 'spade':

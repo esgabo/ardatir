@@ -19,7 +19,7 @@ import { lightAt, LIGHTS } from '../src/scene/lighting.ts';
 import { clipLayers, layerTime } from '../src/scene/modelClips.ts';
 import { parseModel, type Model } from '../src/scene/models.ts';
 import { lyingMix } from '../src/scene/sleep.ts';
-import { facingAt, headingAt, modelAt, onTile, poseHeight, samplePose, strideSeconds } from '../src/timeline.ts';
+import { actionMix, facingAt, headingAt, modelAt, onTile, poseHeight, samplePose, strideSeconds } from '../src/timeline.ts';
 import { faces, loadCharacter, posedBy, type Vertex } from './helpers/model.ts';
 import { everyClock, expectInFrame, expectNoCrowding, expectOnPhone, expectReadable, oldTakeClock } from './helpers/scene.ts';
 
@@ -48,7 +48,8 @@ const usual = (id: string) => track(id).model ?? built.index.characters.find((c)
 const wears = (id: string, t: number) => modelAt(track(id), t) ?? usual(id);
 const named = (id: string, t: number) => path.basename(wears(id, t), '.glb');
 const beast = (id: string) => scene.beasts!.find((b) => b.id === id) as Beast;
-const beastTrack = (id: string): Track => ({ characterId: id, keyframes: beast(id).keyframes });
+const beastTrack = (id: string): Track => ({ characterId: id, keyframes: beast(id).keyframes, becomes: beast(id).becomes });
+const ponyWears = (id: string, t: number) => modelAt(beastTrack(id), t) ?? beast(id).model;
 const pony = (id: string, t: number) => samplePose(beastTrack(id), t);
 const apart = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 const sunk = (part: string, t: number, e = scene) => kitAt(e.kit, t).get(part) ?? 0;
@@ -99,6 +100,8 @@ const told = (clock: EventClock, lang: Lang, id: string, words: string) => {
 };
 
 let tile: THREE.Group;
+/** The clearing as Roast Mutton has it, the night before this scene's year. */
+let then: THREE.Group;
 const ground = (x: number, z: number) => groundHeight(tile, x, z);
 const under = (o: THREE.Object3D, name: string): boolean => o.name === name || (!!o.parent && under(o.parent, name));
 const sinkOf = (o: THREE.Object3D | null): string | undefined => (o && (o.name.startsWith('sink-') ? o.name : sinkOf(o.parent))) ?? undefined;
@@ -112,10 +115,16 @@ const bytesOf = (file: string) => {
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
 };
 
+const loadTile = async (set: string) => {
+  const group = new THREE.Group();
+  group.add((await parseModel(bytesOf(path.join('assets', set.replace(/^data\/models\//, ''))))).scene);
+  group.updateMatrixWorld(true);
+  return group;
+};
+
 beforeAll(async () => {
-  tile = new THREE.Group();
-  tile.add((await parseModel(bytesOf('assets/kits/trollshaws/trolls-camp.glb'))).scene);
-  tile.updateMatrixWorld(true);
+  tile = await loadTile(scene.set!);
+  then = await loadTile(mutton.set!);
   tile.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (mesh.isMesh && !['terrain', 'walk', 'plinth', 'door-cave'].some((n) => under(o, n))) solid.push(mesh);
@@ -124,10 +133,19 @@ beforeAll(async () => {
     const models = [usual(k.characterId), ...(k.becomes ?? []).map((b) => b.model)].filter((m): m is string => !!m);
     for (const m of models) if (!figures.has(m)) figures.set(m, await loadCharacter(fileOf(m)[1]!, fileOf(m)[2]!));
   }
-  for (const b of scene.beasts ?? []) ponyModels.set(b.id, await parseModel(bytesOf(path.join('assets', b.model.replace(/^data\/models\//, '')))));
+  for (const b of scene.beasts ?? []) {
+    for (const src of [b.model, ...(b.becomes ?? []).flatMap((v) => v.model ?? [])]) {
+      ponyModels.set(src, await parseModel(bytesOf(path.join('assets', src.replace(/^data\/models\//, '')))));
+    }
+  }
 });
 
 interface Drawn { all: Vertex[]; mesh: THREE.Mesh }
+/** The vertices, and the mesh made of them only when a ray asks for it: most tests never do. */
+const asDrawn = (all: Vertex[], model: Model): Drawn => {
+  let mesh: THREE.Mesh | undefined;
+  return { all, get mesh() { return mesh ??= meshOf(all, faces(model).flat()); } };
+};
 const meshOf = (all: Vertex[], index: number[]): THREE.Mesh => {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(all.flatMap((v) => v.p.toArray()), 3));
@@ -147,22 +165,23 @@ const posed = (model: Model, key: string, clip: string | undefined, f: number) =
   return had;
 };
 /** A named figure as the site draws it at t on a clock of `seconds`: its heaviest clip, at its own time. */
-function drawn(id: string, t: number, seconds = scene.durationSeconds): Drawn {
-  const pose = at(id, t), file = wears(id, t), model = figures.get(file)!;
+function drawn(id: string, t: number, seconds = scene.durationSeconds, file = wears(id, t), only?: string): Drawn {
+  const pose = at(id, t), model = figures.get(file)!;
   const layers = clipLayers(lyingMix(track(id), t, seconds), seconds, t, strideSeconds(track(id), t, seconds, () => 1));
   const layer = layers.reduce((a, b) => (b.w > a.w ? b : a));
   const clip = model.clips.find((c) => c.name === layer.action) ?? model.clips.find((c) => c.name === 'idle')!;
   const f = ((layerTime(layer, clip.duration) / clip.duration) % 1 + 1) % 1;
-  const all = placed(posed(model, file, clip.name, Math.min(f, 0.999)).all, FIGURE_HEIGHT * scaleOf(id),
+  const shape = posed(model, file, clip.name, Math.min(f, 0.999)).all;   // `only`: one bone's, to place no more than is read
+  const all = placed(only ? shape.filter((v) => v.bone === only) : shape, FIGURE_HEIGHT * scaleOf(id),
     facingAt(track(id), t, seconds).heading, new THREE.Vector3(pose.x, poseHeight(pose, ground), pose.z));
-  return { all, mesh: meshOf(all, faces(model).flat()) };
+  return asDrawn(all, model);
 }
 /** A pony as the site draws it standing at t. */
 function drawnPony(id: string, t: number): Drawn {
-  const pose = pony(id, t), model = ponyModels.get(id)!;
-  const all = placed(posed(model, beast(id).model, 'idle', 0).all, BEAST_HEIGHT * (beast(id).scale ?? 1),
+  const pose = pony(id, t), model = ponyModels.get(ponyWears(id, t))!;
+  const all = placed(posed(model, ponyWears(id, t), 'idle', 0).all, BEAST_HEIGHT * (beast(id).scale ?? 1),
     headingAt(beastTrack(id), t, scene.durationSeconds), new THREE.Vector3(pose.x, poseHeight(pose, ground), pose.z));
-  return { all, mesh: meshOf(all, faces(model).flat()) };
+  return asDrawn(all, model);
 }
 
 // The diorama looks from the south-east, about 35 degrees down (dioramaStage.ts).
@@ -183,8 +202,40 @@ function seen(id: string, t: number): number {
   return upper.filter((v) => !hidden(v.p, others)).length / upper.length;
 }
 
-/** The vertices of what a figure holds: whatever hangs on its `prop` bone. */
-const held = (d: Drawn) => d.all.filter((v) => v.bone === 'prop');
+/** The vertices of what a figure holds: whatever hangs on its `prop` bone (`prop2`: in the other hand). */
+const held = (d: Drawn, bone = 'prop') => d.all.filter((v) => v.bone === bone);
+/** How far the worst of `a` is from anything in `b`. */
+const astray = (a: Vertex[] | THREE.Vector3[], b: Vertex[] | THREE.Vector3[]) => {
+  const points = (vs: (Vertex | THREE.Vector3)[]) => vs.map((v) => (v instanceof THREE.Vector3 ? v : v.p));
+  const to = points(b);
+  expect(a.length, 'something to measure from').toBeGreaterThan(0);
+  expect(to.length, 'something to measure to').toBeGreaterThan(0);
+  // A point stops looking once it has found something nearer than the worst so far: it cannot be
+  // the worst. Same answer, without an array of every distance for every vertex.
+  let worst = 0;
+  for (const p of points(a)) {
+    let near = Infinity;
+    for (const q of to) {
+      near = Math.min(near, p.distanceToSquared(q));
+      if (near <= worst) break;
+    }
+    worst = Math.max(worst, near);
+  }
+  return Math.sqrt(worst);
+};
+/** A kit part's vertices where they are on the tile. */
+const partPoints = (name: string) => {
+  const part = tile.getObjectByName(name);
+  expect(part, name).toBeDefined();
+  const out: THREE.Vector3[] = [];
+  part!.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const at = mesh.geometry.getAttribute('position');
+    for (let i = 0; i < at.count; i++) out.push(new THREE.Vector3().fromBufferAttribute(at, i).applyMatrix4(mesh.matrixWorld));
+  });
+  return out;
+};
 const gap = (a: Vertex[], b: Vertex[]) => {
   expect(a.length, 'something to measure from').toBeGreaterThan(0);
   expect(b.length, 'something to measure to').toBeGreaterThan(0);
@@ -208,10 +259,30 @@ describe('the order of the scene', () => {
     }
   });
 
-  it('their old fire is cold, and Roast Mutton still has its own', () => {
-    for (const t of [0, 0.5, 1]) expect(sunk('sink-fire', t)).toBe(1);
-    for (const t of [0, 0.5, 1]) expect(sunk('sink-fire', t, mutton), 'Roast Mutton keeps its fire').toBe(0);
-    for (const part of CACHE_PARTS) for (const t of [0, 0.5, 1]) expect(sunk(part, t, mutton), `${part} in Roast Mutton`).toBe(1);
+  it('their old fire is cold: the same clearing with no flame, smoke or supper, and Roast Mutton untouched', () => {
+    expect(path.basename(scene.set!)).toBe('trolls-camp-return.glb');
+    expect(path.basename(mutton.set!)).toBe('trolls-camp.glb');
+    expect(mutton.kit ?? [], 'Roast Mutton keys nothing').toEqual([]);
+    const names = (root: THREE.Object3D) => {
+      const out: string[] = [];
+      root.traverse((o) => { out.push(o.name, ...[(o as THREE.Mesh).material ?? []].flat().map((m) => m.name)); });
+      return out;
+    };
+    const cold = names(tile);
+    expect(cold.filter((n) => /^(fx-fire$|fx-smoke|glow-fire)/.test(n))).toEqual([]);
+    expect(names(then).filter((n) => n.startsWith('sink-cache')), 'no hiding place the night before').toEqual([]);
+    for (const part of CACHE_PARTS) expect(cold, part).toContain(part);
+    for (const name of ['terrain', 'walk', 'plinth', 'door-cave', 'crag']) {
+      const shape = (root: THREE.Object3D) => {
+        const o = root.getObjectByName(name);
+        expect(o, name).toBeDefined();
+        const box = new THREE.Box3().setFromObject(o!);
+        let count = 0;
+        o!.traverse((m) => { count += (m as THREE.Mesh).geometry?.getAttribute('position').count ?? 0; });
+        return [count, ...box.min.toArray(), ...box.max.toArray()].map((n) => Math.round(n * 1000));
+      };
+      expect(shape(tile), name).toEqual(shape(then));
+    }
   });
 
   it('a dry May day throughout', () => {
@@ -293,14 +364,16 @@ describe('the order of the scene', () => {
     expect(named('bilbo', half)).toBe('bilbo-bag');
     expect(takes('gandalf', 'gandalf-bag'), 'in the one instant').toBe(half);
     expect(half - lifted, 'held out long enough to be seen').toBeGreaterThan(0.04);
+    expect(offLook('bilbo', lifted, CACHE), 'facing the pit as he lifts').toBeLessThan(25);
     for (const t of [half - 0.01, half]) {
       expect(at('bilbo', t).moving).toBe(false);
       expect(offLook('bilbo', t, at('gandalf', t)), 'Bilbo offers it to him').toBeLessThan(20);
       expect(offLook('gandalf', t, at('bilbo', t)), 'and he is facing Bilbo').toBeLessThan(20);
     }
     for (const id of PAIR) expect(takes(id, `${id}-spade`), id).toBeLessThan(puts(id, `${id}-spade`));
-    expect(puts('gandalf', 'gandalf-spade'), 'the spades are laid down').toBe(first((t) => sunk('sink-cache-spades', t) === 0));
-    expect(puts('bilbo', 'bilbo-spade')).toBe(lifted);
+    const down = first((t) => sunk('sink-cache-spades', t) === 0);
+    expect(puts('gandalf', 'gandalf-spade'), 'the spades are laid down').toBe(down);
+    expect(puts('bilbo', 'bilbo-spade')).toBe(down);
   });
 
   it('on: the bags go on the ponies, the two mount, and all ride on westward', () => {
@@ -362,6 +435,10 @@ describe('what is in their hands is held, and what stands does not float', () =>
       }
     });
 
+  it('the sack goes on the pony each rides home, and the baggage pony keeps only its chests', () => {
+    expect(beast('pony-baggage').becomes).toBeUndefined();
+  });
+
   it.each([['bilbo', 'bilbo-two-bags', 'prop'], ['bilbo', 'bilbo-two-bags', 'prop2'], ['bilbo', 'bilbo-bag', 'prop'],
     ['gandalf', 'gandalf-bag', 'prop']])('the sack %s holds as %s (%s) is full, not a flat cut-out', (who, file, bone) => {
     const model = figures.get(`data/models/characters/${who}/${file}.glb`)!;
@@ -380,11 +457,108 @@ describe('what is in their hands is held, and what stands does not float', () =>
     expect(gap(held(before), held(taken))).toBeLessThan(0.12);
   });
 
-  it.each(PAIR)('%s puts the bag to a pony’s pack before it leaves their hands', (id) => {
+  const loads = () => first((t) => named('bilbo', t) === 'bilbo-two-bags');
+
+  it('Bilbo lays the spade by and is right down at the pit before the gold changes hands, on every clock', () => {
+    const lift = loads(), before = lift - 0.0005;
+    expect(puts('bilbo', 'bilbo-spade'), 'the spade is out of his hands first').toBeLessThan(lift - 0.015);
+    expect(named('bilbo', before)).toBe('bilbo-travel');
+    for (const [name, seconds] of everyClock(scene)) {
+      for (const t of [before, lift]) {
+        expect(actionMix(track('bilbo'), t, seconds), `${name} at ${t}`).toEqual({ action: 'hide', w: 1 });
+      }
+    }
+    const head = (t: number) => Math.max(...drawn('bilbo', t).all.map((v) => v.p.y)) - ground(at('bilbo', t).x, at('bilbo', t).z);
+    expect(head(before), 'crouched').toBeLessThan(0.82 * head(0.19));
+    expect(head(lift)).toBeLessThan(0.82 * head(0.19));
+  });
+
+  it('what he lifts is what lay in the pit: the two sacks, where they lay', () => {
+    const lift = loads();
+    expect(sunk('sink-cache-gold', lift - 0.0005), 'there till he has them').toBe(0);
+    expect(sunk('sink-cache-gold', lift)).toBe(1);
+    const pit = partPoints('sink-cache-gold');
+    const hands = drawn('bilbo', lift);
+    const sacks = [...held(hands), ...held(hands, 'prop2')];
+    expect(astray(sacks, pit), 'every bit of what he holds was in the pit').toBeLessThan(0.05);
+    expect(astray(pit, sacks), 'and nothing else was, to vanish').toBeLessThan(0.05);
+    // they lie on the turned earth, not on the air
+    for (const half of [held(hands), held(hands, 'prop2')]) {
+      const low = half.reduce((a, b) => (b.p.y < a.p.y ? b : a)).p;
+      expect(low.y - ground(low.x, low.z)).toBeLessThan(0.035);
+      expect(apart(low, CACHE), 'in the pit').toBeLessThan(0.45);
+    }
+    // and he rises with them
+    const up = drawn('bilbo', lift + 0.035);
+    expect(Math.min(...held(up).map((v) => v.p.y)) - Math.min(...held(hands).map((v) => v.p.y))).toBeGreaterThan(0.15);
+  });
+
+  /** Each figure's body, apart from what is in its hands. */
+  const body = (d: Drawn) => d.all.filter((v) => !v.bone.startsWith('prop'));
+
+  it('Gandalf does not jump into another pose as the sack comes into his hand or leaves it', () => {
+    const swaps = track('gandalf').becomes!.map((b) => b.t).filter((t) => t > passage('share'));
+    expect(swaps.length).toBeGreaterThanOrEqual(2);
+    for (const t of [...swaps, takes('gandalf', 'gandalf-bag'), puts('gandalf', 'gandalf-bag')]) {
+      for (const [name, seconds] of everyClock(scene)) {
+        // the model he had and the one he has, at the same instant
+        const a = body(drawn('gandalf', t, seconds, wears('gandalf', t - 0.0005))), b = body(drawn('gandalf', t, seconds));
+        expect(wears('gandalf', t - 0.0005), `a swap at ${t}`).not.toBe(wears('gandalf', t));
+        expect(astray(a, b), `at ${t} (${name})`).toBeLessThan(0.04);
+        expect(astray(b, a), `at ${t} (${name})`).toBeLessThan(0.04);
+      }
+    }
+  });
+
+  it('Gandalf is seen to stoop for the sack before he has it, and to straighten with it', () => {
+    const half = takes('gandalf', 'gandalf-bag');
+    const head = (t: number) => Math.max(...drawn('gandalf', t).all.filter((v) => v.bone === 'head').map((v) => v.p.y))
+      - ground(at('gandalf', t).x, at('gandalf', t).z);
+    expect(head(half - 0.03) - head(half - 0.0005), 'down to him').toBeGreaterThan(0.06);
+    expect(head(half + 0.03) - head(half), 'and up again').toBeGreaterThan(0.06);
+  });
+
+  it('Bilbo keeps hold of the other sack where it was', () => {
+    const half = takes('gandalf', 'gandalf-bag');
+    const before = held(drawn('bilbo', half - 0.0005), 'prop2'), after = held(drawn('bilbo', half));
+    expect(astray(before, after)).toBeLessThan(0.05);
+    expect(astray(after, before)).toBeLessThan(0.05);
+  });
+
+  it.each([['gandalf', 'pony-gandalf'], ['bilbo', 'pony-bilbo']])('%s loads the sack onto %s, and it rides on there', (id, which) => {
     const loaded = puts(id, `${id}-bag`);
-    const which = id === 'gandalf' ? 'pony-gandalf' : 'pony-baggage';
     expect(pony(which, loaded).moving).toBe(false);
-    expect(gap(held(drawn(id, loaded - 0.0005)), drawnPony(which, loaded).all), `${id}'s bag at ${which}`).toBeLessThan(0.12);
+    const was = beast(which).model;
+    expect(ponyWears(which, loaded - 0.0005)).toBe(was);
+    for (const t of during(loaded, 1)) expect(path.basename(ponyWears(which, t), '.glb'), `at ${t}`).toBe(`${path.basename(was, '.glb')}-sack`);
+    // what the laden pony has that the other hasn't
+    const plain = posed(ponyModels.get(was)!, was, 'idle', 0).all;
+    const colours = new Set(plain.map((v) => v.color.getHexString()));
+    const sackOf = (t: number) => drawnPony(which, t).all.filter((v) => !colours.has(v.color.getHexString()));
+    const inHand = held(drawn(id, loaded - 0.0005));
+    expect(astray(inHand, sackOf(loaded)), 'it goes on the pony where it was held').toBeLessThan(0.08);
+    expect(astray(sackOf(loaded), inHand)).toBeLessThan(0.08);
+    const body = drawnPony(which, loaded).all.filter((v) => colours.has(v.color.getHexString()));
+    expect(gap(sackOf(loaded), body), 'it rests against the pony').toBeLessThan(0.04);
+    // and it is seen there as they ride away
+    const sack = sackOf(1);
+    const inWay: THREE.Object3D[] = [...solid.filter((m) => sunk(sinkOf(m) ?? '', 1) < 0.5),
+      ...scene.tracks.filter((k) => onTile(samplePose(k, 1))).map((k) => drawn(k.characterId, 1).mesh)];
+    expect(sack.filter((v) => !hidden(v.p, inWay)).length / sack.length).toBeGreaterThan(0.4);
+  });
+
+  it('William has one bird, and it sits back on his crown, clear of his brow', async () => {
+    const perched = async (id: string) => {
+      const stone = posedBy(await loadCharacter(id, `${id}-stone`), 'idle', 0);
+      const grey = new Set(stone.all.map((v) => v.color.getHexString()));
+      const birds = posedBy(figures.get(`data/models/characters/${id}/${id}-stone-birds.glb`)!, 'idle', 0).all.filter((v) => !grey.has(v.color.getHexString()));
+      return { birds, head: new THREE.Box3().setFromPoints(stone.all.filter((v) => v.bone === 'head').map((v) => v.p)) };
+    };
+    const william = await perched('william'), bert = await perched('bert');
+    expect(william.birds.length, 'as many as Bert’s one').toBe(bert.birds.length);
+    const middle = william.head.getCenter(new THREE.Vector3());
+    // a troll faces +z at rest
+    expect(Math.max(...william.birds.map((v) => v.p.z)), 'all of it behind his brow').toBeLessThan(middle.z + 0.02);
   });
 
   it('each stroke puts a spade into the hiding place, on every clock, with its thud', () => {
@@ -393,7 +567,7 @@ describe('what is in their hands is held, and what stands does not float', () =>
         for (const [name, seconds] of everyClock(scene)) {
           const moments = Array.from({ length: 81 }, (_, i) => s.from + ((s.to - s.from) * i) / 81);
           const tips = moments.map((t) => {
-            const blade = held(drawn(id, t, seconds));
+            const blade = held(drawn(id, t, seconds, wears(id, t), 'prop'));
             const low = blade.reduce((a, b) => (b.p.y < a.p.y ? b : a));
             return { t, low: low.p.y - ground(low.p.x, low.p.z), off: apart(low.p, CACHE) };
           });

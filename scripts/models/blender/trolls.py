@@ -48,7 +48,8 @@ TROLLS = {
 
 # (x, y) on the head, from its middle, and the way each bird looks (radians, 0 = the troll's front)
 BIRDS = {
-    'william': [(0.07, -0.02, 0.5), (-0.1, 0.07, -2.2)],
+    # one, back on the crown: two side by side across his bowed brow read as a pair of goggles
+    'william': [(0.02, 0.085, -1.4)],
     'bert': [(-0.02, 0.0, -0.6)],
     'tom': [(0.09, 0.04, 1.4), (-0.08, -0.05, -0.4)],
 }

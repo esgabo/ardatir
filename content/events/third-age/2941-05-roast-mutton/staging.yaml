@@ -36,12 +36,6 @@ stage: diorama
 duration: 48
 set: kits/trollshaws/trolls-camp.glb
 # A wet night in the hills lit by one great fire, and the sun that comes up over the eastern trees.
-# The hiding place The Troll Gold digs up a year on is not there yet (the same kit; #307).
-kit:
-  - { t: 0, part: sink-cache-stones, amount: 1 }
-  - { t: 0, part: sink-cache-pit, amount: 1 }
-  - { t: 0, part: sink-cache-gold, amount: 1 }
-  - { t: 0, part: sink-cache-spades, amount: 1 }
 light:
   - { t: 0, preset: night }
   - { t: 0.2, preset: firelight }
