@@ -82,16 +82,17 @@ function piece(g: THREE.BufferGeometry, part: number, finish: number, color = '#
   if (!out.getAttribute('normal')) out.computeVertexNormals();
   const n = out.getAttribute('position').count;
   const c = new THREE.Color(color), col = new Float32Array(n * 3), info = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { col.set(finish === TINT ? [1, 1, 1] : [c.r, c.g, c.b], i * 3); info.set([part, 0, finish], i * 3); }
+  // (A tinted piece's own colour shades the faction's: white leaves it as it is.)
+  for (let i = 0; i < n; i++) { col.set([c.r, c.g, c.b], i * 3); info.set([part, 0, finish], i * 3); }
   out.setAttribute('color', new THREE.BufferAttribute(col, 3));
   out.setAttribute('aInfo', new THREE.BufferAttribute(info, 3));
   return out;
 }
 
-/** A thin limb from `a` to `b`, thinner at `b`. */
-function limb(a: THREE.Vector3, b: THREE.Vector3, ra: number, rb: number): THREE.BufferGeometry {
+/** A thin limb from `a` to `b`, thinner at `b`; `open` leaves off ends nobody sees. */
+function limb(a: THREE.Vector3, b: THREE.Vector3, ra: number, rb: number, open = false): THREE.BufferGeometry {
   const along = b.clone().sub(a);
-  const g = new THREE.CylinderGeometry(rb, ra, along.length(), 3);
+  const g = new THREE.CylinderGeometry(rb, ra, along.length(), 3, 1, open);
   g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), along.normalize()));
   g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
   return g;
@@ -99,33 +100,92 @@ function limb(a: THREE.Vector3, b: THREE.Vector3, ra: number, rb: number): THREE
 
 const WOLF_HEIGHT = 0.34, EAGLE_HEIGHT = 0.2, SPIDER_HEIGHT = 0.2;
 
+/** A section of a body along +z: where it is, how high its middle, and its half-width and half-height. */
+type Ring = [z: number, y: number, w: number, h: number];
+
+/** A six-sided body through the sections, closed at both ends. */
+function loft(rings: Ring[]): THREE.BufferGeometry {
+  const at = ([z, y, w, h]: Ring, k: number): Vec => [w * Math.cos((k * Math.PI) / 3), y + h * Math.sin((k * Math.PI) / 3), z];
+  const out: Vec[] = [];
+  const first = rings[0]!, last = rings[rings.length - 1]!;
+  for (let k = 0; k < 6; k++) {
+    for (let i = 0; i + 1 < rings.length; i++) {
+      const a = rings[i]!, b = rings[i + 1]!;
+      out.push(at(a, k), at(a, k + 1), at(b, k + 1), at(a, k), at(b, k + 1), at(b, k));
+    }
+    out.push([0, first[1], first[0]], at(first, k + 1), at(first, k), [0, last[1], last[0]], at(last, k), at(last, k + 1));
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(out.flat(), 3));
+  return g;
+}
+
+/**
+ * A wolf: a deep chest and a tucked waist, a neck that carries the head high, pricked ears, a long
+ * muzzle and a brush of a tail, the coat shaded darker than its faction's colour so it stands off
+ * stony ground, paler under the chest and muzzle. (The first, a tapered tube on four sticks, read
+ * as a plank from the diorama.)
+ */
 function wolf(): CrowdBody {
   const h = WOLF_HEIGHT;
-  const torso = new THREE.CylinderGeometry(0.09, 0.115, 0.5, 5);
-  torso.rotateX(Math.PI / 2);
-  torso.translate(0, h * 0.7, 0);
-  const tail = new THREE.ConeGeometry(0.03, 0.2, 3);
-  tail.rotateX(-Math.PI / 2.6);
-  tail.translate(0, h * 0.78, -0.3);
-  const pivots: Vec[] = [[0, 0, 0], [0, h * 0.85, 0.22]];
-  const legs = ([[1, 1, WOLF_PARTS.fl], [-1, 1, WOLF_PARTS.fr], [1, -1, WOLF_PARTS.bl], [-1, -1, WOLF_PARTS.br]] as const).map(([sx, sz, part]) => {
-    pivots[part] = [sx * 0.05, h * 0.6, sz * 0.15];
-    const l = new THREE.CylinderGeometry(0.022, 0.018, h * 0.6, 3);
-    l.translate(sx * 0.05, h * 0.3, sz * 0.15);
-    return piece(l, part, TINT);
-  });
-  // The head: a snout cone with two ears, held up and forward.
-  const dark = '#4a4440';
-  const snout = new THREE.ConeGeometry(0.075, 0.22, 4);
-  snout.rotateX(Math.PI / 2);
-  snout.translate(0, h * 0.95, 0.33);
+  const BACK = '#aaaaaa', PALE = '#f0f0f0', DARK = '#2a2421';
+  /** A tinted part, paler where `pale` says. */
+  const coat = (g: THREE.BufferGeometry, part: number, pale: (x: number, y: number, z: number) => boolean = () => false) => {
+    const out = piece(g, part, TINT, BACK);
+    const p = out.getAttribute('position'), c = out.getAttribute('color'), light = new THREE.Color(PALE);
+    for (let i = 0; i < p.count; i++) if (pale(p.getX(i), p.getY(i), p.getZ(i))) c.setXYZ(i, light.r, light.g, light.b);
+    return out;
+  };
+  const { body, head } = WOLF_PARTS;
+  const tail = loft([[-0.48, 0.155, 0.004, 0.004], [-0.42, 0.17, 0.028, 0.03], [-0.33, 0.205, 0.042, 0.046],
+    [-0.25, 0.24, 0.026, 0.028], [-0.19, 0.25, 0.022, 0.024]]);
+  const trunk = loft([[-0.2, 0.245, 0.03, 0.045], [-0.15, 0.24, 0.068, 0.07], [-0.03, 0.253, 0.046, 0.05],
+    [0.09, 0.235, 0.088, 0.096], [0.17, 0.25, 0.055, 0.07]]);
+  const neck = loft([[0.1, 0.265, 0.055, 0.065], [0.2, 0.34, 0.046, 0.056], [0.25, 0.385, 0.04, 0.045]]);
+  const skull = loft([[0.215, 0.39, 0.035, 0.035], [0.27, 0.4, 0.058, 0.05], [0.32, 0.385, 0.045, 0.038],
+    [0.35, 0.368, 0.024, 0.025], [0.43, 0.358, 0.015, 0.017]]);
+  const nose = new THREE.TetrahedronGeometry(0.022, 0);
+  nose.translate(0, 0.366, 0.435);
   const ears = [-1, 1].map((sx) => {
-    const e = new THREE.ConeGeometry(0.026, 0.08, 3);
-    e.translate(sx * 0.04, h * 0.95 + 0.08, 0.27);
-    return piece(e, WOLF_PARTS.head, FIXED, dark);
+    const e = new THREE.ConeGeometry(0.028, 0.095, 3);
+    e.rotateZ(-sx * 0.22);
+    e.translate(sx * 0.042, 0.47, 0.255);
+    return piece(e, head, FIXED, DARK);
   });
-  const geometry = mergeGeometries([piece(torso, WOLF_PARTS.body, TINT), piece(tail, WOLF_PARTS.body, TINT), ...legs, piece(snout, WOLF_PARTS.head, FIXED, dark), ...ears])!;
-  return { name: 'wolf', geometry, rig: RIGS.wolf, pivots, height: h, leg: h * 0.6 };
+  const eyes = [-1, 1].map((sx) => {
+    const eye = new THREE.TetrahedronGeometry(0.012, 0);
+    eye.translate(sx * 0.042, 0.41, 0.315);
+    return piece(eye, head, GLOW, '#d8a23a');
+  });
+
+  // Legs with their joints built in, each turning at the hip: thick thighs, thin shanks, paws.
+  const hip = h * 0.6;
+  const pivots: Vec[] = [[0, 0, 0], [0, 0.265, 0.12]];
+  const legs: THREE.BufferGeometry[] = [];
+  for (const [sx, front, part] of [[1, true, WOLF_PARTS.fl], [-1, true, WOLF_PARTS.fr], [1, false, WOLF_PARTS.bl], [-1, false, WOLF_PARTS.br]] as const) {
+    const x = sx * 0.055;
+    const joints = (front
+      ? [[hip + 0.02, 0.1, 0.031], [0.1, 0.092, 0.019], [0.012, 0.108, 0.014]]
+      : [[hip + 0.02, -0.14, 0.04], [0.135, -0.1, 0.022], [0.07, -0.19, 0.015], [0.012, -0.165, 0.013]]
+    ).map(([y, z, r]) => ({ p: new THREE.Vector3(x, y, z), r: r! }));
+    pivots[part] = [x, hip, joints[0]!.p.z];
+    for (let i = 0; i + 1 < joints.length; i++) {
+      const a = joints[i]!, b = joints[i + 1]!;
+      legs.push(coat(limb(a.p, b.p, a.r, b.r, true), part));
+    }
+    const paw = new THREE.BoxGeometry(0.032, 0.018, 0.05);
+    paw.translate(x, 0.009, joints.at(-1)!.p.z + 0.012);
+    legs.push(coat(paw, part));
+  }
+
+  const geometry = mergeGeometries([
+    coat(tail, body),
+    coat(trunk, body, (_x, y, z) => z > 0.05 && y < 0.2),
+    coat(neck, head, (_x, y, z) => y < 0.23 + (z - 0.1) * 0.6),
+    coat(skull, head, (_x, y, z) => z > 0.3 && y < 0.368),
+    piece(nose, head, FIXED, DARK), ...ears, ...eyes, ...legs,
+  ])!;
+  return { name: 'wolf', geometry, rig: RIGS.wolf, pivots, height: h, leg: hip };
 }
 
 function eagle(): CrowdBody {
