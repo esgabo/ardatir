@@ -1,0 +1,8 @@
+id: hobbiton-folk
+name: { en: Hobbiton folk, es: Gente de Hobbiton }
+color: "#a8753f"
+kind: hobbit
+# Hobbit ch. 19: the neighbours, buyers and onlookers at the sale of Bag End. Drawn only as a crowd.
+summary:
+  en: "The neighbours of Bag End, who like a bargain and a good story, and think well of a hobbit who stays at home."
+  es: "Los vecinos de Bolsón Cerrado, aficionados a las gangas y a una buena historia, que tienen en buen concepto al hobbit que se queda en casa."

@@ -608,7 +608,7 @@ describe('Gandalf\'s mark and its words (#227)', () => {
  * held on the old takes' lengths for the passages whose words have not changed, and on the same
  * reading rate for the others.
  */
-const OLD_TAKES = ['battle-of-five-armies', 'thorin-is-laid-to-rest', 'guests-of-beorn', 'yule-at-beorns', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'spiders-of-mirkwood', 'welcome-at-lake-town', 'not-at-home', 'bilbo-meets-smaug', 'the-gathering-of-the-clouds', 'after-the-fire', 'the-arkenstone', 'thorins-farewell', 'the-troll-gold'];
+const OLD_TAKES = ['battle-of-five-armies', 'thorin-is-laid-to-rest', 'guests-of-beorn', 'yule-at-beorns', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'spiders-of-mirkwood', 'welcome-at-lake-town', 'not-at-home', 'bilbo-meets-smaug', 'the-gathering-of-the-clouds', 'after-the-fire', 'the-arkenstone', 'thorins-farewell', 'the-troll-gold', 'the-auction-at-bag-end'];
 
 /** The stretches of an event's walks and runs that are not at that gait's pace, in words. */
 function offPace(e: EventDetail): string[] {
@@ -753,21 +753,7 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
     expect(runs.map((k) => k.characterId)).toEqual([]);
   });
 
-  // A kit lands before its event's staging does (#242): these still have the text issue's
-  // placeholder tracks, timed for no particular ground. The staging issue retimes them and takes
-  // its event out of this list; nothing else leaves it.
-  const AWAITING_STAGING = [
-    'the-auction-at-bag-end', // #308
-  ];
-
-  // The list is for what is off pace and nobody has retimed yet. When a staging issue does its event,
-  // this fails: delete the id from AWAITING_STAGING (and this guard with it, if it is empty).
-  it.each(AWAITING_STAGING)('%s is still a kit event and still off pace: take it off AWAITING_STAGING once it is staged', (id) => {
-    expect(events.map((e) => e.id)).toContain(id);
-    expect(offPace(event(id))).not.toEqual([]);
-  });
-
-  it.each(events.map((e) => e.id).filter((id) => !AWAITING_STAGING.includes(id)))(
+  it.each(events.map((e) => e.id))(
     '%s: walks are 1.0 to 1.6 m/s and runs 1.6 to 4.5, in every passage, muted or heard', (id) => {
       expect(walks(event(id)).length).toBeGreaterThan(0);
       expect(offPace(event(id))).toEqual([]);
