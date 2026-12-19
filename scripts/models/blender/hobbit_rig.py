@@ -531,12 +531,21 @@ def make_clips(arm, table, joints, trunk_extra=()):
                     k = (1 if name in held_only(pb.name) else 0) * pose.get('held_scale', {}).get(pb.name, 1)
                     pb.scale = (k, k, k)
                     pb.keyframe_insert('scale', frame=f)
+                elif pb.name in pose.get('put_away', ()):
+                    # the other way round: what a pose hides of the figure itself, keyed in that
+                    # clip alone, so the rest pose's full size is what every other clip has.
+                    # Small, not nothing: a bone on one scaled to nothing has no place of its
+                    # own to be exported with, and blends into a spike
+                    pb.scale = (0.05, 0.05, 0.05)
+                    pb.keyframe_insert('scale', frame=f)
         track = arm.animation_data.nla_tracks.new()
         track.name = name
         strip = track.strips.new(name, 0, action)
         strip.name = name
         track.mute = True
         made.append((name, frames))
+        for pb in arm.pose.bones:
+            pb.scale = (1, 1, 1)
     arm.animation_data.action = None
     _apply(arm, {})
     for pb in arm.pose.bones:

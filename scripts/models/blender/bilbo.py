@@ -21,6 +21,9 @@ Variants of the travelling look, for the treasure hall (#298, #297): `--holds st
 `bilbo-stone.glb`, the Arkenstone held in both hands, `--holds cup` `bilbo-cup.glb`, the great
 two-handled cup (ch. 12), and `--wear mithril` `bilbo-mithril.glb`, Thorin's shirt of mail over
 his waistcoat (ch. 13).
+
+`--grieving` writes `bilbo-grieving.glb`, for *Thorin's Farewell* (#305): on his knees by the
+pallet, weeping as he walks away, and sitting under the camp's grey blanket (ch. 18).
 """
 
 import math
@@ -415,33 +418,80 @@ def pose_held(p, j):
 # --- after the battle (The Hobbit ch. 18): beside Thorin, and afterwards alone --------------------
 
 BLANKET_GREY = lp.material('blanket', '#70736f')     # the camp's (dale.py), which he takes up
-BLANKET_PROFILE = [   # as CLOAK_PROFILE: (z, centre y, half-width, half-depth, front opening)
-    (0.42, 0.030, 0.285, 0.235, 0.38),
-    (0.55, 0.016, 0.285, 0.215, 0.36),
-    (0.68, 0.010, 0.282, 0.200, 0.40),
-    (0.76, 0.008, 0.268, 0.180, 0.48),
-    (0.805, 0.012, 0.195, 0.130, 0.46),
-    (0.835, 0.016, 0.104, 0.090, 0.36),
+BLANKET_HEM = lp.material('blanket_hem', '#4c4f4b')   # its turned edge: where the two sides lap
+BLANKET_FOLD = lp.material('blanket_fold', '#5f625e')  # the hollows between its pleats
+# The blanket as it lies round him sitting, measured on the posed figure (metres at 1.05 m):
+# (height, front y, back y, half-width, open, lap), from its hem on the stone up to the neck (-y is
+# ahead of him). It is no wider than he is by more than a finger: over his sloping shoulders, down
+# his sides and his hunched back, and brought across his chest. `open` is how far from straight
+# ahead its inner side starts, in radians, so below it parts over his shins and feet; `lap` is how
+# far the outer side is carried past the mirror of that, over the inner one.
+BLANKET_PROFILE = [
+    (0.225, -0.260, 0.165, 0.162, 0.72, 0.00),
+    (0.300, -0.265, 0.142, 0.160, 0.56, 0.00),
+    (0.385, -0.222, 0.138, 0.185, 0.32, 0.10),
+    (0.465, -0.215, 0.152, 0.198, 0.12, 0.34),
+    (0.545, -0.228, 0.152, 0.212, 0.12, 0.30),
+    (0.610, -0.212, 0.132, 0.206, 0.14, 0.12),
+    (0.660, -0.185, 0.104, 0.150, 0.18, -0.20),
+    (0.700, -0.125, 0.046, 0.072, 0.30, -0.45),
+    (0.716, -0.085, -0.035, 0.004, 0.30, -0.45),   # closed behind his neck, under his head
 ]
 KNEE_UP = 0.05          # the knee joint over the ground he kneels on, metres at 1.05 m
 
 
-def blanket_parts():
-    """The blanket wrapped round him, drawn nearly shut in front, on a bone of its own seen only as he sits."""
-    bm = bmesh.new()
-    sides = 14
-    grid = []
-    for i, (z, cy, w, d, a0) in enumerate(BLANKET_PROFILE):
-        row = []
-        for k in range(sides + 1):
-            a = a0 + (2 * math.pi - 2 * a0) * k / sides
-            fold = 1 + (0.05 if i < 3 else 0.02) * math.cos(6 * a)
-            row.append(bm.verts.new(Vector((math.sin(a) * w * fold, cy - math.cos(a) * d * fold, z))))
-        grid.append(row)
-    for r0, r1 in zip(grid, grid[1:]):
-        for k in range(sides):
-            bm.faces.new((r0[k], r0[k + 1], r1[k + 1], r1[k]))
-    return [lp.Part('blanket', lp.solidify(bm, 0.012), BLANKET_GREY, 'blanket')]
+def blanket_parts(joints, bones):
+    """The blanket wrapped round him, on a bone of its own seen only as he sits: drawn here round
+    the figure as he sits, then carried back through that pose to the rest it is bound in."""
+    k = joints['hips'].z / 0.47
+    at, turn = rig.placed(pose_weep(0.0, joints), joints, 'blanket', bones)
+    back = turn.inverted()
+
+    def rest(v):
+        return joints['blanket'] + back @ (v * k - at)
+
+    def point(i, a, out=0.0):
+        z, front, behind, w = BLANKET_PROFILE[i][:4]
+        cy, d = (front + behind) / 2, (behind - front) / 2
+        # pleats that only ever stand out, deep at the hem and gone at the collar, and a hem that
+        # lies unevenly on the stone: cloth, not a shell
+        fold = 1 + (0.09, 0.08, 0.05, 0.035, 0.02, 0.01, 0.0, 0.0, 0.0)[i] * max(0.0, math.cos(6 * a + 0.6)) ** 0.6
+        if i == 0:
+            z += 0.03 * max(0.0, math.cos(5 * a + 1.3))
+        return Vector((math.sin(a) * (w * fold + out), cy - math.cos(a) * (d * fold + out), z))
+
+    # a = 0 is straight ahead: the inner side starts `open` past it, the outer one comes round
+    def turn_at(i, n):
+        _, _, _, _, gap, lap = BLANKET_PROFILE[i]
+        return gap + (2 * math.pi - 2 * gap + lap) * n / sides
+
+    def lies(i, n):
+        """How far out the cloth stands at corner n: the lapping side lies over the other."""
+        return 0.016 * n / sides
+
+    sides = 30
+    cloth, hem = bmesh.new(), bmesh.new()
+    grid = [[cloth.verts.new(rest(point(i, turn_at(i, n), lies(i, n)))) for n in range(sides + 1)]
+            for i in range(len(BLANKET_PROFILE))]
+    hollows = bmesh.new()
+    shade = [[hollows.verts.new(v.co) for v in row] for row in grid]
+    for i in range(len(grid) - 1):
+        for n in range(sides):
+            a = turn_at(i, n + 0.5)
+            r0, r1 = (shade if i < 5 and math.cos(6 * a + 0.6) < -0.3 else grid)[i:i + 2]
+            (hollows if r0 is shade[i] else cloth).faces.new((r0[n], r0[n + 1], r1[n + 1], r1[n]))
+    for bm in (cloth, hollows):
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    # its two turned edges: what shows it is a cloth held round him, and where it parts
+    for side, lift in ((0, 0.010), (sides, 0.026)):
+        rows = [(hem.verts.new(rest(point(i, turn_at(i, side) - (0.01 if side == 0 else 0.17), lift))),
+                 hem.verts.new(rest(point(i, turn_at(i, side) + (0.17 if side == 0 else 0.01), lift))))
+                for i in range(len(BLANKET_PROFILE))]
+        for (a, b), (c, d) in zip(rows, rows[1:]):
+            hem.faces.new((a, b, d, c))
+    return [lp.Part('blanket', lp.solidify(cloth, 0.012), BLANKET_GREY, 'blanket'),
+            lp.Part('blanket_folds', lp.solidify(hollows, 0.012), BLANKET_FOLD, 'blanket'),
+            lp.Part('blanket_hem', lp.solidify(hem, 0.008), BLANKET_HEM, 'blanket')]
 
 
 def kneeling(p, j, lean, bow, hands, turn=0.0):
@@ -477,25 +527,48 @@ def pose_kneel_talk(p, j):
                     turn=4 * math.sin(2 * math.pi * p))
 
 
+def to_eyes(pose, j, elbow=(-1, -0.4, -1)):
+    """His right hand up to his eyes, wherever the pose has his head."""
+    at, turn = rig.placed(pose, j, 'head', rig.CLOAK_BONES)
+    face = at + turn @ (Vector((-0.035, -0.115, 0.035)) * (j['hips'].z / 0.47))
+    rig.reach(pose, j, 'upper_arm.R', 'forearm.R', face, elbow, rig.CLOAK_BONES)
+
+
 def pose_kneel_bowed(p, j):
-    """Bowed right over, his hands on the edge of the pallet, his face down."""
-    return kneeling(p, j, 38, 30, ((0.075, -0.25, 0.25), (-0.075, -0.25, 0.25)))
+    """Bowed right over, one hand on the edge of the pallet and one to his eyes, shaking."""
+    sob = max(0.0, math.sin(2 * math.pi * 3 * p))
+    pose = kneeling(p, j, 30 + 3 * sob, 26 + 2 * sob, ((0.075, -0.25, 0.25), (-0.075, -0.25, 0.25)))
+    to_eyes(pose, j)
+    return pose
+
+
+def pose_weep_walk(p, j):
+    """Walking away from the pallet, head down, a hand to his eyes."""
+    pose = rig.pose_walk(p, j)
+    pose.update({'spine': (9, 0, 0), 'chest': (6, 0, 0), 'neck': (8, 0, 0), 'head': (16, 0, 4),
+                 'cloak': (-7, 0, 0), 'cloak_low': (4, 0, 0)})
+    to_eyes(pose, j)
+    return pose
 
 
 def pose_weep(p, j):
-    """Sitting alone under the blanket, bowed, a hand to his eyes, his shoulders shaking."""
+    """Sitting alone under the blanket, his feet drawn up onto the stone, bowed over his knees,
+    a hand to his eyes, his shoulders shaking."""
     k = j['hips'].z / 0.47
     sob = max(0.0, math.sin(2 * math.pi * 3 * p))
     pose = {
         'spine': (10, 0, 0), 'chest': (8 + 3.5 * sob, 0, 0),
         'neck': (8 + sob, 0, 0), 'head': (15 + 2 * sob, 0, 5),
-        'cloak': (20, 0, 0), 'cloak_low': (-126, 0, 0),   # folded under him: he sits on it
+        'put_away': ('cloak',),   # his own cloak is all under the blanket, and would show through it
+        'hips_loc': (0, 0, (rig.SIT_HIP + rig.THIGH_RADIUS) * k - j['hips'].z),
     }
-    rig.seat(pose, j, rig.SIT_HIP * k, rig.THIGH_RADIUS * k, bones=rig.CLOAK_BONES)
-    at, turn = rig.placed(pose, j, 'head', rig.CLOAK_BONES)
-    face = at + turn @ (Vector((-0.035, -0.115, 0.035)) * k)
-    rig.reach(pose, j, 'upper_arm.R', 'forearm.R', face, (-1, -0.4, -1), rig.CLOAK_BONES)
-    rig.reach(pose, j, 'upper_arm.L', 'forearm.L', Vector((0.05, -0.13, rig.SIT_HIP + 0.14)) * k,
+    for side in ('L', 'R'):
+        ankle = j[f'ankle.{side}']
+        rig.reach(pose, j, f'thigh.{side}', f'shin.{side}',
+                  (ankle.x * 1.15, -0.165 * k, rig.SIT_HIP * k + ankle.z), (0, -0.3, 1), rig.CLOAK_BONES)
+        rig.hold(pose, j, f'foot.{side}', bones=rig.CLOAK_BONES)
+    to_eyes(pose, j, (-0.2, 0.3, -1))   # the elbow down by his side, under the cloth
+    rig.reach(pose, j, 'upper_arm.L', 'forearm.L', Vector((0.05, -0.15, rig.SIT_HIP + 0.12)) * k,
               (1, 0.4, -0.2), rig.CLOAK_BONES)
     return pose
 
@@ -504,7 +577,7 @@ def variant_clips(table, joints, bones):
     """A variant keeps only the clips its scene plays (carried.py: each is bytes downloaded)."""
     if GRIEVING:
         return {'idle': (3.2, pose_kneel), 'talk': (2.4, pose_kneel_talk), 'hide': (3.0, pose_kneel_bowed),
-                'sit': (3.6, pose_weep)}
+                'walk': (table['walk'][0], pose_weep_walk), 'sit': (3.6, pose_weep)}
     if HOLDS == 'stone':
         # crouched, the hands are down and out where the stone lay; standing, it is before his chest
         def cupped(clip, fn):
@@ -552,7 +625,7 @@ def main():
     if HOLDS:
         parts += carried.great_cup(joints) if HOLDS == 'cup' else carried.arkenstone(joints)
     if GRIEVING:
-        parts += blanket_parts()
+        parts += blanket_parts(joints, bones)
     mesh = lp.finish('bilbo', parts)
     rig.bind(mesh, arm)
     table = rig.clips(HEIGHT, joints)
