@@ -13,6 +13,9 @@ import { kitAt } from '../src/scene/kitState.ts';
 import { gradeFor, graded } from '../src/scene/grade.ts';
 import { lightAt } from '../src/scene/lighting.ts';
 import { modelAt, onTile, samplePose } from '../src/timeline.ts';
+import * as THREE from 'three';
+import { FIGURE_HEIGHT } from '../src/scene/seats.ts';
+import { dressedArmies, everyone, shapeOf } from './helpers/crowd.ts';
 import { loadCharacter, posedBy } from './helpers/model.ts';
 import { clipAt, everyClock, expectInFrame, expectNoCrowding, expectOnPhone, expectReadable } from './helpers/scene.ts';
 
@@ -296,6 +299,33 @@ describe('the order of the scene', () => {
     expect(goblins).toBeGreaterThan(bilbo);
     expect(goblins - bilbo, 'the goblins follow on Bilbo’s heels').toBeLessThan(0.04);
     expect(inCavern(sampleArmy(army, passage('hall')))).toBe(true);
+  });
+
+  it('no goblin stands in anybody, asleep or on their feet (review of PR 483)', () => {
+    const factions = new Map(built.index.factions.map((f) => [f.id, f]));
+    const seed = [...scene.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;
+    const made = dressedArmies(scene.armies!, factions, new THREE.Group(), seed, { banners: false });
+    const scale = (id: string) => built.index.characters.find((c) => c.id === id)!.scale ?? 1;
+    const worst = new Map<string, string>();
+    for (const t of between(0, 1).filter((_, i) => i % 4 === 0)) {
+      made.update(t, 0);
+      const goblins = everyone(made, scene.armies!.length).flatMap((f) => shapeOf(f) ?? []);
+      for (const id of [...PRISONERS, 'gandalf', 'great-goblin']) {
+        const p = at(id, t);
+        if (!onTile(p)) continue;
+        // somebody lying down takes a strip of floor as long as they are, along the line to what they look at
+        const look = track(id).keyframes.filter((k) => k.t <= t && k.look).at(-1)?.look;
+        const half = (p.action === 'sleep' || p.action === 'lie') && look ? (FIGURE_HEIGHT * scale(id)) / 2 - 0.15 : 0;
+        const len = half ? Math.hypot(look!.x - p.x, look!.z - p.z) : 1;
+        const [ux, uz] = half ? [(look!.x - p.x) / len, (look!.z - p.z) / len] : [0, 0];
+        for (const g of goblins) {
+          const u = Math.max(-half, Math.min(half, (g.x - p.x) * ux + (g.z - p.z) * uz));
+          const d = Math.hypot(g.x - p.x - ux * u, g.z - p.z - uz * u);
+          if (d < 0.35 && !worst.has(id)) worst.set(id, `a goblin in ${id}: ${d.toFixed(2)} at ${t}`);
+        }
+      }
+    }
+    expect([...worst.values()]).toEqual([]);
   });
 
   it('the goblins pour from the crack into the cave, withdraw down it, and stand guard in the cavern', () => {

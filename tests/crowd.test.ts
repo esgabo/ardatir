@@ -8,8 +8,8 @@ import { buildContent } from '../scripts/content/build.ts';
 import { CROWD_CREATURES, CROWD_FILE, CROWD_MODELS, crowdBody, isModelled } from '../src/data/crowd.ts';
 import type { ArmyKind } from '../src/data/types.ts';
 import { createArmies } from '../src/scene/armies.ts';
-import { drawnCorners } from '../src/scene/crowd.ts';
-import { variantMask } from '../src/scene/crowdRig.ts';
+import { drawnCorners, FIXED } from '../src/scene/crowd.ts';
+import { PART, variantMask } from '../src/scene/crowdRig.ts';
 import { bodies, dressedArmies, maskOf } from './helpers/crowd.ts';
 
 const built = buildContent(path.join(import.meta.dirname, '../content'));
@@ -31,6 +31,20 @@ describe('the packed crowd', () => {
     expect(info.count / 3).toBeLessThan(700);
     body.geometry.computeBoundingBox();
     expect(body.geometry.boundingBox!.min.y).toBeCloseTo(0, 2);
+  });
+
+  // A blank face shows on a sentry seen close (review of PR 483). Goblins have their own, yellow.
+  it.each(['man', 'elf', 'dwarf', 'hobbit'] as const)('%s: has two dark eyes on its face', (kind) => {
+    const { geometry } = bodies.get(kind)!;
+    const at = geometry.getAttribute('position'), color = geometry.getAttribute('color'), info = geometry.getAttribute('aInfo');
+    const dark = new THREE.Color('#1c1612');
+    const eyes = Array.from({ length: at.count }, (_, i) => i).filter((i) => info.getX(i) === PART.head && info.getZ(i) === FIXED
+      && Math.hypot(color.getX(i) - dark.r, color.getY(i) - dark.g, color.getZ(i) - dark.b) < 0.003);
+    for (const side of [1, -1]) {
+      const eye = eyes.filter((i) => at.getX(i) * side > 0.01);
+      expect(eye.length, side > 0 ? 'left' : 'right').toBeGreaterThan(0);
+      for (const i of eye) expect(at.getZ(i), 'on the front of the head').toBeGreaterThan(0.05);
+    }
   });
 
   it.each([...CROWD_MODELS])('%s: nobody in a crowd is one copy', (kind) => {

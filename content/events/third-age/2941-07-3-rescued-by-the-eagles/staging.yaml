@@ -425,7 +425,8 @@ beasts:
       - { t: 0.66, x: 1.3, z: 9.49, y: 3.2, action: fly }
 armies:
   - faction: wargs
-    size: large
+    size: medium
+    scale: 1.5   # great wolves, to a hobbit's shoulder and over
     keyframes:
       - { t: 0, x: 8.6, z: 0.6, action: idle }
       - { t: 0.205, x: 8.6, z: 0.6, action: idle }
@@ -436,6 +437,8 @@ armies:
       - { t: 0.74, x: 8.6, z: 0.6, action: run }
   - faction: goblins-of-the-misty-mountains
     size: medium
+    scale: 1.7   # about a dwarf's height
+    abreast: 4
     keyframes:
       - { t: 0, x: -8.6, z: -1, action: idle }
       - { t: 0.364, x: -8.6, z: -1, action: idle }

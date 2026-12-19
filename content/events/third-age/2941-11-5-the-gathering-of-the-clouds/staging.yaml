@@ -526,16 +526,20 @@ tracks:
 armies:
   - faction: men-of-lake-town
     size: medium
+    scale: 1.85   # grown men beside Bard, as at the parley
+    abreast: 6
     keyframes:
       - { t: 0, x: 3.4, z: 9.5, action: idle }
       - { t: 0.552, x: 3.4, z: 9.5, action: idle }
-      - { t: 0.652, x: 3.5, z: -0.3, action: walk }
+      - { t: 0.652, x: 3.5, z: 0.3, action: walk }
   - faction: elves-of-mirkwood
     size: medium
+    scale: 1.85
+    abreast: 6
     keyframes:
-      - { t: 0, x: 3.8, z: 11, action: idle }
-      - { t: 0.56, x: 3.8, z: 11, action: idle }
-      - { t: 0.66, x: 3.2, z: 2.0, action: walk }
+      - { t: 0, x: 3.8, z: 11.6, action: idle }
+      - { t: 0.56, x: 3.8, z: 11.6, action: idle }
+      - { t: 0.66, x: 3.2, z: 3.1, action: walk }
 sound:
   - { t: 0.086, cue: wings }
   - { t: 0.146, cue: wings }

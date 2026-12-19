@@ -37,6 +37,7 @@ LEATHER, TROUSERS, BOOT = '#6b4a30', '#4f4236', '#35291f'
 STEEL, IRON, WOOD, BLADE = '#aab2b8', '#5b5e62', '#6e5136', '#c9ced2'
 SKIN_MAN, SKIN_ELF, SKIN_DWARF, SKIN_GOBLIN, SKIN_HOBBIT = '#d3a57c', '#e2bd96', '#c99670', '#7d8a52', '#d9a57e'
 HAIR_BROWN, HAIR_FAIR, HAIR_DARK, HAIR_GREY, HAIR_AUBURN = '#5a3b24', '#d9bd77', '#3a2a1e', '#c9c4bb', '#7a4226'
+EYE = '#1c1612'
 
 
 class Figure:
@@ -166,8 +167,14 @@ def axe(f, x, y, z0, z1):
     f.add(box((x, y - 0.1, z1 - 0.06), (0.025, 0.18, 0.18), taper=0.75), STEEL, 'weapon-r', 'axe')
 
 
+def eyes(f, x, y, z):
+    for side in (1, -1):
+        f.add(box((side * x, y, z), (0.022, 0.016, 0.018)), EYE, 'head')
+
+
 def face(f, y, z, skin):
     f.add(cone((0, y + 0.015, z), (0, y - 0.035, z - 0.012), 0.024, sides=3), skin, 'head')
+    eyes(f, 0.036, y - 0.004, z + 0.01)
 
 
 def legs(f, hipx, hip, knee, ankle, r_thigh, r_knee, r_ankle, trousers, foot, foot_color):
@@ -268,6 +275,7 @@ def dwarf():
     f.add(shell([ring(0.64, 0.245, 0.165), ring(0.85, 0.295, 0.19), ring(0.99, 0.285, 0.175), ring(1.07, 0.12, 0.1)]), MAIN, 'spine')
     f.add(blob((0, -0.01, 1.18), (0.12, 0.125, 0.125), 1), SKIN_DWARF, 'head')
     f.add(cone((0, -0.115, 1.205), (0, -0.175, 1.17), 0.038, sides=4), SKIN_DWARF, 'head')
+    eyes(f, 0.046, -0.128, 1.2)
     bent_arms(f, sx, sz, ex, ez, hx, hy, hz, 0.092, 0.07, SHADE, SKIN_DWARF)
     for side in (1, -1):
         f.add(box((side * 0.062, -0.127, 1.145), (0.1, 0.035, 0.032), rotation=Matrix.Rotation(math.radians(side * -16), 4, 'Y')), HAIR_AUBURN, 'head')

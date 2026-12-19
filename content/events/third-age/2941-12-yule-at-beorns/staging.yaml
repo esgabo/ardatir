@@ -221,7 +221,7 @@ armies:
   - faction: woodmen
     size: small
     unarmed: true
-    scale: 1.6   # Big Folk: a man beside Beorn, not a child
+    scale: 1.85   # Big Folk: a man beside Beorn, not a child
     keyframes:
       - { t: 0, x: -1.35, z: 9.3, action: idle }
       - { t: 0.358, x: -1.35, z: 9.3, action: idle }
@@ -235,7 +235,7 @@ armies:
   - faction: woodmen
     size: small
     unarmed: true
-    scale: 1.6   # Big Folk: a man beside Beorn, not a child
+    scale: 1.85   # Big Folk: a man beside Beorn, not a child
     keyframes:
       - { t: 0, x: -1.35, z: 9.3, action: idle }
       - { t: 0.384, x: -1.35, z: 9.3, action: idle }

@@ -115,7 +115,7 @@ export function armyHeadings(a: Army): ArmyHeadings {
  * Before its first keyframe it stands there, idle. `h` is `armyHeadings(a)`, passed in by the
  * frame loop so nothing is rebuilt every frame.
  */
-export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)): { x: number; y: number; z: number; action: ArmyAction; moving: boolean; heading: number; settle: number; down: number } {
+export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)): { x: number; y: number; z: number; action: ArmyAction; moving: boolean; heading: number; settle: number; stance: number; down: number } {
   const ks = a.keyframes;
   let i = 0;
   while (i < ks.length - 1 && ks[i + 1].t <= t) i++;
@@ -153,9 +153,19 @@ export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)
     const k2 = ks[i + 2];
     if (i + 1 < ks.length && k2 && marched(k1, k2)) settle *= ease((k1.t - t) / SETTLE);
   }
+  // How far into its fighting stance: taken up over the start of a fight and let go before its
+  // end, though not between one fight and the next, so nobody snaps.
+  const stays = (a: typeof k0, b: typeof k0) => b.action === 'fight' && !marched(a, b);
+  let stance = action === 'fight' ? 1 : 0;
+  if (stance) {
+    const w = Math.min(SETTLE, span / 2 || SETTLE);
+    if (i > 0 && !stays(ks[i - 1], k0)) stance *= ease((t - k0.t) / w);
+    const k2 = ks[i + 2];
+    if (k2 && !stays(k1, k2)) stance *= ease((k1.t - t) / w);
+  }
   // `fall` goes down over the segment that ends at the keyframe, and stays down after it.
   const down = k1.action === 'fall' && !before && !moving ? (k0 === k1 ? 1 : ease(u)) : 0;
-  return { x, y, z, action, moving, heading, settle, down };
+  return { x, y, z, action, moving, heading, settle, stance, down };
 }
 
 /**
@@ -378,12 +388,11 @@ export function createArmies(
     // A sleeper is where its seat is, the size it was built.
     if (asleep) for (const s of places) Object.assign(s, { x: 0, z: 0, size: 1, turn: 0 });
     const color = new THREE.Color(f?.color ?? '#888888');
-    // A person who is an army of their own wears a coat of their own: a shade, and a little hue, apart.
-    const own = guests && army.size === 'one';
+    // A guest wears a coat of their own: a shade, and a little hue, apart.
     const slots: Slot[] = places.map((p, k) => ({
       ...p,
       mask: person ? variantMask(body as CrowdModel, army, n, k) : 0,
-      color: color.clone().offsetHSL(own ? (hash(k, 9, seed) - 0.5) * 0.16 : 0, 0, (hash(k, 7, seed) - 0.5) * (own ? 0.22 : 0.08)),
+      color: color.clone().offsetHSL(guests ? (hash(k, 9, seed) - 0.5) * 0.16 : 0, 0, (hash(k, 7, seed) - 0.5) * (guests ? 0.22 : 0.08)),
       index: 0, unit: 1, lift: 0,
     }));
 
@@ -525,7 +534,7 @@ export function createArmies(
         const cos = Math.cos(s.heading), sin = Math.sin(s.heading);
         const fighting = s.action === 'fight' && !s.moving;
         const run = s.action === 'run';
-        const spread = fighting ? 1.18 : 1;
+        const spread = 1 + 0.18 * s.stance;
         const pace = run ? 13 : 8;
         const eagle = b.body === 'eagle', spider = b.body === 'spider';
         const line = armyHeight(b.army, t, (x, z) => sampleGround(diorama, x, z));
@@ -560,9 +569,9 @@ export function createArmies(
             y = (fighting ? EAGLE_HEIGHT - 0.9 : EAGLE_HEIGHT) + Math.sin(ambient * 1.7 + slot.phase) * 0.18 + hash(slot.index, 9, 7) * 0.5;
             angles = poseEagle(Math.sin(ambient * (s.moving ? 9 : 5) + slot.phase));
           } else if (b.person && !b.sleeper) {
-            const state: HumanState = { distance: march.distance, amp, run, fight: fighting, ambient, phase, mask: slot.mask, still: s.down > 0 };
+            const state: HumanState = { distance: march.distance, amp, run, fight: fighting, stance: s.stance, ambient, phase, mask: slot.mask, still: s.down > 0 };
             angles = poseHuman(state, leg);
-            if (s.down === 0) y -= fighting ? leg * 0.05 : bodyDrop(state, leg);
+            if (s.down === 0) y -= s.stance * leg * 0.05 + (1 - s.stance) * bodyDrop(state, leg);
           } else if (!b.sleeper) {
             const state = { distance: march.distance, amp, run, fight: fighting, ambient, phase, still: s.down > 0 };
             if (spider) {
@@ -576,9 +585,9 @@ export function createArmies(
           }
           if (fighting && !eagle) {
             // The jostle of a fight: a lunge forward and back, out of step.
-            const l = Math.sin(ambient * 5.5 + slot.phase) * (b.person ? 0.035 : 0.07);
+            const l = Math.sin(ambient * 5.5 + slot.phase) * (b.person ? 0.035 : 0.07) * s.stance;
             x += l * sin; z += l * cos;
-            yaw += Math.sin(ambient * 2.1 + slot.phase) * 0.35;
+            yaw += Math.sin(ambient * 2.1 + slot.phase) * 0.35 * s.stance;
           }
           const ground = line ?? sampleGround(diorama, x, z);
           if (s.down > 0) y += slot.lift * slot.size * big * s.down;

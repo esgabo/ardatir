@@ -94,6 +94,32 @@ describe('sampleArmy before its first keyframe', () => {
   });
 });
 
+// Walking eases in and out; a fighting stance, its spear and its bow arm did not (review of PR 483).
+describe('sampleArmy going into a fight', () => {
+  const clash: Army = { faction: 'goblins', size: 'small', keyframes: [
+    { t: 0, x: 0, z: 0 },
+    { t: 0.2, x: 0, z: 4, action: 'walk' },
+    { t: 0.4, x: 0, z: 4, action: 'fight' },
+    { t: 0.5, x: 0, z: 4, action: 'fight' },
+    { t: 0.7, x: 0, z: 4, action: 'idle' },
+  ] };
+  const stance = (a: Army, t: number) => sampleArmy(a, t).stance;
+
+  it('eases into its stance and out of it again, and holds it from one fight into the next', () => {
+    expect(stance(clash, 0.1)).toBe(0);
+    expect(stance(clash, 0.21)).toBeCloseTo(0.5);
+    for (const t of [0.25, 0.39, 0.4, 0.41, 0.47]) expect(stance(clash, t), `at ${t}`).toBe(1);
+    expect(stance(clash, 0.49)).toBeCloseTo(0.5);
+    expect(stance(clash, 0.55)).toBe(0);
+    for (let t = 0; t < 1; t += 0.001) expect(Math.abs(stance(clash, t + 0.001) - stance(clash, t)), `from ${t}`).toBeLessThan(0.1);
+  });
+
+  it('goes on fighting after its last keyframe', () => {
+    const ambush: Army = { faction: 'wargs', size: 'small', keyframes: [{ t: 0.2, x: 1, z: 1 }, { t: 0.4, x: 1, z: 1, action: 'fight' }] };
+    for (const t of [0.3, 0.4, 0.8]) expect(stance(ambush, t), `at ${t}`).toBe(1);
+  });
+});
+
 const faction = (id: string, kind: string): [string, Faction] =>
   [id, { id, kind, color: '#43334a', name: { en: id }, summary: { en: id }, leaders: [] }];
 const factions = new Map([faction('spiders', 'spider'), faction('goblins', 'goblin'), faction('wargs', 'wolf'), faction('woodmen', 'man')]);
@@ -131,6 +157,18 @@ describe('a crowd that bears no arms (#286)', () => {
     // Taller than wide, and standing on the ground.
     expect(size.y).toBeGreaterThan(size.x * 1.4);
     expect(Math.min(...ownCorners(figures[0]).map((p) => p.y))).toBeCloseTo(0, 2);
+  });
+
+  // A gathering all in one green read as a uniform (review of PR 483: the Yule guests).
+  it('gives each guest a coat of their own shade, where soldiers keep close to their colour', () => {
+    const shades = (extra: Partial<Army>) => drawnAt(made(extra)).map((f) => {
+      const c = new THREE.Color();
+      f.mesh.getColorAt(f.index, c);
+      return c.getHSL({ h: 0, s: 0, l: 0 }).l;
+    });
+    const spread = (l: number[]) => Math.max(...l) - Math.min(...l);
+    expect(spread(shades({ unarmed: true }))).toBeGreaterThan(0.12);
+    expect(spread(shades({}))).toBeLessThan(0.1);
   });
 
   it('stands uneven in height, and each its own way when still', () => {
