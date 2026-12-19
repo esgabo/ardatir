@@ -5,15 +5,19 @@
 //
 // What the kit names (scripts/models/blender/shire.py): `terrain` and `walk` (walkable ground), materials
 // `glow-*` (lit by `Light.lamps`; `glow-fire*` by `Light.hearth`), objects `cover-*` (lifted away by `reveal`, scene/reveal.ts),
-// `burn-*` and `sink-*` (charred or gone under by `kit`, scene/kitState.ts; docs/DESIGN.md §9.7)
+// `burn-*` and `sink-*` (charred or gone under by `kit`, scene/kitState.ts; docs/DESIGN.md §9.7),
+// the tongues of fire `glow-fire-tongue` (scene/flames.ts) and a way out's `daylight` (scene/daylight.ts)
 // and empty markers `fx-smoke`, `fx-spray`, `fx-fireflies-*`, `fx-lamp-*`, `fx-fire`. Story state
 // comes from the light, the reveal and the kit's state (all functions of t); `ambient` seconds
 // only move the smoke, spray, flames and fireflies.
 
 import * as THREE from 'three';
 import { KIT_PART } from '../data/types';
+import { DAYLIGHT, daylit, daySpill, glowPanel } from './daylight';
+import { emberRoof, lickingFire, roofSmoke, TONGUE, tongueGeometry } from './flames';
 import { fireLightAt, rnd, sinkFade, sinkMatrix } from './kitState';
 import { fireAt, type Light } from './lighting';
+import { heightField } from './ground';
 import { loadModel } from './models';
 import { QUALITY, type QualitySettings } from './quality';
 import { SHUT, type Reveal, liftOf } from './reveal';
@@ -234,7 +238,10 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
   // grown from the foot of its object, so a flame rises where it was modelled.
   const surfaces: {
     mesh: THREE.Mesh; over: Parted; covered: boolean; shadow: boolean;
-    mats: { mat: THREE.MeshStandardMaterial; color: THREE.Color; glow: number; kind?: 'fire' | 'lamp' }[];
+    mats: {
+      mat: THREE.MeshStandardMaterial; color: THREE.Color; glow: number; kind?: 'fire' | 'lamp';
+      day?: boolean; licks?: { value: number }; roof?: { heat: { value: number }; ambient: { value: number } };
+    }[];
     flame: boolean;
   }[] = [];
   object.traverse((o) => {
@@ -250,9 +257,20 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
       // Transparent from the start, as a cover is: no shader is compiled when it begins to fade.
       if (over.sink.length) mat.transparent = true;
       const kind = mat.name.startsWith('glow-fire') ? 'fire' as const : mat.name.startsWith('glow-') ? 'lamp' as const : undefined;
-      return { mat, color: mat.color.clone(), glow: mat.emissiveIntensity || 1, kind };
+      // Fire on a burning part that a kit draws as tongues (scene/flames.ts).
+      const licks = mat.name === TONGUE && over.burn.length ? lickingFire(mat) : undefined;
+      const roof = !kind && over.burn.length && over.sink.length ? emberRoof(mat) : undefined;
+      // A way out's daylight, drawn as a graded glow (scene/daylight.ts).
+      const day = mat.name === DAYLIGHT && over.sink.length > 0;
+      if (day) daylit(mat);
+      return { mat, color: mat.color.clone(), glow: mat.emissiveIntensity || 1, kind, day, licks, roof };
     };
     const mats = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).map(own);
+    if (mats.every((m) => m.licks)) owned.push(mesh.geometry = tongueGeometry(mesh.geometry));
+    if (mats.every((m) => m.day)) {
+      const panel = glowPanel(new THREE.Box3().setFromObject(mesh));
+      owned.push(mesh.geometry = panel.applyMatrix4(mesh.matrixWorld.clone().invert()));
+    }
     mesh.material = Array.isArray(mesh.material) ? mats.map((m) => m.mat) : mats[0].mat;
     const flame = over.burn.length > 0 && mats.every((m) => m.kind === 'fire');
     if (flame) mesh.castShadow = false;
@@ -290,6 +308,43 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
   const flames = surfaces.filter((s) => s.flame)
     .map(({ mesh, over }) => ({ move: mover(mesh, foot(clusters.get(mesh.parent!)!)), over }));
 
+  // Smoke off the burning roofs, one plume a part, from its high flame farthest from the camera (which
+  // looks from the south-east), so that none rises between it and what stands in front (#480).
+  let amounts: ReadonlyMap<string, number> | undefined;
+  const gone = (name: string) => amounts?.get(name) ?? 0;
+  const burnt = (over: Parted) => Math.max(0, ...over.burn.map(gone));
+  const left = (over: Parted) => over.sink.reduce((seen, name) => seen * sinkFade(gone(name)), 1);
+  const roofs = new Map<string, { tip: THREE.Vector3; over: Parted }>();
+  for (const { mesh, over, flame } of surfaces) {
+    if (!flame || !over.sink.length) continue;
+    const high = new THREE.Box3().setFromObject(mesh).max.y - 0.5;
+    const position = mesh.geometry.getAttribute('position'), v = new THREE.Vector3();
+    for (let i = 0; i < position.count; i++) {
+      if (v.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld).y < high) continue;
+      const known = roofs.get(over.burn[0]);
+      if (!known || v.x + v.z < known.tip.x + known.tip.z) roofs.set(over.burn[0], { tip: v.clone(), over });
+    }
+  }
+  const plume = roofs.size
+    ? roofSmoke([...roofs.values()].map(({ tip, over }) => ({ tip, much: () => burnt(over) * left(over) })), quality.smokePuffs)
+    : undefined;
+  if (plume) {
+    object.add(plume.object);
+    owned.push(plume);
+  }
+
+  // The light that falls from a way out's daylight (scene/daylight.ts), going with its doorway.
+  const doorways = surfaces.filter((s) => s.mats.every((m) => m.day));
+  const spills = doorways.length ? (() => {
+    const under = heightField(...['terrain', 'walk'].flatMap((name) => object.getObjectByName(name) ?? []));
+    return doorways.map(({ mesh, over }) => {
+      const spill = daySpill(new THREE.Box3().setFromObject(mesh), under);
+      object.add(spill.object);
+      owned.push(spill);
+      return { spill, over };
+    });
+  })() : [];
+
   // What sinks: down by its own height, leaning the way its name says (`sinkMatrix`).
   const sinking = marker('sink-').filter((o) => KIT_PART.test(o.name)).map((o) => {
     const box = new THREE.Box3().setFromObject(o);
@@ -311,9 +366,7 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
   return {
     object,
     update(light, ambient, figures, reveal = SHUT, kit) {
-      const gone = (name: string) => kit?.get(name) ?? 0;
-      const burnt = (over: Parted) => Math.max(0, ...over.burn.map(gone));
-      const left = (over: Parted) => over.sink.reduce((seen, name) => seen * sinkFade(gone(name)), 1);
+      amounts = kit;
       for (const cover of covers) {
         const lift = liftOf(reveal, cover.name);
         // Gone once it is all but lifted: a fully faded mesh still costs a draw call and still
@@ -349,8 +402,13 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
         // A cover has just set its own opacity and shadow; the part only takes away from them.
         if (over.sink.length) mesh.castShadow = (covered ? mesh.castShadow : shadow) && fade >= 1;
         if (flame) mesh.castShadow = false;
-        for (const { mat, color, glow, kind } of mats) {
+        for (const { mat, color, glow, kind, licks, roof } of mats) {
           mat.visible = seen;
+          if (licks) licks.value = ambient;
+          if (roof) {
+            roof.heat.value = burn;
+            roof.ambient.value = ambient;
+          }
           if (over.sink.length) mat.opacity = (covered ? mat.opacity : 1) * fade;
           const blazing = kind === 'fire' && over.burn.length > 0;
           if (over.burn.length && !blazing) mat.color.copy(color).lerp(CHAR, CHARRED * burn);
@@ -375,6 +433,8 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
         if (fire) fireLight.distance = fire.reach;
         if (blazes.length) fireLight.position.copy(fire?.at ?? at(blazes[0].mark));
       }
+      plume?.update(ambient);
+      for (const { spill, over } of spills) spill.update(left(over));
       for (const { puffs, over, steam } of smoke) {
         // Smoke from a burning part is as much as the part burns; a chimney's goes with its house.
         const burn = over.burn.length ? burnt(over) : 1;
