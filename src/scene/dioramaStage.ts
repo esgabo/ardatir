@@ -13,7 +13,7 @@ import { createContactShadows, type Spot } from './contact';
 import { GRADES, gradeFor, graded } from './grade';
 import { cuesBetween, type Walker } from '../sound/cues';
 import { heard, scapeFor } from '../sound/scape';
-import { FILL_FROM, fogRange, lightAt } from './lighting';
+import { dimness, FILL_FROM, fogRange, lightAt } from './lighting';
 import { QUALITY, type QualitySettings } from './quality';
 import { whenSettled } from './ready';
 import { kitAt } from './kitState';
@@ -244,7 +244,7 @@ export function createDioramaStage(
       (scene.background as THREE.Color).set(light.background);
       fog.color.set(light.fog);
       [fog.near, fog.far] = fogRange(light.fogDepth);
-      armies?.update(t, ambient);
+      armies?.update(t, ambient, dimness(light));
       spots.length = 0;
       atGround.length = 0;
       const ground = (x: number, z: number) => groundHeight(diorama, x, z);

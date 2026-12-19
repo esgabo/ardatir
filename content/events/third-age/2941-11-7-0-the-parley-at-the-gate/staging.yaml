@@ -120,9 +120,9 @@ armies:
     keyframes:
       - { t: 0, x: -2.7, z: 8.5 }
       - { t: 0.66, x: -2.7, z: 8.5 }
-      - { t: 0.79, x: -2.7, z: -1.5, action: walk }
-      - { t: 0.856, x: -2.7, z: -1.5 }
-      - { t: 0.906, x: -2.2, z: -1.5, action: walk }
+      - { t: 0.79, x: -3.6, z: -1.5, action: walk }
+      - { t: 0.857, x: -3.6, z: -1.5 }
+      - { t: 0.889, x: -1.6, z: -1.5, action: walk }
   - faction: elves-of-mirkwood
     size: small
     scale: 1.85
@@ -131,9 +131,9 @@ armies:
       - { t: 0, x: -2.7, z: 11.6 }
       - { t: 0.66, x: -2.7, z: 11.6 }
       - { t: 0.7562, x: -2.7, z: 4.0, action: walk }
-      - { t: 0.79, x: -2.3, z: 1.35, action: walk }
-      - { t: 0.862, x: -2.3, z: 1.35 }
-      - { t: 0.912, x: -1.9, z: 1.35, action: walk }
+      - { t: 0.79, x: -3.4, z: 1.35, action: walk }
+      - { t: 0.862, x: -3.4, z: 1.35 }
+      - { t: 0.899, x: -1.55, z: 1.35, action: walk }
   # Dáin's host, round the eastern spur
   - faction: dwarves-of-the-iron-hills
     size: medium

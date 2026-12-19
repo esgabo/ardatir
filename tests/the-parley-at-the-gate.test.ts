@@ -293,6 +293,15 @@ describe('the parley at the Gate, passage by passage', () => {
     expect(wrong).toEqual([]);
   });
 
+  it('has the camp step out as it wheels to face the host, not creep', () => {
+    // the wheel is a march, and a crowd's legs move only as far as it goes (#313)
+    for (const a of camp()) {
+      const [from, to] = a.keyframes.slice(-2);
+      const metres = (Math.hypot(to.x - from.x, to.z - from.z) * 1.05) / 0.82;
+      expect(metres / ((to.t - from.t) * scene.durationSeconds), a.faction).toBeGreaterThan(0.6);
+    }
+  });
+
   it('keeps every host out of the river', () => {
     const seed = [...scene.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;
     const factions = new Map(built.index.factions.map((f) => [f.id, f]));

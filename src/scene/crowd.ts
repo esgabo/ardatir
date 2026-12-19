@@ -24,6 +24,8 @@ export interface CrowdBody {
   leg: number;
   /** Shows both faces (an eagle's flat wings). */
   twoSided?: boolean;
+  /** How much of its own colour it gives back as light in the dark (`dimness`): 0 by day. */
+  lift?: number;
 }
 
 // --- reading the file ----------------------------------------------------------------------------
@@ -185,7 +187,8 @@ function wolf(): CrowdBody {
     coat(skull, head, (_x, y, z) => z > 0.3 && y < 0.368),
     piece(nose, head, FIXED, DARK), ...ears, ...eyes, ...legs,
   ])!;
-  return { name: 'wolf', geometry, rig: RIGS.wolf, pivots, height: h, leg: hip };
+  // the dark coat that stands off stony ground by day is lost at night without it (#313)
+  return { name: 'wolf', geometry, rig: RIGS.wolf, pivots, height: h, leg: hip, lift: 0.45 };
 }
 
 function eagle(): CrowdBody {
@@ -325,12 +328,14 @@ function uniformsOf(body: CrowdBody) {
  */
 export function crowdMaterials(body: CrowdBody): { material: THREE.MeshStandardMaterial; depth: THREE.MeshDepthMaterial } {
   const uniforms = uniformsOf(body);
+  const uLift = { value: 0 };
   const material = new THREE.MeshStandardMaterial({
     vertexColors: true, flatShading: true, roughness: 0.85, metalness: 0, side: body.twoSided ? THREE.DoubleSide : THREE.FrontSide,
   });
   material.name = `crowd-${body.name}`;
+  material.userData.uLift = uLift;
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms);
+    Object.assign(shader.uniforms, uniforms, { uLift });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${DECLARE}\n  varying float vGlow;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${POSE}`)
@@ -343,8 +348,8 @@ export function crowdMaterials(body: CrowdBody): { material: THREE.MeshStandardM
         vGlow = step(1.5, aInfo.z);
       `);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\n  varying float vGlow;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * vGlow * 0.5;');
+      .replace('#include <common>', '#include <common>\n  varying float vGlow;\n  uniform float uLift;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * (vGlow * 0.5 + uLift);');
   };
   material.customProgramCacheKey = () => 'crowd';
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: body.twoSided ? THREE.DoubleSide : THREE.FrontSide });

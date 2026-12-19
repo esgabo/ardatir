@@ -122,9 +122,14 @@ tracks:
       - { t: 0.585, x: 3.55, z: -3.3, action: idle, look: { x: 4.25, z: -3.3 } }
       - { t: 0.812, x: 3.55, z: -3.3, action: hide, look: { x: 4.25, z: -3.3 }, thought: { en: "Farewell, Thorin Oakenshield.", es: "Adiós, Thorin Escudo de Roble." } }
       # out alone to the stone, still weeping
-      - { t: 0.85, x: 3.55, z: -3.3, action: hide, look: { x: 4.25, z: -3.3 } }
-      - { t: 0.865, x: 3.45, z: -2.4 }
-      - { t: 0.8805, x: 3.35, z: -1.45 }
+      - { t: 0.8495, x: 3.55, z: -3.3, action: hide, look: { x: 4.25, z: -3.3 } }
+      - { t: 0.8645, x: 3.45, z: -2.4 }
+      - { t: 0.88, x: 3.35, z: -1.45 }
+      # up onto the stone short of its near edge and over it at its height, so his shins never go
+      # through it; he sits and draws his feet up in one instant, as the blanket goes round him (#313)
+      - { t: 0.9131, x: 3.045, z: 0.55 }
+      - { t: 0.9159, x: 3.03, z: 0.72, y: 0.31 }
+      - { t: 0.92575, x: 3.0, z: 1.32, y: 0.31, action: hide, look: { x: 5, z: 4 } }
       - { t: 0.926, x: 3.0, z: 1.32, y: 0.136, action: sit, look: { x: 5, z: 4 } }
       - { t: 0.936, x: 3.0, z: 1.32, y: 0.136, action: sit, look: { x: 5, z: 4 }, thought: { en: "I will miss him. And I am glad I was here to say goodbye.", es: "Lo echaré de menos. Y me alegro de haber estado aquí para despedirme." } }
   - characterId: gandalf
