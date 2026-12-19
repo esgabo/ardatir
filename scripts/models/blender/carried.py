@@ -14,6 +14,8 @@ held in both hands (`holding`), for the treasure hall (#298), as is the great tw
 takes from under Smaug's nose (#297).
 At the parley (#302) Gandalf carries the Arkenstone in an iron-bound casket (`casket`, its lid and the
 stone seen only as he talks), and Thorin takes Bilbo by the waist with nothing in his hands (`seizing`).
+At the trolls' cache (#307) Bilbo and Gandalf dig with spades (`digging`) and hold the gold in sacks
+that hang from their hands (`bagging`).
 """
 
 import math
@@ -711,5 +713,161 @@ def carrying(fn, j, rig_bones):
         shoulder, _ = base.placed(pose, j, 'upper_arm.R', rig_bones)
         _grip(pose, j, rig_bones, 'R', shoulder + Vector((-0.05, -0.75, -0.22)) * arm, (-1, 0.3, -0.6))
         base.hold(pose, j, 'prop', (-35, 0, 0), rig_bones)
+        return pose
+    return pose_fn
+
+
+# --- the spade ---------------------------------------------------------------------------------
+
+SPADE_CLIPS = ('idle', 'walk')   # and `fight`: the dig, which `digging` makes
+DIG_SECONDS = 1.6                # one spit; the blade is in the ground at `DIG` of it
+DIG = 0.5
+
+
+def spade(j, front, back, width, apart):
+    """A spade, its haft lying forward (-Y) from the grip at rest: a cross handle `back` behind the
+    grip and the flat blade's point `front` ahead of it. Its grips are bound where the hands are: at
+    the grip and `apart` behind it."""
+    wood = lp.material('spade_wood', '#9a7248')
+    iron = lp.material('spade_iron', '#aeb2b8', **lp.METAL)
+    g = j['prop']
+
+    def at(y, x=0.0, z=0.0):
+        return (g.x + x, g.y - y, g.z + z)
+
+    neck = front - width * 1.35
+    parts = [lp.Part('haft', lp.limb(at(-back), at(neck + 0.03), [0.022, 0.022], sides=6), wood, 'prop'),
+             _box(at(-back), (width * 0.75, 0.04, 0.04), wood, 'cross')]
+    bind = lp.material('spade_bind', '#5a3a24')
+    parts += [lp.Part(f'grip{k}', lp.limb(at(y - 0.035), at(y + 0.035), [0.029, 0.029], sides=6), bind, 'prop')
+              for k, y in enumerate((0.0, -apart))]
+    outline = [(neck, -width / 2), (front - width * 0.35, -width * 0.47), (front, 0.0),
+               (front - width * 0.35, width * 0.47), (neck, width / 2)]
+    bm = bmesh.new()
+    face = bm.faces.new([bm.verts.new(at(y, x, -0.011)) for y, x in outline])
+    top = bmesh.ops.extrude_face_region(bm, geom=[face])
+    bmesh.ops.translate(bm, vec=(0, 0, 0.022), verts=[v for v in top['geom'] if isinstance(v, bmesh.types.BMVert)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    parts.append(lp.Part('spade_blade', bm, iron, 'prop'))
+    return parts
+
+
+def _spaded(pose, j, rig_bones, forward, up, down, off):
+    """Both hands on the spade: the left at `(forward, up)` metres ahead of the body and above the
+    ground, the right `off` back along the haft, which points `down` degrees below level."""
+    a = math.radians(down)
+    along = Vector((0, -math.cos(a), -math.sin(a)))
+    grip = Vector((0.02, -forward, up))
+    _grip(pose, j, rig_bones, 'L', grip, (1, 0.4, -0.3))
+    _grip(pose, j, rig_bones, 'R', grip - along * off, (-1, 0.4, -0.3))
+    base.hold(pose, j, 'prop', (down, 0, 0), rig_bones)
+
+
+def spaded(fn, j, rig_bones, forward, up, down, off):
+    """`fn` (standing or walking) with the spade held before him, its blade clear of the ground."""
+    def pose_fn(p, joints_):
+        pose = fn(p, joints_)
+        _spaded(pose, j, rig_bones, forward, up, down, off)
+        return pose
+    return pose_fn
+
+
+def digging(fn, j, rig_bones, stroke, off):
+    """`fn` (standing) digging: the spade raised, driven into the ground at `DIG` of the loop, levered
+    and lifted with its earth. `stroke` is (forward, up, down, lean) at ready, raised, in the ground,
+    levered and lifted: metres ahead and above the ground for the left hand, degrees of the haft below
+    level and of the back's bend."""
+    ready, raised, sunk, levered, lifted = stroke
+    at = ((0.0, ready), (0.28, raised), (DIG, sunk), (0.64, levered), (0.82, lifted), (1.0, ready))
+
+    def pose_fn(p, joints_):
+        pose = fn(p, joints_)
+        u = p % 1.0
+        for (p0, a), (p1, b) in zip(at, at[1:]):
+            if p0 <= u <= p1:
+                k = _smooth((u - p0) / (p1 - p0))
+                forward, up, down, lean = (x + (y - x) * k for x, y in zip(a, b))
+                break
+        hips = j['hips'].z
+        pose['hips_loc'] = (0, 0, -0.1 * hips * min(1.0, lean / 30))
+        pose['hips'] = (0, 0, 0)
+        pose['spine'] = (lean * 0.6, 0, 0)
+        pose['chest'] = (lean * 0.4, 0, 0)
+        pose['neck'] = (-lean * 0.25, 0, 0)
+        pose['head'] = (-lean * 0.2, 0, 0)
+        if 'cloak' in pose:                       # it hangs plumb from the bent back
+            pose['cloak'], pose['cloak_low'] = (-lean * 0.6, 0, 0), (0, 0, 0)
+        for side, ahead in (('L', 0.22), ('R', -0.2)):
+            ankle = j[f'ankle.{side}']
+            base.reach(pose, j, f'thigh.{side}', f'shin.{side}', (ankle.x * 1.3, -ahead * hips, ankle.z),
+                       (0, -1, 0.2), rig_bones)
+            base.hold(pose, j, f'foot.{side}', bones=rig_bones)
+        _spaded(pose, j, rig_bones, forward, up, down, off)
+        return pose
+    return pose_fn
+
+
+# --- the bags of gold ----------------------------------------------------------------------------
+
+BAG_CLIPS = ('idle', 'walk', 'talk')
+TWO_BAG_CLIPS = ('idle', 'walk', 'talk', 'hide')   # `hide`: crouched, lifting them out of the pit
+
+
+def two_bag_joints(j):
+    """`j` plus both bags': `prop` at the right hand, `prop2` at the left, so that the bag held out to
+    somebody facing him is the one across from their left hand."""
+    out = joints(j, 'R')
+    grip = _hand(j, 'L')
+    out['prop2'], out['prop2_tip'] = grip, grip + Vector((0, -0.12, 0))
+    return out
+
+
+def two_bag_bones(rig_bones):
+    return {**bones(rig_bones, 'R'), 'prop2': ('prop2', 'prop2_tip', 'hand.L')}
+
+
+def bag(j, size, bone='prop'):
+    """A sack of gold lying forward (-Y) from the hand that holds it by the neck: tied, its mouth
+    open above the tie with coins showing."""
+    sack = lp.material('sack_cloth', '#e6d5ad')       # pale linen, to stand out from his coat
+    cord = lp.material('sack_cord', '#7a2f24')
+    coin = _shining('sack_gold', '#ffcf3f', '#b07a10', 0.6)
+    g = j[bone]
+    s = size
+
+    def at(y, x=0.0, z=0.0):
+        return (g.x + x * s, g.y - y * s, g.z + z * s)
+
+    parts = [lp.Part('sack', lp.loft([(at(0.035), 0.028 * s, 0.028 * s), (at(0.09), 0.078 * s, 0.07 * s),
+                                      (at(0.16), 0.09 * s, 0.082 * s), (at(0.21), 0.066 * s, 0.06 * s)],
+                                     sides=8, u=Vector((1, 0, 0)), v=Vector((0, 0, 1))), sack, bone),  # rings across it
+             lp.Part('sack_neck', lp.limb(at(0.04), at(-0.012), [0.028 * s, 0.028 * s], sides=7), sack, bone),
+             lp.Part('sack_tie', lp.limb(at(0.028), at(0.048), [0.04 * s, 0.04 * s], sides=7), cord, bone),
+             lp.Part('sack_mouth', lp.cone(at(-0.045), at(-0.005), 0.065 * s, sides=7), sack, bone)]
+    for k, (x, y, z) in enumerate(((0.0, -0.068, 0.0), (0.045, -0.05, 0.02), (-0.045, -0.05, -0.02),
+                                   (0.015, -0.05, -0.048), (-0.015, -0.05, 0.048))):
+        parts.append(lp.Part(f'coin{k}', lp.blob(at(y, x, z), (0.034 * s, 0.022 * s, 0.034 * s), subdiv=1), coin, bone))
+    return parts
+
+
+HANGING = (90, 0, 0)     # the bag turned down from the hand
+
+
+def bagging(fn, j, rig_bones, hands, held, lean=0):
+    """`fn` with sacks hanging from the hands: `hands` {side: (out, forward, up)} in arm lengths from
+    that shoulder, `held` the bones the sacks are on, `lean` degrees of the back bent forward."""
+    arm = (j['shoulder.L'] - j['elbow.L']).length + (j['elbow.L'] - j['wrist.L']).length
+
+    def pose_fn(p, joints_):
+        pose = fn(p, joints_)
+        if lean:                                  # down to somebody shorter
+            pose['spine'], pose['chest'] = (lean * 0.6, 0, 0), (lean * 0.4, 0, 0)
+            pose['neck'], pose['head'] = (-lean * 0.2, 0, 0), (-lean * 0.1, 0, 0)
+        for side, (out, forward, up) in hands.items():
+            sgn = 1 if side == 'L' else -1
+            shoulder, _ = base.placed(pose, j, f'upper_arm.{side}', rig_bones)
+            _grip(pose, j, rig_bones, side, shoulder + Vector((sgn * out, -forward, up)) * arm, (sgn, 0.4, -0.5))
+        for bone in held:
+            base.hold(pose, j, bone, HANGING, rig_bones)
         return pose
     return pose_fn

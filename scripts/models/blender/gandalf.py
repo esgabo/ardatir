@@ -1,6 +1,6 @@
 """Gandalf the Grey, as The Hobbit first shows him: built, rigged, animated and exported.
 
-    blender --background --python scripts/models/blender/gandalf.py -- [--out out/models/gandalf.glb] [--sword | --blaze | --sling]
+    blender --background --python scripts/models/blender/gandalf.py -- [--out out/models/gandalf.glb] [--sword | --blaze | --spade | --bag | --sling]
 
 Writes the source `assets/characters/gandalf/gandalf.blend` and the raw export (default
 `out/models/gandalf.glb`); `npm run model:pack` then compresses it into assets/ (docs/MODELS.md).
@@ -328,7 +328,7 @@ def slung(fn):
     return pose
 
 
-def build_mesh(held=(), hooded=False):
+def build_mesh(held=(), hooded=False, staffed=True):
     if hooded:
         return lp.finish('gandalf', hooded_parts() + list(held))
     parts = [
@@ -338,7 +338,7 @@ def build_mesh(held=(), hooded=False):
         lp.Part('neck', lp.limb((0, 0.02, 1.42), (0, 0.01, 1.56), [0.05, 0.048], sides=8), SKIN,
                 lp.blend_weights([(1.47, 'neck'), (1.53, 'head')])),
     ]
-    parts += scarf() + beard() + head() + hat() + boots() + arms() + staff() + list(held)
+    parts += scarf() + beard() + head() + hat() + boots() + arms() + (staff() if staffed else []) + list(held)
     return lp.finish('gandalf', parts)
 
 
@@ -349,20 +349,24 @@ def main():
     hooded = '--hooded' in args     # cloaked and hooded, the casket in his hands (#302)
     cloaked = '--cloaked' in args   # the same old man with nothing in his hands, and every clip (#303)
     wounded = '--sling' in args     # his left arm in a sling, after the battle (#305)
-    name = ('gandalf-sling' if wounded else 'gandalf-hooded' if hooded else 'gandalf-cloaked' if cloaked else
+    spade = '--spade' in args       # his staff put by, a spade in both hands (#307)
+    bag = '--bag' in args           # a sack of gold hanging from his free hand (#307)
+    name = ('gandalf-sling' if wounded else 'gandalf-spade' if spade else 'gandalf-bag' if bag else
+            'gandalf-hooded' if hooded else 'gandalf-cloaked' if cloaked else
             'gandalf-glamdring-blazing' if blaze else 'gandalf-glamdring' if sword else 'gandalf')
     out = Path(args[args.index('--out') + 1]) if '--out' in args else ROOT / 'out' / 'models' / f'{name}.glb'
     blend = ROOT / 'assets' / 'characters' / 'gandalf' / 'gandalf.blend'
     out.parent.mkdir(parents=True, exist_ok=True)
     blend.parent.mkdir(parents=True, exist_ok=True)
 
-    j = carried.casket_joints(J) if hooded else carried.joints(J) if sword else J
+    j = carried.casket_joints(J) if hooded else carried.joints(J) if sword or spade or bag else J
     bones = (carried.casket_bones(rig.BONES) if hooded else
-             carried.bones(rig.BONES) if sword else rig.BONES)
+             carried.bones(rig.BONES) if sword or spade or bag else rig.BONES)
     arm = base.build_armature('gandalf', j, bones)
     held = (carried.casket(j) if hooded else
-            carried.sword(j, 1.0, scale=1.1, blaze=blaze) if sword else sling_parts() if wounded else ())
-    mesh = build_mesh(held, hooded or cloaked)
+            carried.sword(j, 1.0, scale=1.1, blaze=blaze) if sword else sling_parts() if wounded else
+            carried.spade(j, 0.85, 0.36, 0.2, 0.34) if spade else carried.bag(j, 1.4) if bag else ())
+    mesh = build_mesh(held, hooded or cloaked, staffed=not spade)
     base.bind(mesh, arm)
     table = rig.clips(HEIGHT, J)
     if cloaked:                     # no staff to plant as he sits: both hands in his lap
@@ -378,6 +382,16 @@ def main():
         table = carried.clips(table, lambda fn: carried.showing(fn, j, bones))
     if wounded:                     # only what the camp asks of him
         table = {c: (table[c][0], slung(table[c][1])) for c in ('idle', 'walk', 'talk')}
+    if spade:
+        dug = (0.42, 0.95, 34, 8), (0.36, 1.2, 36, 2), (0.5, 0.78, 64, 36), (0.44, 0.84, 48, 30), (0.52, 1.08, 4, 12)
+        held_still = carried.clips(table, lambda fn: carried.spaded(fn, j, bones, 0.42, 1.0, 30, 0.34), carried.SPADE_CLIPS)
+        held_still['fight'] = (carried.DIG_SECONDS, carried.digging(table['idle'][1], j, bones, dug, 0.34))
+        table = held_still
+    if bag:                         # reached out and low to take it, at his side as he goes
+        def one(forward, up, lean=0):
+            return lambda fn: carried.bagging(fn, j, bones, {'L': (0.1, forward, up)}, ('prop',), lean)
+        table = {**carried.clips(table, one(0.82, -0.56, 22), ('idle', 'talk')),
+                 **carried.clips(table, one(0.16, -0.86), ('walk',))}
     if hooded:                      # shut at his waist as he comes; raised and open as he speaks
         def offered(forward, up):
             return lambda fn: carried.holding(fn, j, bones, carried.CASKET_WIDTH, forward, up)
@@ -387,7 +401,7 @@ def main():
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
     print(f'{name}: {tris} triangles, {len(arm.data.bones)} bones, clips: '
           + ', '.join(f'{n} ({f} frames)' for n, f in made))
-    if not (sword or hooded or cloaked or wounded):   # the variant's source is this script
+    if not (sword or hooded or cloaked or wounded or spade or bag):   # the variant's source is this script
         bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
     base.export_glb(out, [arm, mesh])
     print(f'wrote {out}')
