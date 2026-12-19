@@ -20,13 +20,13 @@
 #     are only part-burnt, about 0.3 to 0.75, when the eagles lift anyone, and wholly ablaze by 0.74).
 #   eagles (0.479-0.658): the Lord of the Eagles takes Gandalf first (0.505); thirteen eagles, the
 #     Lord's model smaller, take the dwarves one each, in five rounds, each along its own line in from
-#     off the tile and out again. Dori is last (ch. 6): as the eagle takes Dori in its talons (0.63)
-#     Bilbo, on the bough just below, catches Dori by the boots, and the two hang one under the other
-#     (`hang`, #404). That last eagle leaves westward, not the way it came: eastward a tall fir hid
-#     Bilbo within a second. Westward the two are in clear view for under two seconds from the grab (to
-#     about 0.653); then on a monitor they pass behind the burning firs and the open title card for
-#     good, and on a phone behind the firs for a moment, showing again against the sky until they
-#     leave the edge (about 0.668).
+#     off the tile and out again. Dori is last (ch. 6), with everybody else away by then: as the eagle
+#     takes Dori in its talons (0.62) Bilbo, on the bough just below, catches Dori by the boots, and
+#     the two hang one under the other (`hang`, #404) until 0.648, over two seconds, while the words
+#     say so. The shot closes on them for it, and they hang over the dark ground between two firs,
+#     not in front of the flames. That last eagle leaves westward, not the way it came: eastward a
+#     tall fir hid Bilbo within a second. Westward they pass behind the burning firs and, on a
+#     monitor, the open title card.
 #   eyrie (0.658-0.853): the tile is empty of the company; the wargs and goblins leave (0.74) and the
 #     firs burn on to the dawn; the camera lifts. The night on the ledge is told only.
 #   carrock (0.853-1): wider and to the east as the morning comes up; nothing of the company is left
@@ -123,8 +123,10 @@ camera:
   # the east of the ring, then Dori and Bilbo (the lift of the last round) at the south-east
   - { t: 0.5, x: 1.2, z: -0.2, width: 12.5, portrait: 8 }
   - { t: 0.56, x: 1.2, z: -0.6, width: 12.5, portrait: 8 }
-  - { t: 0.6, x: 1.6, z: -2.0, width: 13.5, portrait: 5.8 }
-  - { t: 0.665, x: 1.6, z: -2.0, width: 13.5, portrait: 5.8 }
+  - { t: 0.575, x: 1.2, z: -0.8, width: 12.5, portrait: 8 }
+  # on the two who hang while the words say it, then slowly out again
+  - { t: 0.62, x: 1.05, z: -2.35, width: 5.6, portrait: 3.6 }
+  - { t: 0.65, x: 1.05, z: -2.35, width: 5.6, portrait: 3.6 }
   - { t: 0.72, x: 0.3, z: 0.4, width: 12, portrait: 10 }
   - { t: 0.853, x: 1.5, z: 0.6, width: 15, portrait: 12 }
   - { t: 1, x: 3, z: 1, width: 16, portrait: 13 }
@@ -156,7 +158,7 @@ tracks:
       - { t: 0.205, x: -3.4, z: 0.2, action: talk }
       - { t: 0.234, x: 2.45, z: 0.12, action: run }
       - { t: 0.246, x: 3.3, z: 0.4, y: 1.39, action: sit, look: { x: 0.3, z: 0.2 } }
-      - { t: 0.606, x: 3.3, z: 0.4, y: 1.39, action: sit }
+      - { t: 0.601, x: 3.3, z: 0.4, y: 1.39, action: sit }
   - characterId: dwalin
     keyframes:
       - { t: 0, x: -3.9, z: 1.2, action: talk, look: { x: -4.9, z: 2.7 } }
@@ -178,7 +180,7 @@ tracks:
       - { t: 0.205, x: -1.9, z: 1.7, action: talk }
       - { t: 0.218, x: 0.5, z: 2.41, action: run }
       - { t: 0.229, x: 0.27, z: 3.28, y: 1.38, action: sit, look: { x: 0.3, z: 0.2 } }
-      - { t: 0.606, x: 0.27, z: 3.28, y: 1.38, action: sit }
+      - { t: 0.571, x: 0.27, z: 3.28, y: 1.38, action: sit }
   - characterId: dori
     keyframes:
       - { t: 0, x: -3.15, z: 2.2, action: talk, look: { x: -4.9, z: 2.7 } }
@@ -186,14 +188,14 @@ tracks:
       - { t: 0.24, x: 1, z: -2, action: run }
       - { t: 0.248, x: 2.52, z: -2.21, action: run }
       - { t: 0.255, x: 2.26, z: -2.65, y: 1.82, action: sit, look: { x: 0.3, z: 0.2 } }
-      - { t: 0.629, x: 2.26, z: -2.65, y: 1.82, action: sit }
+      - { t: 0.619, x: 2.26, z: -2.65, y: 1.82, action: sit }
       # the eagle takes Dori in its talons (ch. 6): a cut, then hanging by the fists from them, 0.58
       # behind the eagle's middle and 0.72 under it, all the way out
-      - { t: 0.63, x: 2.374, z: -2.108, y: 1.834, action: hang, look: { x: 4.35, z: -1.79 } }
-      - { t: 0.644, x: 2.374, z: -2.108, y: 1.834, action: hang }
-      - { t: 0.674, x: -7.506, z: -3.688, y: 3.284, action: hang }
+      - { t: 0.62, x: 2.224, z: -1.958, y: 1.834, action: hang, look: { x: 4.2, z: -1.64 } }
+      - { t: 0.648, x: 2.224, z: -1.958, y: 1.834, action: hang }
+      - { t: 0.678, x: -7.506, z: -3.888, y: 3.284, action: hang }
     becomes:
-      - { t: 0.63, model: characters/dori/dori-hang.glb }
+      - { t: 0.62, model: characters/dori/dori-hang.glb }
   - characterId: nori
     keyframes:
       - { t: 0, x: -2.15, z: 2.7, action: talk, look: { x: -4.9, z: 2.7 } }
@@ -243,7 +245,7 @@ tracks:
       - { t: 0.229, x: -3.5, z: 3, action: run }
       - { t: 0.257, x: -0.11, z: -1.4, action: run }
       - { t: 0.269, x: -0.7, z: -2.07, y: 2.1, action: sit, look: { x: 0.3, z: 0.2 } }
-      - { t: 0.606, x: -0.7, z: -2.07, y: 2.1, action: sit }
+      - { t: 0.601, x: -0.7, z: -2.07, y: 2.1, action: sit }
   - characterId: bombur
     keyframes:
       - { t: 0, x: -4.4, z: 5.2, action: talk, look: { x: -4.9, z: 2.7 } }
@@ -251,7 +253,7 @@ tracks:
       - { t: 0.243, x: -1.5, z: 2, action: run }
       - { t: 0.25, x: 0.06, z: 1.74, action: run }
       - { t: 0.262, x: 0.37, z: 2.59, y: 1.53, action: sit, look: { x: 0.3, z: 0.2 } }
-      - { t: 0.636, x: 0.37, z: 2.59, y: 1.53, action: sit }
+      - { t: 0.601, x: 0.37, z: 2.59, y: 1.53, action: sit }
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
     keyframes:
@@ -270,9 +272,9 @@ tracks:
       # he catches Dori by the boots as the eagle takes Dori (ch. 6): a cut, then hanging by his
       # fists from them, 0.82 under Dori, all the way out, looking back at the burning glade: facing
       # the other way his cloak hid his legs from the camera
-      - { t: 0.63, x: 2.35, z: -2.112, y: 1.014, action: hang, look: { x: 4.35, z: -1.79 } }
-      - { t: 0.644, x: 2.35, z: -2.112, y: 1.014, action: hang, thought: { en: "Higher than any tree. I am not going to look down.", es: "Más alto que cualquier árbol. No voy a mirar abajo." } }
-      - { t: 0.674, x: -7.531, z: -3.692, y: 2.464, action: hang }
+      - { t: 0.62, x: 2.2, z: -1.962, y: 1.014, action: hang, look: { x: 4.2, z: -1.64 } }
+      - { t: 0.648, x: 2.2, z: -1.962, y: 1.014, action: hang, thought: { en: "Higher than any tree. I am not going to look down.", es: "Más alto que cualquier árbol. No voy a mirar abajo." } }
+      - { t: 0.678, x: -7.531, z: -3.892, y: 2.464, action: hang }
   - characterId: lord-of-the-eagles
     keyframes:
       - { t: 0, x: 10.5, z: -0.66, y: 2.2, action: fly }
@@ -299,13 +301,13 @@ beasts:
     scale: 1.5
     rider: balin
     saddle: 1.01
-    from: 0.607
+    from: 0.602
     keyframes:
-      - { t: 0.572, x: 9.33, z: 1.01, y: 2.2, action: fly }
-      - { t: 0.595, x: 2.78, z: 0.22, y: 0.61, action: fly, look: { x: 3.3, z: 0.4 } }
-      - { t: 0.607, x: 2.78, z: 0.22, y: 0.61, action: fly, look: { x: 3.3, z: 0.4 } }
-      - { t: 0.616, x: 5.76, z: 0.58, y: 2, action: fly }
-      - { t: 0.627, x: 9.33, z: 1.01, y: 2.6, action: fly }
+      - { t: 0.567, x: 9.33, z: 1.01, y: 2.2, action: fly }
+      - { t: 0.59, x: 2.78, z: 0.22, y: 0.61, action: fly, look: { x: 3.3, z: 0.4 } }
+      - { t: 0.602, x: 2.78, z: 0.22, y: 0.61, action: fly, look: { x: 3.3, z: 0.4 } }
+      - { t: 0.611, x: 5.76, z: 0.58, y: 2, action: fly }
+      - { t: 0.622, x: 9.33, z: 1.01, y: 2.6, action: fly }
   - id: eagle-dwalin
     model: characters/lord-of-the-eagles/lord-of-the-eagles.glb
     scale: 1.5
@@ -335,23 +337,23 @@ beasts:
     scale: 1.5
     rider: kili
     saddle: 1.01
-    from: 0.607
+    from: 0.572
     keyframes:
-      - { t: 0.572, x: 0.04, z: 9.33, y: 2.7, action: fly }
-      - { t: 0.595, x: 0.41, z: 2.74, y: 0.58, action: fly, look: { x: 0.27, z: 3.28 } }
-      - { t: 0.607, x: 0.41, z: 2.74, y: 0.58, action: fly, look: { x: 0.27, z: 3.28 } }
-      - { t: 0.616, x: 0.24, z: 5.74, y: 2.4, action: fly }
-      - { t: 0.627, x: 0.04, z: 9.33, y: 2.9, action: fly }
+      - { t: 0.537, x: 0.04, z: 9.33, y: 2.7, action: fly }
+      - { t: 0.56, x: 0.41, z: 2.74, y: 0.58, action: fly, look: { x: 0.27, z: 3.28 } }
+      - { t: 0.572, x: 0.41, z: 2.74, y: 0.58, action: fly, look: { x: 0.27, z: 3.28 } }
+      - { t: 0.581, x: 0.24, z: 5.74, y: 2.4, action: fly }
+      - { t: 0.592, x: 0.04, z: 9.33, y: 2.9, action: fly }
   - id: eagle-dori
     model: characters/lord-of-the-eagles/lord-of-the-eagles.glb
     scale: 1.5
     keyframes:
-      - { t: 0.595, x: 6.83, z: -9.41, y: 2.7, action: fly }
-      - { t: 0.622, x: 1.8, z: -2.2, y: 2.54, action: fly, look: { x: 0.81, z: -2.36 } }
-      - { t: 0.644, x: 1.8, z: -2.2, y: 2.54, action: fly, look: { x: 0.81, z: -2.36 } }
+      - { t: 0.585, x: 7.2, z: -9.41, y: 2.7, action: fly }
+      - { t: 0.612, x: 1.65, z: -2.05, y: 2.54, action: fly, look: { x: 0.66, z: -2.21 } }
+      - { t: 0.648, x: 1.65, z: -2.05, y: 2.54, action: fly, look: { x: 0.66, z: -2.21 } }
       # the last one out: west between the firs, not the way it came (above); its two hang under it
       # on keyframes of their own, at these same moments
-      - { t: 0.674, x: -8.08, z: -3.78, y: 4, action: fly }
+      - { t: 0.678, x: -8.08, z: -3.98, y: 4, action: fly }
   - id: eagle-nori
     model: characters/lord-of-the-eagles/lord-of-the-eagles.glb
     scale: 1.5
@@ -417,25 +419,25 @@ beasts:
     scale: 1.5
     rider: bofur
     saddle: 1.01
-    from: 0.607
+    from: 0.602
     keyframes:
-      - { t: 0.564, x: -4.85, z: -9.45, y: 3.2, action: fly }
-      - { t: 0.595, x: -0.34, z: -1.66, y: 1.41, action: fly, look: { x: -0.7, z: -2.07 } }
-      - { t: 0.607, x: -0.34, z: -1.66, y: 1.41, action: fly, look: { x: -0.7, z: -2.07 } }
-      - { t: 0.616, x: -1.84, z: -4.26, y: 2.8, action: fly }
-      - { t: 0.635, x: -4.85, z: -9.45, y: 3.2, action: fly }
+      - { t: 0.559, x: -4.85, z: -9.45, y: 3.2, action: fly }
+      - { t: 0.59, x: -0.34, z: -1.66, y: 1.41, action: fly, look: { x: -0.7, z: -2.07 } }
+      - { t: 0.602, x: -0.34, z: -1.66, y: 1.41, action: fly, look: { x: -0.7, z: -2.07 } }
+      - { t: 0.611, x: -1.84, z: -4.26, y: 2.8, action: fly }
+      - { t: 0.63, x: -4.85, z: -9.45, y: 3.2, action: fly }
   - id: eagle-bombur
     model: characters/lord-of-the-eagles/lord-of-the-eagles.glb
     scale: 1.5
     rider: bombur
     saddle: 1.01
-    from: 0.637
+    from: 0.602
     keyframes:
-      - { t: 0.599, x: 1.3, z: 9.49, y: 3.2, action: fly }
-      - { t: 0.625, x: 0.18, z: 2.07, y: 0.73, action: fly, look: { x: 0.37, z: 2.59 } }
-      - { t: 0.637, x: 0.18, z: 2.07, y: 0.73, action: fly, look: { x: 0.37, z: 2.59 } }
-      - { t: 0.646, x: 0.63, z: 5.04, y: 2.8, action: fly }
-      - { t: 0.66, x: 1.3, z: 9.49, y: 3.2, action: fly }
+      - { t: 0.564, x: 1.3, z: 9.49, y: 3.2, action: fly }
+      - { t: 0.59, x: 0.18, z: 2.07, y: 0.73, action: fly, look: { x: 0.37, z: 2.59 } }
+      - { t: 0.602, x: 0.18, z: 2.07, y: 0.73, action: fly, look: { x: 0.37, z: 2.59 } }
+      - { t: 0.611, x: 0.63, z: 5.04, y: 2.8, action: fly }
+      - { t: 0.625, x: 1.3, z: 9.49, y: 3.2, action: fly }
 armies:
   - faction: wargs
     size: medium

@@ -10,14 +10,14 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { Beast, EventDetail } from '../src/data/types.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
-import { framingAt, inFrame } from '../src/scene/framing.ts';
+import { GROUND_UP, HALF_HEIGHT, PHONE_ASPECT, PHONE_CHROME, SET_LOOK, framingAt, framingWidth, inFrame, zoomForShot } from '../src/scene/framing.ts';
 import { FIGURE_HEIGHT as FIGURE } from '../src/scene/figure.ts';
 import { kitAt } from '../src/scene/kitState.ts';
 import { flameGlow, flameSize } from '../src/scene/sets.ts';
 import { parseModel, type Model } from '../src/scene/models.ts';
 import { headingAt, modelAt, onTile, poseHeight, samplePose, unseenAt, type Pose } from '../src/timeline.ts';
 import { loadCharacter, posedBy } from './helpers/model.ts';
-import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable } from './helpers/scene.ts';
+import { everyClock, expectInFrame, expectNoCrowding, expectOnPhone, expectReadable } from './helpers/scene.ts';
 
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
 
@@ -50,10 +50,11 @@ const FIRS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `burn-firs-${n}`);
 let trunks: { x: number; z: number }[] = [];
 /** Each fir's flames as the kit builds them: where they stand and how far up they reach. */
 let flames: { x: number; z: number; foot: number; top: number }[] = [];
+const glade = new THREE.Group();
 let ground = (_x: number, _z: number) => 0;
 beforeAll(async () => {
   const b = fs.readFileSync(path.join(root, 'assets/kits/eyrie/fir-glade.glb'));
-  const tile = new THREE.Group();
+  const tile = glade;
   tile.add((await parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer)).scene);
   tile.updateMatrixWorld(true);
   trunks = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
@@ -132,9 +133,12 @@ describe('the order of the scene', () => {
     // ch. 6 has the trees burning when the eagles take the company from them: at every lift the
     // fir's tongues stand most of their height, shine, and are inside the shot (a test of amounts
     // alone passed while nothing could be seen, the review of PR 400)
-    for (const t of [0.505, 0.55, 0.6, 0.625, 0.65]) {
+    // (the shot closes on the last lift, so there it keeps only the firs round the two who hang)
+    for (const t of [0.505, 0.55, 0.577, 0.64]) {
       const shot = framingAt(scene.camera, t);
-      for (const [i, part] of FIRS.entries()) {
+      const near = FIRS.map((part, i) => [i, part] as const).filter(([i]) => t < 0.6 || inFrame(shot, flames[i].x, flames[i].z, 0.5));
+      expect(near.length, `firs in the shot at ${t}`).toBeGreaterThanOrEqual(t < 0.6 ? 8 : 2);
+      for (const [i, part] of near) {
         const amount = kitAt(scene.kit, t).get(part) ?? 0;
         expect(amount, `fir ${i + 1} burns at ${t}`).toBeGreaterThan(0.3);
         expect(flameSize(amount).up, `fir ${i + 1}'s tongues at ${t} stand most of their height`).toBeGreaterThanOrEqual(0.8);
@@ -241,6 +245,70 @@ describe('the order of the scene', () => {
     }
     expect(talons, 'how far one of Dori\u2019s fists is from the talon it holds, tile units').toBeLessThan(0.15);
     expect(boots, 'how far one of Bilbo\u2019s fists is from the boot it holds, tile units').toBeLessThan(0.15);
+  });
+
+  /** The hover: from the grab until the eagle goes, the moment the passage ends on. */
+  const hover = () => {
+    const ks = beast('eagle-dori').keyframes;
+    return [taken(), ks[ks.length - 2].t] as const;
+  };
+
+  it('eagles: the two who hang are shown long and large enough to be read, on a monitor and a phone (review of PR 497)', () => {
+    const [from, to] = hover();
+    // long enough to look up from the caption, at the pace of every clock the scene has, and over
+    // the words that say it: the last of the passage
+    for (const [clock, seconds] of everyClock(scene)) if (!/10%/.test(clock)) expect((to - from) * seconds, `seconds they hang there, ${clock}`).toBeGreaterThan(2);
+    expect(to).toBeGreaterThan(passage('eyrie') - 0.012);
+    for (const t of between(from, to)) {
+      const shot = framingAt(scene.camera, t)!;
+      for (const [name, w, h, tall] of [['monitor', 1280, 800, 60], ['phone', 390, 844, 45]] as const) {
+        const unit = (h / (2 * HALF_HEIGHT)) * zoomForShot(shot, w / h);
+        // up the screen a figure is foreshortened as everything standing is (GROUND_UP)
+        expect(unit * GROUND_UP * FIGURE * scaleOf('bilbo'), `Bilbo's height in pixels on a ${name} at ${t}`).toBeGreaterThan(tall);
+        // feet of Bilbo to the eagle's crown, clear of what the page puts over the stage
+        const top = h * (name === 'phone' ? PHONE_CHROME.top : 0.08), foot = h * (1 - PHONE_CHROME.bottom);
+        const on = (p: Pose, up: number) => {
+          const dx = p.x - shot.x, dz = p.z - shot.z;
+          return { x: w / 2 + (unit * (dx - dz)) / Math.SQRT2, y: h / 2 + unit * ((dx + dz) / Math.sqrt(6) - (poseHeight(p, ground) + up - SET_LOOK) * GROUND_UP) };
+        };
+        const ends = [on(at('bilbo', t), 0), on(at('dori', t), 0), on(beastAt(beast('eagle-dori'), t), 1.4)];
+        for (const [i, e] of ends.entries()) {
+          expect(e.y, `${i} is under the title bar on a ${name} at ${t}`).toBeGreaterThan(top);
+          expect(e.y, `${i} is over the caption on a ${name} at ${t}`).toBeLessThan(foot);
+          expect(Math.abs(e.x - w / 2), `${i} is near the middle of a ${name} at ${t}`).toBeLessThan(w / 4);
+        }
+      }
+    }
+  });
+
+  it('eagles: nothing stands between the camera and the two who hang, and nobody else is lifted meanwhile', () => {
+    const [from, to] = hover();
+    const toCamera = new THREE.Vector3(1, 1, 1).normalize();
+    for (const t of between(from, to).filter((_, i) => i % 8 === 0)) {
+      for (const id of ['bilbo', 'dori']) {
+        const p = at(id, t);
+        for (const up of [0.15, 0.4, 0.65]) {
+          const ray = new THREE.Raycaster(new THREE.Vector3(p.x, poseHeight(p, ground) + up, p.z), toCamera);
+          expect(ray.intersectObject(glade, true).map((h) => h.object.name), `between the camera and ${id} at ${t}`).toEqual([]);
+        }
+      }
+    }
+    for (const b of scene.beasts!.filter((b) => b.rider)) {
+      expect(mountOf(b), `${b.rider} is away before Dori is taken`).toBeLessThan(from - 0.01);
+      const away = between(mountOf(b), 1).find((t) => !inFrame(framingAt(scene.camera, t), beastAt(b, t).x, beastAt(b, t).z))!;
+      expect(away, `${b.id} is out of the shot soon after the grab`).toBeLessThan(from + 0.005);
+    }
+  });
+
+  it('the camera closes on them and opens again without a jolt', () => {
+    // how fast the shot grows or shrinks, as a share of its size in a second
+    for (const t of between(0.48, 0.853)) {
+      const a = framingAt(scene.camera, t)!, b = framingAt(scene.camera, t + 0.002)!;
+      for (const aspect of [1.6, PHONE_ASPECT]) {
+        const rate = Math.abs(Math.log(framingWidth(b, aspect) / framingWidth(a, aspect))) / (0.002 * scene.durationSeconds);
+        expect(rate, `zoom at ${t}, aspect ${aspect.toFixed(2)}`).toBeLessThan(0.4);
+      }
+    }
   });
 
   it('eagles: Bilbo thinks after what he answers (lesson 3)', () => {
