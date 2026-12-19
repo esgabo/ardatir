@@ -194,7 +194,9 @@ describe('the cast', () => {
   it('is Bard, the Master, Smaug and the thrush, with townsfolk and archers as men of Lake-town', () => {
     expect(scene.tracks.map((t) => t.characterId).sort()).toEqual(['bard', 'smaug', 'the-master', 'thrush']);
     expect(armies().length).toBeGreaterThanOrEqual(8);
-    expect(armies().every((a) => a.faction === 'men-of-lake-town' && a.size === 'one' && a.unarmed)).toBe(true);
+    expect(armies().every((a) => a.faction === 'men-of-lake-town' && a.size === 'one')).toBe(true);
+    // each is an axe at the bridge, a bow at Bard's side, or one of the folk with nothing in their hands
+    expect(armies().every((a) => [a.weapon === 'axe', a.weapon === 'bow', a.unarmed === true].filter(Boolean).length === 1)).toBe(true);
   });
 });
 
@@ -255,6 +257,7 @@ describe('out of the north', () => {
     const cutting = first((t) => amount('sink-bridge-planks', t) > 0.3);
     const cutters = armies().filter((a) => crowd(a, cutting).action === 'fight' && Math.hypot(crowd(a, cutting).x + 0.7, crowd(a, cutting).z - 0.3) < 0.8);
     expect(cutters.length).toBeGreaterThanOrEqual(2);
+    for (const a of cutters) expect(a.weapon, 'hacks with an axe').toBe('axe');
   });
 });
 
@@ -273,6 +276,10 @@ describe('the town burns', () => {
     expect(during(passage('fire'), passage('bard')).some((t) => action('bard', t) === 'fight')).toBe(true);
     const shooting = armies().filter((a) => during(passage('fire'), passage('bard')).some((t) => crowd(a, t).action === 'fight'));
     expect(shooting.length).toBeGreaterThanOrEqual(2);
+    // (the two at the bridge fight it with their axes before the arrows start)
+    const archers = shooting.filter((a) => a.weapon !== 'axe');
+    expect(archers.length).toBeGreaterThanOrEqual(2);
+    for (const a of archers) expect(a.weapon, 'draws a bow').toBe('bow');
   });
 
   it('sees the Master off in his gilded boat, seated in it, by the time Bard stands alone', () => {

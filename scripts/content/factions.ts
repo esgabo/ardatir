@@ -83,7 +83,7 @@ export function readArmies(C: FactionContext, file: string, v: unknown, ev: Even
   v.forEach((a, i) => {
     const what = `armies[${i}]`;
     if (!isObj(a) || typeof a.faction !== 'string' || !Array.isArray(a.keyframes)) { C.error(file, `${what}: expected { faction, size, keyframes }`); return; }
-    C.keys(file, a, ['faction', 'size', 'unarmed', 'abreast', 'scale', 'keyframes'], what);
+    C.keys(file, a, ['faction', 'size', 'unarmed', 'weapon', 'abreast', 'scale', 'keyframes'], what);
     if (onSides && !onSides.has(a.faction)) C.error(file, `${what}: "${a.faction}" is not on the event's sides (event.yaml \`sides\`)`);
     else if (!factionIds.has(a.faction)) C.error(file, `${what}: unknown faction "${a.faction}"`);
     if (!(ARMY_SIZES as readonly string[]).includes(String(a.size))) C.error(file, `${what}.size: one of ${ARMY_SIZES.join(', ')}`);
@@ -128,6 +128,10 @@ export function readArmies(C: FactionContext, file: string, v: unknown, ev: Even
       if (j > 0 && Math.hypot(k.x - kfs[j - 1].x, k.z - kfs[j - 1].z) > 0.05) C.error(file, `${what}.keyframes[${j}]: \`fall\` goes down where the army stood (same x, z as the keyframe before)`);
     });
     if (a.unarmed !== undefined && typeof a.unarmed !== 'boolean') C.error(file, `${what}.unarmed: true or false`);
+    const weapon = a.weapon === 'bow' || a.weapon === 'axe' ? a.weapon : undefined;
+    if (a.weapon !== undefined && weapon === undefined) C.error(file, `${what}.weapon: bow or axe (without it soldiers carry spears, dwarves mattocks)`);
+    if (weapon && a.unarmed === true) C.error(file, `${what}.weapon: an \`unarmed\` gathering carries nothing`);
+    if (weapon && ['wolf', 'warg', 'eagle', 'spider'].includes(kinds.get(a.faction as string) ?? '')) C.warn(file, `${what}.weapon: does nothing on a creature`);
     const abreast = Number.isInteger(a.abreast) && (a.abreast as number) >= 1 && (a.abreast as number) <= 12 ? (a.abreast as number) : undefined;
     if (a.abreast !== undefined && abreast === undefined) C.error(file, `${what}.abreast: a whole number from 1 to 12`);
     const scale = typeof a.scale === 'number' && a.scale >= 0.5 && a.scale <= 3 ? a.scale : undefined;
@@ -141,7 +145,7 @@ export function readArmies(C: FactionContext, file: string, v: unknown, ev: Even
     const loose = kind !== undefined && ['wolf', 'warg', 'eagle', 'spider'].includes(kind);
     if (abreast !== undefined && (a.unarmed === true || a.size === 'one' || loose)) C.warn(file, `${what}.abreast: does nothing on ${a.unarmed === true ? 'an unarmed gathering' : a.size === 'one' ? 'a single creature' : kind === 'eagle' ? 'a flight' : 'a pack'}, which has no ranks`);
     armies.push({
-      faction: a.faction, size: String(a.size) as ArmySize, ...(a.unarmed === true ? { unarmed: true } : {}),
+      faction: a.faction, size: String(a.size) as ArmySize, ...(a.unarmed === true ? { unarmed: true } : {}), ...(weapon ? { weapon } : {}),
       ...(abreast !== undefined ? { abreast } : {}), ...(scale !== undefined ? { scale } : {}), keyframes: kfs,
     });
   });

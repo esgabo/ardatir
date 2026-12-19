@@ -25,8 +25,7 @@
 # Hour: night, moonlit; from the fire on, the town burns and the light is the warm fill of `feast`.
 #
 # Not staged: the arrow in flight (half a second, over the cut to the patch); the arrows bouncing
-#   off his armour (the narration says it); the archers' bows (they stand and fight unarmed: there
-#   is no bow for a crowd figure); and Bard's dive into the lake.
+#   off his armour (the narration says it); and Bard's dive into the lake.
 #
 # Cast: bard (bard-black-arrow.glb for the last shot), the-master, smaug (smaug-struck.glb from the
 #   hit), the old thrush; townsfolk and archers are men of Lake-town, one to an army, at a man's height.
@@ -247,7 +246,7 @@ tracks:
 armies:
   - faction: men-of-lake-town # hacks at the north side of the bridge, then into the water
     size: one
-    unarmed: true
+    weapon: axe
     scale: 0.8
     keyframes:
       - { t: 0, x: 1, z: -0.5 }
@@ -261,7 +260,7 @@ armies:
       - { t: 0.384, x: -1.2, z: 2.4, y: -0.95, action: walk }
   - faction: men-of-lake-town # hacks at the south side
     size: one
-    unarmed: true
+    weapon: axe
     scale: 0.8
     keyframes:
       - { t: 0, x: 1.2, z: 0.9 }
@@ -305,7 +304,7 @@ armies:
       - { t: 0.43, x: 0.55, z: 1.85, y: -0.95, action: walk }
   - faction: men-of-lake-town # the last archers, at Bard's sides and never between him and the eye
     size: one
-    unarmed: true
+    weapon: bow
     scale: 0.8
     keyframes:
       - { t: 0, x: 1.4, z: -1.02 }
@@ -315,7 +314,7 @@ armies:
       - { t: 0.815, x: 1.4, z: -1.02, action: fight }
   - faction: men-of-lake-town
     size: one
-    unarmed: true
+    weapon: bow
     scale: 0.8
     keyframes:
       - { t: 0, x: 4.4, z: 0.3 }
@@ -323,7 +322,7 @@ armies:
       - { t: 0.47, x: 4.4, z: 0.3, action: fight }
   - faction: men-of-lake-town
     size: one
-    unarmed: true
+    weapon: bow
     scale: 0.8
     keyframes:
       - { t: 0, x: 3, z: 0.6 }

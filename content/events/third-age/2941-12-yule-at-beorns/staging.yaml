@@ -221,26 +221,28 @@ armies:
   - faction: woodmen
     size: small
     unarmed: true
+    scale: 1.6   # Big Folk: a man beside Beorn, not a child
     keyframes:
-      - { t: 0, x: -1.35, z: 7.9, action: idle }
-      - { t: 0.358, x: -1.35, z: 7.9, action: idle }
+      - { t: 0, x: -1.35, z: 9.3, action: idle }
+      - { t: 0.358, x: -1.35, z: 9.3, action: idle }
       - { t: 0.4204, x: -1.35, z: 4.15, action: walk }
       - { t: 0.4416, x: -1.1, z: 2.9, action: walk }
       - { t: 0.4748, x: -1.15, z: 0.9, action: walk }
       - { t: 0.69, x: -1.15, z: 0.9, action: idle }
       - { t: 0.7233, x: -1.1, z: 2.9, action: walk }
       - { t: 0.7445, x: -1.35, z: 4.15, action: walk }
-      - { t: 0.8068, x: -1.35, z: 7.9, action: walk }
+      - { t: 0.8068, x: -1.35, z: 9.3, action: walk }
   - faction: woodmen
     size: small
     unarmed: true
+    scale: 1.6   # Big Folk: a man beside Beorn, not a child
     keyframes:
-      - { t: 0, x: -1.35, z: 7.9, action: idle }
-      - { t: 0.384, x: -1.35, z: 7.9, action: idle }
+      - { t: 0, x: -1.35, z: 9.3, action: idle }
+      - { t: 0.384, x: -1.35, z: 9.3, action: idle }
       - { t: 0.4464, x: -1.35, z: 4.15, action: walk }
       - { t: 0.4676, x: -1.1, z: 2.9, action: walk }
       - { t: 0.5066, x: 0.95, z: 1.75, action: walk }
       - { t: 0.668, x: 0.95, z: 1.75, action: idle }
       - { t: 0.7071, x: -1.1, z: 2.9, action: walk }
       - { t: 0.7283, x: -1.35, z: 4.15, action: walk }
-      - { t: 0.7906, x: -1.35, z: 7.9, action: walk }
+      - { t: 0.7906, x: -1.35, z: 9.3, action: walk }

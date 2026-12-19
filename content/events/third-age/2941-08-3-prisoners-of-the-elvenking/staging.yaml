@@ -133,19 +133,21 @@ armies:
   - faction: elves-of-mirkwood   # the escort: leads the line over the bridge and stands by the doors
     size: small
     abreast: 2
+    scale: 1.42   # an elf a head over a dwarf, not a child beside one
     keyframes:
-      - { t: 0, x: -3.5, z: 4.6, action: idle }
-      - { t: 0.1644, x: -3.5, z: 4.6, action: idle }
-      - { t: 0.1863, x: -3.5, z: 3, action: walk }
-      - { t: 0.211, x: -2.9, z: 1.3, action: walk }
-      - { t: 1, x: -2.9, z: 1.3, action: idle }
+      - { t: 0, x: -3.5, z: 4.45, action: idle }
+      - { t: 0.1644, x: -3.5, z: 4.45, action: idle }
+      - { t: 0.1848, x: -3.5, z: 3, action: walk }
+      - { t: 0.2075, x: -2.74, z: 1.1, action: walk }
+      - { t: 1, x: -2.74, z: 1.1, action: idle }
   - faction: elves-of-mirkwood   # the king's guard, beside his chair
     size: small
-    abreast: 2
+    abreast: 4   # at a man's height a file would reach back into the dwarves' places
+    scale: 1.42   # an elf a head over a dwarf, not a child beside one
     keyframes:
-      - { t: 0, x: -2.7, z: -5, action: idle }
-      - { t: 0.0027, x: -2.7, z: -4.998, action: idle }
-      - { t: 1, x: -2.7, z: -4.998, action: idle }
+      - { t: 0, x: -1.9, z: -4.9, action: idle }
+      - { t: 0.0027, x: -1.9, z: -4.898, action: idle }
+      - { t: 1, x: -1.9, z: -4.898, action: idle }
 tracks:
   - characterId: thranduil
     model: characters/thranduil/thranduil-staff.glb

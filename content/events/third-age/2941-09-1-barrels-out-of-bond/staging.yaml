@@ -685,6 +685,7 @@ armies:
   # the elves who tip the barrels through the trapdoor: outdoors on the bank until the last lid is on
   - faction: elves-of-mirkwood
     size: one
+    scale: 0.85
     keyframes:
       - { t: 0, x: -7.6, z: 1.2, action: idle }
       - { t: 0.47347, x: -7.6, z: 1.2, action: idle }
@@ -697,6 +698,7 @@ armies:
       - { t: 0.55391, x: 2.45, z: 0.362, action: idle }
   - faction: elves-of-mirkwood
     size: one
+    scale: 0.85
     keyframes:
       - { t: 0, x: -7.6, z: 1.2, action: idle }
       - { t: 0.47807, x: -7.6, z: 1.2, action: idle }
@@ -710,6 +712,7 @@ armies:
   # the raft elves, on the far bank
   - faction: elves-of-mirkwood
     size: one
+    scale: 0.85
     keyframes:
       - { t: 0, x: 7.9, z: 6.75, action: idle }
       - { t: 0.73684, x: 7.9, z: 6.75, action: idle }
@@ -718,6 +721,7 @@ armies:
       - { t: 0.82861, x: -1, z: 6.35, action: idle }
   - faction: elves-of-mirkwood
     size: one
+    scale: 0.85
     keyframes:
       - { t: 0, x: 7.9, z: 6.95, action: idle }
       - { t: 0.74737, x: 7.9, z: 6.95, action: idle }

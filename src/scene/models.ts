@@ -33,6 +33,19 @@ export async function parseModel(data: ArrayBuffer): Promise<Model> {
   return toModel(await gltfLoader().parseAsync(data, ''));
 }
 
+const scenes = new Map<string, Promise<THREE.Object3D>>();
+
+/** A .glb's scene as packed, once per URL: nothing merged, for a reader of its own (crowd.ts). */
+export function loadScene(url: string): Promise<THREE.Object3D> {
+  let p = scenes.get(url);
+  if (!p) {
+    p = gltfLoader().loadAsync(url).then((gltf) => gltf.scene);
+    p.catch(() => scenes.delete(url));
+    scenes.set(url, p);
+  }
+  return p;
+}
+
 const cache = new Map<string, Promise<Model>>();
 
 /** Load a model once per URL; every later call shares the same promise. */
