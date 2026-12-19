@@ -1,57 +1,235 @@
-# Scene brief (#247). The Hobbit ch. 19.
+# Scene brief (#247), kept true to what is staged (#308). The Hobbit ch. 19.
 #
-# Tile: Bag End from outside: the Hill, the lane and gate with the auction notice, the round door,
-#   chairs, tables and boxes set out for sale, the auctioneer's stand, and the parlour with its
-#   mantelpiece, where Bilbo's sword will hang (ch. 19), under a cover that lifts.
+# Tile: Bag End from outside (kits/shire/bag-end-auction.glb, #282): the Hill, the lane and gate with
+#   the auction notice, the round door standing open, the lots on the lawn each with a ticket, the
+#   auctioneer's stand and, under the Hill's lid, the hall and the parlour with its mantelpiece.
 #
-# Off the tile: the long road home, and the later visits of elves and wizards, are told only.
+# Off the tile: the long road home, and the later visits of elves, told only.
 #
 # Order: passage by passage.
-#   hill: Bilbo and Gandalf come up the lane in sight of the Hill; Gandalf looks at him.
-#   auction: they find the crowd and the notice at the gate.
-#   buy: Bilbo buys back his chairs and tables; spoons are carried off.
-#   cousins: the Sackville-Bagginses, measuring the rooms, are put out to see him.
-#   reputation: the neighbours whisper that he is odd.
-#   content: the cover lifts on the parlour: the sword over the fireplace, Bilbo at ease.
+#   hill: Bilbo, his sack of gold in his hand, and Gandalf come up the lane and stop in sight of the
+#     Hill; Gandalf looks at him.
+#   auction: the crowd is on the lawn and the auctioneer on his stand; Bilbo reads the notice on his
+#     gate and goes in.
+#   buy: at the stand Bilbo sets his gold on the desk, takes one of his own kitchen chairs off the
+#     lawn and carries it to his door on his head. Lobelia stoops over the spoon table, and when she
+#     straightens three spoons are gone; Bilbo misses them.
+#   cousins: the Hill lifts on the rooms, where Otho has been measuring all along; Lobelia has joined
+#     him when Bilbo walks in. They see him alive, have their say, and stalk out through the gate.
+#   reputation: Bilbo steps out to his door; the neighbours turn to look at him.
+#   content: Bilbo goes in to his armchair under the sword over the mantelpiece, in the firelight,
+#     and Gandalf comes in to tea.
 #
-# Hour: day from hill to reputation, `firelight` in the parlour at content.
+# Hour: day from hill to reputation, `firelight` at content (another evening at home).
 #
-# Cast: bilbo (characters/bilbo/bilbo-travel.glb, in the clothes he comes home in), gandalf
-#   (existing). Crowd: hobbit neighbours, the auctioneer, Otho and Lobelia Sackville-Baggins.
-#   Props: furniture, boxes, spoons, the notice, the sword. Kit: Bag End for the auction (#282).
+# Cast: bilbo (bilbo-bag.glb with the gold, bilbo-travel.glb, bilbo-chair.glb), gandalf,
+#   lobelia-sackville-baggins and otho-sackville-baggins (their own models: a handbag, a measuring
+#   rule). Crowd: the auctioneer and twelve neighbours, hobbits of hobbiton-folk, each alone.
+#   Kit parts: `sink-payment` (his gold on the desk), `sink-lot-chair` and `sink-home-chair` (the
+#   chair on the lawn, and by his door), `sink-spoons` (the spoons that are never seen again).
 stage: diorama
-duration: 64
-# Bag End on the day of the auction (scripts/models/blender/shire.py -- --auction, #282): the party's
-# tile with the door standing open and the lots out on the lawn. Part `sink-spoons` carries the spoons.
+# 68 s muted: the walks at a walking pace, the chair carried and the cousins out of the door.
+duration: 68
 set: kits/shire/bag-end-auction.glb
 scape: shire
 narration:
   hill: 0
-  auction: 0.19
-  buy: 0.399
-  cousins: 0.601
-  reputation: 0.712
-  content: 0.828
+  auction: 0.17
+  buy: 0.36
+  cousins: 0.56
+  reputation: 0.70
+  content: 0.84
 beats:
   hill: 0
-  auction: 0.19
-  buy: 0.399
-  content: 0.828
+  auction: 0.17
+  buy: 0.36
+  content: 0.84
+light:
+  - { t: 0.82, preset: day }
+  - { t: 0.89, preset: firelight }
+reveal:
+  - { t: 0.53, cover: hill, amount: 0 }
+  - { t: 0.57, cover: hill, amount: 1 }
+  - { t: 0.53, cover: vaults, amount: 0 }
+  - { t: 0.57, cover: vaults, amount: 1 }
+kit:
+  - { t: 0, part: sink-payment, amount: 1 }
+  - { t: 0.4, part: sink-payment, amount: 1 }
+  - { t: 0.4, part: sink-payment, amount: 0 }
+  - { t: 0, part: sink-home-chair, amount: 1 }
+  - { t: 0.47, part: sink-home-chair, amount: 1 }
+  - { t: 0.47, part: sink-home-chair, amount: 0 }
+  - { t: 0, part: sink-lot-chair, amount: 0 }
+  - { t: 0.425, part: sink-lot-chair, amount: 0 }
+  - { t: 0.425, part: sink-lot-chair, amount: 1 }
+  - { t: 0, part: sink-spoons, amount: 0 }
+  - { t: 0.5, part: sink-spoons, amount: 0 }
+  - { t: 0.5, part: sink-spoons, amount: 1 }
+sound:
+  - { t: 0.471, cue: thud, gain: 0.6 }
+camera:
+  - { t: 0, x: 4.3, z: 5.0, width: 9, portrait: 5.0 }
+  - { t: 0.054, x: 1.6, z: 2.8, width: 8, portrait: 4.2 }
+  - { t: 0.1, x: 1.6, z: 2.8, width: 8, portrait: 4.2 }
+  - { t: 0.15, x: 0.1, z: 2.2, width: 6.5, portrait: 3.3 }
+  - { t: 0.23, x: 0.0, z: 1.8, width: 6.5, portrait: 3.3 }
+  - { t: 0.3, x: -0.4, z: 0.4, width: 6, portrait: 3.4 }
+  - { t: 0.37, x: 0.6, z: 0.0, width: 4.6, portrait: 2.9 }
+  - { t: 0.46, x: 0.1, z: -0.3, width: 4.4, portrait: 2.9 }
+  - { t: 0.49, x: -1.3, z: 0.9, width: 4.2, portrait: 2.8 }
+  - { t: 0.52, x: -1.3, z: 0.9, width: 4.2, portrait: 2.8 }
+  - { t: 0.6, x: -2.4, z: -4.2, width: 4.6, portrait: 3.0 }
+  - { t: 0.66, x: -2.4, z: -4.2, width: 4.6, portrait: 3.0 }
+  - { t: 0.755, x: -0.2, z: 0.0, width: 5.2, portrait: 3.2 }
+  - { t: 0.785, x: -0.2, z: 0.0, width: 5.2, portrait: 3.2 }
+  - { t: 0.89, x: -2.8, z: -5.1, width: 4, portrait: 2.7 }
+  - { t: 1, x: -2.9, z: -5.4, width: 3.6, portrait: 2.5 }
 tracks:
   - characterId: bilbo
+    model: characters/bilbo/bilbo-bag.glb
+    becomes:
+      - { t: 0.4, model: characters/bilbo/bilbo-travel.glb }
+      - { t: 0.425, model: characters/bilbo/bilbo-chair.glb }
+      - { t: 0.47, model: characters/bilbo/bilbo-travel.glb }
     keyframes:
-      - { t: 0, x: 5.88, z: 5.17, action: walk, thought: { en: "My own Hill. I never thought I would see it again.", es: "Mi propia Colina. Nunca creí que volvería a verla." } }
-      - { t: 0.19, x: 2.23, z: 0.96, action: idle, thought: { en: "A crowd and a notice on my gate? What has happened?", es: "¿Una multitud y un cartel en mi verja? ¿Qué ha pasado?" } }
-      - { t: 0.399, x: 0.6, z: -1.2, action: talk, thought: { en: "Those are my own chairs! I will have to buy them back.", es: "¡Esas son mis sillas! Tendré que recomprarlas." } }
-      - { t: 0.601, x: -0.8, z: -1.6, action: idle, thought: { en: "The Sacovilla-Bolsón, measuring my rooms. How sorry they look.", es: "Los Sacovilla-Bolsón, midiendo mis habitaciones. Qué cara de pena ponen." } }
-      - { t: 0.712, x: 0.8, z: -0.6, action: idle, thought: { en: "Odd, they call me now. Let them.", es: "Ahora me llaman raro. Que lo hagan." } }
-      - { t: 0.828, x: 0.4, z: -2.4, action: idle, thought: { en: "My sword over the fireplace, and friends to tea. I am content.", es: "Mi espada sobre la chimenea y amigos a tomar el té. Estoy contento." } }
+      # up the lane, and a long look at the Hill
+      - { t: 0, x: 5.2, z: 6.15, action: walk }
+      - { t: 0.03, x: 3.6, z: 4.9, action: walk }
+      - { t: 0.054, x: 2.2, z: 4.1, action: idle, look: { x: -1.1, z: -0.7 } }
+      - { t: 0.062, x: 2.2, z: 4.1, action: idle, look: { x: -1.1, z: -0.7 }, thought: { en: "My own Hill. I never thought I would see it again.", es: "Mi propia Colina. Nunca creí que volvería a verla." } }
+      # to the gate and its notice
+      - { t: 0.1, x: 2.2, z: 4.1, action: walk }
+      - { t: 0.124, x: 0.6, z: 3.72, action: walk }
+      - { t: 0.14, x: -0.45, z: 3.45, action: idle, look: { x: 0.0, z: 2.97 } }
+      - { t: 0.175, x: -0.45, z: 3.45, action: idle, look: { x: 0.0, z: 2.97 }, thought: { en: "A crowd and a notice on my gate? What has happened?", es: "¿Una multitud y un cartel en mi verja? ¿Qué ha pasado?" } }
+      # in up the path
+      - { t: 0.22, x: -0.45, z: 3.45, action: walk }
+      - { t: 0.229, x: -0.6, z: 2.95, action: walk }
+      - { t: 0.239, x: -0.58, z: 2.3, action: walk }
+      - { t: 0.253, x: -0.85, z: 1.4, action: walk }
+      - { t: 0.268, x: -0.9, z: 0.4, action: idle, look: { x: -2.85, z: -0.25 } }
+      - { t: 0.315, x: -0.9, z: 0.4, action: idle, look: { x: -2.85, z: -0.25 }, thought: { en: "Those are my own chairs! I will have to buy them back.", es: "¡Esas son mis sillas! Tendré que recomprarlas." } }
+      # to the stand with his gold
+      - { t: 0.34, x: -0.9, z: 0.4, action: walk }
+      - { t: 0.344, x: -0.9, z: 0.15, action: walk }
+      - { t: 0.359, x: 0.1, z: 0.1, action: walk }
+      - { t: 0.369, x: 0.75, z: 0.03, action: talk, look: { x: 1.34, z: -0.03 } }
+      - { t: 0.4, x: 0.75, z: 0.03, action: idle, look: { x: 1.34, z: -0.03 } }
+      # to his chair, up with it, and home
+      - { t: 0.409, x: 0.75, z: 0.03, action: walk }
+      - { t: 0.419, x: 0.8, z: -0.65, action: idle, look: { x: 0.75, z: -1.15 } }
+      - { t: 0.433, x: 0.8, z: -0.65, action: walk }
+      - { t: 0.444, x: 0.6, z: 0.0, action: walk }
+      - { t: 0.452, x: 0.1, z: 0.1, action: walk }
+      - { t: 0.459, x: -0.35, z: 0.05, action: idle, look: { x: -0.35, z: -0.42 } }
+      - { t: 0.47, x: -0.35, z: 0.05, action: idle, look: { x: -0.35, z: -0.42 } }
+      # the spoons
+      - { t: 0.488, x: -0.35, z: 0.05, action: idle, look: { x: -2.0, z: 1.62 } }
+      - { t: 0.515, x: -0.35, z: 0.05, action: idle, look: { x: -2.0, z: 1.62 }, thought: { en: "Where have my spoons got to? Lobelia was standing right there…", es: "¿Dónde se han metido mis cucharas? Lobelia estaba ahí mismo…" } }
+      # in after her, to find them both in his parlour
+      - { t: 0.55, x: -0.35, z: 0.05, action: walk }
+      - { t: 0.558, x: -0.9, z: -0.15, action: walk }
+      - { t: 0.566, x: -1.1, z: -0.65, action: walk }
+      - { t: 0.59, x: -1.1, z: -2.3, action: walk }
+      - { t: 0.62, x: -2.3, z: -4.0, action: idle, look: { x: -2.9, z: -4.6 } }
+      - { t: 0.646, x: -2.3, z: -4.0, action: idle, look: { x: -2.9, z: -4.6 }, thought: { en: "My cousins, measuring my rooms. How sorry they look.", es: "Los Sacovilla-Bolsón, midiendo mis habitaciones. Qué cara de pena ponen." } }
+      # out to his door again
+      - { t: 0.698, x: -2.3, z: -4.0, action: walk }
+      - { t: 0.725, x: -1.1, z: -2.3, action: walk }
+      - { t: 0.746, x: -1.1, z: -0.65, action: walk }
+      - { t: 0.757, x: -0.9, z: 0.1, action: idle, look: { x: 1.2, z: 0.3 } }
+      - { t: 0.766, x: -0.9, z: 0.1, action: idle, look: { x: 1.2, z: 0.3 }, thought: { en: "Odd, they call me now. Let them.", es: "Ahora me llaman raro. Que lo hagan." } }
+      # in, and to his armchair
+      - { t: 0.786, x: -0.9, z: 0.1, action: walk }
+      - { t: 0.798, x: -1.1, z: -0.65, action: walk }
+      - { t: 0.825, x: -1.1, z: -2.5, action: walk }
+      - { t: 0.853, x: -2.2, z: -4.0, action: walk }
+      - { t: 0.878, x: -3.1, z: -5.25, action: walk }
+      - { t: 0.886, x: -3.45, z: -5.7, action: sit, look: { x: -2.65, z: -5.1 } }
+      - { t: 0.915, x: -3.45, z: -5.7, action: sit, look: { x: -2.65, z: -5.1 }, thought: { en: "My sword over the fireplace, and friends to tea. I am content.", es: "Mi espada sobre la chimenea y amigos a tomar el té. Estoy contento." } }
   - characterId: gandalf
     keyframes:
-      - { t: 0, x: 6.4, z: 4.2, action: walk }
-      - { t: 0.095, x: 3.94, z: 2.01, action: idle, thought: { en: "He has changed a great deal. For the better.", es: "Ha cambiado mucho. Para bien." } }
-      - { t: 0.19, x: 3.78, z: 1.49, action: talk }
-      - { t: 0.399, x: 2, z: 0.4, action: idle }
-      - { t: 0.601, x: 2.2, z: 0.2, action: talk }
-      - { t: 0.712, x: 2.4, z: -0.2, action: idle }
-      - { t: 0.828, x: 2, z: -1.6, action: idle, thought: { en: "He will do well among his own things.", es: "Le irá bien entre sus propias cosas." } }
+      - { t: 0, x: 5.9, z: 5.5, action: walk }
+      - { t: 0.028, x: 4.4, z: 4.85, action: walk }
+      - { t: 0.052, x: 3.1, z: 3.9, action: idle, look: { x: 2.2, z: 4.1 } }
+      - { t: 0.075, x: 3.1, z: 3.9, action: idle, look: { x: 2.2, z: 4.1 }, thought: { en: "He has changed a great deal. For the better.", es: "Ha cambiado mucho. Para bien." } }
+      - { t: 0.13, x: 3.1, z: 3.9, action: walk }
+      - { t: 0.168, x: 0.6, z: 3.65, action: idle, look: { x: -0.6, z: 3.2 } }
+      - { t: 0.24, x: 0.6, z: 3.65, action: walk }
+      - { t: 0.254, x: -0.2, z: 3.45, action: walk }
+      - { t: 0.2626, x: -0.6, z: 2.95, action: walk }
+      - { t: 0.272, x: -0.58, z: 2.3, action: walk }
+      - { t: 0.286, x: -0.85, z: 1.4, action: walk }
+      - { t: 0.308, x: -1.75, z: 0.3, action: idle, look: { x: 0.8, z: 0.0 } }
+      - { t: 0.81, x: -1.75, z: 0.3, action: walk }
+      - { t: 0.827, x: -1.1, z: -0.65, action: walk }
+      - { t: 0.854, x: -1.1, z: -2.5, action: walk }
+      - { t: 0.89, x: -2.0, z: -4.9, action: walk }
+      - { t: 0.904, x: -2.1, z: -5.9, action: walk }
+      - { t: 0.914, x: -2.7, z: -6.1, action: talk, look: { x: -3.45, z: -5.7 } }
+      - { t: 0.935, x: -2.7, z: -6.1, action: talk, look: { x: -3.45, z: -5.7 }, thought: { en: "He will do well among his own things.", es: "Le irá bien entre sus propias cosas." } }
+  - characterId: lobelia-sackville-baggins
+    keyframes:
+      # at the spoon table, with plenty to say
+      - { t: 0, x: -1.63, z: 1.62, action: talk, look: { x: 0.0, z: 1.0 } }
+      - { t: 0.2, x: -1.63, z: 1.62, action: idle, look: { x: -2.05, z: 1.62 } }
+      - { t: 0.482, x: -1.63, z: 1.62, action: hide, look: { x: -2.05, z: 1.62 } }
+      - { t: 0.515, x: -1.63, z: 1.62, action: idle, look: { x: -2.05, z: 1.62 } }
+      # in at the open door as if it were hers
+      - { t: 0.519, x: -1.63, z: 1.62, action: walk }
+      - { t: 0.527, x: -1.15, z: 1.5, action: walk }
+      - { t: 0.543, x: -1.05, z: 0.4, action: walk }
+      - { t: 0.558, x: -1.1, z: -0.65, action: walk }
+      - { t: 0.58, x: -1.1, z: -2.3, action: walk }
+      - { t: 0.587, x: -1.12, z: -2.75, action: walk }
+      - { t: 0.614, x: -3.05, z: -3.75, action: talk, look: { x: -2.3, z: -4.0 } }
+      - { t: 0.624, x: -3.05, z: -3.75, action: talk, look: { x: -2.3, z: -4.0 }, thought: { en: "Alive! And we had already measured the drawing-room.", es: "¡Vivo! Y ya habíamos medido el salón." } }
+      # and out again, through his gate
+      - { t: 0.658, x: -3.05, z: -3.75, action: walk }
+      - { t: 0.685, x: -1.12, z: -2.78, action: walk }
+      - { t: 0.69, x: -1.1, z: -2.45, action: walk }
+      - { t: 0.713, x: -1.1, z: -0.65, action: walk }
+      - { t: 0.729, x: -1.05, z: 0.4, action: walk }
+      - { t: 0.743, x: -0.85, z: 1.4, action: walk }
+      - { t: 0.757, x: -0.58, z: 2.3, action: walk }
+      - { t: 0.767, x: -0.6, z: 2.95, action: walk }
+      - { t: 0.774, x: -0.5, z: 3.4, action: walk }
+      - { t: 0.783, x: 0.0, z: 3.7, action: walk }
+      - { t: 0.804, x: 1.35, z: 3.85, action: idle }
+  - characterId: otho-sackville-baggins
+    keyframes:
+      # measuring: the mantelpiece, then the walls
+      - { t: 0, x: -2.8, z: -4.5, action: idle, look: { x: -3.7, z: -4.75 } }
+      - { t: 0.25, x: -2.8, z: -4.5, action: walk }
+      - { t: 0.259, x: -2.4, z: -4.0, action: idle, look: { x: -3.7, z: -4.0 } }
+      - { t: 0.48, x: -2.4, z: -4.0, action: walk }
+      - { t: 0.488, x: -2.75, z: -4.5, action: idle, look: { x: -3.7, z: -4.75 } }
+      - { t: 0.55, x: -2.75, z: -4.5, action: walk }
+      - { t: 0.561, x: -2.75, z: -5.15, action: idle, look: { x: -3.7, z: -5.15 } }
+      - { t: 0.612, x: -2.75, z: -5.15, action: talk, look: { x: -2.3, z: -4.0 } }
+      - { t: 0.652, x: -2.75, z: -5.15, action: walk }
+      - { t: 0.668, x: -1.7, z: -4.6, action: walk }
+      - { t: 0.702, x: -1.1, z: -2.45, action: walk }
+      - { t: 0.729, x: -1.1, z: -0.65, action: walk }
+      - { t: 0.745, x: -1.05, z: 0.4, action: walk }
+      - { t: 0.759, x: -0.85, z: 1.4, action: walk }
+      - { t: 0.773, x: -0.58, z: 2.3, action: walk }
+      - { t: 0.783, x: -0.6, z: 2.95, action: walk }
+      - { t: 0.79, x: -0.5, z: 3.4, action: walk }
+      - { t: 0.8, x: 0.1, z: 3.72, action: idle }
+armies:
+  # the auctioneer, on his stand, facing the desk
+  - { faction: hobbiton-folk, size: one, unarmed: true, scale: 0.75, keyframes: [ { t: 0, x: 1.66, z: 0.07 }, { t: 0.001, x: 1.63, z: 0.07 } ] }
+  # the neighbours: each walks no further than to turn round, first to the goods, then to Bilbo
+  - { faction: hobbiton-folk, size: one, unarmed: true, scale: 0.75, keyframes: [ { t: 0, x: 0.165, z: 0.56 }, { t: 0.001, x: 0.15, z: 0.55 }, { t: 0.752, x: 0.15, z: 0.55 }, { t: 0.758, x: 0.132, z: 0.542, action: walk } ] }
+  - { faction: hobbiton-folk, size: one, unarmed: true, scale: 0.75, keyframes: [ { t: 0, x: 0.75, z: 0.62 }, { t: 0.001, x: 0.75, z: 0.6 }, { t: 0.752, x: 0.75, z: 0.6 }, { t: 0.758, x: 0.732, z: 0.594, action: walk } ] }
+  - { faction: hobbiton-folk, size: one, unarmed: true, scale: 0.75, keyframes: [ { t: 0, x: 1.36, z: 0.66 }, { t: 0.001, x: 1.35, z: 0.65 }, { t: 0.752, x: 1.35, z: 0.65 }, { t: 0.758, x: 1.331, z: 0.645, action: walk } ] }
+  - { faction: hobbiton-folk, size: one, unarmed: true, scale: 0.75, keyframes: [ { t: 0, x: 1.18, z: -0.58 }, { t: 0.001, x: 1.18, z: -0.56 }, { t: 0.752, x: 1.18, z: -0.56 }, { t: 0.758, x: 1.162, z: -0.554, action: walk } ] }
+  - { faction: hobbiton-folk, size: one, unarmed: true, scale: 0.75, keyframes: [ { t: 0, x: 2.06, z: -0.86 }, { t: 0.001, x: 2.05, z: -0.85 }, { t: 0.752, x: 2.05, z: -0.85 }, { t: 0.758, x: 2.032, z: -0.844, action: walk } ] }
+  - { faction: hobbiton-folk, size: one, unarmed: true, scale: 0.75, keyframes: [ { t: 0, x: 1.28, z: -1.36 }, { t: 0.001, x: 1.27, z: -1.35 }, { t: 0.752, x: 1.27, z: -1.35 }, { t: 0.758, x: 1.255, z: -1.339, action: walk } ] }
+  - { faction: hobbiton-folk, size: one, unarmed: true, scale: 0.75, keyframes: [ { t: 0, x: 3.02, z: -0.2 }, { t: 0.001, x: 3.0, z: -0.2 }, { t: 0.752, x: 3.0, z: -0.2 }, { t: 0.758, x: 2.98, z: -0.198, action: walk } ] }
+  - { faction: hobbiton-folk, size: one, unarmed: true, scale: 0.75, keyframes: [ { t: 0, x: 2.9, z: 0.5 }, { t: 0.001, x: 2.88, z: 0.49 }, { t: 0.752, x: 2.88, z: 0.49 }, { t: 0.758, x: 2.861, z: 0.484, action: walk } ] }
+  - { faction: hobbiton-folk, size: one, unarmed: true, scale: 0.75, keyframes: [ { t: 0, x: 3.32, z: -0.8 }, { t: 0.001, x: 3.3, z: -0.79 }, { t: 0.752, x: 3.3, z: -0.79 }, { t: 0.758, x: 3.282, z: -0.782, action: walk } ] }
+  - { faction: hobbiton-folk, size: one, unarmed: true, scale: 0.75, keyframes: [ { t: 0, x: 2.62, z: -0.73 }, { t: 0.001, x: 2.6, z: -0.72 }, { t: 0.752, x: 2.6, z: -0.72 }, { t: 0.758, x: 2.582, z: -0.716, action: walk } ] }
+  - { faction: hobbiton-folk, size: one, unarmed: true, scale: 0.75, keyframes: [ { t: 0, x: -2.34, z: 0.19 }, { t: 0.001, x: -2.35, z: 0.2 }, { t: 0.752, x: -2.35, z: 0.2 }, { t: 0.758, x: -2.33, z: 0.199, action: walk } ] }
+  - { faction: hobbiton-folk, size: one, unarmed: true, scale: 0.75, keyframes: [ { t: 0, x: -3.06, z: 0.62 }, { t: 0.001, x: -3.07, z: 0.63 }, { t: 0.752, x: -3.07, z: 0.63 }, { t: 0.758, x: -3.05, z: 0.627, action: walk } ] }

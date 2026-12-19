@@ -38,6 +38,7 @@ import bpy
 from mathutils import Matrix
 
 sys.path.insert(0, str(Path(__file__).parent))
+import carried  # noqa: E402
 import kit  # noqa: E402
 import lowpoly as lp  # noqa: E402
 from kit import *  # noqa: E402,F403  (the shared tile pieces: see kit.py)
@@ -902,8 +903,8 @@ def table(x, z, lx, lz, top=0.36):
 
 
 def lots():
-    """The lots (ch. 19, our own things): the furniture and small goods out on the lawn and the garden
-    path, a ticket on each, and the auctioneer's stand. The ways between are kept clear; see
+    """The lots (ch. 19, our own things): the furniture and small goods out on the lawn beside the
+    garden path, a ticket on each, and the auctioneer's stand. The ways between are kept clear; see
     tests/bagEndAuction.test.ts for the lines a crowd walks. Returns the parts the story drives."""
     # the long table of small goods on the west lawn: teapot, plates, mugs, candlesticks, the spoons
     top = table(-2.35, 1.62, 1.1, 0.36)
@@ -997,7 +998,12 @@ def lots():
     bx((sx - 0.21, sy + 0.18 + 0.4, sz), (0.2, 0.04, 0.34), WOOD)
     cyl((sx - 0.19, sy + 0.62, sz + 0.06), 0.028, 0.1, WOOD_DARK, sides=6, axis='z')
     bx((sx - 0.13, sy + 0.62, sz + 0.06), (0.1, 0.018, 0.018), WOOD_LIGHT)
-    return [spoons]
+    # the chair Bilbo buys back (#308): on the lawn with a ticket, and the same chair by his door. A
+    # staging shows one or the other (the one by the door keyed away until he sets it down), and his
+    # money on the lectern once he has paid.
+    chairs = [lot_chair('sink-lot-chair', 0.75, -1.15, (0.35, 1.0), priced=True),
+              lot_chair('sink-home-chair', -0.35, -0.42, (0.0, 1.0))]
+    return [spoons, *chairs, payment(sx - 0.21, sy + 0.6, sz - 0.08)]
 
 
 def painted_part(name, items):
@@ -1013,17 +1019,41 @@ def painted_part(name, items):
 
 
 def spoon_tray(x, top, z):
-    """Silver spoons on a square of dark cloth: the ones some of which were never seen again (ch. 19)."""
+    """Silver spoons on a square of dark cloth. Some of them were never seen again (ch. 19): the cloth
+    and the three to the west stay, the three to the east are the part `sink-spoons`."""
     silver = lp.material('silver', '#d5dbe2', roughness=0.3, metallic=0.5)
-    tray = []
-    into(tray)
     bx((x, top + 0.008, z), (0.36, 0.016, 0.24), lp.material('velvet', '#5c2838'))
-    for k in range(6):
+
+    def spoon(k):
         sx = x - 0.13 + k * 0.052
         bx((sx, top + 0.022, z + 0.01), (0.012, 0.01, 0.15), silver, rot=0.06 * (k % 3 - 1))
         bl((sx, top + 0.026, z - 0.085), (0.022, 0.01, 0.03), silver, subdiv=0)
+
+    for k in range(3):
+        spoon(k)
+    going = []
+    into(going)
+    for k in range(3, 6):
+        spoon(k)
     out_of()
-    return painted_part('sink-spoons', tray)
+    return painted_part('sink-spoons', going)
+
+
+def lot_chair(name, x, z, face, priced=False):
+    """A kitchen chair as a part: the one Bilbo buys back, on the lawn and then by his door."""
+    items = []
+    into(items)
+    seat = chair(x, z, face)
+    if priced:
+        ticket(x, seat, z)
+    out_of()
+    return painted_part(name, items)
+
+
+def payment(x, top, z):
+    """Bilbo's sack of gold, set down on the desk: the one he holds out (bilbo.py, `--holds bag`)."""
+    size = 1.0
+    return painted_part('sink-payment', carried.hung_bag(P(x, top + 0.21 * size, z), size, 20))
 
 
 def great_chair_at(x, z, face):

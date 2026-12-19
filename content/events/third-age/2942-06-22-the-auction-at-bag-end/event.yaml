@@ -4,7 +4,7 @@ when:
   start: { age: third-age, year: 2942, month: 6, day: 22 }
   precision: day
 place: bag-end
-characters: [ bilbo, gandalf ]
+characters: [ bilbo, gandalf, lobelia-sackville-baggins, otho-sackville-baggins ]
 arcs: [ the-quest-of-erebor ]
 journeys: [ there-and-back-again, gandalfs-road-2941 ]
 tags: [ hobbit ]

@@ -608,7 +608,7 @@ describe('Gandalf\'s mark and its words (#227)', () => {
  * held on the old takes' lengths for the passages whose words have not changed, and on the same
  * reading rate for the others.
  */
-const OLD_TAKES = ['thorin-is-laid-to-rest', 'guests-of-beorn', 'yule-at-beorns', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'spiders-of-mirkwood', 'welcome-at-lake-town', 'not-at-home', 'bilbo-meets-smaug', 'the-gathering-of-the-clouds', 'after-the-fire', 'the-arkenstone', 'thorins-farewell', 'the-troll-gold'];
+const OLD_TAKES = ['thorin-is-laid-to-rest', 'guests-of-beorn', 'yule-at-beorns', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'spiders-of-mirkwood', 'welcome-at-lake-town', 'not-at-home', 'bilbo-meets-smaug', 'the-gathering-of-the-clouds', 'after-the-fire', 'the-arkenstone', 'thorins-farewell', 'the-troll-gold', 'the-auction-at-bag-end'];
 
 /** The stretches of an event's walks and runs that are not at that gait's pace, in words. */
 function offPace(e: EventDetail): string[] {
@@ -758,7 +758,6 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
   // its event out of this list; nothing else leaves it.
   const AWAITING_STAGING = [
     'battle-of-five-armies', // #304
-    'the-auction-at-bag-end', // #308
   ];
 
   // The list is for what is off pace and nobody has retimed yet. When a staging issue does its event,

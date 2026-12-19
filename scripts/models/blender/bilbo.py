@@ -1,6 +1,6 @@
 """Bilbo Baggins, in two looks: built, rigged, animated and exported.
 
-    blender --background --python scripts/models/blender/bilbo.py -- [--look travel] [--wear mithril] [--holds stone|cup] [--held] [--grieving] [--out <glb>] [--blend <path>]
+    blender --background --python scripts/models/blender/bilbo.py -- [--look travel] [--wear mithril] [--holds stone|cup|bag|chair] [--held] [--grieving] [--out <glb>] [--blend <path>]
 
 `home` (the default, the Unexpected Party) writes the source `assets/characters/bilbo/bilbo.blend`
 and the raw export `out/models/bilbo.glb`; `travel` writes `out/models/bilbo-travel.glb` (the
@@ -22,6 +22,10 @@ Variants of the travelling look, for the treasure hall (#298, #297): `--holds st
 two-handled cup (ch. 12), and `--wear mithril` `bilbo-mithril.glb`, Thorin's shirt of mail over
 his waistcoat (ch. 13).
 
+`--holds chair` writes `bilbo-chair.glb`, for *The Auction at Bag End* (#308): one of his own kitchen
+chairs, bought back, carried home upside down on his head (ch. 19). It is the chair the auction kit
+stands on the lawn (shire.py, `chair`), in this figure's metres.
+
 `--grieving` writes `bilbo-grieving.glb`, for *Thorin's Farewell* (#305): on his knees by the
 pallet, weeping as he walks away, and sitting under the camp's grey blanket (ch. 18).
 """
@@ -41,11 +45,11 @@ import lowpoly as lp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-HOLDS = ARGS[ARGS.index('--holds') + 1] if '--holds' in ARGS else None   # stone, cup, two-bags, bag, spade
+HOLDS = ARGS[ARGS.index('--holds') + 1] if '--holds' in ARGS else None   # stone, cup, two-bags, bag, spade, chair
 WEAR = ARGS[ARGS.index('--wear') + 1] if '--wear' in ARGS else None      # mithril
 HELD = '--held' in ARGS       # off his feet in Thorin's hands, kicking (#302)
 GRIEVING = '--grieving' in ARGS   # on his knees by the pallet, then alone under a blanket (#305)
-assert HOLDS in (None, 'stone', 'cup', 'two-bags', 'bag', 'spade') and WEAR in (None, 'mithril'), (HOLDS, WEAR)
+assert HOLDS in (None, 'stone', 'cup', 'two-bags', 'bag', 'spade', 'chair') and WEAR in (None, 'mithril'), (HOLDS, WEAR)
 LOOK = ARGS[ARGS.index('--look') + 1] if '--look' in ARGS else ('travel' if HOLDS or WEAR or HELD or GRIEVING else 'home')
 assert LOOK in ('home', 'travel'), LOOK
 HEIGHT = 1.05
@@ -573,6 +577,51 @@ def pose_weep(p, j):
     return pose
 
 
+# --- his own chair, carried home (The Hobbit ch. 19) ----------------------------------------------
+
+CHAIR_PIVOT = Vector((0, 0, 0.8))   # the prop bone, on his head: the chair turns about it
+CHAIR_UP = (-90, 0, 0)              # what was modelled forward of the pivot stands above it
+CHAIR_UNIT = 1.05 / 0.82            # metres of this figure to one unit of a tile
+
+
+def chair_parts():
+    """The kit's kitchen chair (shire.py, `chair`) upside down on his head: the seat on his curls,
+    the legs in the air and the back hanging down behind him. Built where it is carried, then turned
+    back to where the bone rests, hanging forward, so that it never changes how tall he stands."""
+    wood, dark = lp.material('wood', '#7a5233'), lp.material('wood_dark', '#55382a')
+    back = Matrix.Rotation(math.radians(90), 3, 'X')   # CHAIR_UP, undone
+    u = CHAIR_UNIT
+    seat_at = Vector((0, 0.03, 1.052 + 0.035 * u / 2))
+    parts = []
+
+    def part(name, centre, size, mat):
+        bm = lp.box(centre, size)
+        for v in bm.verts:
+            v.co = CHAIR_PIVOT + back @ (v.co - CHAIR_PIVOT)
+        parts.append(lp.Part(name, bm, mat, 'prop'))
+
+    part('chair_seat', seat_at, (0.3 * u, 0.3 * u, 0.035 * u), wood)
+    for x in (-0.12, 0.12):
+        for y in (-0.12, 0.12):
+            part('chair_leg', seat_at + Vector((x * u, y * u, 0.1 * u)), (0.035 * u, 0.035 * u, 0.17 * u), dark)
+    for x in (-0.13, 0.13):
+        part('chair_post', seat_at + Vector((x * u, 0.14 * u, -0.17 * u)), (0.035 * u, 0.035 * u, 0.34 * u), dark)
+    part('chair_rail', seat_at + Vector((0, 0.14 * u, -0.29 * u)), (0.3 * u, 0.035 * u, 0.09 * u), wood)
+    return parts
+
+
+def chaired(fn, joints, bones):
+    """`fn` with both hands up to the sides of the seat, and the chair level on his head."""
+    def pose_fn(p, joints_):
+        pose = fn(p, joints_)
+        for side, sgn in (('L', 1), ('R', -1)):
+            rig.reach(pose, joints, f'upper_arm.{side}', f'forearm.{side}', (0.2 * sgn, -0.02, 1.02), (sgn, 0.1, -0.2), bones)
+            rig.hold(pose, joints, f'hand.{side}', (180, 0, 0), bones=bones)
+        rig.hold(pose, joints, 'prop', CHAIR_UP, bones)
+        return pose
+    return pose_fn
+
+
 def variant_clips(table, joints, bones):
     """A variant keeps only the clips its scene plays (carried.py: each is bytes downloaded)."""
     if GRIEVING:
@@ -590,6 +639,8 @@ def variant_clips(table, joints, bones):
             at = {'walk': (0.12, 0.22, -0.82), 'talk': carried.OFFERED}.get(clip, (0.14, 0.74, -0.32))
             return carried.bagging(fn, joints, bones, {'L': at}, ('prop',))
         table = {c: (table[c][0], one(c, table[c][1])) for c in carried.BAG_CLIPS}
+    elif HOLDS == 'chair':
+        table = {c: (table[c][0], chaired(table[c][1], joints, bones)) for c in ('idle', 'walk')}
     elif HOLDS == 'spade':
         dug = (0.24, 0.46, 30, 8), (0.2, 0.62, 34, 2), (0.3, 0.42, 64, 34), (0.26, 0.45, 48, 28), (0.32, 0.56, 4, 12)
         held = {c: (table[c][0], carried.spaded(table[c][1], joints, bones, 0.24, 0.47, 30, 0.2))
@@ -633,6 +684,9 @@ def main():
     joints, bones = J, rig.CLOAK_BONES if travel else None
     if HOLDS == 'two-bags':
         joints, bones = carried.two_bag_joints(J), carried.two_bag_bones(rig.CLOAK_BONES)
+    elif HOLDS == 'chair':
+        joints = dict(J, prop=CHAIR_PIVOT, prop_tip=CHAIR_PIVOT + Vector((0, -0.12, 0)))
+        bones = dict(rig.CLOAK_BONES, prop=('prop', 'prop_tip', 'head'))
     elif HOLDS:
         joints, bones = carried.joints(J), carried.bones(rig.CLOAK_BONES)
     if GRIEVING:
@@ -646,6 +700,8 @@ def main():
         parts += carried.bag(joints, 1.3) + carried.bag(joints, 1.3, 'prop2')
     elif HOLDS == 'bag':
         parts += carried.bag(joints, 1.3)
+    elif HOLDS == 'chair':
+        parts += chair_parts()
     elif HOLDS == 'spade':
         parts += carried.spade(joints, 0.56, 0.22, 0.14, 0.2)
     elif HOLDS:

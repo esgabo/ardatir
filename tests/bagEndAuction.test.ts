@@ -1,5 +1,5 @@
 // Bag End on the day of the auction (#282; The Hobbit ch. 19): the party's tile with the door standing
-// open, the lots out on the lawn and the garden path, a notice on the gate, and in the parlour, under
+// open, the lots out on the lawn beside the garden path, a notice on the gate, and in the parlour, under
 // the Hill's cover, the sword over the mantelpiece. Read from the packed kit, which the staging (#308)
 // will stand on. The party's own kit, bag-end.glb, is not this one and is not rebuilt.
 
@@ -26,12 +26,13 @@ const DOOR = { x: -1.1, zf: -0.7 };                 // the round door in the fro
 const GATE = { x: -0.6, z: 2.95 };
 const MANTEL = { x: -3.7, z: -4.75, top: FLOOR + 0.89 };
 
-/** The ways a crowd of hobbits walks, as ground-plane lines. The staging (#308) keeps to these. */
+/** The ways a crowd of hobbits walks, as ground-plane lines, clear of the lots and the flower beds. */
 const WAYS: Record<string, [number, number][]> = {
-  'up the garden path to the door': [[2.2, 4.1], [0.6, 3.6], [-0.55, 3.4], [-0.62, 2.9], [-0.65, 2.3], [-0.85, 1.4], [-1.05, 0.4], [-1.1, -0.45], [-1.1, -1.5]],
-  'to the auctioneer on the east lawn': [[-0.9, 0.55], [0.1, 0.35], [0.85, 0.05]],
-  'round the end of the hedge': [[0.1, 0.35], [0.7, 0.05], [0.85, -0.45], [0.95, -1.5], [2.4, -2.3], [3.9, -0.6], [4.5, 1.5], [3.7, 2.9], [2.2, 4.1]],
-  'across the west lawn': [[-1.05, 0.4], [-2.0, 0.2], [-2.9, 0.45], [-3.3, 1.3], [-3.25, 2.3]],
+  'up the garden path to the door': [[2.2, 4.1], [0.0, 3.7], [-0.5, 3.4], [-0.6, 2.95], [-0.58, 2.3], [-0.85, 1.4], [-0.9, 0.4], [-1.1, -0.45], [-1.1, -1.5]],
+  'to the auctioneer on the east lawn': [[-0.9, 0.15], [0.1, 0.1], [0.75, 0.05]],
+  'home with the chair': [[0.8, -0.6], [0.6, 0.0], [0.1, 0.1], [-0.35, 0.05]],
+  'to the end of the spoon table': [[-0.85, 1.4], [-1.15, 1.6], [-1.5, 1.62]],
+  'across the west lawn': [[-0.9, 0.15], [-2.0, 0.15], [-2.3, 0.3]],
 };
 /** Half a hobbit's width and a bit. */
 const HALF_WIDTH = 0.28;
@@ -129,7 +130,7 @@ describe('the Bag End auction kit', () => {
     expect(face.filter((p) => inSight(p)).length / face.length).toBeGreaterThan(0.5);
   });
 
-  it('sets the lots out, each with a ticket, on the lawn and the path and in sight', () => {
+  it('sets the lots out, each with a ticket, on the lawn beside the path and in sight', () => {
     const tickets = points(made('ticket'));
     const lots = clusters(tickets, 0.5);
     expect(lots.length).toBeGreaterThanOrEqual(8);
@@ -167,9 +168,50 @@ describe('the Bag End auction kit', () => {
     expect(inSight(at, /^cover-/), 'seen once the cover lifts').toBe(true);
   });
 
+  it('leaves some of the spoons on the table when the rest are carried off', () => {
+    // ch. 19: "many of his silver spoons", not every one. The part is what goes; the decor stays.
+    const silver = points(made('silver'));
+    const going = points(meshes(tile).filter((m) => under(m, 'sink-spoons')));
+    expect(silver.length, 'spoons that stay').toBeGreaterThan(0);
+    expect(going.length, 'spoons that go').toBeGreaterThan(0);
+    const [stay, gone] = [new THREE.Box3().setFromPoints(silver), new THREE.Box3().setFromPoints(going)];
+    expect(gone.min.x, 'side by side on one table').toBeGreaterThan(stay.max.x);
+    for (const box of [stay, gone]) {
+      expect(box.min.y - groundHeight(tile, box.getCenter(new THREE.Vector3()).x, box.getCenter(new THREE.Vector3()).z)).toBeGreaterThan(0.3);
+    }
+  });
+
+  const boxOf = (part: string) => new THREE.Box3().setFromPoints(points(meshes(tile).filter((m) => under(m, part))));
+
+  it('has a kitchen chair on the lawn for Bilbo to buy, and the same chair by his door', () => {
+    const [lot, home] = [boxOf('sink-lot-chair'), boxOf('sink-home-chair')];
+    for (const box of [lot, home]) {
+      const at = box.getCenter(new THREE.Vector3());
+      expect(box.min.y - groundHeight(tile, at.x, at.z), 'stands on the ground').toBeLessThan(0.02);
+      expect(box.max.y - box.min.y).toBeGreaterThan(0.4);
+      expect(inSight(new THREE.Vector3(at.x, box.max.y, at.z))).toBe(true);
+    }
+    const size = (b: THREE.Box3) => b.getSize(new THREE.Vector3());
+    expect(size(home).y).toBeCloseTo(size(lot).y, 1);
+    const near = home.getCenter(new THREE.Vector3());
+    expect(Math.hypot(near.x - DOOR.x, near.z - DOOR.zf), 'on the doorstep').toBeLessThan(1.1);
+    expect(near.z, 'outside').toBeGreaterThan(DOOR.zf);
+    expect(lot.getCenter(new THREE.Vector3()).distanceTo(near), 'a chair worth carrying').toBeGreaterThan(1.2);
+  });
+
+  it('takes his money on the lectern', () => {
+    const sack = boxOf('sink-payment');
+    const at = sack.getCenter(new THREE.Vector3());
+    expect(Math.hypot(at.x - 1.4, at.z - 0.05)).toBeLessThan(0.25);
+    const dais = boxOf('walk').max.y;
+    expect(dais, 'the dais is walked on').toBeGreaterThan(0);
+    expect(sack.min.y - groundHeight(tile, at.x, at.z), 'on the desk, not the floor').toBeGreaterThan(0.35);
+    expect(inSight(new THREE.Vector3(at.x, sack.max.y, at.z))).toBe(true);
+  });
+
   it.each(Object.entries(WAYS))('leaves the way %s clear for a crowd', (_name, way) => {
-    // What stands up out of the ground: not the ground itself, the paving, the lids or what grows.
-    const solid = meshes(tile, /^(terrain|walk|cover-)/).filter((m) => !/^(flower|leaf|moss|hedge)/.test(materialOf(m)));
+    // What stands up out of the ground: not the ground itself, the paving, the lids or the hedge's gap.
+    const solid = meshes(tile, /^(terrain|walk|cover-)/).filter((m) => !/^hedge/.test(materialOf(m)));
     const boxes = solid.flatMap((m) => triangles([m]).map((t) => ({ of: materialOf(m), t }))).map(({ t, of }) => ({ t, of, box: new THREE.Box3().setFromPoints([t.a, t.b, t.c]) }));
     const blocked: string[] = [];
     for (let i = 1; i < way.length; i++) {
