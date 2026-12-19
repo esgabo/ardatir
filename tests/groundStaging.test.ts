@@ -43,6 +43,7 @@ const GROWING = /^(bracken|flower|clover|leaf|moss)/;
 /** What each kit draws over its ground to be walked on. */
 const WALKED: Record<string, RegExp> = {
   'bag-end': /^(lane|lane_crown|stone|stone_dark)$/,
+  'bag-end-auction': /^(lane|lane_crown|stone|stone_dark|dais)$/,
   'green-dragon': /^(lane_42|lane_24|stone)$/,
   'trolls-camp': /^mud$/,
   'last-homely-house': /^(pale_stone_dark|stone)$/,
@@ -757,6 +758,7 @@ describe('pace in every kit event (#216, #222, #223, #227, #229, #252)', () => {
   // its event out of this list; nothing else leaves it.
   const AWAITING_STAGING = [
     'battle-of-five-armies', // #304
+    'the-auction-at-bag-end', // #308
   ];
 
   // The list is for what is off pace and nobody has retimed yet. When a staging issue does its event,

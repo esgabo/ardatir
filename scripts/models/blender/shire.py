@@ -1,9 +1,16 @@
 """The Shire kit: Bag End under the Hill, a whole diorama tile (#24), built in headless Blender.
 
-    blender --background --python scripts/models/blender/shire.py -- [--out out/models/bag-end.glb] [--blend <path>]
+    blender --background --python scripts/models/blender/shire.py -- [--auction] [--out out/models/bag-end.glb] [--blend <path>]
 
 Writes the raw export (default `out/models/bag-end.glb`); `npm run model:pack` compresses it
 into `assets/kits/shire/bag-end.glb`, which an event's staging names as its `set:`.
+
+`--auction` builds the same tile on the day Bilbo comes home (#282; ch. 19), as
+`bag-end-auction.glb`: the round door stands open, the furniture and small goods are out on the lawn
+and the garden path with a ticket on each, an auctioneer's stand is on the east lawn, a notice is
+nailed on the gate, and the parlour under the Hill has the sword over its mantelpiece. It adds one
+part, `sink-spoons`, for the spoons that are carried off. Without the flag the file is the party's,
+built by the same code as before.
 
 Our own design, from The Hobbit, chapter 1: a hobbit-hole dug into the Hill, a round green door
 with a brass knob in the middle, round windows, a tunnel hall with pegs, a parlour with a fire
@@ -38,6 +45,7 @@ from kit import _hash  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+AUCTION = '--auction' in ARGS
 
 FLOOR = 0.15         # the floor of Bag End (and the lawn terrace in front of it)
 CUTX = 0.0           # the Hill is cut away east of this plane
@@ -295,6 +303,108 @@ def armchair(x, z, face):
         bx((x - sa * 0.2 * side, FLOOR + SEAT_HOBBIT + 0.06, z + ca * 0.2 * side), (0.42, 0.12, 0.08), CHAIR, rot=-a)
 
 
+def parlour_party(fx, fz):
+    """What the party laid out: the mantelpiece's things, the dresser for far too many, the seats of the song."""
+    cyl((fx + 0.3, FLOOR + 0.89, fz - 0.4), 0.05, 0.14, BRASS, sides=6)   # a clock and candlesticks
+    for dz in (0.25, 0.45):
+        cyl((fx + 0.3, FLOOR + 0.89, fz + dz), 0.02, 0.12, BRASS, sides=5)
+        bl((fx + 0.3, FLOOR + 1.04, fz + dz), (0.02, 0.035, 0.02), GLOW_LAMP, subdiv=0)
+    # the dresser along the north wall: cloth, food, plates and mugs, laid for far too many, and
+    # the pantry's shelves of jars and cheeses above it
+    sx0, sx1, sz = -3.4, -0.5, -6.44
+    cx_, clen = (sx0 + sx1) / 2, sx1 - sx0
+    for lx in (sx0 + 0.1, sx1 - 0.1):
+        for dz in (-0.08, 0.08):
+            bx((lx, FLOOR + 0.17, sz + dz), (0.05, 0.34, 0.05), WOOD_DARK)
+    bx((cx_, FLOOR + 0.36, sz), (clen, 0.04, 0.26), WOOD)
+    bx((cx_, FLOOR + 0.385, sz), (clen + 0.02, 0.008, 0.28), CLOTH)
+    top = FLOOR + 0.39
+    cyl((cx_ - 0.5, top, sz), 0.12, 0.06, CAKE, sides=12)        # a seed-cake, iced
+    cyl((cx_ - 0.5, top + 0.06, sz), 0.1, 0.05, CAKE, sides=12)
+    cyl((cx_ - 0.5, top + 0.11, sz), 0.105, 0.015, ICING, sides=12)
+    bl((cx_ - 0.5, top + 0.14, sz), (0.025, 0.02, 0.025), JAM, subdiv=0)
+    for k in range(9):
+        px_ = sx0 + 0.15 + k * (clen - 0.3) / 8
+        if abs(px_ - (cx_ - 0.5)) < 0.18:
+            continue
+        cyl((px_, top, sz + 0.02), 0.06, 0.008, CLOTH, sides=8)          # plates
+        if k % 2:
+            cyl((px_ + 0.05, top, sz - 0.05), 0.028, 0.07, POT if k % 4 == 1 else BRASS, sides=6)   # mugs
+        else:
+            bl((px_, top + 0.02, sz + 0.02), (0.04, 0.025, 0.04), [BREAD, CHEESE, APPLE, HAM][k % 4], subdiv=0)
+    cyl((cx_ + 0.5, top, sz), 0.07, 0.1, POT, sides=8)          # the teapot
+    add(lp.cone(P(cx_ + 0.57, top + 0.06, sz), P(cx_ + 0.66, top + 0.1, sz), 0.015, sides=4), POT)
+    for sy in (0.62, 0.86):                      # the pantry's shelves, up the north wall
+        bx((cx_, FLOOR + sy, -6.48), (clen, 0.035, 0.12), WOOD)
+        rnd = lp.seeded(int(sy * 100))
+        x = sx0 + 0.1
+        while x < sx1 - 0.1:
+            kind = rnd.randrange(5)
+            if kind == 0:
+                cyl((x, FLOOR + sy + 0.02, -6.48), 0.045, 0.11, JAR, sides=6)
+            elif kind == 1:
+                cyl((x, FLOOR + sy + 0.02, -6.48), 0.07, 0.06, CHEESE, sides=8)
+            elif kind == 2:
+                bl((x, FLOOR + sy + 0.06, -6.48), (0.07, 0.05, 0.05), BREAD, subdiv=0)
+            elif kind == 3:
+                for d in (-0.03, 0.03):
+                    bl((x + d, FLOOR + sy + 0.05, -6.46), (0.035, 0.035, 0.035), APPLE, subdiv=0)
+            else:
+                cyl((x, FLOOR + sy + 0.02, -6.48), 0.05, 0.09, POT, sides=6)
+            x += 0.16
+    for hx in (-3.0, -2.2, -1.4, -0.6):          # hams hung well above the heads of those who sit here
+        bl((hx, FLOOR + 1.0, -6.45), (0.07, 0.14, 0.07), HAM)
+        add(lp.cone(P(hx, FLOOR + 1.1, -6.45), P(hx, FLOOR + 1.3, -6.45), 0.01, sides=3), WOOD_DARK)
+    # the seats of the song, each at the height a dwarf sits (and the armchair low enough for Bilbo):
+    # a back row against the dresser, one before it, and three beside the lane
+    for sx_ in (-2.95, -2.28, -1.61, -0.94, -0.27):
+        stool(sx_, -6.2)
+    for sx_ in (-2.6, -1.92, -1.24, -0.56):
+        stool(sx_, -5.5)
+    for sx_, sz_ in ((-1.7, -3.95), (-0.5, -3.95), (-0.5, -4.75)):
+        stool(sx_, sz_)
+    great_chair(-2.45, -3.95, (-1.0, -0.75))                              # Thorin's, at the south end of the hearth
+    armchair(-3.45, -5.7, (0.8, 0.6))                                     # Bilbo's, by the hearth, facing the room
+
+
+def parlour_auction(fx, fz):
+    """The parlour as Bilbo sits in it at the end: his armchair by the hearth, a tea table, a few jars on
+    the shelves (the rest went at the sale) and his sword over the mantelpiece (ch. 19)."""
+    sword(fx + 0.1, FLOOR + 1.02, fz)
+    armchair(-3.45, -5.7, (0.8, 0.6))
+    for dx, dz in ((-0.14, -0.14), (0.14, -0.14), (-0.14, 0.14), (0.14, 0.14)):
+        bx((-2.6 + dx, FLOOR + 0.13, -5.55 + dz), (0.04, 0.26, 0.04), WOOD_DARK)
+    cyl((-2.6, FLOOR + 0.26, -5.55), 0.24, 0.035, WOOD, sides=10)
+    cyl((-2.66, FLOOR + 0.295, -5.57), 0.065, 0.09, POT, sides=8)
+    add(lp.cone(P(-2.6, FLOOR + 0.34, -5.57), P(-2.5, FLOOR + 0.38, -5.57), 0.014, sides=4), POT)
+    cyl((-2.48, FLOOR + 0.295, -5.45), 0.03, 0.06, CLOTH, sides=6)
+    for sy in (0.62, 0.86):                                  # the pantry's shelves, mostly bare
+        bx((-1.95, FLOOR + sy, -6.48), (2.9, 0.035, 0.12), WOOD)
+    for x, sy, kind in ((-3.1, 0.62, JAR), (-2.9, 0.62, JAR), (-1.3, 0.86, POT), (-0.8, 0.62, JAR)):
+        cyl((x, FLOOR + sy + 0.02, -6.48), 0.045, 0.11, kind, sides=6)
+
+
+def sword(x, y, z):
+    """Bilbo's little blade, hung level on two pegs: a leaf-shaped blade, our own, with a plain cross."""
+    steel = lp.material('sword_blade', '#cfd8e2', roughness=0.25, metallic=0.55)
+    half = 0.5 / 2
+    profile = [(-half, 0.022), (-half * 0.4, 0.034), (half * 0.35, 0.052), (half * 0.75, 0.034), (half, 0.0)]
+    bm = bmesh.new()
+    for (za, wa), (zb, wb) in zip(profile, profile[1:]):
+        pts = [P(x, y - wa, z + za), P(x, y - wb, z + zb), P(x, y + wb, z + zb), P(x, y + wa, z + za)]
+        if wb == 0.0:
+            pts = [pts[0], pts[1], pts[3]]
+        bm.faces.new([bm.verts.new(p) for p in pts])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.018)
+    add(bm, steel)
+    bx((x, y, z - half - 0.012), (0.04, 0.16, 0.03), BRASS)          # the crosspiece
+    cyl((x, y, z - half - 0.09), 0.02, 0.13, WOOD_DARK, sides=6, axis='z')
+    bl((x, y, z - half - 0.165), (0.03, 0.03, 0.03), BRASS, subdiv=0)
+    for dz in (-0.12, 0.12):
+        bx((x - 0.05, y - 0.04, z + dz), (0.09, 0.025, 0.025), WOOD_DARK)
+
+
 def interior():
     """Bag End's rooms, open to the cut: floors, walls, vaults, furniture, food."""
     for name, x0, z0, z1, wall, apex in ROOMS:
@@ -394,66 +504,10 @@ def interior():
         cyl((fx + 0.28, FLOOR + 0.06, fz + dz), 0.035, 0.36, BARK, sides=6, axis='z')
     for k, (dz, h, m) in enumerate(((0, 0.34, GLOW_FIRE), (-0.12, 0.24, GLOW_FIRE), (0.12, 0.26, GLOW_FIRE), (0.03, 0.18, GLOW_FIRE_CORE))):
         add(lp.cone(P(fx + 0.29, FLOOR + 0.06, fz + dz), P(fx + 0.3, FLOOR + 0.06 + h, fz + dz * 0.5), 0.07, sides=5), m)
-    cyl((fx + 0.3, FLOOR + 0.89, fz - 0.4), 0.05, 0.14, BRASS, sides=6)   # a clock and candlesticks
-    for dz in (0.25, 0.45):
-        cyl((fx + 0.3, FLOOR + 0.89, fz + dz), 0.02, 0.12, BRASS, sides=5)
-        bl((fx + 0.3, FLOOR + 1.04, fz + dz), (0.02, 0.035, 0.02), GLOW_LAMP, subdiv=0)
-    # the dresser along the north wall: cloth, food, plates and mugs, laid for far too many, and
-    # the pantry's shelves of jars and cheeses above it
-    sx0, sx1, sz = -3.4, -0.5, -6.44
-    cx_, clen = (sx0 + sx1) / 2, sx1 - sx0
-    for lx in (sx0 + 0.1, sx1 - 0.1):
-        for dz in (-0.08, 0.08):
-            bx((lx, FLOOR + 0.17, sz + dz), (0.05, 0.34, 0.05), WOOD_DARK)
-    bx((cx_, FLOOR + 0.36, sz), (clen, 0.04, 0.26), WOOD)
-    bx((cx_, FLOOR + 0.385, sz), (clen + 0.02, 0.008, 0.28), CLOTH)
-    top = FLOOR + 0.39
-    cyl((cx_ - 0.5, top, sz), 0.12, 0.06, CAKE, sides=12)        # a seed-cake, iced
-    cyl((cx_ - 0.5, top + 0.06, sz), 0.1, 0.05, CAKE, sides=12)
-    cyl((cx_ - 0.5, top + 0.11, sz), 0.105, 0.015, ICING, sides=12)
-    bl((cx_ - 0.5, top + 0.14, sz), (0.025, 0.02, 0.025), JAM, subdiv=0)
-    for k in range(9):
-        px_ = sx0 + 0.15 + k * (clen - 0.3) / 8
-        if abs(px_ - (cx_ - 0.5)) < 0.18:
-            continue
-        cyl((px_, top, sz + 0.02), 0.06, 0.008, CLOTH, sides=8)          # plates
-        if k % 2:
-            cyl((px_ + 0.05, top, sz - 0.05), 0.028, 0.07, POT if k % 4 == 1 else BRASS, sides=6)   # mugs
-        else:
-            bl((px_, top + 0.02, sz + 0.02), (0.04, 0.025, 0.04), [BREAD, CHEESE, APPLE, HAM][k % 4], subdiv=0)
-    cyl((cx_ + 0.5, top, sz), 0.07, 0.1, POT, sides=8)          # the teapot
-    add(lp.cone(P(cx_ + 0.57, top + 0.06, sz), P(cx_ + 0.66, top + 0.1, sz), 0.015, sides=4), POT)
-    for sy in (0.62, 0.86):                      # the pantry's shelves, up the north wall
-        bx((cx_, FLOOR + sy, -6.48), (clen, 0.035, 0.12), WOOD)
-        rnd = lp.seeded(int(sy * 100))
-        x = sx0 + 0.1
-        while x < sx1 - 0.1:
-            kind = rnd.randrange(5)
-            if kind == 0:
-                cyl((x, FLOOR + sy + 0.02, -6.48), 0.045, 0.11, JAR, sides=6)
-            elif kind == 1:
-                cyl((x, FLOOR + sy + 0.02, -6.48), 0.07, 0.06, CHEESE, sides=8)
-            elif kind == 2:
-                bl((x, FLOOR + sy + 0.06, -6.48), (0.07, 0.05, 0.05), BREAD, subdiv=0)
-            elif kind == 3:
-                for d in (-0.03, 0.03):
-                    bl((x + d, FLOOR + sy + 0.05, -6.46), (0.035, 0.035, 0.035), APPLE, subdiv=0)
-            else:
-                cyl((x, FLOOR + sy + 0.02, -6.48), 0.05, 0.09, POT, sides=6)
-            x += 0.16
-    for hx in (-3.0, -2.2, -1.4, -0.6):          # hams hung well above the heads of those who sit here
-        bl((hx, FLOOR + 1.0, -6.45), (0.07, 0.14, 0.07), HAM)
-        add(lp.cone(P(hx, FLOOR + 1.1, -6.45), P(hx, FLOOR + 1.3, -6.45), 0.01, sides=3), WOOD_DARK)
-    # the seats of the song, each at the height a dwarf sits (and the armchair low enough for Bilbo):
-    # a back row against the dresser, one before it, and three beside the lane
-    for sx_ in (-2.95, -2.28, -1.61, -0.94, -0.27):
-        stool(sx_, -6.2)
-    for sx_ in (-2.6, -1.92, -1.24, -0.56):
-        stool(sx_, -5.5)
-    for sx_, sz_ in ((-1.7, -3.95), (-0.5, -3.95), (-0.5, -4.75)):
-        stool(sx_, sz_)
-    great_chair(-2.45, -3.95, (-1.0, -0.75))                              # Thorin's, at the south end of the hearth
-    armchair(-3.45, -5.7, (0.8, 0.6))                                     # Bilbo's, by the hearth, facing the room
+    if AUCTION:
+        parlour_auction(fx, fz)
+    else:
+        parlour_party(fx, fz)
     # a hearth rug, and the room's own rug in the lane
     add(lp.blob(P(-2.9, FLOOR + 0.01, -4.75), (1.2, 1.0, 0.01), subdiv=2), RUG)
     add(lp.blob(P(-2.9, FLOOR + 0.013, -4.75), (1.05, 0.85, 0.01), subdiv=2), RUG_GOLD)
@@ -470,9 +524,8 @@ def interior():
     return {'hall': hall_lamp, 'parlour': (-1.6, FLOOR + 1.3, -4.75), 'pantry': pantry_lamp, 'fire': (fx + 0.4, FLOOR + 0.3, fz), 'reach': fire_edge}
 
 
-def outside():
-    """The door, windows, chimney; the garden, hedges, gate, lane, stream, rocks and trees."""
-    # the round green door, a little back in its frame, the knob in the middle
+def closed_door():
+    """The round green door, a little back in its frame, the knob in the middle: the site swings it."""
     dz = ZF - 0.05
     into(door_parts)
     disc_z(DOOR_C[0], DOOR_C[1], dz, DOOR_R, DOOR, sides=20, flat_bottom=FLOOR)
@@ -483,6 +536,81 @@ def outside():
     bl((DOOR_C[0], DOOR_C[1], dz + 0.04), (0.045, 0.045, 0.03), BRASS)
     bx((DOOR_C[0], DOOR_C[1], dz - 0.02), (2 * DOOR_R - 0.04, 2 * DOOR_R - 0.1, 0.03), DOOR_DARK)  # its thickness
     out_of()
+
+
+def gate_ajar(gx, gz):
+    """The garden gate as the company leaves it: half open, its leaf across the way."""
+    for gy in (0.18, 0.42):
+        bx((gx - 0.18, base_height(gx, gz) + gy, gz - 0.08), (0.36, 0.05, 0.03), WOOD_LIGHT, rot=0.6)
+    for k in range(4):
+        bx((gx - 0.32 + k * 0.1, base_height(gx, gz) + 0.3, gz - 0.12 - k * 0.07), (0.03, 0.4, 0.03), WOOD_LIGHT)
+
+
+def gate_open(gx, gz):
+    """Flung back along the west side, so the crowd walks straight in."""
+    x = gx - 0.37
+    for gy in (0.18, 0.42):
+        bx((x, base_height(gx, gz) + gy, gz - 0.22), (0.03, 0.05, 0.36), WOOD_LIGHT)
+    for k in range(4):
+        bx((x, base_height(gx, gz) + 0.3, gz - 0.08 - k * 0.095), (0.03, 0.4, 0.03), WOOD_LIGHT)
+    # the notice, on a board raised over the gate post, turned to the lane
+    nx, nz = gx + 0.6, gz + 0.02
+    bx((gx + 0.4, base_height(gx + 0.4, gz) + 0.88, gz - 0.02), (0.06, 0.5, 0.05), WOOD)
+    y0 = base_height(nx, nz) + 0.74
+    bx((nx, y0 + 0.18, nz - 0.02), (0.5, 0.4, 0.03), WOOD)
+    paper = lp.material('notice', '#efe0b4')
+    ink = lp.material('ink', '#3a2c22')
+    cols, rows, w, h = 4, 3, 0.44, 0.34
+    bm = bmesh.new()
+    for i in range(cols):
+        for j in range(rows):
+            x0, x1 = nx - w / 2 + w * i / cols, nx - w / 2 + w * (i + 1) / cols
+            ya, yb = y0 + 0.01 + h * j / rows, y0 + 0.01 + h * (j + 1) / rows
+            bm.faces.new([bm.verts.new(P(px, py, nz + 0.005)) for px, py in ((x0, ya), (x1, ya), (x1, yb), (x0, yb))])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        if f.normal.y > 0:
+            f.normal_flip()
+    add(bm, paper)
+    for k, (yy, length) in enumerate(((0.30, 0.3), (0.24, 0.36), (0.19, 0.33), (0.14, 0.36), (0.09, 0.2))):
+        bx((nx - (0.36 - length) / 2, y0 + yy, nz + 0.008), (length, 0.018 if k else 0.03, 0.004), ink)
+    bl((nx + 0.15, y0 + 0.07, nz + 0.012), (0.03, 0.03, 0.008), lp.material('seal', '#a83a2c'), subdiv=0)
+
+
+OPEN = 1.5   # how far the door stands open for the auction, radians, swung into the hall
+
+
+def open_door():
+    """The same door, standing open into the hall all day: no `door` node, or the site would swing it
+    as visitors pass. Both faces are green, since the open leaf shows its inner one to the camera."""
+    hinge = P(DOOR_C[0] - DOOR_R, FLOOR, ZF - 0.05)
+    leaf = []
+    into(leaf)
+    dz = ZF - 0.05
+    disc_z(DOOR_C[0], DOOR_C[1], dz + 0.015, DOOR_R, DOOR, sides=20, flat_bottom=FLOOR)
+    disc_z(DOOR_C[0], DOOR_C[1], dz - 0.015, DOOR_R, DOOR, sides=20, flat_bottom=FLOOR)
+    ring_z(DOOR_C[0], DOOR_C[1], dz, DOOR_R - 0.05, DOOR_R, DOOR_DARK, depth=0.036, sides=20,
+           start=-0.5, end=math.pi + 0.5)
+    for k in range(5):
+        x = DOOR_C[0] - DOOR_R + (2 * DOOR_R) * (k + 0.5) / 5
+        hh = math.sqrt(max(0.0, DOOR_R ** 2 - (x - DOOR_C[0]) ** 2))
+        for side in (-0.022, 0.022):
+            bx((x, (FLOOR + DOOR_C[1] + hh) / 2, dz + side), (0.012, DOOR_C[1] + hh - FLOOR - 0.04, 0.008), DOOR_DARK)
+    for side in (-0.04, 0.04):
+        bl((DOOR_C[0], DOOR_C[1], dz + side), (0.045, 0.045, 0.03), BRASS)
+    out_of()
+    turn = Matrix.Translation(hinge) @ Matrix.Rotation(OPEN, 4, 'Z') @ Matrix.Translation(-hinge)
+    for part in leaf:
+        bmesh.ops.transform(part.bm, matrix=turn, verts=part.bm.verts)
+    kit.parts.extend(leaf)
+
+
+def outside():
+    """The door, windows, chimney; the garden, hedges, gate, lane, stream, rocks and trees."""
+    if AUCTION:
+        open_door()
+    else:
+        closed_door()
     ring_z(DOOR_C[0], DOOR_C[1], ZF + 0.03, DOOR_R - 0.02, DOOR_R + 0.1, WOOD, depth=0.07, sides=20,
            start=-0.05, end=math.pi + 0.05)
     for sx in (-1, 1):
@@ -564,10 +692,10 @@ def outside():
     for sx in (-0.4, 0.4):
         bx((gx + sx, base_height(gx + sx, gz) + 0.32, gz), (0.1, 0.64, 0.1), WOOD_LIGHT)
         bl((gx + sx, base_height(gx + sx, gz) + 0.67, gz), (0.06, 0.05, 0.06), WOOD_LIGHT, subdiv=0)
-    for gy in (0.18, 0.42):
-        bx((gx - 0.18, base_height(gx, gz) + gy, gz - 0.08), (0.36, 0.05, 0.03), WOOD_LIGHT, rot=0.6)
-    for k in range(4):
-        bx((gx - 0.32 + k * 0.1, base_height(gx, gz) + 0.3, gz - 0.12 - k * 0.07), (0.03, 0.4, 0.03), WOOD_LIGHT)
+    if AUCTION:
+        gate_open(gx, gz)
+    else:
+        gate_ajar(gx, gz)
     for line in HEDGE_LINE:
         hedge(line, len(line))
     # flower beds, the vegetable patch, a few cabbages and bean poles
@@ -744,17 +872,202 @@ def outside():
     return {'smoke': smoke, 'spray': spray}
 
 
+def ticket(x, y, z):
+    """A price card lying on a lot."""
+    bx((x, y + 0.008, z), (0.11, 0.008, 0.08), lp.material('ticket', '#f6e7c1'), rot=0.3)
+
+
+def chair(x, z, face, top=SEAT_HOBBIT):
+    """A plain kitchen chair on the grass, its back away from `face`."""
+    y = base_height(x, z)
+    a = math.atan2(-face[1], -face[0])
+    ca, sa = math.cos(a), math.sin(a)
+    bx((x, y + top, z), (0.3, 0.035, 0.3), WOOD, rot=-a)
+    for ox, oz in ((-0.12, -0.12), (0.12, -0.12), (-0.12, 0.12), (0.12, 0.12)):
+        bx((x + ox * ca - oz * sa, y + top / 2 - 0.01, z + ox * sa + oz * ca), (0.035, top + 0.01, 0.035), WOOD_DARK)
+    for side in (-0.13, 0.13):
+        bx((x + ca * 0.14 - sa * side, y + top + 0.17, z + sa * 0.14 + ca * side), (0.035, 0.34, 0.035), WOOD_DARK, rot=-a)
+    bx((x + ca * 0.14, y + top + 0.29, z + sa * 0.14), (0.035, 0.09, 0.3), WOOD, rot=-a)
+    return y + top + 0.02
+
+
+def table(x, z, lx, lz, top=0.36):
+    """A long table standing on the grass."""
+    y = base_height(x, z)
+    bx((x, y + top - 0.02, z), (lx, 0.04, lz), WOOD)
+    for ox in (-lx / 2 + 0.07, lx / 2 - 0.07):
+        for oz in (-lz / 2 + 0.06, lz / 2 - 0.06):
+            bx((x + ox, y + (top - 0.04) / 2 - 0.02, z + oz), (0.05, top, 0.05), WOOD_DARK)
+    return y + top
+
+
+def lots():
+    """The lots (ch. 19, our own things): the furniture and small goods out on the lawn and the garden
+    path, a ticket on each, and the auctioneer's stand. The ways between are kept clear; see
+    tests/bagEndAuction.test.ts for the lines a crowd walks. Returns the parts the story drives."""
+    # the long table of small goods on the west lawn: teapot, plates, mugs, candlesticks, the spoons
+    top = table(-2.35, 1.62, 1.1, 0.36)
+    cyl((-2.72, top, 1.6), 0.07, 0.1, POT, sides=8)
+    add(lp.cone(P(-2.65, top + 0.06, 1.6), P(-2.55, top + 0.1, 1.6), 0.015, sides=4), POT)
+    for x in (-2.46, -2.38):
+        cyl((x, top, 1.68), 0.028, 0.07, BRASS, sides=6)
+    for k in range(3):
+        cyl((-2.55, top + k * 0.012, 1.52), 0.06, 0.01, CLOTH, sides=8)
+    for dx in (0.0, 0.14):
+        cyl((-2.4 + dx, top, 1.56), 0.016, 0.14, BRASS, sides=5)
+        bl((-2.4 + dx, top + 0.16, 1.56), (0.018, 0.026, 0.018), CLOTH, subdiv=0)
+    ticket(-2.8, top, 1.72)
+    spoons = spoon_tray(-2.05, top, 1.62)
+
+    # Thorin's carved chair from the party, on the grass by the front windows
+    great_chair_at(-2.85, -0.25, (0.0, 1.0))
+    ticket(-2.85, base_height(-2.85, -0.25) + SEAT_DWARF + 0.0, -0.25)
+    # stools from the song, stacked two by two
+    for k, (x, z) in enumerate(((-3.55, -0.15), (-3.62, 0.2))):
+        y = base_height(x, z) - FLOOR
+        stool(x, z, SEAT_DWARF + y)
+        stool(x, z, SEAT_DWARF + y + 0.23 if k == 0 else SEAT_DWARF + y)
+    ticket(-3.55, base_height(-3.55, -0.15) + SEAT_DWARF + 0.24, -0.15)
+    # two kitchen chairs
+    seat = chair(-4.2, 0.4, (0.4, 1.0))
+    chair(-4.65, 0.3, (-0.3, 1.0))
+    ticket(-4.2, seat, 0.4)
+    # the dresser, stood out on the grass by the poplars, plates on its shelves
+    dresser(-4.3, 2.35)
+    ticket(-4.3, base_height(-4.3, 2.35) + 0.9, 2.37)
+    # crates and a rolled rug on the east lawn
+    for x, z, s, seed in ((1.75, 0.92, 0.34, 1), (2.05, 0.62, 0.26, 2)):
+        y = base_height(x, z)
+        bx((x, y + s * 0.4, z), (s, s * 0.82, s), WOOD_LIGHT, rot=0.2 * seed)
+        bx((x, y + s * 0.82, z), (s * 1.06, 0.025, s * 1.06), WOOD, rot=0.2 * seed)
+    cyl((1.72, base_height(1.72, 0.92) + 0.38, 0.92), 0.07, 0.44, RUG, sides=8, axis='x')
+    cyl((1.72, base_height(1.72, 0.92) + 0.38, 0.92), 0.072, 0.04, RUG_GOLD, sides=8, axis='x')
+    ticket(2.05, base_height(2.05, 0.62) + 0.24, 0.62)
+    # a sea-chest with a flat lid
+    y = base_height(2.3, -0.35)
+    bx((2.3, y + 0.14, -0.35), (0.42, 0.28, 0.26), CHAIR, rot=-0.4)
+    bx((2.3, y + 0.3, -0.35), (0.44, 0.05, 0.28), WOOD_DARK, rot=-0.4)
+    bl((2.36, y + 0.19, -0.19), (0.03, 0.04, 0.02), BRASS, subdiv=0)
+    ticket(2.3, y + 0.33, -0.35)
+    # a round table with the parlour's clock and a candlestick, and a coat stand, east of the cut
+    y = base_height(0.42, -1.72)
+    cyl((0.42, y + 0.3, -1.72), 0.22, 0.04, WOOD, sides=10)
+    cyl((0.42, y - 0.02, -1.72), 0.035, 0.34, WOOD_DARK, sides=6)
+    bx((0.34, y + 0.42, -1.78), (0.12, 0.16, 0.08), WOOD_DARK)
+    disc_z(0.34, y + 0.43, -1.735, 0.042, CLOTH, sides=8)
+    cyl((0.52, y + 0.34, -1.66), 0.016, 0.13, BRASS, sides=5)
+    ticket(0.5, y + 0.34, -1.74)
+    cy = base_height(0.55, -3.0)
+    cyl((0.55, cy, -3.0), 0.03, 0.9, WOOD_DARK, sides=6)
+    for k in range(4):
+        a = k * math.pi / 2
+        add(lp.cone(P(0.55, cy + 0.8, -3.0), P(0.55 + math.cos(a) * 0.14, cy + 0.9, -3.0 + math.sin(a) * 0.14), 0.016, sides=4), WOOD)
+        add(lp.cone(P(0.55, cy + 0.06, -3.0), P(0.55 + math.cos(a) * 0.16, cy + 0.0, -3.0 + math.sin(a) * 0.16), 0.02, sides=4), WOOD_DARK)
+    bl((0.67, cy + 0.82, -3.0), (0.05, 0.11, 0.07), CHAIR)
+    ticket(0.55, cy + 0.92, -3.0)
+
+    # pots and a hat box on the bench by the door
+    y = FLOOR + 0.225
+    cyl((-2.2, y, -0.35), 0.07, 0.11, POT, sides=8)
+    cyl((-2.05, y, -0.33), 0.045, 0.09, JAR, sides=6)
+    bx((-1.82, y + 0.07, -0.35), (0.18, 0.13, 0.17), RUG, rot=0.3)
+    bx((-1.82, y + 0.14, -0.35), (0.19, 0.02, 0.18), RUG_GOLD, rot=0.3)
+    ticket(-2.2, y + 0.11, -0.35)
+    # a crate of pans and jars by the hedge, and a stack of boxes beside the long table
+    y = base_height(1.45, 1.55)
+    bx((1.45, y + 0.13, 1.55), (0.34, 0.24, 0.3), WOOD_LIGHT, rot=0.5)
+    for dx, kind in ((-0.08, POT), (0.07, JAR)):
+        cyl((1.45 + dx, y + 0.25, 1.48 + dx * 0.3), 0.05, 0.1, kind, sides=7)
+    cyl((1.38, y + 0.25, 1.62), 0.06, 0.04, BRASS, sides=8)
+    ticket(1.53, y + 0.25, 1.63)
+    y = base_height(-1.62, 2.4)
+    bx((-1.62, y + 0.1, 2.4), (0.28, 0.2, 0.26), WOOD)
+    bx((-1.64, y + 0.29, 2.39), (0.22, 0.18, 0.2), WOOD_LIGHT, rot=0.6)
+    ticket(-1.64, y + 0.38, 2.39)
+
+    # the auctioneer's stand: a low platform (walked on: the auctioneer stands on it) with a lectern
+    sx, sz = 1.55, 0.05
+    sy = base_height(sx, sz)
+    into(walk_parts)
+    bx((sx, sy + 0.09, sz), (0.5, 0.18, 0.52), lp.material('dais', '#b98e5e'))      # its own name: it is walked on
+    out_of()
+    for dz in (-0.24, 0.24):
+        bx((sx, sy + 0.09, sz + dz), (0.52, 0.19, 0.03), WOOD_DARK)
+    bx((sx - 0.2, sy + 0.18 + 0.19, sz), (0.09, 0.38, 0.09), WOOD_DARK)
+    bx((sx - 0.21, sy + 0.18 + 0.4, sz), (0.2, 0.04, 0.34), WOOD)
+    cyl((sx - 0.19, sy + 0.62, sz + 0.06), 0.028, 0.1, WOOD_DARK, sides=6, axis='z')
+    bx((sx - 0.13, sy + 0.62, sz + 0.06), (0.1, 0.018, 0.018), WOOD_LIGHT)
+    return [spoons]
+
+
+def painted_part(name, items):
+    """Parts of several colours as one painted mesh: a part the site hides is drawn as exported, so
+    each material of it would be a draw call of its own. New, so untuned: the stated colours (#410)."""
+    painted = kit.Painted()
+    for part in items:
+        colour = tuple(part.mat.diffuse_color[:3])
+        for face in part.bm.faces:
+            painted.face([v.co.copy() for v in face.verts], colour)
+        part.bm.free()
+    return kit.finish_painted(name, painted)
+
+
+def spoon_tray(x, top, z):
+    """Silver spoons on a square of dark cloth: the ones some of which were never seen again (ch. 19)."""
+    silver = lp.material('silver', '#d5dbe2', roughness=0.3, metallic=0.5)
+    tray = []
+    into(tray)
+    bx((x, top + 0.008, z), (0.36, 0.016, 0.24), lp.material('velvet', '#5c2838'))
+    for k in range(6):
+        sx = x - 0.13 + k * 0.052
+        bx((sx, top + 0.022, z + 0.01), (0.012, 0.01, 0.15), silver, rot=0.06 * (k % 3 - 1))
+        bl((sx, top + 0.026, z - 0.085), (0.022, 0.01, 0.03), silver, subdiv=0)
+    out_of()
+    return painted_part('sink-spoons', tray)
+
+
+def great_chair_at(x, z, face):
+    """The party's great chair, standing on the grass instead of the parlour floor."""
+    drop = base_height(x, z) - FLOOR
+    moved = []
+    into(moved)
+    great_chair(x, z, face)
+    out_of()
+    shift = Matrix.Translation((0, 0, drop))
+    for part in moved:
+        bmesh.ops.transform(part.bm, matrix=shift, verts=part.bm.verts)
+    kit.parts.extend(moved)
+
+
+def dresser(x, z):
+    y = base_height(x, z)
+    for ox in (-0.42, 0.42):
+        bx((x + ox, y + 0.43, z), (0.06, 0.88, 0.26), WOOD_DARK)
+    bx((x, y + 0.42, z - 0.11), (0.86, 0.84, 0.03), WOOD)
+    bx((x, y + 0.18, z), (0.88, 0.34, 0.26), WOOD)
+    for ox in (-0.2, 0.2):
+        bx((x + ox, y + 0.18, z + 0.135), (0.36, 0.27, 0.01), WOOD_LIGHT)
+        bl((x + ox * 0.2, y + 0.2, z + 0.15), (0.018, 0.018, 0.012), BRASS, subdiv=0)
+    for sy in (0.62, 0.86):
+        bx((x, y + sy, z), (0.9, 0.04, 0.28), WOOD)
+        for k in range(4):
+            disc_z(x - 0.3 + k * 0.2, y + sy + 0.09, z - 0.02, 0.075, CLOTH, sides=8)
+
+
 def main():
-    out = Path(ARGS[ARGS.index('--out') + 1]) if '--out' in ARGS else ROOT / 'out' / 'models' / 'bag-end.glb'
+    name = 'bag-end-auction.glb' if AUCTION else 'bag-end.glb'
+    out = Path(ARGS[ARGS.index('--out') + 1]) if '--out' in ARGS else ROOT / 'out' / 'models' / name
     out.parent.mkdir(parents=True, exist_ok=True)
     objs = [terrain(ground_colour), plinth(), *hill()]
     lamps = interior()
     fx = outside()
+    story = lots() if AUCTION else []
     decor = lp.finish('bag-end', kit.parts)
     objs += [walk_object()]
     vaults = lp.finish('cover-vaults', vault_parts)
-    door = hinge_object('door', door_parts, (DOOR_C[0] - DOOR_R, FLOOR, ZF - 0.05))
-    objs += [decor, vaults, door]
+    objs += [decor, vaults, *story]
+    if not AUCTION:                  # the auction's door stands open for good, part of the decor
+        objs += [hinge_object('door', door_parts, (DOOR_C[0] - DOOR_R, FLOOR, ZF - 0.05))]
     tris = triangles(objs)
     empties = [empty('fx-smoke', fx['smoke']), empty('fx-spray', fx['spray']), empty('fx-fire', lamps['fire']), empty('fx-fire-reach', lamps['reach'])]
     empties += [empty(f'fx-lamp-{k}', lamps[k]) for k in ('hall', 'parlour', 'pantry')]
