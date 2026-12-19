@@ -237,7 +237,7 @@ An object called `burn-<name>` or `sink-<name>` (lowercase letters, digits and h
 Blender duplicate's `.001` makes it a name no staging can write) is a part that `kit:` can drive
 ([`DESIGN.md`](DESIGN.md) §9.7). Everything parented to it goes with it, its empties included.
 
-- **Tongues and daylight** (#480): flames in `glow-fire-tongue` are drawn as licking tongues of fire in place of their cones (model each as one cone, point up), and a sink part's `daylight` panel facing +x as soft daylight with light falling in front of it (`src/scene/flames.ts`, `daylight.ts`).
+- **Tongues and daylight** (#480): flames in `glow-fire-tongue` are drawn as licking tongues of fire in place of their cones (model each as one cone, point up; where a burn part holds anything but flames and does not sink, as a fir's needles, they are drawn bigger and further out, round the middle of that object's cones), and a sink part's `daylight` panel facing +x as soft daylight with light falling in front of it (`src/scene/flames.ts`, `daylight.ts`).
 - **Flames** are objects under the part whose material is `glow-fire*`, with an emissive colour.
   They are not there until the part burns, and grow from the bottom of their object: model each
   cluster of flames as its own object, standing where it should rise from. A window that should

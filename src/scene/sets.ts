@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { KIT_PART } from '../data/types';
 import { DAYLIGHT, daylit, daySpill, glowPanel } from './daylight';
-import { emberRoof, lickingFire, roofSmoke, TONGUE, tongueGeometry } from './flames';
+import { embers, emberTexture, lickingFire, roofSmoke, TONGUE, tongueGeometry } from './flames';
 import { fireLightAt, rnd, sinkFade, sinkMatrix } from './kitState';
 import { fireAt, type Light } from './lighting';
 import { heightField } from './ground';
@@ -240,15 +240,31 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
     mesh: THREE.Mesh; over: Parted; covered: boolean; shadow: boolean;
     mats: {
       mat: THREE.MeshStandardMaterial; color: THREE.Color; glow: number; kind?: 'fire' | 'lamp';
-      day?: boolean; licks?: { value: number }; roof?: { heat: { value: number }; ambient: { value: number } };
+      day?: boolean; licks?: { value: number }; glowing?: { heat: { value: number }; ambient: { value: number } };
     }[];
     flame: boolean;
   }[] = [];
+  // Burning parts with something standing round their flames: a fir's needles. A camp fire or a
+  // roof's flames part has only fire in it, and a house that burns also sinks.
+  const fuelled = new Set<string>();
+  object.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const over = partsOver(mesh);
+    const fire = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).some((m) => m.name.startsWith('glow-'));
+    if (mesh.geometry !== puffGeo && !over.sink.length && !fire) over.burn.forEach((name) => fuelled.add(name));
+  });
+  let field: THREE.Texture | undefined;
+  const fieldOf = () => {
+    if (!field) owned.push(field = emberTexture());
+    return field;
+  };
   object.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
     const over = partsOver(mesh);
     if (!over.burn.length && !over.sink.length) return;
+    const among = !over.sink.length && over.burn.some((name) => fuelled.has(name));
     let covered = false;
     for (let p: THREE.Object3D | null = mesh; p && p !== object; p = p.parent) covered ||= p.name.startsWith('cover-');
     const own = (m: THREE.Material) => {
@@ -259,14 +275,15 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
       const kind = mat.name.startsWith('glow-fire') ? 'fire' as const : mat.name.startsWith('glow-') ? 'lamp' as const : undefined;
       // Fire on a burning part that a kit draws as tongues (scene/flames.ts).
       const licks = mat.name === TONGUE && over.burn.length ? lickingFire(mat) : undefined;
-      const roof = !kind && over.burn.length && over.sink.length ? emberRoof(mat) : undefined;
+      // What glows as it burns: a roof (a part that sinks too) and a fir's boughs.
+      const glowing = !kind && mesh.geometry !== puffGeo && over.burn.length && (over.sink.length || among) ? embers(mat, fieldOf(), among ? 'boughs' : 'roof') : undefined;
       // A way out's daylight, drawn as a graded glow (scene/daylight.ts).
       const day = mat.name === DAYLIGHT && over.sink.length > 0;
       if (day) daylit(mat);
-      return { mat, color: mat.color.clone(), glow: mat.emissiveIntensity || 1, kind, day, licks, roof };
+      return { mat, color: mat.color.clone(), glow: mat.emissiveIntensity || 1, kind, day, licks, glowing };
     };
     const mats = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).map(own);
-    if (mats.every((m) => m.licks)) owned.push(mesh.geometry = tongueGeometry(mesh.geometry));
+    if (mats.every((m) => m.licks)) owned.push(mesh.geometry = tongueGeometry(mesh.geometry, among ? 'boughs' : undefined));
     if (mats.every((m) => m.day)) {
       const panel = glowPanel(new THREE.Box3().setFromObject(mesh));
       owned.push(mesh.geometry = panel.applyMatrix4(mesh.matrixWorld.clone().invert()));
@@ -326,7 +343,7 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
     }
   }
   const plume = roofs.size
-    ? roofSmoke([...roofs.values()].map(({ tip, over }) => ({ tip, much: () => burnt(over) * left(over) })), quality.smokePuffs)
+    ? roofSmoke([...roofs.values()].map(({ tip, over }) => ({ tip, much: () => burnt(over) * left(over) })))
     : undefined;
   if (plume) {
     object.add(plume.object);
@@ -402,12 +419,12 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
         // A cover has just set its own opacity and shadow; the part only takes away from them.
         if (over.sink.length) mesh.castShadow = (covered ? mesh.castShadow : shadow) && fade >= 1;
         if (flame) mesh.castShadow = false;
-        for (const { mat, color, glow, kind, licks, roof } of mats) {
+        for (const { mat, color, glow, kind, licks, glowing } of mats) {
           mat.visible = seen;
           if (licks) licks.value = ambient;
-          if (roof) {
-            roof.heat.value = burn;
-            roof.ambient.value = ambient;
+          if (glowing) {
+            glowing.heat.value = burn;
+            glowing.ambient.value = ambient;
           }
           if (over.sink.length) mat.opacity = (covered ? mat.opacity : 1) * fade;
           const blazing = kind === 'fire' && over.burn.length > 0;
