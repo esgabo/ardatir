@@ -1707,11 +1707,15 @@ scrubbing back raises the town again. The build checks every name against the ki
 - **A part is not ground.** Keep burning and sinking things out of `terrain` and `walk`: the
   ground under the figures is read once, so a sunk jetty would still be stood on.
 - **What fire looks like** (#480, `src/scene/flames.ts`). A kit's `glow-fire-tongue` cones are
-  drawn as tongues: a yellow core inside a see-through shell that runs from orange to red,
-  licking on the idle seconds and kept inside the cone. A part that both burns and sinks is a
-  roof: its slopes glow in patches and a plume rises from its far side, away from the camera, so
-  no smoke comes between it and what stands in the streets. Which parts burn, and when, is still
-  only `kit:`.
+  drawn as tongues, widest at the foot: a yellow core inside a see-through shell that runs from
+  orange to red, licking on the idle seconds and kept inside the cone. Flames that stand among
+  something (a fir's needles) are hidden by it, so those are drawn wider, taller, further out and
+  no two alike, and the boughs glow too; a burning fir shows no less bright fire than its flat
+  cones did (tested). A part that both burns and sinks is a roof: its slopes glow in ragged
+  patches from a noise field, with no lattice in it, and a plume rises from its far side, away
+  from the camera, so no smoke comes between it and what stands in the streets. A plume has the
+  same number of puffs at every quality, soft-edged and lapping, since fewer come apart into
+  shapes hanging in the air. Which parts burn, and when, is still only `kit:`.
 - **What it costs.** A part's colours are not drawn together (§9, "Drawn together"): each is a
   draw call of its own, twice where it casts a shadow, and a burning part's smoke is a call a
   puff. So a part is few colours, and a kit has few smoke markers.
