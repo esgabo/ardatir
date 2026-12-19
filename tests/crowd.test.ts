@@ -8,8 +8,8 @@ import { buildContent } from '../scripts/content/build.ts';
 import { CROWD_CREATURES, CROWD_FILE, CROWD_MODELS, crowdBody, isModelled } from '../src/data/crowd.ts';
 import type { ArmyKind } from '../src/data/types.ts';
 import { createArmies } from '../src/scene/armies.ts';
-import { drawnCorners, FIXED } from '../src/scene/crowd.ts';
-import { PART, variantMask } from '../src/scene/crowdRig.ts';
+import { creatureBody, drawnCorners, FIXED } from '../src/scene/crowd.ts';
+import { EAGLE_PARTS, PART, variantMask } from '../src/scene/crowdRig.ts';
 import { bodies, dressedArmies, maskOf } from './helpers/crowd.ts';
 
 const built = buildContent(path.join(import.meta.dirname, '../content'));
@@ -94,4 +94,39 @@ describe('every crowd of every event', () => {
       });
     }
   });
+});
+
+// A flight seen from the diorama read as darts (#304): an eagle is broad wings with splayed
+// feathers at their tips, a fanned tail and a hooked beak.
+describe('the crowd eagle', () => {
+  const body = creatureBody('eagle');
+  const at = body.geometry.getAttribute('position');
+  const info = body.geometry.getAttribute('aInfo');
+  const corners = Array.from({ length: at.count }, (_, i) => ({ p: new THREE.Vector3().fromBufferAttribute(at, i), part: info.getX(i), i }));
+  const half = Math.max(...corners.map((c) => c.p.x));
+  const wing = corners.filter((c) => c.part === EAGLE_PARTS['wing-l'] || c.part === EAGLE_PARTS['wing-r']);
+
+  it('has broad wings, as deep at the middle as a third of their length', () => {
+    const middle = wing.filter((c) => c.p.x > half * 0.25 && c.p.x < half * 0.75).map((c) => c.p.z);
+    expect(Math.max(...middle) - Math.min(...middle)).toBeGreaterThan(half * 0.33);
+  });
+
+  it('spreads separate feathers at each wing tip', () => {
+    for (const side of [1, -1]) {
+      const tips = new Set(wing.filter((c) => c.p.x * side > half * 0.86).map((c) => c.p.z.toFixed(2)));
+      expect(tips.size, side > 0 ? 'left' : 'right').toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it('fans its tail behind it and has a hooked yellow beak', () => {
+    const tail = corners.filter((c) => c.part === EAGLE_PARTS.body && c.p.z < -0.3);
+    expect(Math.max(...tail.map((c) => c.p.x)) - Math.min(...tail.map((c) => c.p.x))).toBeGreaterThan(0.2);
+    const color = body.geometry.getAttribute('color'), yellow = new THREE.Color('#e0b040');
+    const beak = corners.filter((c) => Math.hypot(color.getX(c.i) - yellow.r, color.getY(c.i) - yellow.g, color.getZ(c.i) - yellow.b) < 0.003);
+    expect(beak.length).toBeGreaterThan(0);
+    for (const c of beak) expect(c.p.z).toBeGreaterThan(0.25);
+    expect(Math.min(...beak.map((c) => c.p.y)), 'curving down').toBeLessThan(0.01);
+  });
+
+  it('is still one small mesh', () => expect(at.count / 3).toBeLessThan(80));
 });

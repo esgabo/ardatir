@@ -131,21 +131,35 @@ function wolf(): CrowdBody {
 function eagle(): CrowdBody {
   const body = new THREE.ConeGeometry(0.09, 0.5, 5);
   body.rotateX(-Math.PI / 2); // tip forward
-  // Wings: two flat triangles, tips raised a little at rest.
-  const span = 0.62;
-  const wing = (sx: number) => {
-    const w = new THREE.BufferGeometry();
-    const tip: Vec = [sx * span, 0.16, -0.06];
-    const root: Vec[] = sx < 0 ? [[0, 0, 0.14], tip, [0, 0, -0.16]] : [[0, 0, 0.14], [0, 0, -0.16], tip];
-    w.setAttribute('position', new THREE.Float32BufferAttribute(root.flat(), 3));
-    w.computeVertexNormals();
-    return w;
+  // Broad wings, raised a little toward the tips, ending in splayed feathers, and a fanned tail: from
+  // the diorama a plain triangle read as a dart (#304).
+  const flat = (points: Vec[]) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(points.flat(), 3));
+    g.computeVertexNormals();
+    return g;
   };
+  const wing = (sx: number) => {
+    const at = (x: number, y: number, z: number): Vec => [sx * x, y, z];
+    const root: [Vec, Vec] = [at(0, 0, 0.13), at(0, 0, -0.18)];
+    const wrist = (z: number): Vec => at(0.42, 0.09, z);
+    // Each feather: its two roots along the wrist, and its tip.
+    const feathers: [number, number, number, number][] = [[0.13, 0.05, 0.66, 0.12], [0.04, -0.03, 0.69, 0.0],
+      [-0.05, -0.11, 0.66, -0.12], [-0.12, -0.18, 0.6, -0.23]];
+    return flat([
+      root[0], wrist(0.13), wrist(-0.18), root[0], wrist(-0.18), root[1],
+      ...feathers.flatMap(([hi, lo, x, z]): Vec[] => [wrist(hi), at(x, 0.15, z), wrist(lo)]),
+    ]);
+  };
+  const tail = flat([[0, 0, -0.16], [-0.15, 0.01, -0.4], [0, 0, -0.45], [0, 0, -0.16], [0, 0, -0.45], [0.15, 0.01, -0.4]]);
   const head = new THREE.IcosahedronGeometry(0.06, 0);
   head.translate(0, 0.03, 0.26);
+  const beak = new THREE.ConeGeometry(0.028, 0.09, 3);
+  beak.rotateX(Math.PI / 2 + 0.6); // forward, and hooked down
+  beak.translate(0, 0.02, 0.33);
   const geometry = mergeGeometries([
     piece(body, EAGLE_PARTS.body, TINT), piece(wing(1), EAGLE_PARTS['wing-l'], TINT), piece(wing(-1), EAGLE_PARTS['wing-r'], TINT),
-    piece(head, EAGLE_PARTS.body, FIXED, '#e9e1cf'),
+    piece(tail, EAGLE_PARTS.body, TINT), piece(head, EAGLE_PARTS.body, FIXED, '#e9e1cf'), piece(beak, EAGLE_PARTS.body, FIXED, '#e0b040'),
   ])!;
   return { name: 'eagle', geometry, rig: RIGS.eagle, pivots: [[0, 0, 0], [0, 0, 0], [0, 0, 0]], height: EAGLE_HEIGHT, leg: EAGLE_HEIGHT, twoSided: true };
 }
