@@ -31,6 +31,7 @@
 #   bombur. No crowd. Props: the torches, the hoard, the Arkenstone, the coat of mail.
 stage: diorama
 set: kits/erebor/treasure-hall.glb
+scape: cave
 grade: cave
 light:
   - { t: 0, preset: night }

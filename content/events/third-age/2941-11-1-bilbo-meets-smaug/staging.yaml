@@ -36,6 +36,7 @@
 #   (`bilbo-cup.glb` holds it).
 stage: diorama
 set: kits/erebor/treasure-hall.glb
+scape: cave
 grade: cave
 light:
   - { t: 0, preset: feast }
