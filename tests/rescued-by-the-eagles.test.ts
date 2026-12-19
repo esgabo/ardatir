@@ -11,10 +11,12 @@ import { buildContent } from '../scripts/content/build.ts';
 import type { Beast, EventDetail } from '../src/data/types.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
 import { framingAt, inFrame } from '../src/scene/framing.ts';
+import { FIGURE_HEIGHT as FIGURE } from '../src/scene/figure.ts';
 import { kitAt } from '../src/scene/kitState.ts';
 import { flameGlow, flameSize } from '../src/scene/sets.ts';
-import { parseModel } from '../src/scene/models.ts';
-import { onTile, poseHeight, samplePose, unseenAt } from '../src/timeline.ts';
+import { parseModel, type Model } from '../src/scene/models.ts';
+import { headingAt, onTile, poseHeight, samplePose, unseenAt, type Pose } from '../src/timeline.ts';
+import { loadCharacter, posedBy } from './helpers/model.ts';
 import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable } from './helpers/scene.ts';
 
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
@@ -171,29 +173,47 @@ describe('the order of the scene', () => {
     expect(at('lord-of-the-eagles', tLeave).action).toBe('fly');
   });
 
-  it('eagles: Bilbo hangs under Dori\u2019s eagle, his head at its talons, and is brought there at a gentle pace', () => {
+  it('eagles: Bilbo sits on his bough until Dori is lifted, and catches hold in that instant, with no seated glide', () => {
+    const lift = mountOf(beast('eagle-dori'));
+    for (const t of between(passage('fire'), lift - 0.0001)) {
+      expect(at('bilbo', t).action, `${t}`).toBe('sit');
+      expect(at('bilbo', t).moving, `he stays on the bough at ${t}`).toBe(false);
+    }
+    for (const t of between(lift, passage('eyrie'))) expect(at('bilbo', t).action, `${t}`).toBe('hang');
+    // the grab is within reach of the bough he leaves, not a jump across the glade
+    const from = at('bilbo', lift - 0.0001), to = at('bilbo', lift);
+    expect(Math.hypot(to.x - from.x, to.z - from.z, poseHeight(to, ground) - poseHeight(from, ground))).toBeLessThan(0.7);
+    // and from just under Dori, whose legs he catches
+    expect(apart(from, at('dori', lift - 0.0001))).toBeLessThan(0.5);
+  });
+
+  it('eagles: Bilbo\u2019s fists are on the eagle\u2019s feet all the way out, under Dori', async () => {
     const dori = beast('eagle-dori');
-    const e = (t: number) => beastAt(dori, t);
-    const lift = mountOf(dori);
-    for (const t of [lift + 0.004, lift + 0.01, lift + 0.02]) {
-      const b = at('bilbo', t), d = at('dori', t);
-      // directly under the body, and below it: his head (about half a metre of a seated hobbit) at its talons
-      expect(apart(b, e(t)), `Bilbo is under the eagle at ${t}`).toBeLessThan(0.35);
-      expect(poseHeight(b, ground) + 0.5, `Bilbo's head is at the talons at ${t}`).toBeLessThanOrEqual(poseHeight(e(t), ground) + 0.05);
-      expect(poseHeight(d, ground) - poseHeight(b, ground), `Bilbo hangs below Dori at ${t}`).toBeGreaterThan(0.8);
-      expect(b.action).toBe('sit');
-    }
-    // nobody is lifted before Dori's turn, and Bilbo is in the tree until the eagle is there
-    expect(at('bilbo', mountOf(dori) - 0.02).moving).toBe(false);
-    // he is not flung across the glade: at most a stride a second from the tree to the eagle
-    // (the build's own 4.2 a second is the eagle's flight, which he then shares)
-    const SECONDS = scene.durationSeconds;
+    const [bird, hobbit] = await Promise.all([loadCharacter('lord-of-the-eagles'), loadCharacter('bilbo', 'bilbo-travel')]);
+    /** Where a bone's box is in the world: the model's own offset, turned by the figure's heading. */
+    const place = (p: Pose, heading: number, offset: THREE.Vector3, scale: number) => {
+      const o = offset.clone().multiplyScalar(FIGURE * scale).applyAxisAngle(new THREE.Vector3(0, 1, 0), heading);
+      return o.add(new THREE.Vector3(p.x, poseHeight(p, ground), p.z));
+    };
+    const offsets = (model: Model, clip: string, f: number, bones: RegExp[]) => {
+      const { of } = posedBy(model, clip, f);
+      return bones.map((b) => of(b).getCenter(new THREE.Vector3()));
+    };
+    const eagleTrack = { characterId: dori.id, keyframes: dori.keyframes };
     let worst = 0;
-    for (const t of between(lift - 0.02, lift - 0.0035)) {
-      const a = at('bilbo', t), b = at('bilbo', t + 1 / SECONDS / 4);
-      worst = Math.max(worst, Math.hypot(b.x - a.x, b.z - a.z, poseHeight(b, ground) - poseHeight(a, ground)) * 4);
+    for (const [i, t] of between(mountOf(dori), passage('eyrie')).entries()) {
+      const f = (i % 7) / 7; // the wingbeat and the sway, at whatever phase the clock gives them
+      const feet = offsets(bird, 'fly', f, [/^footL$/, /^footR$/]);
+      const fists = offsets(hobbit, 'hang', f, [/^handL$/, /^handR$/]);
+      const e = beastAt(dori, t), b = at('bilbo', t);
+      const eh = headingAt(eagleTrack, t, scene.durationSeconds), bh = headingAt(track('bilbo'), t, scene.durationSeconds);
+      const hands = fists.map((o) => place(b, bh, o, 1)), talons = feet.map((o) => place(e, eh, o, dori.scale!));
+      // one fist to a foot, either way round: he may face the way the eagle goes or back
+      worst = Math.max(worst, Math.min(...[[0, 1], [1, 0]].map((take) => Math.max(...take.map((foot, hand) => hands[hand].distanceTo(talons[foot]))))));
+      // and he clears the ground, the rock edge included
+      if (onTile(b)) expect(poseHeight(b, ground) - ground(b.x, b.z), `his feet are off the ground at ${t}`).toBeGreaterThan(0.1);
     }
-    expect(worst, 'Bilbo\u2019s speed to the eagle, tile units a second').toBeLessThan(1.5);
+    expect(worst, 'how far a fist is from the foot it holds, tile units').toBeLessThan(0.22);
   });
 
   it('eagles: Bilbo thinks after what he answers (lesson 3)', () => {
