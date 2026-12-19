@@ -162,6 +162,44 @@ def axe(j, length=0.6):
     return parts
 
 
+def war_axe(j, wood, steel, gold, length=0.52):
+    """A shorter axe for the battle, in the given finishes, lying forward (-Y) from the grip."""
+    g = j['prop']
+
+    def at(y, x=0.0, z=0.0):
+        return (g.x + x, g.y - y, g.z + z)
+
+    parts = [lp.Part('haft', lp.limb(at(-0.10), at(length), [0.022, 0.022], sides=5), wood, 'prop'),
+             _box(at(length - 0.02), (0.06, 0.09, 0.06), gold, 'axe_collar')]
+    outline = [(length - 0.05, 0.02), (length - 0.13, 0.15), (length - 0.01, 0.21), (length + 0.09, 0.15), (length + 0.01, 0.02)]
+    bm = bmesh.new()
+    face = bm.faces.new([bm.verts.new(at(y, -0.012, z)) for y, z in outline])
+    top = bmesh.ops.extrude_face_region(bm, geom=[face])
+    bmesh.ops.translate(bm, vec=(0.024, 0, 0), verts=[v for v in top['geom'] if isinstance(v, bmesh.types.BMVert)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    parts.append(lp.Part('axe_blade', bm, steel, 'prop'))
+    return parts
+
+
+def armed(fn, j, rig_bones, clip):
+    """`fn` with the war axe in the right hand: shouldered to stand and go, and in a fight raised
+    and brought down with the rig's own overhand blow. Kneeling or laid out, it is put away: the hands fold on
+    the breast, so it would stand straight up out of him like a marker."""
+    def pose_fn(p, joints_):
+        pose = fn(p, joints_)
+        if clip in ('lie', 'hide'):
+            pose['put_away'] = ('prop',)
+            return pose
+        if clip == 'fight':
+            raised = 1 - max(0.0, math.sin(base._tau(p))) ** 2
+            angle = -15 - 95 * raised          # forward at the blow, up and back at the top
+        else:
+            angle = -62                        # held up before the shoulder, clear of the ground
+        base.hold(pose, j, 'prop', (angle, 0, 0), rig_bones)
+        return pose
+    return pose_fn
+
+
 # --- the mail and the Arkenstone -----------------------------------------------------------------
 
 MAIL_CLIPS = ('idle', 'walk', 'talk')
