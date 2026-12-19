@@ -103,3 +103,38 @@ describe('the hang clip on Bilbo\u2019s travel model', () => {
     expect(feet, 'but only slightly').toBeLessThan(0.2);
   });
 });
+
+describe('the hang clip on Dori\u2019s variant', () => {
+  const dori = loadCharacter('dori', 'dori-hang');
+  const MOMENTS = Array.from({ length: 12 }, (_, i) => i / 12);
+  const centre = (b: THREE.Box3) => b.getCenter(new THREE.Vector3());
+
+  it('is there, with an `idle` to fall back on', async () => {
+    expect((await dori).clips.map((c) => c.name).sort()).toEqual(['hang', 'idle']);
+  });
+
+  it('holds both fists over his hood, and lets his legs dangle', async () => {
+    const m = await dori;
+    for (const f of MOMENTS) {
+      const { all, of } = posedBy(m, 'hang', f);
+      // over the point of the hood, so nothing of him is in the way of what holds him
+      const crown = Math.max(...all.filter((v) => v.bone === 'head').map((v) => v.p.y));
+      for (const side of ['L', 'R']) {
+        expect(centre(of(new RegExp(`^hand${side}$`))).y, `hand ${side} at ${f}`).toBeGreaterThan(crown);
+        expect(centre(of(new RegExp(`^foot${side}$`))).y, `foot ${side} at ${f}`).toBeLessThan(centre(of(/^hips$/)).y - 0.25);
+      }
+    }
+  });
+
+  it('barely sways, so that one holding his boots can keep hold', async () => {
+    const m = await dori;
+    const at = (bones: RegExp) => MOMENTS.map((f) => centre(posedBy(m, 'hang', f).of(bones)));
+    const travel = (ps: THREE.Vector3[]) => Math.max(...ps.flatMap((p) => ps.map((q) => p.distanceTo(q))));
+    expect(travel(at(/^hand[LR]$/)), 'the hands hold still').toBeLessThan(0.025);
+    for (const side of ['L', 'R']) {
+      const foot = travel(at(new RegExp(`^foot${side}$`)));
+      expect(foot, 'the feet are alive').toBeGreaterThan(0.005);
+      expect(foot, 'but keep nearly still').toBeLessThan(0.05);
+    }
+  });
+});

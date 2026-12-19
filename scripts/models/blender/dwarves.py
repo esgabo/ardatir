@@ -395,7 +395,7 @@ LOCK = (0.40, 0.915)
 # What a variant is called, per thing held.
 NAMES = {'sword': 'orcrist', 'map': 'map', 'pick': 'pick', 'key': 'key', 'push': 'push',
          'torch': 'torch', 'axe': 'axe', 'mail': 'mail', 'bow': 'bow', 'seize': 'seize',
-         'bier': 'bier', 'bear': 'bier'}
+         'bier': 'bier', 'bear': 'bier', 'hang': 'hang'}
 # The hand each bearer takes the bier's pole in (#306): Glóin at Thorin's head, Óin at his feet.
 BEARING = {'gloin': 'L', 'oin': 'R'}
 # Bilbo taken by the waist (#302): the width between the hands (m), and in arm lengths from the shoulders.
@@ -440,6 +440,8 @@ def held_clips(holds, table, d):
         stood = carried.pushing(table['idle'][1], j, rig_bones)
         made['idle'] = made['fight'] = (carried.PUSH_SECONDS, stood)
         return made
+    if holds == 'hang':     # the one an eagle takes by the fists (#404); he only hangs in this model
+        return {'idle': table['idle'], 'hang': (base.HANG_SECONDS, rig._skirted(rig.pose_hang))}
     if holds == 'seize':
         return carried.clips(table, lambda fn: carried.seizing(fn, j, rig_bones, *SEIZE))
     if holds == 'map':
@@ -464,7 +466,7 @@ def held_clips(holds, table, d):
 
 def make(did, spec, holds=None):
     """One dwarf; `holds` makes the variant with a sword, Thrór's map, a pick, a key, a torch, an
-    axe, the mail shirt, a bow, both palms out to push or both hands out to seize, lying on a bier
+    axe, the mail shirt, a bow, both palms out to push or both hands out to seize, hanging by the fists, lying on a bier
     or bearing one (carried.py)."""
     if holds == 'bier':     # the board goes just under whatever reaches furthest behind him
         lp.reset_scene()
@@ -477,7 +479,7 @@ def make(did, spec, holds=None):
     if holds:
         name = f'{did}-{NAMES[holds]}'
         d.instrument = None
-        if holds in ('push', 'seize', 'bear'):     # nothing in his hands: only the poses differ
+        if holds in ('push', 'seize', 'bear', 'hang'):     # nothing in his hands: only the poses differ
             d.j, d.bones = rig.joints_for(HEIGHT, spec['width']), rig.bones_for(None)
         elif holds == 'bier':
             d.j = carried.bier_joints(rig.joints_for(HEIGHT, spec['width']), back)
@@ -586,7 +588,7 @@ def main():
         for did in only:
             make_armour(did, DWARVES[did])
         return
-    holds = args[args.index('--holds') + 1] if '--holds' in args else None   # sword, map, pick, key, push, seize, torch, axe, mail, bow, bier or bear
+    holds = args[args.index('--holds') + 1] if '--holds' in args else None   # sword, map, pick, key, push, seize, torch, axe, mail, bow, hang, bier or bear
     for did in only:
         make(did, DWARVES[did], holds)
 

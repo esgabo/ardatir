@@ -395,18 +395,19 @@ HANG_WRIST = (0.135, -0.01, 1.03)   # each wrist, the left's (metres at 1.05 m):
 HANG_GRIP = 1.065                   # the height of the fists, which he swings about
 
 
-def pose_hang(p, j):
-    """Hanging from both hands, head tipped up, legs trailing, swaying."""
-    k = j['hips'].z / 0.47
-    lag = math.sin(_tau(p) - 1.0)   # the legs follow the body
+def pose_hang(p, j, wrist=HANG_WRIST, grip_z=HANG_GRIP, k=None, sway=3.5):
+    """Hanging from both hands, head tipped up, legs trailing, swaying. Another body says where its
+    own wrists and fists go (`wrist`, `grip_z`, in its metres with `k` 1) and how far it swings."""
+    k = j['hips'].z / 0.47 if k is None else k
+    lag = math.sin(_tau(p) - 1.0) * (sway / 3.5)   # the legs follow the body
     pose = {'spine': (-2, 0, 0), 'chest': (-2, 0, 0), 'neck': (-4, 0, 0), 'head': (-9, 0, 0)}
     for side, sgn in (('L', 1), ('R', -1)):
-        x, y, z = HANG_WRIST
+        x, y, z = wrist
         reach(pose, j, f'upper_arm.{side}', f'forearm.{side}', Vector((x * sgn, y, z)) * k, (sgn, -0.3, 0))
     _leg(pose, 'L', -16 + 4 * lag, 34 + 5 * lag, toe=30, spread=-3)
     _leg(pose, 'R', 2 + 3 * lag, 18 + 3 * lag, toe=34, spread=3)
-    swing = 3.5 * math.sin(_tau(p))
-    grip = Vector((0, HANG_WRIST[1], HANG_GRIP)) * k
+    swing = sway * math.sin(_tau(p))
+    grip = Vector((0, wrist[1], grip_z)) * k
     pose['hips'] = (swing, 0, 0)
     pose['hips_loc'] = grip + _turn(pose['hips']) @ (j['hips'] - grip) - j['hips']
     return pose
