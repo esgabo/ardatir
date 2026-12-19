@@ -34,6 +34,7 @@
 stage: diorama
 duration: 74
 set: kits/shire/green-dragon.glb
+scape: shire
 light:
   - { t: 0, preset: morning }
   - { t: 0.7, preset: morning }
