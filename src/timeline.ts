@@ -468,7 +468,7 @@ export interface Crowding {
  *
  * Each pair is reported once, at its deepest moment, and `still` speaks for that moment alone: a
  * deeper brush on the move hides a shallower overlap standing. `stillOnly` looks at the moments
- * when both stand, so that one is found (tests/helpers/scene.ts; the build does not ask yet).
+ * when both stand, so that one is found; `crowded` below asks both.
  *
  * `ground` is the height of the ground under (x, z), which a flier's level is read against
  * (`poseHeight`). The build has no kit's ground and takes it for level; the kit tests pass it.
@@ -554,4 +554,21 @@ export function crowding(
   }
   for (const [key, c] of worst) c.share = +((seen.get(key) ?? 0) / (steps + 1)).toFixed(3);
   return [...worst.values()].sort((x, y) => x.gap - y.gap);
+}
+
+/**
+ * The overlaps worth a line, by the one rule the build and the scene tests share: every pair that
+ * stands in each other at any moment, then every pair that walks through the middle of one another
+ * (two figures brushing as they pass are not). A pair can be in both.
+ */
+export function crowded(
+  tracks: readonly Track[],
+  scaleOf?: (characterId: string) => number,
+  steps?: number,
+  ground?: (x: number, z: number) => number,
+  beasts?: readonly Beast[],
+): Crowding[] {
+  const standing = crowding(tracks, scaleOf, steps, true, ground, beasts);
+  const through = crowding(tracks, scaleOf, steps, false, ground, beasts).filter((c) => !c.still && c.gap < c.needs * 0.5);
+  return [...standing, ...through];
 }

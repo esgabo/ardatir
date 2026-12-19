@@ -1504,6 +1504,32 @@ describe('broken content', () => {
     expect(r.warnings.some((w) => /bilbo and gandalf walk through each other at t = 0\.50/.test(w)), r.warnings.join('\n')).toBe(true);
   });
 
+  it('finds two figures standing in each other though they brush deeper while moving (#321)', () => {
+    // They stand 0.4 apart, too near, until t = 0.2; then gandalf walks right through bilbo's spot.
+    // One report per pair, at its deepest, would speak for the walk alone and, being a `walk`, be
+    // the only line: the standing overlap has to have its own.
+    const r = buildWith([{ file: STAGING, write: `stage: diorama
+duration: 12
+narration: { door: 0, tea: 0.5 }
+beats: { knock: 0.1 }
+tracks:
+  - characterId: bilbo
+    keyframes:
+      - { t: 0, x: 0, z: 0, action: idle }
+      - { t: 1, x: 0, z: 0, action: idle }
+  - characterId: gandalf
+    keyframes:
+      - { t: 0, x: 0.4, z: 0, action: idle }
+      - { t: 0.2, x: 0.4, z: 0, action: idle }
+      - { t: 0.4, x: 0, z: 0, action: walk }
+      - { t: 0.6, x: 3, z: 0, action: walk }
+` }]);
+    expect(r.errors).toEqual([]);
+    const all = r.warnings.join('\n');
+    expect(all).toMatch(/bilbo and gandalf stand inside each other at t = 0 /);
+    expect(all).toMatch(/bilbo and gandalf walk through each other/);
+  });
+
   // A host may run unnamed, on the staging's word (#225).
   it('reads a quiet stretch of a host, and drops a `named: true` that says nothing', () => {
     const r = buildWith([{ file: RIDE_STAGING, replace: ['{ t: 0.1, at: bag-end, action: hold }\n      - { t: 0.5, x: 10, z: -4, action: march, mark: trickle, weight: 1 }', '{ t: 0.1, at: bag-end, action: hold, named: true }\n      - { t: 0.5, x: 10, z: -4, action: march, named: false }'] }]);

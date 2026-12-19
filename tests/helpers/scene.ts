@@ -17,7 +17,7 @@ import { PHONE_ASPECT, PHONE_CHROME, framingAt, inFrame, onScreen } from '../../
 import { clipLayers, layerTime, type Action } from '../../src/scene/modelClips.ts';
 import { SIT_HIP, sitY } from '../../src/scene/seats.ts';
 import { lyingMix } from '../../src/scene/sleep.ts';
-import { crowding, onTile, samplePose } from '../../src/timeline.ts';
+import { crowded, onTile, samplePose } from '../../src/timeline.ts';
 
 /** Half a figure's width on the ground: a figure at the edge of the shot is whole, not cut. */
 const MARGIN = 0.3;
@@ -111,16 +111,14 @@ export function expectReadable(detail: EventDetail): void {
 }
 
 /**
- * No figure stands in another or runs through one: the build's own rule (`crowding`) at `steps`
- * samples, asked also of the moments when both stand, which a deeper brush on the move would hide.
+ * No figure stands in another or runs through one: the build's own rule (`crowded`) at `steps`
+ * samples.
  * A scene with fliers passes its kit's `ground`, so levels are compared as drawn. Its ponies are
  * counted too.
  */
 export function expectNoCrowding(detail: EventDetail, steps = CROWDING_STEPS, ground?: (x: number, z: number) => number): void {
   expect(detail.tracks.length, `${detail.id} has tracks`).toBeGreaterThan(0);
-  const through = crowding(detail.tracks, scaleOf, steps, false, ground, detail.beasts).filter((c) => !c.still && c.gap < c.needs * 0.5);
-  const standing = crowding(detail.tracks, scaleOf, steps, true, ground, detail.beasts);
-  const pairs = [...standing, ...through].map((c) => `${c.a} and ${c.b} at t = ${c.t}: ${c.gap} apart, needs ${c.needs}`);
+  const pairs = crowded(detail.tracks, scaleOf, steps, ground, detail.beasts).map((c) => `${c.a} and ${c.b} at t = ${c.t}: ${c.gap} apart, needs ${c.needs}`);
   expect(pairs, `figures in each other: ${pairs.join('; ')}`).toEqual([]);
 }
 
