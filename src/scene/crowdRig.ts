@@ -108,6 +108,8 @@ export interface HumanState {
   amp: number;
   run: boolean;
   fight: boolean;
+  /** How far into the fighting stance, 0 to 1; all the way if unsaid. */
+  stance?: number;
   /** Seconds of idle motion only. */
   ambient: number;
   /** This figure's own place in the stride and in the idle motions. */
@@ -157,6 +159,16 @@ export function poseHuman(s: HumanState, leg: number): number[] {
   at('fore-r', -0.18 - (s.run ? 0.9 : 0.25) * s.amp);
 
   if (!s.fight) return out;
+  const u = s.stance ?? 1;
+  if (u >= 1) return fightingPose(s, out);
+  // Taking it up or letting it go: part way between how it stands and how it fights.
+  const rest = out.slice();
+  return fightingPose(s, out).map((v, i) => rest[i]! + (v - rest[i]!) * u);
+}
+
+/** `out`, a standing figure's angles, changed to a fighting one's. */
+function fightingPose(s: HumanState, out: number[]): number[] {
+  const at = (p: PartName, v: number) => { out[HUMAN_RIG.slot[PART[p]]] = v || 0; };
   // Fighting: a stance, one foot ahead, and whatever is held at work. Never a march.
   at('thigh-l', -0.34); at('shin-l', 0.32); at('thigh-r', 0.3); at('shin-r', 0.12);
   const beat = Math.sin(s.ambient * 5.5 + s.phase * 3);
@@ -192,6 +204,7 @@ export interface CreatureState {
 
 const tri = (phi: number) => (2 / Math.PI) * Math.asin(Math.sin(phi));
 const BEAST = { walk: 0.45, run: 0.7 };
+const SPIDER = { walk: 0.35, run: 0.75 };
 
 /** A wolf: it trots on diagonal pairs and gallops on fore and hind pairs; `leg` as for a person. */
 export function poseWolf(s: CreatureState, leg: number): number[] {
@@ -211,10 +224,12 @@ export function poseWolf(s: CreatureState, leg: number): number[] {
 export function poseSpider(s: CreatureState, leg: number): number[] {
   const out = new Array<number>(SLOTS).fill(0);
   if (s.still || s.amp === 0) return out;
-  const t = tri((Math.PI * 2 * s.distance) / (4 * leg * Math.sin(0.35)) + s.phase);
+  // Running, its legs reach twice as far a stride, or they would be a blur.
+  const a = SPIDER[s.run ? 'run' : 'walk'];
+  const t = tri((Math.PI * 2 * s.distance) / (4 * leg * Math.sin(a)) + s.phase);
   for (let k = 0; k < 8; k++) {
     const group = (k + Math.floor(k / 4)) % 2 ? -1 : 1;
-    out[2 + k] = 0.35 * s.amp * t * group || 0;
+    out[2 + k] = a * s.amp * t * group || 0;
   }
   return out;
 }

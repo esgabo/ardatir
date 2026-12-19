@@ -101,6 +101,13 @@ describe('a fighting crowd', () => {
     for (const p of ['thigh-l', 'thigh-r'] as const) expect(new Set([0, 1, 2].map((u) => s(u)[HUMAN_RIG.slot[PART[p]]])).size, p).toBe(1);
   });
 
+  it('takes up its stance by degrees', () => {
+    const s = { ...standing, ambient: 0.3, mask: variantMask('man', {}, 0, 0) };
+    const rest = poseHuman(s, 1), full = poseHuman({ ...s, fight: true }, 1);
+    const at = (stance: number) => poseHuman({ ...s, fight: true, stance }, 1);
+    for (const u of [0, 0.5, 1]) at(u).forEach((v, i) => expect(v, `slot ${i} at ${u}`).toBeCloseTo(rest[i]! + (full[i]! - rest[i]!) * u, 6));
+  });
+
   it('with a bow raises it level and draws', () => {
     const s = poseHuman({ ...standing, fight: true, mask: variantMask('man', { weapon: 'bow' }, 0, 0) }, 1);
     // The bow arm comes up level, and the bow stays upright in its hand: the turns above it cancel.
@@ -126,6 +133,22 @@ describe('a walking beast', () => {
     expect(poseWolf({ ...s, amp: 0 }, 0.2).slice(2, 6)).toEqual([0, 0, 0, 0]);
     expect(poseSpider({ ...s, amp: 0, ambient: 3 }, 0.25).every((v) => v === 0)).toBe(true);
     expect(poseSpider(s, 0.25).slice(2, 10).some((v) => Math.abs(v) > 0.05)).toBe(true);
+  });
+});
+
+// At its walking stride a running spider worked its legs some fourteen times a second (review of PR 483).
+describe('a running spider', () => {
+  const s = { distance: 0, amp: 1, run: false, fight: false, ambient: 0, phase: 0 };
+  /** The ground covered from mid-stance to a leg's furthest reach: a quarter of its cycle. */
+  const quarter = (run: boolean) => {
+    const leg = (d: number) => Math.abs(poseSpider({ ...s, run, distance: d }, 0.25)[2]!);
+    let d = 0;
+    while (leg(d + 0.001) >= leg(d)) d += 0.001;
+    return d;
+  };
+
+  it('covers far more ground a stride than a walking one', () => {
+    expect(quarter(true)).toBeGreaterThan(quarter(false) * 1.7);
   });
 });
 

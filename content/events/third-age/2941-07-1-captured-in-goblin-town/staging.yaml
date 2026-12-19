@@ -145,27 +145,31 @@ beasts:
       - { t: 0.2918, x: 1, z: -1.1 }
 armies:
   - faction: goblins-of-the-misty-mountains
-    size: medium
+    size: small
+    scale: 1.7   # about a dwarf's height, and taller than the hobbit
+    abreast: 2   # the lane between the sleepers, from the crack, is no wider
     keyframes:
       - { t: 0, x: -2, z: -2.2, action: idle }
       - { t: 0.185, x: -2, z: -2.2, action: idle }
       - { t: 0.208, x: -0.3, z: -0.4, action: walk }
       - { t: 0.222, x: 1, z: 0.7, action: run }
       - { t: 0.232, x: 2.4, z: 1.6, action: run }
-      - { t: 0.245, x: 3.6, z: 2.5, action: run }
-      - { t: 0.252, x: 3.6, z: 2.5, action: fight }
-      - { t: 0.31, x: 3.6, z: 2.5, action: fight }
-      - { t: 0.392, x: 3.6, z: 2.5, action: idle }
+      # along the back wall, beside the crack, so the prisoners are driven past them and not through them
+      - { t: 0.24, x: 3.0, z: 0.75, action: run }
+      - { t: 0.247, x: 3.9, z: 0.7, action: run }
+      - { t: 0.252, x: 3.9, z: 0.7, action: fight }
+      - { t: 0.31, x: 3.9, z: 0.7, action: fight }
+      - { t: 0.392, x: 3.9, z: 0.7, action: idle }
       - { t: 0.4004, x: 2.4, z: 1.6, action: run }
       - { t: 0.4097, x: 1, z: 0.7, action: run }
-      - { t: 0.4213, x: -0.6, z: -0.6, action: run }
-      - { t: 0.4314, x: -2.4, z: -0.6, action: run }
+      - { t: 0.4213, x: -0.4, z: -0.2, action: run }
+      - { t: 0.4314, x: -2.4, z: -0.2, action: run }
       - { t: 0.4437, x: -4.5, z: -1.2, action: run }
-      - { t: 0.458, x: -5.6, z: -3.5, action: run }
-      - { t: 0.9223, x: -5.6, z: -3.5, action: idle }
+      - { t: 0.458, x: -5.6, z: -2.55, action: run }
+      - { t: 0.9223, x: -5.6, z: -2.55, action: idle }
       - { t: 0.9527, x: -0.2, z: -3.9, action: run }
-      - { t: 0.9594, x: 1, z: -3.9, action: run }
-      - { t: 1, x: 1, z: -3.9, action: idle }
+      - { t: 0.9594, x: 0.3, z: -3.9, action: run }
+      - { t: 1, x: 0.3, z: -3.9, action: idle }
 tracks:
   - characterId: thorin
     becomes:

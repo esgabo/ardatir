@@ -260,6 +260,29 @@ describe('Thorin\'s farewell, passage by passage', () => {
     }
   });
 
+  // On the near shoulder the hobbit sat in front of the man’s face, and the two were one hobbit-headed
+  // man (review of PR 483): he rides the far one, behind the head.
+  it('leaves the head of the man who carries him in sight for the whole ride', () => {
+    const made = hosts();
+    const index = armies().indexOf(bearer());
+    const up = first((t) => at('bilbo', t).action === 'sit' && poseHeight(at('bilbo', t), ground) > 0.4, passage('camp'));
+    const down = first((t) => at('bilbo', t).action !== 'sit', up);
+    const ray = new THREE.Raycaster();
+    for (let t = up; t < down - 0.005; t += 0.002) {
+      made.at(t);
+      const points = partCorners(made.made.figures(index)[0]!, 'head');
+      const centre = new THREE.Box3().setFromPoints(points).getCenter(new THREE.Vector3());
+      const facing = points.filter((p) => p.clone().sub(centre).dot(TO_CAMERA) > 0);
+      expect(facing.length).toBeGreaterThan(6);
+      const posed = body('bilbo', t);
+      const geo = new THREE.BufferGeometry().setFromPoints(posed.map((v) => v.v));
+      geo.setIndex(faces(models.get(fileOf('bilbo', t))!).flat());
+      const bilbo = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+      const hidden = facing.filter((p) => { ray.set(p, TO_CAMERA); return ray.intersectObject(bilbo, false).length > 0; });
+      expect(hidden.length / facing.length, `the man's head behind the hobbit at ${t.toFixed(3)}`).toBeLessThan(0.08);
+    }
+  });
+
   it.each(CLOCKS)('has him carried only once that is told (%s)', (_name, lang, clock) => {
     const c = clock();
     const carried = told(c, lang, 'camp', lang === 'en' ? 'carried him' : 'lo llevó');
