@@ -13,6 +13,10 @@ arms hanging to the knee, lumpy grey-green hides, big noses and ears, crude leat
 William has the purse that cries out on his belt (#284).
 Caught by the dawn, they turn to stone where they stand: the stone versions keep the poses
 they were arguing in.
+
+A year on, in *The Troll Gold*, birds sit on their heads ("unless the birds perch on them", ch. 2):
+`<id>-stone-birds`, the same statue with the birds skinned to its head, so they sit where the head
+is. `--birds` writes only those, leaving the other exports and the `.blend` sources as they are.
 """
 
 import sys
@@ -20,6 +24,7 @@ from pathlib import Path
 
 import bpy
 from mathutils import Euler, Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).parent))
 import hobbit_rig as base  # noqa: E402
@@ -41,6 +46,13 @@ TROLLS = {
                 stone='squat'),
 }
 
+# (x, y) on the head, from its middle, and the way each bird looks (radians, 0 = the troll's front)
+BIRDS = {
+    'william': [(0.07, -0.02, 0.5), (-0.1, 0.07, -2.2)],
+    'bert': [(-0.02, 0.0, -0.6)],
+    'tom': [(0.09, 0.04, 1.4), (-0.08, -0.05, -0.4)],
+}
+
 TORSO = [  # (z, centre y, half-width, half-depth): a pot belly and a hunched upper back
     (1.00, 0.02, 0.44, 0.36),
     (1.15, 0.00, 0.50, 0.44),
@@ -56,8 +68,8 @@ TORSO_WEIGHTS = lp.blend_weights([(1.22, 'hips'), (1.45, 'spine'), (1.62, 'spine
 
 
 class Troll:
-    def __init__(self, tid, spec, stone=False):
-        self.id, self.s, self.stone = tid, spec, stone
+    def __init__(self, tid, spec, stone=False, birds=False):
+        self.id, self.s, self.stone, self.birds_on = tid, spec, stone, birds
         self.j = rig.joints_for(HEIGHT)
         if stone:
             rock = lp.material('stone', '#8d8a82', roughness=1.0)
@@ -217,18 +229,59 @@ class Troll:
                 lp.Part('purse_neck', lp.cone(at + Vector((0, 0, 0.11)), at + Vector((0.07, 0, 0.27)), 0.06, sides=5),
                         cord, 'hips')]
 
+    def birds(self, head):
+        """Small birds standing on the head, each on the highest of it under its feet. One
+        roughness with the stone, so the site draws them in the statue's own call."""
+        def paint(name, colour):
+            return lp.material(name, colour, roughness=1.0)
+
+        brown, dark = paint('bird_brown', '#6b4630'), paint('bird_dark', '#3a2a1f')
+        breast, beak = paint('bird_breast', '#d9763a'), paint('bird_beak', '#e8b63e')
+        verts, faces = [], []
+        for part in head:
+            at = len(verts)
+            part.bm.verts.index_update()
+            verts += [v.co.copy() for v in part.bm.verts]
+            faces += [[at + v.index for v in f.verts] for f in part.bm.faces]
+        tree = BVHTree.FromPolygons(verts, faces)
+
+        parts = []
+        for k, (dx, dy, turn) in enumerate(BIRDS[self.id]):
+            x, y = dx, -0.27 + dy                                   # the head's middle is at y = -0.27
+            foot = tree.ray_cast(Vector((x, y, 4.0)), Vector((0, 0, -1)))[0]
+            spin = Euler((0, 0, turn)).to_matrix()
+
+            def at(fwd, up, side=0.0):
+                return Vector((x, y, foot.z)) + spin @ Vector((side, -fwd, up))
+
+            def blob(name, fwd, up, r, mat):
+                return lp.Part(f'{name}{k}', lp.blob(at(fwd, up), r, subdiv=1, rotation=spin), mat, 'head')
+
+            parts += [blob('bird_body', 0.0, 0.115, (0.085, 0.13, 0.082), brown),
+                      blob('bird_breast', 0.06, 0.098, (0.062, 0.078, 0.062), breast),
+                      blob('bird_skull', 0.105, 0.2, (0.058, 0.062, 0.056), dark),
+                      lp.Part(f'bird_beak{k}', lp.cone(at(0.155, 0.197), at(0.225, 0.183), 0.026, sides=5), beak, 'head'),
+                      lp.Part(f'bird_tail{k}', lp.cone(at(-0.09, 0.12), at(-0.25, 0.16), 0.045, sides=4), dark, 'head')]
+            for side in (-0.032, 0.032):
+                parts.append(lp.Part(f'bird_leg{k}', lp.limb(at(0.0, -0.012, side), at(0.0, 0.06, side), [0.011, 0.011], sides=4),
+                                     beak, 'head'))
+        return parts
+
     def build(self):
-        name = self.id + ('-stone' if self.stone else '')
-        parts = [self.torso()] + self.loincloth() + self.extra() + self.head() + self.limbs()
+        name = self.id + ('-stone' if self.stone else '') + ('-birds' if self.birds_on else '')
+        head = self.head()
+        parts = [self.torso()] + self.loincloth() + self.extra() + head + self.limbs()
         if self.s.get('purse'):
             parts += self.purse()
+        if self.birds_on:
+            parts += self.birds(head)
         return lp.finish(name, parts)
 
 
-def make(tid, spec, stone):
+def make(tid, spec, stone, birds=False):
     lp.reset_scene()
-    t = Troll(tid, spec, stone)
-    name = tid + ('-stone' if stone else '')
+    t = Troll(tid, spec, stone, birds)
+    name = tid + ('-stone' if stone else '') + ('-birds' if birds else '')
     arm = base.build_armature(name, t.j, rig.BONES)
     mesh = t.build()
     base.bind(mesh, arm)
@@ -249,6 +302,9 @@ def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     only = args[args.index('--only') + 1].split(',') if '--only' in args else list(TROLLS)
     for tid in only:
+        if '--birds' in args:
+            make(tid, TROLLS[tid], stone=True, birds=True)
+            continue
         make(tid, TROLLS[tid], stone=False)
         make(tid, TROLLS[tid], stone=True)
 

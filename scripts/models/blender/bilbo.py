@@ -41,11 +41,11 @@ import lowpoly as lp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-HOLDS = ARGS[ARGS.index('--holds') + 1] if '--holds' in ARGS else None   # stone, cup
+HOLDS = ARGS[ARGS.index('--holds') + 1] if '--holds' in ARGS else None   # stone, cup, two-bags, bag, spade
 WEAR = ARGS[ARGS.index('--wear') + 1] if '--wear' in ARGS else None      # mithril
 HELD = '--held' in ARGS       # off his feet in Thorin's hands, kicking (#302)
 GRIEVING = '--grieving' in ARGS   # on his knees by the pallet, then alone under a blanket (#305)
-assert HOLDS in (None, 'stone', 'cup') and WEAR in (None, 'mithril'), (HOLDS, WEAR)
+assert HOLDS in (None, 'stone', 'cup', 'two-bags', 'bag', 'spade') and WEAR in (None, 'mithril'), (HOLDS, WEAR)
 LOOK = ARGS[ARGS.index('--look') + 1] if '--look' in ARGS else ('travel' if HOLDS or WEAR or HELD or GRIEVING else 'home')
 assert LOOK in ('home', 'travel'), LOOK
 HEIGHT = 1.05
@@ -578,7 +578,24 @@ def variant_clips(table, joints, bones):
     if GRIEVING:
         return {'idle': (3.2, pose_kneel), 'talk': (2.4, pose_kneel_talk), 'hide': (3.0, pose_kneel_bowed),
                 'walk': (table['walk'][0], pose_weep_walk), 'sit': (3.6, pose_weep)}
-    if HOLDS == 'stone':
+    if HOLDS == 'two-bags':
+        # both held out before him; low at his sides as he walks; down at the pit as he lifts them
+        def both(clip, fn):
+            at = {'walk': (0.12, 0.22, -0.82), 'hide': (0.1, 0.72, -0.66)}.get(clip, (0.34, 0.8, -0.24))
+            return carried.bagging(fn, joints, bones, {'L': at, 'R': at}, ('prop', 'prop2'))
+        table = {c: (table[c][0], both(c, table[c][1])) for c in carried.TWO_BAG_CLIPS}
+    elif HOLDS == 'bag':
+        def one(clip, fn):
+            at = (0.12, 0.22, -0.82) if clip == 'walk' else (0.14, 0.74, -0.32)
+            return carried.bagging(fn, joints, bones, {'L': at}, ('prop',))
+        table = {c: (table[c][0], one(c, table[c][1])) for c in carried.BAG_CLIPS}
+    elif HOLDS == 'spade':
+        dug = (0.24, 0.46, 30, 8), (0.2, 0.62, 34, 2), (0.3, 0.42, 64, 34), (0.26, 0.45, 48, 28), (0.32, 0.56, 4, 12)
+        held = {c: (table[c][0], carried.spaded(table[c][1], joints, bones, 0.24, 0.47, 30, 0.2))
+                for c in carried.SPADE_CLIPS}
+        held['fight'] = (carried.DIG_SECONDS, carried.digging(table['idle'][1], joints, bones, dug, 0.2))
+        table = held
+    elif HOLDS == 'stone':
         # crouched, the hands are down and out where the stone lay; standing, it is before his chest
         def cupped(clip, fn):
             forward, up = (0.8, -0.55) if clip == 'hide' else (0.62, -0.38)
@@ -613,7 +630,9 @@ def main():
 
     travel = LOOK == 'travel'
     joints, bones = J, rig.CLOAK_BONES if travel else None
-    if HOLDS:
+    if HOLDS == 'two-bags':
+        joints, bones = carried.two_bag_joints(J), carried.two_bag_bones(rig.CLOAK_BONES)
+    elif HOLDS:
         joints, bones = carried.joints(J), carried.bones(rig.CLOAK_BONES)
     if GRIEVING:
         joints = dict(J, blanket=Vector((0, 0, 0.78)), blanket_tip=Vector((0, 0, 0.7)))
@@ -622,7 +641,13 @@ def main():
     parts = build_parts()
     if WEAR:
         parts += mail_parts()
-    if HOLDS:
+    if HOLDS == 'two-bags':
+        parts += carried.bag(joints, 1.3) + carried.bag(joints, 1.3, 'prop2')
+    elif HOLDS == 'bag':
+        parts += carried.bag(joints, 1.3)
+    elif HOLDS == 'spade':
+        parts += carried.spade(joints, 0.56, 0.22, 0.14, 0.2)
+    elif HOLDS:
         parts += carried.great_cup(joints) if HOLDS == 'cup' else carried.arkenstone(joints)
     if GRIEVING:
         parts += blanket_parts(joints, bones)
