@@ -923,7 +923,7 @@ export function buildContent(contentDir: string): BuildResult {
       const how = c.still ? 'stand inside each other' : 'walk through each other';
       R.warn(sf, `${c.a} and ${c.b} ${how} at t = ${c.t} (${c.gap} apart, needs ${c.needs}); move a keyframe, or stand one of them on something with "y"`);
     }
-    if (overlaps.length > 5) R.warn(sf, `and ${overlaps.length - 5} more overlaps between pairs of figures overlapping`);
+    if (overlaps.length > 5) R.warn(sf, `and ${overlaps.length - 5} more overlaps`);
 
     const kindOf = new Map(factions.map((x) => [x.id, x.kind]));
     const armies = readArmies(FC, sf, s.armies, r.summary, factionIds, kindOf);

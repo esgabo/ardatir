@@ -487,7 +487,21 @@ export function crowding(
   ground: (x: number, z: number) => number = () => 0,
   beasts: readonly Beast[] = [],
 ): Crowding[] {
-  const worst = new Map<string, Crowding>();
+  const found = overlaps(tracks, scaleOf, steps, ground, beasts);
+  return stillOnly ? found.standing : found.deepest;
+}
+
+/** Both of `crowding`'s answers from one pass over the moments: sampling them is the dear part. */
+function overlaps(
+  tracks: readonly Track[],
+  scaleOf: (characterId: string) => number = () => 1,
+  steps = 200,
+  ground: (x: number, z: number) => number = () => 0,
+  beasts: readonly Beast[] = [],
+): { deepest: Crowding[]; standing: Crowding[] } {
+  // Each pair's deepest moment, among all of them and among those when both stand, and for how many.
+  const tally = () => ({ worst: new Map<string, Crowding>(), seen: new Map<string, number>() });
+  const all = tally(), stood = tally();
   // What a figure takes of the ground: a disc where it stands, a strip as long as it where it lies.
   const room = (tr: Track, t: number) => {
     const pose = samplePose(tr, t);
@@ -511,7 +525,13 @@ export function crowding(
     r.pose.action === 'sit' && (c.pose.action === 'walk' || c.pose.action === 'sit') && r.height > c.height + 0.05 &&
     Math.hypot(r.pose.x - c.pose.x, r.pose.z - c.pose.z) <= 0.05;
   const mounts = new Set(beasts.flatMap((b) => (b.rider ? [`${b.id}|${b.rider}`, `${b.rider}|${b.id}`] : [])));
-  const seen = new Map<string, number>();
+  const count = ({ worst, seen }: ReturnType<typeof tally>, key: string, a: string, b: string, t: number, gap: number, needs: number, still: boolean) => {
+    seen.set(key, (seen.get(key) ?? 0) + 1);
+    const prev = worst.get(key);
+    if (!prev || gap < prev.gap) {
+      worst.set(key, { a, b, t: +t.toFixed(3), gap: +gap.toFixed(3), needs: +needs.toFixed(3), still, share: 0 });
+    }
+  };
   for (let s = 0; s <= steps; s++) {
     const t = s / steps;
     // Built field by field: a copy of an object per figure per moment is a third of the build.
@@ -525,7 +545,6 @@ export function crowding(
       for (let j = i + 1; j < at.length; j++) {
         const p = at[i], q = at[j];
         if (!onTile(p.pose) || !onTile(q.pose)) continue;
-        if (stillOnly && (p.pose.moving || q.pose.moving)) continue;
         // Figures on different levels (one on a bench, one beside it) do not collide.
         if (Math.abs(p.height - q.height) > 0.4) continue;
         const apart = Math.hypot(p.pose.x - q.pose.x, p.pose.z - q.pose.z);
@@ -539,27 +558,24 @@ export function crowding(
         const key = p.id < q.id ? `${p.id}|${q.id}` : `${q.id}|${p.id}`;
         if (mounts.has(key)) continue;
         if (astride(p, q) || astride(q, p)) continue;
-        seen.set(key, (seen.get(key) ?? 0) + 1);
-        const prev = worst.get(key);
-        if (!prev || gap < prev.gap) {
-          worst.set(key, {
-            a: p.id, b: q.id, t: +t.toFixed(3),
-            gap: +gap.toFixed(3), needs: +needs.toFixed(3),
-            still: !p.pose.moving && !q.pose.moving,
-            share: 0,
-          });
-        }
+        const still = !p.pose.moving && !q.pose.moving;
+        count(all, key, p.id, q.id, t, gap, needs, still);
+        if (still) count(stood, key, p.id, q.id, t, gap, needs, still);
       }
     }
   }
-  for (const [key, c] of worst) c.share = +((seen.get(key) ?? 0) / (steps + 1)).toFixed(3);
-  return [...worst.values()].sort((x, y) => x.gap - y.gap);
+  const listed = ({ worst, seen }: ReturnType<typeof tally>) => {
+    for (const [key, c] of worst) c.share = +((seen.get(key) ?? 0) / (steps + 1)).toFixed(3);
+    return [...worst.values()].sort((x, y) => x.gap - y.gap);
+  };
+  return { deepest: listed(all), standing: listed(stood) };
 }
 
 /**
  * The overlaps worth a line, by the one rule the build and the scene tests share: every pair that
- * stands in each other at any moment, then every pair that walks through the middle of one another
- * (two figures brushing as they pass are not). A pair can be in both.
+ * stands in each other at any moment, then every pair whose deepest overlap is on the move and goes
+ * through the middle of one another (two figures brushing as they pass are not). A pair can be in
+ * both; one that stands deeper than it ever walks through has the standing line alone.
  */
 export function crowded(
   tracks: readonly Track[],
@@ -568,7 +584,6 @@ export function crowded(
   ground?: (x: number, z: number) => number,
   beasts?: readonly Beast[],
 ): Crowding[] {
-  const standing = crowding(tracks, scaleOf, steps, true, ground, beasts);
-  const through = crowding(tracks, scaleOf, steps, false, ground, beasts).filter((c) => !c.still && c.gap < c.needs * 0.5);
-  return [...standing, ...through];
+  const { deepest, standing } = overlaps(tracks, scaleOf, steps, ground, beasts);
+  return [...standing, ...deepest.filter((c) => !c.still && c.gap < c.needs * 0.5)];
 }
