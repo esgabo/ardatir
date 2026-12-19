@@ -16,10 +16,13 @@ import { buildContent } from '../scripts/content/build.ts';
 import { LANGS, type EventDetail, type Track } from '../src/data/types.ts';
 import { sampleArmy } from '../src/scene/armies.ts';
 import { dressedArmies, everyone, shapeOf } from './helpers/crowd.ts';
+import { framingAt, HALF_HEIGHT, PHONE_ASPECT, PHONE_CHROME, SET_LOOK, zoomForShot } from '../src/scene/framing.ts';
 import { heightField } from '../src/scene/ground.ts';
 import { lightAt } from '../src/scene/lighting.ts';
 import { parseModel } from '../src/scene/models.ts';
-import { modelAt, onTile, poseHeight, samplePose, unseenAt } from '../src/timeline.ts';
+import { FIGURE_HEIGHT } from '../src/scene/seats.ts';
+import { headingAt, modelAt, onTile, poseHeight, samplePose, unseenAt } from '../src/timeline.ts';
+import { loadCharacter, posedBy } from './helpers/model.ts';
 import { expectInFrame, expectOnPhone, expectReadable } from './helpers/scene.ts';
 
 vi.mock('../src/scene/bake', () => ({ bakeColours: () => {} }));
@@ -49,16 +52,31 @@ const unseen = (t: number) => unseenAt(track('bilbo'), t, scene.durationSeconds)
 const host = (faction: string) => scene.armies!.find((a) => a.faction === faction)!;
 const where = (faction: string, t: number) => sampleArmy(host(faction), t);
 
+/** Half a dwarf across the shoulders, and how near a foe must be to be at hand. */
+const BODY = 0.3, REACH = 1;
+const FOES = ['goblins-of-the-misty-mountains', 'wargs'];
+
+/** The tile as the kit built it, for the wall and the rocks. */
+const kit = new THREE.Group();
+/** Every army dressed as the site draws it, and the figures of a faction at t. */
+const dressed = () => {
+  const seed = [...scene.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;
+  const made = dressedArmies(scene.armies!, factions, new THREE.Group(), seed, { banners: true, seconds: scene.durationSeconds });
+  return (t: number, factionIds: string[]) => {
+    made.update(t, 0);
+    return scene.armies!.flatMap((a, k) => (factionIds.includes(a.faction) ? made.figures(k).flatMap((f) => shapeOf(f) ?? []) : []));
+  };
+};
+
 let ground: (x: number, z: number) => number;
 const feet = (id: string, t: number) => poseHeight(at(id, t), ground);
 const lift = (id: string, t: number) => feet(id, t) - ground(at(id, t).x, at(id, t).z);
 
 beforeAll(async () => {
   const bytes = fs.readFileSync(path.join(root, 'assets/kits/erebor/front-gate.glb'));
-  const tile = new THREE.Group();
-  tile.add((await parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer)).scene);
-  tile.updateMatrixWorld(true);
-  const read = heightField(tile);
+  kit.add((await parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer)).scene);
+  kit.updateMatrixWorld(true);
+  const read = heightField(kit);
   ground = (x, z) => read(x, z) ?? 0;
 });
 
@@ -134,10 +152,27 @@ describe('the Battle of Five Armies', () => {
       const t = out(id);
       expect(t, `${id} comes out`).toBeGreaterThan(t0 + 0.05);
       expect(t, `${id} comes out in the charge`).toBeLessThan(passage('eagles'));
-      expect(at(id, t).x, `${id} by the gap`).toBeGreaterThan(2.3);
-      expect(at(id, t).x, `${id} by the gap`).toBeLessThan(4.7);
       if (id !== 'thorin') expect(t, `${id} behind Thorin`).toBeGreaterThanOrEqual(out('thorin'));
     }
+  });
+
+  it('takes nobody through the standing ends of the wall: out and in only by the gap', () => {
+    const box = (name: string) => new THREE.Box3().setFromObject(kit.getObjectByName(name)!);
+    const gap = box('sink-breach-low'), standing = box('sink-wall-lower');
+    expect(gap.max.x - gap.min.x, 'the gap is wider than a dwarf').toBeGreaterThan(2 * BODY);
+    const wrong = new Map<string, string>();
+    for (const track of scene.tracks) {
+      const id = track.characterId;
+      for (let i = 0; i <= 8000; i++) {
+        const t = i / 8000, p = at(id, t);
+        // on the crown, or above it, is over the wall and not through it
+        if (!onTile(p) || lift(id, t) > CROWN - 0.2) continue;
+        if (p.z < standing.min.z || p.z > standing.max.z + BODY || p.x < standing.min.x - BODY || p.x > standing.max.x + BODY) continue;
+        if (p.x >= gap.min.x + BODY && p.x <= gap.max.x - BODY) continue;
+        if (!wrong.has(id)) wrong.set(id, `${id} at t = ${t.toFixed(4)} (${p.x.toFixed(2)}, ${p.z.toFixed(2)})`);
+      }
+    }
+    expect([...wrong.values()], [...wrong.values()].join('; ')).toEqual([]);
   });
 
   it('lets Bilbo see the eagles come out of the west, and then a stone strikes him down', () => {
@@ -163,6 +198,60 @@ describe('the Battle of Five Armies', () => {
       expect(fell, `${id} stands over him first`).toBeGreaterThan(down);
       expect(apart(at(id, fell), at('thorin', down)), `${id} beside him`).toBeLessThan(1.5);
       for (const t of during(fell, 1)) expect(at(id, t).action, `${id} at ${t}`).toBe('lie');
+    }
+  });
+
+  it('has Thorin, Fíli and Kíli fall in the fight, foes at hand, and only then the bear', () => {
+    const figures = dressed();
+    const come = first((t) => onTile(at('beorn', t)));
+    const fell = (id: string) => first((t) => at(id, t).action === 'lie');
+    const last = Math.max(fell('fili'), fell('kili'));
+    const nearest = (id: string, t: number) => Math.min(...figures(t, FOES).map((f) => apart(f, at(id, t))), Infinity);
+    for (const id of ['thorin', 'fili', 'kili']) {
+      expect(fell(id), `${id} is down before the bear is there`).toBeLessThan(come);
+      // fought for and struck down with the enemy on them, and the enemy still on them until all three are down
+      for (const t of [fell(id) - 0.02, fell(id) - 0.01, fell(id), ...during(fell(id), last + 0.004)]) {
+        expect(nearest(id, t), `a foe at hand for ${id} at ${t.toFixed(3)}`).toBeLessThan(REACH);
+      }
+    }
+  });
+
+  it('keeps the wolves and goblins out of the rocks', () => {
+    const figures = dressed();
+    const meshes: THREE.Object3D[] = [kit.getObjectByName('front-gate')!];
+    const material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+    kit.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).material = material; });
+    const ray = new THREE.Raycaster();
+    const WAYS = Array.from({ length: 8 }, (_, i) => new THREE.Vector3(Math.cos((i * Math.PI) / 4), 0, Math.sin((i * Math.PI) / 4)));
+    // inside stone, most ways out meet it from behind
+    const inside = (p: THREE.Vector3) => WAYS.filter((way) => {
+      ray.set(p, way);
+      const hit = ray.intersectObjects(meshes, true)[0];
+      return !!hit && hit.face!.normal.clone().transformDirection(hit.object.matrixWorld).dot(way) > 0;
+    }).length >= 4;
+    const wrong = new Map<number, string>();
+    for (let i = 0; i <= 100; i++) {
+      const t = i / 100;
+      figures(t, FOES).forEach((f, n) => {
+        if (!wrong.has(n) && inside(new THREE.Vector3(f.x, f.y + 0.2, f.z))) wrong.set(n, `foe ${n} at (${f.x.toFixed(2)}, ${f.z.toFixed(2)}), t = ${t}`);
+      });
+    }
+    expect([...wrong.values()], [...wrong.values()].join('; ')).toEqual([]);
+  });
+
+  it('keeps each band of goblins and dwarves from standing in itself', () => {
+    const figures = dressed();
+    for (const faction of ['goblins-of-the-misty-mountains', 'dwarves-of-the-iron-hills']) {
+      let worst = '';
+      let least = 0.75;
+      for (let i = 0; i <= 200; i++) {
+        const t = i / 200, band = figures(t, [faction]);
+        band.forEach((a, m) => band.slice(m + 1).forEach((b) => {
+          const share = apart(a, b) / (a.radius + b.radius);
+          if (share < least) [least, worst] = [share, `${faction} ${share.toFixed(2)} at t = ${t}`];
+        }));
+      }
+      expect(worst, worst).toBe('');
     }
   });
 
@@ -263,6 +352,39 @@ describe('the Battle of Five Armies', () => {
       }
     }
   });
+
+  // Two heights tall and five across on the wing, he is easily cut: whatever of him is on screen is
+  // under the title bar, on a monitor and on a phone. While the three fall, the bear carries Thorin
+  // out and strikes Bolg, the shot holds the ground, so there he is off the screen altogether.
+  it('shows the Lord of the Eagles whole or not at all', async () => {
+    const model = await loadCharacter('lord-of-the-eagles');
+    const height = FIGURE_HEIGHT * built.index.characters.find((c) => c.id === 'lord-of-the-eagles')!.scale!;
+    const beat = [0, 0.25, 0.5, 0.75].flatMap((f) => posedBy(model, 'fly', f).all.map((v) => v.p.multiplyScalar(height)));
+    const screens = [['monitor', 1.6, 0.04], ['phone', PHONE_ASPECT, PHONE_CHROME.top]] as const;
+    const up = new THREE.Vector3(0, 1, 0), r = new THREE.Vector3();
+    const cut: string[] = [];
+    for (const t of during(0, 1)) {
+      const p = at('lord-of-the-eagles', t);
+      if (p.action !== 'fly') continue;
+      const held = t >= 0.68 && t <= 0.87;
+      const y = feet('lord-of-the-eagles', t), heading = headingAt(track('lord-of-the-eagles'), t, scene.durationSeconds);
+      for (const [screen, aspect, bar] of screens) {
+        const shot = framingAt(scene.camera, t)!, halfUp = HALF_HEIGHT / zoomForShot(shot, aspect), top = 1 - 2 * bar;
+        let seen = false, over = false;
+        for (const q of beat) {
+          r.copy(q).applyAxisAngle(up, heading);
+          const dx = p.x + r.x - shot.x, dz = p.z + r.z - shot.z;
+          const aside = Math.abs(dx - dz) / Math.SQRT2 > halfUp * aspect;
+          if (aside) { if (held) over = true; continue; }
+          const v = (-(dx + dz) / Math.sqrt(6) + (y + r.y - SET_LOOK) * Math.sqrt(2 / 3)) / halfUp;
+          if (v > top) over = true;
+          else if (v > -1) seen = true;
+        }
+        if (seen && over) cut.push(`${screen} at ${t}`);
+      }
+    }
+    expect(cut).toEqual([]);
+  }, 60_000);
 
   it('reads muted, in every language', () => {
     expectReadable(scene);

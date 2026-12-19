@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { MODEL_BUDGETS } from '../scripts/content/models.ts';
 import { headingAt, onTile, samplePose } from '../src/timeline.ts';
+import { dressedArmies, shapeOf } from './helpers/crowd.ts';
 import { loadCharacter, vertices } from './helpers/model.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -210,33 +211,55 @@ describe('Beorn as a bear', () => {
     expect(head, 'taller than he stands').toBeGreaterThan(1.2);
   });
 
-  // The build counts a figure as a disc, but a bear is two and a half units long: once he has
-  // stepped back off Bolg, his whole length keeps off the other named figures.
-  it('stands in the battle with nobody inside its length', async () => {
+  // The build counts a figure as a disc, but a bear is two and a half units long: from the moment
+  // he is on the tile, his whole length keeps off everybody named and every crowd figure.
+  it('runs through nobody in the battle, from the moment he arrives', async () => {
     const built = buildContent(path.join(root, 'content'));
     const battle = built.details.find((x) => x.id === 'battle-of-five-armies')!;
+    const factions = new Map(built.index.factions.map((f) => [f.id, f]));
     const scale = (id: string) => built.index.characters.find((c) => c.id === id)!.scale ?? 1;
     const m = await bear;
     const k = (0.82 * scale('beorn')) / (m.box.max.y - m.box.min.y);
     const [back, front, half] = [m.box.min.z * k, m.box.max.z * k, m.box.max.x * k];
+    const tall = (m.box.max.y - m.box.min.y) * k;
     const me = battle.tracks.find((t) => t.characterId === 'beorn')!;
-    const others = battle.tracks.filter((t) => t !== me);
-    const settled = me.keyframes.at(-1)!.t;
-    expect(settled).toBeLessThan(0.9);
-    for (let i = 0; i <= 200; i++) {
-      const t = settled + ((1 - settled) * i) / 200;
+    // Thorin is carried on his back, and Bolg is struck down by him: those two are meant.
+    const MEANT = ['beorn', 'thorin', 'bolg'];
+    const others = battle.tracks.filter((t) => !MEANT.includes(t.characterId));
+    const armies = battle.armies!;
+    const seed = [...battle.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;
+    const made = dressedArmies(armies, factions, new THREE.Group(), seed, { banners: true, seconds: battle.durationSeconds });
+    const come = Array.from({ length: 2001 }, (_, i) => i / 2000).find((t) => onTile(samplePose(me, t)))!;
+    expect(come).toBeLessThan(0.8);
+    const wrong = new Map<string, string>();
+    for (let i = 0; i <= 800; i++) {
+      const t = come + ((1 - come) * i) / 800;
       const pose = samplePose(me, t), h = headingAt(me, t, battle.durationSeconds!);
+      /** How far a point of the ground is from his spine. */
+      const from = (x: number, z: number) => {
+        const dx = x - pose.x, dz = z - pose.z;
+        const u = Math.min(front, Math.max(back, dx * Math.sin(h) + dz * Math.cos(h)));
+        return Math.hypot(dx - u * Math.sin(h), dz - u * Math.cos(h));
+      };
       for (const o of others) {
         const q = samplePose(o, t);
-        if (!onTile(q)) continue;
-        const dx = q.x - pose.x, dz = q.z - pose.z;
-        const u = Math.min(front, Math.max(back, dx * Math.sin(h) + dz * Math.cos(h)));
-        const gap = Math.hypot(dx - u * Math.sin(h), dz - u * Math.cos(h));
+        // an eagle on the wing over his head is not in his way
+        if (!onTile(q) || (q.action === 'fly' && (q.y ?? 0) >= tall)) continue;
         // his half-width, and the other's body
-        expect(gap, `${o.characterId} at ${t.toFixed(3)}`).toBeGreaterThan(half + 0.2 * scale(o.characterId));
+        if (from(q.x, q.z) <= half + 0.2 * scale(o.characterId) && !wrong.has(o.characterId)) wrong.set(o.characterId, `${o.characterId} at ${t.toFixed(3)}: ${from(q.x, q.z).toFixed(2)}`);
       }
+      made.update(t, 0);
+      armies.forEach((a, n) => {
+        // the eagles are over his head
+        if (factions.get(a.faction)!.kind === 'eagle' || wrong.has(a.faction)) return;
+        for (const f of made.figures(n)) {
+          const s = shapeOf(f);
+          if (s && from(s.x, s.z) <= half + s.radius) wrong.set(a.faction, `${a.faction} at ${t.toFixed(3)}: (${s.x.toFixed(2)}, ${s.z.toFixed(2)}) ${from(s.x, s.z).toFixed(2)} < ${(half + s.radius).toFixed(2)}`);
+        }
+      });
     }
-  });
+    expect([...wrong.values()], `half-width ${half.toFixed(2)}; ${[...wrong.values()].join('; ')}`).toEqual([]);
+  }, 90_000);
 
   // A move plays `walk` unless it is to a `run`, so a bear that drifts while he fights never rears.
   // The blow is one clip done `once`, on every clock, with Bolg under it as it falls.
