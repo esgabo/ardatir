@@ -54,6 +54,8 @@ const where = (faction: string, t: number) => sampleArmy(host(faction), t);
 
 /** Half a dwarf across the shoulders, and how near a foe must be to be at hand. */
 const BODY = 0.3, REACH = 1;
+/** The widest of the company, half across as drawn (dori and bombur, tests/helpers/width.ts), and where a leg stands aside (dwarf_rig.py's knees). */
+const WIDEST = 0.29, LEG = 0.105;
 const FOES = ['goblins-of-the-misty-mountains', 'wargs'];
 
 /** The tile as the kit built it, for the wall and the rocks. */
@@ -156,6 +158,19 @@ describe('the Battle of Five Armies', () => {
     }
   });
 
+  it('takes the company past the fallen stones, not through them', () => {
+    const heap = heightField(kit.getObjectByName('sink-rubble')!);
+    const through = COMPANY.flatMap((id) => {
+      // stones over the ankle under either leg, while they are on the move
+      const inside = during(passage('charge'), 1).filter((t) => {
+        const p = at(id, t);
+        return p.moving && [-LEG, 0, LEG].some((d) => (heap(p.x + d, p.z) ?? -Infinity) - feet(id, t) > 0.08);
+      });
+      return inside.length ? [`${id} ${inside[0]}-${inside.at(-1)}`] : [];
+    });
+    expect(through).toEqual([]);
+  });
+
   it('takes nobody through the standing ends of the wall: out and in only by the gap', () => {
     const box = (name: string) => new THREE.Box3().setFromObject(kit.getObjectByName(name)!);
     const gap = box('sink-breach-low'), standing = box('sink-wall-lower');
@@ -168,7 +183,7 @@ describe('the Battle of Five Armies', () => {
         // on the crown, or above it, is over the wall and not through it
         if (!onTile(p) || lift(id, t) > CROWN - 0.2) continue;
         if (p.z < standing.min.z || p.z > standing.max.z + BODY || p.x < standing.min.x - BODY || p.x > standing.max.x + BODY) continue;
-        if (p.x >= gap.min.x + BODY && p.x <= gap.max.x - BODY) continue;
+        if (p.x >= gap.min.x + WIDEST - 1e-3 && p.x <= gap.max.x - WIDEST) continue;
         if (!wrong.has(id)) wrong.set(id, `${id} at t = ${t.toFixed(4)} (${p.x.toFixed(2)}, ${p.z.toFixed(2)})`);
       }
     }
