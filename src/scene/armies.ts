@@ -68,6 +68,8 @@ const EAGLE_HEIGHT = 2.6;
 const SETTLE = 0.02;
 /** Nearest two guests' centres, in girths: two half-widths of shoulder at the tallest size, and a little air. */
 const GUEST_APART = 4;
+/** The same for two soldiers in a rank of a battle, who stand shoulder to shoulder. */
+const RANK_APART = 3.2;
 
 /** One figure of an army: its instance, and the corners it draws now. */
 export interface Figure {
@@ -186,7 +188,7 @@ export function armyHeight(a: Army, t: number, ground: (x: number, z: number) =>
 }
 
 /** Slots of a block, centred, in the army's own frame (x across the front, z towards the front). Pure. */
-function formation(n: number, look: Look, seed: number, people: boolean, guests: boolean, abreast?: number): { x: number; z: number; phase: number; size: number; turn: number }[] {
+function formation(n: number, look: Look, seed: number, people: boolean, guests: boolean, abreast?: number, battle = false): { x: number; z: number; phase: number; size: number; turn: number }[] {
   const out: { x: number; z: number; phase: number; size: number; turn: number }[] = [];
   // Nobody is quite the same size, and a gathering stands each its own way.
   // A soldier alone is the size it is asked to be; a guest alone still varies, as townsfolk do (#295).
@@ -219,6 +221,18 @@ function formation(n: number, look: Look, seed: number, people: boolean, guests:
         z: ((rows - 1) / 2 - r) * s * 0.95 + (hash(k, 2, seed) - 0.5) * s * 0.35,
         phase: hash(k, 3, seed) * Math.PI * 2, ...vary(k),
       });
+    }
+    // In a battle a host is looked at closely and for long: ragged, but not inside one another.
+    // Only the pairs that came too near are eased apart.
+    const need = RANK_APART * look.girth;
+    for (let pass = 0; battle && pass < 8; pass++) {
+      for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
+        const dx = out[b].x - out[a].x, dz = out[b].z - out[a].z, d = Math.hypot(dx, dz);
+        if (d >= need || d === 0) continue;
+        const push = (need - d) / (2 * d);
+        out[a].x -= dx * push; out[a].z -= dz * push;
+        out[b].x += dx * push; out[b].z += dz * push;
+      }
     }
   } else {
     // Packs and flights: a loose cloud, denser at the heart (sunflower spiral, jittered).
@@ -384,7 +398,7 @@ export function createArmies(
     const big = army.scale ?? 1;
     const asleep = army.keyframes[0].action === 'sleeping' ? army.keyframes[0] : undefined;
     const guests = person && !!army.unarmed;
-    const places = formation(count, { ...look, spacing: look.spacing * big, girth: look.girth * big }, seed, person, guests, army.abreast);
+    const places = formation(count, { ...look, spacing: look.spacing * big, girth: look.girth * big }, seed, person, guests, army.abreast, banners);
     // A sleeper is where its seat is, the size it was built.
     if (asleep) for (const s of places) Object.assign(s, { x: 0, z: 0, size: 1, turn: 0 });
     const color = new THREE.Color(f?.color ?? '#888888');
