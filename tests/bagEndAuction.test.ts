@@ -165,7 +165,15 @@ describe('the Bag End auction kit', () => {
     expect(box.max.z - box.min.z, 'a blade long enough to read').toBeGreaterThan(0.45);
     const at = box.getCenter(new THREE.Vector3());
     expect(inSight(at), 'covered').toBe(false);
-    expect(inSight(at, /^cover-/), 'seen once the cover lifts').toBe(true);
+    expect(inSight(at, /^(cover-|sink-sword$)/), 'seen once the cover lifts').toBe(true);
+  });
+
+  it('has a footstool before the hearth, with the pegs over it where a hobbit on it can reach', () => {
+    const top = new THREE.Raycaster(new THREE.Vector3(-3.19, FLOOR + 0.5, -4.83), new THREE.Vector3(0, -1, 0)).intersectObjects(meshes(tile), false)[0]!;
+    expect(top.point.y).toBeCloseTo(FLOOR + 0.24, 2);
+    const box = new THREE.Box3().setFromPoints(points(meshes(tile).filter((m) => under(m, 'sink-sword'))));
+    expect(box.min.y - top.point.y, 'within his reach').toBeLessThan(0.82);
+    expect(top.point.x - box.max.x, 'and not across the mantelpiece').toBeLessThan(0.25);
   });
 
   it('leaves some of the spoons on the table when the rest are carried off', () => {

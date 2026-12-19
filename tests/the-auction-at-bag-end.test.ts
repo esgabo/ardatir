@@ -13,6 +13,7 @@ import { buildContent } from '../scripts/content/build.ts';
 import { LANGS, type Army, type EventDetail, type Track } from '../src/data/types.ts';
 import { sampleArmy } from '../src/scene/armies.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
+import { framingAt, inFrame } from '../src/scene/framing.ts';
 import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
 import { kitAt } from '../src/scene/kitState.ts';
 import { lightAt, LIGHTS } from '../src/scene/lighting.ts';
@@ -42,6 +43,8 @@ const DAIS = { x: 1.55, z: 0.05 };
 const SPOONS = { x: -2.05, z: 1.62 };
 const MANTEL = { x: -3.7, z: -4.75 };
 const FLOOR = 0.15;
+const SWORD = { x: -3.39, y: FLOOR + 1.0, z: -4.65 };   // the blade, where it hangs
+const FOOTSTOOL = { x: -3.19, z: -4.83, height: 0.24 };   // he is too short to reach the pegs from the floor
 const ARMCHAIR = { x: -3.45, z: -5.7 };
 
 const SAMPLES = Array.from({ length: 2001 }, (_, i) => i / 2000);
@@ -108,7 +111,8 @@ function drawn(id: string, t: number) {
   const layers = clipLayers(lyingMix(track(id), t, seconds), seconds, t, strideSeconds(track(id), t, seconds, () => 1));
   const layer = layers.reduce((a, b) => (b.w > a.w ? b : a));
   const clip = model.clips.find((c) => c.name === layer.action) ?? model.clips.find((c) => c.name === 'idle')!;
-  const f = ((layerTime(layer, clip.duration) / clip.duration) % 1 + 1) % 1;
+  const along = layerTime(layer, clip.duration) / clip.duration;
+  const f = along > 0 && along % 1 === 0 ? 1 : (along % 1 + 1) % 1;   // a clip done once holds its last frame
   const origin = new THREE.Vector3(pose.x, poseHeight(pose, ground), pose.z);
   const all: Vertex[] = posedBy(model, clip.name, Math.min(f, 0.999)).all.map((v) => ({
     ...v, p: v.p.clone().multiplyScalar(FIGURE_HEIGHT * scaleOf(id))
@@ -301,19 +305,66 @@ describe('the order of the scene', () => {
     expect(apart(b, DOOR)).toBeLessThan(1.3);
   });
 
-  it('content: he hangs up his sword, which is not over the mantelpiece before', () => {
-    for (const t of during(0, passage('content'))) expect(sunk('sink-sword', t), `the sword at ${t}`).toBe(1);
-    const hung = deeds().hung;
-    expect(hung).toBeGreaterThan(passage('content'));
-    expect(at('bilbo', hung).moving).toBe(false);
-    expect(apart(at('bilbo', hung), MANTEL), 'he is at the hearth').toBeLessThan(0.85);
-    expect(offLook('bilbo', hung, MANTEL), 'and faces it').toBeLessThan(30);
-    expect(sunk('sink-sword', 1)).toBe(0);
+  it('content: he brings his sword in and hangs it up: in his hands or on the pegs, never both nor neither', () => {
+    const { hung } = deeds();
+    const taken = first((t) => named('bilbo', t) === 'bilbo-sword');
+    expect(hung, 'he has hold of it before it hangs').toBeGreaterThan(taken);
+    for (const t of SAMPLES) {
+      expect(named('bilbo', t) === 'bilbo-sword', `in his hands at ${t}`).toBe(t >= taken && t < hung);
+      expect(sunk('sink-sword', t), `on the pegs at ${t}`).toBe(t < hung ? 1 : 0);
+    }
+    // it is first in his hands where the Hill still hides it, not in plain view
+    const blade = drawn('bilbo', taken).all.filter((v) => v.bone === 'prop');
+    expect(blade.length).toBeGreaterThan(0);
+    expect(blade.filter((v) => !hidden(v.p, standing(taken))).length / blade.length, 'the sword seen as he takes it up').toBeLessThan(0.1);
+    // and he is seen with it: for a second and more in the room before it goes up
+    const shown = first((t) => indoors(at('bilbo', t)), taken);
+    expect((hung - shown) * scene.durationSeconds).toBeGreaterThan(2);
+    const still = first((t) => !at('bilbo', t).moving, shown);
+    expect((hung - still) * scene.durationSeconds, 'he stands at the hearth with it').toBeGreaterThan(1);
+    expect(hung).toBeLessThan(passage('content') + 0.08);
+  });
+
+  it('content: the sword passes from his hands to the pegs where it is, his arms still up to it', () => {
+    const { hung } = deeds();
+    const before = drawn('bilbo', hung - 1e-6), after = drawn('bilbo', hung);
+    const held = before.all.filter((v) => v.bone === 'prop').map((v) => v.p), wall = partPoints('sink-sword');
+    const far = (from: THREE.Vector3[], to: THREE.Vector3[]) => Math.max(...from.map((p) => Math.min(...to.map((q) => p.distanceTo(q)))));
+    expect(far(wall, held), 'what he held is where it hangs').toBeLessThan(0.05);
+    expect(far(held, wall), 'and lies as it hangs').toBeLessThan(0.05);
+    for (const [when, d] of [['before', before], ['after', after]] as const) {
+      for (const hand of ['handL', 'handR']) {
+        const of = d.all.filter((v) => v.bone.replace('.', '') === hand).map((v) => v.p);
+        expect(of.length, hand).toBeGreaterThan(0);
+        const gap = Math.min(...of.flatMap((p) => wall.map((q) => p.distanceTo(q))));
+        expect(gap, `${hand} at the sword ${when}`).toBeLessThan(0.08);
+      }
+    }
+    expect(after.all.some((v) => v.bone === 'prop'), 'nothing left in his hands').toBe(false);
+    expect(at('bilbo', hung)).toMatchObject({ moving: false, x: FOOTSTOOL.x, z: FOOTSTOOL.z, y: FOOTSTOOL.height });
+    expect(offLook('bilbo', hung, { x: MANTEL.x, z: at('bilbo', hung).z }), 'he faces the hearth').toBeLessThan(5);
+    // the same on every clock a recording could set
+    const k = track('bilbo').keyframes.find((f) => f.action === 'fight')!;
+    expect(k.once, 'the lift is done once').toBe(true);
+    expect(track('bilbo').keyframes.find((f) => f.t > k.t)!.t).toBe(hung);
+  });
+
+  it('content: the sword he carries in is seen, and seen go up', () => {
+    const { hung } = deeds();
+    const still = first((t) => !at('bilbo', t).moving, passage('content'));
+    for (const t of [still, (still + hung) / 2, hung - 0.001]) {
+      const d = drawn('bilbo', t), mine = d.all.filter((v) => v.bone === 'prop');
+      const others = [...standing(t), meshOf(d)];
+      expect(mine.filter((v) => !hidden(v.p, others)).length / mine.length, `the sword at ${t}`).toBeGreaterThan(0.3);   // half of it is its own far side
+      for (const v of mine) {
+        expect(inFrame(framingAt(scene.camera, t), v.p.x, v.p.z), `on a monitor at ${t}`).toBe(true);
+      }
+    }
   });
 
   it('content: the sword over the mantelpiece, Bilbo in his armchair and a wizard come to tea', () => {
     const sits = first((t) => at('bilbo', t).action === 'sit', passage('content'));
-    expect(sits).toBeLessThan(passage('content') + 0.08);
+    expect(sits).toBeLessThan(passage('content') + 0.09);
     expectSeated(scene, ['bilbo'], sits, 1, { body: 'hobbit', height: 0.164 });
     for (const t of during(sits, 1)) expect(indoors(at('bilbo', t))).toBe(true);
     expect(thought('bilbo', 'My sword')).toBeGreaterThanOrEqual(sits);
@@ -322,7 +373,7 @@ describe('the order of the scene', () => {
     expect(apart(at('gandalf', 0.99), at('bilbo', 0.99))).toBeLessThan(2.2);
     expect(lightAt(scene.light, passage('reputation'))).toEqual(LIGHTS.day);
     expect(lightAt(scene.light, 1)).toEqual(LIGHTS.firelight);
-    const blade = new THREE.Vector3(MANTEL.x + 0.1, FLOOR + 1.02, MANTEL.z);
+    const blade = new THREE.Vector3(SWORD.x + 0.03, SWORD.y, SWORD.z);
     expect(hidden(blade, [...standing(1), ...['bilbo', 'gandalf'].map((id) => meshOf(drawn(id, 1)))]), 'the sword is seen').toBe(false);
   });
 });
@@ -482,8 +533,9 @@ describe('nobody stands in anything', () => {
         // the parts he takes up and sets down are beside him, not under his feet
         const what = inside(p.x, p.z, t, 0.14);
         // `soot` is the painted dark beyond the hall's inner doorway, which the party walks through
-        // too; and the last step into the armchair is how one sits down.
-        if (what && what !== 'soot' && !(apart(p, ARMCHAIR) < 0.5) && !wrong.has(`${id} ${what}`)) wrong.set(`${id} ${what}`, `${id} at ${t.toFixed(3)} (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) walks through ${what}`);
+        // too; and the last step into the armchair is how one sits down, as the step to the footstool is
+        // how he gets up on it.
+        if (what && what !== 'soot' && !(apart(p, ARMCHAIR) < 0.5) && !(id === 'bilbo' && apart(p, FOOTSTOOL) < 0.3) && !wrong.has(`${id} ${what}`)) wrong.set(`${id} ${what}`, `${id} at ${t.toFixed(3)} (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) walks through ${what}`);
       }
     }
     expect([...wrong.values()], [...wrong.values()].join('\n')).toEqual([]);
