@@ -11,7 +11,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { LANGS, type Army, type EventDetail, type Lang, type Track } from '../src/data/types.ts';
 import { captionCut, EventClock } from '../src/eventClock.ts';
-import { armyHeadings, createArmies, sampleArmy } from '../src/scene/armies.ts';
+import { armyHeadings, sampleArmy } from '../src/scene/armies.ts';
+import { dressedArmies, everyone, placed, solids } from './helpers/crowd.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
 import { framingAt, HALF_HEIGHT, zoomForShot } from '../src/scene/framing.ts';
 import { gradeFor, graded } from '../src/scene/grade.ts';
@@ -134,17 +135,11 @@ function castDown(x: number, z: number, r: number, t: number): number {
 function sentryFigures() {
   const seed = [...scene.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;
   const factions = new Map(built.index.factions.map((f) => [f.id, f]));
-  const made = createArmies(sentries(), factions, tile, seed, { banners: false });
-  const meshes = made.group.children as THREE.InstancedMesh[];
-  const matrix = new THREE.Matrix4(), p = new THREE.Vector3(), s = new THREE.Vector3(), q = new THREE.Quaternion();
+  const made = dressedArmies(sentries(), factions, tile, seed, { banners: false });
   return (t: number) => {
     made.update(t, 0);
-    let m = 0;
-    return sentries().flatMap((a, army) => {
-      const body = meshes[m]!;
-      m += a.unarmed ? 2 : 3;
-      body.getMatrixAt(0, matrix);
-      matrix.decompose(p, q, s);
+    return sentries().flatMap((_, army) => {
+      const { position: p, scale: s } = placed(made.figures(army)[0]!);
       return s.x > 0 ? [{ army, x: p.x, y: p.y, z: p.z }] : [];
     });
   };
@@ -454,16 +449,15 @@ describe('a thief in the night, seen', () => {
   it('keeps him in sight all the way out, behind neither a sentry nor the camp', () => {
     const seed = [...scene.id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 97;
     const factions = new Map(built.index.factions.map((f) => [f.id, f]));
-    const host = createArmies(sentries(), factions, tile, seed, { banners: false });
+    const host = dressedArmies(sentries(), factions, tile, seed, { banners: false });
     const goes = first((t) => at('bilbo', t).moving, said('bilbo', 'Bombur'));
     const worst: string[] = [];
     for (const t of during(goes, 1).filter((u) => onTile(at('bilbo', u)) && at('bilbo', u).z > -7)) {
       host.update(t, 0);
-      host.group.updateMatrixWorld(true);
-      for (const m of host.group.children as THREE.InstancedMesh[]) m.computeBoundingSphere();
+      const stood = solids(everyone(host, sentries().length));
       const p = at('bilbo', t), tall = FIGURE_HEIGHT * scaleOf('bilbo'), y = poseHeight(p, ground);
       const hidden = [0.4, 0.65, 0.9].flatMap((h) => [-0.06, 0.06].map((dx) => new THREE.Vector3(p.x + dx, y + tall * h, p.z - dx)))
-        .filter((v) => new THREE.Raycaster(v.addScaledVector(TO_CAMERA, 0.2), TO_CAMERA, 0, 40).intersectObjects([host.group, ...solid], true).length > 0);
+        .filter((v) => new THREE.Raycaster(v.addScaledVector(TO_CAMERA, 0.2), TO_CAMERA, 0, 40).intersectObjects([...stood, ...solid], true).length > 0);
       if (hidden.length > 2) worst.push(`${t} (${p.x.toFixed(2)}, ${p.z.toFixed(2)}): ${hidden.length} of 6`);
     }
     expect(worst).toEqual([]);

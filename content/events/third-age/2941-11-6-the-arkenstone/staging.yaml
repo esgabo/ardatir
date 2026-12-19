@@ -81,7 +81,7 @@ armies:
     size: one
     scale: 0.8
     keyframes:
-      - { t: 0, x: 2.2, z: -3.05 }
+      - { t: 0, x: 2.3, z: -3.05 }
   - faction: elves-of-mirkwood
     size: one
     scale: 0.8

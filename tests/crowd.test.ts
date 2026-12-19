@@ -1,0 +1,83 @@
+// Crowds are modelled figures, never blocks (#479): the packed file holds every kind of person, and
+// every `armies:` entry of every event is drawn from it, or from the creature built for its kind.
+
+import path from 'node:path';
+import * as THREE from 'three';
+import { describe, expect, it } from 'vitest';
+import { buildContent } from '../scripts/content/build.ts';
+import { CROWD_CREATURES, CROWD_FILE, CROWD_MODELS, crowdBody, isModelled } from '../src/data/crowd.ts';
+import type { ArmyKind } from '../src/data/types.ts';
+import { createArmies } from '../src/scene/armies.ts';
+import { drawnCorners } from '../src/scene/crowd.ts';
+import { variantMask } from '../src/scene/crowdRig.ts';
+import { bodies, dressedArmies, maskOf } from './helpers/crowd.ts';
+
+const built = buildContent(path.join(import.meta.dirname, '../content'));
+const factions = new Map(built.index.factions.map((f) => [f.id, f]));
+const withArmies = built.details.filter((d) => d.armies?.length);
+const kindOf = (faction: string) => factions.get(faction)!.kind as ArmyKind;
+
+describe('the packed crowd', () => {
+  it('has every kind of person', () => {
+    expect([...bodies.keys()].sort()).toEqual([...CROWD_MODELS].sort());
+  });
+
+  it.each([...CROWD_MODELS])('%s: two finishes, a height, a leg, and few enough triangles', (kind) => {
+    const body = bodies.get(kind)!;
+    const info = body.geometry.getAttribute('aInfo');
+    expect(new Set(Array.from({ length: info.count }, (_, i) => info.getZ(i))).size, 'a coat in the faction’s colour and its own').toBe(2);
+    expect(body.leg).toBeGreaterThan(0.2);
+    expect(body.height).toBeGreaterThan(body.leg * 1.8);
+    expect(info.count / 3).toBeLessThan(700);
+    body.geometry.computeBoundingBox();
+    expect(body.geometry.boundingBox!.min.y).toBeCloseTo(0, 2);
+  });
+
+  it.each([...CROWD_MODELS])('%s: nobody in a crowd is one copy', (kind) => {
+    for (const wears of [{}, { unarmed: true }]) {
+      const looks = new Set(Array.from({ length: 12 }, (_, k) => drawnCorners(bodies.get(kind)!, variantMask(kind, wears, 0, k)).join()));
+      expect(looks.size, JSON.stringify(wears)).toBeGreaterThanOrEqual(2);
+    }
+  });
+});
+
+describe('every crowd of every event', () => {
+  it('is looked at', () => expect(withArmies.length).toBeGreaterThanOrEqual(14));
+
+  it.each(withArmies.map((d) => [d.id, d] as const))('%s is drawn as people and creatures', (_id, event) => {
+    const armies = event.armies!;
+    const people = armies.some((a) => isModelled(crowdBody(kindOf(a.faction))));
+    expect(event.crowd, 'the event downloads the people it draws').toBe(people ? `data/models/${CROWD_FILE}` : undefined);
+    const made = dressedArmies(armies, factions, new THREE.Group(), 1, { banners: false });
+    armies.forEach((a, n) => {
+      const body = crowdBody(kindOf(a.faction));
+      const figures = made.figures(n);
+      expect(figures.length, `${a.faction} is drawn`).toBeGreaterThan(0);
+      for (const f of figures) {
+        if (f.mesh.userData.crowd === 'sleeper') continue;
+        expect(f.mesh.userData.crowd, a.faction).toBe(body);
+        if (isModelled(body)) expect(f.mesh.userData.body, 'from the packed file').toBe(bodies.get(body));
+        else expect(CROWD_CREATURES).toContain(body);
+      }
+    });
+    // and each is on the screen at some moment
+    const seen = new Set<number>();
+    for (let t = 0; t <= 1; t += 0.02) {
+      made.update(t, 0);
+      armies.forEach((_, n) => { if (!seen.has(n) && made.figures(n).some((f) => f.corners().length)) seen.add(n); });
+    }
+    expect(seen.size).toBe(armies.length);
+    for (let n = 0; n < armies.length; n++) {
+      for (const f of made.figures(n)) if (isModelled(f.mesh.userData.crowd) && f.corners().length) expect(maskOf(f)).toBeGreaterThan(0);
+    }
+  });
+
+  it('draws nobody, rather than a stand-in, until the people have arrived', () => {
+    for (const event of withArmies) {
+      const made = createArmies(event.armies!, factions, new THREE.Group(), 1, { banners: false });
+      event.armies!.forEach((a, n) => {
+        if (isModelled(crowdBody(kindOf(a.faction))) && a.keyframes[0].action !== 'sleeping') expect(made.figures(n), `${event.id} ${a.faction}`).toEqual([]);
+      });
+    }
+  });
+});

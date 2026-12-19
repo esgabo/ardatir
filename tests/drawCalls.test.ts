@@ -13,7 +13,7 @@ import { parseModel } from '../src/scene/models.ts';
 
 const assets = path.join(import.meta.dirname, '../assets');
 const glbs = (dir: string): string[] => fs.readdirSync(path.join(assets, dir), { recursive: true, encoding: 'utf8' })
-  .filter((f) => f.endsWith('.glb')).map((f) => `${dir}/${f}`).sort();
+  .filter((f) => f.endsWith('.glb') && f !== 'crowd/crowd.glb').map((f) => `${dir}/${f}`).sort(); // the crowd file is read as packed (crowd.ts)
 
 const bytes = (file: string): ArrayBuffer => {
   const b = fs.readFileSync(path.join(assets, file));

@@ -9,7 +9,9 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { Army, EventDetail, Faction } from '../src/data/types';
-import { armyHeadings, armyHeight, createArmies, sampleArmy } from '../src/scene/armies';
+import { armyHeadings, armyHeight, sampleArmy, type Armies } from '../src/scene/armies';
+import { TAG, worn } from '../src/scene/crowdRig';
+import { bodies, dressedArmies as createArmies, maskOf, ownCorners, placed } from './helpers/crowd.ts';
 import { readArmies } from '../scripts/content/factions';
 import { groundHeight } from '../src/scene/diorama';
 import { createDioramaStage } from '../src/scene/dioramaStage';
@@ -104,62 +106,52 @@ const meshesOf = (group: THREE.Object3D) => {
     banners: all.filter((m) => !(m as THREE.InstancedMesh).isInstancedMesh),
   };
 };
-const sizeOf = (m: THREE.Mesh) => {
-  m.geometry.computeBoundingBox();
-  return m.geometry.boundingBox!.getSize(new THREE.Vector3());
-};
+/** Everybody in army `n`, drawn at `t`. */
+const drawnAt = (made: Armies, t = 0, n = 0) => { made.update(t, 0); return made.figures(n); };
+const boxOf = (points: THREE.Vector3[]) => new THREE.Box3().setFromPoints(points).getSize(new THREE.Vector3());
 
 describe('a crowd that bears no arms (#286)', () => {
-  const built = (extra: Partial<Army>) => meshesOf(createArmies([{ ...still('woodmen'), ...extra }], factions, new THREE.Group(), 1, { banners: false }).group).figures;
-  const head = (figures: THREE.InstancedMesh[]) => (figures[1].material as THREE.MeshStandardMaterial).color.getHexString();
+  const made = (extra: Partial<Army>, size: Army['size'] = 'small', seed = 1) =>
+    createArmies([{ ...still('woodmen', 0, 0, size), ...extra }], factions, new THREE.Group(), seed, { banners: false });
+  const ARMS = [TAG.spear, TAG.bow, TAG.mattock, TAG.axe];
 
-  it('is drawn without spears, and bare-headed rather than helmed', () => {
-    const armed = built({}), unarmed = built({ unarmed: true });
-    expect(armed).toHaveLength(3); // bodies, helms, spears
-    expect(unarmed).toHaveLength(2);
-    expect(head(unarmed)).not.toBe(head(armed));
-    expect(unarmed[0].count).toBe(armed[0].count);
+  it('carries no weapon, and nobody is helmed, though it is as many', () => {
+    const armed = drawnAt(made({})), unarmed = drawnAt(made({ unarmed: true }));
+    for (const f of armed) expect(ARMS.filter((tag) => worn(maskOf(f), tag))).toHaveLength(1);
+    for (const f of unarmed) expect([...ARMS, TAG.helm].filter((tag) => worn(maskOf(f), tag))).toEqual([]);
+    expect(unarmed).toHaveLength(armed.length);
   });
 
-  it('is drawn as people, not posts: a cloak, shoulders, a hood darker than it and a head, in the two draw calls', () => {
-    const [body, headMesh] = built({ unarmed: true });
-    const tones = new Set<string>();
-    const col = body.geometry.getAttribute('color');
-    expect(col, 'the body carries its tones in its corners').toBeDefined();
-    for (let i = 0; i < col.count; i++) tones.add(col.getX(i).toFixed(2));
-    expect(tones.size).toBeGreaterThanOrEqual(3); // legs, hood, cloak
-    const b = sizeOf(body), h = sizeOf(headMesh);
-    // Shoulders are broader than the head, and the head stands above the cloak's neck.
-    expect(b.x).toBeGreaterThan(h.x * 1.8);
-    body.geometry.computeBoundingBox(); headMesh.geometry.computeBoundingBox();
-    expect(headMesh.geometry.boundingBox!.max.y).toBeGreaterThan(body.geometry.boundingBox!.max.y);
-    expect(body.geometry.boundingBox!.min.y).toBeCloseTo(0, 5);
+  it('is drawn as people in one draw call: a coat in its colour, a skin of its own, arms and legs', () => {
+    const crowd = made({ unarmed: true });
+    const figures = drawnAt(crowd);
+    expect(meshesOf(crowd.group).figures).toHaveLength(1);
+    expect(new Set(figures.map((f) => maskOf(f))).size, 'not one copy').toBeGreaterThan(1);
+    const size = boxOf(ownCorners(figures[0]));
+    // Taller than wide, and standing on the ground.
+    expect(size.y).toBeGreaterThan(size.x * 1.4);
+    expect(Math.min(...ownCorners(figures[0]).map((p) => p.y))).toBeCloseTo(0, 2);
   });
 
   it('stands uneven in height, and each its own way when still', () => {
-    const made = createArmies([{ ...still('woodmen'), unarmed: true }], factions, new THREE.Group(), 1, { banners: false });
-    made.update(0, 0);
-    const [body] = meshesOf(made.group).figures;
-    const m = new THREE.Matrix4(), s = new THREE.Vector3(), q = new THREE.Quaternion(), sizes = new Set<string>(), yaws = new Set<string>();
-    for (let k = 0; k < body.count; k++) {
-      body.getMatrixAt(k, m); m.decompose(new THREE.Vector3(), q, s);
+    const sizes = new Set<string>(), yaws = new Set<string>();
+    const figures = drawnAt(made({ unarmed: true }));
+    for (const f of figures) {
+      const { quaternion: q, scale: s } = placed(f);
       sizes.add(s.y.toFixed(3)); yaws.add((2 * Math.atan2(q.y, q.w)).toFixed(2));
     }
-    expect(sizes.size).toBeGreaterThan(body.count / 2);
-    expect(yaws.size).toBeGreaterThan(body.count / 2);
+    expect(sizes.size).toBeGreaterThan(figures.length / 2);
+    expect(yaws.size).toBeGreaterThan(figures.length / 2);
   });
 
-  it('keeps every guest clear of the next: no two cloaks and shoulders overlap', () => {
+  it('keeps every guest clear of the next: no two shoulders overlap', () => {
     for (const size of ['small', 'medium', 'large'] as const) {
-      const made = createArmies([{ ...still('woodmen', 0, 0, size), unarmed: true }], factions, new THREE.Group(), 41, { banners: false });
-      made.update(0, 0);
-      const [, headMesh] = meshesOf(made.group).figures;
-      const at: THREE.Vector3[] = [], m = new THREE.Matrix4();
-      for (let k = 0; k < headMesh.count; k++) { headMesh.getMatrixAt(k, m); at.push(new THREE.Vector3().setFromMatrixPosition(m)); }
+      const figures = drawnAt(made({ unarmed: true }, size, 41));
+      const at = figures.map((f) => placed(f).position);
+      const half = Math.max(...figures.flatMap((f) => ownCorners(f).map((p) => Math.abs(p.x))));
       let near = Infinity;
       for (let a = 0; a < at.length; a++) for (let b = a + 1; b < at.length; b++) near = Math.min(near, Math.hypot(at[a].x - at[b].x, at[a].z - at[b].z));
-      // A man's shoulders reach 1.82 × 0.09 each side at the tallest size (1.08).
-      expect(near, size).toBeGreaterThanOrEqual(2 * 1.82 * 0.09 * 1.08);
+      expect(near, size).toBeGreaterThanOrEqual(2 * half);
     }
   });
 
@@ -167,10 +159,8 @@ describe('a crowd that bears no arms (#286)', () => {
     const walk: Army = { faction: 'woodmen', size: 'small', unarmed: true, keyframes: [
       { t: 0, x: 0, z: -3, action: 'idle' }, { t: 0.2, x: 0, z: -3, action: 'idle' }, { t: 0.4, x: 0, z: 0, action: 'walk' },
       { t: 0.7, x: 0, z: 0, action: 'idle' }, { t: 0.9, x: 0, z: -3, action: 'walk' }] };
-    const made = createArmies([walk], factions, new THREE.Group(), 1, { banners: false });
-    const [body] = meshesOf(made.group).figures;
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion();
-    const yawOf = (t: number) => { made.update(t, 0); body.getMatrixAt(0, m); m.decompose(new THREE.Vector3(), q, new THREE.Vector3()); return 2 * Math.atan2(q.y, q.w); };
+    const crowd = createArmies([walk], factions, new THREE.Group(), 1, { banners: false });
+    const yawOf = (t: number) => { const { quaternion: q } = placed(drawnAt(crowd, t)[0]); return 2 * Math.atan2(q.y, q.w); };
     const wrap = (d: number) => Math.atan2(Math.sin(d), Math.cos(d));
     let worst = 0, prev = yawOf(0.38);
     for (let t = 0.381; t <= 0.7; t += 0.001) { const y = yawOf(t); worst = Math.max(worst, Math.abs(wrap(y - prev))); prev = y; }
@@ -183,10 +173,7 @@ describe('a crowd that bears no arms (#286)', () => {
 describe('a file of foot soldiers, `abreast` (#293)', () => {
   const spread = (extra: Partial<Army>, size: Army['size'] = 'small') => {
     const made = createArmies([{ ...still('woodmen', 0, 0, size), ...extra }], factions, new THREE.Group(), 1, { banners: false });
-    made.update(0, 0);
-    const [, headMesh] = meshesOf(made.group).figures;
-    const m = new THREE.Matrix4(), at: THREE.Vector3[] = [];
-    for (let k = 0; k < headMesh.count; k++) { headMesh.getMatrixAt(k, m); at.push(new THREE.Vector3().setFromMatrixPosition(m)); }
+    const at = drawnAt(made).map((f) => placed(f).position);
     const range = (f: (v: THREE.Vector3) => number) => Math.max(...at.map(f)) - Math.min(...at.map(f));
     return { count: at.length, across: range((v) => v.x), deep: range((v) => v.z) };
   };
@@ -212,24 +199,22 @@ describe('a file of foot soldiers, `abreast` (#293)', () => {
 });
 
 describe('a spider army', () => {
-  const built = (id: string) => meshesOf(createArmies([still(id)], factions, new THREE.Group(), 1, { banners: true }).group);
+  const built = (id: string) => createArmies([still(id)], factions, new THREE.Group(), 1, { banners: true });
 
   it('is a few low, wide figures: legs out to the sides and no taller than a wolf pack', () => {
-    const { figures, banners } = built('spiders');
-    // Body and head only: the draw calls of a pack, and no banner even in a battle.
-    expect(figures.map((m) => m.count)).toEqual([6, 6]);
+    const spiders = built('spiders');
+    const { figures, banners } = meshesOf(spiders.group);
+    // One draw call, and no banner even in a battle.
+    expect(figures.map((m) => m.count)).toEqual([6]);
     expect(banners).toEqual([]);
-    const body = sizeOf(figures[0]), wolf = sizeOf(built('wargs').figures[0]);
+    const body = boxOf(ownCorners(drawnAt(spiders)[0])), wolf = boxOf(ownCorners(drawnAt(built('wargs'))[0]));
     expect(body.y).toBeLessThan(wolf.y);
     expect(body.x).toBeGreaterThan(0.45);
     expect(body.x).toBeGreaterThan(body.y * 2);
   });
 
   it('stands with its feet on the ground', () => {
-    for (const mesh of built('spiders').figures) {
-      mesh.geometry.computeBoundingBox();
-      expect(mesh.geometry.boundingBox!.min.y).toBeGreaterThanOrEqual(-0.01);
-    }
+    for (const f of drawnAt(built('spiders'))) expect(Math.min(...ownCorners(f).map((p) => p.y))).toBeGreaterThanOrEqual(-0.01);
   });
 });
 
@@ -237,13 +222,14 @@ describe('banners', () => {
   const event = (sides?: string[][]) => ({
     id: 'x', place: 'mirkwood', tracks: [], audioFiles: {}, armies: [still('goblins')], ...sides ? { sides } : {},
   }) as unknown as EventDetail;
-  const banners = (e: EventDetail) => {
+  const banners = async (e: EventDetail) => {
     const stage = createDioramaStage(e, new Map(), 'en', factions, { ...QUALITY.low, contactShadows: false }); // no canvas here
+    await stage.ready; // the crowds' code is a chunk of its own
     return meshesOf(stage.scene.getObjectByName('armies')!).banners.length;
   };
 
-  it('fly in a battle', () => expect(banners(event([['goblins'], ['wargs']]))).toBe(1));
-  it('do not fly over a crowd outside one', () => expect(banners(event())).toBe(0));
+  it('fly in a battle', async () => expect(await banners(event([['goblins'], ['wargs']]))).toBe(1));
+  it('do not fly over a crowd outside one', async () => expect(await banners(event())).toBe(0));
 });
 
 describe("an army on a kit", () => {
@@ -257,15 +243,11 @@ describe("an army on a kit", () => {
     tile.updateMatrixWorld(true);
     armies.update(0, 0);
 
-    const m = new THREE.Matrix4(), at = new THREE.Vector3();
     const heights: number[] = [];
-    for (const mesh of meshesOf(armies.group).figures) {
-      for (let k = 0; k < mesh.count; k++) {
-        mesh.getMatrixAt(k, m);
-        at.setFromMatrixPosition(m);
-        expect(at.y, `(${at.x.toFixed(2)}, ${at.z.toFixed(2)})`).toBeCloseTo(groundHeight(tile, at.x, at.z), 4);
-        heights.push(at.y);
-      }
+    for (const f of [...armies.figures(0), ...armies.figures(1)]) {
+      const at = placed(f).position;
+      expect(at.y, `(${at.x.toFixed(2)}, ${at.z.toFixed(2)})`).toBeCloseTo(groundHeight(tile, at.x, at.z), 4);
+      heights.push(at.y);
     }
     // The tile is not level there, or this would prove nothing.
     expect(Math.max(...heights) - Math.min(...heights)).toBeGreaterThan(0.1);
@@ -295,12 +277,7 @@ describe('an army keyframe\'s `y`', () => {
 
   it('stands the figure that far under the ground', () => {
     const armies = createArmies([wading], factions, new THREE.Group(), 1, { banners: false });
-    armies.update(0.8, 0);
-    const m = new THREE.Matrix4(), at = new THREE.Vector3();
-    for (const mesh of meshesOf(armies.group).figures) {
-      mesh.getMatrixAt(0, m);
-      expect(at.setFromMatrixPosition(m).y).toBeCloseTo(-0.9);
-    }
+    for (const f of drawnAt(armies, 0.8)) expect(placed(f).position.y).toBeCloseTo(-0.9);
   });
 
   it('is read by the build, which only lets a crowd go down', () => {
@@ -332,15 +309,11 @@ describe('a single creature, and its fall (#292)', () => {
   const fell = one([{ t: 0, x: 3, z: 1 }, { t: 0.4, x: 3, z: 1, action: 'fight' }, { t: 0.5, x: 3, z: 1, action: 'fall' }]);
 
   it('is one figure, a giant of its kind', () => {
-    const [body] = meshesOf(createArmies([one([{ t: 0, x: 0, z: 0 }])], factions, new THREE.Group(), 1, { banners: false }).group).figures;
-    const crowd = meshesOf(createArmies([still('spiders')], factions, new THREE.Group(), 1, { banners: false }).group).figures[0];
-    expect(body.count).toBe(1);
-    const s = new THREE.Vector3(), m = new THREE.Matrix4();
     const made = createArmies([one([{ t: 0, x: 0, z: 0 }])], factions, new THREE.Group(), 1, { banners: false });
-    made.update(0, 0);
-    meshesOf(made.group).figures[0].getMatrixAt(0, m); m.decompose(new THREE.Vector3(), new THREE.Quaternion(), s);
-    expect(s.y).toBeGreaterThan(2);
-    expect(crowd.count).toBeGreaterThan(1);
+    const figures = drawnAt(made);
+    expect(figures).toHaveLength(1);
+    expect(placed(figures[0]).scale.y).toBeGreaterThan(2);
+    expect(createArmies([still('spiders')], factions, new THREE.Group(), 1, { banners: false }).figures(0).length).toBeGreaterThan(1);
   });
 
   it('goes down over the segment that ends at `fall`, and stays down', () => {
@@ -356,10 +329,7 @@ describe('a single creature, and its fall (#292)', () => {
 
   it('is on its back, legs up, once it has fallen: rolled over, and lifted clear of the ground', () => {
     const up = (t: number) => {
-      const made = createArmies([fell], factions, new THREE.Group(), 1, { banners: false });
-      made.update(t, 0);
-      const m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
-      meshesOf(made.group).figures[0].getMatrixAt(0, m); m.decompose(p, q, s);
+      const { position: p, quaternion: q } = placed(drawnAt(createArmies([fell], factions, new THREE.Group(), 1, { banners: false }), t)[0]);
       return { y: p.y, flipped: new THREE.Vector3(0, 1, 0).applyQuaternion(q).y };
     };
     expect(up(0.3).flipped).toBeGreaterThan(0.99);
@@ -371,29 +341,15 @@ describe('a single creature, and its fall (#292)', () => {
 // #305: the wounded in the camp. A person who falls lies on their back; only a creature rolls legs up.
 describe('a person down: the wounded (#305)', () => {
   const wounded = (keyframes: Army['keyframes']): Army => ({ faction: 'woodmen', size: 'one', unarmed: true, scale: 0.7, keyframes });
-  const made = (a: Army, t = 0) => {
-    const armies = createArmies([a], factions, new THREE.Group(), 1, { banners: false });
-    armies.update(t, 0);
-    return meshesOf(armies.group).figures;
-  };
-  const pose = (mesh: THREE.InstancedMesh) => {
-    const m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
-    mesh.getMatrixAt(0, m);
-    m.decompose(p, q, s);
-    return { p, q, s };
-  };
+  const made = (a: Army, t = 0) => drawnAt(createArmies([a], factions, new THREE.Group(), 1, { banners: false }), t);
+  const pose = (figures: ReturnType<typeof made>) => placed(figures[0]);
   /** Every corner of the figure as drawn. */
-  const drawn = (figures: THREE.InstancedMesh[]) => figures.flatMap((mesh) => {
-    const m = new THREE.Matrix4();
-    mesh.getMatrixAt(0, m);
-    const at = mesh.geometry.getAttribute('position');
-    return Array.from({ length: at.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(at, i).applyMatrix4(m));
-  });
+  const drawn = (figures: ReturnType<typeof made>) => figures.flatMap((f) => f.corners());
   // Lying east to west with the head toward the look, as a character's `lie` has it.
   const down = wounded([{ t: 0, x: 1, z: 2, action: 'fall', look: { x: 5, z: 2 } }]);
 
   it('lies face up from the first moment, its head toward its look', () => {
-    const { q, s } = pose(made(down)[0]);
+    const { quaternion: q, scale: s } = pose(made(down));
     expect(s.x).toBeGreaterThan(0);
     expect(new THREE.Vector3(0, 0, 1).applyQuaternion(q).y, 'the face is up').toBeGreaterThan(0.99);
     expect(new THREE.Vector3(0, 1, 0).applyQuaternion(q).x, 'the head is east').toBeGreaterThan(0.99);
@@ -411,16 +367,14 @@ describe('a person down: the wounded (#305)', () => {
 
   it('is not turned about as a standing guest is', () => {
     for (const seed of [1, 2, 3, 4, 5]) {
-      const armies = createArmies([down], factions, new THREE.Group(), seed, { banners: false });
-      armies.update(0.5, 0);
-      const { q } = pose(meshesOf(armies.group).figures[0]);
-      expect(new THREE.Vector3(0, 1, 0).applyQuaternion(q).x, `seed ${seed}`).toBeGreaterThan(0.99);
+      const { quaternion } = pose(drawnAt(createArmies([down], factions, new THREE.Group(), seed, { banners: false }), 0.5));
+      expect(new THREE.Vector3(0, 1, 0).applyQuaternion(quaternion).x, `seed ${seed}`).toBeGreaterThan(0.99);
     }
   });
 
   it('goes over backwards where it falls during the scene', () => {
     const falls = wounded([{ t: 0, x: 0, z: 0, look: { x: 4, z: 0 } }, { t: 0.5, x: 0, z: 0, action: 'fall' }]);
-    const up = (t: number) => new THREE.Vector3(0, 1, 0).applyQuaternion(pose(made(falls, t)[0]).q);
+    const up = (t: number) => new THREE.Vector3(0, 1, 0).applyQuaternion(pose(made(falls, t)).quaternion);
     expect(up(0).y).toBeGreaterThan(0.99);
     expect(up(0.25).x).toBeLessThan(0);
     expect(up(0.25).y).toBeGreaterThan(0);
@@ -432,11 +386,7 @@ describe('a person down: the wounded (#305)', () => {
 describe('a single guest (#295)', () => {
   it('stands where its keyframes say, not off to one side as the first of a cluster would', () => {
     const a = createArmies([{ ...still('woodmen', 0, 0, 'one'), unarmed: true }], factions, new THREE.Group(), 1, { banners: false });
-    a.update(0, 0);
-    const [body] = meshesOf(a.group).figures;
-    const m = new THREE.Matrix4(), p = new THREE.Vector3();
-    body.getMatrixAt(0, m);
-    p.setFromMatrixPosition(m);
+    const p = placed(drawnAt(a)[0]).position;
     expect(Math.hypot(p.x, p.z)).toBeLessThan(1e-6);
   });
 });
@@ -448,7 +398,7 @@ describe('single guests of one people (#295)', () => {
     const a = createArmies(many, factions, new THREE.Group(), 1, { banners: false });
     a.update(0, 0);
     const c = new THREE.Color();
-    const light = meshesOf(a.group).figures.filter((_, i) => i % 2 === 0).map((body) => { body.getColorAt(0, c); return c.getHSL({ h: 0, s: 0, l: 0 }).l; });
+    const light = many.map((_, n) => { const [f] = a.figures(n); f.mesh.getColorAt(f.index, c); return c.getHSL({ h: 0, s: 0, l: 0 }).l; });
     expect(light).toHaveLength(10);
     expect(Math.max(...light) - Math.min(...light)).toBeGreaterThan(0.1);
   });
@@ -459,16 +409,13 @@ describe('single guests of one people (#295)', () => {
 describe('a scaled army (#295)', () => {
   const made = (extra: Partial<Army>, size: Army['size'] = 'small') => {
     const a = createArmies([{ ...still('woodmen', 0, 0, size), ...extra }], factions, new THREE.Group(), 1, { banners: false });
-    a.update(0, 0);
-    const [, headMesh] = meshesOf(a.group).figures;
-    const m = new THREE.Matrix4(), s = new THREE.Vector3(), at: THREE.Vector3[] = [], sizes: number[] = [];
-    for (let k = 0; k < headMesh.count; k++) {
-      headMesh.getMatrixAt(k, m); m.decompose(new THREE.Vector3(), new THREE.Quaternion(), s);
-      at.push(new THREE.Vector3().setFromMatrixPosition(m)); sizes.push(s.y);
-    }
+    const figures = drawnAt(a).map(placed);
+    const at = figures.map((f) => f.position), sizes = figures.map((f) => f.scale.y / unit);
     const near = Math.min(...at.flatMap((a, i) => at.slice(i + 1).map((b) => Math.hypot(a.x - b.x, a.z - b.z))), Infinity);
     return { sizes, near, at };
   };
+  /** What a man of the plain size is scaled by: a crowd figure's height over the model's. */
+  const unit = 0.74 / bodies.get('man')!.height;
 
   it('draws every figure that much bigger, and stands them that much further apart', () => {
     for (const extra of [{}, { unarmed: true }]) {
@@ -484,120 +431,6 @@ describe('a scaled army (#295)', () => {
 
   it('stands a scaled figure on the ground', () => {
     for (const p of made({ scale: 2 }).at) expect(p.y).toBeGreaterThanOrEqual(0);
-  });
-});
-
-describe('a spider army', () => {
-  const built = (id: string) => meshesOf(createArmies([still(id)], factions, new THREE.Group(), 1, { banners: true }).group);
-
-  it('is a few low, wide figures: legs out to the sides and no taller than a wolf pack', () => {
-    const { figures, banners } = built('spiders');
-    // Body and head only: the draw calls of a pack, and no banner even in a battle.
-    expect(figures.map((m) => m.count)).toEqual([6, 6]);
-    expect(banners).toEqual([]);
-    const body = sizeOf(figures[0]), wolf = sizeOf(built('wargs').figures[0]);
-    expect(body.y).toBeLessThan(wolf.y);
-    expect(body.x).toBeGreaterThan(0.45);
-    expect(body.x).toBeGreaterThan(body.y * 2);
-  });
-
-  it('stands with its feet on the ground', () => {
-    for (const mesh of built('spiders').figures) {
-      mesh.geometry.computeBoundingBox();
-      expect(mesh.geometry.boundingBox!.min.y).toBeGreaterThanOrEqual(-0.01);
-    }
-  });
-});
-
-describe('banners', () => {
-  const event = (sides?: string[][]) => ({
-    id: 'x', place: 'mirkwood', tracks: [], audioFiles: {}, armies: [still('goblins')], ...sides ? { sides } : {},
-  }) as unknown as EventDetail;
-  const banners = (e: EventDetail) => {
-    const stage = createDioramaStage(e, new Map(), 'en', factions, { ...QUALITY.low, contactShadows: false }); // no canvas here
-    return meshesOf(stage.scene.getObjectByName('armies')!).banners.length;
-  };
-
-  it('fly in a battle', () => expect(banners(event([['goblins'], ['wargs']]))).toBe(1));
-  it('do not fly over a crowd outside one', () => expect(banners(event())).toBe(0));
-});
-
-describe("an army on a kit", () => {
-  it("stands on that kit's ground, as it is under each figure's feet", async () => {
-    const tile = new THREE.Group();
-    // The stage builds its armies before the kit has arrived: the group is empty then.
-    const armies = createArmies([still('goblins', -2, 1, 'large'), still('spiders', 3, 2, 'large')], factions, tile, 1, { banners: false });
-    armies.update(0, 0);
-    const b = fs.readFileSync(path.join(import.meta.dirname, '../assets/kits/rivendell/last-homely-house.glb'));
-    tile.add((await parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer)).scene);
-    tile.updateMatrixWorld(true);
-    armies.update(0, 0);
-
-    const m = new THREE.Matrix4(), at = new THREE.Vector3();
-    const heights: number[] = [];
-    for (const mesh of meshesOf(armies.group).figures) {
-      for (let k = 0; k < mesh.count; k++) {
-        mesh.getMatrixAt(k, m);
-        at.setFromMatrixPosition(m);
-        expect(at.y, `(${at.x.toFixed(2)}, ${at.z.toFixed(2)})`).toBeCloseTo(groundHeight(tile, at.x, at.z), 4);
-        heights.push(at.y);
-      }
-    }
-    // The tile is not level there, or this would prove nothing.
-    expect(Math.max(...heights) - Math.min(...heights)).toBeGreaterThan(0.1);
-  });
-});
-
-// The sidebar's search lists factions under "Sides in battles".
-describe("the search's sides", () => {
-  it('leave out a faction that is only ever a crowd, and keep a side that only a telling has', () => {
-    const { index } = buildContent(path.join(import.meta.dirname, '../content'));
-    const listed = sideFactions(index.factions, index.crowds).map((f) => f.id);
-    expect(listed).not.toContain('spiders-of-mirkwood');
-    // Marches on Gondolin in the telling's `hosts`; has no battle of its own yet.
-    expect(listed).toContain('host-of-angband');
-    expect(listed).toContain('goblins-of-the-misty-mountains');
-  });
-});
-
-describe('a single creature, and its fall (#292)', () => {
-  const one = (keyframes: Army['keyframes']): Army => ({ faction: 'spiders', size: 'one', keyframes });
-  const fell = one([{ t: 0, x: 3, z: 1 }, { t: 0.4, x: 3, z: 1, action: 'fight' }, { t: 0.5, x: 3, z: 1, action: 'fall' }]);
-
-  it('is one figure, a giant of its kind', () => {
-    const [body] = meshesOf(createArmies([one([{ t: 0, x: 0, z: 0 }])], factions, new THREE.Group(), 1, { banners: false }).group).figures;
-    const crowd = meshesOf(createArmies([still('spiders')], factions, new THREE.Group(), 1, { banners: false }).group).figures[0];
-    expect(body.count).toBe(1);
-    const s = new THREE.Vector3(), m = new THREE.Matrix4();
-    const made = createArmies([one([{ t: 0, x: 0, z: 0 }])], factions, new THREE.Group(), 1, { banners: false });
-    made.update(0, 0);
-    meshesOf(made.group).figures[0].getMatrixAt(0, m); m.decompose(new THREE.Vector3(), new THREE.Quaternion(), s);
-    expect(s.y).toBeGreaterThan(2);
-    expect(crowd.count).toBeGreaterThan(1);
-  });
-
-  it('goes down over the segment that ends at `fall`, and stays down', () => {
-    expect(sampleArmy(fell, 0.3).down).toBe(0);
-    expect(sampleArmy(fell, 0.4).down).toBe(0);
-    const mid = sampleArmy(fell, 0.45).down;
-    expect(mid).toBeGreaterThan(0);
-    expect(mid).toBeLessThan(1);
-    expect(sampleArmy(fell, 0.5).down).toBe(1);
-    expect(sampleArmy(fell, 1).down).toBe(1);
-    expect(sampleArmy(fell, 1)).toMatchObject({ x: 3, z: 1, moving: false });
-  });
-
-  it('is on its back, legs up, once it has fallen: rolled over, and lifted clear of the ground', () => {
-    const up = (t: number) => {
-      const made = createArmies([fell], factions, new THREE.Group(), 1, { banners: false });
-      made.update(t, 0);
-      const m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
-      meshesOf(made.group).figures[0].getMatrixAt(0, m); m.decompose(p, q, s);
-      return { y: p.y, flipped: new THREE.Vector3(0, 1, 0).applyQuaternion(q).y };
-    };
-    expect(up(0.3).flipped).toBeGreaterThan(0.99);
-    expect(up(0.6).flipped).toBeLessThan(-0.99);
-    expect(up(0.6).y).toBeGreaterThan(up(0.3).y);
   });
 });
 

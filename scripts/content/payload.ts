@@ -8,19 +8,20 @@ import type { Character, EventDetail, PayloadFile } from '../../src/data/types.t
 export type { PayloadFile };
 
 /**
- * Every file the event can fetch, each once: the set, the models its tracks use (a track's own,
+ * Every file the event can fetch, each once: the set, its crowds' figures, the models its tracks use (a track's own,
  * else its character's, and every `becomes` model: the same choice scene/dioramaStage.ts makes), its
  * beasts' (theirs too), then
  * the recording of each language. `modelOf` gives a character's usual model, `sizeOf` the bytes of
  * a file the build publishes.
  */
 export function eventPayload(
-  event: Pick<EventDetail, 'set' | 'tracks' | 'beasts' | 'audioFiles'>,
+  event: Pick<EventDetail, 'set' | 'tracks' | 'beasts' | 'crowd' | 'audioFiles'>,
   modelOf: (characterId: string) => Character['model'],
   sizeOf: (src: string) => number,
 ): PayloadFile[] {
   const files = new Map<string, PayloadFile['kind']>();
   if (event.set) files.set(event.set, 'set');
+  if (event.crowd) files.set(event.crowd, 'model');
   for (const t of event.tracks) {
     for (const src of [t.model ?? modelOf(t.characterId), ...(t.becomes ?? []).map((b) => b.model)]) if (src) files.set(src, 'model');
   }
