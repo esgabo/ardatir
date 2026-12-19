@@ -102,12 +102,16 @@ const BEFORE_410: Record<string, Record<string, Rgb>> = {
     plinth: [0.0842, 0.0339, 0.0116],
     terrain: [0.0603, 0.1365, 0.0081],
   },
-  // the day of the auction (#282): the party's ground, Hill and lid, and the spoons at their stated colours
+  // the day of the auction (#282): the party's ground, Hill and lid, and what #308 moves about, at
+  // their stated colours
   'assets/kits/shire/bag-end-auction.glb': {
     'cover-hill': [0.0439, 0.1311, 0.0080],
     hill: [0.0645, 0.0329, 0.0063],
     plinth: [0.0842, 0.0339, 0.0116],
-    'sink-spoons': [0.6412, 0.6784, 0.7280],
+    'sink-home-chair': [0.1167, 0.0510, 0.0255],
+    'sink-lot-chair': [0.2061, 0.1342, 0.0819],
+    'sink-payment': [0.8634, 0.5907, 0.1762],
+    'sink-spoons': [0.6667, 0.7098, 0.7608],
     terrain: [0.0603, 0.1365, 0.0081],
   },
   'assets/kits/beorn/beorns-house.glb': {

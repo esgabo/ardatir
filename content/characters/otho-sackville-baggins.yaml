@@ -6,3 +6,5 @@ summary:
   es: "Primo de Bilbo y, hasta que Frodo fue adoptado, su heredero más cercano; nunca perdonó que Bolsón Cerrado se le escapara."
 parents: [ longo-baggins, camellia-sackville ]
 spouse: [ lobelia-sackville-baggins ]
+scale: 1.03
+model: characters/otho-sackville-baggins/otho-sackville-baggins.glb
