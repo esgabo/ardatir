@@ -526,9 +526,10 @@ describe('the shot', () => {
   });
 
   it('leaves nobody standing over the edge', () => {
+    // at the end everyone is on the slab, which ends at 7, or off the stage: not drawn past the mesh
     for (const tr of scene.tracks) {
       const p = samplePose(tr, 1);
-      expect(onTile(p) || !onTile(p), where(tr.characterId, 1, p)).toBe(true);
+      expect(Math.abs(p.x) < 6.95 && Math.abs(p.z) < 6.95 || !onTile(p), where(tr.characterId, 1, p)).toBe(true);
     }
   });
 
