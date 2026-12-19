@@ -113,8 +113,9 @@ tracks:
       - { t: 0.2868, x: 3.45, z: -5.45, action: walk }
       - { t: 0.2935, x: 2.9, z: -5.45, action: idle, look: { x: 2.9, z: 0 } }
       - { t: 0.4067, x: 2.9, z: -5.45, action: idle, look: { x: 2.9, z: 0 } }
-      - { t: 0.4096, x: 3.5, z: -5.2, action: run }
-      - { t: 0.4158, x: 3.5, z: -3.8, action: run }
+      - { t: 0.4080, x: 2.889, z: -5.2, action: run }
+      - { t: 0.4151, x: 2.889, z: -3.79, action: run }
+      - { t: 0.4177, x: 2.4, z: -3.79, action: run }
       - { t: 0.4381, x: -1.3, z: -2.2, action: run }
       - { t: 0.4386, x: -1.3, z: -2.2, action: fight, look: { x: -6, z: -2.2 }, thought: { en: "Back, you filth! This is Durin's house!", es: "¡Atrás, escoria! ¡Esta es la casa de Durin!" } }
       - { t: 0.676, x: -1.3, z: -2.2, action: fight, look: { x: -6, z: -2.2 } }
@@ -136,8 +137,9 @@ tracks:
       - { t: 0.2448, x: 1.9, z: -5.45, action: walk }
       - { t: 0.2573, x: 2.6, z: -6.2, action: idle, look: { x: 2.6, z: 0 } }
       - { t: 0.4131, x: 2.6, z: -6.2, action: idle, look: { x: 2.6, z: 0 } }
-      - { t: 0.4190, x: 3.5, z: -5.2, action: run }
-      - { t: 0.4252, x: 3.5, z: -3.8, action: run }
+      - { t: 0.4184, x: 2.889, z: -5.2, action: run }
+      - { t: 0.4256, x: 2.889, z: -3.79, action: run }
+      - { t: 0.4282, x: 2.4, z: -3.79, action: run }
       - { t: 0.4458, x: -0.96, z: -2.95, action: run }
       - { t: 0.4463, x: -0.96, z: -2.95, action: fight, look: { x: -6, z: -2.95 }, thought: { en: "For Thorin! Stay close to him!", es: "¡Por Thorin! ¡Quedaos cerca de él!" } }
       - { t: 0.699, x: -0.96, z: -2.95, action: fight, look: { x: -6, z: -2.95 } }
@@ -152,8 +154,9 @@ tracks:
       - { t: 0.2827, x: 5.42, z: -5.12, y: 1.35, action: walk }
       - { t: 0.2868, x: 5.38, z: -5.42, action: idle, look: { x: 5, z: 0 } }
       - { t: 0.4341, x: 5.38, z: -5.42, action: idle, look: { x: 5, z: 0 } }
-      - { t: 0.4425, x: 3.5, z: -5.2, action: run }
-      - { t: 0.4487, x: 3.5, z: -3.8, action: run }
+      - { t: 0.4451, x: 2.889, z: -5.2, action: run }
+      - { t: 0.4513, x: 2.889, z: -3.79, action: run }
+      - { t: 0.4535, x: 2.4, z: -3.79, action: run }
       - { t: 0.4690, x: -1.1, z: -3.65, action: run }
       - { t: 0.4695, x: -1.1, z: -3.65, action: fight, look: { x: -6, z: -3.65 }, thought: { en: "No one reaches my uncle while I stand.", es: "Nadie llegará a mi tío mientras yo siga en pie." } }
       - { t: 0.712, x: -1.1, z: -3.65, action: fight, look: { x: -6, z: -3.65 } }
@@ -169,8 +172,9 @@ tracks:
       - { t: 0.285, x: 2.31, z: -5.45, action: walk }
       - { t: 0.2864, x: 2.2, z: -5.45, action: idle, look: { x: 2.2, z: 0 } }
       - { t: 0.4085, x: 2.2, z: -5.45, action: idle, look: { x: 2.2, z: 0 } }
-      - { t: 0.4143, x: 3.5, z: -5.2, action: run }
-      - { t: 0.4205, x: 3.5, z: -3.8, action: run }
+      - { t: 0.4122, x: 2.889, z: -5.2, action: run }
+      - { t: 0.4192, x: 2.889, z: -3.79, action: run }
+      - { t: 0.4217, x: 2.4, z: -3.79, action: run }
       - { t: 0.4365, x: 1, z: -1.15, action: run }
       - { t: 0.4370, x: 1, z: -1.15, action: fight, look: { x: -6, z: -1.15 } }
       - { t: 0.74, x: 1, z: -1.15, action: fight, look: { x: -6, z: -1.15 } }
@@ -185,8 +189,9 @@ tracks:
       - { t: 0.2388, x: 1.2, z: -5.45, action: walk }
       - { t: 0.2531, x: 1.4, z: -6.6, action: idle, look: { x: 1.4, z: 0 } }
       - { t: 0.4173, x: 1.4, z: -6.6, action: idle, look: { x: 1.4, z: 0 } }
-      - { t: 0.4284, x: 3.5, z: -5.2, action: run }
-      - { t: 0.4346, x: 3.5, z: -3.8, action: run }
+      - { t: 0.4280, x: 2.889, z: -5.2, action: run }
+      - { t: 0.4354, x: 2.889, z: -3.79, action: run }
+      - { t: 0.4380, x: 2.4, z: -3.79, action: run }
       - { t: 0.4538, x: -0.3, z: -2.45, action: run }
       - { t: 0.4543, x: -0.3, z: -2.45, action: fight, look: { x: -6, z: -1.85 } }
       - { t: 0.74, x: -0.3, z: -2.45, action: fight, look: { x: -6, z: -1.85 } }
@@ -203,8 +208,9 @@ tracks:
       - { t: 0.2827, x: 4.77, z: -5.12, y: 1.35, action: walk }
       - { t: 0.2868, x: 4.73, z: -5.45, action: idle, look: { x: 4.3, z: 0 } }
       - { t: 0.4322, x: 4.73, z: -5.45, action: idle, look: { x: 4.3, z: 0 } }
-      - { t: 0.4378, x: 3.5, z: -5.2, action: run }
-      - { t: 0.4440, x: 3.5, z: -3.8, action: run }
+      - { t: 0.4405, x: 2.889, z: -5.2, action: run }
+      - { t: 0.4469, x: 2.889, z: -3.79, action: run }
+      - { t: 0.4491, x: 2.4, z: -3.79, action: run }
       - { t: 0.4608, x: -0.15, z: -3.35, action: run }
       - { t: 0.4613, x: -0.15, z: -3.35, action: fight, look: { x: -6, z: -3.35 } }
       - { t: 0.74, x: -0.15, z: -3.35, action: fight, look: { x: -6, z: -3.35 } }
@@ -219,8 +225,9 @@ tracks:
       - { t: 0.2508, x: 2.72, z: -5.45, action: walk }
       - { t: 0.2624, x: 3.3, z: -6.2, action: idle, look: { x: 3.3, z: 0 } }
       - { t: 0.4427, x: 3.3, z: -6.2, action: idle, look: { x: 3.3, z: 0 } }
-      - { t: 0.4472, x: 3.5, z: -5.2, action: run }
-      - { t: 0.4534, x: 3.5, z: -3.8, action: run }
+      - { t: 0.4478, x: 2.889, z: -5.2, action: run }
+      - { t: 0.4544, x: 2.889, z: -3.79, action: run }
+      - { t: 0.4568, x: 2.4, z: -3.79, action: run }
       - { t: 0.4690, x: 0.35, z: -2.2, action: run }
       - { t: 0.4695, x: 0.35, z: -2.2, action: fight, look: { x: -6, z: -2.2 } }
       - { t: 0.74, x: 0.35, z: -2.2, action: fight, look: { x: -6, z: -2.2 } }
@@ -235,8 +242,9 @@ tracks:
       - { t: 0.2568, x: 3.45, z: -5.45, action: walk }
       - { t: 0.2682, x: 4, z: -6.2, action: idle, look: { x: 4, z: 0 } }
       - { t: 0.4470, x: 4, z: -6.2, action: idle, look: { x: 4, z: 0 } }
-      - { t: 0.4519, x: 3.5, z: -5.2, action: run }
-      - { t: 0.4581, x: 3.5, z: -3.8, action: run }
+      - { t: 0.4544, x: 2.889, z: -5.2, action: run }
+      - { t: 0.4614, x: 2.889, z: -3.79, action: run }
+      - { t: 0.4639, x: 2.4, z: -3.79, action: run }
       - { t: 0.4717, x: 1.75, z: -2.35, action: run }
       - { t: 0.4722, x: 1.75, z: -2.35, action: fight, look: { x: -6, z: -2.35 } }
       - { t: 0.74, x: 1.75, z: -2.35, action: fight, look: { x: -6, z: -2.35 } }
@@ -251,8 +259,9 @@ tracks:
       - { t: 0.2827, x: 4.11, z: -5.12, y: 1.35, action: walk }
       - { t: 0.2868, x: 4.1, z: -5.45, action: idle, look: { x: 3.6, z: 0 } }
       - { t: 0.4302, x: 4.1, z: -5.45, action: idle, look: { x: 3.6, z: 0 } }
-      - { t: 0.4331, x: 3.5, z: -5.2, action: run }
-      - { t: 0.4393, x: 3.5, z: -3.8, action: run }
+      - { t: 0.4363, x: 2.889, z: -5.2, action: run }
+      - { t: 0.4433, x: 2.889, z: -3.79, action: run }
+      - { t: 0.4458, x: 2.4, z: -3.79, action: run }
       - { t: 0.4573, x: 1.05, z: -1.9, action: run }
       - { t: 0.4578, x: 1.05, z: -1.9, action: fight, look: { x: -6, z: -2.6 } }
       - { t: 0.74, x: 1.05, z: -1.9, action: fight, look: { x: -6, z: -2.6 } }
@@ -267,8 +276,9 @@ tracks:
       - { t: 0.2628, x: 4.11, z: -5.45, action: walk }
       - { t: 0.2745, x: 4.7, z: -6.2, action: idle, look: { x: 4.7, z: 0 } }
       - { t: 0.4544, x: 4.7, z: -6.2, action: idle, look: { x: 4.7, z: 0 } }
-      - { t: 0.4613, x: 3.5, z: -5.2, action: run }
-      - { t: 0.4675, x: 3.5, z: -3.8, action: run }
+      - { t: 0.4633, x: 2.889, z: -5.2, action: run }
+      - { t: 0.4695, x: 2.889, z: -3.79, action: run }
+      - { t: 0.4717, x: 2.4, z: -3.79, action: run }
       - { t: 0.4795, x: 1.05, z: -2.6, action: run }
       - { t: 0.4800, x: 1.05, z: -2.6, action: fight, look: { x: -6, z: -2.6 } }
       - { t: 0.74, x: 1.05, z: -2.6, action: fight, look: { x: -6, z: -2.6 } }
@@ -283,8 +293,9 @@ tracks:
       - { t: 0.2688, x: 4.77, z: -5.45, action: walk }
       - { t: 0.2878, x: 5.45, z: -6.85, action: idle, look: { x: 5.45, z: 0 } }
       - { t: 0.4547, x: 5.45, z: -6.85, action: idle, look: { x: 5.45, z: 0 } }
-      - { t: 0.4660, x: 3.5, z: -5.2, action: run }
-      - { t: 0.4722, x: 3.5, z: -3.8, action: run }
+      - { t: 0.4682, x: 2.889, z: -5.2, action: run }
+      - { t: 0.4745, x: 2.889, z: -3.79, action: run }
+      - { t: 0.4768, x: 2.4, z: -3.79, action: run }
       - { t: 0.4832, x: 1.05, z: -3.3, action: run }
       - { t: 0.4837, x: 1.05, z: -3.3, action: fight, look: { x: -6, z: -3.3 } }
       - { t: 0.74, x: 1.05, z: -3.3, action: fight, look: { x: -6, z: -3.3 } }
@@ -299,8 +310,9 @@ tracks:
       - { t: 0.2748, x: 5.42, z: -5.45, action: walk }
       - { t: 0.2822, x: 5.5, z: -6.05, action: idle, look: { x: 5.5, z: 0 } }
       - { t: 0.4470, x: 5.5, z: -6.05, action: idle, look: { x: 5.5, z: 0 } }
-      - { t: 0.4566, x: 3.5, z: -5.2, action: run }
-      - { t: 0.4628, x: 3.5, z: -3.8, action: run }
+      - { t: 0.4590, x: 2.889, z: -5.2, action: run }
+      - { t: 0.4652, x: 2.889, z: -3.79, action: run }
+      - { t: 0.4674, x: 2.4, z: -3.79, action: run }
       - { t: 0.4772, x: 0.35, z: -2.95, action: run }
       - { t: 0.4777, x: 0.35, z: -2.95, action: fight, look: { x: -6, z: -2.95 } }
       - { t: 0.74, x: 0.35, z: -2.95, action: fight, look: { x: -6, z: -2.95 } }
@@ -311,8 +323,9 @@ tracks:
       - { t: 0, x: 1.9, z: -6.1, action: idle, look: { x: -2, z: 1 } }
       - { t: 0.13, x: 1.9, z: -6.1, action: idle, look: { x: -6, z: -4 } }
       - { t: 0.4156, x: 1.9, z: -6.1, action: idle, look: { x: -6, z: -4 } }
-      - { t: 0.4237, x: 3.5, z: -5.2, action: run }
-      - { t: 0.4299, x: 3.5, z: -3.8, action: run }
+      - { t: 0.4223, x: 2.889, z: -5.2, action: run }
+      - { t: 0.4293, x: 2.889, z: -3.79, action: run }
+      - { t: 0.4318, x: 2.4, z: -3.79, action: run }
       - { t: 0.4472, x: 0.35, z: -1.45, action: run }
       - { t: 0.4477, x: 0.35, z: -1.45, action: fight, look: { x: -6, z: -1.45 } }
       - { t: 0.74, x: 0.35, z: -1.45, action: fight, look: { x: -6, z: -1.45 } }
