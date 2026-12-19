@@ -95,8 +95,8 @@ describe('the Bag End auction kit', () => {
     expect(fs.statSync(path.join(root, KIT)).size).toBeLessThanOrEqual(MODEL_BUDGETS.kits);
   });
 
-  it('has the ground, the covers and the spoons the story drives, and no door the site would shut', () => {
-    for (const name of ['terrain', 'walk', 'cover-hill', 'cover-vaults', 'sink-spoons']) {
+  it('has the ground, the covers and the parts the story drives, and no door the site would shut', () => {
+    for (const name of ['terrain', 'walk', 'cover-hill', 'cover-vaults', 'sink-spoons', 'sink-sword']) {
       expect(tile.getObjectByName(name), name).toBeDefined();
     }
     const doors: string[] = [];
@@ -154,8 +154,8 @@ describe('the Bag End auction kit', () => {
     expect(inSight(new THREE.Vector3(centre.x, box.max.y, centre.z))).toBe(true);
   });
 
-  it('hangs a sword over the mantelpiece, hidden by the cover until it lifts', () => {
-    const blade = points(made('sword_blade'));
+  it('has a sword for over the mantelpiece, a part of its own, hidden by the cover until it lifts', () => {
+    const blade = points(meshes(tile).filter((m) => under(m, 'sink-sword')));
     expect(blade.length).toBeGreaterThan(0);
     const box = new THREE.Box3().setFromPoints(blade);
     expect(box.min.y).toBeGreaterThan(MANTEL.top);
@@ -169,7 +169,7 @@ describe('the Bag End auction kit', () => {
   });
 
   it('leaves some of the spoons on the table when the rest are carried off', () => {
-    // ch. 19: "many of his silver spoons", not every one. The part is what goes; the decor stays.
+    // ch. 19 has a lot of his spoons go missing, though not the whole set. The part is what goes; the decor stays.
     const silver = points(made('silver'));
     const going = points(meshes(tile).filter((m) => under(m, 'sink-spoons')));
     expect(silver.length, 'spoons that stay').toBeGreaterThan(0);
