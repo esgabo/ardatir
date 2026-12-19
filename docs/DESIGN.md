@@ -1279,7 +1279,8 @@ the same frame.
   `dawn` to `night`, plus `firelight`, `feast`, `flash` and `daybreak`, blended between keys. A preset now carries its air and its fill as well as
   its sun and sky. `flash` is one bright instant (lightning, a wizard's staff): night's air and lamps with the sun, sky and
   fill far up, keyed between two keys of the hour it falls in; it is several times night's light even under the underground
-  grade, which none of the other hours is (#288). `daybreak` is the morning after a night in such a place: under the
+  grade, which none of the other hours is (#288). For a visitor who has asked for less motion it is damped to a tenth of the way
+  from night (#383, §9.8). `daybreak` is the morning after a night in such a place: under the
   underground grade `dawn` lights a figure less than `night` does, so a dawn there reads as more night; `daybreak` is
   `dawn`'s colours, brighter, with a lifted sky behind (#426).
 - **Firelight** (`hearth`, #104): how high the fire burns is its own channel, apart from `lamps`.
@@ -1722,6 +1723,30 @@ scrubbing back raises the town again. The build checks every name against the ki
 - **What it costs.** A part's colours are not drawn together (§9, "Drawn together"): each is a
   draw call of its own, twice where it casts a shadow, and a burning part's smoke is a call a
   puff. So a part is few colours, and a kit has few smoke markers.
+
+### 9.8 A storm (#383)
+
+The company shelters from a thunder-battle on the High Pass. An event says what the weather does in
+`staging.yaml`'s `storm` (content/README.md): where it rains, how hard at each moment, and when
+lightning strikes. A pure function of `t`, like the light (`src/scene/storm.ts`).
+
+- **Rain** is thin slanted streaks falling onto the ground (`src/scene/rain.ts`, its own chunk, only
+  for an event with a storm): one instanced mesh, so one draw call, with 900, 500 or 250 streaks by
+  quality. It falls on the idle seconds and lands on the `rain` patches and not on the `dry` ones. A
+  lifted lid makes a cave look open to the sky, so a `dry` patch is kept dry **in the picture** too:
+  a drop between the camera and it falls only from as high as keeps it below the patch on screen.
+- **Lightning** changes the light and nothing else, after the place's grade: the sky light whitens
+  and gains the same amount whatever the hour, and the air behind the tile goes blue-grey. One soft
+  pulse a strike (0.12 s up, 0.8 s away), timed in playhead seconds, so it lasts as long on every
+  recording. Not a light preset keyed in `light:`, which is timed in `t` and so stretches with each
+  clock, and blends where a strike pulses.
+- **Safe to watch.** Three rules, each on its own enough: strikes are rare (the build refuses one
+  under 3 s of the staging's duration after the last, or within 3 s of a `flash` of the light); a
+  strike changes pale stone and the sky by under a tenth of white's luminance, which is under
+  WCAG's general-flash threshold however often it is seen (tested in every hour under every grade);
+  and a visitor who has asked for less motion sees no lightning at all, the `flash` preset (a
+  wizard's staff) damped under the same threshold, and the rain at half speed.
+- **Thunder** waits for the sound session.
 
 ## 10. IP guidelines (fan project)
 

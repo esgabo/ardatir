@@ -1784,7 +1784,7 @@ function frame(): void {
   narration.sync(playhead, running());
   syncSound();
   renderNarration();
-  stage.update(state.t, ambient, clock.duration);
+  stage.update(state.t, ambient, clock.duration, (t) => clock.secondsAt(t));
   keepStaged();   // the author's shot for this moment
   keepFramed(dt); // then the followed character, if any, nudged back into it
   springBack(dt);  // and a turned view eased home once the hand is off it
@@ -1810,7 +1810,7 @@ start().catch(showLoadError);
 function renderCounts(t: number): { drawCalls: number; triangles: number } {
   const clocked = !world || !!telling; // an atlas map has no t
   if (clocked) seekTo(t);
-  stage.update(clocked ? state.t : 0, 0, clocked ? clock.duration : undefined);
+  stage.update(clocked ? state.t : 0, 0, clocked ? clock.duration : undefined, clocked ? (t) => clock.secondsAt(t) : undefined);
   keepStaged();
   const { autoReset } = renderer.info;
   renderer.info.autoReset = false; // three.js clears its counts after the shadow pass

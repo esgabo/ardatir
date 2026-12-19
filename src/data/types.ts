@@ -857,6 +857,30 @@ export interface NarrationAudio {
   starts?: number[];
 }
 
+/** A patch of ground, as an ellipse: its middle and its radius each way, in tile units. */
+export interface Patch {
+  x: number;
+  z: number;
+  rx: number;
+  rz: number;
+}
+
+/** The shortest the build allows between two flashes, in seconds of the staging's own duration. */
+export const LIGHTNING_GAP = 3;
+
+/**
+ * A storm over a diorama (staging.yaml `storm`; src/scene/storm.ts): rain that falls on the `rain`
+ * patches and not on the `dry` ones (a cave's floor, under a lid that has been lifted), as hard as
+ * `keys` say, and lightning that strikes at each `lightning` t.
+ */
+export interface Storm {
+  rain: Patch[];
+  dry?: Patch[];
+  /** 0 dry to 1 pouring, eased between keys. */
+  keys: { t: number; amount: number }[];
+  lightning?: number[];
+}
+
 /** A playable event: loaded from data/events/<id>.json when opened. */
 export interface EventDetail extends EventSummary {
   stage: StageKind;
@@ -885,6 +909,8 @@ export interface EventDetail extends EventSummary {
   reveal?: CoverKey[];
   /** Parts of the set that burn or sink (staging.yaml `kit`); without it, the set stands as built. */
   kit?: KitKey[];
+  /** Rain and lightning (staging.yaml `storm`); without it, fair weather. */
+  storm?: Storm;
   /** One-shot sounds at their moments (staging.yaml `sound`); the ambience needs no authoring. */
   sound?: SoundKey[];
   audioFiles: Partial<Record<Lang, NarrationAudio>>;

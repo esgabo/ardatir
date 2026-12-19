@@ -154,20 +154,27 @@ export function mixLights(a: Light, b: Light, f: number): Light {
 }
 
 /**
- * The light at t: each key's look at its own t, eased between keys, held before the first and
- * after the last. Without keys, the default day.
+ * How much of a `flash` is left of night for a visitor who has asked for less motion: enough to see
+ * a staff flash, and under the general-flash threshold (a tenth of white) even in a cave.
  */
-export function lightAt(keys: readonly LightKey[] | undefined, t: number): Light {
+const CALM_FLASH = 0.1;
+
+/**
+ * The light at t: each key's look at its own t, eased between keys, held before the first and
+ * after the last. Without keys, the default day. `calm` is reduced motion: a `flash` is damped.
+ */
+export function lightAt(keys: readonly LightKey[] | undefined, t: number, calm = false): Light {
   if (!keys?.length) return LIGHTS.day;
-  if (t <= keys[0].t) return LIGHTS[keys[0].preset];
+  const look = (p: LightPreset) => (calm && p === 'flash' ? mixLights(LIGHTS.night, LIGHTS.flash, CALM_FLASH) : LIGHTS[p]);
+  if (t <= keys[0].t) return look(keys[0].preset);
   for (let i = 0; i < keys.length - 1; i++) {
     const a = keys[i], b = keys[i + 1];
     if (t < b.t) {
       const u = b.t > a.t ? (t - a.t) / (b.t - a.t) : 1;
-      return mixLights(LIGHTS[a.preset], LIGHTS[b.preset], u * u * (3 - 2 * u));
+      return mixLights(look(a.preset), look(b.preset), u * u * (3 - 2 * u));
     }
   }
-  return LIGHTS[keys[keys.length - 1].preset];
+  return look(keys[keys.length - 1].preset);
 }
 
 /** How far the sun has gone: 0 in evening light or brighter, 1 by night. What a dark coat needs to be seen. */

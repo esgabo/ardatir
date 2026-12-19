@@ -4,6 +4,7 @@
 
 import { GRADES } from '../../src/scene/grade.ts';
 import { SCAPES } from '../../src/sound/scape.ts';
+import { amountAt } from '../../src/scene/reveal.ts';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -14,7 +15,7 @@ import {
   EXTRA_DAYS, LANGS, LIGHT_PRESETS, LINK_TYPES, PRECISIONS, SEASONS, STATUSES,
   type Age, type Arc, type ArcDetail, type AtReason, type Beat, type Character, type ContentIndex, type EventDetail, type EventLink,
   type Family, type House,
-  AUTHORED_CUES, KIT_PART, TRACK_ACTIONS, type CameraKey, type CoverKey, type KitKey, type EventScript, type EventSummary, type Journey, type Keyframe, type Lang, type LaneEntry, type LightKey, type ScapeKey, type LightPreset, type LinkType, type LocalizedText, type SoundKey,
+  AUTHORED_CUES, KIT_PART, LIGHTNING_GAP, TRACK_ACTIONS, type CameraKey, type CoverKey, type KitKey, type Patch, type Storm, type EventScript, type EventSummary, type Journey, type Keyframe, type Lang, type LaneEntry, type LightKey, type ScapeKey, type LightPreset, type LinkType, type LocalizedText, type SoundKey,
   MAP_IDS, type MapGeography, type MapId, type PlacePoint,
   type NarrationAudio, type NarrationSegment, type Narrator, type NarratorVoice, type Place, type Precision, type Span, type StageKind,
   type Status, type StoryDate, type Track, type When,
@@ -781,7 +782,7 @@ export function buildContent(contentDir: string): BuildResult {
     const s = r.staging;
     if (!s) continue;
     const sf = path.join(r.dir, 'staging.yaml');
-    keys(sf, s, ['stage', 'duration', 'narration', 'beats', 'tracks', 'beasts', 'armies', 'set', 'light', 'grade', 'scape', 'camera', 'reveal', 'kit', 'sound'], 'staging');
+    keys(sf, s, ['stage', 'duration', 'narration', 'beats', 'tracks', 'beasts', 'armies', 'set', 'light', 'grade', 'scape', 'camera', 'reveal', 'kit', 'storm', 'sound'], 'staging');
     const stage = String(s.stage) as StageKind;
     if (!STAGES.includes(stage)) R.error(sf, `stage: one of ${STAGES.join(', ')}`);
     if (!(typeof s.duration === 'number' && s.duration > 0)) R.error(sf, 'duration: seconds, a positive number');
@@ -1053,6 +1054,58 @@ export function buildContent(contentDir: string): BuildResult {
       }
     }
 
+    // Rain and lightning (types.ts `Storm`). Flashes are kept apart, from each other and from a
+    // `flash` of the light, so nobody is shown them faster than is safe (src/scene/storm.ts).
+    let storm: Storm | undefined;
+    if (s.storm !== undefined) {
+      const st = isObj(s.storm) ? s.storm : {};
+      keys(sf, st, ['rain', 'dry', 'keys', 'lightning'], 'storm');
+      const patches = (list: unknown, at: string): Patch[] => {
+        if (!Array.isArray(list) || !list.length) { R.error(sf, `${at}: a list of { x, z, rx, rz }`); return []; }
+        return list.flatMap((p, i) => {
+          if (!isObj(p) || ![p.x, p.z, p.rx, p.rz].every((v) => typeof v === 'number') || !(Number(p.rx) > 0 && Number(p.rz) > 0)) {
+            R.error(sf, `${at}[${i}]: needs x, z and a radius above 0 each way, rx and rz`); return [];
+          }
+          keys(sf, p, ['x', 'z', 'rx', 'rz'], `${at}[${i}]`);
+          return [{ x: p.x, z: p.z, rx: p.rx, rz: p.rz } as Patch];
+        });
+      };
+      const out: Storm = { rain: patches(st.rain, 'storm.rain'), keys: [] };
+      if (st.dry !== undefined) out.dry = patches(st.dry, 'storm.dry');
+      if (!Array.isArray(st.keys) || !st.keys.length) R.error(sf, 'storm.keys: a list of { t, amount }');
+      else {
+        let last = 0;
+        st.keys.forEach((k, i) => {
+          const at = `storm.keys[${i}]`;
+          if (!isObj(k) || typeof k.t !== 'number' || k.t < 0 || k.t > 1) { R.error(sf, `${at}: needs a time t, 0–1`); return; }
+          keys(sf, k, ['t', 'amount'], at);
+          if (typeof k.amount !== 'number' || !(k.amount >= 0 && k.amount <= 1)) { R.error(sf, `${at}.amount: 0 (dry) to 1 (pouring)`); return; }
+          if (k.t < last) R.error(sf, `${at}: t must rise`);
+          last = k.t;
+          out.keys.push({ t: k.t, amount: k.amount });
+        });
+      }
+      if (st.lightning !== undefined) {
+        if (!Array.isArray(st.lightning)) R.error(sf, 'storm.lightning: a list of times, 0–1');
+        else {
+          out.lightning = [];
+          const duration = Number(s.duration);
+          for (const [i, t] of st.lightning.entries()) {
+            const at = `storm.lightning[${i}]`;
+            if (typeof t !== 'number' || t < 0 || t > 1) { R.error(sf, `${at}: a time t, 0–1`); continue; }
+            const before = out.lightning.at(-1);
+            if (before !== undefined && t < before) R.error(sf, `${at}: t must rise`);
+            else if (before !== undefined && (t - before) * duration < LIGHTNING_GAP) R.error(sf, `${at}: at least ${LIGHTNING_GAP} s after the strike before`);
+            if (out.keys.length && !(amountAt(out.keys, t) > 0)) R.error(sf, `${at}: only while it rains`);
+            const flash = (light ?? []).find((k) => k.preset === 'flash' && Math.abs(t - k.t) * duration < LIGHTNING_GAP);
+            if (flash) R.error(sf, `${at}: at least ${LIGHTNING_GAP} s from the flash of light at t = ${flash.t}`);
+            out.lightning.push(t);
+          }
+        }
+      }
+      storm = out;
+    }
+
     // One-shot sounds at their moments (types.ts `SoundKey`). The ambience of an event is a
     // function of its place and the hour and needs nothing here (DESIGN §9.5); this is what the
     // story does. The vocabulary is closed, because a cue the engine cannot synthesize is a cue
@@ -1082,7 +1135,7 @@ export function buildContent(contentDir: string): BuildResult {
     r.summary.audio.push(...rec.langs);
 
     r.summary.stage = stage;
-    const detail: EventDetail = { ...r.summary, stage, durationSeconds: Number(s.duration), narration, beats, tracks, ...beasts ? { beasts } : {}, ...armies ? { armies } : {}, ...crowd ? { crowd } : {}, ...set ? { set } : {}, ...light?.length ? { light } : {}, ...grade ? { grade } : {}, ...scape ? { scape } : {}, ...camera?.length ? { camera } : {}, ...reveal?.length ? { reveal } : {}, ...kit?.length ? { kit } : {}, ...sound?.length ? { sound } : {}, audioFiles, payload: [] };
+    const detail: EventDetail = { ...r.summary, stage, durationSeconds: Number(s.duration), narration, beats, tracks, ...beasts ? { beasts } : {}, ...armies ? { armies } : {}, ...crowd ? { crowd } : {}, ...set ? { set } : {}, ...light?.length ? { light } : {}, ...grade ? { grade } : {}, ...scape ? { scape } : {}, ...camera?.length ? { camera } : {}, ...reveal?.length ? { reveal } : {}, ...kit?.length ? { kit } : {}, ...storm ? { storm } : {}, ...sound?.length ? { sound } : {}, audioFiles, payload: [] };
     // Every URL in it was put on `copies` by the reader that returned it.
     detail.payload = eventPayload(detail, (c) => characters.find((x) => x.id === c)?.model, (src) => fs.statSync(copies.find((c) => c.to === src)!.from).size);
     if (r.summary.status === 'animated') {

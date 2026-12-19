@@ -10,8 +10,9 @@ import { buildContent } from '../scripts/content/build.ts';
 import type { EventDetail } from '../src/data/types.ts';
 import { sampleArmy } from '../src/scene/armies.ts';
 import { kitAt } from '../src/scene/kitState.ts';
-import { gradeFor, graded } from '../src/scene/grade.ts';
+import { GRADES, gradeFor, graded } from '../src/scene/grade.ts';
 import { lightAt } from '../src/scene/lighting.ts';
+import { rainAt, rainDrops, stormLit } from '../src/scene/storm.ts';
 import { modelAt, onTile, samplePose } from '../src/timeline.ts';
 import * as THREE from 'three';
 import { FIGURE_HEIGHT } from '../src/scene/seats.ts';
@@ -371,6 +372,60 @@ describe('what is seen', () => {
   it('at the end Bilbo is in the shot, lying where he fell', () => {
     expectInFrame(scene, 1, ['bilbo']);
     expectOnPhone(scene, 1, ['bilbo']);
+  });
+});
+
+describe('the storm on the pass', () => {
+  const storm = () => scene.storm!;
+  const PALE = 0.35 / Math.PI;
+  const lin = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+  const lum = (c: string) => { const n = parseInt(c.slice(1), 16); return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255); };
+  /** Pale stone as the stage lights it at t, on a clock of this length. */
+  const stone = (t: number, seconds: number, calm: boolean) => {
+    const l = stormLit(graded(lightAt(scene.light, t, calm), GRADES.cave), scene.storm, t, (u) => u * seconds, calm);
+    return PALE * (l.hemiIntensity * lum(l.sky) + l.fillIntensity * lum(l.fill) + l.sunIntensity * lum(l.sun));
+  };
+  const night = (seconds: number) => stone(0.01, seconds, false);
+
+  it('pours while the company comes to the cave and shelters, and is gone once the view goes underground', () => {
+    for (const t of between(0, passage('flash'))) expect(rainAt(storm(), t), `${t}`).toBeGreaterThan(0.99);
+    for (const t of between(passage('hall'), 1)) expect(rainAt(storm(), t), `${t}`).toBe(0);
+  });
+
+  it('falls on the way in and on the mountain, never on the cave floor or down in the tunnels', () => {
+    const drops = rainDrops(storm(), 900);
+    const near = (p: { x: number; z: number }, r: number) => drops.filter((d) => apart(d, p) < r).length;
+    expect(near({ x: 6.3, z: 6.3 }, 1.2)).toBeGreaterThan(10); // the lip the company comes in over
+    for (const id of PRISONERS) expect(near(at(id, passage('crack') - 0.02), 0.5), `${id} sleeps dry`).toBe(0);
+    for (const d of drops) {
+      expect(inCavern(d), `no rain in the cavern (${d.x.toFixed(1)}, ${d.z.toFixed(1)})`).toBe(false);
+      expect(apart(d, PLUG), 'nor in the gap').toBeGreaterThan(1);
+    }
+  });
+
+  it('lightning strikes while the shot is out on the pass, the first as they come in', () => {
+    const strikes = storm().lightning!;
+    expect(strikes.length).toBeGreaterThanOrEqual(3);
+    expect(strikes[0]).toBeLessThan(passage('crack') / 2);
+    for (const t of strikes) expect(t).toBeLessThan(passage('flash'));
+  });
+
+  it('on every clock no second holds more than one flash, the staff and the lightning together', () => {
+    for (const [name, seconds] of everyClock(scene)) {
+      const flashes: number[] = [];
+      let lit = false;
+      for (let s = 0; s <= seconds; s += 0.02) {
+        const now = stone(s / seconds, seconds, false) - night(seconds) > 0.02 && s / seconds < passage('hall');
+        if (now && !lit) flashes.push(s);
+        lit = now;
+      }
+      expect(flashes.length, `${name}: the strikes and the staff are seen`).toBe(storm().lightning!.length + 1);
+      for (let i = 1; i < flashes.length; i++) expect(flashes[i] - flashes[i - 1], `${name}: at ${flashes[i].toFixed(1)} s`).toBeGreaterThan(1);
+    }
+  });
+
+  it('under reduced motion nothing flashes by as much as a general flash', () => {
+    for (const t of between(0, passage('hall') - 0.02)) expect(stone(t, scene.durationSeconds, true) - night(scene.durationSeconds), `${t}`).toBeLessThan(0.1);
   });
 });
 
