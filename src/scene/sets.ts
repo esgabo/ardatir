@@ -135,7 +135,10 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
   // One fire light for the whole set, if it has a hearth or anything that burns with a fire
   // marker: flickering, at the hearth, or among the fires (`fireLightAt`).
   const fireMarks = marker('fx-fire').filter((o) => !o.name.startsWith('fx-fire-reach'));
-  const hearthMark = fireMarks.find((o) => o.name === 'fx-fire' && !parted(o));
+  // A hearth on a part that sinks goes out with it (a fire that is gone a year on, #307); one on a
+  // part that burns is a blaze.
+  const hearthMark = fireMarks.find((o) => o.name === 'fx-fire' && !partsOver(o).burn.length);
+  const hearthOver = hearthMark && partsOver(hearthMark);
   const blazes = fireMarks.map((mark) => ({ mark, over: partsOver(mark) })).filter((f) => f.over.burn.length);
   const fireLight = hearthMark || blazes.length ? new THREE.PointLight('#ff8a3a', 0, 3.2, 1.6) : undefined;
   // It moves only where something burns; otherwise it hangs on the hearth's marker.
@@ -367,7 +370,7 @@ export async function loadSet(url: string, quality: QualitySettings = QUALITY.hi
       for (const l of lamps) l.light.intensity = 5 * light.lamps * (1 - burnt(l.over)) * left(l.over);
       if (fireLight) {
         const fire = fireLightAt(
-          hearthMark && { intensity: hearth.intensity, reach: hearth.reach, at: at(hearthMark) },
+          hearthMark && { intensity: hearth.intensity * left(hearthOver!), reach: hearth.reach, at: at(hearthMark) },
           blazes.map((f) => ({ amount: burnt(f.over) * left(f.over), at: at(f.mark) })),
         );
         const flicker = 0.8 + 0.2 * Math.sin(ambient * 11.3) * Math.sin(ambient * 6.7 + 2);
