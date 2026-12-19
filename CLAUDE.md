@@ -220,6 +220,7 @@ scripts/models/
   show.ts            one thing by id, and the closest ids to a mistyped one: pure, tested (#96)
 tests/               `npm test` (vitest); fixtures/valid/content/ is a tiny valid content tree
   helpers/apart.ts   nobody in one crowd stands in somebody of another, over a whole event (#479)
+  helpers/breathe.ts run by every test file: a turn of the event loop after each test, so vitest's worker is answered (#308)
   helpers/crowd.ts   the armies of an event dressed with the packed crowd, and where each figure's corners are (#479)
   helpers/scene.ts   what a staged scene is reviewed for, on a built `EventDetail`: in frame, whole on a phone, seated, readable muted, nobody crowded (#249), no moment tied to a looping clip, on every clock it can have (#458)
 scripts/narration/
