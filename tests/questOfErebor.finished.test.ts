@@ -14,7 +14,7 @@ const FINISHED = [
   'unexpected-party', 'bilbo-runs-to-the-green-dragon', 'roast-mutton', 'guests-of-beorn', 'yule-at-beorns',
   'elrond-reads-the-moon-letters', 'return-to-rivendell', 'meeting-in-bree', 'captured-in-goblin-town', 'riddles-in-the-dark', 'gandalf-leaves-the-company', 'rescued-by-the-eagles', 'spiders-of-mirkwood', 'prisoners-of-the-elvenking', 'barrels-out-of-bond', 'welcome-at-lake-town', 'the-secret-door', 'not-at-home', 'bilbo-meets-smaug', 'death-of-smaug',
   'the-gathering-of-the-clouds', 'the-parley-at-the-gate', 'after-the-fire', 'the-arkenstone', 'thorin-is-laid-to-rest', 'thorins-farewell',
-  'the-troll-gold',
+  'the-troll-gold', 'battle-of-five-armies',
 ];
 
 /**
@@ -41,6 +41,9 @@ const GENERAL: Record<string, GeneralFighting[]> = {
     why: 'he shoots arrow after arrow; what is heard is the dragon passing and people leaping into the lake' }],
   'the-gathering-of-the-clouds': [{ who: ['dwalin', 'gloin'], from: 0.566, to: 0.639, cues: ['thud', 'crack', 'rumble'],
     why: 'their picks dress stone for the wall, no stroke timed to anything; what is heard is each course going up' }],
+  'battle-of-five-armies': [{ who: ['thorin', 'fili', 'kili', 'dwalin', 'balin', 'gloin', 'dori', 'nori', 'bofur', 'bifur', 'ori', 'oin', 'bombur',
+    'dain', 'bard', 'thranduil', 'bolg'], from: 0.36, to: 0.834, cues: ['rumble', 'splash', 'clang', 'wings', 'thud'],
+    why: 'hours of battle, no blow timed to anything; what is heard is the hosts coming, the wading, the din, the Eagles and the stone that fells Bilbo' }],
 };
 
 const root = path.resolve(import.meta.dirname, '..');
