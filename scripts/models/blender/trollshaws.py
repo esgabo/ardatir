@@ -1,6 +1,6 @@
 """The Trollshaws: the trolls' fire in the wood, a whole diorama tile (#46), built in Blender.
 
-    blender --background --python scripts/models/blender/trollshaws.py -- [--out out/models/trolls-camp.glb] [--blend <path>]
+    blender --background --python scripts/models/blender/trollshaws.py -- [--return] [--out <path>] [--blend <path>]
 
 Writes the raw export (default `out/models/trolls-camp.glb`); `npm run model:pack` compresses it
 into `assets/kits/trollshaws/trolls-camp.glb`, which an event's staging names as its `set:`.
@@ -11,19 +11,18 @@ great fire burns, with the trolls' supper on a spit, a cask, a heap of empty sac
 they have been grumbling over. A rock face at the back of the clearing holds the heavy door of
 their cave. Everything is sodden: puddles stand in the mud and the bracken is beaten flat.
 
-*Roast Mutton* plays from night to dawn, so this tile is built for the dark: the fire is the only
+The event plays from night to dawn, so this tile is built for the dark: the fire is the only
 light in it (`glow-fire*` and the `fx-fire` marker), and when the sun comes up over the eastern
 trees it is the light preset that does it, not the set. The trolls turning to stone is their
 track's `becomes` model, not anything here.
 
-*The Troll Gold* comes back the next spring (ch. 19), so what a year takes away or adds is in
-parts its staging keys, and *Roast Mutton*'s keys the rest away (docs/MODELS.md, "Kit parts"):
-
-  * `sink-fire` is the flames, the embers, the mutton on the spit, the smoke and the `fx-fire`
-    marker, so the fire's light goes out with them.
-  * `sink-cache-stones` is the pile of stones over the company's hiding place by the road,
-    `sink-cache-pit` the same stones pulled off with the pit and its spoil, `sink-cache-gold`
-    the two crocks in it and `sink-cache-spades` the spades laid down beside it.
+`--return` writes `trolls-camp-return.glb`, the same clearing as *The Troll Gold* finds it the
+next spring (ch. 19): the fire long out (no flame, ember, mutton, smoke or `fx-fire` marker, only
+ash), and the company's hiding place by the road in parts that scene's staging keys (docs/MODELS.md,
+"Kit parts"): `sink-cache-stones`, the pile over it; `sink-cache-pit`, the same stones pulled off
+with the pit and its spoil; `sink-cache-gold`, the two sacks of gold lying in it, the very ones
+Bilbo then holds (carried.py, `hung_bag`); and `sink-cache-spades`, the spades laid down beside it.
+Without the flag the export is *Roast Mutton*'s, which pays nothing for the return.
 
 Everything shared with the other tiles — the coordinate map, the palette, the terrain, the
 plinth, the decor helpers — is in `kit.py`; what the site reads by name is listed there.
@@ -36,6 +35,7 @@ from pathlib import Path
 import bpy
 
 sys.path.insert(0, str(Path(__file__).parent))
+import carried  # noqa: E402
 import kit  # noqa: E402
 import lowpoly as lp  # noqa: E402
 from kit import *  # noqa: E402,F403  (the shared tile pieces: see kit.py)
@@ -63,9 +63,6 @@ ASH = lp.material('ash', '#8c857d')
 PIT = lp.material('pit', '#2a1d14')
 EARTH = lp.material('earth', '#5a3f28')
 EARTH_DARK = lp.material('earth_dark', '#47311f')
-CROCK = lp.material('crock', '#8a4f35')
-COIN = lp.material('coin', '#f2c53d')
-COIN_DARK = lp.material('coin_dark', '#c98f22')
 HAFT = lp.material('haft', '#7a5632')
 SPADE = lp.material('spade', '#7d838c')
 MUD = lp.material('mud', '#8a7050')
@@ -77,9 +74,12 @@ FIRE = (0.2, 0.5)        # the heart of the clearing: everything is placed aroun
 CAVE = (4.5, -3.05)      # the door into the hill, standing in the crag's south face
 
 cave_door = []           # the cave's door: its own object, so the site can swing it open
-fire_parts = []          # `sink-fire`: what is gone from a cold hearth
 
+RETURN = '--return' in ARGS
 CACHE = (0.8, 3.2)       # the company's hiding place, off the trodden way by the road (ch. 2, 19)
+# The two sacks as they lie in the pit: where each one's neck is, (x, height, z), and how it is
+# turned. Where Bilbo's hands come down on them (tests/the-troll-gold.test.ts).
+PIT_SACKS = [(0.59, 0.256, 3.404, 106), (0.514, 0.256, 3.14, 106)]
 
 # --- the plan: the road, the clearing, the rock -------------------------------------------------
 
@@ -218,8 +218,9 @@ def campfire():
         add(lp.cone(P(x + math.cos(a) * 0.95, y + 0.05, z + math.sin(a) * 0.95),
                     P(x - math.cos(a) * 0.34, y + 0.42, z - math.sin(a) * 0.34), 0.1, sides=5),
             CHAR if k % 2 else WOOD_DARK)
-    bl((x, y + 0.012, z), (0.95, 0.01, 0.95), ASH, subdiv=1)      # the ash left in a cold hearth
-    into(fire_parts)
+    if RETURN:
+        bl((x, y + 0.012, z), (0.95, 0.01, 0.95), ASH, subdiv=1)      # the ash left in a cold hearth
+        return None
     for k in range(9):                      # embers in the heart
         a, d = 6.283 * k / 9, 0.1 + 0.26 * (k % 3)
         bl((x + math.cos(a) * d, y + 0.09, z + math.sin(a) * d), (0.14, 0.06, 0.14), EMBER, subdiv=0)
@@ -231,7 +232,6 @@ def campfire():
             GLOW_FIRE)
     add(lp.cone(P(x, y + 0.1, z), P(x, y + 1.35, z), 0.15, sides=5), GLOW_FIRE_CORE)
     bl((x, y + 0.02, z), (1.0, 0.02, 1.0), EMBER, subdiv=1)      # the ash lit from above
-    out_of()
     return (x, y + 0.55, z)
 
 
@@ -245,10 +245,8 @@ def spit():
         for fork in (-1, 1):
             add(lp.cone(P(px, y + 0.6, z), P(px + fork * 0.1, y + 0.82, z), 0.035, sides=4), WOOD_DARK)
     cyl((x, y + 0.76, z), 0.03, 1.5, IRON, sides=6, axis='x')
-    into(fire_parts)
-    for k in range(3):                      # joints turning over the fire
+    for k in range(0 if RETURN else 3):     # joints turning over the fire
         bl((x - 0.42 + k * 0.42, y + 0.68, z), (0.16, 0.14, 0.15), MUTTON if k != 1 else MUTTON_CHAR)
-    out_of()
     for k in range(3):                      # bones thrown down
         a = 1.4 * k + 0.3
         bx((x + math.cos(a) * 0.95, y + 0.03, z + math.sin(a) * 0.95), (0.19, 0.04, 0.05), BONE, rot=a)
@@ -391,7 +389,7 @@ def _stones(at, spread, high, count=9):
 
 def cache():
     """The company's hiding place: the stones over it, and the same pulled off with the pit they
-    covered, the two crocks of gold in it, and the spades laid down when the digging is done."""
+    covered, the two sacks of gold in it, and the spades laid down when the digging is done."""
     x, z = CACHE
     y = base_height(x, z)
 
@@ -408,21 +406,13 @@ def cache():
     for k, (dx, dz, r) in enumerate(((0, 0, 0.26), (0.24, 0.06, 0.18), (-0.22, 0.05, 0.17))):
         bl((hx + dx, base_height(hx + dx, hz + dz) + r * 0.25, hz + dz), (r, r * 0.55, r * 0.8),
            EARTH_DARK if k == 1 else EARTH, subdiv=0)
-    _stones((x - 0.55, z + 0.62), 0.3, 0.02, count=6)
+    _stones((x - 0.62, z - 0.6), 0.3, 0.02, count=6)                     # pulled off, behind and clear of both
     out_of()
 
     gold = []
     into(gold)
-    for side in (-1, 1):
-        cx, cz = x + side * 0.17, z + 0.03 * side
-        cy = base_height(cx, cz) - 0.04
-        cyl((cx, cy, cz), 0.13, 0.19, CROCK, sides=8)
-        cyl((cx, cy + 0.17, cz), 0.145, 0.04, CROCK, sides=8)
-        bl((cx, cy + 0.21, cz), (0.115, 0.055, 0.115), COIN_DARK, subdiv=0)
-        for k in range(4):
-            a = 1.57 * k + side
-            bl((cx + math.cos(a) * 0.06, cy + 0.25 + 0.01 * (k % 2), cz + math.sin(a) * 0.06),
-               (0.04, 0.02, 0.04), COIN, subdiv=0)
+    for sx, neck, sz, yaw in PIT_SACKS:
+        gold += carried.hung_bag(P(sx, neck, sz), 1.1, yaw)
     out_of()
 
     spades = []
@@ -559,7 +549,8 @@ def ways():
 
 
 def main():
-    out = Path(ARGS[ARGS.index('--out') + 1]) if '--out' in ARGS else ROOT / 'out' / 'models' / 'trolls-camp.glb'
+    name = 'trolls-camp-return' if RETURN else 'trolls-camp'
+    out = Path(ARGS[ARGS.index('--out') + 1]) if '--out' in ARGS else ROOT / 'out' / 'models' / f'{name}.glb'
     out.parent.mkdir(parents=True, exist_ok=True)
 
     objs = [terrain(ground_colour), plinth(), crag()]
@@ -576,22 +567,18 @@ def main():
     puddles()
     leaf_litter()
 
-    hidden = cache()
-    fire_part = lp.finish('sink-fire', fire_parts)
+    hidden = cache() if RETURN else []
     decor = lp.finish('trollshaws', kit.parts)
-    objs += [walk_object(), fire_part, *hidden]
+    objs += [walk_object(), *hidden]
     door = hinge_object('door-cave', cave_door, (CAVE[0], base_height(*CAVE), CAVE[1] + 0.06))
     objs += [decor, door]
     tris = triangles(objs)
 
-    smoke = empty('fx-smoke-fire', (fire[0], fire[1] + 0.5, fire[2]))
-    hearth = empty('fx-fire', fire)
-    smoke.parent = hearth.parent = fire_part    # the smoke and the light go out with the fire
-    empties = [hearth, smoke]
+    empties = [] if RETURN else [empty('fx-fire', fire), empty('fx-smoke-fire', (fire[0], fire[1] + 0.5, fire[2]))]
     empties += [empty(f'fx-fireflies-{k}', at) for k, at in enumerate(
         ((-4.8, 0.9, 1.2), (4.6, 0.9, 1.9)))]
 
-    print(f'trolls-camp: {tris} triangles, {len(kit.parts)} parts, {len(empties)} markers')
+    print(f'{name}: {tris} triangles, {len(kit.parts)} parts, {len(empties)} markers')
     blend = Path(ARGS[ARGS.index('--blend') + 1]) if '--blend' in ARGS else None
     if blend:
         bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)

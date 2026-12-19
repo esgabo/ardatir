@@ -811,6 +811,11 @@ def digging(fn, j, rig_bones, stroke, off):
 
 BAG_CLIPS = ('idle', 'walk', 'talk')
 TWO_BAG_CLIPS = ('idle', 'walk', 'talk', 'hide')   # `hide`: crouched, lifting them out of the pit
+# Where a hand holds a sack up (`bagging`'s out, forward, up): to Gandalf as he offers it, and so the
+# hand that keeps the other one does not move as the wizard takes his.
+OFFERED = (0.3, 0.85, -0.05)
+# And where the wizard's hand goes for it (`bagging`, stooped): far enough that the two stand clear.
+TAKING = (0.1, 0.88, -0.45)
 
 
 def two_bag_joints(j):
@@ -851,6 +856,19 @@ def bag(j, size, bone='prop'):
 
 
 HANGING = (90, 0, 0)     # the bag turned down from the hand
+
+
+def hung_bag(at, size, yaw=0.0, bone='prop'):
+    """The same sack where no hand is on it: lying in the trolls' pit (trollshaws.py) or on a
+    pony's back (ponies.py), hanging from its neck at `at` as `bagging` holds it, turned `yaw`
+    degrees about the upright."""
+    g = Vector(at)
+    turn = Euler((0, 0, math.radians(yaw))).to_matrix() @ Euler([math.radians(a) for a in HANGING]).to_matrix()
+    parts = bag({bone: g}, size, bone)
+    for part in parts:
+        for v in part.bm.verts:
+            v.co = g + turn @ (v.co - g)
+    return parts
 
 
 def bagging(fn, j, rig_bones, hands, held, lean=0):

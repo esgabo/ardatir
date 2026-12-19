@@ -2,7 +2,7 @@
 
     blender --background --python scripts/models/blender/ponies.py -- [--out out/models] [--blend <path>]
 
-Writes `pony-<coat>.glb` for each coat into `--out` (default `out/models/`); `npm run model:pack`
+Writes `pony-<coat>.glb` for each coat (and `pony-<coat>-sack.glb` for those in `LOADED`) into `--out` (default `out/models/`); `npm run model:pack`
 compresses one into `assets/props/pony/pony-<coat>.glb`, which a staging's `beasts` names.
 
 A shaggy little pony with its baggage, from The Hobbit ch. 2 (each slung about with bundles and
@@ -22,6 +22,7 @@ import bpy
 from mathutils import Euler, Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
+import carried  # noqa: E402  (the sack of gold)
 import hobbit_rig as rig  # noqa: E402  (its glTF export settings)
 import lowpoly as lp  # noqa: E402
 
@@ -38,6 +39,10 @@ COATS = {
     'dun-chests': ('#b08a56', '#5e4228', '#453222', '#3a5f8a'),
 }
 CHESTS = {'dun-chests'}
+# The ponies that take a sack of the trolls' gold home (ch. 19), as `pony-<coat>-sack.glb`: where its
+# neck is, strapped on the near hindquarter, and its size. It is where the hands that hang it there
+# hold it (tests/the-troll-gold.test.ts).
+LOADED = {'grey': ((0.22, 0.36, 0.71), 0.946), 'bay': ((0.2, 0.42, 0.565), 1.46)}
 
 # bone: (head, tail, parent). Legs hang from the body; l/r by x, f/h fore and hind (-Y is forward).
 LEGS = {'fl': (0.11, -0.25), 'fr': (-0.11, -0.25), 'hl': (0.11, 0.25), 'hr': (-0.11, 0.25)}
@@ -81,7 +86,7 @@ def chest(add, side):
         add(f'band{side}-{k}', lp.box((x, y, 0.59), (0.145, 0.025, 0.17)), brass, 'body')
 
 
-def build_mesh(coat):
+def build_mesh(coat, loaded=False):
     hide_c, hair_c, dark_c, cloth_c = COATS[coat]
     hide = lp.material('hide', hide_c)
     hair = lp.material('hair', hair_c)
@@ -131,6 +136,10 @@ def build_mesh(coat):
         else:
             add(f'bag{side}', lp.blob((0.22 * side, 0.2, 0.57), (0.064, 0.105, 0.1)), pack, 'body')
             add(f'flap{side}', lp.blob((0.23 * side, 0.2, 0.625), (0.066, 0.1, 0.032)), strap, 'body')
+    if loaded:
+        neck, size = LOADED[coat]
+        add('sack_strap', lp.limb((0.15, 0.26, 0.76), neck, [0.016, 0.016], sides=5), strap, 'body')
+        parts += carried.hung_bag(neck, size, bone='body')
     return lp.finish('pony', parts)
 
 
@@ -198,18 +207,19 @@ def make_clips(arm):
 def main():
     out = Path(ARGS[ARGS.index('--out') + 1]) if '--out' in ARGS else ROOT / 'out' / 'models'
     out.mkdir(parents=True, exist_ok=True)
-    for coat in COATS:
+    for coat, loaded in [(coat, False) for coat in COATS] + [(coat, True) for coat in LOADED]:
+        name = f'pony-{coat}-sack' if loaded else f'pony-{coat}'
         scene = lp.reset_scene()
         scene.render.fps = FPS
         arm = build_armature()
-        mesh = build_mesh(coat)
+        mesh = build_mesh(coat, loaded)
         rig.bind(mesh, arm)
         make_clips(arm)
         tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
-        print(f'pony-{coat}: {tris} triangles, {len(arm.data.bones)} bones')
+        print(f'{name}: {tris} triangles, {len(arm.data.bones)} bones')
         if '--blend' in ARGS and coat == 'bay':
             bpy.ops.wm.save_as_mainfile(filepath=ARGS[ARGS.index('--blend') + 1], compress=True)
-        rig.export_glb(out / f'pony-{coat}.glb', [arm, mesh])
+        rig.export_glb(out / f'{name}.glb', [arm, mesh])
 
 
 if __name__ == '__main__':
