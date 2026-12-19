@@ -3,10 +3,12 @@
     blender --background --python scripts/models/blender/dwarves.py -- [--only thorin,balin]
     blender --background --python scripts/models/blender/dwarves.py -- --branch
     blender --background --python scripts/models/blender/dwarves.py -- --still
+    blender --background --python scripts/models/blender/dwarves.py -- --armour [--only thorin]
 
 `--branch` writes `out/models/thorin-branch.glb` alone: Thorin with a burning branch, seen only
 while he fights (Roast Mutton, ch. 2). `--still` writes `out/models/thorin-still.glb` alone:
-Thorin laid out with his eyes shut (#305). For each dwarf writes `assets/characters/<id>/<id>.blend` and the raw export
+Thorin laid out with his eyes shut (#305). `--armour` writes `out/models/<id>-armour.glb`: the
+dwarf in golden armour with an axe, for the Battle of the Five Armies (#304). For each dwarf writes `assets/characters/<id>/<id>.blend` and the raw export
 `out/models/<id>.glb`; `npm run model:pack` then compresses each into assets/ (docs/MODELS.md).
 
 From The Hobbit, chapter 1 (our own designs, not the films'): every dwarf comes hooded, and
@@ -87,14 +89,26 @@ TUNIC = [
 ]
 
 
+def gilt(name, colour):
+    """Gold that shines a little by itself, so it reads at dusk and against the rock. Every metal of
+    an armoured dwarf has this one finish, so he is still two draw calls, cloth and metal."""
+    mat = lp.material(name, colour, **lp.METAL)
+    bsdf = mat.node_tree.nodes.get('Principled BSDF')
+    bsdf.inputs['Emission Color'].default_value = (*lp.srgb('#4a3708'), 1.0)
+    bsdf.inputs['Emission Strength'].default_value = 1.0
+    return mat
+
+
 class Dwarf:
-    def __init__(self, did, spec, branch=False, shut=False):
+    def __init__(self, did, spec, branch=False, shut=False, armour=False):
+        self.armour = armour
         self.id = did
         self.s = spec
         self.branch = branch
         self.shut = shut
-        # the variant with the branch carries no instrument: it is played in no scene that has it
-        self.instrument = None if branch else rig.INSTRUMENTS.get(did)
+        # the variants with the branch and the armour carry no instrument: it is played in no scene
+        # that has them
+        self.instrument = None if branch or armour else rig.INSTRUMENTS.get(did)
         self.held = []
         self.j = rig.instrument_joints(rig.joints_for(HEIGHT, spec['width']), self.instrument)
         self.bones = rig.bones_for(self.instrument)
@@ -115,6 +129,11 @@ class Dwarf:
         self.leather = m('leather', '#5e4330')
         self.eye = m('eye', '#2b2018')
         self.lid = m('lid', '#8a6450')
+        if armour:
+            self.gold = gilt('mail_gold', '#e8b83e')
+            self.belt = gilt('mail_belt', '#f4d27a')
+            self.buckle = gilt('mail_buckle', '#fff0b0')
+            self.leather = self.tunic = self.gold      # bracers, and the coat of mail itself
 
     # the tunic's shape at height z, with this dwarf's width and belly
     def torso_at(self, z):
@@ -196,7 +215,8 @@ class Dwarf:
                  lp.Part('hood_point', lp.cone(hc + Vector((0, 0.075, 0.06)), hc + Vector((0, 0.2, 0.03)), 0.065, sides=7),
                          self.hood, 'head')]
         if 'tassel' in self.s:
-            silver = lp.material('tassel', self.s['tassel'], **lp.METAL)
+            silver = (gilt('mail_tassel', self.s['tassel']) if self.armour
+                      else lp.material('tassel', self.s['tassel'], **lp.METAL))
             tip = hc + Vector((0, 0.195, 0.03))
             parts += [lp.Part('tassel_cord', lp.limb(tip, tip + Vector((0, 0.04, -0.16)), [0.008, 0.007], sides=5),
                               silver, 'head'),
@@ -326,6 +346,28 @@ class Dwarf:
             parts.append(lp.Part(f'flame{k}', lp.cone(at, at + Vector((0, -0.02, h)), r, sides=5), flame, 'branch'))
         return parts
 
+    def armour_parts(self, hc):
+        """Golden armour out of the hoard (ch. 17): the tunic itself and the bracers are gold (`__init__`),
+        with a bright rim at the hem, pauldrons over the cape, and for Thorin a circlet round the
+        hood. The hoods and beards stay his own, so who is who still reads."""
+        rings = [((0, self.torso_at(z)[0], z), self.torso_at(z)[1] + grow, self.torso_at(z)[2] + grow)
+                 for z, grow in ((0.43, 0.04), (0.47, 0.032))]
+        parts = [lp.Part('plate_rim', lp.loft(rings, sides=12, cap_start=False, cap_end=False), self.belt, self.tunic_weights)]
+        for s in ('L', 'R'):
+            sh, el = self.j[f'shoulder.{s}'], self.j[f'elbow.{s}']
+            out = 1 if sh.x > 0 else -1
+            parts.append(lp.Part(f'pauldron.{s}', lp.blob(sh + Vector((0.028 * out, 0, 0.022)), (0.108, 0.108, 0.075), subdiv=1),
+                                 self.gold, f'upper_arm.{s}'))
+        if self.id == 'thorin':
+            ring = [((0, hc.y + 0.02, hc.z + z), 0.138, 0.15) for z in (0.052, 0.094)]
+            parts.append(lp.Part('circlet', lp.loft(ring, sides=12, cap_start=False, cap_end=False), self.gold, 'head'))
+            for k in (-1, 0, 1):
+                a = k * 0.55
+                at = Vector((math.sin(a) * 0.138, hc.y + 0.02 - math.cos(a) * 0.15, hc.z + 0.09))
+                parts.append(lp.Part(f'point{k}', lp.cone(at, at + Vector((0, -0.005, 0.085 if k == 0 else 0.06)), 0.022, sides=4),
+                                     self.gold, 'head'))
+        return parts
+
     def build(self):
         hc = Vector((0, -0.005, 1.225))
         parts = [self.tunic_part()] + self.belt_parts() + [self.cape()]
@@ -333,6 +375,8 @@ class Dwarf:
                              lp.blend_weights([(1.08, 'neck'), (1.13, 'head')])))
         parts += self.face(hc) + self.hood_parts(hc) + self.beard_parts(hc) + self.legs() + self.arms()
         parts += self.held
+        if self.armour:
+            parts += self.armour_parts(hc)
         if self.instrument:
             parts += instruments.parts_for(self.instrument, self.j, self.bones)
         if self.branch:
@@ -501,6 +545,34 @@ def make_still():
     print(f'{name}: clips: ' + ', '.join(f'{n} ({f})' for n, f in made))
 
 
+# The golden armour (#304): what the battle plays, and nothing else.
+ARMOUR_CLIPS = ('idle', 'walk', 'run', 'fight', 'lie')
+ARMOUR_EXTRA = {'balin': ('hide',)}   # he kneels by Thorin when it is over
+
+
+def make_armour(did, spec):
+    """One dwarf in golden armour with an axe in the right hand, for the Battle of the Five Armies."""
+    lp.reset_scene()
+    name = f'{did}-armour'
+    d = Dwarf(did, spec, armour=True)
+    d.j = carried.joints(rig.joints_for(HEIGHT, spec['width']), 'R')
+    d.bones = carried.bones(rig.bones_for(None), 'R')
+    steel = gilt('mail_steel', '#dfe4ea')
+    haft = lp.material('axe_wood', '#5a3a24')
+    d.held = carried.war_axe(d.j, haft, steel, d.gold)
+    arm = base.build_armature(name, d.j, d.bones)
+    mesh = d.build()
+    base.bind(mesh, arm)
+    table = rig.clips(HEIGHT, d.j)
+    made = {c: (table[c][0], carried.armed(table[c][1], d.j, d.bones, c)) for c in ARMOUR_CLIPS + ARMOUR_EXTRA.get(did, ())}
+    base.make_clips(arm, made, d.j)
+    tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
+    out = ROOT / 'out' / 'models' / f'{name}.glb'
+    out.parent.mkdir(parents=True, exist_ok=True)
+    base.export_glb(out, [arm, mesh])
+    print(f'{name}: {tris} triangles')
+
+
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     if '--branch' in args:
@@ -510,6 +582,10 @@ def main():
         make_still()
         return
     only = args[args.index('--only') + 1].split(',') if '--only' in args else list(DWARVES)
+    if '--armour' in args:
+        for did in only:
+            make_armour(did, DWARVES[did])
+        return
     holds = args[args.index('--holds') + 1] if '--holds' in args else None   # sword, map, pick, key, push, seize, torch, axe, mail, bow, bier or bear
     for did in only:
         make(did, DWARVES[did], holds)
