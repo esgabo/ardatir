@@ -717,6 +717,23 @@ describe('Thorin\'s farewell, close to', () => {
     }
   });
 
+  // His shins went through its near edge for most of a second, the walk rising evenly to the top (#313).
+  it('lifts him onto the stone, never through its edge', () => {
+    const about = new THREE.Box3(new THREE.Vector3(SEAT.x - 0.8, 0.05, SEAT.z - 0.8), new THREE.Vector3(SEAT.x + 0.8, 0.75, SEAT.z + 0.8));
+    const arrives = track('bilbo').keyframes.find((k) => k.action === 'sit' && k.t > passage('grief'))!.t;
+    const near = shown(1).filter((m) => !under(m, 'cover-tent') && new THREE.Box3().setFromObject(m).intersectsBox(about));
+    const worst: string[] = [];
+    for (const t of during(arrives - 0.015, arrives + 0.004).filter((_, i) => i % 2 === 0)) {
+      const low = body('bilbo', t).filter(({ v }) => v.y < SEAT.top + 0.06 && apart(v, SEAT) < 0.7);
+      const buried = low.filter(({ v }) => {
+        const hit = new THREE.Raycaster(new THREE.Vector3(v.x, 0.75, v.z), new THREE.Vector3(0, -1, 0)).intersectObjects(near, false)[0];
+        return !!hit && hit.point.y > v.y + 0.04;
+      });
+      if (buried.length) worst.push(`t=${t.toFixed(4)}: ${buried.length} vertices of ${[...new Set(buried.map((v) => v.bone))].join(', ')}`);
+    }
+    expect(worst, 'parts inside the stone').toEqual([]);
+  }, 90_000);
+
   /** The grieving model as it sits, in drawn units: its blanket's faces and the rest of him. */
   const wrapped = (f: number) => {
     const model = models.get(GRIEVING)!;

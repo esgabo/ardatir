@@ -292,6 +292,16 @@ describe('a thief in the night, passage by passage', () => {
     expect(gone, 'and gone by the end').toBeLessThanOrEqual(1);
   });
 
+  // He set off most of a second before the words had him climb down (#313).
+  it.each(CLOCKS)('starts for the camp as the rope is told, not before (%s)', (_name, lang, clock) => {
+    const c = clock();
+    const rope = told(c, lang, 'night', lang === 'en' ? 'climbed down' : 'bajó');
+    const goes = first((t) => at('bilbo', t).moving, passage('night'));
+    const late = c.secondsAt(goes) - c.secondsAt(rope);
+    expect(late, `seconds after the rope is told`).toBeGreaterThanOrEqual(-0.1);
+    expect(late, 'and not long after').toBeLessThan(1.5);
+  });
+
   it('keeps every line ahead of what it brings about, on the muted clock and on each take’s', () => {
     const set = first((t) => sunk('sink-arkenstone', t) === 0);
     const pairs: [string, number, number][] = [
