@@ -16,7 +16,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { Army, EventDetail } from '../src/data/types.ts';
 import { EventClock } from '../src/eventClock.ts';
-import { armyHeadings, createArmies, sampleArmy } from '../src/scene/armies.ts';
+import { armyHeadings, sampleArmy } from '../src/scene/armies.ts';
+import { dressedArmies, shapeOf } from './helpers/crowd.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
 import { framingAt, inFrame, onScreen, PHONE_ASPECT, PHONE_CHROME } from '../src/scene/framing.ts';
 import { gradeFor, graded } from '../src/scene/grade.ts';
@@ -127,34 +128,18 @@ const onSlab = (p: { x: number; z: number }) => Math.abs(p.x) < 6.95 && Math.abs
 const height = (id: string) => FIGURE_HEIGHT * scaleOf(id);
 
 /** Where every figure of every army stands at t, as the stage draws them: its size, its crown and the middle of its head. */
-let armiesMade: ReturnType<typeof createArmies> | undefined;
+let armiesMade: ReturnType<typeof dressedArmies> | undefined;
 interface Drawn { army: number; k: number; x: number; z: number; radius: number; top: number; head: THREE.Vector3; headR: number; bodyR: number }
 function crowdsAt(t: number): Drawn[] {
   const seed = [...scene.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;
   const factions = new Map(built.index.factions.map((f) => [f.id, f]));
-  armiesMade ??= createArmies(scene.armies!, factions, tile, seed, { banners: false });
+  armiesMade ??= dressedArmies(scene.armies!, factions, tile, seed, { banners: false });
   armiesMade.update(t, 0);
-  const out: Drawn[] = [];
-  const meshes = armiesMade.group.children as THREE.InstancedMesh[];
-  let m = 0;
-  const matrix = new THREE.Matrix4(), p = new THREE.Vector3(), s = new THREE.Vector3();
-  scene.armies!.forEach((a, n) => {
-    const body = meshes[m], face = meshes[m + 1];
-    m += a.unarmed ? 2 : 3;
-    for (const mesh of [body, face]) if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-    // The spear is not the man: how tall they stand is the body and the head.
-    const tall = Math.max(body.geometry.boundingBox!.max.y, face.geometry.boundingBox!.max.y);
-    for (let k = 0; k < body.count; k++) {
-      body.getMatrixAt(k, matrix);
-      matrix.decompose(p, new THREE.Quaternion(), s);
-      if (s.x <= 0) continue;
-      const head = face.geometry.boundingBox!.getCenter(new THREE.Vector3()).applyMatrix4(matrix);
-      const radius = 0.09 * (a.unarmed ? 1.82 : 1.1) * s.x;
-      // A guest's hood is wider than the face in it, and a cloak's hem than the shoulders.
-      out.push({ army: n, k, x: p.x, z: p.z, radius, top: tall * s.y, head, headR: (a.unarmed ? 0.105 : 0.1) * s.x, bodyR: a.unarmed ? radius * 0.85 : radius });
-    }
-  });
-  return out;
+  // A guest's cloak hem is wider than their shoulders.
+  return scene.armies!.flatMap((_, n) => armiesMade!.figures(n).flatMap((f, k) => {
+    const s = shapeOf(f);
+    return s ? [{ army: n, k, x: s.x, z: s.z, radius: s.radius, top: s.top, head: s.head, headR: s.headR, bodyR: scene.armies![n]!.unarmed ? s.radius * 0.85 : s.radius }] : [];
+  }));
 }
 
 describe('the ruin, as the death of Smaug left it', () => {

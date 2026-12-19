@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { EventDetail } from '../src/data/types.ts';
-import { createArmies } from '../src/scene/armies.ts';
+import { dressedArmies, shapeOf } from './helpers/crowd.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
 import { framingAt, onScreen, PHONE_ASPECT, PHONE_CHROME } from '../src/scene/framing.ts';
 import { gradeFor, graded } from '../src/scene/grade.ts';
@@ -120,26 +120,14 @@ const where = (id: string, t: number, p: { x: number; z: number }) => `${id} at 
 function crowdsAt(t: number): { army: number; x: number; y: number; z: number; radius: number }[] {
   const seed = [...scene.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;
   const factions = new Map(built.index.factions.map((f) => [f.id, f]));
-  armiesMade ??= createArmies(scene.armies!, factions, tile, seed, { banners: false });
+  armiesMade ??= dressedArmies(scene.armies!, factions, tile, seed, { banners: false });
   armiesMade.update(t, 0);
-  const out: { army: number; x: number; y: number; z: number; radius: number }[] = [];
-  // An army's meshes come in order: bodies first, then heads (and spears, if it bears them).
-  const meshes = armiesMade.group.children as THREE.InstancedMesh[];
-  let m = 0;
-  const matrix = new THREE.Matrix4(), p = new THREE.Vector3(), s = new THREE.Vector3();
-  scene.armies!.forEach((a, n) => {
-    const body = meshes[m];
-    m += a.unarmed ? 2 : 3;
-    for (let k = 0; k < body.count; k++) {
-      body.getMatrixAt(k, matrix);
-      matrix.decompose(p, new THREE.Quaternion(), s);
-      // A man's girth, at the widest (a guest's shoulders), at the figure's size.
-      if (s.x > 0) out.push({ army: n, x: p.x, y: p.y, z: p.z, radius: 0.09 * (a.unarmed ? 1.82 : 1.1) * s.x });
-    }
-  });
-  return out;
+  return scene.armies!.flatMap((_, n) => armiesMade!.figures(n).flatMap((f) => {
+    const s = shapeOf(f);
+    return s ? [{ army: n, x: s.x, y: s.y, z: s.z, radius: s.radius }] : [];
+  }));
 }
-let armiesMade: ReturnType<typeof createArmies> | undefined;
+let armiesMade: ReturnType<typeof dressedArmies> | undefined;
 
 describe('the order of the scene', () => {
   it('barrels: the thirteen are barrels, upright on the shingle, and Bilbo is not', () => {

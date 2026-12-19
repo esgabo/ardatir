@@ -11,7 +11,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { LANGS, type Army, type EventDetail, type Lang, type Track } from '../src/data/types.ts';
 import { captionCut, EventClock } from '../src/eventClock.ts';
-import { armyHeadings, createArmies, sampleArmy } from '../src/scene/armies.ts';
+import { armyHeadings, sampleArmy } from '../src/scene/armies.ts';
+import { dressedArmies, everyone, partCorners, placed, solids } from './helpers/crowd.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
 import { framingAt, HALF_HEIGHT, PHONE_ASPECT, zoomForShot } from '../src/scene/framing.ts';
 import { gradeFor, graded } from '../src/scene/grade.ts';
@@ -158,23 +159,19 @@ function body(id: string, t: number) {
   }));
 }
 
-/** Every army figure at t, where the stage stands (or lays) it, and the meshes that draw them. */
+/** Every army figure at t, where the stage stands (or lays) it, and the figures that are drawn. */
 function hosts() {
   const seed = [...scene.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;
   const factions = new Map(built.index.factions.map((f) => [f.id, f]));
-  const made = createArmies(armies(), factions, tile, seed, { banners: false });
-  const meshes = made.group.children as THREE.InstancedMesh[];
+  const made = dressedArmies(armies(), factions, tile, seed, { banners: false });
   return {
-    group: made.group,
+    made,
+    /** The figures of army `n` as solid shapes, as last posed. */
+    solids: (n?: number) => solids(n === undefined ? everyone(made, armies().length) : made.figures(n)),
     at(t: number) {
       made.update(t, 0);
-      made.group.updateMatrixWorld(true);
-      for (const m of meshes) m.computeBoundingSphere();
-      const matrix = new THREE.Matrix4(), p = new THREE.Vector3(), s = new THREE.Vector3(), q = new THREE.Quaternion();
       return armies().map((_, army) => {
-        const bodyMesh = meshes[army * 2]!;
-        bodyMesh.getMatrixAt(0, matrix);
-        matrix.decompose(p, q, s);
+        const { position: p, scale: s } = placed(made.figures(army)[0]);
         return { army, shown: s.x > 0, x: p.x, y: p.y, z: p.z };
       });
     },
@@ -249,12 +246,12 @@ describe('Thorin\'s farewell, passage by passage', () => {
   it('keeps the carried hobbit in sight, not behind the man who carries him', () => {
     const made = hosts();
     const index = armies().indexOf(bearer());
-    const man = [made.group.children[index * 2]!, made.group.children[index * 2 + 1]!] as THREE.InstancedMesh[];
     const up = first((t) => at('bilbo', t).action === 'sit' && poseHeight(at('bilbo', t), ground) > 0.4, passage('camp'));
     const down = first((t) => at('bilbo', t).action !== 'sit', up);
     const ray = new THREE.Raycaster();
     for (let t = up; t < down - 0.005; t += 0.005) {
       made.at(t);
+      const man = made.solids(index);
       const seen = body('bilbo', t).filter((v) => v.bone !== 'thigh.L' && v.bone !== 'thigh.R' && v.bone !== 'shin.L' && v.bone !== 'shin.R');
       expect(seen.length).toBeGreaterThan(50);
       const sample = seen.filter((_, i) => i % 9 === 0);
@@ -559,7 +556,7 @@ describe('Thorin\'s farewell, seen', () => {
       geo.setIndex(index);
       return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
     });
-    const before = [...shown(t), ...others, made.group];
+    const before = [...shown(t), ...others, ...made.solids()];
     const hidden = face(id, t).points.filter((v) => new THREE.Raycaster(v.clone().addScaledVector(TO_CAMERA, 0.12), TO_CAMERA, 0, 40)
       .intersectObjects(before, true).length > 0);
     expect(hidden.length, `${id}'s face at ${t}`).toBeLessThanOrEqual(1);
@@ -645,11 +642,11 @@ describe('Thorin\'s farewell, close to', () => {
   it('has the man under him the whole ride', () => {
     const made = hosts();
     const index = armies().indexOf(bearer());
-    const man = [made.group.children[index * 2]!, made.group.children[index * 2 + 1]!] as THREE.InstancedMesh[];
     const { up, down } = ride();
     const ray = new THREE.Raycaster();
     for (let t = up; t < down; t += 0.002) {
       made.at(t);
+      const man = made.solids(index);
       const p = at('bilbo', t), h = headingAt(track('bilbo'), t, scene.durationSeconds), c = Math.cos(h), s = Math.sin(h);
       const seat = poseHeight(p, ground) + sitY(0, 'hobbit', 1) * -1;
       let held = 0;
@@ -814,18 +811,16 @@ describe('Thorin\'s farewell, close to', () => {
     made.at(0);
     const ray = new THREE.Raycaster();
     for (const a of wounded()) {
-      const i = armies().indexOf(a);
-      const [bodyMesh, headMesh] = [made.group.children[i * 2], made.group.children[i * 2 + 1]] as THREE.InstancedMesh[];
-      const matrix = new THREE.Matrix4();
-      headMesh!.getMatrixAt(0, matrix);
-      const at3 = headMesh!.geometry.getAttribute('position');
-      const points = Array.from({ length: at3.count }, (_, k) => new THREE.Vector3().fromBufferAttribute(at3, k));
-      const centre = new THREE.Box3().setFromPoints(points).getCenter(new THREE.Vector3()).applyMatrix4(matrix);
-      const facing = points.map((p) => p.applyMatrix4(matrix)).filter((p) => p.clone().sub(centre).dot(TO_CAMERA) > 0);
+      const [figure] = made.made.figures(armies().indexOf(a));
+      const points = partCorners(figure, 'head');
+      const centre = new THREE.Box3().setFromPoints(points).getCenter(new THREE.Vector3());
+      const facing = points.filter((p) => p.clone().sub(centre).dot(TO_CAMERA) > 0);
       expect(facing.length).toBeGreaterThan(6);
+      const others = [...made.solids(), ...shown(0)];
       const clear = facing.filter((p) => {
-        ray.set(p, TO_CAMERA);
-        return ray.intersectObjects([bodyMesh!, ...shown(0)], false).length === 0;
+        // from just off the head, so it does not count itself
+        ray.set(p.clone().addScaledVector(TO_CAMERA, 0.06), TO_CAMERA);
+        return ray.intersectObjects(others, false).length === 0;
       });
       expect(clear.length / facing.length, `${a.faction}'s face`).toBeGreaterThan(0.6);
     }

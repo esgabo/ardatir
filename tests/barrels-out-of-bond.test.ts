@@ -12,6 +12,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { EventDetail, Track } from '../src/data/types.ts';
 import { createArmies } from '../src/scene/armies.ts';
+import { dressedArmies, partCorners } from './helpers/crowd.ts';
 import { framingAt, inFrame, onScreen, PHONE_ASPECT, PHONE_CHROME } from '../src/scene/framing.ts';
 import { gradeFor, graded } from '../src/scene/grade.ts';
 import { heightField } from '../src/scene/ground.ts';
@@ -573,18 +574,17 @@ describe('nobody goes through an elf, or through anybody (#426, the review of PR
 
   beforeAll(async () => {
     const seed = [...scene.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;       // dioramaStage.ts
-    const made = createArmies(scene.armies!, new Map(built.index.factions.map((f) => [f.id, f])), new THREE.Group(), seed, { banners: false });
-    // An army is its bodies, its heads and, armed, its spears; only the bodies take the faction's colour per figure.
-    const bodies = made.group.children.filter((m): m is THREE.InstancedMesh => (m as THREE.InstancedMesh).instanceColor != null);
-    expect(bodies).toHaveLength(ELVES.length);
-    const m4 = new THREE.Matrix4(), v = new THREE.Vector3();
+    const made = dressedArmies(scene.armies!, new Map(built.index.factions.map((f) => [f.id, f])), new THREE.Group(), seed, { banners: false });
+    // Each elf is an army of one; a spear is not the elf.
+    const lone = scene.armies!.map((_, i) => made.figures(i)[0]!);
+    expect(lone).toHaveLength(ELVES.length);
     elvesAt = (t) => {
       made.update(t, 0);
-      return bodies.flatMap((mesh, i) => {
-        mesh.getMatrixAt(0, m4);
-        if (m4.elements[0] === 0 && m4.elements[2] === 0) return [];                     // off the tile: not drawn
-        const at = mesh.geometry.getAttribute('position');
-        return [{ name: ELVES[i], shape: hull(Array.from({ length: at.count }, (_, k): Point => { v.fromBufferAttribute(at, k).applyMatrix4(m4); return [v.x, v.z]; })) }];
+      return lone.flatMap((f, i) => {
+        // The body and the upper arms: a walker's feet and swinging hands pass by another's.
+        const corners = f.mesh.userData.crowd === 'sleeper' ? f.corners() : partCorners(f, 'root', 'spine', 'head', 'arm-l', 'arm-r');
+        if (!corners.length) return [];                                                    // off the tile: not drawn
+        return [{ name: ELVES[i], shape: hull(corners.map((v): Point => [v.x, v.z])) }];
       });
     };
     for (const tr of scene.tracks) {

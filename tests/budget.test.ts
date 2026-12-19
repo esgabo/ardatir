@@ -25,6 +25,7 @@ const MANIFEST = {
   'src/scene/cosmosTrees.ts': { file: 'assets/trees.js', name: 'cosmosTrees', imports: ['_three.js', '_lands.js', 'src/scene/cosmos.ts'] },
   '_lands.js': { file: 'assets/lands.js', name: 'cosmosLands' },
   'src/scene/dioramaStage.ts': { file: 'assets/diorama.js', name: 'dioramaStage', imports: ['_three.js', '_util.js', 'index.html'] },
+  'src/scene/armies.ts': { file: 'assets/armies.js', name: 'armies', imports: ['_three.js', '_util.js'] },
   'src/scene/models.ts': { file: 'assets/models.js', name: 'models', imports: ['_three.js'] },
   'src/scene/sets.ts': { file: 'assets/sets.js', name: 'sets', imports: ['src/scene/models.ts'] },
   'src/scene/worldStage.ts': { file: 'assets/world.js', name: 'worldStage', imports: ['_three.js', '_util.js'] },
@@ -39,7 +40,7 @@ function dist(extra: Record<string, string | Uint8Array> = {}): string {
   const files: Record<string, string | Uint8Array> = {
     '.vite/manifest.json': JSON.stringify(MANIFEST),
     'index.html': `<link rel="preconnect" href="https://fonts.googleapis.com" /><link href="${FONTS}" rel="stylesheet" />${text('html')}`,
-    ...Object.fromEntries(['index', 'three', 'shared', 'util', 'cosmos', 'diorama', 'models', 'sets', 'world', 'kin', 'trees', 'lands'].map((f) => [`assets/${f}.js`, text(f)])),
+    ...Object.fromEntries(['index', 'three', 'shared', 'util', 'cosmos', 'diorama', 'models', 'sets', 'world', 'kin', 'trees', 'lands', 'armies'].map((f) => [`assets/${f}.js`, text(f)])),
     'assets/index.css': text('css'),
     'data/index.json': JSON.stringify({ events: [{ id: 'unstaged' }, { id: 'mutton', stage: 'diorama' }, { id: 'music', stage: 'cosmos' }], pad: text('index') }),
     'data/maps/small.json': '{}',
@@ -49,7 +50,7 @@ function dist(extra: Record<string, string | Uint8Array> = {}): string {
     'data/models/troll.glb': 't'.repeat(2000),
     'data/audio/party/en.mp3': 'a'.repeat(9000),
     'data/events/party.json': JSON.stringify({ id: 'party', stage: 'diorama', payload: [model('kit', 4000), model('bilbo', 3000), { src: 'data/audio/party/en.mp3', bytes: 9000, kind: 'recording' }] }),
-    'data/events/mutton.json': JSON.stringify({ id: 'mutton', stage: 'diorama', payload: [model('bilbo', 3000), model('troll', 2000)] }),
+    'data/events/mutton.json': JSON.stringify({ id: 'mutton', stage: 'diorama', armies: [{ faction: 'goblins' }], payload: [model('bilbo', 3000), model('troll', 2000)] }),
     'data/events/music.json': JSON.stringify({ id: 'music', stage: 'cosmos', durationSeconds: 60, audioFiles: { en: { src: 'data/audio/music/en.mp3' }, es: { src: 'data/audio/music/es.mp3' } }, payload: [{ src: 'data/audio/music/en.mp3', bytes: 5000, kind: 'recording' }, { src: 'data/audio/music/es.mp3', bytes: 7000, kind: 'recording' }] }),
     'data/audio/music/en.mp3': 'e'.repeat(5000),
     'data/audio/music/es.mp3': 's'.repeat(7000),
@@ -98,6 +99,12 @@ describe('download budgets', () => {
     for (const id of ['party', 'mutton']) {
       expect(item(d, id).files).toContainEqual({ path: 'data/models/bilbo.glb', bytes: 3000 });
     }
+  });
+
+  it('counts the crowd code for an event with armies, and for no other', () => {
+    const d = dist();
+    expect(paths(item(d, 'mutton'))).toContain('assets/armies.js');
+    expect(paths(item(d, 'party'))).not.toContain('assets/armies.js');
   });
 
   it('asks no diorama chunk of a cosmos event', () => {

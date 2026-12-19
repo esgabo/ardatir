@@ -16,7 +16,8 @@ import { buildContent } from '../scripts/content/build.ts';
 import { passageHash, passageText, type Passage } from '../scripts/narration/text.ts';
 import { LANGS, type Army, type EventDetail, type Lang, type Track } from '../src/data/types.ts';
 import { EventClock } from '../src/eventClock.ts';
-import { armyHeadings, createArmies, sampleArmy } from '../src/scene/armies.ts';
+import { armyHeadings, sampleArmy } from '../src/scene/armies.ts';
+import { dressedArmies, everyone, placed } from './helpers/crowd.ts';
 import { framingAt, HALF_HEIGHT, zoomForShot } from '../src/scene/framing.ts';
 import { heightField } from '../src/scene/ground.ts';
 import { kitAt } from '../src/scene/kitState.ts';
@@ -248,20 +249,11 @@ describe('the parley at the Gate, passage by passage', () => {
   function crowdFigures() {
     const seed = [...scene.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;
     const factions = new Map(built.index.factions.map((f) => [f.id, f]));
-    const made = createArmies(scene.armies!, factions, tile, seed, { banners: false });
-    // one mesh of bodies per army, first of its own meshes
-    const bodies: THREE.InstancedMesh[] = [];
-    let next = 0;
-    for (const a of scene.armies!) {
-      bodies.push(made.group.children[next] as THREE.InstancedMesh);
-      next += createArmies([a], factions, tile, seed, { banners: false }).group.children.length;
-    }
-    const matrix = new THREE.Matrix4(), p = new THREE.Vector3(), s = new THREE.Vector3(), q = new THREE.Quaternion();
+    const made = dressedArmies(scene.armies!, factions, tile, seed, { banners: false });
     return (t: number) => {
       made.update(t, 0);
-      return bodies.flatMap((mesh, army) => Array.from({ length: mesh.count }, (_, k) => {
-        mesh.getMatrixAt(k, matrix);
-        matrix.decompose(p, q, s);
+      return scene.armies!.flatMap((_, army) => made.figures(army).map((f, k) => {
+        const { position: p, scale: s } = placed(f);
         return { army, k, x: p.x, y: p.y, z: p.z, seen: s.x > 0 && Math.max(Math.abs(p.x), Math.abs(p.z)) < 7 };
       }).filter((f) => f.seen));
     };
@@ -304,21 +296,17 @@ describe('the parley at the Gate, passage by passage', () => {
   it('keeps every host out of the river', () => {
     const seed = [...scene.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;
     const factions = new Map(built.index.factions.map((f) => [f.id, f]));
-    const made = createArmies(scene.armies!, factions, tile, seed, { banners: false });
-    const matrix = new THREE.Matrix4(), p = new THREE.Vector3(), s = new THREE.Vector3(), q = new THREE.Quaternion();
+    const made = dressedArmies(scene.armies!, factions, tile, seed, { banners: false });
     const wet = new Set<string>();
     for (const t of during(0, 1).filter((_, i) => i % 8 === 0)) {
       made.update(t, 0);
-      for (const mesh of made.group.children as THREE.InstancedMesh[]) {
-        for (let k = 0; k < mesh.count; k++) {
-          mesh.getMatrixAt(k, matrix);
-          matrix.decompose(p, q, s);
-          if (s.x <= 0) continue;
-          for (let i = 1; i < RIVER.length; i++) {
-            const [ax, az] = RIVER[i - 1], [bx, bz] = RIVER[i];
-            const u = Math.min(1, Math.max(0, ((p.x - ax) * (bx - ax) + (p.z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)));
-            if (Math.hypot(p.x - ax - (bx - ax) * u, p.z - az - (bz - az) * u) < 0.4) wet.add(`(${p.x.toFixed(1)}, ${p.z.toFixed(1)}) at ${t.toFixed(3)}`);
-          }
+      for (const f of everyone(made, scene.armies!.length)) {
+        const { position: p, scale: s } = placed(f);
+        if (s.x <= 0) continue;
+        for (let i = 1; i < RIVER.length; i++) {
+          const [ax, az] = RIVER[i - 1], [bx, bz] = RIVER[i];
+          const u = Math.min(1, Math.max(0, ((p.x - ax) * (bx - ax) + (p.z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)));
+          if (Math.hypot(p.x - ax - (bx - ax) * u, p.z - az - (bz - az) * u) < 0.4) wet.add(`(${p.x.toFixed(1)}, ${p.z.toFixed(1)}) at ${t.toFixed(3)}`);
         }
       }
     }
@@ -504,20 +492,16 @@ describe('the parley at the Gate, seen', () => {
 
   it.each(desks)('keeps Dáin’s host above the caption, sidebar %s', (_name, sidebar) => {
     const factions = new Map(built.index.factions.map((f) => [f.id, f]));
-    const made = createArmies([dwarfHost()], factions, tile, 0, { banners: false });
-    const matrix = new THREE.Matrix4(), p = new THREE.Vector3(), s = new THREE.Vector3(), q = new THREE.Quaternion();
+    const made = dressedArmies([dwarfHost()], factions, tile, 0, { banners: false });
     for (const t of [0.93, 0.97, 1]) {
       made.update(t, 0);
       const screen = onDesk(t, sidebar);
       let low = 0, left = 1280, right = 0;
-      for (const mesh of made.group.children as THREE.InstancedMesh[]) {
-        for (let k = 0; k < mesh.count; k++) {
-          mesh.getMatrixAt(k, matrix);
-          matrix.decompose(p, q, s);
-          if (s.x <= 0) continue;
-          const at_ = screen(p.x, ground(p.x, p.z), p.z);
-          low = Math.max(low, at_.y); left = Math.min(left, at_.x); right = Math.max(right, at_.x);
-        }
+      for (const f of made.figures(0)) {
+        const { position: p, scale: s } = placed(f);
+        if (s.x <= 0) continue;
+        const at_ = screen(p.x, ground(p.x, p.z), p.z);
+        low = Math.max(low, at_.y); left = Math.min(left, at_.x); right = Math.max(right, at_.x);
       }
       expect(low, `the lowest feet at ${t}`).toBeLessThan(CAPTION_TOP);
       expect(left, `past the sidebar at ${t}`).toBeGreaterThan(sidebar);

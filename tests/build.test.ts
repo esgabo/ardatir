@@ -133,6 +133,8 @@ const animatedBut = (...changes: Change[]) => [...ANIMATED, ...changes];
 const without = (text: string): Change => ({ file: STAGING, replace: [text, ''] });
 /** A second model for Bilbo from half way, with only the clips named. */
 const STONE = 'characters/stone/stone.glb';
+/** The people of every crowd (#479): the fixture's party has one, so it is downloaded with it. */
+const CROWD = 'props/crowd/crowd.glb';
 const turnsToStone = (...clips: string[]): Change[] => [
   { file: `../assets/${STONE}`, write: glb({ scenes: [{}], animations: clips.map((name) => ({ name })), extensionsUsed: ['EXT_meshopt_compression'] }) },
   { file: STAGING, replace: ['  - characterId: bilbo\n', `  - characterId: bilbo\n    becomes: { t: 0.5, model: ${STONE} }\n`] },
@@ -675,7 +677,7 @@ describe('the valid fixture', () => {
     const d = ok.details.find((x) => x.id === 'the-party')!;
     expect(d.tracks.find((t) => t.characterId === 'gandalf')!.model).toBe('');
     // His own model is not downloaded for an event that doesn't draw it.
-    expect(d.payload.filter((f) => f.kind === 'model')).toEqual([]);
+    expect(d.payload.filter((f) => f.kind === 'model').map((f) => f.src)).toEqual([`data/models/${CROWD}`]);
   });
 
   it('reads a track\'s second model, the one it becomes partway through', () => {
@@ -787,6 +789,7 @@ describe('the valid fixture', () => {
       { src: `data/models/${STONE}`, bytes: stoneGlb.length, kind: 'model' },
       { src: `data/models/${TEST_MODEL}`, bytes: fs.statSync(path.join(ASSETS, TEST_MODEL)).size, kind: 'model' },
       { src: `data/models/${TEST_KIT}`, bytes: kitGlb.length, kind: 'set' },
+      { src: `data/models/${CROWD}`, bytes: fs.statSync(path.join(ASSETS, CROWD)).size, kind: 'model' },
     ].sort(bySrc));
   });
 
@@ -800,7 +803,7 @@ describe('the valid fixture', () => {
     ]);
     expect(ok.errors).toEqual([]);
     const models = ok.details.find((x) => x.id === 'the-party')!.payload.filter((p) => p.kind === 'model').map((p) => p.src);
-    expect(models.sort()).toEqual([`data/models/${OWN}`, `data/models/${STONE}`, `data/models/${TEST_MODEL}`].sort());
+    expect(models.sort()).toEqual([`data/models/${OWN}`, `data/models/${STONE}`, `data/models/${TEST_MODEL}`, `data/models/${CROWD}`].sort());
   });
 
   it('lists a model two figures share once, and not the usual model a track replaces', () => {
@@ -810,12 +813,12 @@ describe('the valid fixture', () => {
       { file: STAGING, replace: ['  - characterId: bilbo\n', `  - characterId: bilbo\n    model: ${TEST_MODEL}\n`] },
     ]);
     expect(ok.errors).toEqual([]);
-    expect(ok.details.find((x) => x.id === 'the-party')!.payload.map((f) => f.src)).toEqual([`data/models/${TEST_MODEL}`]);
+    expect(ok.details.find((x) => x.id === 'the-party')!.payload.map((f) => f.src).sort()).toEqual([`data/models/${TEST_MODEL}`, `data/models/${CROWD}`].sort());
     const replaced = buildWith([
       { file: `../assets/${OWN}`, write: glb({ scenes: [{}], extensionsUsed: ['EXT_meshopt_compression'] }) },
       { file: STAGING, replace: ['  - characterId: gandalf\n', `  - characterId: gandalf\n    model: ${OWN}\n`] },
     ]);
-    expect(replaced.details.find((x) => x.id === 'the-party')!.payload.map((f) => f.src)).toEqual([`data/models/${OWN}`]);
+    expect(replaced.details.find((x) => x.id === 'the-party')!.payload.map((f) => f.src).sort()).toEqual([`data/models/${OWN}`, `data/models/${CROWD}`].sort());
   });
 
   it('a recording is in the payload as `recording`', () => {
@@ -983,6 +986,8 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'only one side', changes: [{ file: `${PARTY}/event.yaml`, replace: ['sides: [ [ bagginses ], [ sackville-bagginses ] ]', 'sides: [ [ bagginses, sackville-bagginses ] ]'] }], error: 'sides: a list of at least two sides' },
   { name: 'army of a faction not on a battle\'s sides', changes: [{ file: 'factions/proudfoots.yaml', write: PROUDFOOTS }, { file: `${PARTY}/staging.yaml`, replace: ['faction: bagginses', 'faction: proudfoots'] }], error: 'armies[0]: "proudfoots" is not on the event\'s sides' },
   { name: 'army of an unknown faction outside a battle', changes: [{ file: `${PARTY}/event.yaml`, replace: ['sides: [ [ bagginses ], [ sackville-bagginses ] ]', ''] }, { file: `${PARTY}/staging.yaml`, replace: ['faction: bagginses', 'faction: proudfoots'] }], error: 'armies[0]: unknown faction "proudfoots"' },
+  { name: 'army with a weapon there is none of', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: small\n    weapon: sword'] }], error: 'armies[0].weapon: bow or axe' },
+  { name: 'gathering that is armed with a bow', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: small\n    unarmed: true\n    weapon: bow'] }], error: 'armies[0].weapon: an `unarmed` gathering carries nothing' },
   { name: 'army whose unarmed is not true or false', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: small\n    unarmed: 3'] }], error: 'armies[0].unarmed: true or false' },
   { name: 'army whose abreast is not a whole number of at least one', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: small\n    abreast: 1.5'] }], error: 'armies[0].abreast: a whole number from 1 to 12' },
   { name: 'army whose abreast is none', changes: [{ file: `${PARTY}/staging.yaml`, replace: ['size: small', 'size: small\n    abreast: 0'] }], error: 'armies[0].abreast: a whole number from 1 to 12' },
@@ -1789,6 +1794,24 @@ describe('broken content', () => {
     expect(armies('\n    unarmed: true')[0].unarmed).toBe(true);
     expect(armies('\n    unarmed: false')[0]).not.toHaveProperty('unarmed');
     expect(armies('')[0]).not.toHaveProperty('unarmed');
+  });
+
+  it('carries what a crowd bears in place of spears (#479)', () => {
+    const armies = (add: string) => buildWith([{ file: `${PARTY}/staging.yaml`, replace: ['size: small', `size: small${add}`] }])
+      .details.find((d) => d.id === 'the-party')!.armies!;
+    expect(armies('\n    weapon: bow')[0].weapon).toBe('bow');
+    expect(armies('\n    weapon: axe')[0].weapon).toBe('axe');
+    expect(armies('')[0]).not.toHaveProperty('weapon');
+  });
+
+  it('has an event with people in its crowds download them, and one of creatures not (#479)', () => {
+    const party = (changes: Parameters<typeof buildWith>[0]) => buildWith(changes).details.find((d) => d.id === 'the-party')!;
+    const people = party([]);
+    expect(people.crowd).toBe(`data/models/${CROWD}`);
+    expect(people.payload.map((f) => f.src)).toContain(`data/models/${CROWD}`);
+    const wolves = party([{ file: 'factions/bagginses.yaml', replace: ['kind: hobbit', 'kind: wolf'] }]);
+    expect(wolves.crowd).toBeUndefined();
+    expect(wolves.payload.map((f) => f.src)).not.toContain(`data/models/${CROWD}`);
   });
 
   it('carries how many abreast an army stands in (#293)', () => {

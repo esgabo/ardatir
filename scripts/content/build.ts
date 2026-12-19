@@ -31,6 +31,7 @@ import { readBeasts } from './beasts.ts';
 import { readGeographies } from './maps.ts';
 import { checkSources, coverNames, partNames, readModel } from './models.ts';
 import { eventPayload } from './payload.ts';
+import { CROWD_FILE, crowdBody, isModelled } from '../../src/data/crowd.ts';
 
 export interface BuildResult {
   index: ContentIndex;
@@ -924,7 +925,11 @@ export function buildContent(contentDir: string): BuildResult {
     }
     if (crowded.length > 5) R.warn(sf, `and ${crowded.length - 5} more pairs of figures overlapping`);
 
-    const armies = readArmies(FC, sf, s.armies, r.summary, factionIds, new Map(factions.map((x) => [x.id, x.kind])));
+    const kindOf = new Map(factions.map((x) => [x.id, x.kind]));
+    const armies = readArmies(FC, sf, s.armies, r.summary, factionIds, kindOf);
+    // People in a crowd are drawn from one model, which the event then downloads.
+    const crowd = armies?.some((a) => isModelled(crowdBody(kindOf.get(a.faction))))
+      ? readModel(R, sf, CROWD_FILE, 'armies', assetsDir, copies, 'props') : undefined;
 
     // The place built for this event (a kit), and how its light changes from t = 0 to 1.
     const set = s.set === undefined ? undefined : readModel(R, sf, s.set, 'set', assetsDir, copies, 'kits');
@@ -1060,7 +1065,7 @@ export function buildContent(contentDir: string): BuildResult {
     r.summary.audio.push(...rec.langs);
 
     r.summary.stage = stage;
-    const detail: EventDetail = { ...r.summary, stage, durationSeconds: Number(s.duration), narration, beats, tracks, ...beasts ? { beasts } : {}, ...armies ? { armies } : {}, ...set ? { set } : {}, ...light?.length ? { light } : {}, ...grade ? { grade } : {}, ...scape ? { scape } : {}, ...camera?.length ? { camera } : {}, ...reveal?.length ? { reveal } : {}, ...kit?.length ? { kit } : {}, ...sound?.length ? { sound } : {}, audioFiles, payload: [] };
+    const detail: EventDetail = { ...r.summary, stage, durationSeconds: Number(s.duration), narration, beats, tracks, ...beasts ? { beasts } : {}, ...armies ? { armies } : {}, ...crowd ? { crowd } : {}, ...set ? { set } : {}, ...light?.length ? { light } : {}, ...grade ? { grade } : {}, ...scape ? { scape } : {}, ...camera?.length ? { camera } : {}, ...reveal?.length ? { reveal } : {}, ...kit?.length ? { kit } : {}, ...sound?.length ? { sound } : {}, audioFiles, payload: [] };
     // Every URL in it was put on `copies` by the reader that returned it.
     detail.payload = eventPayload(detail, (c) => characters.find((x) => x.id === c)?.model, (src) => fs.statSync(copies.find((c) => c.to === src)!.from).size);
     if (r.summary.status === 'animated') {

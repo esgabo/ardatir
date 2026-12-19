@@ -629,8 +629,10 @@ export interface ArmyKeyframe {
 export interface Army {
   faction: string;
   size: ArmySize;
-  /** A gathering rather than a host (guests, townsfolk): no spears, and bare heads for helms. */
+  /** A gathering rather than a host (guests, townsfolk): no spears, and no helms. */
   unarmed?: boolean;
+  /** What soldiers carry instead of their usual spear (or, for dwarves, mattock): archers, axemen. */
+  weapon?: 'bow' | 'axe';
   /** Foot soldiers in ranks this many across (a file, to go where a block would not fit); default a block wider than deep. */
   abreast?: number;
   /** How much bigger its figures are drawn, and stand apart (0.5–3; default 1): a town's people as tall as its named men. */
@@ -856,6 +858,8 @@ export interface EventDetail extends EventSummary {
   tracks: Track[];
   /** A battle's armies, or another event's crowds (staging.yaml `armies`), when it has any. */
   armies?: Army[];
+  /** The crowd figures' model (a URL), when an army is of people (src/data/crowd.ts). */
+  crowd?: string;
   beasts?: Beast[];
   /** The place built for this event (staging.yaml `set`: a kit model's URL), instead of the generic tile. */
   set?: string;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Character, EventDetail, Faction, Lang } from '../data/types';
-import { createArmies } from './armies';
+import type { Armies } from './armies';
 import { turnTo } from './attitude';
 import { createBeasts } from './beastFigures';
 import { t as ui, tr, type UiKey } from '../i18n';
@@ -88,10 +88,9 @@ export function createDioramaStage(
   scene.add(diorama);
   let set: SetInstance | undefined;
 
-  // Armies and crowds: blocks of small figures in their factions' colours (named characters keep
-  // their tracks). Only a battle's fly banners.
-  const armies = event.armies?.length ? createArmies(event.armies, factions, diorama, seed, { banners: !!event.sides, seconds: event.durationSeconds }) : undefined;
-  if (armies) scene.add(armies.group);
+  // Armies and crowds: small figures in their factions' colours (named characters keep their
+  // tracks), in a chunk of their own that only an event with some downloads (below).
+  let armies: Armies | undefined;
 
   // Ponies and horses (staging `beasts`).
   const beasts = event.beasts?.length ? createBeasts(event.beasts, import.meta.env.BASE_URL) : undefined;
@@ -172,6 +171,24 @@ export function createDioramaStage(
   for (const [src, loaded] of beasts?.loads ?? []) {
     pending.push(loaded);
     loads.set(src, loaded);
+  }
+  if (event.armies?.length) {
+    // Only a battle flies banners. Creatures are drawn as soon as the code is here, people once
+    // their file is too.
+    const code = import('./armies').then((A) => {
+      if (disposed) return;
+      armies = A.createArmies(event.armies!, factions, diorama, seed, { banners: !!event.sides, seconds: event.durationSeconds });
+      scene.add(armies.group);
+    }).catch((e) => console.warn('the crowd code did not load; the crowds are not drawn', e));
+    pending.push(code);
+    if (event.crowd) {
+      const url = import.meta.env.BASE_URL + event.crowd;
+      const loaded = Promise.all([import('./models'), import('./crowd'), code])
+        .then(async ([M, C]) => { const root = await M.loadScene(url); if (!disposed) armies?.dress(C.parseCrowd(root)); })
+        .catch((e) => { console.warn(`the crowd figures (${url}) did not load; the crowds are not drawn`, e); });
+      pending.push(loaded);
+      loads.set(event.crowd, whenSettled([loaded]));
+    }
   }
   if (event.set) {
     const url = import.meta.env.BASE_URL + event.set;

@@ -136,6 +136,8 @@ export function measure(dist: string, Player: typeof Narration = Narration): Mea
   for (const k of animations) items.push(download(manifest[k].name ?? k, 'cosmosAnimation', added([k])));
 
   const diorama = beyondFirst('dioramaStage', 'models', 'sets');
+  // The crowds' code (scene/dioramaStage.ts loads it only for an event with `armies`).
+  const crowds = beyondFirst('armies');
   const recordings: Download[] = [];
   const recording = (of: string, src: string) =>
     recordings.push(download(`${of} (${path.basename(src, path.extname(src))})`, 'recording', [src]));
@@ -148,11 +150,12 @@ export function measure(dist: string, Player: typeof Narration = Narration): Mea
   }
 
   for (const f of fs.readdirSync(path.join(dist, 'data/events')).sort()) {
-    const event = JSON.parse(read(`data/events/${f}`).toString()) as Pick<EventDetail, 'id' | 'stage' | 'payload'>;
+    const event = JSON.parse(read(`data/events/${f}`).toString()) as Pick<EventDetail, 'id' | 'stage' | 'payload' | 'armies'>;
     // A cold event is a muted one: a recording is fetched only when it is played.
     items.push(download(event.id, 'coldEvent', [
       `data/events/${f}`,
       ...event.stage === 'diorama' ? diorama : [],
+      ...event.armies?.length ? crowds : [],
       ...event.payload.filter((p) => p.kind !== 'recording').map((p) => p.src),
     ]));
     for (const p of event.payload) {

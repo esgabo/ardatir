@@ -55,5 +55,6 @@ export function disposeTree(root: THREE.Object3D): void {
     const mat = m.material as THREE.Material | THREE.Material[] | undefined;
     if (Array.isArray(mat)) mat.forEach((x) => x.dispose());
     else mat?.dispose();
+    m.customDepthMaterial?.dispose();
   });
 }

@@ -11,7 +11,8 @@ import YAML from 'yaml';
 import { buildContent } from '../scripts/content/build.ts';
 import { EventClock } from '../src/eventClock.ts';
 import type { EventDetail } from '../src/data/types.ts';
-import { createArmies, sampleArmy } from '../src/scene/armies.ts';
+import { sampleArmy } from '../src/scene/armies.ts';
+import { dressedArmies, everyone, placed } from './helpers/crowd.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
 import { parseModel } from '../src/scene/models.ts';
 import { kitAt } from '../src/scene/kitState.ts';
@@ -247,12 +248,13 @@ describe('Bilbo wears the Ring (#251)', () => {
 });
 
 describe('the guards', () => {
-  it('are two files of wood-elves, two abreast, in the Elvenking’s colours: an escort and the king’s own', () => {
+  it('are two bodies of wood-elves in the Elvenking’s colours: an escort two abreast, and the king’s own', () => {
     expect(scene.armies).toHaveLength(2);
     for (const a of scene.armies!) {
       expect(a.faction).toBe('elves-of-mirkwood');
-      expect(a.abreast).toBe(2);
     }
+    // the escort is a file for the bridge and the door; the guard stands where there is room
+    expect(scene.armies!.map((a) => a.abreast)).toEqual([2, 4]);
     expect(scene.sides).toBeUndefined();
   });
 
@@ -270,11 +272,10 @@ describe('the guards', () => {
     tile.children.forEach((o) => { if (!o.name.startsWith('cover-') && o.name !== 'walk' && o.name !== 'terrain' && !o.name.startsWith('door') && !o.name.startsWith('sink-')) solid.push(o); });
     const factions = new Map(built.index.factions.map((f) => [f.id, f]));
     const seed = [...scene.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;
-    const made = createArmies(scene.armies!, factions, new THREE.Group(), seed, { banners: false });
-    const heads = made.group.children.filter((m): m is THREE.InstancedMesh => (m as THREE.InstancedMesh).isInstancedMesh).filter((_, i) => i % 3 === 1);
-    expect(heads.length).toBeGreaterThan(0);
+    const made = dressedArmies(scene.armies!, factions, new THREE.Group(), seed, { banners: false });
+    const guards = everyone(made, scene.armies!.length);
+    expect(guards.length).toBeGreaterThan(0);
     const ray = new THREE.Raycaster();
-    const m4 = new THREE.Matrix4(), p = new THREE.Vector3();
     const dirs = [0, 1, 2, 3, 4, 5].map((k) => new THREE.Vector3(Math.cos((k * Math.PI) / 3), 0, Math.sin((k * Math.PI) / 3)));
     const REACH = 0.16, CLEAR = 0.5;
     let drawn = 0, touching = 0;
@@ -283,11 +284,9 @@ describe('the guards', () => {
     for (const t of Array.from({ length: 2001 }, (_, i) => i / 2000)) {
       made.update(t, 0);
       const people = scene.tracks.map((tr) => ({ id: tr.characterId, q: samplePose(tr, t) })).filter(({ q }) => onTile(q));
-      for (const mesh of heads) {
-        for (let k = 0; k < mesh.count; k++) {
-          mesh.getMatrixAt(k, m4);
-          p.setFromMatrixPosition(m4);
-          if (!onTile({ x: p.x, z: p.z }) || m4.elements[0] === 0) continue;
+      for (const guard of guards) {
+          const { position: p, scale } = placed(guard);
+          if (!onTile({ x: p.x, z: p.z }) || scale.x === 0) continue;
           drawn++;
           for (const { id, q } of people) expect(apart(q, p), `${id} and a guard at ${t.toFixed(3)}`).toBeGreaterThan(CLEAR - 0.1);
           const key = `${Math.round(p.x * 100)},${Math.round(p.z * 100)}`;
@@ -298,7 +297,6 @@ describe('the guards', () => {
           const rises = dirs.some((d) => groundHeight(tile, p.x + d.x * REACH, p.z + d.z * REACH) - floor > 0.35);
           const hits = dirs.some((d) => { ray.set(new THREE.Vector3(p.x, floor + 0.45, p.z), d); ray.far = REACH; return ray.intersectObjects(solid, true).length > 0; });
           if (rises || hits) { touching++; if (examples.length < 5) examples.push(`t=${t.toFixed(3)} (${p.x.toFixed(2)}, ${p.z.toFixed(2)})`); }
-        }
       }
     }
     expect(drawn, 'guards are drawn on the tile').toBeGreaterThan(1000);

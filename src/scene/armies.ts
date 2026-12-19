@@ -1,59 +1,56 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { crowdBody, isModelled, type CrowdBodyName, type CrowdModel } from '../data/crowd';
 import type { Army, ArmyAction, ArmyKind, ArmySize, Faction } from '../data/types';
 import { TILE_LIMIT } from '../timeline';
+import { creatureBody, crowdMaterials, drawnCorners, type CrowdBody } from './crowd';
+import {
+  bodyDrop, posePoint, poseEagle, poseHuman, poseSpider, poseWolf, SLOTS, variantMask,
+  type HumanState,
+} from './crowdRig';
 import { sampleGround } from './diorama';
 import { hash } from './util';
 
 /**
  * A battle's armies, and the crowds of other events (staging.yaml `armies`, docs/DESIGN.md §4.9):
- * each a block of small figures in its faction's colour, drawn with instancing (two or three draw
- * calls per army, one more for a banner in a battle), moving along its keyframes. Where every
- * figure stands is a pure function of the event time `t`; the formation's jitter is seeded by the
- * army, and `ambient` only adds the bob of marching, the scuttle of spiders, the jostle of
- * fighting and the beat of wings. A figure off the tile is offstage: not drawn. An army's
- * `scale` draws its figures that much bigger, standing that much further apart (#295).
+ * small figures in their faction's colour, moving along their keyframes. People are modelled
+ * figures (crowd.py), creatures are built in code (crowd.ts); every kind of body is drawn
+ * instanced, in one call (two with its shadow), whatever number of armies share it, with its limbs
+ * turned in the vertex shader (crowdRig.ts). Banners and sleepers are meshes of their own. Where
+ * every figure stands is a pure function of the event time `t`, and so are its steps, paced by the
+ * ground covered; the formation's jitter is seeded by the army, and `ambient` only adds the idle
+ * sway, the jostle and blows of fighting and the beat of wings. A figure off the tile is offstage:
+ * not drawn. An army's `scale` draws its figures that much bigger, standing that much further apart
+ * (#295).
  */
 
-type Body = 'foot' | 'wolf' | 'eagle' | 'spider';
-
 interface Look {
-  body: Body;
   /** Height of one figure (a hobbit-sized named figure is about 0.82). */
   height: number;
   /** Width of the body; dwarves are broad. */
   girth: number;
-  /** Head or helm colour. */
-  head: string;
-  /** Where `head` is a helm: the colour of a bare head, for an unarmed crowd. A face, not hair: at
-   * this size a dark head on a dark tunic reads as a fence post (#286). */
-  bare?: string;
-  /** Holds a spear (drawn as a thin shaft). */
-  spear: boolean;
   /** Distance between neighbours in the block. */
   spacing: number;
-  /** A gathering of people, not a host: drawn with a cloak, shoulders and a hood, standing in a
-   * loose, uneven cluster, each a little different in height and facing (#360). */
-  guests?: boolean;
 }
 
 const LOOKS: Record<ArmyKind, Look> = {
-  elf: { body: 'foot', height: 0.78, girth: 0.085, head: '#e6d6ad', spear: true, spacing: 0.36 },
-  man: { body: 'foot', height: 0.74, girth: 0.09, head: '#b9c0c6', bare: '#d3a57c', spear: true, spacing: 0.36 },
-  dwarf: { body: 'foot', height: 0.52, girth: 0.11, head: '#c3c8cc', bare: '#d3a57c', spear: false, spacing: 0.34 },
-  goblin: { body: 'foot', height: 0.56, girth: 0.085, head: '#7d8a52', spear: true, spacing: 0.3 },
-  orc: { body: 'foot', height: 0.6, girth: 0.09, head: '#6f7a4c', spear: true, spacing: 0.32 },
-  hobbit: { body: 'foot', height: 0.45, girth: 0.08, head: '#e0b48f', spear: false, spacing: 0.3 },
-  wolf: { body: 'wolf', height: 0.34, girth: 0.1, head: '#4a4440', spear: false, spacing: 0.52 },
-  warg: { body: 'wolf', height: 0.34, girth: 0.1, head: '#4a4440', spear: false, spacing: 0.52 },
-  eagle: { body: 'eagle', height: 0.2, girth: 0.1, head: '#e9e1cf', spear: false, spacing: 0.9 },
-  // `head` is the eyes: two pale points that catch what light there is.
-  spider: { body: 'spider', height: 0.2, girth: 0.1, head: '#cfe0a8', spear: false, spacing: 0.75 },
+  elf: { height: 0.78, girth: 0.085, spacing: 0.36 },
+  man: { height: 0.74, girth: 0.09, spacing: 0.36 },
+  dwarf: { height: 0.52, girth: 0.11, spacing: 0.34 },
+  goblin: { height: 0.56, girth: 0.085, spacing: 0.3 },
+  orc: { height: 0.6, girth: 0.09, spacing: 0.32 },
+  hobbit: { height: 0.45, girth: 0.08, spacing: 0.3 },
+  wolf: { height: 0.34, girth: 0.1, spacing: 0.52 },
+  warg: { height: 0.34, girth: 0.1, spacing: 0.52 },
+  eagle: { height: 0.2, girth: 0.1, spacing: 0.9 },
+  spider: { height: 0.2, girth: 0.1, spacing: 0.75 },
 };
 const DEFAULT_LOOK = LOOKS.man;
+/** A sleeper's face, by the body it is drawn as (the model's skin). */
+const SKIN: Record<CrowdModel, string> = { man: '#d3a57c', elf: '#e2bd96', dwarf: '#c99670', goblin: '#7d8a52', hobbit: '#d9a57e' };
 
 /** Figures per army, by size and body: enough to read as a host, few enough for a phone. */
-const COUNT: Record<Body, Record<ArmySize, number>> = {
+const COUNT: Record<'foot' | 'wolf' | 'eagle' | 'spider', Record<ArmySize, number>> = {
   foot: { one: 1, small: 12, medium: 24, large: 40 },
   wolf: { one: 1, small: 7, medium: 12, large: 18 },
   eagle: { one: 1, small: 4, medium: 7, large: 11 },
@@ -63,6 +60,7 @@ const COUNT: Record<Body, Record<ArmySize, number>> = {
 const ONE_SCALE = 2.4;
 /** All the armies of one event together never draw more than this many figures. */
 const MAX_FIGURES = 240;
+const smooth = (u: number) => { const c = Math.min(Math.max(u, 0), 1); return c * c * (3 - 2 * c); };
 /** How long (in t) a formation takes to wheel round when its heading changes. */
 const WHEEL = 0.025;
 const EAGLE_HEIGHT = 2.6;
@@ -71,9 +69,21 @@ const SETTLE = 0.02;
 /** Nearest two guests' centres, in girths: two half-widths of shoulder at the tallest size, and a little air. */
 const GUEST_APART = 4;
 
+/** One figure of an army: its instance, and the corners it draws now. */
+export interface Figure {
+  mesh: THREE.InstancedMesh;
+  index: number;
+  /** The corners it draws now, posed, in the world; none while it is offstage. */
+  corners(): THREE.Vector3[];
+}
+
 export interface Armies {
   group: THREE.Group;
   update(t: number, ambient: number): void;
+  /** Draw the people, once their file has arrived (creatures and sleepers are drawn at once). */
+  dress(bodies: ReadonlyMap<CrowdModel, CrowdBody>): void;
+  /** The figures of army `n`. */
+  figures(n: number): Figure[];
 }
 
 /** Each segment's heading (its direction of travel; a pause keeps the last one), and the first. Pure. */
@@ -166,11 +176,14 @@ export function armyHeight(a: Army, t: number, ground: (x: number, z: number) =>
 }
 
 /** Slots of a block, centred, in the army's own frame (x across the front, z towards the front). Pure. */
-function formation(n: number, look: Look, seed: number, abreast?: number): { x: number; z: number; phase: number; size: number; turn: number }[] {
+function formation(n: number, look: Look, seed: number, people: boolean, guests: boolean, abreast?: number): { x: number; z: number; phase: number; size: number; turn: number }[] {
   const out: { x: number; z: number; phase: number; size: number; turn: number }[] = [];
-  const vary = (k: number) => ({ size: look.guests ? 0.92 + hash(k, 6, seed) * 0.16 : 1, turn: look.guests ? (hash(k, 8, seed) - 0.5) * 1.3 : 0 });
+  // Nobody is quite the same size, and a gathering stands each its own way.
+  // A soldier alone is the size it is asked to be; a guest alone still varies, as townsfolk do (#295).
+  const sized = people && (n > 1 || guests);
+  const vary = (k: number) => ({ size: sized ? 0.92 + hash(k, 6, seed) * 0.16 : 1, turn: guests ? (hash(k, 8, seed) - 0.5) * 1.3 : 0 });
   const s = look.spacing;
-  if (look.guests) {
+  if (guests) {
     // A gathering: a loose cluster, denser at the heart, nobody in a rank.
     for (let k = 0; k < n; k++) {
       // One guest alone is where its keyframes say.
@@ -183,7 +196,7 @@ function formation(n: number, look: Look, seed: number, abreast?: number): { x: 
     for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) near = Math.min(near, Math.hypot(out[a].x - out[b].x, out[a].z - out[b].z));
     const need = GUEST_APART * look.girth;
     if (near < need) for (const o of out) { o.x *= need / near; o.z *= need / near; }
-  } else if (look.body === 'foot') {
+  } else if (people) {
     // Ranks wider than deep, a little ragged.
     // A file asks for its own width (`abreast`, never more than there are figures).
     const cols = abreast ? Math.min(abreast, n) : Math.ceil(Math.sqrt(n * 2.2));
@@ -213,24 +226,6 @@ function toned(g: THREE.BufferGeometry, tone: number): THREE.BufferGeometry {
   for (const a of Object.keys(n.attributes)) if (a !== 'position' && a !== 'normal') n.deleteAttribute(a);
   n.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n.attributes.position.count * 3).fill(tone), 3));
   return n;
-}
-
-/**
- * A guest: legs below a long cloak that flares to the hem, a flat pair of shoulders, a hood
- * round the neck and a face standing forward of it. The tones (legs dark, hood a shade under
- * the cloak) are in the corners and multiply the faction's colour per instance, so a person
- * has the outline of one in the same two draw calls, body and head, as a post had.
- */
-function guestGeometry(look: Look): { body: THREE.BufferGeometry; head: THREE.BufferGeometry } {
-  const h = look.height, g = look.girth;
-  const legs = [-1, 1].map((sx) => toned(new THREE.BoxGeometry(g * 0.5, h * 0.3, g * 0.55).translate(sx * g * 0.38, h * 0.15, 0), 0.28));
-  const cloak = toned(new THREE.CylinderGeometry(g * 0.85, g * 1.55, h * 0.52, 6).translate(0, h * 0.26 + h * 0.2, 0), 1);
-  const shoulders = toned(new THREE.CylinderGeometry(g * 1.25, g * 1.05, h * 0.1, 6).scale(1.35, 1, 0.8).translate(0, h * 0.71, 0), 1);
-  const hood = toned(new THREE.IcosahedronGeometry(g * 1.15, 0).scale(1, 0.85, 1.1).translate(0, h * 0.8, -g * 0.1), 0.55);
-  const body = mergeGeometries([...legs, cloak, shoulders, hood])!;
-  const head = new THREE.IcosahedronGeometry(h * 0.1, 0);
-  head.translate(0, h * 0.89, g * 0.45);
-  return { body, head };
 }
 
 /** Seconds of event time for one of a sleeper's breaths, and how far the back rises with it. */
@@ -290,67 +285,6 @@ function sleepingGeometry(look: Look, big: number, seat: number, table: number):
   return { body, head: mergeGeometries([face, hand])! };
 }
 
-function footGeometry(look: Look): { body: THREE.BufferGeometry; head: THREE.BufferGeometry; spear?: THREE.BufferGeometry } {
-  const h = look.height, g = look.girth;
-  const bodyH = h * 0.78;
-  const body = new THREE.CylinderGeometry(g * 0.75, g, bodyH, 6);
-  body.translate(0, bodyH / 2, 0);
-  const head = new THREE.IcosahedronGeometry(h * 0.12, 0);
-  head.translate(0, bodyH + h * 0.1, 0);
-  let spear: THREE.BufferGeometry | undefined;
-  if (look.spear) {
-    spear = new THREE.CylinderGeometry(0.012, 0.012, h * 1.45, 3);
-    spear.translate(g * 1.3, h * 0.62, 0.02);
-  }
-  return { body, head, spear };
-}
-
-function wolfGeometry(look: Look): { body: THREE.BufferGeometry; head: THREE.BufferGeometry } {
-  const h = look.height;
-  const torso = new THREE.CylinderGeometry(0.09, 0.115, 0.5, 5);
-  torso.rotateX(Math.PI / 2);
-  torso.translate(0, h * 0.7, 0);
-  const legs = [-1, 1].flatMap((sx) => [-1, 1].map((sz) => {
-    const l = new THREE.CylinderGeometry(0.022, 0.018, h * 0.6, 3);
-    l.translate(sx * 0.05, h * 0.3, sz * 0.15);
-    return l;
-  }));
-  const tail = new THREE.ConeGeometry(0.03, 0.2, 3);
-  tail.rotateX(-Math.PI / 2.6);
-  tail.translate(0, h * 0.78, -0.3);
-  const body = mergeGeometries([torso.toNonIndexed(), ...legs.map((l) => l.toNonIndexed()), tail.toNonIndexed()])!;
-  // Head: a snout cone with two ears, held up and forward.
-  const snout = new THREE.ConeGeometry(0.075, 0.22, 4);
-  snout.rotateX(Math.PI / 2);
-  snout.translate(0, h * 0.95, 0.33);
-  const ears = [-1, 1].map((sx) => {
-    const e = new THREE.ConeGeometry(0.026, 0.08, 3);
-    e.translate(sx * 0.04, h * 0.95 + 0.08, 0.27);
-    return e.toNonIndexed();
-  });
-  const head = mergeGeometries([snout.toNonIndexed(), ...ears])!;
-  return { body, head };
-}
-
-function eagleGeometry(): { body: THREE.BufferGeometry; head: THREE.BufferGeometry } {
-  const body = new THREE.ConeGeometry(0.09, 0.5, 5);
-  body.rotateX(-Math.PI / 2); // tip forward
-  // Wings: two flat triangles, tips raised so scaling y beats them up and down.
-  const w = new THREE.BufferGeometry();
-  const span = 0.62;
-  w.setAttribute('position', new THREE.Float32BufferAttribute([
-    0, 0, 0.14, -span, 0.16, -0.06, 0, 0, -0.16,
-    0, 0, 0.14, 0, 0, -0.16, span, 0.16, -0.06,
-  ], 3));
-  w.computeVertexNormals();
-  const b = body.toNonIndexed();
-  b.deleteAttribute('uv'); // the wings have none, and merged geometries must match
-  const merged = mergeGeometries([b, w])!;
-  const head = new THREE.IcosahedronGeometry(0.06, 0);
-  head.translate(0, 0.03, 0.26);
-  return { body: merged, head };
-}
-
 /** A thin limb from `a` to `b`, thinner at `b`. */
 function limb(a: THREE.Vector3, b: THREE.Vector3, ra: number, rb: number): THREE.BufferGeometry {
   const along = b.clone().sub(a);
@@ -360,112 +294,175 @@ function limb(a: THREE.Vector3, b: THREE.Vector3, ra: number, rb: number): THREE
   return g.toNonIndexed();
 }
 
-/**
- * A spider, low and wide: a heavy abdomen slung between eight legs whose knees stand higher than
- * its back, and two pale eyes. Unsettling by its outline and its stillness; nothing to be gory.
- */
-function spiderGeometry(look: Look): { body: THREE.BufferGeometry; head: THREE.BufferGeometry } {
-  const h = look.height;
-  const abdomen = new THREE.IcosahedronGeometry(0.1, 0);
-  abdomen.scale(1, 0.8, 1.25);
-  abdomen.translate(0, h * 0.72, -0.09);
-  const front = new THREE.IcosahedronGeometry(0.065, 0);
-  front.translate(0, h * 0.66, 0.08);
-  const legs = [-1, 1].flatMap((sx) => [0, 1, 2, 3].flatMap((n) => {
-    const z = 0.1 - n * 0.045, reach = 1.5 - n; // fore legs reach forward, hind legs back
-    const hip = new THREE.Vector3(sx * 0.04, h * 0.66, z);
-    const knee = new THREE.Vector3(sx * 0.2, h * 1.25, z + reach * 0.09);
-    const foot = new THREE.Vector3(sx * 0.32, 0.004, z + reach * 0.16);
-    return [limb(hip, knee, 0.017, 0.012), limb(knee, foot, 0.012, 0.003)];
-  }));
-  const body = mergeGeometries([abdomen, front, ...legs])!; // all non-indexed
-  const head = mergeGeometries([-1, 1].map((sx) => {
-    const eye = new THREE.OctahedronGeometry(0.018, 0);
-    eye.translate(sx * 0.03, h * 0.78, 0.14);
-    return eye;
-  }))!;
-  return { body, head };
+/** The ground each army has covered at its keyframes, and the march (start and end distance) each segment belongs to. */
+function marches(a: Army) {
+  const ks = a.keyframes;
+  const cum = [0];
+  for (let n = 1; n < ks.length; n++) cum.push(cum[n - 1] + Math.hypot(ks[n].x - ks[n - 1].x, ks[n].z - ks[n - 1].z));
+  const moving = (n: number) => cum[n + 1] - cum[n] > 1e-3;
+  const span = ks.slice(0, -1).map((_, n) => {
+    let from = n, to = n + 1;
+    while (from > 0 && moving(from - 1)) from--;
+    while (to < ks.length - 1 && moving(to)) to++;
+    return [cum[from], cum[to]] as const;
+  });
+  return { cum, span };
+}
+
+/** The ground covered at `t`, and how much of a walk it is: eased from standing at both ends of a march. */
+function strideAt(a: Army, t: number, m: ReturnType<typeof marches>, x: number, z: number, moving: boolean) {
+  const ks = a.keyframes;
+  let i = 0;
+  while (i < ks.length - 1 && ks[i + 1].t <= t) i++;
+  const distance = m.cum[i] + Math.hypot(x - ks[i].x, z - ks[i].z);
+  if (!moving || !m.span[i]) return { distance, from: 0 };
+  const [start, end] = m.span[i];
+  return { distance, from: Math.max(0, Math.min(distance - start, end - distance)) };
 }
 
 export function createArmies(
   armies: Army[], factions: Map<string, Faction>, diorama: THREE.Object3D, eventSeed: number,
-  { banners, seconds = 60 }: { banners: boolean; seconds?: number },
+  { banners, seconds = 60, bodies }: { banners: boolean; seconds?: number; bodies?: ReadonlyMap<CrowdModel, CrowdBody> },
 ): Armies {
   const group = new THREE.Group();
   group.name = 'armies';
   // One material for every banner of the event: the colours are in the vertices.
   const bannerMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide, roughness: 0.85, metalness: 0.1 });
 
+  interface Slot {
+    x: number; z: number; phase: number; size: number; turn: number;
+    mask: number;
+    color: THREE.Color;
+    /** Where it is drawn, once its body is there. */
+    mesh?: THREE.InstancedMesh;
+    index: number;
+    body?: CrowdBody;
+    /** Model units to tile units, and what a fall lifts it by. */
+    unit: number;
+    lift: number;
+  }
   interface Built {
     army: Army;
     look: Look;
-    seed: number;
-    /** Precomputed once: the army's headings, and how far its front rank stands ahead of its centre. */
+    body: CrowdBodyName;
+    person: boolean;
+    guests: boolean;
+    big: number;
+    /** Precomputed once: the army's headings, its marches, and how far its front rank stands ahead of its centre. */
     headings: ArmyHeadings;
+    march: ReturnType<typeof marches>;
     front: number;
-    slots: { x: number; z: number; phase: number; size: number; turn: number }[];
-    meshes: THREE.InstancedMesh[];
+    slots: Slot[];
     banner?: THREE.Mesh;
-    /** Asleep at a table: where its corners are at rest, to breathe from, and how long into a breath it starts. */
-    sleeper?: { rest: Float32Array[]; offset: number };
+    /** Asleep at a table: its own meshes, where their corners are at rest, and how long into a breath it starts. */
+    sleeper?: { meshes: THREE.InstancedMesh[]; rest: Float32Array[]; offset: number };
   }
 
   // Counts by size and body, scaled down together if the event would draw too many.
-  const looks = armies.map((a) => {
-    const look = LOOKS[(factions.get(a.faction)?.kind ?? '') as ArmyKind] ?? DEFAULT_LOOK;
-    return a.unarmed && look.body === 'foot' ? { ...look, spear: false, head: look.bare ?? look.head, guests: true } : a.unarmed ? { ...look, spear: false, head: look.bare ?? look.head } : look;
-  });
-  const wanted = armies.map((a, n) => COUNT[looks[n].body][a.size]);
+  const kinds = armies.map((a) => (factions.get(a.faction)?.kind ?? '') as ArmyKind);
+  const names = kinds.map((k) => crowdBody(k));
+  const wanted = armies.map((a, n) => COUNT[isModelled(names[n]) ? 'foot' : names[n] as 'wolf' | 'eagle' | 'spider'][a.size]);
   const total = wanted.reduce((s, x) => s + x, 0);
   const scale = total > MAX_FIGURES ? MAX_FIGURES / total : 1;
 
   const built: Built[] = armies.map((army, n) => {
     const f = factions.get(army.faction);
-    const look = looks[n];
+    const look = LOOKS[kinds[n]] ?? DEFAULT_LOOK;
+    const body = names[n], person = isModelled(body);
     const count = army.size === 'one' ? 1 : Math.max(3, Math.round(wanted[n] * scale));
     const seed = eventSeed * 31 + [...army.faction].reduce((s, ch) => s + ch.charCodeAt(0), 0) + n * 101;
     const big = army.scale ?? 1;
     const asleep = army.keyframes[0].action === 'sleeping' ? army.keyframes[0] : undefined;
-    const slots = formation(count, { ...look, spacing: look.spacing * big, girth: look.girth * big }, seed, army.abreast);
+    const guests = person && !!army.unarmed;
+    const places = formation(count, { ...look, spacing: look.spacing * big, girth: look.girth * big }, seed, person, guests, army.abreast);
     // A sleeper is where its seat is, the size it was built.
-    if (asleep) for (const s of slots) Object.assign(s, { x: 0, z: 0, size: 1, turn: 0 });
+    if (asleep) for (const s of places) Object.assign(s, { x: 0, z: 0, size: 1, turn: 0 });
     const color = new THREE.Color(f?.color ?? '#888888');
-    const geo: { body: THREE.BufferGeometry; head: THREE.BufferGeometry; spear?: THREE.BufferGeometry } =
-      asleep ? sleepingGeometry(look, ONE_SCALE * big, asleep.seat!, asleep.table!) : look.body === 'wolf' ? wolfGeometry(look) : look.body === 'eagle' ? eagleGeometry()
-        : look.body === 'spider' ? spiderGeometry(look) : look.guests ? guestGeometry(look) : footGeometry(look);
-    // The body takes the faction's colour per instance (a little varied); heads and helms their own.
-    const bodyMat = new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: look.guests === true, flatShading: true, roughness: 0.85, side: look.body === 'eagle' ? THREE.DoubleSide : THREE.FrontSide });
-    const headMat = new THREE.MeshStandardMaterial({ color: look.head, flatShading: true, roughness: 0.7 });
-    if (look.body === 'spider') { headMat.emissive.set(look.head); headMat.emissiveIntensity = 0.5; }
-    const meshes = [new THREE.InstancedMesh(geo.body, bodyMat, count), new THREE.InstancedMesh(geo.head, headMat, count)];
-    if (geo.spear) meshes.push(new THREE.InstancedMesh(geo.spear, new THREE.MeshStandardMaterial({ color: '#4a3a2a', flatShading: true }), count));
-    const tmp = new THREE.Color();
     // A person who is an army of their own wears a coat of their own: a shade, and a little hue, apart.
-    const own = look.guests && army.size === 'one';
-    for (let k = 0; k < count; k++) {
-      const hue = own ? (hash(k, 9, seed) - 0.5) * 0.16 : 0;
-      meshes[0].setColorAt(k, tmp.copy(color).offsetHSL(hue, 0, (hash(k, 7, seed) - 0.5) * (own ? 0.22 : 0.08)));
-    }
-    for (const m of meshes) {
-      m.castShadow = true;
-      m.frustumCulled = false; // instances move far from the geometry's own bounds
-      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      group.add(m);
+    const own = guests && army.size === 'one';
+    const slots: Slot[] = places.map((p, k) => ({
+      ...p,
+      mask: person ? variantMask(body as CrowdModel, army, n, k) : 0,
+      color: color.clone().offsetHSL(own ? (hash(k, 9, seed) - 0.5) * 0.16 : 0, 0, (hash(k, 7, seed) - 0.5) * (own ? 0.22 : 0.08)),
+      index: 0, unit: 1, lift: 0,
+    }));
+
+    let sleeper: Built['sleeper'];
+    if (asleep) {
+      const skin = person ? SKIN[body as CrowdModel] : SKIN.elf;
+      const geo = sleepingGeometry(look, ONE_SCALE * big, asleep.seat!, asleep.table!);
+      const meshes = [
+        new THREE.InstancedMesh(geo.body, new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, flatShading: true, roughness: 0.85 }), 1),
+        new THREE.InstancedMesh(geo.head, new THREE.MeshStandardMaterial({ color: skin, flatShading: true, roughness: 0.7 }), 1),
+      ];
+      meshes[0].setColorAt(0, slots[0].color);
+      for (const m of meshes) {
+        m.userData.crowd = 'sleeper';
+        add(m);
+      }
+      slots[0].mesh = meshes[0];
+      sleeper = { meshes, rest: meshes.map((m) => Float32Array.from(m.geometry.attributes.position.array)), offset: n * 0.37 };
     }
 
     // A banner in the faction's colour at the front of every army that marches on foot to battle:
     // pole, cloth and finial merged into one vertex-coloured mesh (one draw call).
     let banner: THREE.Mesh | undefined;
-    if (banners && look.body === 'foot' && !asleep) {
+    if (banners && person && !asleep) {
       banner = new THREE.Mesh(bannerGeometry(color), bannerMat);
       banner.castShadow = true;
       group.add(banner);
     }
     let front = -Infinity;
     for (const sl of slots) front = Math.max(front, sl.z);
-    const sleeper = asleep && { rest: meshes.map((m) => Float32Array.from(m.geometry.attributes.position.array)), offset: n * 0.37 };
-    return { army, look, seed, headings: armyHeadings(army), front, slots, meshes, banner, sleeper };
+    return { army, look, body, person, guests, big, headings: armyHeadings(army), march: marches(army), front, slots, banner, sleeper };
   });
+
+  function add(m: THREE.InstancedMesh) {
+    m.castShadow = true;
+    m.frustumCulled = false; // instances move far from the geometry's own bounds
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    group.add(m);
+  }
+
+  /** One instanced mesh for every figure of this body, whichever army it is in. */
+  function dressBody(body: CrowdBody) {
+    const mine = built.filter((b) => !b.sleeper && b.body === body.name);
+    const count = mine.reduce((s, b) => s + b.slots.length, 0);
+    if (!count || mine[0].slots[0].mesh) return;
+    const geometry = body.geometry.clone();
+    for (let k = 0; k < 4; k++) {
+      const pose = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4);
+      pose.setUsage(THREE.DynamicDrawUsage);
+      geometry.setAttribute(`aPose${k}`, pose);
+    }
+    const { material, depth } = crowdMaterials(body);
+    const mesh = new THREE.InstancedMesh(geometry, material, count);
+    mesh.customDepthMaterial = depth;
+    mesh.userData.crowd = body.name;
+    mesh.userData.body = body;
+    add(mesh);
+    const rest = geometry.getAttribute('position');
+    const fallen = new Map<number, number>();
+    let index = 0;
+    for (const b of mine) {
+      for (const s of b.slots) {
+        Object.assign(s, { mesh, body, index, unit: b.look.height / body.height });
+        // What has fallen is lifted by what turning over puts under the ground: a person lies on
+        // their back, so by how far what they wear reaches behind them; a creature is rolled over
+        // its long axis, legs up, so by its height.
+        let reach = fallen.get(s.mask);
+        if (reach === undefined) {
+          reach = 0;
+          for (const i of drawnCorners(body, s.mask)) reach = Math.max(reach, b.person ? -rest.getZ(i) : rest.getY(i));
+          fallen.set(s.mask, reach);
+        }
+        s.lift = reach * s.unit;
+        mesh.setColorAt(index, s.color);
+        mesh.setMatrixAt(index, hidden);
+        index++;
+      }
+    }
+  }
 
   const m4 = new THREE.Matrix4();
   const q = new THREE.Quaternion();
@@ -478,69 +475,127 @@ export function createArmies(
   const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
   const onTile = (x: number, z: number) => Math.abs(x) <= TILE_LIMIT && Math.abs(z) <= TILE_LIMIT;
 
-  return {
+  function setPose(mesh: THREE.InstancedMesh, index: number, angles: number[], mask: number) {
+    for (let k = 0; k < 4; k++) {
+      const a = mesh.geometry.getAttribute(`aPose${k}`) as THREE.InstancedBufferAttribute;
+      // (The mask rides in the slot after the last angle.)
+      const v = (j: number) => (j === SLOTS ? mask : angles[j] ?? 0);
+      a.setXYZW(index, v(k * 4), v(k * 4 + 1), v(k * 4 + 2), v(k * 4 + 3));
+    }
+  }
+
+  const made: Armies = {
     group,
+    dress(all) {
+      for (const body of all.values()) dressBody(body);
+    },
+    figures(n) {
+      const b = built[n];
+      if (b.sleeper) {
+        const meshes = b.sleeper.meshes;
+        return [{
+          mesh: meshes[0], index: 0,
+          corners: () => meshes.flatMap((m) => {
+            m.getMatrixAt(0, m4);
+            if (m4.elements[0] === 0 && m4.elements[2] === 0) return [];
+            const at = m.geometry.getAttribute('position');
+            return Array.from({ length: at.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(at, i).applyMatrix4(m4));
+          }),
+        }];
+      }
+      return b.slots.filter((s) => s.mesh).map((s) => ({
+        mesh: s.mesh!, index: s.index,
+        corners() {
+          const mesh = s.mesh!, body = s.body!;
+          const matrix = new THREE.Matrix4();
+          mesh.getMatrixAt(s.index, matrix);
+          if (matrix.elements[0] === 0 && matrix.elements[2] === 0) return [];
+          const angles = [0, 1, 2, 3].flatMap((k) => {
+            const a = mesh.geometry.getAttribute(`aPose${k}`);
+            return [a.getX(s.index), a.getY(s.index), a.getZ(s.index), a.getW(s.index)];
+          });
+          const at = mesh.geometry.getAttribute('position'), info = mesh.geometry.getAttribute('aInfo');
+          return drawnCorners(body, s.mask).map((i) => new THREE.Vector3(...posePoint(body.rig, body.pivots, [at.getX(i), at.getY(i), at.getZ(i)], info.getX(i), angles)).applyMatrix4(matrix));
+        },
+      }));
+    },
     update(t, ambient) {
       for (const b of built) {
         const s = sampleArmy(b.army, t, b.headings);
         const cos = Math.cos(s.heading), sin = Math.sin(s.heading);
         const fighting = s.action === 'fight' && !s.moving;
+        const run = s.action === 'run';
         const spread = fighting ? 1.18 : 1;
-        const pace = s.action === 'run' ? 13 : 8;
-        const eagle = b.look.body === 'eagle', spider = b.look.body === 'spider';
+        const pace = run ? 13 : 8;
+        const eagle = b.body === 'eagle', spider = b.body === 'spider';
         const line = armyHeight(b.army, t, (x, z) => sampleGround(diorama, x, z));
-        for (let k = 0; k < b.slots.length; k++) {
-          const slot = b.slots[k];
+        const march = strideAt(b.army, t, b.march, s.x, s.z, s.moving);
+        for (const slot of b.slots) {
+          const mesh = slot.mesh;
+          if (!mesh) continue;
+          const put = (matrix: THREE.Matrix4) => {
+            mesh.setMatrixAt(slot.index, matrix);
+            if (b.sleeper) b.sleeper.meshes[1].setMatrixAt(0, matrix);
+          };
           // The slot in the world: across the front (x) and towards the front (z), turned to the heading.
           const lx = slot.x * spread, lz = slot.z * spread;
           let x = s.x + lx * cos + lz * sin;
           let z = s.z - lx * sin + lz * cos;
           // On the tile or offstage by the slot itself, before any idle motion: what is shown
           // depends on t alone, never on `ambient`.
-          if (!onTile(x, z)) { for (const m of b.meshes) m.setMatrixAt(k, hidden); continue; }
-          let y = 0, yaw = s.heading, flap = 1;
+          if (!onTile(x, z)) { put(hidden); continue; }
+          let y = 0, yaw = s.heading;
+          let angles: number[] | undefined;
+          const big = b.sleeper ? 1 : (b.army.size === 'one' ? ONE_SCALE : 1) * b.big;
+          const size = slot.size * big * slot.unit;
+          // Its own place in the stride and the idling: a host is loosely in step, a gathering is not.
+          const phase = b.person && !b.guests ? (hash(slot.phase, 2) - 0.5) * 1.4 : slot.phase;
+          const leg = (slot.body?.leg ?? 0) * size;
+          const amp = s.moving ? smooth(march.from / Math.max(1e-3, leg * 1.2)) : 0;
           if (eagle) {
             // Wheeling over the field: each eagle circles its place, lower when they stoop to strike.
             const r = fighting ? 0.55 : 0.25, a = ambient * (fighting ? 1.3 : 0.8) + slot.phase;
             x += Math.cos(a) * r; z += Math.sin(a) * r;
             if (fighting) yaw = Math.atan2(-Math.sin(a), Math.cos(a));
-            y = (fighting ? EAGLE_HEIGHT - 0.9 : EAGLE_HEIGHT) + Math.sin(ambient * 1.7 + slot.phase) * 0.18 + hash(k, 9, b.seed) * 0.5;
-            flap = Math.sin(ambient * (s.moving ? 9 : 5) + slot.phase);
-          } else if (s.moving && spider) {
-            // A scuttle: quick, low, never quite straight.
-            y = Math.abs(Math.sin(ambient * pace * 1.8 + slot.phase)) * 0.015;
-            yaw += Math.sin(ambient * 7 + slot.phase * 3) * 0.2;
-          } else if (s.moving) {
-            y = Math.abs(Math.sin(ambient * pace + slot.phase)) * (b.look.body === 'wolf' ? 0.06 : 0.04);
-          } else if (fighting) {
+            y = (fighting ? EAGLE_HEIGHT - 0.9 : EAGLE_HEIGHT) + Math.sin(ambient * 1.7 + slot.phase) * 0.18 + hash(slot.index, 9, 7) * 0.5;
+            angles = poseEagle(Math.sin(ambient * (s.moving ? 9 : 5) + slot.phase));
+          } else if (b.person && !b.sleeper) {
+            const state: HumanState = { distance: march.distance, amp, run, fight: fighting, ambient, phase, mask: slot.mask, still: s.down > 0 };
+            angles = poseHuman(state, leg);
+            if (s.down === 0) y -= fighting ? leg * 0.05 : bodyDrop(state, leg);
+          } else if (!b.sleeper) {
+            const state = { distance: march.distance, amp, run, fight: fighting, ambient, phase, still: s.down > 0 };
+            if (spider) {
+              angles = poseSpider(state, leg);
+              // A scuttle: never quite straight.
+              if (s.moving) yaw += Math.sin(ambient * 7 + slot.phase * 3) * 0.2;
+            } else {
+              angles = poseWolf(state, leg);
+              if (s.down === 0) y -= leg * (1 - Math.cos(angles[2]));
+            }
+          }
+          if (fighting && !eagle) {
             // The jostle of a fight: a lunge forward and back, out of step.
-            const l = Math.sin(ambient * 5.5 + slot.phase) * 0.07;
+            const l = Math.sin(ambient * 5.5 + slot.phase) * (b.person ? 0.035 : 0.07);
             x += l * sin; z += l * cos;
             yaw += Math.sin(ambient * 2.1 + slot.phase) * 0.35;
           }
           const ground = line ?? sampleGround(diorama, x, z);
-          const big = b.sleeper ? 1 : (b.army.size === 'one' ? ONE_SCALE : 1) * (b.army.scale ?? 1);
-          // What has fallen is lifted by what turning over puts under the ground. A person lies on their
-          // back (the hem of the cloak flares widest); a creature is rolled over its long axis, legs up.
-          const person = b.look.body === 'foot';
-          if (s.down > 0) y += (person ? b.look.girth * 1.55 * slot.size : b.look.height * 1.25) * big * s.down;
+          if (s.down > 0) y += slot.lift * slot.size * big * s.down;
           pos.set(x, ground + y, z);
-          if (b.look.guests) yaw += slot.turn * s.settle * (1 - s.down);
+          if (b.guests) yaw += slot.turn * s.settle * (1 - s.down);
           q.setFromEuler(e.set(0, yaw, 0));
-          if (s.down > 0) q.multiply(person ? roll.setFromAxisAngle(AXIS_X, -Math.PI / 2 * s.down) : roll.setFromAxisAngle(AXIS_Z, Math.PI * s.down));
-          scl.set(slot.size * big, slot.size * big, slot.size * big);
+          if (s.down > 0) q.multiply(b.person ? roll.setFromAxisAngle(AXIS_X, -Math.PI / 2 * s.down) : roll.setFromAxisAngle(AXIS_Z, Math.PI * s.down));
+          scl.set(size, size, size);
           m4.compose(pos, q, scl);
-          b.meshes[1].setMatrixAt(k, m4);
-          if (b.meshes[2]) b.meshes[2].setMatrixAt(k, m4);
-          if (eagle) { scl.set(big, flap * big, big); m4.compose(pos, q, scl); }
-          b.meshes[0].setMatrixAt(k, m4);
+          put(m4);
+          if (angles) setPose(mesh, slot.index, angles, slot.mask);
         }
-        for (const m of b.meshes) m.instanceMatrix.needsUpdate = true;
 
         // A sleeper's breath, from the event's clock.
         if (b.sleeper) {
           const lift = BREATH * (1 - Math.cos(2 * Math.PI * (t * seconds / BREATH_SECONDS + b.sleeper.offset))) / 2;
-          b.meshes.forEach((m, i) => {
+          b.sleeper.meshes.forEach((m, i) => {
             const at = m.geometry.attributes.position as THREE.BufferAttribute, weight = m.geometry.attributes.breath;
             for (let v = 0; v < at.count; v++) at.setY(v, b.sleeper!.rest[i][v * 3 + 1] + lift * weight.getX(v));
             at.needsUpdate = true;
@@ -557,8 +612,18 @@ export function createArmies(
           b.banner.rotation.y = s.heading + Math.PI / 2 + Math.sin(ambient * 1.3) * 0.25;
         }
       }
+      for (const o of group.children) {
+        const m = o as THREE.InstancedMesh;
+        if (!m.isInstancedMesh) continue;
+        m.instanceMatrix.needsUpdate = true;
+        for (let k = 0; k < 4; k++) { const a = m.geometry.getAttribute(`aPose${k}`); if (a) a.needsUpdate = true; }
+      }
     },
   };
+
+  for (const name of new Set(names)) if (!isModelled(name)) dressBody(creatureBody(name));
+  if (bodies) made.dress(bodies);
+  return made;
 }
 
 /** A banner as one geometry: a dark pole, the cloth in the faction's colour streaming along +x, a gold finial. */
