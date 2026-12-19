@@ -17,6 +17,8 @@ export interface BeastContext {
   keys(o: Obj, allowed: string[], what: string): void;
   /** A `model:` value under assets/props/ or characters/, checked and copied; undefined after reporting why not. */
   model(v: unknown, what: string): string | undefined;
+  /** A `becomes` list, read as a figure's is. */
+  becomes(v: unknown, what: string): Track['becomes'];
   /** Who is in the event. */
   cast: readonly string[];
   character(id: string): Pick<Character, 'kind' | 'scale'> | undefined;
@@ -42,7 +44,7 @@ export function readBeasts(C: BeastContext, v: unknown, tracks: Track[]): { beas
       C.error(`${at}: expected { id, model, keyframes }`);
       return;
     }
-    C.keys(b, ['id', 'model', 'scale', 'saddle', 'rider', 'from', 'keyframes'], at);
+    C.keys(b, ['id', 'model', 'becomes', 'scale', 'saddle', 'rider', 'from', 'keyframes'], at);
     if (taken.has(b.id)) C.error(`${at}.id: "${b.id}" is taken`);
     taken.add(b.id);
     const model = C.model(b.model, `${at}.model`);
@@ -72,7 +74,8 @@ export function readBeasts(C: BeastContext, v: unknown, tracks: Track[]): { beas
       kfs.push({ t: k.t, x: k.x, z: k.z, ...typeof k.y === 'number' && k.y !== 0 ? { y: k.y } : {}, ...k.action ? { action: 'fly' as const } : {}, ...look ? { look } : {} });
     });
     if (!model || !kfs.length) return;
-    const beast: Beast = { id: b.id, model, ...typeof b.scale === 'number' ? { scale: b.scale } : {}, keyframes: kfs };
+    const becomes = b.becomes === undefined ? undefined : C.becomes(b.becomes, `${at}.becomes`);
+    const beast: Beast = { id: b.id, model, ...becomes ? { becomes } : {}, ...typeof b.scale === 'number' ? { scale: b.scale } : {}, keyframes: kfs };
     beasts.push(beast);
 
     if (b.rider === undefined) {

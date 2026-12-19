@@ -589,6 +589,8 @@ export interface Beast {
   model: string;
   /** Its height against the model's own (1 by default). */
   scale?: number;
+  /** Other models from a moment onwards, as a track's: the pony with a sack of gold on its back (#307). */
+  becomes?: { t: number; model?: string }[];
   /** The character on its back, from the first `mounted` keyframe of their track on. */
   rider?: string;
   keyframes: Keyframe[];
