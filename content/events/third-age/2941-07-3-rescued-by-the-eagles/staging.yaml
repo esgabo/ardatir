@@ -433,7 +433,7 @@ armies:
       - { t: 0.235, x: 3.5, z: 0.9, action: run }
       - { t: 0.265, x: 1.0, z: 0.4, action: run }
       - { t: 0.27, x: 0.8, z: 0.3, action: fight }
-      - { t: 0.69, x: 0.3, z: 0.2, action: fight }
+      - { t: 0.69, x: 0.65, z: 0.27, action: fight }
       - { t: 0.74, x: 8.6, z: 0.6, action: run }
   - faction: goblins-of-the-misty-mountains
     size: medium
@@ -449,7 +449,7 @@ armies:
       - { t: 0.412, x: 2.55, z: -0.62, action: run }
       - { t: 0.418, x: 2.4, z: 1.4, action: run }
       - { t: 0.424, x: 0.7, z: 2.56, action: run }
-      - { t: 0.43, x: -1.2, z: 2.0, action: run }
-      - { t: 0.45, x: -1.2, z: 2.0, action: idle }
-      - { t: 0.7, x: -1.2, z: 2.0, action: idle }
+      - { t: 0.43, x: -1.8, z: 1.4, action: run }
+      - { t: 0.45, x: -1.8, z: 1.4, action: idle }
+      - { t: 0.7, x: -1.8, z: 1.4, action: idle }
       - { t: 0.74, x: -8.6, z: -1, action: run }

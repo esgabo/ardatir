@@ -6,6 +6,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkAnimated } from '../scripts/content/animated.ts';
 import { buildContent } from '../scripts/content/build.ts';
+import { expectCrowdsApart } from './helpers/apart.ts';
 import { expectCrowdHeights } from './helpers/heights.ts';
 import { expectNoCrowding, expectNoMarkingTime, expectNoTiedLoops, expectReadable, type GeneralFighting } from './helpers/scene.ts';
 
@@ -69,4 +70,5 @@ describe.each(FINISHED)('%s is finished but for its recordings', (id) => {
   it('has nobody marching on the spot', () => expectNoMarkingTime(detail));
   it('ties no moment to a looping clip', () => expectNoTiedLoops(detail, GENERAL[id]));
   it('stands its crowds at their people’s height beside whoever is named', () => expectCrowdHeights(detail, factions));
+  it('has no two crowds standing in each other', () => expectCrowdsApart(detail, factions));
 });

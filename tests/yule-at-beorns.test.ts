@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { Beast, EventDetail } from '../src/data/types.ts';
 import { sampleArmy } from '../src/scene/armies.ts';
-import { PHONE_ASPECT, framingAt, framingWidth } from '../src/scene/framing.ts';
+import { PHONE_ASPECT, framingAt, framingWidth, inFrame } from '../src/scene/framing.ts';
 import { kitAt } from '../src/scene/kitState.ts';
 import { revealAt } from '../src/scene/reveal.ts';
 import { doorOpen } from '../src/scene/sets.ts';
@@ -123,11 +123,10 @@ describe('what is seen', () => {
   });
 
   it('the guests are in the shot at the feast', () => {
+    // (the window is wider than the promised square: a step more of the lawn shows, above the caption)
     for (const a of guests()) {
       const there = sampleArmy(a, passage('peace'));
-      const shot = scene.camera!;
-      expect(shot).toBeDefined();
-      expect(Math.abs(there.x - 0), 'near the middle of the court').toBeLessThan(2);
+      expect(inFrame(framingAt(scene.camera, passage('peace'))!, there.x, there.z, -1.1), `(${there.x}, ${there.z})`).toBe(true);
     }
   });
 
