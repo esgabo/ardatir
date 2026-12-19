@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { heightField, type HeightField } from './ground';
+import { onTile } from '../timeline';
 
 /** Tiny deterministic value-noise so every diorama looks the same on every load. */
 function hash(x: number, z: number, seed: number): number {
@@ -151,6 +152,9 @@ export function sampleGround(diorama: THREE.Object3D, x: number, z: number): num
 
 const fields = new WeakMap<THREE.Object3D, HeightField>();
 
+/** How far from the middle every tile's mesh surely reaches: its edge at 7, less what packing rounds off. */
+const EDGE = 6.999;
+
 /** Height of the terrain under (x, z), for placing characters and props on the ground. */
 export function groundHeight(diorama: THREE.Object3D, x: number, z: number): number {
   // The generic tile's `terrain` is a mesh; a packed kit's is a node with the mesh under it.
@@ -162,5 +166,11 @@ export function groundHeight(diorama: THREE.Object3D, x: number, z: number): num
     const walk = diorama.getObjectByName('walk');
     fields.set(terrain, field = heightField(terrain, ...walk ? [walk] : []));
   }
-  return field(x, z) ?? 0;
+  const under = field(x, z);
+  if (under !== undefined) return under;
+  // A figure is drawn a little further out than the mesh goes: the edge's height carries on there,
+  // so one walking in over an edge or a corner does not stand lower and then step up (#382).
+  if (!onTile({ x, z })) return 0;
+  const within = (v: number) => Math.min(Math.max(v, -EDGE), EDGE);
+  return field(within(x), within(z)) ?? 0;
 }

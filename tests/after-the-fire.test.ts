@@ -122,9 +122,6 @@ function crossing(t: number, x: number, z: number, feet: number, half: number, l
   return faces.find((f) => (f.part !== 'sink-shelters' || shelters) && box.intersectsBox(f.box) && box.intersectsTriangle(f.triangle));
 }
 const ground = (x: number, z: number) => groundHeight(tile, x, z);
-// The stage draws a figure up to 7.2 from the middle and the tile ends at 7: a walk over the edge, on
-// the way in or out, has no ground under it for a moment (#382), which is not the staging's to fix.
-const onSlab = (p: { x: number; z: number }) => Math.abs(p.x) < 6.95 && Math.abs(p.z) < 6.95;
 const height = (id: string) => FIGURE_HEIGHT * scaleOf(id);
 
 /** Where every figure of every army stands at t, as the stage draws them: its size, its crown and the middle of its head. */
@@ -335,9 +332,9 @@ describe('where they stand', () => {
     for (const t of COARSE) {
       for (const tr of scene.tracks) {
         const p = samplePose(tr, t);
-        if (onSlab(p) && !(ground(p.x, p.z) > 0.05)) wrong.add(where(tr.characterId, t, p));
+        if (onTile(p) && !(ground(p.x, p.z) > 0.05)) wrong.add(where(tr.characterId, t, p));
       }
-      for (const f of crowdsAt(t)) if (onSlab(f) && !(ground(f.x, f.z) > 0.05)) wrong.add(where(`army ${f.army}`, t, f));
+      for (const f of crowdsAt(t)) if (onTile(f) && !(ground(f.x, f.z) > 0.05)) wrong.add(where(`army ${f.army}`, t, f));
     }
     expect([...wrong].slice(0, 10).join('\n')).toBe('');
   });
@@ -347,11 +344,11 @@ describe('where they stand', () => {
     for (const t of COARSE) {
       for (const tr of scene.tracks) {
         const p = samplePose(tr, t);
-        if (!onSlab(p)) continue;
+        if (!onTile(p)) continue;
         const found = crossing(t, p.x, p.z, poseHeight(p, ground), 0.16, 0.1, 0.6 * height(tr.characterId));
         if (found) wrong.set(`${tr.characterId} ${found.of}`, `${where(tr.characterId, t, p)} is in ${found.of} ${JSON.stringify(found.box)}`);
       }
-      for (const f of crowdsAt(t).filter(onSlab)) {
+      for (const f of crowdsAt(t).filter(onTile)) {
         const found = crossing(t, f.x, f.z, ground(f.x, f.z), f.radius * 0.7, 0.1, 0.5);
         if (found) wrong.set(`army ${f.army} ${found.of}`, `${where(`army ${f.army}`, t, f)} is in ${found.of}`);
       }
@@ -405,7 +402,7 @@ describe('where they stand', () => {
           who: tr.characterId, x: p.x, z: p.z, head: new THREE.Vector3(p.x, ground(p.x, p.z) + 0.9 * height(tr.characterId), p.z), headR: 0.15, bodyR: 0.24,
         })),
       ];
-      for (const g of figures.filter(onSlab)) {
+      for (const g of figures.filter(onTile)) {
         boxes.forEach((f, n) => {
           let over = touches(f, g.head, g.headR);
           // Who is between the camera and the fire hides it with the whole of them.
@@ -493,7 +490,7 @@ describe('the shot', () => {
         const p = at(id, t);
         // Head and chest.
         const seen = [0.65, 0.95].filter((h) => !hidden(new THREE.Vector3(p.x, ground(p.x, p.z) + h * height(id), p.z)));
-        if (onSlab(p) && !seen.length) wrong.push(where(id, t, p));
+        if (onTile(p) && !seen.length) wrong.push(where(id, t, p));
       }
     }
     expect(wrong.slice(0, 10).join('\n')).toBe('');
@@ -531,7 +528,7 @@ describe('the shot', () => {
   it('leaves nobody standing over the edge', () => {
     for (const tr of scene.tracks) {
       const p = samplePose(tr, 1);
-      expect(onSlab(p) || !onTile(p), where(tr.characterId, 1, p)).toBe(true);
+      expect(onTile(p) || !onTile(p), where(tr.characterId, 1, p)).toBe(true);
     }
   });
 
