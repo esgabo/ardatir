@@ -1735,7 +1735,8 @@ lightning strikes. A pure function of `t`, like the light (`src/scene/storm.ts`)
 
 - **Rain** is thin slanted streaks falling onto the ground (`src/scene/rain.ts`, its own chunk, only
   for an event with a storm): one instanced mesh, so one draw call, with 900, 500 or 250 streaks by
-  quality. It falls on the idle seconds and lands on the `rain` patches and not on the `dry` ones. A
+  quality. It falls on the idle seconds and lands on the `rain` patches and not on the `dry` ones,
+  and only on the tile: a patch may reach past its edge at no cost, the drops all stay on it. A
   lifted lid makes a cave look open to the sky, so a `dry` patch is kept dry **in the picture** too:
   a drop between the camera and it falls only from as high as keeps it below the patch on screen.
 - **Lightning** changes the light and nothing else, after the place's grade: the sky light whitens
