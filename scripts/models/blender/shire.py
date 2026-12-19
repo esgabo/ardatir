@@ -369,12 +369,21 @@ def parlour_party(fx, fz):
     armchair(-3.45, -5.7, (0.8, 0.6))                                     # Bilbo's, by the hearth, facing the room
 
 
+SWORD_AT = (-3.39, FLOOR + 1.0, -4.65)   # the middle of the blade as it hangs, near the mantelpiece's edge
+FOOTSTOOL = (-3.19, -4.83, 0.24)         # (x, z, height): he is too short to reach over it from the floor
+
+
 def parlour_auction(fx, fz):
     """The parlour as Bilbo sits in it at the end: his armchair by the hearth, a tea table, a few jars on
-    the shelves (the rest went at the sale) and two pegs over the mantelpiece, where his sword will hang
-    (the part `sink-sword`, from `lots`; ch. 19)."""
-    for dz in (-0.12, 0.12):
-        bx((fx + 0.05, FLOOR + 0.98, fz + dz), (0.09, 0.025, 0.025), WOOD_DARK)
+    the shelves (the rest went at the sale), and over the mantelpiece a chimney-breast with a dark board and two pegs, where
+    his sword will hang (the part `sink-sword`, from `lots`; ch. 19). The breast brings the pegs to where
+    he can reach them from the footstool before the hearth (bilbo.py, `PEGS`)."""
+    sx, sy, sz = SWORD_AT
+    bx((-3.57, FLOOR + 1.03, fz), (0.26, 0.28, 1.0), STONE)
+    bx((-3.435, FLOOR + 1.03, sz - 0.09), (0.02, 0.24, 0.78), WOOD_DARK)      # a dark board, for steel to show on
+    for dz in (-0.13, 0.12):
+        bx((sx - 0.015, sy - 0.05, sz + dz), (0.07, 0.025, 0.025), WOOD_DARK)
+    stool(FOOTSTOOL[0], FOOTSTOOL[1], FOOTSTOOL[2], r=0.14)
     armchair(-3.45, -5.7, (0.8, 0.6))
     for dx, dz in ((-0.14, -0.14), (0.14, -0.14), (-0.14, 0.14), (0.14, 0.14)):
         bx((-2.6 + dx, FLOOR + 0.13, -5.55 + dz), (0.04, 0.26, 0.04), WOOD_DARK)
@@ -390,30 +399,28 @@ def parlour_auction(fx, fz):
 
 def sword(x, y, z):
     """Bilbo's little blade, to hang level on the pegs: a leaf-shaped blade, our own, with a plain cross."""
-    steel = lp.material('sword_blade', '#cfd8e2', roughness=0.25, metallic=0.55)
+    steel, brass, wrap = carried.little_sword_finishes()
     half = 0.5 / 2
     profile = [(-half, 0.022), (-half * 0.4, 0.034), (half * 0.35, 0.052), (half * 0.75, 0.034), (half, 0.0)]
+    edge = [(a, -w) for a, w in profile] + [(a, w) for a, w in reversed(profile[:-1])]
     bm = bmesh.new()
-    for (za, wa), (zb, wb) in zip(profile, profile[1:]):
-        pts = [P(x, y - wa, z + za), P(x, y - wb, z + zb), P(x, y + wb, z + zb), P(x, y + wa, z + za)]
-        if wb == 0.0:
-            pts = [pts[0], pts[1], pts[3]]
-        bm.faces.new([bm.verts.new(p) for p in pts])
+    face = bm.faces.new([bm.verts.new(P(x - 0.009, y + w, z + a)) for a, w in edge])
+    far = bmesh.ops.extrude_face_region(bm, geom=[face])
+    bmesh.ops.translate(bm, vec=(0.018, 0, 0), verts=[v for v in far['geom'] if isinstance(v, bmesh.types.BMVert)])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.018)
     add(bm, steel)
-    bx((x, y, z - half - 0.012), (0.04, 0.16, 0.03), BRASS)          # the crosspiece
-    cyl((x, y, z - half - 0.09), 0.02, 0.13, WOOD_DARK, sides=6, axis='z')
-    bl((x, y, z - half - 0.165), (0.03, 0.03, 0.03), BRASS, subdiv=0)
+    bx((x, y, z - half - 0.012), (0.04, 0.16, 0.03), brass)          # the crosspiece
+    cyl((x, y, z - half - 0.09), 0.02, 0.13, wrap, sides=6, axis='z')
+    bl((x, y, z - half - 0.165), (0.03, 0.03, 0.03), brass, subdiv=0)
 
 
 def hung_sword():
     """The sword over the mantelpiece as a part: a staging hides it until Bilbo hangs it there."""
     items = []
     into(items)
-    sword(HEARTH[0] + 0.1, FLOOR + 1.02, HEARTH[1])
+    sword(*SWORD_AT)
     out_of()
-    return painted_part('sink-sword', items)
+    return lp.finish('sink-sword', items)      # the very finishes of the one in his hands (bilbo.py)
 
 
 def bare_spot(x, z, w, d, turn, dropped=False):

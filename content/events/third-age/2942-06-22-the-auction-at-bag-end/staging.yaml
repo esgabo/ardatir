@@ -18,17 +18,19 @@
 #     him when Bilbo walks in. They see him alive, have their say, and stalk out through the gate.
 #   reputation: Bilbo steps out to his door and stays there; the neighbours, who have watched the
 #     auctioneer until now, turn to look at him, a few at a time.
-#   content: Bilbo goes in, hangs his sword over the mantelpiece and sits in his armchair in the
-#     firelight, and Gandalf comes in to tea.
+#   content: Bilbo goes in, and comes up the hall with his sword across his hands; he climbs the
+#     footstool before the hearth, lifts it on to the pegs over the mantelpiece, and sits in his
+#     armchair in the firelight, and Gandalf comes in to tea.
 #
 # Hour: day from hill to reputation, `firelight` at content (another evening at home).
 #
-# Cast: bilbo (bilbo-bag.glb with the gold, bilbo-travel.glb, bilbo-chair.glb), gandalf,
+# Cast: bilbo (bilbo-bag.glb with the gold, bilbo-travel.glb, bilbo-chair.glb,
+#   bilbo-sword.glb with his sword in his hands and bilbo-hang.glb as he lets go of it), gandalf,
 #   lobelia-sackville-baggins and otho-sackville-baggins (their own models: a handbag, a measuring
 #   rule). Crowd: the auctioneer and twelve neighbours, hobbits of hobbiton-folk, each alone.
 #   Kit parts: `sink-payment` (his gold on the desk), `sink-lot-chair` and `sink-home-chair` (the
 #   chair on the lawn, and by his door), `sink-spoons` (the spoons that are never seen again),
-#   `sink-sword` (the sword over the mantelpiece, not there until he hangs it up).
+#   `sink-sword` (the sword on its pegs, from the instant it leaves his hands).
 stage: diorama
 # 68 s muted: the walks at a walking pace, the chair carried and the cousins out of the door.
 duration: 68
@@ -68,8 +70,8 @@ kit:
   - { t: 0.5, part: sink-spoons, amount: 0 }
   - { t: 0.5, part: sink-spoons, amount: 1 }
   - { t: 0, part: sink-sword, amount: 1 }
-  - { t: 0.878, part: sink-sword, amount: 1 }
-  - { t: 0.878, part: sink-sword, amount: 0 }
+  - { t: 0.9, part: sink-sword, amount: 1 }
+  - { t: 0.9, part: sink-sword, amount: 0 }
 sound:
   - { t: 0.471, cue: thud, gain: 0.6 }
 camera:
@@ -88,8 +90,8 @@ camera:
   - { t: 0.755, x: -0.2, z: 0.0, width: 5.2, portrait: 3.2 }
   - { t: 0.8, x: -0.2, z: 0.0, width: 5.2, portrait: 3.2 }
   - { t: 0.866, x: -2.7, z: -4.5, width: 4.2, portrait: 2.8 }
-  - { t: 0.884, x: -2.7, z: -4.6, width: 4.1, portrait: 2.8 }
-  - { t: 0.915, x: -2.8, z: -5.1, width: 4, portrait: 2.7 }
+  - { t: 0.905, x: -2.75, z: -4.65, width: 4.1, portrait: 2.8 }
+  - { t: 0.928, x: -2.8, z: -5.1, width: 4, portrait: 2.7 }
   - { t: 1, x: -2.9, z: -5.4, width: 3.6, portrait: 2.5 }
 tracks:
   - characterId: bilbo
@@ -98,6 +100,10 @@ tracks:
       - { t: 0.4, model: characters/bilbo/bilbo-travel.glb }
       - { t: 0.425, model: characters/bilbo/bilbo-chair.glb }
       - { t: 0.47, model: characters/bilbo/bilbo-travel.glb }
+      # his sword, taken up in the hall where the Hill hides him, and hung
+      - { t: 0.84, model: characters/bilbo/bilbo-sword.glb }
+      - { t: 0.9, model: characters/bilbo/bilbo-hang.glb }
+      - { t: 0.9095, model: characters/bilbo/bilbo-travel.glb }
     keyframes:
       # up the lane, and a long look at the Hill
       - { t: 0, x: 5.2, z: 6.15, action: walk }
@@ -146,17 +152,19 @@ tracks:
       - { t: 0.746, x: -1.1, z: -0.65, action: walk }
       - { t: 0.757, x: -0.9, z: 0.1, action: idle, look: { x: 1.2, z: 0.3 } }
       - { t: 0.766, x: -0.9, z: 0.1, action: idle, look: { x: 1.2, z: 0.3 }, thought: { en: "Odd, they call me now. Let them.", es: "Ahora me llaman raro. Que lo hagan." } }
-      # in, and to his armchair
-      # in, to hang up his sword, and then to his armchair
+      # in, to hang up his sword from the footstool by the hearth, and then to his armchair
       - { t: 0.802, x: -0.9, z: 0.1, action: walk }
       - { t: 0.813, x: -1.1, z: -0.65, action: walk }
       - { t: 0.839, x: -1.1, z: -2.5, action: walk }
       - { t: 0.862, x: -2.2, z: -3.95, action: walk }
-      - { t: 0.876, x: -2.95, z: -4.7, action: idle, look: { x: -3.7, z: -4.75 } }
-      - { t: 0.89, x: -2.95, z: -4.7, action: walk }
-      - { t: 0.8975, x: -3.1, z: -5.25, action: walk }
-      - { t: 0.905, x: -3.45, z: -5.7, action: sit, look: { x: -2.65, z: -5.1 } }
-      - { t: 0.93, x: -3.45, z: -5.7, action: sit, look: { x: -2.65, z: -5.1 }, thought: { en: "My sword over the fireplace, and friends to tea. I am content.", es: "Mi espada sobre la chimenea y amigos a tomar el té. Estoy contento." } }
+      - { t: 0.8745, x: -2.9, z: -4.62, action: walk }
+      - { t: 0.879, x: -3.19, z: -4.83, y: 0.24, action: idle, look: { x: -3.7, z: -4.83 } }
+      - { t: 0.883, x: -3.19, z: -4.83, y: 0.24, action: fight, once: true, look: { x: -3.7, z: -4.83 } }
+      - { t: 0.9, x: -3.19, z: -4.83, y: 0.24, action: talk, once: true, look: { x: -3.7, z: -4.83 } }
+      - { t: 0.9095, x: -3.19, z: -4.83, y: 0.24, action: walk }
+      - { t: 0.914, x: -3.0, z: -5.1, action: walk }
+      - { t: 0.9235, x: -3.45, z: -5.7, action: sit, look: { x: -2.65, z: -5.1 } }
+      - { t: 0.94, x: -3.45, z: -5.7, action: sit, look: { x: -2.65, z: -5.1 }, thought: { en: "My sword over the fireplace, and friends to tea. I am content.", es: "Mi espada sobre la chimenea y amigos a tomar el té. Estoy contento." } }
   - characterId: gandalf
     keyframes:
       - { t: 0, x: 5.9, z: 5.5, action: walk }

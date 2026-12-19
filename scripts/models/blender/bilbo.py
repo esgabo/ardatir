@@ -1,6 +1,6 @@
 """Bilbo Baggins, in two looks: built, rigged, animated and exported.
 
-    blender --background --python scripts/models/blender/bilbo.py -- [--look travel] [--wear mithril] [--holds stone|cup|bag|chair] [--held] [--grieving] [--out <glb>] [--blend <path>]
+    blender --background --python scripts/models/blender/bilbo.py -- [--look travel] [--wear mithril] [--holds stone|cup|bag|chair|sword] [--hang] [--held] [--grieving] [--out <glb>] [--blend <path>]
 
 `home` (the default, the Unexpected Party) writes the source `assets/characters/bilbo/bilbo.blend`
 and the raw export `out/models/bilbo.glb`; `travel` writes `out/models/bilbo-travel.glb` (the
@@ -24,7 +24,10 @@ his waistcoat (ch. 13).
 
 `--holds chair` writes `bilbo-chair.glb`, for *The Auction at Bag End* (#308): one of his own kitchen
 chairs, bought back, carried home upside down on his head (ch. 19). It is the chair the auction kit
-stands on the lawn (shire.py, `chair`), in this figure's metres.
+stands on the lawn (shire.py, `chair`), in this figure's metres. `--holds sword` writes
+`bilbo-sword.glb`, his own little sword borne across both hands, with a `fight` that lifts it on to the
+pegs over the mantelpiece, and `--hang` `bilbo-hang.glb`, the same lift with nothing in his hands and a
+`talk` that lowers them: the staging swaps one for the other as the kit's sword appears.
 
 `--grieving` writes `bilbo-grieving.glb`, for *Thorin's Farewell* (#305): on his knees by the
 pallet, weeping as he walks away, and sitting under the camp's grey blanket (ch. 18).
@@ -45,12 +48,13 @@ import lowpoly as lp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-HOLDS = ARGS[ARGS.index('--holds') + 1] if '--holds' in ARGS else None   # stone, cup, two-bags, bag, spade, chair
+HOLDS = ARGS[ARGS.index('--holds') + 1] if '--holds' in ARGS else None   # stone, cup, two-bags, bag, spade, chair, sword
 WEAR = ARGS[ARGS.index('--wear') + 1] if '--wear' in ARGS else None      # mithril
 HELD = '--held' in ARGS       # off his feet in Thorin's hands, kicking (#302)
+HANG = '--hang' in ARGS       # the sword just hung, his empty hands still up to it (#308)
 GRIEVING = '--grieving' in ARGS   # on his knees by the pallet, then alone under a blanket (#305)
-assert HOLDS in (None, 'stone', 'cup', 'two-bags', 'bag', 'spade', 'chair') and WEAR in (None, 'mithril'), (HOLDS, WEAR)
-LOOK = ARGS[ARGS.index('--look') + 1] if '--look' in ARGS else ('travel' if HOLDS or WEAR or HELD or GRIEVING else 'home')
+assert HOLDS in (None, 'stone', 'cup', 'two-bags', 'bag', 'spade', 'chair', 'sword') and WEAR in (None, 'mithril'), (HOLDS, WEAR)
+LOOK = ARGS[ARGS.index('--look') + 1] if '--look' in ARGS else ('travel' if HOLDS or WEAR or HELD or HANG or GRIEVING else 'home')
 assert LOOK in ('home', 'travel'), LOOK
 HEIGHT = 1.05
 HEAD_SCALE = 0.9
@@ -622,6 +626,11 @@ def chaired(fn, joints, bones):
     return pose_fn
 
 
+# Where the kit's sword hangs (shire.py, `SWORD_AT`) from where he stands on the footstool before it
+# (`FOOTSTOOL`): ahead of him and above his soles, in this figure's metres.
+PEGS = (0.20 * CHAIR_UNIT, 0.76 * CHAIR_UNIT)
+
+
 def variant_clips(table, joints, bones):
     """A variant keeps only the clips its scene plays (carried.py: each is bytes downloaded)."""
     if GRIEVING:
@@ -641,6 +650,12 @@ def variant_clips(table, joints, bones):
         table = {c: (table[c][0], one(c, table[c][1])) for c in carried.BAG_CLIPS}
     elif HOLDS == 'chair':
         table = {c: (table[c][0], chaired(table[c][1], joints, bones)) for c in ('idle', 'walk')}
+    elif HOLDS == 'sword' or HANG:
+        held = {c: (table[c][0], carried.hanging(table[c][1], joints, bones, PEGS)) for c in ('idle', 'walk')}
+        lift = carried.hanging(table['idle'][1], joints, bones, PEGS, carried.lift)
+        held['fight'] = (carried.HANG_SECONDS, lift)
+        table = held if HOLDS else {'idle': table['idle'], 'fight': held['fight'], 'talk': (
+            carried.LOWER_SECONDS, carried.lowering(lift, table['idle'][1], joints, bones))}
     elif HOLDS == 'spade':
         dug = (0.24, 0.46, 30, 8), (0.2, 0.62, 34, 2), (0.3, 0.42, 64, 34), (0.26, 0.45, 48, 28), (0.32, 0.56, 4, 12)
         held = {c: (table[c][0], carried.spaded(table[c][1], joints, bones, 0.24, 0.47, 30, 0.2))
@@ -675,6 +690,8 @@ def main():
         name = f'bilbo-{WEAR}'
     elif HELD:
         name = 'bilbo-held'
+    elif HANG:
+        name = 'bilbo-hang'
     elif GRIEVING:
         name = 'bilbo-grieving'
     out = Path(ARGS[ARGS.index('--out') + 1]) if '--out' in ARGS else ROOT / 'out' / 'models' / f'{name}.glb'
@@ -687,6 +704,8 @@ def main():
     elif HOLDS == 'chair':
         joints = dict(J, prop=CHAIR_PIVOT, prop_tip=CHAIR_PIVOT + Vector((0, -0.12, 0)))
         bones = dict(rig.CLOAK_BONES, prop=('prop', 'prop_tip', 'head'))
+    elif HOLDS == 'sword':
+        joints, bones = carried.joints(J, 'R'), carried.bones(rig.CLOAK_BONES, 'R')
     elif HOLDS:
         joints, bones = carried.joints(J), carried.bones(rig.CLOAK_BONES)
     if GRIEVING:
@@ -702,6 +721,8 @@ def main():
         parts += carried.bag(joints, 1.3)
     elif HOLDS == 'chair':
         parts += chair_parts()
+    elif HOLDS == 'sword':
+        parts += carried.little_sword(joints, CHAIR_UNIT)
     elif HOLDS == 'spade':
         parts += carried.spade(joints, 0.56, 0.22, 0.14, 0.2)
     elif HOLDS:
@@ -712,7 +733,7 @@ def main():
     rig.bind(mesh, arm)
     table = rig.clips(HEIGHT, joints)
     table = rig.with_cloak(table) if travel else table
-    if HOLDS or WEAR or HELD or GRIEVING:
+    if HOLDS or WEAR or HELD or HANG or GRIEVING:
         table = variant_clips(table, joints, bones)
     made = rig.make_clips(arm, table, joints)
     tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)

@@ -112,7 +112,6 @@ const BEFORE_410: Record<string, Record<string, Rgb>> = {
     'sink-lot-chair': [0.2061, 0.1342, 0.0819],
     'sink-payment': [0.8634, 0.5907, 0.1762],
     'sink-spoons': [0.6667, 0.7098, 0.7608],
-    'sink-sword': [0.5398, 0.4338, 0.3166],
     terrain: [0.0603, 0.1365, 0.0081],
   },
   'assets/kits/beorn/beorns-house.glb': {

@@ -16,6 +16,8 @@ At the parley (#302) Gandalf carries the Arkenstone in an iron-bound casket (`ca
 stone seen only as he talks), and Thorin takes Bilbo by the waist with nothing in his hands (`seizing`).
 At the trolls' cache (#307) Bilbo and Gandalf dig with spades (`digging`) and hold the gold in sacks
 that hang from their hands (`bagging`).
+Home from the auction (#308) Bilbo bears his own little sword across both hands and hangs it over the
+mantelpiece (`hanging`).
 """
 
 import math
@@ -111,6 +113,104 @@ def showing(fn, j, rig_bones):
         base.reach(pose, j, 'upper_arm.L', 'forearm.L', wrist, (1, 0.2, -0.6), rig_bones)
         base.hold(pose, j, 'hand.L', bones=rig_bones)
         base.hold(pose, j, 'prop', SHOWN, rig_bones)
+        return pose
+    return pose_fn
+
+
+# --- Bilbo's sword, hung over his mantelpiece --------------------------------------------------
+
+SWORD_CLIPS = ('idle', 'walk', 'fight')   # stood with, carried in, and lifted on to the pegs
+HANG_SECONDS = 1.3
+LOWER_SECONDS = 0.7
+SWORD_HANDS = 0.2                         # each hand's distance from his middle: hilt and blade
+
+
+def little_sword_finishes():
+    """(blade, brass, grip) of Bilbo's sword, in his hands and on the kit's wall alike (shire.py, `sword`):
+    nothing may change but whose it is as it goes from one to the other. The steel has a faint light of
+    its own, as the mail has, or it takes the fire's colour and is lost against the wall."""
+    steel = lp.material('sword_steel', '#dbe3ec', roughness=0.5)
+    bsdf = steel.node_tree.nodes.get('Principled BSDF')
+    bsdf.inputs['Emission Color'].default_value = (*lp.srgb('#b9c8e0'), 1.0)
+    bsdf.inputs['Emission Strength'].default_value = 0.3
+    return steel, lp.material('sword_brass', '#c99a3c', **lp.METAL), lp.material('sword_wrap', '#55382a')
+
+
+def little_sword(j, u):
+    """The blade the auction kit hangs (shire.py, `sword`), `u` metres of this figure to one unit of the
+    tile, lying forward (-Y) from the right hand at rest with its flat to the side."""
+    steel, brass, wrap = little_sword_finishes()
+    g = j['prop']
+    half = 0.25
+    from_grip = half + 0.09               # the grip's middle to the blade's, as in the kit
+
+    def at(along, across=0.0, out=0.0):
+        return (g.x + out * u, g.y - (along + from_grip) * u, g.z + across * u)
+
+    profile = [(-half, 0.022), (-half * 0.4, 0.034), (half * 0.35, 0.052), (half * 0.75, 0.034), (half, 0.0)]
+    edge = [(a, -w) for a, w in profile] + [(a, w) for a, w in reversed(profile[:-1])]
+    bm = bmesh.new()
+    face = bm.faces.new([bm.verts.new(at(a, w, -0.009)) for a, w in edge])
+    top = bmesh.ops.extrude_face_region(bm, geom=[face])
+    bmesh.ops.translate(bm, vec=(0.018 * u, 0, 0), verts=[v for v in top['geom'] if isinstance(v, bmesh.types.BMVert)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return [lp.Part('blade', bm, steel, 'prop'),
+            _box(at(-half - 0.012), (0.04 * u, 0.03 * u, 0.16 * u), brass, 'crosspiece'),
+            lp.Part('grip', lp.limb(at(-half - 0.155), at(-half - 0.025), [0.02 * u, 0.02 * u], sides=6), wrap, 'prop'),
+            lp.Part('pommel', lp.blob(at(-half - 0.165), (0.03 * u,) * 3, subdiv=0), brass, 'prop')]
+
+
+def hanging(fn, j, rig_bones, pegs, p_of=None):
+    """`fn` with the sword level across both hands, its hilt in the right. With `p_of` (the clip's
+    phase to how far the lift has gone, 0..1) he raises it close to him, then reaches out over the
+    mantelpiece on his toes until it lies at `pegs` (ahead, up; metres)."""
+    near, carry = (0.195, 0.69), (0.195, pegs[1] + 0.03)
+
+    def mix(a, b, k):
+        return tuple(x + (y - x) * k for x, y in zip(a, b))
+
+    def pose_fn(p, joints_):
+        pose = fn(p, joints_)
+        k = p_of(p) if p_of else 0.0
+        up, out = _smooth(min(1.0, k / 0.6)), _smooth(max(0.0, (k - 0.5) / 0.5))
+        ahead, high = mix(mix(near, carry, up), pegs, out)
+        if k:
+            rise = 0.035 * up
+            x, y, z = pose.get('hips_loc', (0, 0, 0))
+            pose['hips_loc'] = (x, y - 0.02 * out, z + rise)
+            pose['spine'], pose['chest'] = (9 * out, 0, 0), (9 * out, 0, 0)
+            pose['neck'], pose['head'] = (-8 * up, 0, 0), (-12 * up, 0, 0)
+            for side in ('L', 'R'):
+                ankle = j[f'ankle.{side}']
+                base.reach(pose, j, f'thigh.{side}', f'shin.{side}', ankle + Vector((0, 0, rise)), (0, -1, 0), rig_bones)
+                base.hold(pose, j, f'foot.{side}', (14 * up, 0, 0), rig_bones)
+            # the cloak hangs straight down behind him as he leans, as it did when he stood
+            x, y, z = pose.get('cloak', (0, 0, 0))
+            pose['cloak'] = (x - 16 * out, y, z)
+        turn = (-75 - 75 * up, 0, 0)      # palms under it, then up behind it
+        for side, sgn in (('L', 1), ('R', -1)):
+            middle = Euler([math.radians(a) for a in turn]).to_matrix() @ (_hand(j, side) - j[f'wrist.{side}'])
+            wrist = Vector((sgn * SWORD_HANDS, -ahead, high - 0.02)) - middle
+            base.reach(pose, j, f'upper_arm.{side}', f'forearm.{side}', wrist, (sgn, 0.3, -0.7), rig_bones)
+            base.hold(pose, j, f'hand.{side}', turn, rig_bones)
+        if 'prop' in rig_bones:
+            base.hold(pose, j, 'prop', (0, 0, 90), rig_bones)
+        return pose
+    return pose_fn
+
+
+def lift(p):
+    """Up and out by four fifths of the clip, then still: the sword is on the pegs before he lets go."""
+    return min(1.0, p / 0.8)
+
+
+def lowering(lifted, rest, j, rig_bones):
+    """From the pegs, with nothing in his hands, back to how he stands (`rest`)."""
+    def pose_fn(p, joints_):
+        a, b = lifted(0.8 * (1 - 0.5 * min(1.0, p / 0.45)), joints_), rest(0.0, joints_)
+        k = _smooth(max(0.0, (p - 0.3) / 0.7))
+        pose = {bone: base._turn(a.get(bone)).to_quaternion().slerp(base._turn(b.get(bone)).to_quaternion(), k) for bone in rig_bones}
+        pose['hips_loc'] = tuple(x + (y - x) * k for x, y in zip(a.get('hips_loc', (0, 0, 0)), b.get('hips_loc', (0, 0, 0))))
         return pose
     return pose_fn
 
