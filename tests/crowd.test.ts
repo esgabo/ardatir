@@ -8,8 +8,8 @@ import { buildContent } from '../scripts/content/build.ts';
 import { CROWD_CREATURES, CROWD_FILE, CROWD_MODELS, crowdBody, isModelled } from '../src/data/crowd.ts';
 import type { ArmyKind } from '../src/data/types.ts';
 import { createArmies } from '../src/scene/armies.ts';
-import { creatureBody, drawnCorners, FIXED } from '../src/scene/crowd.ts';
-import { EAGLE_PARTS, PART, variantMask } from '../src/scene/crowdRig.ts';
+import { creatureBody, drawnCorners, FIXED, TINT } from '../src/scene/crowd.ts';
+import { EAGLE_PARTS, WOLF_PARTS, PART, variantMask } from '../src/scene/crowdRig.ts';
 import { bodies, dressedArmies, maskOf } from './helpers/crowd.ts';
 
 const built = buildContent(path.join(import.meta.dirname, '../content'));
@@ -129,4 +129,62 @@ describe('the crowd eagle', () => {
   });
 
   it('is still one small mesh', () => expect(at.count / 3).toBeLessThan(80));
+});
+
+// The first wolf read as a plank on posts, its dark head lost among the stones (the review of
+// PR 488): a wolf is a deep chest and a narrow waist, a neck that lifts the head, a long bushy
+// tail, and a coat darker than the ground it runs on.
+describe('the crowd wolf', () => {
+  const body = creatureBody('wolf');
+  const at = body.geometry.getAttribute('position');
+  const info = body.geometry.getAttribute('aInfo');
+  const color = body.geometry.getAttribute('color');
+  const corners = Array.from({ length: at.count }, (_, i) => ({
+    p: new THREE.Vector3().fromBufferAttribute(at, i), part: info.getX(i), finish: info.getZ(i), shade: color.getY(i),
+  }));
+  const of = (part: number) => corners.filter((c) => c.part === part);
+  const trunk = of(WOLF_PARTS.body), head = of(WOLF_PARTS.head);
+  const legs = corners.filter((c) => c.part >= WOLF_PARTS.fl);
+  const top = (cs: typeof corners) => Math.max(...cs.map((c) => c.p.y));
+  const fore = (cs: typeof corners) => Math.max(...cs.map((c) => c.p.z));
+  const aft = (cs: typeof corners) => Math.min(...cs.map((c) => c.p.z));
+  const wide = (cs: typeof corners) => Math.max(...cs.map((c) => c.p.x)) - Math.min(...cs.map((c) => c.p.x));
+  const slice = (z: number) => trunk.filter((c) => Math.abs(c.p.z - z) < 0.02);
+  const chest = Math.max(...legs.map((c) => c.p.z)) - 0.04, rump = aft(legs) + 0.04;
+
+  it('tapers from a deep chest to a narrow waist, with haunches behind', () => {
+    const waist = (chest + rump) / 2;
+    const widest = (from: number) => Math.max(...[-0.03, 0, 0.03].map((d) => (slice(from + d).length ? wide(slice(from + d)) : 0)));
+    const narrow = trunk.filter((c) => Math.abs(c.p.z - waist) < 0.05);
+    expect(narrow.length, 'a section at the waist').toBeGreaterThan(0);
+    expect(widest(chest)).toBeGreaterThan(wide(narrow) * 1.35);
+    expect(widest(rump)).toBeGreaterThan(wide(narrow) * 1.1);
+  });
+
+  it('lifts its head on a neck, above and ahead of its back, with two pricked ears', () => {
+    const back = top(trunk);
+    expect(top(head)).toBeGreaterThan(back + 0.13);
+    expect(fore(head)).toBeGreaterThan(fore(trunk) + 0.15);
+    const tips = head.filter((c) => c.p.y > top(head) - 0.01);
+    expect(tips.some((c) => c.p.x > 0.02) && tips.some((c) => c.p.x < -0.02), 'an ear each side').toBe(true);
+  });
+
+  it('trails a long tail, bushy and coming to a point', () => {
+    const tail = trunk.filter((c) => c.p.z < aft(legs) - 0.04);
+    expect(aft(legs) - aft(trunk)).toBeGreaterThan(0.24);
+    // fuller half way along than where it leaves the rump
+    const length = aft(legs) - aft(trunk), from = (u: number) => tail.filter((c) => Math.abs(c.p.z - (aft(trunk) + length * u)) < length * 0.15);
+    expect(wide(from(0.45))).toBeGreaterThan(wide(from(0.95)) * 1.3);
+    expect(wide(tail.filter((c) => c.p.z < aft(trunk) + 0.02))).toBeLessThan(0.03);
+  });
+
+  it('wears a coat darker than its faction’s colour, paler under the chest and muzzle', () => {
+    const coat = corners.filter((c) => c.finish === TINT);
+    const back = coat.filter((c) => c.part === WOLF_PARTS.body && c.p.y > 0.24);
+    expect(back.length).toBeGreaterThan(0);
+    for (const c of back) expect(c.shade).toBeLessThan(0.45);
+    expect(Math.max(...coat.map((c) => c.shade))).toBeGreaterThan(0.7);
+  });
+
+  it('is still one small mesh', () => expect(at.count / 3).toBeLessThan(400));
 });
