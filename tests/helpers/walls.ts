@@ -1,6 +1,6 @@
 // Do walkers go through what a kit built, with their sides (#365)? A figure is 0.2–0.45 units to a
 // side, so a middle that passes a wall is not a body that does (docs/ART.md, item 2). Each figure's
-// half-width, measured on the model it wears, against the kit's triangles.
+// drawn body, posed by the clip its move plays, against the kit's triangles.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,6 +10,7 @@ import { groundHeight } from '../../src/scene/diorama.ts';
 import { kitAt, sinkMatrix } from '../../src/scene/kitState.ts';
 import { parseModel } from '../../src/scene/models.ts';
 import { FIGURE_HEIGHT } from '../../src/scene/seats.ts';
+import { type Action, clipFor } from '../../src/scene/modelClips.ts';
 import { headingAt, modelAt, onTile, poseHeight, samplePose } from '../../src/timeline.ts';
 import { vertices } from './model.ts';
 
@@ -150,87 +151,59 @@ export async function loadSolids(set: string): Promise<KitSolids> {
   };
 }
 
-const widths = new Map<string, Promise<number>>();
-
-/**
- * Half the width of the widest stride of the model at `file` (under assets/), below 0.6 of its
- * height, for a figure drawn `scale` big: how far it reaches to either side of its middle. A
- * variant with no gait is measured as it stands.
- */
-function halfWidthOf(file: string, scale: number): Promise<number> {
-  const key = `${file} ${scale}`;
-  let width = widths.get(key);
-  if (!width) {
-    widths.set(key, width = (async () => {
-      const model = await parse(path.join(ROOT, 'assets', file));
-      const tall = model.box.max.y - model.box.min.y;
-      const size = (FIGURE_HEIGHT * scale) / tall;
-      const gaits = model.clips.filter((c) => c.name === 'walk' || c.name === 'run');
-      let half = 0;
-      const look = () => {
-        for (const v of vertices(model.scene)) {
-          if ((v.p.y - model.box.min.y) / tall < 0.6 && !v.bone.startsWith('instrument')) half = Math.max(half, Math.abs(v.p.x) * size);
-        }
-      };
-      if (!gaits.length) look();
-      for (const clip of gaits) {
-        const mixer = new THREE.AnimationMixer(model.scene);
-        mixer.clipAction(clip).play();
-        for (let i = 0; i < 8; i++) {
-          mixer.setTime((clip.duration * i) / 8);
-          look();
-        }
-        mixer.stopAllAction();
-      }
-      return half;
-    })());
-  }
-  return width;
+interface Body {
+  /** One corner to each 2 cm, facing +z, feet at 0. */
+  corners: THREE.Vector3[];
+  /** How far from its middle, and how high, it goes. */
+  reach: number;
+  top: number;
 }
 
-const clouds = new Map<string, Promise<THREE.Vector3[]>>();
+const bodies = new Map<string, Promise<Body>>();
 
-/** The corners of the model at `file` through its walk, facing +z, feet at 0, `scale` big. */
-function walkingCorners(file: string, scale: number): Promise<THREE.Vector3[]> {
-  const key = `${file} ${scale}`;
-  let cloud = clouds.get(key);
-  if (!cloud) {
-    clouds.set(key, cloud = (async () => {
+/** The model at `file` (under assets/) through the clip it plays for `action`, `scale` big. */
+function walkingBody(file: string, scale: number, action: Action): Promise<Body> {
+  const key = `${file} ${scale} ${action}`;
+  let body = bodies.get(key);
+  if (!body) {
+    bodies.set(key, body = (async () => {
       const model = await parse(path.join(ROOT, 'assets', file));
       const size = (FIGURE_HEIGHT * scale) / (model.box.max.y - model.box.min.y);
-      const clip = model.clips.find((c) => c.name === 'walk' || c.name === 'run');
-      // one corner to each 2 cm of the tile is enough of a body
+      const name = clipFor(action, new Set(model.clips.map((c) => c.name)));
+      const clip = model.clips.find((c) => c.name === name);
       const out = new Map<string, THREE.Vector3>();
       const mixer = new THREE.AnimationMixer(model.scene);
       if (clip) mixer.clipAction(clip).play();
-      for (let i = 0; i < 4; i++) {
-        if (clip) mixer.setTime((clip.duration * i) / 4);
+      for (let i = 0; i < 8; i++) {
+        if (clip) mixer.setTime((clip.duration * i) / 8);
         for (const v of vertices(model.scene)) {
           if (v.bone.startsWith('instrument')) continue;
           const p = new THREE.Vector3(v.p.x, v.p.y - model.box.min.y, v.p.z).multiplyScalar(size);
           out.set(p.toArray().map((n) => Math.round(n / 0.02)).join(), p);
         }
       }
-      return [...out.values()];
+      const corners = [...out.values()];
+      return { corners, reach: Math.max(...corners.map((p) => Math.hypot(p.x, p.z))), top: Math.max(...corners.map((p) => p.y)) };
     })());
   }
-  return cloud;
+  return body;
 }
 
 /**
  * How far the drawn body itself is through the kit: from the figure's own middle out to each of its
- * corners, the furthest a corner lies behind a face in the way, of those `counts` says count. Feet
- * are left to the ground's own tests.
+ * corners, the furthest a corner lies behind a face in the way, of those `counts` says count. Feet,
+ * and whatever a figure dips below the ground (`y` under 0, a duck), are left to the ground's own tests.
  */
 function through(
   kit: KitSolids, corners: THREE.Vector3[], at: THREE.Vector3, heading: number, amounts: ReadonlyMap<string, number>,
-  counts: (of: string, depth: number) => boolean,
+  floor: number, counts: (of: string, depth: number) => boolean,
 ) {
   const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), heading);
-  const points = corners.filter((p) => p.y > SKIN).map((p) => p.clone().applyQuaternion(turn).add(at));
+  const low = Math.max(at.y, floor) + SKIN;
+  const points = corners.filter((p) => at.y + p.y > low).map((p) => p.clone().applyQuaternion(turn).add(at));
   const reach = Math.max(0, ...points.map((p) => Math.hypot(p.x - at.x, p.z - at.z)));
   const near = kit.near(at.x, at.z, reach, amounts).map((f) => ({ ...f, box: new THREE.Box3().setFromPoints([f.triangle.a, f.triangle.b, f.triangle.c]) }))
-    .filter((f) => f.box.max.x >= at.x - reach && f.box.min.x <= at.x + reach && f.box.max.z >= at.z - reach && f.box.min.z <= at.z + reach && f.box.max.y >= at.y + SKIN);
+    .filter((f) => f.box.max.x >= at.x - reach && f.box.min.x <= at.x + reach && f.box.max.z >= at.z - reach && f.box.min.z <= at.z + reach && f.box.max.y >= low);
   let worst: { depth: number; of: string } | undefined;
   const ray = new THREE.Ray(), hit = new THREE.Vector3();
   for (const p of points) {
@@ -264,8 +237,9 @@ export type Hit = Contact;
 /**
  * Every walk, run or creep of every track of `detail` against its kit, `samples` times through the
  * event: the worst contact of each figure with each finish, among the hits deeper than `brush` that
- * `allowed` does not excuse. The figure's half-width is asked first, which is cheap, and its posed
- * corners only where that says something is near enough.
+ * `allowed` does not excuse. The whole body is judged, head, hat and stride. How far and how high it
+ * goes is asked first, which is cheap, and its posed corners only where that says something is near
+ * enough.
  */
 export async function walkContacts(
   detail: EventDetail, kit: KitSolids, character: (id: string) => { scale?: number; model?: string },
@@ -281,14 +255,15 @@ export async function walkContacts(
       if (sitting(track, t, p) || climbing(track, t)) continue;
       const worn = modelOf(track, t, model);
       if (!worn) continue;
-      const half = await halfWidthOf(worn, scale);
+      const body = await walkingBody(worn, scale, p.action);
+      const floor = groundHeight(kit.tile, p.x, p.z);
       const feet = poseHeight(p, (x, z) => groundHeight(kit.tile, x, z));
       const amounts = kitAt(detail.kit, t);
-      const close = kit.reach(p.x, p.z, feet + SKIN, feet + 0.6 * FIGURE_HEIGHT * scale, half, amounts);
+      const close = kit.reach(p.x, p.z, feet + SKIN, feet + body.top, body.reach, amounts);
       if (!close || close.depth <= brush) continue;
       const who = track.characterId;
       const hit = through(
-        kit, await walkingCorners(worn, scale), new THREE.Vector3(p.x, feet, p.z), headingAt(track, t, detail.durationSeconds), amounts,
+        kit, body.corners, new THREE.Vector3(p.x, feet, p.z), headingAt(track, t, detail.durationSeconds), amounts, floor,
         (of, depth) => depth > brush && !allowed({ who, of, depth, t, x: p.x, z: p.z }),
       );
       if (!hit) continue;
