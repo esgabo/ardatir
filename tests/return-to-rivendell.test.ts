@@ -201,10 +201,51 @@ describe('the elves (#349)', () => {
     }
   });
 
+  it('every elf on screen has a clear head, on a desktop and on a phone, all through the scene', async () => {
+    const { tile } = await loadSolids(scene.set!);
+    const ray = new THREE.Raycaster();
+    // Across the face as the camera sees it, and from chin to crown: an elf stands about 1.55 tall.
+    const face = [1.25, 1.35, 1.45].flatMap((up) => [-0.08, 0, 0.08].map((aside) => [up, aside / Math.SQRT2]));
+    const hidden = new Map<string, boolean>();
+    const behind = (x: number, z: number) => {
+      const key = `${x.toFixed(2)},${z.toFixed(2)}`;
+      if (!hidden.has(key)) {
+        const ground = groundHeight(tile, x, z);
+        hidden.set(key, face.some(([up, a]) => {
+          ray.set(new THREE.Vector3(x + a, ground + up, z - a), EYE);
+          return ray.intersectObjects([tile], true).length > 0;
+        }));
+      }
+      return hidden.get(key)!;
+    };
+    const wrong = new Map<number, string>();
+    for (const t of between(0, 1).filter((_, n) => n % 10 === 0)) {
+      const shot = framingAt(scene.camera, t)!;
+      for (const i of each) {
+        const p = elfAt(i, t);
+        if (!onScreen(shot, p.x, p.z, 1.6) && !onScreen(shot, p.x, p.z, PHONE_ASPECT)) continue;
+        if (behind(p.x, p.z) && !wrong.has(i)) wrong.set(i, `elf ${i} at (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) from t = ${t.toFixed(3)}`);
+      }
+    }
+    expect([...wrong.values()]).toEqual([]);
+  });
+
+  it('drowsy and news: they leave the two to talk, turned to one another', () => {
+    for (const t of [passage('news'), endOf('news') - 0.005]) {
+      const facing = each.filter((i) => turnedFrom(i, t, at('bilbo', t)) < 0.6);
+      expect(facing.length, `still staring at the bench at ${t}`).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('home: they turn to watch Bilbo go', () => {
+    for (const t of [0.93, 1]) for (const i of each) expect(turnedFrom(i, t, at('bilbo', t)), `elf ${i} at ${t}`).toBeLessThan(0.6);
+  });
+
   it('sing to the travellers as they come, and then turn to the teller', () => {
     for (const t of [0.02, 0.09]) for (const i of each) expect(turnedFrom(i, t, at('bilbo', t)), `elf ${i} at ${t}`).toBeLessThan(1.1);
     const t = endOf('tales') - 0.01;
-    // Three draw in close; the others hear it from further round the lawn, turned the same way.
+    // Four draw in toward the bench, three of them close; the others hear it from further round the
+    // lawn, turned the same way.
     expect(each.filter((i) => apart(elfAt(i, t), at('bilbo', t)) < 3.2).length).toBeGreaterThanOrEqual(3);
     for (const i of each) expect(turnedFrom(i, t, at('bilbo', t)), `elf ${i}`).toBeLessThan(0.6);
   });
