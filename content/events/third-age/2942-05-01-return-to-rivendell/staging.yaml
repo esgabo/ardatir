@@ -10,7 +10,8 @@
 # Order: passage by passage.
 #   The elves (#349): seven, unarmed, each on their own under the trees round the lawn, turned to
 #     the travellers as they come (the narration's songs); four draw in toward the bench for the
-#     tale, and the others hear it from under the trees round the lawn.
+#     tale, and the others hear it from under the trees round the lawn. At drowsy they turn to one
+#     another and leave the two to talk; as Bilbo sets off they all turn to watch him go.
 #   arrive: Bilbo and Gandalf come up the path leading their tired ponies, Bilbo's small one,
 #     Gandalf's tall one and a baggage pony (ch. 19). The ponies halt on the grass beside the way,
 #     and Elrond comes to meet the travellers.
@@ -91,6 +92,8 @@ armies:
       - { t: 0, x: 3.4, z: 0.5, look: { x: 4.8, z: 4.0 } }
       - { t: 0.045, x: 3.4, z: 0.5, look: { x: 2.0, z: 2.2 } }
       - { t: 0.232, x: 3.4, z: 0.5, look: { x: 0.05, z: 3.1 } }
+      - { t: 0.43, x: 3.4, z: 0.5, look: { x: 3.4, z: -0.6 } }
+      - { t: 0.866, x: 3.4, z: 0.5, look: { x: -4.5, z: 2.9 } }
   - faction: elves-of-rivendell
     size: one
     unarmed: true
@@ -99,6 +102,8 @@ armies:
       - { t: 0, x: 3.4, z: -0.6, look: { x: 4.8, z: 4.0 } }
       - { t: 0.048, x: 3.4, z: -0.6, look: { x: 2.0, z: 2.2 } }
       - { t: 0.247, x: 3.4, z: -0.6, look: { x: 0.05, z: 3.1 } }
+      - { t: 0.445, x: 3.4, z: -0.6, look: { x: 3.4, z: 0.5 } }
+      - { t: 0.874, x: 3.4, z: -0.6, look: { x: -4.5, z: 2.9 } }
   - faction: elves-of-rivendell
     size: one
     unarmed: true
@@ -108,6 +113,8 @@ armies:
       - { t: 0.051, x: 2.0, z: -1.3, look: { x: 2.0, z: 2.2 } }
       - { t: 0.182, x: 2.0, z: -1.3, look: { x: 2.0, z: 2.2 } }
       - { t: 0.23, x: -0.6, z: -0.8, action: walk, look: { x: 0.05, z: 3.1 } }
+      - { t: 0.425, x: -0.6, z: -0.8, look: { x: -1.2, z: 0.5 } }
+      - { t: 0.862, x: -0.6, z: -0.8, look: { x: -4.5, z: 2.9 } }
   - faction: elves-of-rivendell
     size: one
     unarmed: true
@@ -117,6 +124,8 @@ armies:
       - { t: 0.054, x: 1.2, z: -2.2, look: { x: 2.0, z: 2.2 } }
       - { t: 0.165, x: 1.2, z: -2.2, look: { x: 2.0, z: 2.2 } }
       - { t: 0.2285, x: -1.2, z: 0.5, action: walk, look: { x: 0.05, z: 3.1 } }
+      - { t: 0.44, x: -1.2, z: 0.5, look: { x: -0.6, z: -0.8 } }
+      - { t: 0.87, x: -1.2, z: 0.5, look: { x: -4.5, z: 2.9 } }
   - faction: elves-of-rivendell
     size: one
     unarmed: true
@@ -126,14 +135,18 @@ armies:
       - { t: 0.057, x: -2.1, z: 1.4, look: { x: 2.0, z: 2.2 } }
       - { t: 0.2, x: -2.1, z: 1.4, look: { x: 2.0, z: 2.2 } }
       - { t: 0.2095, x: -1.6, z: 1.2, action: walk, look: { x: 0.05, z: 3.1 } }
+      - { t: 0.455, x: -1.6, z: 1.2, look: { x: -2.7, z: 2.0 } }
+      - { t: 0.858, x: -1.6, z: 1.2, look: { x: -4.5, z: 2.9 } }
   - faction: elves-of-rivendell
     size: one
     unarmed: true
     scale: 0.83
     keyframes:
-      - { t: 0, x: 2.1, z: 5.3, look: { x: 4.8, z: 4.0 } }
-      - { t: 0.06, x: 2.1, z: 5.3, look: { x: 2.0, z: 2.2 } }
-      - { t: 0.239, x: 2.1, z: 5.3, look: { x: 0.05, z: 3.1 } }
+      - { t: 0, x: 1.7, z: 5.7, look: { x: 4.8, z: 4.0 } }
+      - { t: 0.06, x: 1.7, z: 5.7, look: { x: 2.0, z: 2.2 } }
+      - { t: 0.239, x: 1.7, z: 5.7, look: { x: 0.05, z: 3.1 } }
+      - { t: 0.435, x: 1.7, z: 5.7, look: { x: 4.3, z: 2.2 } }
+      - { t: 0.88, x: 1.7, z: 5.7, look: { x: -4.5, z: 2.9 } }
   - faction: elves-of-rivendell
     size: one
     unarmed: true
@@ -143,6 +156,8 @@ armies:
       - { t: 0.063, x: -2.9, z: 1.2, look: { x: 2.0, z: 2.2 } }
       - { t: 0.21, x: -2.9, z: 1.2, look: { x: 2.0, z: 2.2 } }
       - { t: 0.2245, x: -2.7, z: 2.0, action: walk, look: { x: 0.05, z: 3.1 } }
+      - { t: 0.45, x: -2.7, z: 2.0, look: { x: -1.6, z: 1.2 } }
+      - { t: 0.855, x: -2.7, z: 2.0, look: { x: -4.5, z: 2.9 } }
 tracks:
   - characterId: bilbo
     model: characters/bilbo/bilbo-travel.glb   # Dwalin's hood and cloak, from the road out of Hobbiton (ch. 2)
