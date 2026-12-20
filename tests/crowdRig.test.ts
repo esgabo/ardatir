@@ -108,6 +108,14 @@ describe('a fighting crowd', () => {
     for (const u of [0, 0.5, 1]) at(u).forEach((v, i) => expect(v, `slot ${i} at ${u}`).toBeCloseTo(rest[i]! + (full[i]! - rest[i]!) * u, 6));
   });
 
+  it('takes short steps in its stance as it gives ground, and none while it stands (#502)', () => {
+    const thigh = (amp: number, distance: number) => poseHuman({ ...standing, fight: true, amp, distance }, 1)[HUMAN_RIG.slot[PART['thigh-l']]]!;
+    const stepping = [0, 0.3, 0.6, 0.9].map((d) => thigh(1, d));
+    expect(Math.max(...stepping) - Math.min(...stepping)).toBeGreaterThan(0.15);
+    expect(Math.max(...stepping) - Math.min(...stepping)).toBeLessThan(0.8);
+    expect(new Set([0, 0.3, 0.6].map((d) => thigh(0, d))).size).toBe(1);
+  });
+
   it('with a bow raises it level and draws', () => {
     const s = poseHuman({ ...standing, fight: true, mask: variantMask('man', { weapon: 'bow' }, 0, 0) }, 1);
     // The bow arm comes up level, and the bow stays upright in its hand: the turns above it cancel.

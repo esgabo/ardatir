@@ -256,6 +256,76 @@ describe('a spider army', () => {
   });
 });
 
+// #502: a host in contact gives ground and takes it without turning its back or standing down.
+describe('a fight that moves (#502)', () => {
+  const look = { x: 0, z: 8 };
+  const melee: Army = { faction: 'goblins', size: 'small', keyframes: [
+    { t: 0, x: 0, z: 0 },
+    { t: 0.2, x: 0, z: 4, action: 'walk' },
+    { t: 0.4, x: 0, z: 4, action: 'fight' },
+    { t: 0.5, x: 0, z: 3.4, action: 'fight', look },
+    { t: 0.6, x: 0, z: 4.2, action: 'fight', look },
+    { t: 0.8, x: 0, z: 4.2, action: 'fight' },
+  ] };
+
+  it('stays in the fight while it gives ground: stance, facing and all', () => {
+    expect(sampleArmy(melee, 0.45)).toMatchObject({ x: 0, action: 'fight', moving: true, stance: 1 });
+    expect(sampleArmy(melee, 0.45).z).toBeCloseTo(3.7);
+    for (let t = 0.35; t < 0.75; t += 0.001) {
+      const s = sampleArmy(melee, t);
+      expect(Math.abs(s.heading), `faces the foe at ${t}`).toBeLessThan(1e-6);
+      expect(s.stance, `still fighting at ${t}`).toBe(1);
+      expect(s.action, `at ${t}`).toBe('fight');
+    }
+  });
+
+  it('turns toward what it looks at as it goes, not where it is going', () => {
+    const aside: Army = { faction: 'goblins', size: 'small', keyframes: [
+      { t: 0, x: 0, z: 0, action: 'idle' },
+      { t: 0.5, x: 2, z: 0, action: 'fight', look: { x: 2, z: 5 } },
+    ] };
+    expect(sampleArmy(aside, 0.25).heading).toBeCloseTo(Math.atan2(1, 5));
+    expect(sampleArmy(aside, 0.5).heading).toBeCloseTo(0);
+    expect(sampleArmy(aside, 0.6).heading).toBeCloseTo(0);
+  });
+
+  it('is a walk as before where no `look` says it is fighting', () => {
+    const plain: Army = { faction: 'goblins', size: 'small', keyframes: [{ t: 0, x: 0, z: 0 }, { t: 0.5, x: 2, z: 0, action: 'fight' }] };
+    expect(sampleArmy(plain, 0.25)).toMatchObject({ action: 'walk', moving: true, stance: 0 });
+    expect(sampleArmy(plain, 0.25).heading).toBeCloseTo(Math.PI / 2);
+  });
+});
+
+// #502: the front rank of a battle strikes and recoils on the event's clock, so that a paused
+// scene and a test see the same as a playing one.
+describe('the front rank of a battle (#502)', () => {
+  const host: Army = { faction: 'goblins', size: 'small', keyframes: [{ t: 0, x: 0, z: -3, action: 'idle' }, { t: 0.1, x: 0, z: -3, action: 'fight' }] };
+  /** How far each figure ranges along the way the host faces (+z) over a stretch of the scene. */
+  const ranges = (banners: boolean) => {
+    const made = createArmies([host], factions, new THREE.Group(), 1, { banners, seconds: 60 });
+    const at = Array.from({ length: 40 }, (_, i) => 0.5 + i * 0.001).map((t) => {
+      made.update(t, 0);
+      return made.figures(0).map((f) => placed(f).position.z);
+    });
+    return at[0]!.map((z, k) => ({ z, range: Math.max(...at.map((a) => a[k]!)) - Math.min(...at.map((a) => a[k]!)) }));
+  };
+
+  it('lunges and recoils as the scene plays, the ranks behind holding', () => {
+    const all = ranges(true);
+    const front = Math.max(...all.map((f) => f.z));
+    const first = all.filter((f) => f.z > front - 0.2), behind = all.filter((f) => f.z <= front - 0.3);
+    expect(first.length).toBeGreaterThan(2);
+    expect(behind.length).toBeGreaterThan(2);
+    for (const f of first) expect(f.range).toBeGreaterThan(0.1);
+    for (const f of first) expect(f.range).toBeLessThan(0.2);
+    for (const f of behind) expect(f.range).toBeLessThan(1e-6);
+  });
+
+  it('is only a battle’s: a crowd scuffling elsewhere is as it was', () => {
+    for (const f of ranges(false)) expect(f.range).toBeLessThan(1e-6);
+  });
+});
+
 describe('banners', () => {
   const event = (sides?: string[][]) => ({
     id: 'x', place: 'mirkwood', tracks: [], audioFiles: {}, armies: [still('goblins')], ...sides ? { sides } : {},
@@ -267,6 +337,26 @@ describe('banners', () => {
   };
 
   it('fly in a battle', async () => expect(await banners(event([['goblins'], ['wargs']]))).toBe(1));
+
+  it('are not borne by one alone (#502)', () => {
+    const made = createArmies([still('goblins', 0, 0, 'one')], factions, new THREE.Group(), 1, { banners: true });
+    expect(meshesOf(made.group).banners).toEqual([]);
+  });
+
+  it('go ahead of a march and behind the ranks of a fight, clear of the other side (#502)', () => {
+    const march: Army = { faction: 'goblins', size: 'small', keyframes: [
+      { t: 0, x: 0, z: -4 }, { t: 0.3, x: 0, z: 0, action: 'walk' }, { t: 0.6, x: 0, z: 0, action: 'fight' },
+    ] };
+    const made = createArmies([march], factions, new THREE.Group(), 1, { banners: true });
+    const at = (t: number) => {
+      made.update(t, 0);
+      const figures = made.figures(0).map((f) => placed(f).position.z);
+      const banner = meshesOf(made.group).banners[0]!.position.z;
+      return { banner, front: Math.max(...figures), back: Math.min(...figures) };
+    };
+    expect(at(0.15).banner).toBeGreaterThan(at(0.15).front);
+    expect(at(0.5).banner).toBeLessThan(at(0.5).back);
+  });
   it('do not fly over a crowd outside one', async () => expect(await banners(event())).toBe(0));
 });
 

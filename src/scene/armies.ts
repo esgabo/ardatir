@@ -72,6 +72,9 @@ const TURN = 0.012;
 const GUEST_APART = 4;
 /** The same for two soldiers in a rank of a battle, who stand shoulder to shoulder. */
 const RANK_APART = 3.2;
+/** How far a soldier of the front rank of a battle strikes forward out of the line (#502), and how often. */
+const LUNGE = 0.14;
+const LUNGE_SECONDS = 1.3;
 
 /** One figure of an army: its instance, and the corners it draws now. */
 export interface Figure {
@@ -96,6 +99,11 @@ const marched = (a: { x: number; z: number }, b: { x: number; z: number }) => Ma
 const lies = (k: ArmyKeyframe) => k.action === 'fall' || k.action === 'sleeping';
 /** The way from a keyframe's place to what it `look`s at. */
 const toward = (k: ArmyKeyframe) => Math.atan2(k.look!.x - k.x, k.look!.z - k.z);
+/**
+ * A move that is part of a fight (#502): it arrives fighting and says what it looks at, so the army
+ * gives ground or takes it facing its foe instead of walking there with its back to them.
+ */
+const fightsAcross = (a: ArmyKeyframe, b: ArmyKeyframe) => b.action === 'fight' && !!b.look && marched(a, b);
 /** The keyframe up to `i` whose `look` still holds there: the last one with no march since. -1 if none. */
 function glanceAt(ks: ArmyKeyframe[], i: number): number {
   if (lies(ks[0])) return -1;
@@ -113,7 +121,7 @@ export function armyHeadings(a: Army): ArmyHeadings {
   const segs: (number | undefined)[] = [];
   for (let n = 0; n < ks.length - 1; n++) {
     const dx = ks[n + 1].x - ks[n].x, dz = ks[n + 1].z - ks[n].z;
-    segs.push(Math.hypot(dx, dz) > 1e-3 ? Math.atan2(dx, dz) : undefined);
+    segs.push(fightsAcross(ks[n], ks[n + 1]) ? toward(ks[n + 1]) : Math.hypot(dx, dz) > 1e-3 ? Math.atan2(dx, dz) : undefined);
   }
   // A sleeper faces what it is told to (its table). One down from the start turns its back to the look,
   // so that, tipped over backwards, its head lies toward it, as a character's `lie` does.
@@ -148,7 +156,8 @@ export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)
 
   const { heads, first } = h;
   const seg = Math.min(i, heads.length - 1);
-  let heading = heads[seg] ?? first;
+  const pressing = moving && fightsAcross(k0, k1);
+  let heading = pressing ? Math.atan2(k1.look!.x - x, k1.look!.z - z) : heads[seg] ?? first;
   const ease = (p: number) => { const c = Math.min(Math.max(p, 0), 1); return c * c * (3 - 2 * c); };
   const turned = (from: number, to: number, p: number) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * ease(p);
   const glance = glanceAt(ks, i);
@@ -165,8 +174,9 @@ export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)
     gazing = prior >= 0 ? 1 : ease(p);
   }
   // A keyframe's action is what the army does on the way to it: walk or run there, or wait (idle)
-  // or fight where it stands. After the last keyframe, it keeps doing what that one says.
-  const action: ArmyAction = k0.action === 'sleeping' ? 'sleeping' : moving ? (k1.action === 'run' ? 'run' : 'walk')
+  // or fight where it stands, or fight its way across (`fightsAcross`). After the last keyframe, it
+  // keeps doing what that one says.
+  const action: ArmyAction = k0.action === 'sleeping' ? 'sleeping' : moving ? (pressing ? 'fight' : k1.action === 'run' ? 'run' : 'walk')
     : !before && k1.action === 'fight' ? 'fight' : 'idle';
   // How far a halted crowd has settled into standing about: eased in after it arrives (not at a
   // start that was never a march) and out before it sets off again, so nobody snaps.
@@ -179,7 +189,7 @@ export function sampleArmy(a: Army, t: number, h: ArmyHeadings = armyHeadings(a)
   }
   // How far into its fighting stance: taken up over the start of a fight and let go before its
   // end, though not between one fight and the next, so nobody snaps.
-  const stays = (a: typeof k0, b: typeof k0) => b.action === 'fight' && !marched(a, b);
+  const stays = (a: typeof k0, b: typeof k0) => b.action === 'fight' && (!marched(a, b) || !!b.look);
   let stance = action === 'fight' ? 1 : 0;
   if (stance) {
     const w = Math.min(SETTLE, span / 2 || SETTLE);
@@ -377,6 +387,8 @@ export function createArmies(
 
   interface Slot {
     x: number; z: number; phase: number; size: number; turn: number;
+    /** A soldier of a battle's front rank: it strikes out of the line and back (#502). */
+    strikes?: boolean;
     mask: number;
     color: THREE.Color;
     /** Where it is drawn, once its body is there. */
@@ -398,6 +410,7 @@ export function createArmies(
     headings: ArmyHeadings;
     march: ReturnType<typeof marches>;
     front: number;
+    back: number;
     slots: Slot[];
     banner?: THREE.Mesh;
     /** Asleep at a table: its own meshes, where their corners are at rest, and how long into a breath it starts. */
@@ -452,14 +465,15 @@ export function createArmies(
     // A banner in the faction's colour at the front of every army that marches on foot to battle:
     // pole, cloth and finial merged into one vertex-coloured mesh (one draw call).
     let banner: THREE.Mesh | undefined;
-    if (banners && person && !asleep) {
+    if (banners && person && !asleep && army.size !== 'one') {
       banner = new THREE.Mesh(bannerGeometry(color), bannerMat);
       banner.castShadow = true;
       group.add(banner);
     }
-    let front = -Infinity;
-    for (const sl of slots) front = Math.max(front, sl.z);
-    return { army, look, body, person, guests, big, headings: armyHeadings(army), march: marches(army), front, slots, banner, sleeper };
+    let front = -Infinity, back = Infinity;
+    for (const sl of slots) { front = Math.max(front, sl.z); back = Math.min(back, sl.z); }
+    if (banners && person) for (const sl of slots) sl.strikes = sl.z > front - look.spacing * big * 0.5;
+    return { army, look, body, person, guests, big, headings: armyHeadings(army), march: marches(army), front, back, slots, banner, sleeper };
   });
 
   function add(m: THREE.InstancedMesh) {
@@ -572,7 +586,7 @@ export function createArmies(
       for (const b of built) {
         const s = sampleArmy(b.army, t, b.headings);
         const cos = Math.cos(s.heading), sin = Math.sin(s.heading);
-        const fighting = s.action === 'fight' && !s.moving;
+        const fighting = s.action === 'fight';
         const run = s.action === 'run';
         const spread = 1 + 0.18 * s.stance;
         const pace = run ? 13 : 8;
@@ -625,7 +639,10 @@ export function createArmies(
           }
           if (fighting && !eagle) {
             // The jostle of a fight: a lunge forward and back, out of step.
-            const l = Math.sin(ambient * 5.5 + slot.phase) * (b.person ? 0.035 : 0.07) * s.stance;
+            let l = Math.sin(ambient * 5.5 + slot.phase) * (b.person ? 0.035 : 0.07) * s.stance;
+            // The front rank of a battle strikes forward out of the line and draws back, out of
+            // step with its neighbours and its foe. On the event's clock, so a test sees it too.
+            if (slot.strikes) l += LUNGE * s.stance * (0.5 + 0.5 * Math.sin((2 * Math.PI * t * seconds) / LUNGE_SECONDS + slot.phase * 2));
             x += l * sin; z += l * cos;
             yaw += Math.sin(ambient * 2.1 + slot.phase) * 0.35 * s.stance;
           }
@@ -652,8 +669,10 @@ export function createArmies(
         }
 
         if (b.banner) {
-          // At the front of the block, a step ahead of the first rank.
-          const front = b.front * spread + 0.25;
+          // At the front of the block, a step ahead of the first rank; in a fight it is borne
+          // behind the last one, out of the foe's ranks (#502).
+          const ahead = b.front * spread + 0.25;
+          const front = ahead + (b.back * spread - 0.3 - ahead) * s.stance;
           const bx = s.x + front * sin, bz = s.z + front * cos;
           b.banner.visible = onTile(bx, bz);
           b.banner.position.set(bx, sampleGround(diorama, bx, bz) + (s.moving ? Math.abs(Math.sin(ambient * pace)) * 0.03 : 0), bz);
