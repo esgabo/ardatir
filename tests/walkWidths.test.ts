@@ -28,18 +28,13 @@ interface Allowance {
   of?: string[];
   /** The figure or figures; anybody if absent. */
   who?: string | string[];
-  /**
-   * The spot: the walker's middle within `within` of `at`, or along a wall inside `box`. Only the
-   * scenes being recomposed have neither.
-   */
+  /** The spot: the walker's middle within `within` of `at`, or along a wall inside `box`. */
   at?: [x: number, z: number];
   within?: number;
   box?: [x0: number, x1: number, z0: number, z1: number];
   /** As deep as it may be. */
   depth: number;
   why: string;
-  /** The scene is being recomposed, so the allowance need not still be used. */
-  until?: string;
 }
 
 const ALLOWED: Allowance[] = [
@@ -90,9 +85,12 @@ const ALLOWED: Allowance[] = [
   { event: 'battle-of-five-armies', who: 'thranduil', of: ['crag'], at: [-0.83, 2.34], within: 0.25, depth: 0.35, why: 'a low rock by the river, under the hem of his cloak as he runs' },
   { event: 'battle-of-five-armies', who: 'thranduil', of: ['gate_path'], at: [-3, 4.13], within: 0.25, depth: 0.2, why: 'the edge of the path as he runs along it' },
 
-  // Scenes being recomposed, held only to how deep they go today.
-  { event: 'the-auction-at-bag-end', depth: 0.8, why: 'the same round doors as the party', until: '#503' },
-  { event: 'yule-at-beorns', depth: 0.5, why: 'Beorn round his high seat and woodpile, behind the front wall', until: '#503' },
+  // The auction's doors, the party's again. Gabriel kept Gandalf upright there (#242, batch 6).
+  { event: 'the-auction-at-bag-end', who: 'gandalf', of: ['painted', 'wood', 'stone_warm', 'rock'], at: [-1.12, -0.62], within: 0.15, depth: 0.32, why: 'his hat meets the arch of the round front door: it can be seen, and stays as staged' },
+  { event: 'the-auction-at-bag-end', who: 'gandalf', of: ['soot', 'plaster', 'wood'], at: [-1.12, -2.45], within: 0.3, depth: 0.52, why: 'his hat passes the top of the inner door for under half a second, small at the framing' },
+  { event: 'the-auction-at-bag-end', who: ['bilbo', 'lobelia-sackville-baggins', 'otho-sackville-baggins'], of: ['soot'], at: [-1.12, -2.38], within: 0.2, depth: 0.28, why: "the inner door, where its frame and the Hill's edge cover them" },
+  { event: 'the-auction-at-bag-end', who: 'gandalf', of: ['glow-lamp'], at: [-2.09, -5.8], within: 0.15, depth: 0.21, why: 'the parlour lamp, not seen to touch at the framing' },
+  { event: 'yule-at-beorns', who: 'beorn', of: ['wood', 'wood_dark', 'oak_cut', 'oak_log', 'oak_log_dark', 'plank_b'], box: [1.35, 3.25, -2.95, -2.6], depth: 0.28, why: 'Beorn round his high seat and woodpile, which cover his legs, as at the guests' },
 ];
 
 const built = buildContent(path.resolve(import.meta.dirname, '../content'));
@@ -125,11 +123,11 @@ describe('walkers keep out of what the kits built, at their full width', () => {
     expect(found.map((c) => `${c.who} is ${c.depth.toFixed(2)} into ${c.of} at (${c.x.toFixed(2)}, ${c.z.toFixed(2)}), t = ${c.t}`)).toEqual([]);
   }, 60_000);
 
-  it('every allowance outside the scenes being recomposed names a finish and a spot', () => {
-    expect(ALLOWED.filter((a) => !a.until && !(a.of && (a.at || a.box))).map((a) => `${a.event}: ${a.why}`)).toEqual([]);
+  it('every allowance names a finish and a spot', () => {
+    expect(ALLOWED.filter((a) => !(a.of && (a.at || a.box))).map((a) => `${a.event}: ${a.why}`)).toEqual([]);
   });
 
   it('every allowance is still needed', () => {
-    expect(ALLOWED.filter((a) => !a.until && !used.has(a)).map((a) => `${a.event}: ${a.why}`)).toEqual([]);
+    expect(ALLOWED.filter((a) => !used.has(a)).map((a) => `${a.event}: ${a.why}`)).toEqual([]);
   });
 });
