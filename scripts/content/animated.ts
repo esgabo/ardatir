@@ -56,6 +56,14 @@ export function checkAnimated(
     for (const [url, actions] of actionsByModel(track, model)) {
       const asset = url.slice(MODELS_URL.length);
       const clips = clipNames(path.join(assetsDir, asset));
+      // A rider's riding clips come from their rig's file, and are filled out from their `sit`.
+      const ride = actions.has('ride') ? (event.beasts ?? []).find((b) => b.rider === track.characterId)?.ride : undefined;
+      if (ride) {
+        const shared = clipNames(path.join(assetsDir, ride.slice(MODELS_URL.length)));
+        for (const c of ['ride', 'ride-walk']) if (!shared.has(c)) error(`status "animated": "${track.characterId}" rides, and assets/${ride.slice(MODELS_URL.length)} has no "${c}" clip`);
+        actions.delete('ride');
+        actions.add('sit');
+      }
       for (const a of actions) {
         // Fire in flight is shown by a clip of its own, or by a `fight` made in the air (an eagle's).
         const shows = a === 'fly-fire' ? [a, 'fight'] : [a];

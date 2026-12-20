@@ -1425,7 +1425,9 @@ ground cannot say is that a character is standing **on** something the kit built
   off. A rider's way is written once, on the beast: from the `from` they mount at, the build
   writes their keyframes from the beast's (`mounted`: seated, `y` = the saddle less their
   seated hip height, above the ground under the beast), so the stage, the tests and the
-  crowding check see an ordinary track. A beast takes a strip of ground, as a sleeper does,
+  crowding check see an ordinary track. Where the rider's rig has riding clips the pose is
+  `ride`, astride, rising with the pony's walk (#339, docs/MODELS.md, "Riding"), and `sit`
+  chair-style otherwise and on whatever flies. Only the build writes `ride`; a staging never does. A beast takes a strip of ground, as a sleeper does,
   and casts the rider's contact shadow. Mounting is a cut, with no
   glide, turn or cross-fade: the rider stands at the beast's flank until `from`, and in that
   instant is on its back, facing as it does. Horses with riders elsewhere (the
@@ -1817,6 +1819,7 @@ lightning strikes. A pure function of `t`, like the light (`src/scene/storm.ts`)
 | 2026-12-07 | **Loading a map and a telling** (#186): the same card, its thread counting steps; the terrain is built in slices so the card can draw; every stage's shaders are compiled before its card leaves (§3.7; the slicing advised by claude-opus-5-5). |
 | 2026-12-07 | **The device's quality is measured** (#187): behind the loading card, after the warm-up, 24 drawings of the scene about to be shown; two loads in a row with a median over 33 ms go one level down, never up within a visit. Only where nobody chose the quality; a step down is remembered for 7 days, apart from the visitor's own choice, then measured again; `?quality=auto` forgets everything (§9.1). |
 | 2026-12-10 | **Ponies and riders** (#283): staging `beasts` (props with `idle` and `walk` clips) with their own keyframes; the build writes each rider's from the beast's, so a rider is an ordinary track and nothing at run time makes one figure's place depend on another's (§9.2). Advised by claude-opus-5-5 over a model variant per rider and prop (each a character-sized download, and the pony would vanish under whoever got off) and a mount key on tracks (the way would be written on the rider, so an empty pony would need a second mechanism). |
+| 2026-12-19 | **The riding clips are a file a rig, not part of each rider's model** (#339): bones and two clips with no mesh, added to the rider's model as it loads, on ponies and horses only (§9.2). Advised by claude-opus-5-5 over a clip in every character model and `-ride` model variants (both put *Roast Mutton*, which rides nothing, over its download budget) and posing bones in code over `sit` (no download, but poses belong in the rig scripts). |
 
 ## 12. Open questions
 

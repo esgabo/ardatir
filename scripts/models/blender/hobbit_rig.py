@@ -413,6 +413,50 @@ def pose_hang(p, j, wrist=HANG_WRIST, grip_z=HANG_GRIP, k=None, sway=3.5):
     return pose
 
 
+# --- riding (#339): `ride` and `ride-walk` --------------------------------------------------------
+#
+# Astride a pony or a horse: the seat where `sit` puts it (so a saddle's `y` is the same), a leg
+# down each flank, knees out round the barrel, the hands low in front on the reins. `ride` breathes
+# at a halt; `ride-walk` is one cycle of the pony's own walk (ponies.py), the rider rising and
+# settling with its back. No model of a figure carries them: ride.py writes them into a file of
+# their own for each rig, and the site adds them to the rider's.
+
+RIDE_SECONDS = 3.0
+RIDE_WALK_SECONDS = 1.0     # the pony's walk, to the frame
+
+
+def rise(p, walking, lift):
+    """How high the seat is above its place at `p`: with the pony's back when it walks."""
+    return lift * math.sin(_tau(2 * p + 0.25)) if walking else 0.0
+
+
+def astride(pose, joints, knee, ankle, up=0.0, toe=8.0, bones=BONES):
+    """A leg down each side: each knee towards `knee` and each ankle at `ankle` (the left's, in
+    the rig's metres), `up` higher with the seat; the toes a little down."""
+    for side, sgn in (('L', 1), ('R', -1)):
+        hip = joints[f'hip.{side}'] + Vector(pose.get('hips_loc', (0, 0, 0)))
+        bend = Vector((knee[0] * sgn, knee[1], knee[2] + up)) - hip
+        reach(pose, joints, f'thigh.{side}', f'shin.{side}', (ankle[0] * sgn, ankle[1], ankle[2] + up), bend, bones)
+        hold(pose, joints, f'foot.{side}', turn=(toe, 0, 0), bones=bones)
+
+
+def pose_ride(p, j, walking=False):
+    s = math.sin(_tau(p))
+    k = j['hips'].z / 0.47
+    up = rise(p, walking, 0.014 * k)
+    rock = math.sin(_tau(2 * p)) if walking else 0.0
+    pose = {
+        'spine': (3 + 1.5 * rock, 0, 0), 'chest': (1.0 * s, 0, 0),
+        'neck': (-1.0 * rock, 0, 0), 'head': (-2 - 1.5 * rock, 0, (2 if walking else 6) * s),
+        'hips_loc': (0, 0, (SIT_HIP + THIGH_RADIUS) * k + up - j['hips'].z),
+    }
+    astride(pose, j, Vector((0.25, -0.11, 0.18)) * k, Vector((0.255, -0.05, -0.03)) * k, up)
+    for side, sgn in (('L', 1), ('R', -1)):
+        reach(pose, j, f'upper_arm.{side}', f'forearm.{side}',
+              Vector((0.06 * sgn, -0.19, SIT_HIP + 0.16)) * k + Vector((0, 0, up)), (sgn, 0.3, -0.3))
+    return pose
+
+
 # a bone whose name starts so is there only in that one clip: scaled to nothing in every other
 HELD_ONLY = {'instrument': 'play', 'branch': 'fight', 'sword': 'fight', 'flame': ('fight', 'fly-fire')}
 # bones named whole, for a name too short to match by prefix (Bard's bow, its string and its arrow)
@@ -513,6 +557,7 @@ _CLOAK_MOTION = {
     'idle': (0, 0.8, 1, 0.6), 'walk': (8, 3, 2, 0.6), 'run': (26, 6, 2, 0.3), 'talk': (0, 1.2, 1, 0.6),
     'hide': (0, 0.5, 1, 0.0), 'fight': (6, 2, 1, 0.6), 'sit': (0, 0.3, 1, 0.0),
     'hang': (10, 3, 1, 1.0),   # plumb from his shoulders, blown back a little by the flight
+    'ride': (17, 0.8, 1, 1.0), 'ride-walk': (21, 2.5, 2, 1.0),   # over the pony's rump and its packs
     # lying, it goes where his back goes: drawn round the curled legs, or flat under him
     'sleep': (-30, 0, 1, 0.0), 'lie': (-5, 0, 1, 0.0),
 }

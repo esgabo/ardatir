@@ -10,7 +10,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { LANGS, type Beast, type EventDetail, type Lang, type Track } from '../src/data/types.ts';
 import { captionCut, EventClock } from '../src/eventClock.ts';
-import { BEAST_HEIGHT } from '../src/scene/beastFigures.ts';
+import { BEAST_HEIGHT } from '../src/scene/beastGait.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
 import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
 import { framingAt, HALF_HEIGHT, onScreen, PHONE_ASPECT, PHONE_CHROME, zoomForShot } from '../src/scene/framing.ts';

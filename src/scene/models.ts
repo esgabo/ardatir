@@ -7,7 +7,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { bakeColours } from './bake';
-import { clipFor, layerTime, type Action, type ClipLayer } from './modelClips';
+import { clipFor, layerTime, type ClipLayer, type ClipName } from './modelClips';
 
 /** A loaded model, shared by every figure that uses it. */
 export interface Model {
@@ -69,15 +69,52 @@ export interface ModelInstance {
    * Pose the model for `action` at event time t: the clip it plays (see `clipFor`) at the frame
    * `clipTime` gives. Returns the clip used, or undefined when the model has no clip for it.
    */
-  pose(action: Action, t: number, eventSeconds: number): Action | undefined;
+  pose(action: ClipName, t: number, eventSeconds: number): ClipName | undefined;
   /**
    * Blend clips by weight (`clipLayers`: a cross-fade after an action changes, gait cycles
    * paced by the ground covered). Layers whose actions fall back to the same clip add up.
    * Returns the clip with the most weight, or undefined when the model has none of them.
    */
-  play(layers: readonly ClipLayer[]): Action | undefined;
+  play(layers: readonly ClipLayer[]): ClipName | undefined;
   /** Free this copy's skeletons and stop its mixer (geometry and materials stay shared with the cache). */
   dispose(): void;
+}
+
+/**
+ * The riding clips of a rig (`ride`, a file of bones and clips and no mesh: src/data/ride.ts) as
+ * they are played on one of its models. Riders differ: a dwarf has an instrument or a branch on
+ * bones of their own, and is broader than the rig the file was made on. So each clip takes from
+ * the file the turns of the bones both have (and where the hips are: a bone the packing left
+ * without a track is one the file holds at rest), and holds every other bone as the model's own
+ * `sit` has it. Without a `sit`, or for a bone the model lacks, nothing is added, and the figure
+ * falls back to what it has.
+ */
+export function rideClips(model: Model, ride: Model): THREE.AnimationClip[] {
+  const sit = model.clips.find((c) => c.name === 'sit');
+  if (!sit) return [];
+  // the rig's bones the model has too (the file's armature itself is named for the file)
+  const shared: THREE.Object3D[] = [];
+  ride.scene.traverse((o) => { if (o !== ride.scene && model.scene.getObjectByName(o.name)) shared.push(o); });
+  return ride.clips.map((clip) => {
+    const tracks = clip.tracks.filter((t) => {
+      const { nodeName, propertyName } = THREE.PropertyBinding.parseTrackName(t.name);
+      return (propertyName === 'quaternion' || (propertyName === 'position' && nodeName === 'hips')) && !!model.scene.getObjectByName(nodeName);
+    });
+    const keyed = new Set(tracks.map((t) => t.name));
+    for (const bone of shared) {
+      const name = `${bone.name}.quaternion`;
+      if (!keyed.has(name)) tracks.push(new THREE.QuaternionKeyframeTrack(name, [0], bone.quaternion.toArray()));
+    }
+    const moved = new Set(tracks.map((t) => t.name));
+    const still = sit.tracks.filter((t) => !moved.has(t.name)).map((t) => {
+      const held = t.clone();
+      const size = t.getValueSize();
+      held.times = held.times.slice(0, 1);
+      held.values = held.values.slice(0, size);
+      return held;
+    });
+    return new THREE.AnimationClip(clip.name, clip.duration, [...tracks, ...still]);
+  });
 }
 
 /** A figure's own copy (skeletons cloned too), scaled so it stands `height` tall. */
@@ -134,12 +171,12 @@ export function instantiate(model: Model, height: number): ModelInstance {
         const held = (l.action === 'sleep' || l.action === 'lie') && name !== l.action;
         if (!time.has(name)) time.set(name, held ? { seconds: 0 } : l);
       }
-      let top: Action | undefined, best = 0;
+      let top: ClipName | undefined, best = 0;
       for (const [n, a] of actions) {
         const w = weight.get(n) ?? 0;
         a.setEffectiveWeight(w);
         a.time = w > 0 ? layerTime(time.get(n)!, a.getClip().duration) : 0;
-        if (w > best) { best = w; top = n as Action; }
+        if (w > best) { best = w; top = n as ClipName; }
       }
       // With no clip for any layer, every weight is 0: the model rests in its bind pose.
       mixer.update(0);

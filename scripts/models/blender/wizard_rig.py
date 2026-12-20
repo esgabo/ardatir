@@ -221,6 +221,32 @@ def pose_lie(p, j):
     return _hangs(pose, p, cloak_back=-4)  # flat under him
 
 
+# riding a horse (#339, hobbit_rig.py): the reins in the left hand, the staff upright in the
+# right, out clear of the horse's neck, and the cloak over its quarters
+CLOAK_RIDING = 20
+
+
+def pose_ride(p, j, walking=False):
+    s = math.sin(base._tau(p))
+    k = j['hips'].z / 0.96
+    up = base.rise(p, walking, 0.015 * k)
+    rock = math.sin(base._tau(2 * p)) if walking else 0.0
+    pose = {
+        'spine': (1 + 1.5 * rock, 0, 0), 'chest': (1.0 * s, 0, 0),
+        'neck': (3 - 1.0 * rock, 0, 0), 'head': (-3 - 1.5 * rock, 0, (2 if walking else 6) * s),
+        'hips_loc': (0, 0, (SIT_HIP + SIT_RADIUS) * k + up - j['hips'].z),
+    }
+    base.astride(pose, j, Vector((0.44, -0.24, 0.40)) * k, Vector((0.47, -0.10, -0.02)) * k, up, bones=BONES)
+    lift = Vector((0, 0, up / k))
+    _reach(pose, j, 'L', Vector((0.09, -0.34, SIT_HIP + 0.3)) + lift, (1, 0.3, -0.4))
+    _reach(pose, j, 'R', Vector((-0.44, -0.22, 1.07)) + lift, (-1, 0.6, -0.4))
+    base.hold(pose, j, 'hand.R', bones=BONES)
+    pose = _hangs(pose, p * 2 if walking else p, cloak_sway=1.5 if walking else 0.4, beard_sway=1.2 if walking else 0.4)
+    pose['cloak'] = (CLOAK_RIDING + pose['cloak'][0], 0, 0)
+    pose['cloak_low'] = (CLOAK_BEHIND + pose['cloak_low'][0], 0, 0)
+    return pose
+
+
 def clips(height, joints):
     """Clip name -> (seconds, pose function)."""
     return {
