@@ -19,7 +19,7 @@
 #     goes back with the party, who take up their arms; the camp marches up.
 #   host: the next days: Dáin's host comes round the eastern spur, and all turn to face it.
 #
-# Hour: midday (`day`) from ask to bargain; early morning (`dawn`) at host.
+# Hour: midday (`day`) from ask to bargain; early morning (`daybreak`, bright enough to read the host) at host.
 #
 # Cast: thorin (thorin-seize while he holds Bilbo), bilbo (bilbo-travel.glb; bilbo-held while off
 #   his feet), balin, dwalin, fili, kili, dori, nori, ori, oin, gloin, bifur, bofur, bombur on the
@@ -45,7 +45,7 @@ beats:
 light:
   - { t: 0, preset: day }
   - { t: 0.815, preset: day }
-  - { t: 0.855, preset: dawn }
+  - { t: 0.855, preset: daybreak }
 camera:
   - { t: 0, x: -1.2, z: 1.0, width: 10, portrait: 9 }
   - { t: 0.05, x: -0.4, z: -0.4, width: 9, portrait: 8 }

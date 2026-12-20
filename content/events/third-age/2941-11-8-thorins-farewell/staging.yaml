@@ -70,8 +70,8 @@ camera:
   - { t: 0.39, x: -0.2, z: -1.3, width: 5, portrait: 3.8 }
   - { t: 0.43, x: 2.2, z: -1.9, width: 5.2, portrait: 3.8 }
   # close on the two of them
-  - { t: 0.49, x: 3.95, z: -3.0, width: 3.2, portrait: 2.05 }
-  - { t: 0.848, x: 3.95, z: -3.0, width: 3.2, portrait: 2.05 }
+  - { t: 0.49, x: 3.7, z: -2.85, width: 3.2, portrait: 2.05 }     # a phone holds Gandalf by the door too (#503)
+  - { t: 0.848, x: 3.7, z: -2.85, width: 3.2, portrait: 2.05 }
   # back to take in the door and the tent as it closes on Thorin, then out to the stone
   - { t: 0.875, x: 3.6, z: -1.5, width: 5.4, portrait: 4.8 }
   - { t: 0.905, x: 3.6, z: -1.5, width: 5.4, portrait: 4.8 }

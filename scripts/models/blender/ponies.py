@@ -42,7 +42,7 @@ CHESTS = {'dun-chests'}
 # The ponies that take a sack of the trolls' gold home (ch. 19), as `pony-<coat>-sack.glb`: where its
 # neck is, strapped on the near hindquarter, and its size. It is where the hands that hang it there
 # hold it (tests/the-troll-gold.test.ts).
-LOADED = {'grey': ((0.22, 0.36, 0.71), 0.946), 'bay': ((0.2, 0.42, 0.565), 1.46)}
+LOADED = {'grey': ((0.25, 0.38, 0.71), 0.946 * carried.GOLD), 'bay': ((0.25, 0.45, 0.59), 1.46 * carried.GOLD)}
 
 # bone: (head, tail, parent). Legs hang from the body; l/r by x, f/h fore and hind (-Y is forward).
 LEGS = {'fl': (0.11, -0.25), 'fr': (-0.11, -0.25), 'hl': (0.11, 0.25), 'hr': (-0.11, 0.25)}

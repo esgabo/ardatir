@@ -17,7 +17,7 @@
 #   chief: Beorn's later greatness is told; the guests have gone and spring comes; the two say
 #     goodbye and walk west, Beorn going with them as far as the court inside his gate.
 #
-# Hour: day at road, evening at winter, firelight at the feast, night, then morning in spring.
+# Hour: day at road, evening at winter, the fire's light at the feast (`feast`, so the guests can be told apart), night, then morning in spring.
 #
 # Cast: bilbo (characters/bilbo/bilbo-travel.glb), gandalf, beorn (as a man, bare-handed,
 #   characters/beorn/beorn.glb). Crowd: the Yule guests (woodmen, unarmed). Props: Bilbo's and
@@ -36,8 +36,8 @@ light:
   - { t: 0.2, preset: day }
   - { t: 0.3, preset: evening }
   - { t: 0.38, preset: evening }
-  - { t: 0.46, preset: firelight }
-  - { t: 0.66, preset: firelight }
+  - { t: 0.46, preset: feast }
+  - { t: 0.66, preset: feast }
   - { t: 0.74, preset: night }
   - { t: 0.82, preset: morning }
   - { t: 1, preset: morning }

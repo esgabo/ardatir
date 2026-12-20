@@ -624,6 +624,18 @@ describe('Thorin\'s farewell, seen', () => {
     }
   });
 
+  // #503: by the bed Gandalf stood with half of him off the left edge of a phone.
+  it('keeps all of Gandalf on a phone’s screen for as long as the shot is close on the bed', () => {
+    const off: string[] = [];
+    for (const t of during(passage('words'), 0.875)) {
+      const shot = framingAt(scene.camera, t)!;
+      const half = (HALF_HEIGHT * PHONE_ASPECT) / zoomForShot(shot, PHONE_ASPECT);
+      const worst = Math.max(...body('gandalf', t).map(({ v }) => Math.abs((v.x - shot.x - (v.z - shot.z)) / Math.SQRT2) - half));
+      if (worst > 0) off.push(`${worst.toFixed(2)} past the edge at ${t.toFixed(3)}`);
+    }
+    expect(off.slice(0, 5)).toEqual([]);
+  });
+
   it('closes the tent on Thorin once Bilbo has left him', () => {
     const out = first((t) => at('bilbo', t).z > TENT.z1 + 0.3, passage('grief'));
     for (const t of during(passage('words'), out)) expect(lifted(t), `${t}`).toBe(1);

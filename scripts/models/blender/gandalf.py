@@ -367,7 +367,7 @@ def main():
     arm = base.build_armature('gandalf', j, bones)
     held = (carried.casket(j) if hooded else
             carried.sword(j, 1.0, scale=1.1, blaze=blaze) if sword else sling_parts() if wounded else
-            carried.spade(j, 0.85, 0.36, 0.2, 0.34) if spade else carried.bag(j, 1.4) if bag else ())
+            carried.spade(j, 0.85, 0.36, 0.2, 0.34) if spade else carried.bag(j, 1.4 * carried.GOLD) if bag else ())
     mesh = build_mesh(held, hooded or cloaked, staffed=not spade)
     base.bind(mesh, arm)
     table = rig.clips(HEIGHT, J)

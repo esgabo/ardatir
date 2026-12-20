@@ -993,6 +993,9 @@ def bag(j, size, bone='prop'):
     return parts
 
 
+# How much bigger *The Troll Gold*'s sacks are than the one he is seen with at home (#503): the two in the pit, in the hands and
+# on the ponies, so that they read on a phone and nothing changes size as it is handed over.
+GOLD = 1.5
 HANGING = (90, 0, 0)     # the bag turned down from the hand
 
 
