@@ -85,7 +85,7 @@ const ALLOWED: Allowance[] = [
   { event: 'battle-of-five-armies', who: 'thranduil', of: ['crag'], at: [-0.83, 2.34], within: 0.25, depth: 0.35, why: 'a low rock by the river, under the hem of his cloak as he runs' },
   { event: 'battle-of-five-armies', who: 'thranduil', of: ['gate_path'], at: [-3, 4.13], within: 0.25, depth: 0.2, why: 'the edge of the path as he runs along it' },
 
-  // The auction's doors, the party's again. Gabriel kept Gandalf upright there (#242, batch 6).
+  // The auction's doors, the party's again. Gandalf stays upright there for now (#242), open to the look review.
   { event: 'the-auction-at-bag-end', who: 'gandalf', of: ['painted', 'wood', 'stone_warm', 'rock'], at: [-1.12, -0.62], within: 0.15, depth: 0.32, why: 'his hat meets the arch of the round front door: it can be seen, and stays as staged' },
   { event: 'the-auction-at-bag-end', who: 'gandalf', of: ['soot', 'plaster', 'wood'], at: [-1.12, -2.45], within: 0.3, depth: 0.52, why: 'his hat passes the top of the inner door for under half a second, small at the framing' },
   { event: 'the-auction-at-bag-end', who: ['bilbo', 'lobelia-sackville-baggins', 'otho-sackville-baggins'], of: ['soot'], at: [-1.12, -2.38], within: 0.2, depth: 0.28, why: "the inner door, where its frame and the Hill's edge cover them" },
