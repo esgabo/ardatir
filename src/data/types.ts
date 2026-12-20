@@ -621,6 +621,7 @@ export interface ArmyKeyframe {
   /**
    * The point a standing crowd turns to look at from this keyframe on, until it next moves. For a
    * sleeper, the point it faces (the table); for one down from their first keyframe, their head lies toward it.
+   * On a keyframe whose action is `fight`, the move to it keeps the army facing this point (#502).
    */
   look?: { x: number; z: number };
   /** `sleeping` only: the seat's and the table top's height above the ground. */

@@ -8,7 +8,18 @@ import { sampleArmy } from '../../src/scene/armies.ts';
 import { dressedArmies, shapeOf } from './crowd.ts';
 
 /** Nearer than this share of their two half-widths, two figures are in each other, not shoulder to shoulder. */
-const TOUCH = 0.75;
+export const TOUCH = 0.75;
+/**
+ * A melee's reach (#502), as the same share: two foes whose centres are no further apart than this
+ * fight hand to hand. About a unit for a goblin and a dwarf or a man, their weapons' length; it
+ * stands beside `TOUCH`, not instead of it, so a melee is close and nobody is inside anybody.
+ */
+export const REACH = 1.7;
+
+/** How many of `mine` have one of `theirs` at arm's reach. */
+export function atArmsReach(mine: readonly { x: number; z: number; radius: number }[], theirs: readonly { x: number; z: number; radius: number }[]): number {
+  return mine.filter((p) => theirs.some((q) => Math.hypot(p.x - q.x, p.z - q.z) <= REACH * (p.radius + q.radius))).length;
+}
 /** Seconds of the muted scene: a brush as two walk past each other is over sooner. */
 const BRUSH = 0.5;
 
