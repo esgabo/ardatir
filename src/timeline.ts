@@ -130,7 +130,7 @@ export function samplePose(track: Track, t: number): Pose {
   const breathes = b !== a && flownFight(ks, i + 1);
   // A rider on a beast that flies takes the beast's line (the build says which moves: `flown`).
   const flies = b !== a && (b.action === 'fly' || breathes || (mounted && !!b.mounted && !!b.flown));
-  const carried = b !== a && (a.action === 'sit' || a.action === 'lie' || a.action === 'hang') && b.action === a.action && !mounted;
+  const carried = b !== a && (a.action === 'sit' || a.action === 'ride' || a.action === 'lie' || a.action === 'hang') && b.action === a.action && !mounted;
   const moving = span > 0 && u < 1 && (Math.hypot(dx, dz) > 1e-3 || ((flies || carried) && Math.abs(by - ay) > 1e-3));
 
   let thought: LocalizedText | undefined;
@@ -145,7 +145,7 @@ export function samplePose(track: Track, t: number): Pose {
     heading: Math.atan2(dx, dz),
     action,
     // (One spread for both: the build samples this millions of times.)
-    ...mounted ? { aloft: true, mounted } : inFlight(action) || action === 'hang' || (action === 'sit' && riding(ks, i)) || (action === 'lie' && moving) ? { aloft: true } : {},
+    ...mounted ? { aloft: true, mounted } : inFlight(action) || action === 'hang' || action === 'ride' || (action === 'sit' && riding(ks, i)) || (action === 'lie' && moving) ? { aloft: true } : {},
     thought,
     moving,
     ...moving && (flies || carried) ? { flight: { ax: a.x, ay, az: a.z, bx: b.x, by, bz: b.z, u } } : {},

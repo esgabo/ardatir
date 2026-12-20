@@ -96,10 +96,10 @@ tracks:
       - { t: 0.752, model: characters/bilbo/bilbo-gold.glb }
       - { t: 0.892 }
     keyframes:
-      - { t: 0, x: 3.4, z: 4.62, y: 0.396, action: sit, thought: { en: "The road is dry this time. What a difference a year makes.", es: "El camino está seco esta vez. Cómo cambia todo en un año." } }
-      - { t: 0.046, x: 1.4, z: 4.75, y: 0.396, action: sit }
-      - { t: 0.102, x: -1, z: 4.5, y: 0.396, action: sit }
-      - { t: 0.125, x: -2, z: 4.4, y: 0.396, action: sit }
+      - { t: 0, x: 3.4, z: 4.62, y: 0.396, action: ride, thought: { en: "The road is dry this time. What a difference a year makes.", es: "El camino está seco esta vez. Cómo cambia todo en un año." } }
+      - { t: 0.046, x: 1.4, z: 4.75, y: 0.396, action: ride }
+      - { t: 0.102, x: -1, z: 4.5, y: 0.396, action: ride }
+      - { t: 0.125, x: -2, z: 4.4, y: 0.396, action: ride }
       - { t: 0.135, x: -2, z: 3.95, action: idle }     # down out of the saddle
       - { t: 0.14, x: -2, z: 3.95, action: idle }
       - { t: 0.186, x: -0.35, z: 2.75, action: idle, look: { x: 2, z: 0 }, thought: { en: "There they are, still stone. The birds like them.", es: "Ahí están, todavía de piedra. A los pájaros les gustan." } }
@@ -131,10 +131,10 @@ tracks:
       - { t: 0.885, model: characters/gandalf/gandalf-reach.glb }
       - { t: 0.9 }
     keyframes:
-      - { t: 0, x: 2.2, z: 4.69, y: 0.482, action: sit }
-      - { t: 0.019, x: 1.4, z: 4.75, y: 0.482, action: sit }
-      - { t: 0.077, x: -1, z: 4.5, y: 0.482, action: sit }
-      - { t: 0.125, x: -3.8, z: 4.4, y: 0.482, action: sit }
+      - { t: 0, x: 2.2, z: 4.69, y: 0.482, action: ride }
+      - { t: 0.019, x: 1.4, z: 4.75, y: 0.482, action: ride }
+      - { t: 0.077, x: -1, z: 4.5, y: 0.482, action: ride }
+      - { t: 0.125, x: -3.8, z: 4.4, y: 0.482, action: ride }
       - { t: 0.136, x: -3.8, z: 3.85, action: idle }     # down out of the saddle
       - { t: 0.14, x: -3.8, z: 3.85, action: idle }
       - { t: 0.186, x: -1.25, z: 2.9, action: idle, look: { x: 2.4, z: 2.3 } }

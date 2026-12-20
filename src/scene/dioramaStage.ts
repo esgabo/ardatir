@@ -299,7 +299,8 @@ export function createDioramaStage(
           const height = FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1);
           const strides = strideSeconds(track, t, eventSeconds, (a) => (GAIT_PACE[a] ?? 0) * height);
           const layers = clipLayers(lyingMix(track, t, eventSeconds), eventSeconds, t, strides);
-          const mount = pose.mounted ? mounts.get(track.characterId) : undefined;
+          // Whoever is riding takes the walk from their beast, however the ride was written.
+          const mount = layers.some((l) => l.action === 'ride') ? mounts.get(track.characterId) : undefined;
           clip = model.play(mount ? rideLayers(layers, beastLayers(mount.beast, t, eventSeconds, mount.track).gait) : layers);
         }
         const bob = pose.moving && !pose.aloft && !clip ? Math.abs(Math.sin(ambient * (pose.action === 'run' ? 14 : 8))) * 0.05 : 0;

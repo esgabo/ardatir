@@ -1168,6 +1168,10 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'animated with a beast whose other model cannot walk', changes: animatedBut(...withBeasts(beast(`    becomes: [ { t: 0.5, model: ${STONE} } ]\n`)), { file: `../assets/${STONE}`, write: glb({ scenes: [{}], animations: [{ name: 'idle' }], extensionsUsed: ['EXT_meshopt_compression'] }) }), error: `status "animated": beast "pony" needs a "walk" clip in assets/${STONE}` },
   { name: 'animated with a beast that cannot walk', changes: animatedBut(...withBeasts(beast()), ponyModel('idle')), error: `status "animated": beast "pony" needs a "walk" clip in assets/${PONY}` },
 
+  // `ride` written by hand (#339): only for whoever rides a beast that goes on foot.
+  { name: 'a ride written by hand for someone who rides nothing', changes: [{ file: STAGING, replace: ['{ t: 0, x: 1.5, z: -1.5, action: talk }', '{ t: 0, x: 1.5, z: -1.5, action: ride }'] }], error: 'tracks[1].keyframes[0].action: "gandalf" has no pony or horse here to ride' },
+  { name: 'a ride written by hand for the rider of a beast that flies', changes: [...withBeasts(`  - { id: eagle, model: ${TEST_MODEL}, rider: bilbo, saddle: 1.3, from: 0.5, keyframes: [ { t: 0, x: -3, z: 3, y: 2, action: fly }, { t: 0.5, x: 0, z: 3, y: 2, action: fly } ] }\n`), BEFORE_MOUNTING, { file: STAGING, replace: ['{ t: 0, x: 0, z: 0, action: idle }', '{ t: 0, x: 0, z: 0, action: ride }'] }], error: 'tracks[0].keyframes[0].action: "bilbo" has no pony or horse here to ride' },
+
   // Status `animated`: finished, so nothing may be a placeholder (content/README.md)
   { name: 'animated with riding clips that cannot walk', changes: animatedBut(...withBeasts(beast(BILBO_RIDES)), BEFORE_MOUNTING, ridingClips('ride')), error: `status "animated": "bilbo" rides, and assets/${RIDING} has no "ride-walk" clip` },
   { name: 'animated with a rider whose model has no seat to fill out the riding clips', changes: animatedBut(...withBeasts(beast(BILBO_RIDES)), BEFORE_MOUNTING), error: `status "animated": "bilbo" does sit, and assets/${TEST_MODEL} has no "sit" clip` },
@@ -1431,6 +1435,12 @@ describe('beasts (#283)', () => {
     const r = buildWith([...withBeasts(beast('    rider: bilbo\n    saddle: 0.6\n')), { file: `${PARTY}/staging.yaml`, replace: ['  - characterId: bilbo\n    keyframes:\n      - { t: 0, x: 0, z: 0, action: idle }\n      - { t: 1, x: 1, z: 0, action: walk, thought: { en: So many dwarves., es: Cuántos enanos. } }\n', ''] }]);
     expect(r.errors).toEqual([]);
     expect(bilbo(r).map((k) => [k.t, k.x, k.mounted])).toEqual([[0, -3, true], [0.2, -3, true], [0.8, 3, true]]);
+  });
+
+  it('keeps a ride written by hand before they mount, for the beast\'s own rider (#339)', () => {
+    const r = buildWith([...withBeasts(beast(BILBO_RIDES)), BEFORE_MOUNTING, { file: `${PARTY}/staging.yaml`, replace: ['{ t: 0, x: 0, z: 0, action: idle }', '{ t: 0, x: 0, z: 0, y: 0.436, action: ride }'] }]);
+    expect(r.errors).toEqual([]);
+    expect(bilbo(r)[0]).toEqual({ t: 0, x: 0, z: 0, y: 0.436, action: 'ride' });
   });
 
   it('raises the seat with a beast on a raised deck', () => {

@@ -110,6 +110,35 @@ describe('who rides, and with what (#339)', () => {
     }
   });
 
+  it('nobody carried on a walking beast is left on `sit`, however their track was written', () => {
+    // Read off what is drawn, not off `mounted`: a staging can write a ride by hand (the way in
+    // at the troll gold), and whoever is up on a pony's back is astride it either way.
+    const wrong = new Map<string, number>();
+    let byHand = 0, byBuild = 0;
+    for (const d of built.details) {
+      const onFoot = (d.beasts ?? []).filter((b) => !flies(b));
+      for (const b of onFoot) {
+        const way = { characterId: b.id, keyframes: b.keyframes };
+        for (let i = 0; i <= 2000; i++) {
+          const t = i / 2000, under = samplePose(way, t);
+          for (const track of d.tracks) {
+            const p = samplePose(track, t);
+            // Up on its back: over it, and well above its feet. Getting down (`walk`) is neither.
+            if (Math.hypot(p.x - under.x, p.z - under.z) > 0.1 || p.y - under.y < 0.2) continue;
+            if (p.action !== 'sit' && p.action !== 'ride') continue;
+            if (p.mounted) byBuild++; else byHand++;
+            const clips = b.ride && b.rider === track.characterId;
+            const key = `${d.id} ${track.characterId} on ${b.id}`;
+            if ((p.action !== 'ride' || !clips || !p.aloft) && !wrong.has(key)) wrong.set(key, t);
+          }
+        }
+      }
+    }
+    expect([...wrong]).toEqual([]);
+    expect(byBuild).toBeGreaterThan(1000);
+    expect(byHand, 'the ride in at the troll gold is among them').toBeGreaterThan(100);
+  });
+
   it('nobody without a rider downloads a riding clip', () => {
     for (const d of built.details) {
       if (ground.some((g) => g.d === d)) continue;
@@ -204,6 +233,143 @@ describe('astride', () => {
     expect(walking).toBeGreaterThan(0.012);
     expect(walking).toBeLessThan(0.04);
     expect(await rise('ride', 3)).toBeLessThan(0.006);
+  });
+});
+
+// The cloak against the mount (the review of PR 510): Gandalf's went into the horse's back and
+// came out over its quarters. Measured on the cloth's surface, not only its corners, against the
+// pony's closed parts (a point is inside when the faces it looks out through say so).
+
+interface Triangle { a: THREE.Vector3; b: THREE.Vector3; c: THREE.Vector3; bone: string }
+
+/** Every skinned triangle as it is now, under the bone that carries its first corner. */
+function triangles(root: THREE.Object3D): Triangle[] {
+  const out: Triangle[] = [];
+  root.updateMatrixWorld(true);
+  root.traverse((o) => {
+    const mesh = o as THREE.SkinnedMesh;
+    if (!mesh.isSkinnedMesh) return;
+    mesh.skeleton.update();
+    const index = mesh.geometry.index!, joints = mesh.geometry.getAttribute('skinIndex'), weights = mesh.geometry.getAttribute('skinWeight');
+    const at = (i: number) => mesh.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(mesh.matrixWorld);
+    const boneOf = (i: number) => {
+      let best = 0;
+      for (let k = 1; k < 4; k++) if (weights.getComponent(i, k) > weights.getComponent(i, best)) best = k;
+      return mesh.skeleton.bones[joints.getComponent(i, best)].name;
+    };
+    for (let i = 0; i < index.count; i += 3) {
+      out.push({ a: at(index.getX(i)), b: at(index.getX(i + 1)), c: at(index.getX(i + 2)), bone: boneOf(index.getX(i)) });
+    }
+  });
+  return out;
+}
+
+/** Points all over the cloth: each triangle's corners, edges and inside. */
+function cloth(rider: ModelInstance): THREE.Vector3[] {
+  return triangles(rider.object).filter((t) => /^cloak/.test(t.bone)).flatMap(({ a, b, c }) => {
+    const out = [];
+    for (let i = 0; i <= 3; i++) {
+      for (let j = 0; j <= 3 - i; j++) {
+        out.push(a.clone().multiplyScalar((3 - i - j) / 3).addScaledVector(b, i / 3).addScaledVector(c, j / 3));
+      }
+    }
+    return out;
+  });
+}
+
+/** Is this point inside the beast? And how far under it is the first of the beast (Infinity: none)? */
+function against(body: Triangle[]) {
+  const ray = new THREE.Ray();
+  const hit = new THREE.Vector3(), normal = new THREE.Vector3();
+  return {
+    inside(p: THREE.Vector3): boolean {
+      // (Askew, so it never runs along an edge of the pony's symmetry.)
+      ray.set(p, new THREE.Vector3(0.0137, 1, 0.0071).normalize());
+      let out = 0;
+      for (const t of body) {
+        if (!ray.intersectTriangle(t.a, t.b, t.c, false, hit)) continue;
+        out += THREE.Triangle.getNormal(t.a, t.b, t.c, normal).dot(ray.direction) > 0 ? 1 : -1;
+      }
+      return out > 0;
+    },
+    below(p: THREE.Vector3): number {
+      ray.set(p, new THREE.Vector3(0.0011, -1, 0.0007).normalize());
+      let gap = Infinity;
+      for (const t of body) if (ray.intersectTriangle(t.a, t.b, t.c, false, hit)) gap = Math.min(gap, p.y - hit.y);
+      return gap;
+    },
+  };
+}
+
+/** Every cloaked rider on every model their pony has while they are on it. */
+const cloaked = [...new Map(ground.flatMap(({ d, b }) => {
+  const track = d.tracks.find((t) => t.characterId === b.rider)!;
+  const up = track.keyframes.filter((k) => k.action === 'ride');
+  const who = character(b.rider!);
+  return up.flatMap((k) => {
+    const model = modelAt(track, k.t) ?? track.model ?? who.model!;
+    const mount = modelAt({ characterId: b.id, keyframes: b.keyframes, becomes: b.becomes }, k.t) ?? b.model;
+    const y = k.y! - samplePose({ characterId: b.id, keyframes: b.keyframes }, k.t).y;
+    const height = FIGURE_HEIGHT * (who.scale ?? 1);
+    return [[`${b.rider} ${model} ${mount} ${b.scale ?? 1} ${y}`,
+      { name: `${b.rider} on ${path.basename(mount)} in ${d.id}`, ride: b.ride!, model, mount, scale: b.scale ?? 1, y, height }] as const];
+  });
+})).values()];
+
+describe('the cloak and the mount', () => {
+  const PHASES = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875];
+
+  it.each(cloaked)('$name: no cloak in the pony, at the halt or at any step', async (p) => {
+    const [model, ride, mount] = await Promise.all([load(p.model), load(p.ride), load(p.mount)]);
+    const rider = instantiate({ ...model, clips: [...model.clips, ...rideClips(model, ride)] }, p.height);
+    const beast = instantiate(mount, BEAST_HEIGHT * p.scale);
+    rider.object.position.y = p.y;
+    for (const [action, gait] of [['ride', 'idle'], ['ride-walk', 'walk']] as const) {
+      for (const phase of PHASES) {
+        // Both walk on a cycle of one second (the test above); the halt breathes over three.
+        rider.play([{ action, seconds: phase * (action === 'ride' ? 3 : 1), w: 1 }]);
+        beast.play([{ action: gait, seconds: phase, w: 1 }]);
+        const points = cloth(rider);
+        if (!points.length) return; // (no cloak)
+        const mounted = against(triangles(beast.object));
+        const sunk = points.filter((v) => mounted.inside(v)).length;
+        expect(sunk / points.length, `${action} at ${phase}: of the cloak inside the pony`).toBeLessThan(0.005);
+      }
+    }
+  }, 30_000);
+
+  const wizards = cloaked.filter((p) => p.ride.includes('wizard'));
+
+  it.each(wizards)('$name: the long cloak lies over the pony\'s back and hangs behind the saddle', async (p) => {
+    const { rider, beast } = await seated(p, 'ride');
+    const points = cloth(rider);
+    const mounted = against(triangles(beast.object));
+    const hips = joint(rider, 'hips');
+    const behind = points.filter((v) => v.z < hips.z - 0.2 * p.height);
+    expect(behind.length, 'it trails behind them').toBeGreaterThan(200);
+    // It rests on what is there: some of it within a finger of the pony or its packs...
+    expect(Math.min(...behind.map((v) => mounted.below(v))), 'it touches').toBeLessThan(0.04);
+    // ...and falls from there, down past the saddle, not streaming out level behind.
+    expect(Math.min(...behind.map((v) => v.y)), 'its hem').toBeLessThan(hips.y - 0.08);
+    expect(Math.max(...behind.map((v) => v.y)) - hips.y, 'none of it flies up').toBeLessThan(0.35 * p.height);
+  });
+});
+
+describe('getting down', () => {
+  it.each(cloaked)('$name has their cloak at its own size again, part way and all the way', async (p) => {
+    const [model, ride] = await Promise.all([load(p.model), load(p.ride)]);
+    const rider = instantiate({ ...model, clips: [...model.clips, ...rideClips(model, ride)] }, p.height);
+    const low = rider.object.getObjectByName('cloak_low');
+    if (!low) return; // (no cloak: a dwarf)
+    const size = () => Math.min(...low.scale.toArray());
+    rider.play([{ action: 'ride', seconds: 0, w: 1 }]);
+    const gathered = size();
+    expect(gathered, 'gathered while they ride').toBeLessThan(0.9);
+    rider.play([{ action: 'ride', seconds: 0, w: 0.5 }, { action: 'walk', seconds: 0, w: 0.5 }]);
+    expect(size()).toBeGreaterThan(gathered);
+    expect(size()).toBeLessThan(1);
+    rider.play([{ action: 'walk', seconds: 0, w: 1 }]);
+    expect(size()).toBeCloseTo(1, 3);
   });
 });
 

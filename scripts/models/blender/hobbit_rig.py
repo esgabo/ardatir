@@ -557,10 +557,17 @@ _CLOAK_MOTION = {
     'idle': (0, 0.8, 1, 0.6), 'walk': (8, 3, 2, 0.6), 'run': (26, 6, 2, 0.3), 'talk': (0, 1.2, 1, 0.6),
     'hide': (0, 0.5, 1, 0.0), 'fight': (6, 2, 1, 0.6), 'sit': (0, 0.3, 1, 0.0),
     'hang': (10, 3, 1, 1.0),   # plumb from his shoulders, blown back a little by the flight
-    'ride': (17, 0.8, 1, 1.0), 'ride-walk': (21, 2.5, 2, 1.0),   # over the pony's rump and its packs
+    'ride': (49, 0.8, 1, 1.0), 'ride-walk': (53, 2.5, 2, 1.0),   # over the pony's packs and rump
     # lying, it goes where his back goes: drawn round the curled legs, or flat under him
     'sleep': (-30, 0, 1, 0.0), 'lie': (-5, 0, 1, 0.0),
 }
+
+
+# The lower half swings half as far as the upper, except over a pony, where it turns down
+# again behind the bedroll and is drawn flat and a little short (across, along, through), so it
+# lies over the rump (tests/ride.test.ts measures the cloak against the pony).
+_CLOAK_LOW = {'ride': -4, 'ride-walk': -2}
+_CLOAK_SHORT = {'ride': (1.0, 0.85, 0.3), 'ride-walk': (1.0, 0.85, 0.3)}
 
 
 def with_cloak(table):
@@ -569,13 +576,19 @@ def with_cloak(table):
     for name, (seconds, fn) in table.items():
         back, sway, flaps, plumb = _CLOAK_MOTION.get(name, (0, 1, 1, 0.6))
 
-        def pose(p, j, fn=fn, back=back, sway=sway, flaps=flaps, plumb=plumb):
+        low = _CLOAK_LOW.get(name, back * 0.5)
+
+        short = _CLOAK_SHORT.get(name)
+
+        def pose(p, j, fn=fn, back=back, sway=sway, flaps=flaps, plumb=plumb, low=low, short=short):
             pose = fn(p, j)
             # the cloak hangs from the chest: undo the body's lean so it falls plumb
             lean = sum(pose.get(b, (0, 0, 0))[0] for b in ('hips', 'spine', 'chest'))
             s = math.sin(_tau(flaps * p) + 0.4)
             pose['cloak'] = (back - lean * plumb + sway * s, 0, 0)
-            pose['cloak_low'] = (back * 0.5 + sway * 1.4 * math.sin(_tau(flaps * p) - 0.3), 0, 0)
+            pose['cloak_low'] = (low + sway * 1.4 * math.sin(_tau(flaps * p) - 0.3), 0, 0)
+            if short:
+                pose['stretch'] = {'cloak_low': short}
             return pose
         out[name] = (seconds, pose)
     return out
@@ -600,8 +613,10 @@ def make_clips(arm, table, joints, trunk_extra=()):
             for pb in arm.pose.bones:
                 if pb.name in pose.get('stretch', {}):
                     # a thing made short at rest, so it never changes how big its figure is drawn,
-                    # and longer along its bone in the clip that shows it (the bier's poles, #306)
-                    pb.scale = (1, pose['stretch'][pb.name], 1)
+                    # and longer along its bone in the clip that shows it (the bier's poles, #306);
+                    # three numbers shape it (a cloak gathered short over a pony, #339)
+                    k = pose['stretch'][pb.name]
+                    pb.scale = k if isinstance(k, tuple) else (1, k, 1)
                     pb.keyframe_insert('scale', frame=f)
                 pb.keyframe_insert('rotation_quaternion', frame=f)
                 if pb.name in ROOTS:
