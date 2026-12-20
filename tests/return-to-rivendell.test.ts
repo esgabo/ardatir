@@ -3,12 +3,17 @@
 // what is thought only once there is something to answer. Pure samplers on the real staging.
 
 import path from 'node:path';
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import type { Beast, EventDetail } from '../src/data/types.ts';
+import { sampleArmy } from '../src/scene/armies.ts';
+import { groundHeight } from '../src/scene/diorama.ts';
+import { PHONE_ASPECT, PHONE_CHROME, framingAt, onScreen } from '../src/scene/framing.ts';
 import { distanceToSegment } from '../src/data/geometry.ts';
 import { onTile, samplePose } from '../src/timeline.ts';
 import { expectInFrame, expectOnPhone, expectReadable, expectSeated } from './helpers/scene.ts';
+import { loadSolids } from './helpers/walls.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const built = buildContent(path.join(root, 'content'));
@@ -62,11 +67,6 @@ describe('the order of the scene', () => {
       expect(speed, id).toBeGreaterThanOrEqual(1);
       expect(speed, id).toBeLessThanOrEqual(1.6);
     }
-  });
-
-  // The elves are the narration's for now: the one crowd look for them carries spears (#346 review).
-  it('shows no crowd: ranks of spears are not elves singing in the trees', () => {
-    expect(scene.armies ?? []).toEqual([]);
   });
 
   it('arrive: Elrond greets them in thought only once they have reached him (lesson 3)', () => {
@@ -152,4 +152,117 @@ describe('what is heard and read', () => {
   // Nobody in the scene can be seen to pour or to clatter a plate, so nothing is heard (lesson 2).
   it('has no sound cue of its own', () => expect(scene.sound ?? []).toEqual([]));
   it('can be read muted', () => expectReadable(scene));
+});
+
+describe('the elves (#349)', () => {
+  const elves = scene.armies ?? [];
+  const elfAt = (i: number, t: number) => sampleArmy(elves[i], t);
+  const each = elves.map((_, i) => i);
+  /** The trees round the lawn that the kit grows (`garden()` in scripts/models/blender/rivendell.py), where they stand. */
+  const TREES = [[-3.0, 2.3], [-1.9, -3.3], [1.1, -3.0], [2.8, -1.9], [3.1, 5.7], [4.3, 1.8], [4.5, -1.2], [5.8, -2.6], [6.3, -0.4], [6.3, 1.9]];
+  /** The moments the narration speaks of them. */
+  const MOMENTS = { arrive: [passage('arrive'), (passage('arrive') + endOf('arrive')) / 2], tales: [passage('tales') + 0.03, (passage('tales') + endOf('tales')) / 2] };
+  /** Toward the camera: every diorama is seen from the +x +y +z corner. */
+  const EYE = new THREE.Vector3(1, 1, 1).normalize();
+  const turnedFrom = (i: number, t: number, to: { x: number; z: number }) => {
+    const p = elfAt(i, t);
+    const d = Math.atan2(to.x - p.x, to.z - p.z) - p.heading;
+    return Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
+  };
+
+  it('are there, unarmed, each on their own', () => {
+    expect(elves.length).toBeGreaterThanOrEqual(6);
+    for (const a of elves) {
+      expect(a.faction).toBe('elves-of-rivendell');
+      expect(a.size).toBe('one');
+      expect(a.unarmed).toBe(true);
+      for (const k of a.keyframes) expect(k.action ?? 'idle').toMatch(/^(idle|walk)$/);
+    }
+    expect(built.index.factions.find((f) => f.id === 'elves-of-rivendell')?.kind).toBe('elf');
+  });
+
+  it('are under the trees as the travellers come', () => {
+    const under = each.filter((i) => TREES.some(([x, z]) => apart(elfAt(i, 0), { x, z }) < 1.8));
+    expect(under.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it.each(Object.entries(MOMENTS))('%s: several are in view, on a desktop and whole on a phone, and not behind the kit', async (_, moments) => {
+    const { tile } = await loadSolids(scene.set!);
+    const ray = new THREE.Raycaster();
+    for (const t of moments) {
+      const shot = framingAt(scene.camera, t)!;
+      const seen = each.map((i) => elfAt(i, t)).filter((p) => {
+        // A monitor shows more than the square the shot promises; these are not named figures.
+        if (!onScreen(shot, p.x, p.z, 1.6, 0.3) || !onScreen(shot, p.x, p.z, PHONE_ASPECT, 0.3, PHONE_CHROME)) return false;
+        ray.set(new THREE.Vector3(p.x, groundHeight(tile, p.x, p.z) + 1.35, p.z), EYE);
+        return ray.intersectObjects([tile], true).length === 0;
+      });
+      expect(seen.length, `at t = ${t.toFixed(3)}: ${seen.map((p) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`).join(' ')}`).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it('sing to the travellers as they come, and then turn to the teller', () => {
+    for (const t of [0.02, 0.09]) for (const i of each) expect(turnedFrom(i, t, at('bilbo', t)), `elf ${i} at ${t}`).toBeLessThan(1.1);
+    const t = endOf('tales') - 0.01;
+    // Three draw in close; the others hear it from further round the lawn, turned the same way.
+    expect(each.filter((i) => apart(elfAt(i, t), at('bilbo', t)) < 3.2).length).toBeGreaterThanOrEqual(3);
+    for (const i of each) expect(turnedFrom(i, t, at('bilbo', t)), `elf ${i}`).toBeLessThan(0.6);
+  });
+
+  it('are loose, not drawn up', () => {
+    for (const t of [0, endOf('tales') - 0.01]) {
+      const spots = each.map((i) => elfAt(i, t));
+      const nearest = spots.map((p, i) => Math.min(...spots.filter((_, j) => j !== i).map((q) => apart(p, q))));
+      expect(Math.max(...nearest) - Math.min(...nearest), `uneven at ${t}`).toBeGreaterThan(0.4);
+      // Not all on one line: some stand well off any line through two others.
+      const off = spots.flatMap((a) => spots.filter((b) => b !== a).map((b) => Math.max(...spots.map((p) => distanceToSegment(p.x, p.z, [a.x, a.z], [b.x, b.z])))));
+      expect(Math.min(...off), `spread at ${t}`).toBeGreaterThan(1.2);
+    }
+  });
+
+  it('walk, never run', () => {
+    for (const a of elves) a.keyframes.slice(1).forEach((to, j) => {
+      const from = a.keyframes[j];
+      const gone = apart(from, to);
+      if (gone < 1e-3) return;
+      const speed = (gone * (1.05 / 0.82)) / ((to.t - from.t) * scene.durationSeconds);
+      expect(speed, `to t = ${to.t}`).toBeGreaterThanOrEqual(1);
+      expect(speed, `to t = ${to.t}`).toBeLessThanOrEqual(1.6);
+    });
+  });
+
+  it('never stand in one another, the company or the ponies', () => {
+    for (const t of SAMPLES) {
+      const spots = each.map((i) => elfAt(i, t));
+      spots.forEach((p, i) => {
+        for (let j = i + 1; j < spots.length; j++) expect(apart(p, spots[j]), `elves ${i} and ${j} at ${t}`).toBeGreaterThan(0.6);
+        for (const id of ['bilbo', 'gandalf', 'elrond']) expect(apart(p, at(id, t)), `elf ${i} and ${id} at ${t}`).toBeGreaterThan(0.6);
+        for (const b of beasts()) expect(apart(p, beastAt(b, t)), `elf ${i} and ${b.id} at ${t}`).toBeGreaterThan(0.85);
+      });
+    }
+  });
+
+  it('never stand in what the kit built', async () => {
+    const solids = await loadSolids(scene.set!);
+    for (const t of between(0, 1).filter((_, n) => n % 10 === 0)) for (const i of each) {
+      const p = elfAt(i, t);
+      const ground = groundHeight(solids.tile, p.x, p.z);
+      expect(solids.reach(p.x, p.z, ground + 0.2, ground + 1.55, 0.25, new Map()), `elf ${i} at t = ${t} (${p.x.toFixed(2)}, ${p.z.toFixed(2)})`).toBeUndefined();
+      expect(p.z, `elf ${i} is on the lawn, not down the bank`).toBeGreaterThan(-3.8);
+    }
+  });
+
+  it('never stand between the camera and whoever a passage names', () => {
+    for (const t of between(0, 1).filter((_, n) => n % 10 === 0)) {
+      for (const id of ['bilbo', 'gandalf', 'elrond']) {
+        const who = at(id, t);
+        for (const i of each) {
+          const p = elfAt(i, t);
+          // Seen from the +x +z corner: how far the elf is nearer the eye, and how far to the side.
+          const nearer = (p.x - who.x + p.z - who.z) / Math.SQRT2, aside = (p.x - who.x - (p.z - who.z)) / Math.SQRT2;
+          expect(nearer > 0.2 && nearer < 2 && Math.abs(aside) < 0.4, `elf ${i} hides ${id} at t = ${t}`).toBe(false);
+        }
+      }
+    }
+  });
 });
