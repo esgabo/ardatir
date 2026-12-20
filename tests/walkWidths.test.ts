@@ -84,9 +84,13 @@ const ALLOWED: Allowance[] = [
   { event: 'not-at-home', who: 'gloin', of: ['hall_carved'], at: [-4.4, 4.24], within: 0.3, depth: 0.2, why: 'the side of the stair up to the gate' },
   { event: 'the-troll-gold', who: 'bilbo', of: ['painted'], at: [0.3, 3.35], within: 0.25, depth: 0.27, why: 'the heap of stones, which he passes behind Gandalf' },
   { event: 'bilbo-runs-to-the-green-dragon', who: 'bilbo', of: ['painted'], at: [-5.49, -1.9], within: 0.3, depth: 0.21, why: 'his own round front door, as he runs out of it' },
+  { event: 'battle-of-five-armies', who: 'beorn', of: ['crag'], at: [0.25, 1.93], within: 0.25, depth: 0.6, why: "low rocks at the river, under the bear's paws as he wades in" },
+  { event: 'battle-of-five-armies', who: 'beorn', of: ['painted'], at: [-2.36, -1.06], within: 0.15, depth: 0.6, why: 'the foot of the eastern spur, a low ridge over his forelegs as he goes by with Thorin' },
+  { event: 'battle-of-five-armies', who: 'beorn', of: ['painted'], at: [-1.72, -1.0], within: 0.12, depth: 0.4, why: 'the same ridge over a hind paw as he turns back' },
+  { event: 'battle-of-five-armies', who: 'thranduil', of: ['crag'], at: [-0.83, 2.34], within: 0.25, depth: 0.35, why: 'a low rock by the river, under the hem of his cloak as he runs' },
+  { event: 'battle-of-five-armies', who: 'thranduil', of: ['gate_path'], at: [-3, 4.13], within: 0.25, depth: 0.2, why: 'the edge of the path as he runs along it' },
 
   // Scenes being recomposed, held only to how deep they go today.
-  { event: 'battle-of-five-armies', depth: 0.95, why: 'Bolg stands into the west crag, the bear into rock and the fallen wall', until: '#502' },
   { event: 'the-auction-at-bag-end', depth: 0.8, why: 'the same round doors as the party', until: '#503' },
   { event: 'yule-at-beorns', depth: 0.5, why: 'Beorn round his high seat and woodpile, behind the front wall', until: '#503' },
 ];
