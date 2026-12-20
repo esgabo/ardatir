@@ -15,6 +15,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildContent } from '../scripts/content/build.ts';
 import { LANGS, type EventDetail, type Track } from '../src/data/types.ts';
 import { sampleArmy } from '../src/scene/armies.ts';
+import { atArmsReach } from './helpers/apart.ts';
 import { dressedArmies, everyone, shapeOf } from './helpers/crowd.ts';
 import { framingAt, HALF_HEIGHT, PHONE_ASPECT, PHONE_CHROME, SET_LOOK, zoomForShot, onScreen } from '../src/scene/framing.ts';
 import { heightField } from '../src/scene/ground.ts';
@@ -48,9 +49,12 @@ const wears = (id: string, t: number) => modelAt(track(id), t) ?? track(id).mode
 const apart = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 const unseen = (t: number) => unseenAt(track('bilbo'), t, scene.durationSeconds);
 
-/** The army of a faction, and where it is. */
+/** The army of a faction, and where it is: its first band, for a faction drawn in more than one. */
 const host = (faction: string) => scene.armies!.find((a) => a.faction === faction)!;
 const where = (faction: string, t: number) => sampleArmy(host(faction), t);
+/** Every band of the goblins and wargs; the lone goblins who fall are not bands. */
+const bands = () => scene.armies!.filter((a) => FOES.includes(a.faction) && a.size !== 'one');
+const fallers = () => scene.armies!.filter((a) => a.size === 'one');
 
 /** Half a dwarf across the shoulders, and how near a foe must be to be at hand. */
 const BODY = 0.3, REACH = 1;
@@ -66,7 +70,8 @@ const dressed = () => {
   const made = dressedArmies(scene.armies!, factions, new THREE.Group(), seed, { banners: true, seconds: scene.durationSeconds });
   return (t: number, factionIds: string[]) => {
     made.update(t, 0);
-    return scene.armies!.flatMap((a, k) => (factionIds.includes(a.faction) ? made.figures(k).flatMap((f) => shapeOf(f) ?? []) : []));
+    // the fallen are no foe at hand, and lie where nobody stands on them (below)
+    return scene.armies!.flatMap((a, k) => (factionIds.includes(a.faction) && !sampleArmy(a, t).down ? made.figures(k).flatMap((f) => shapeOf(f) ?? []) : []));
   };
 };
 
@@ -103,12 +108,12 @@ describe('the Battle of Five Armies', () => {
     const dark = first((t) => light(t) < light(0) * 0.7);
     expect(dark).toBeGreaterThan(0.05);
     expect(dark).toBeLessThan(passage('alliance'));
-    for (const foe of ['goblins-of-the-misty-mountains', 'wargs']) {
-      expect(onTile(where(foe, 0)), `${foe} not there as it opens`).toBe(false);
-      const come = first((t) => onTile(where(foe, t)));
+    for (const band of bands()) {
+      const foe = band.faction;
+      expect(onTile(sampleArmy(band, 0)), `${foe} not there as it opens`).toBe(false);
+      const come = first((t) => onTile(sampleArmy(band, t)));
       expect(come, `${foe} come before the alliance`).toBeLessThan(passage('alliance'));
-      const settled = where(foe, passage('alliance'));
-      expect(settled.x, `${foe} are at the western end`).toBeLessThan(-2);
+      expect(sampleArmy(band, passage('alliance')).x, `${foe} are at the western end`).toBeLessThan(-2);
     }
     const cry = first((t) => at('gandalf', t).action === 'talk');
     expect(cry).toBeGreaterThan(0.05);
@@ -295,17 +300,134 @@ describe('the Battle of Five Armies', () => {
     expect(bolg).toBeGreaterThan(stroke[0]!.t);
     expect(bolg).toBeLessThan(stroke[0]!.t + 0.03);
     expect(apart(at('beorn', bolg), at('bolg', bolg))).toBeLessThan(2.6);
-    for (const foe of ['goblins-of-the-misty-mountains', 'wargs']) {
-      expect(onTile(where(foe, passage('cost'))), `${foe} fled`).toBe(false);
-      expect(where(foe, bolg + 0.01).x, `${foe} going west`).toBeLessThan(where(foe, bolg - 0.03).x + 0.01);
+    for (const band of bands()) {
+      expect(onTile(sampleArmy(band, passage('cost'))), `${band.faction} fled`).toBe(false);
+      expect(sampleArmy(band, bolg + 0.01).x, `${band.faction} going west`).toBeLessThan(sampleArmy(band, bolg - 0.03).x + 0.01);
     }
   });
 
   it('has the goblins hold until the bear is in sight, and only then run', () => {
-    const goes = first((t) => where('goblins-of-the-misty-mountains', t).moving, 0.71);
-    const bear = at('beorn', goes);
-    expect(onScreen(framingAt(scene.camera, goes), bear.x, bear.z, 1.6), `the bear at ${goes}`).toBe(true);
+    for (const band of bands().filter((a) => a.faction === 'goblins-of-the-misty-mountains')) {
+      const goes = first((t) => { const s = sampleArmy(band, t); return s.action === 'run'; }, 0.71);
+      const bear = at('beorn', goes);
+      expect(onScreen(framingAt(scene.camera, goes), bear.x, bear.z, 1.6), `the bear at ${goes}`).toBe(true);
+    }
   });
+
+  // #502: the dwarves of the Iron Hills and the men of the lake are not two rows looking at goblins.
+  // From the charge until the bear is in sight their fronts stay at arm's reach, both sides striking.
+  const MELEE = [passage('charge') + 0.03, 0.72] as const;
+  const ALLIES = ['men-of-lake-town', 'dwarves-of-the-iron-hills'];
+
+  it('has the men and Dáin’s dwarves at arm’s reach of the goblins, both sides fighting', () => {
+    const figures = dressed();
+    for (const t of during(...MELEE)) {
+      const goblins = figures(t, ['goblins-of-the-misty-mountains']);
+      for (const ally of ALLIES) {
+        const near = atArmsReach(figures(t, [ally]), goblins);
+        expect(near, `${ally} at hand with the goblins at ${t}`).toBeGreaterThanOrEqual(3);
+        expect(atArmsReach(goblins, figures(t, [ally])), `goblins at hand with ${ally} at ${t}`).toBeGreaterThanOrEqual(3);
+        expect(where(ally, t).action, `${ally} fighting at ${t}`).toBe('fight');
+      }
+      for (const band of bands().filter((a) => a.faction === 'goblins-of-the-misty-mountains')) {
+        expect(sampleArmy(band, t).action, `goblins fighting at ${t}`).toBe('fight');
+      }
+    }
+  }, 90_000);
+
+  it('has the line give ground and take it, the men and dwarves facing the goblins all the while', () => {
+    for (const ally of ALLIES) {
+      // the goblins come at them from the west: ground given is east (+x), ground taken west
+      let given = 0, taken = 0, least = Infinity, most = -Infinity;
+      for (const t of during(...MELEE)) {
+        const s = where(ally, t);
+        expect(Math.sin(s.heading), `${ally} face the goblins at ${t}`).toBeLessThan(-0.7);
+        least = Math.min(least, s.x);
+        most = Math.max(most, s.x);
+        given = Math.max(given, s.x - least);
+        taken = Math.max(taken, most - s.x);
+      }
+      expect(given, `${ally} give ground`).toBeGreaterThan(0.35);
+      expect(taken, `${ally} take it`).toBeGreaterThan(0.35);
+    }
+  }, 90_000);
+
+  it('drops some goblins in the fight, seen on a monitor and a phone, and nobody stands on them', () => {
+    const figures = dressed();
+    const fallen = fallers();
+    expect(fallen.length).toBeGreaterThanOrEqual(3);
+    for (const a of fallen) {
+      expect(a.faction).toBe('goblins-of-the-misty-mountains');
+      const fall = a.keyframes.at(-1)!;
+      expect(fall.action).toBe('fall');
+      expect(fall.t).toBeGreaterThan(passage('charge'));
+      expect(fall.t, 'before the bear').toBeLessThan(0.72);
+      // struck down at arm's reach of somebody: a host, or one of the company
+      const before = a.keyframes.at(-2)!.t;
+      const me = { x: fall.x, z: fall.z, radius: 0.27 };
+      const theirs = [...figures(before, [...ALLIES, 'elves-of-mirkwood']), ...COMPANY.map((id) => ({ ...at(id, before), radius: 0.3 }))];
+      expect(atArmsReach([me], theirs), `somebody at hand at ${before} by (${fall.x}, ${fall.z})`).toBe(1);
+      const shot = framingAt(scene.camera, fall.t);
+      expect(onScreen(shot, fall.x, fall.z, 1.6), `the fall at ${fall.t} on a monitor`).toBe(true);
+      expect(onScreen(shot, fall.x, fall.z, PHONE_ASPECT, 0, PHONE_CHROME), `the fall at ${fall.t} on a phone`).toBe(true);
+    }
+    // a body lies from its feet away from where it looked; nobody comes to stand in it
+    const bodies = fallen.map((a) => {
+      const fall = a.keyframes.at(-1)!, { heading } = sampleArmy(a, 1);
+      return { fall, dx: -Math.sin(heading) * 0.85, dz: -Math.cos(heading) * 0.85 };
+    });
+    for (const t of during(Math.min(...bodies.map((b) => b.fall.t)), 1)) {
+      const standing = [...figures(t, [...ALLIES, 'elves-of-mirkwood', ...FOES]),
+        ...scene.tracks.filter((k) => k.characterId !== 'lord-of-the-eagles').map((k) => samplePose(k, t))
+          .filter((p) => onTile(p) && p.action !== 'lie').map((p) => ({ x: p.x, z: p.z }))];
+      for (const { fall, dx, dz } of bodies) {
+        if (t < fall.t) continue;
+        for (const p of standing) {
+          const u = Math.max(0, Math.min(1, ((p.x - fall.x) * dx + (p.z - fall.z) * dz) / (dx * dx + dz * dz)));
+          expect(Math.hypot(p.x - fall.x - u * dx, p.z - fall.z - u * dz), `somebody on the fallen at (${fall.x}, ${fall.z}) at ${t}`).toBeGreaterThan(0.25);
+        }
+      }
+    }
+  }, 90_000);
+
+  // #313: the elves' spears stood in front of Bolg as the bear struck him.
+  it('has no spear or banner across Bolg as the bear strikes', async () => {
+    const stroke = track('beorn').keyframes.find((k) => k.action === 'fight' && k.once)!;
+    const model = await loadCharacter('bolg');
+    const height = FIGURE_HEIGHT * built.index.characters.find((c) => c.id === 'bolg')!.scale!;
+    const made = dressedArmies(scene.armies!, factions, new THREE.Group(), [...scene.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97, { banners: true, seconds: scene.durationSeconds });
+    // the camera looks down from the south-east: across the screen, up it, and toward the eye
+    const seen = (p: THREE.Vector3) => ({ x: (p.x - p.z) / Math.SQRT2, y: -(p.x + p.z) / Math.sqrt(6) + p.y * Math.sqrt(2 / 3), near: (p.x + p.y + p.z) / Math.sqrt(3) });
+    const up = new THREE.Vector3(0, 1, 0);
+    const crossing: string[] = [];
+    for (const t of during(stroke.t, stroke.t + 0.03)) {
+      made.update(t, 0);
+      const b = at('bolg', t), y = ground(b.x, b.z), heading = headingAt(track('bolg'), t, scene.durationSeconds);
+      const his = posedBy(model, 'idle', 0).all.map((v) => seen(v.p.clone().multiplyScalar(height).applyAxisAngle(up, heading).add(new THREE.Vector3(b.x, y, b.z))));
+      const box = { x0: Math.min(...his.map((p) => p.x)), x1: Math.max(...his.map((p) => p.x)), y0: Math.min(...his.map((p) => p.y)), y1: Math.max(...his.map((p) => p.y)), near: Math.max(...his.map((p) => p.near)) };
+      const banners = made.group.children.filter((m) => !(m as THREE.InstancedMesh).isInstancedMesh) as THREE.Mesh[];
+      const drawn: [string, THREE.Vector3[]][] = [
+        ...scene.armies!.flatMap((a, k) => made.figures(k).map((f): [string, THREE.Vector3[]] => [a.faction, f.corners()])),
+        ...banners.map((m): [string, THREE.Vector3[]] => {
+          m.updateMatrixWorld(true);
+          const p = m.geometry.getAttribute('position');
+          return ['a banner', Array.from({ length: p.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld))];
+        }),
+      ];
+      for (const [who, corners] of drawn) {
+        const flat = corners.map(seen);
+        // every edge of every triangle, stepped along, so a long thin shaft is not stepped over
+        for (let i = 0; i < flat.length; i++) {
+          const p = flat[i]!, q = flat[i - (i % 3) + ((i + 1) % 3)]!;
+          for (let u = 0; u <= 1; u += 0.05) {
+            const x = p.x + (q.x - p.x) * u, v = p.y + (q.y - p.y) * u, near = p.near + (q.near - p.near) * u;
+            if (near > box.near && x > box.x0 && x < box.x1 && v > box.y0 && v < box.y1) crossing.push(`${who} at ${t.toFixed(4)}`);
+          }
+        }
+      }
+    }
+    expect([...new Set(crossing)], 'in front of Bolg').toEqual([]);
+  }, 60_000);
 
   it('has the bear strike Bolg from his side, leaving him in view', () => {
     // the camera looks from the south-east: x + z is how near it, x − z how far to the right (#313)
@@ -342,6 +464,7 @@ describe('the Battle of Five Armies', () => {
     }
   });
 
+
   it('has no crowd figure inside anybody named', () => {
     const seed = [...scene.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 97;
     const made = dressedArmies(scene.armies!, factions, new THREE.Group(), seed, { banners: true, seconds: scene.durationSeconds });
@@ -364,7 +487,7 @@ describe('the Battle of Five Armies', () => {
     }
     expect([...wrong.values()], [...wrong.values()].join('; ')).toEqual([]);
     expect(everyone(made, scene.armies!.length).length).toBeGreaterThan(40);
-  });
+  }, 90_000);
 
   it('keeps every host out of the river while it stands', () => {
     const RIVER = [[2.35, -7], [1.8, -5], [1.8, -4], [2.9, -2.7], [2.4, -1.2], [1.5, 0.5], [-0.3, 2.4], [-1.4, 4.4], [-1.4, 7]] as const;

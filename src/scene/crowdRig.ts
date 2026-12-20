@@ -160,17 +160,19 @@ export function poseHuman(s: HumanState, leg: number): number[] {
 
   if (!s.fight) return out;
   const u = s.stance ?? 1;
-  if (u >= 1) return fightingPose(s, out);
+  if (u >= 1) return fightingPose(s, out, leg);
   // Taking it up or letting it go: part way between how it stands and how it fights.
   const rest = out.slice();
-  return fightingPose(s, out).map((v, i) => rest[i]! + (v - rest[i]!) * u);
+  return fightingPose(s, out, leg).map((v, i) => rest[i]! + (v - rest[i]!) * u);
 }
 
 /** `out`, a standing figure's angles, changed to a fighting one's. */
-function fightingPose(s: HumanState, out: number[]): number[] {
+function fightingPose(s: HumanState, out: number[], leg: number): number[] {
   const at = (p: PartName, v: number) => { out[HUMAN_RIG.slot[PART[p]]] = v || 0; };
-  // Fighting: a stance, one foot ahead, and whatever is held at work. Never a march.
-  at('thigh-l', -0.34); at('shin-l', 0.32); at('thigh-r', 0.3); at('shin-r', 0.12);
+  // Fighting: a stance, one foot ahead, and whatever is held at work. Never a march: giving ground
+  // or taking it (#502), the feet only shuffle round the stance.
+  const step = s.amp ? 0.3 * s.amp * (2 / Math.PI) * Math.asin(Math.sin(stride(s, leg))) : 0;
+  at('thigh-l', -0.34 + step); at('shin-l', 0.32); at('thigh-r', 0.3 - step); at('shin-r', 0.12);
   const beat = Math.sin(s.ambient * 5.5 + s.phase * 3);
   if (has(s.mask, 'bow')) {
     // The bow arm out level, the bow upright in it, the other hand drawing back.
