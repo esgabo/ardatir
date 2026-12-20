@@ -1,0 +1,8 @@
+id: elves-of-rivendell
+name: { en: Elves of Rivendell, es: Elfos de Rivendel }
+color: "#7c98b4"
+kind: elf
+# Hobbit ch. 3 and 19: the elves who sing in the trees of the valley. Drawn only as a crowd (#349).
+summary:
+  en: "The Elves of Elrond's household, who sing in the trees of the valley and love a good tale."
+  es: "Los Elfos de la casa de Elrond, que cantan entre los árboles del valle y disfrutan de un buen relato."
