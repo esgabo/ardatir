@@ -2,9 +2,10 @@
 // Read and checked for build.ts, which lends it its report and its field readers.
 //
 // A rider's way is written once, on the beast: from the moment they mount, the build writes
-// their keyframes from the beast's (`mounted`, seated on its back), so the site, the tests and
+// their keyframes from the beast's (`mounted`, astride or seated on its back), so the site, the tests and
 // the crowding check all see an ordinary track.
 
+import { RIDE_FILES } from '../../src/data/ride.ts';
 import { type Beast, type Character, type Keyframe, type Track } from '../../src/data/types.ts';
 import { seatBody, sitY } from '../../src/scene/seats.ts';
 import { headingAt, samplePose } from '../../src/timeline.ts';
@@ -104,9 +105,13 @@ export function readBeasts(C: BeastContext, v: unknown, tracks: Track[]): { beas
     if (from > 0 && !own.length) { C.error(`${at}.from: a rider who mounts after t = 0 needs keyframes of their own before it`); return; }
     beast.rider = rider;
     const y = sitY(b.saddle, body, who.scale ?? 1);
+    // Astride one that goes on foot, where their rig has the clips. An eagle's back is broad and
+    // flat: its riders sit on it.
+    const file = kfs.some((k) => k.action === 'fly') ? undefined : RIDE_FILES[who.kind];
+    if (file) beast.ride = C.model(file, `${at}.rider`);
     const way = { characterId: beast.id, keyframes: kfs };
     const mount = (k: Keyframe): Keyframe => ({
-      t: k.t, x: k.x, z: k.z, y: round(y + (k.y ?? 0)), action: 'sit', mounted: true, ...k.action === 'fly' ? { flown: true } : {}, ...k.look ? { look: k.look } : {},
+      t: k.t, x: k.x, z: k.z, y: round(y + (k.y ?? 0)), action: beast.ride ? 'ride' : 'sit', mounted: true, ...k.action === 'fly' ? { flown: true } : {}, ...k.look ? { look: k.look } : {},
     });
     // Where the beast is as they mount, facing as it faces (a moment of no length: no turn left
     // over from their own steps once they are up).

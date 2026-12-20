@@ -518,7 +518,7 @@ export interface Keyframe {
    * seated (a dwarf on an eagle's back). `hang` is one holding on under what carries them (Bilbo
    * from Dori's legs): caught hold of in an instant, at that keyframe, and carried from there.
    */
-  action?: (typeof TRACK_ACTIONS)[number];
+  action?: (typeof TRACK_ACTIONS)[number] | 'ride';
   /**
    * The action is done once, from its clip's first frame at this keyframe to its last at the
    * next, instead of looping on the event's seconds. The length of the clock (the recording's,
@@ -556,9 +556,10 @@ export const TRACK_ACTIONS = ['idle', 'walk', 'run', 'fly', 'fight', 'talk', 'hi
 
 /**
  * What a figure is seen to do: a keyframe's action, or `fly-fire`, which no staging writes. It is
- * a `fight` up in the air (`flownFight` in src/timeline.ts; docs/MODELS.md, "Clips").
+ * a `fight` up in the air (`flownFight` in src/timeline.ts; docs/MODELS.md, "Clips"); and `ride`,
+ * a rider astride a beast that goes on foot, which the build writes (scripts/content/beasts.ts).
  */
-export type PoseAction = (typeof TRACK_ACTIONS)[number] | 'fly-fire';
+export type PoseAction = (typeof TRACK_ACTIONS)[number] | 'fly-fire' | 'ride';
 
 export interface Track {
   characterId: string;
@@ -592,6 +593,8 @@ export interface Beast {
   scale?: number;
   /** Other models from a moment onwards, as a track's: the pony with a sack of gold on its back (#307). */
   becomes?: { t: number; model?: string }[];
+  /** The riding clips of the rider's rig (src/data/ride.ts), added to their model while they ride. */
+  ride?: string;
   /** The character on its back, from the first `mounted` keyframe of their track on. */
   rider?: string;
   keyframes: Keyframe[];

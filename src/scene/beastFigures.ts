@@ -5,16 +5,11 @@
 
 import * as THREE from 'three';
 import type { Beast, Track } from '../data/types';
-import { actionMix, headingAt, modelAt, onTile, poseHeight, samplePose, strideSeconds } from '../timeline';
+import { headingAt, modelAt, onTile, poseHeight, samplePose } from '../timeline';
+import { BEAST_HEIGHT, beastLayers, beastTrack } from './beastGait';
 import type { Spot } from './contact';
-import { clipLayers } from './modelClips';
 import type { ModelInstance } from './models';
 import { whenSettled } from './ready';
-
-/** How tall a beast stands at scale 1, to the tips of its ears, in tile units. */
-export const BEAST_HEIGHT = 0.95;
-/** The ground its walk cycle covers in a second of the clip at its own pace, per unit of height. */
-const STRIDE = 0.9;
 
 export interface Beasts {
   group: THREE.Group;
@@ -44,7 +39,7 @@ export function createBeasts(beasts: readonly Beast[], base: string): Beasts {
   const loads = new Map<string, Promise<void>>();
   let disposed = false;
   const made = beasts.map((beast) => {
-    const track: Track = { characterId: beast.id, keyframes: beast.keyframes, ...beast.becomes ? { becomes: beast.becomes } : {} };
+    const track: Track = beastTrack(beast);
     const height = BEAST_HEIGHT * (beast.scale ?? 1);
     const object = new THREE.Group();
     object.name = `beast-${beast.id}`;
@@ -85,7 +80,7 @@ export function createBeasts(beasts: readonly Beast[], base: string): Beasts {
         // The one that stands for it at t; its usual one where that hasn't come (or never will).
         const model = models.get(modelAt(track, t) ?? beast.model) ?? models.get(beast.model);
         for (const m of models.values()) m.object.visible = m === model;
-        model?.play(clipLayers(actionMix(track, t, eventSeconds), eventSeconds, t, strideSeconds(track, t, eventSeconds, () => STRIDE * height)));
+        model?.play(beastLayers(beast, t, eventSeconds, track).layers);
         if (!pose.aloft) {
           atGround.push(object.position);
           spots.push({ x: pose.x, y, z: pose.z, radius: height * 0.4 });

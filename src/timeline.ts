@@ -136,7 +136,7 @@ export function samplePose(track: Track, t: number): Pose {
   let thought: LocalizedText | undefined;
   for (let k = 0; k <= i; k++) if (ks[k].thought) thought = ks[k].thought;
 
-  const gait = mounted ? 'sit' : breathes ? 'fly-fire' : flies ? 'fly' : carried ? a.action! : a.action === 'hide' && b.action === 'hide' ? 'hide' : b.action === 'run' ? 'run' : 'walk';
+  const gait = mounted ? a.action! : breathes ? 'fly-fire' : flies ? 'fly' : carried ? a.action! : a.action === 'hide' && b.action === 'hide' ? 'hide' : b.action === 'run' ? 'run' : 'walk';
 
   const action = moving ? gait : flownFight(ks, i) ? 'fly-fire' : (a.action ?? 'idle');
 
