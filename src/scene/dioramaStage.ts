@@ -6,7 +6,8 @@ import { createBeasts } from './beastFigures';
 import { t as ui, tr, type UiKey } from '../i18n';
 import { attitudeAt, glintAt, headingAt, inFlight, modelAt, onTile, poseHeight, samplePose, strideSeconds, unseenAt } from '../timeline';
 import { createGlint, createVeil, UNSEEN, type Veil } from './unseen';
-import { clipLayers, GAIT_PACE, lowered } from './modelClips';
+import { beastLayers, beastTrack } from './beastGait';
+import { clipLayers, GAIT_PACE, lowered, rideLayers } from './modelClips';
 import { createDiorama, groundHeight } from './diorama';
 import { framingAt, SET_LOOK } from './framing';
 import { createContactShadows, type Spot } from './contact';
@@ -169,6 +170,9 @@ export function createDioramaStage(
         .map((url) => ({ ch: characters.get(tr.characterId), key: variant(tr.characterId, url), url })),
     ])
     .filter((w): w is { ch: Character; key: string; url: string } => !!w.ch && !!w.url);
+  // Who rides a beast on foot: their models take their rig's riding clips (src/data/ride.ts),
+  // and the walk in them follows the beast's.
+  const mounts = new Map((event.beasts ?? []).filter((b) => b.ride && b.rider).map((b) => [b.rider!, { beast: b, track: beastTrack(b) }]));
   // What is fetched behind the first frame: the stage's `ready` waits for all of it, and `loads`
   // names each file for the loading card.
   const pending: Promise<unknown>[] = [];
@@ -220,10 +224,18 @@ export function createDioramaStage(
   if (wanted.length) {
     const loader = import('./models');
     // The loader keeps one promise per URL, so this asks for nothing twice.
-    for (const { url } of wanted) loads.set(url, whenSettled([loader.then((M) => M.loadModel(import.meta.env.BASE_URL + url))]));
+    for (const url of [...wanted.map((w) => w.url), ...[...mounts.values()].map((m) => m.beast.ride!)]) {
+      loads.set(url, whenSettled([loader.then((M) => M.loadModel(import.meta.env.BASE_URL + url))]));
+    }
     pending.push(loader.then((M) => Promise.all(wanted.map(async ({ ch, key, url }) => {
       try {
-        const model = await M.loadModel(import.meta.env.BASE_URL + url);
+        const rides = mounts.get(ch.id)?.beast.ride;
+        const [own, ride] = await Promise.all([
+          M.loadModel(import.meta.env.BASE_URL + url),
+          // Without them the rider sits.
+          rides ? M.loadModel(import.meta.env.BASE_URL + rides).catch((e) => { console.warn(`riding clips ${rides} did not load`, e); return undefined; }) : undefined,
+        ]);
+        const model = ride ? { ...own, clips: [...own.clips, ...M.rideClips(own, ride)] } : own;
         const fig = figures.get(ch.id);
         if (disposed || !fig || models.has(key)) return;
         const inst = M.instantiate(model, FIGURE_HEIGHT * (ch.scale ?? 1));
@@ -286,7 +298,9 @@ export function createDioramaStage(
         if (model) {
           const height = FIGURE_HEIGHT * (characters.get(track.characterId)?.scale ?? 1);
           const strides = strideSeconds(track, t, eventSeconds, (a) => (GAIT_PACE[a] ?? 0) * height);
-          clip = model.play(clipLayers(lyingMix(track, t, eventSeconds), eventSeconds, t, strides));
+          const layers = clipLayers(lyingMix(track, t, eventSeconds), eventSeconds, t, strides);
+          const mount = pose.mounted ? mounts.get(track.characterId) : undefined;
+          clip = model.play(mount ? rideLayers(layers, beastLayers(mount.beast, t, eventSeconds, mount.track).gait) : layers);
         }
         const bob = pose.moving && !pose.aloft && !clip ? Math.abs(Math.sin(ambient * (pose.action === 'run' ? 14 : 8))) * 0.05 : 0;
         // The ground under the figure, plus whatever the staging says they are standing on: a log

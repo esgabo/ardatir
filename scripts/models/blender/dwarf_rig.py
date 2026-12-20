@@ -314,6 +314,29 @@ def pose_hang(p, j):
     return _beard(pose, p, back=2, sway=0.8)
 
 
+# riding (#339, hobbit_rig.py): knees out round a barrel a dwarf's width, hands on the reins past
+# the widest belly of the company, the back hem spread behind him
+RIDE_SKIRT = 60
+
+
+def pose_ride(p, j, walking=False):
+    s = math.sin(base._tau(p))
+    k = j['hips'].z / 0.62
+    up = base.rise(p, walking, 0.016 * k)
+    rock = math.sin(base._tau(2 * p)) if walking else 0.0
+    pose = {
+        'spine': (2 + 1.5 * rock, 0, 0), 'chest': (1.0 * s, 0, 0),
+        'neck': (-1.0 * rock, 0, 0), 'head': (-2 - 1.5 * rock, 0, (2 if walking else 5) * s),
+        'hips_loc': (0, 0, (SIT_HIP + THIGH_RADIUS) * k + up - j['hips'].z),
+    }
+    base.astride(pose, j, Vector((0.34, -0.12, 0.23)) * k, Vector((0.34, -0.06, -0.02)) * k, up, bones=BONES)
+    for side, sgn in (('L', 1), ('R', -1)):
+        base.reach(pose, j, f'upper_arm.{side}', f'forearm.{side}',
+                   Vector((0.085 * sgn, -0.27, 0.53)) * k + Vector((0, 0, up)), (sgn, 0.2, -0.6), BONES)
+    pose['skirt.L'] = pose['skirt.R'] = (RIDE_SKIRT, 0, 0)
+    return _beard(pose, p * 2 if walking else p, sway=1.6 if walking else 0.6)
+
+
 def clips(height, joints, instrument=None):
     table = {
         'idle': (2.6, pose_idle),

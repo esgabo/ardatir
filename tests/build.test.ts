@@ -100,8 +100,11 @@ function glb(json: object): Uint8Array {
 // Beasts (#283): ponies that stand, walk and carry riders.
 const PONY = 'props/pony/pony.glb';
 const ponyModel = (...clips: string[]): Change => ({ file: `../assets/${PONY}`, write: glb({ scenes: [{}], animations: clips.map((name) => ({ name })), extensionsUsed: ['EXT_meshopt_compression'] }) });
+/** The hobbit's riding clips (#339), which the build names on a pony a hobbit rides. */
+const RIDING = 'props/riding/hobbit-ride.glb';
+const ridingClips = (...clips: string[]): Change => ({ file: `../assets/${RIDING}`, write: glb({ scenes: [{}], animations: clips.map((name) => ({ name })), extensionsUsed: ['EXT_meshopt_compression'] }) });
 /** The party's staging with a `beasts` list (`yaml` is its entries). */
-const withBeasts = (yaml: string): Change[] => [ponyModel('idle', 'walk'), { file: `${PARTY}/staging.yaml`, replace: ['tracks:\n', `beasts:\n${yaml}tracks:\n`] }];
+const withBeasts = (yaml: string): Change[] => [ponyModel('idle', 'walk'), ridingClips('ride', 'ride-walk'), { file: `${PARTY}/staging.yaml`, replace: ['tracks:\n', `beasts:\n${yaml}tracks:\n`] }];
 const beast = (extra = '', id = 'pony', at = 'x: -3, z: -3') => `  - id: ${id}\n    model: ${PONY}\n${extra}    keyframes:\n      - { t: 0.2, ${at} }\n      - { t: 0.8, x: 3, z: -3 }\n`;
 const BILBO_RIDES = '    rider: bilbo\n    saddle: 0.6\n    from: 0.5\n';
 /** Bilbo's own keyframes end before he mounts. */
@@ -1166,6 +1169,8 @@ const BROKEN: { name: string; changes: Change[]; error: string | RegExp }[] = [
   { name: 'animated with a beast that cannot walk', changes: animatedBut(...withBeasts(beast()), ponyModel('idle')), error: `status "animated": beast "pony" needs a "walk" clip in assets/${PONY}` },
 
   // Status `animated`: finished, so nothing may be a placeholder (content/README.md)
+  { name: 'animated with riding clips that cannot walk', changes: animatedBut(...withBeasts(beast(BILBO_RIDES)), BEFORE_MOUNTING, ridingClips('ride')), error: `status "animated": "bilbo" rides, and assets/${RIDING} has no "ride-walk" clip` },
+  { name: 'animated with a rider whose model has no seat to fill out the riding clips', changes: animatedBut(...withBeasts(beast(BILBO_RIDES)), BEFORE_MOUNTING), error: `status "animated": "bilbo" does sit, and assets/${TEST_MODEL} has no "sit" clip` },
   { name: 'animated without a set', changes: animatedBut(without(SET_LINE)), error: 'status "animated" needs a `set`' },
   { name: 'animated without light', changes: animatedBut(without(LIGHT_LINES)), error: 'status "animated" needs `light`' },
   { name: 'animated without a camera', changes: animatedBut(without(CAMERA_LINES)), error: 'status "animated" needs a `camera`' },
@@ -1404,15 +1409,22 @@ describe('beasts (#283)', () => {
   const party = (r: BuildResult) => r.details.find((d) => d.id === 'the-party')!;
   const bilbo = (r: BuildResult) => party(r).tracks.find((t) => t.characterId === 'bilbo')!.keyframes;
 
-  it('gives a rider the beast\'s way from the moment they mount, seated on its back', () => {
+  it('gives a rider the beast\'s way from the moment they mount, astride its back', () => {
     const r = buildWith([...withBeasts(beast(BILBO_RIDES)), BEFORE_MOUNTING]);
     expect(r.errors).toEqual([]);
     // The beast is half way along at t = 0.5; a hobbit's seat is 0.2 above the feet (SIT_HIP).
     expect(bilbo(r).slice(2)).toEqual([
-      { t: 0.5, x: 0, z: -3, y: 0.436, action: 'sit', mounted: true, look: { x: 1, z: -3 } },
-      { t: 0.8, x: 3, z: -3, y: 0.436, action: 'sit', mounted: true },
+      { t: 0.5, x: 0, z: -3, y: 0.436, action: 'ride', mounted: true, look: { x: 1, z: -3 } },
+      { t: 0.8, x: 3, z: -3, y: 0.436, action: 'ride', mounted: true },
     ]);
-    expect(party(r).beasts).toEqual([{ id: 'pony', model: `data/models/${PONY}`, rider: 'bilbo', keyframes: [{ t: 0.2, x: -3, z: -3 }, { t: 0.8, x: 3, z: -3 }] }]);
+    expect(party(r).beasts).toEqual([{ id: 'pony', model: `data/models/${PONY}`, ride: `data/models/${RIDING}`, rider: 'bilbo', keyframes: [{ t: 0.2, x: -3, z: -3 }, { t: 0.8, x: 3, z: -3 }] }]);
+    expect(party(r).payload.map((f) => f.src)).toContain(`data/models/${RIDING}`);
+  });
+
+  it('downloads no riding clips for a pony nobody is on (#339)', () => {
+    const r = buildWith(withBeasts(beast()));
+    expect(party(r).beasts![0].ride).toBeUndefined();
+    expect(party(r).payload.map((f) => f.src)).not.toContain(`data/models/${RIDING}`);
   });
 
   it('needs no track of their own from a rider who is mounted from the start', () => {
@@ -1482,6 +1494,12 @@ describe('beasts that fly', () => {
       { t: 0.5, x: 0, z: 0, y: 3.136, action: 'sit', mounted: true, look: { x: 1, z: 0 } },
       { t: 0.9, x: 6, z: 0, y: 3.636, action: 'sit', mounted: true, flown: true },
     ]);
+  });
+
+  it('has its rider sit, with no riding clips to download: an eagle\'s back is broad and flat (#339)', () => {
+    const r = flying();
+    expect(party(r).beasts![0].ride).toBeUndefined();
+    expect(party(r).payload.map((f) => f.src)).not.toContain(`data/models/${RIDING}`);
   });
 
   it('flies a rider off the tile and never gets them down: there is nothing to land', () => {
