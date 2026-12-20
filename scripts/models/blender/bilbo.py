@@ -1,6 +1,6 @@
 """Bilbo Baggins, in two looks: built, rigged, animated and exported.
 
-    blender --background --python scripts/models/blender/bilbo.py -- [--look travel] [--wear mithril] [--holds stone|cup|bag|chair|sword] [--hang] [--held] [--grieving] [--out <glb>] [--blend <path>]
+    blender --background --python scripts/models/blender/bilbo.py -- [--look travel] [--wear mithril] [--holds stone|cup|bag|gold|chair|sword] [--hang] [--held] [--grieving] [--out <glb>] [--blend <path>]
 
 `home` (the default, the Unexpected Party) writes the source `assets/characters/bilbo/bilbo.blend`
 and the raw export `out/models/bilbo.glb`; `travel` writes `out/models/bilbo-travel.glb` (the
@@ -50,12 +50,12 @@ import lowpoly as lp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-HOLDS = ARGS[ARGS.index('--holds') + 1] if '--holds' in ARGS else None   # stone, cup, two-bags, bag, spade, chair, sword
+HOLDS = ARGS[ARGS.index('--holds') + 1] if '--holds' in ARGS else None   # stone, cup, two-bags, bag, gold, spade, chair, sword
 WEAR = ARGS[ARGS.index('--wear') + 1] if '--wear' in ARGS else None      # mithril
 HELD = '--held' in ARGS       # off his feet in Thorin's hands, kicking (#302)
 HANG = '--hang' in ARGS       # the sword just hung, his empty hands still up to it (#308)
 GRIEVING = '--grieving' in ARGS   # on his knees by the pallet, then alone under a blanket (#305)
-assert HOLDS in (None, 'stone', 'cup', 'two-bags', 'bag', 'spade', 'chair', 'sword') and WEAR in (None, 'mithril'), (HOLDS, WEAR)
+assert HOLDS in (None, 'stone', 'cup', 'two-bags', 'bag', 'gold', 'spade', 'chair', 'sword') and WEAR in (None, 'mithril'), (HOLDS, WEAR)
 LOOK = ARGS[ARGS.index('--look') + 1] if '--look' in ARGS else ('travel' if HOLDS or WEAR or HELD or HANG or GRIEVING else 'home')
 assert LOOK in ('home', 'travel'), LOOK
 HEIGHT = 1.05
@@ -645,7 +645,7 @@ def variant_clips(table, joints, bones):
             at = {'walk': (0.12, 0.22, -0.82), 'hide': (0.1, 0.55, -0.84), 'talk': carried.OFFERED}.get(clip, (0.34, 0.8, -0.24))
             return carried.bagging(fn, joints, bones, {'L': at, 'R': at}, ('prop', 'prop2'))
         table = {c: (table[c][0], both(c, table[c][1])) for c in carried.TWO_BAG_CLIPS}
-    elif HOLDS == 'bag':
+    elif HOLDS in ('bag', 'gold'):
         def one(clip, fn):
             at = {'walk': (0.12, 0.22, -0.82), 'talk': carried.OFFERED}.get(clip, (0.14, 0.74, -0.32))
             return carried.bagging(fn, joints, bones, {'L': at}, ('prop',))
@@ -718,9 +718,9 @@ def main():
     if WEAR:
         parts += mail_parts()
     if HOLDS == 'two-bags':
-        parts += carried.bag(joints, 1.3) + carried.bag(joints, 1.3, 'prop2')
-    elif HOLDS == 'bag':
-        parts += carried.bag(joints, 1.3)
+        parts += carried.bag(joints, 1.3 * carried.GOLD) + carried.bag(joints, 1.3 * carried.GOLD, 'prop2')
+    elif HOLDS in ('bag', 'gold'):   # `gold` is the troll gold's sack (carried.GOLD), `bag` the one he carries home
+        parts += carried.bag(joints, 1.3 * (carried.GOLD if HOLDS == 'gold' else 1))
     elif HOLDS == 'chair':
         parts += chair_parts()
     elif HOLDS == 'sword':

@@ -8,11 +8,14 @@ import { buildContent } from '../scripts/content/build.ts';
 import type { Beast, EventDetail } from '../src/data/types.ts';
 import { sampleArmy } from '../src/scene/armies.ts';
 import { PHONE_ASPECT, framingAt, framingWidth, inFrame } from '../src/scene/framing.ts';
+import { graded, GRADES } from '../src/scene/grade.ts';
 import { kitAt } from '../src/scene/kitState.ts';
+import { lightAt } from '../src/scene/lighting.ts';
 import { revealAt } from '../src/scene/reveal.ts';
 import { doorOpen } from '../src/scene/sets.ts';
 import { modelAt, onTile, samplePose } from '../src/timeline.ts';
 import { expectInFrame, expectNoCrowding, expectOnPhone, expectReadable, expectSeated } from './helpers/scene.ts';
+import { onFigure, rgb } from './helpers/light.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const built = buildContent(path.join(root, 'content'));
@@ -127,6 +130,16 @@ describe('what is seen', () => {
     for (const a of guests()) {
       const there = sampleArmy(a, passage('peace'));
       expect(inFrame(framingAt(scene.camera, passage('peace'))!, there.x, there.z, -1.1), `(${there.x}, ${there.z})`).toBe(true);
+    }
+  });
+
+  it('the feast is bright enough to tell the guests apart, and still a fire on a winter night (#503)', () => {
+    for (const t of between(0.46, 0.66)) {
+      const light = graded(lightAt(scene.light!, t), GRADES.winter!);
+      expect(onFigure(light), `at ${t}`).toBeGreaterThan(0.8);
+      expect(light.sunIntensity, 'no sun at night').toBe(0);
+      const [r, , b] = rgb(light.fill);
+      expect(r, 'firelight is warm').toBeGreaterThan(b);
     }
   });
 

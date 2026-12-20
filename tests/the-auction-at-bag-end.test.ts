@@ -13,7 +13,7 @@ import { buildContent } from '../scripts/content/build.ts';
 import { LANGS, type Army, type EventDetail, type Track } from '../src/data/types.ts';
 import { sampleArmy } from '../src/scene/armies.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
-import { framingAt, inFrame } from '../src/scene/framing.ts';
+import { PHONE_ASPECT, framingAt, framingWidth, inFrame } from '../src/scene/framing.ts';
 import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
 import { kitAt } from '../src/scene/kitState.ts';
 import { lightAt, LIGHTS } from '../src/scene/lighting.ts';
@@ -470,6 +470,30 @@ describe('what the passages name is seen', () => {
     }
     expect(covered).toEqual([]);
   }, 90_000);   // many rays against the whole crowd: 15 s alone, and more on a shared machine
+
+  it('the camera is close while he buys his chair back, on a monitor and a phone (#503)', () => {
+    for (const t of during(0.422, 0.465)) {
+      const shot = framingAt(scene.camera, t)!;
+      expect(framingWidth(shot, 16 / 9), `monitor at ${t}`).toBeLessThan(3.2);
+      expect(framingWidth(shot, PHONE_ASPECT), `phone at ${t}`).toBeLessThan(2.3);
+    }
+  });
+
+  // The neighbours are Bilbo's height and dress: one standing behind him reads as part of him.
+  it('nobody is in front of him or close behind him in his outline while he takes the chair home (#503)', () => {
+    const crossed: string[] = [];
+    const away = TO_CAMERA.clone().negate();
+    for (const t of during(0.425, 0.47).filter((_, i) => i % 5 === 0)) {
+      const me = drawn('bilbo', t).all.filter((_, i) => i % 5 === 0);
+      const people = peopleAt(t);
+      const others = [...people.crowd, ...[...people.named].filter(([id]) => id !== 'bilbo').map(([, mesh]) => mesh)];
+      const share = (dir: THREE.Vector3, far: number) => me.filter((v) =>
+        new THREE.Raycaster(v.p, dir, 0.02, far).intersectObjects(others, false).length > 0).length / me.length;
+      const front = share(TO_CAMERA, 40), behind = share(away, 2.5);
+      if (front > 0.02 || behind > 0.05) crossed.push(`${t.toFixed(3)}: ${Math.round(front * 100)}% in front, ${Math.round(behind * 100)}% behind`);
+    }
+    expect(crossed).toEqual([]);
+  }, 90_000);
 
   it('can be read muted', () => expectReadable(scene));
 });

@@ -13,7 +13,7 @@ import { captionCut, EventClock } from '../src/eventClock.ts';
 import { BEAST_HEIGHT } from '../src/scene/beastFigures.ts';
 import { groundHeight } from '../src/scene/diorama.ts';
 import { FIGURE_HEIGHT } from '../src/scene/figure.ts';
-import { framingAt, onScreen, PHONE_ASPECT, PHONE_CHROME } from '../src/scene/framing.ts';
+import { framingAt, HALF_HEIGHT, onScreen, PHONE_ASPECT, PHONE_CHROME, zoomForShot } from '../src/scene/framing.ts';
 import { kitAt } from '../src/scene/kitState.ts';
 import { lightAt, LIGHTS } from '../src/scene/lighting.ts';
 import { clipLayers, layerTime } from '../src/scene/modelClips.ts';
@@ -35,6 +35,8 @@ const CACHE = { x: 0.8, z: 3.2 };
 const TROLLS = ['william', 'bert', 'tom'] as const;
 const PAIR = ['bilbo', 'gandalf'] as const;
 const PONIES = ['pony-gandalf', 'pony-bilbo', 'pony-baggage'] as const;
+/** The model each carries his sack with, one hand, as he brings it to his pony. */
+const SACK: Record<string, string> = { bilbo: 'bilbo-gold', gandalf: 'gandalf-bag' };
 const CACHE_PARTS = ['sink-cache-stones', 'sink-cache-pit', 'sink-cache-gold', 'sink-cache-spades'] as const;
 
 const SAMPLES = Array.from({ length: 2001 }, (_, i) => i / 2000);
@@ -361,7 +363,7 @@ describe('the order of the scene', () => {
     expect(first((t) => sunk('sink-cache-gold', t) === 1, shown), 'the gold leaves the pit as he lifts it').toBeCloseTo(lifted, 3);
     expect(apart(at('bilbo', lifted), CACHE)).toBeLessThan(0.95);
     const half = puts('bilbo', 'bilbo-two-bags');
-    expect(named('bilbo', half)).toBe('bilbo-bag');
+    expect(named('bilbo', half)).toBe('bilbo-gold');
     expect(takes('gandalf', 'gandalf-bag'), 'in the one instant').toBe(half);
     expect(half - lifted, 'held out long enough to be seen').toBeGreaterThan(0.04);
     expect(offLook('bilbo', lifted, CACHE), 'facing the pit as he lifts').toBeLessThan(25);
@@ -378,7 +380,7 @@ describe('the order of the scene', () => {
 
   it('on: the bags go on the ponies, the two mount, and all ride on westward', () => {
     for (const id of PAIR) {
-      const loaded = puts(id, `${id}-bag`);
+      const loaded = puts(id, SACK[id]!);
       expect(loaded, `${id} loads after the share`).toBeGreaterThan(passage('share'));
       const mounted = first((t) => !!at(id, t).mounted);
       expect(mounted, `${id} rides on`).toBeGreaterThanOrEqual(passage('on'));
@@ -416,7 +418,7 @@ describe('each act as its words are told, on every clock and at any reading pace
 describe('what is in their hands is held, and what stands does not float', () => {
   /** Which of a held thing's bones each hand has: a spade is in both hands, two sacks one in each. */
   const GRIPS: [string, string, [string, 'L' | 'R'][]][] = [
-    ['bilbo', 'bilbo-two-bags', [['prop', 'R'], ['prop2', 'L']]], ['bilbo', 'bilbo-bag', [['prop', 'L']]],
+    ['bilbo', 'bilbo-two-bags', [['prop', 'R'], ['prop2', 'L']]], ['bilbo', 'bilbo-gold', [['prop', 'L']]],
     ['gandalf', 'gandalf-bag', [['prop', 'L']]], ['bilbo', 'bilbo-spade', [['prop', 'L'], ['prop', 'R']]],
     ['gandalf', 'gandalf-spade', [['prop', 'L'], ['prop', 'R']]],
   ];
@@ -439,7 +441,7 @@ describe('what is in their hands is held, and what stands does not float', () =>
     expect(beast('pony-baggage').becomes).toBeUndefined();
   });
 
-  it.each([['bilbo', 'bilbo-two-bags', 'prop'], ['bilbo', 'bilbo-two-bags', 'prop2'], ['bilbo', 'bilbo-bag', 'prop'],
+  it.each([['bilbo', 'bilbo-two-bags', 'prop'], ['bilbo', 'bilbo-two-bags', 'prop2'], ['bilbo', 'bilbo-gold', 'prop'],
     ['gandalf', 'gandalf-bag', 'prop']])('the sack %s holds as %s (%s) is full, not a flat cut-out', (who, file, bone) => {
     const model = figures.get(`data/models/characters/${who}/${file}.glb`)!;
     const sack = placed(posed(model, file, 'idle', 0).all, FIGURE_HEIGHT * scaleOf(who), 0, new THREE.Vector3())
@@ -454,7 +456,7 @@ describe('what is in their hands is held, and what stands does not float', () =>
   it('the bag Gandalf takes is the one Bilbo was holding out', () => {
     const half = puts('bilbo', 'bilbo-two-bags');
     const before = drawn('bilbo', half - 0.0005), taken = drawn('gandalf', half);
-    expect(gap(held(before), held(taken))).toBeLessThan(0.12);
+    expect(gap(held(before), held(taken))).toBeLessThan(0.05);
   });
 
   const loads = () => first((t) => named('bilbo', t) === 'bilbo-two-bags');
@@ -526,7 +528,7 @@ describe('what is in their hands is held, and what stands does not float', () =>
   });
 
   it.each([['gandalf', 'pony-gandalf'], ['bilbo', 'pony-bilbo']])('%s loads the sack onto %s, and it rides on there', (id, which) => {
-    const loaded = puts(id, `${id}-bag`);
+    const loaded = puts(id, SACK[id]!);
     expect(pony(which, loaded).moving).toBe(false);
     const was = beast(which).model;
     expect(ponyWears(which, loaded - 0.0005)).toBe(was);
@@ -628,7 +630,7 @@ describe('what the words are about is seen', () => {
 
   it('the acts are in the shot: the strokes, the offer, the half taken, the loading and the ride', () => {
     const acts = [...strokes('bilbo').map((s) => (s.from + s.to) / 2), takes('bilbo', 'bilbo-two-bags') + 0.02,
-      puts('bilbo', 'bilbo-two-bags'), puts('gandalf', 'gandalf-bag') - 0.003, puts('bilbo', 'bilbo-bag') - 0.003];
+      puts('bilbo', 'bilbo-two-bags'), puts('gandalf', 'gandalf-bag') - 0.003, puts('bilbo', 'bilbo-gold') - 0.003];
     for (const t of acts) {
       expectInFrame(scene, t, PAIR);
       expectOnPhone(scene, t, PAIR);
@@ -672,7 +674,7 @@ describe('what is thought', () => {
     expect(thought('gandalf', 'Safe in its hiding place')).toBeGreaterThanOrEqual(first((t) => sunk('sink-cache-gold', t) === 0));
     expect(thought('bilbo', 'Take it all')).toBeGreaterThanOrEqual(takes('bilbo', 'bilbo-two-bags'));
     expect(thought('gandalf', 'Half for me')).toBeGreaterThanOrEqual(puts('bilbo', 'bilbo-two-bags'));
-    expect(thought('bilbo', 'Loaded up')).toBeGreaterThanOrEqual(puts('bilbo', 'bilbo-bag'));
+    expect(thought('bilbo', 'Loaded up')).toBeGreaterThanOrEqual(puts('bilbo', 'bilbo-gold'));
   });
 
   it('can be read muted', () => expectReadable(scene));
@@ -680,4 +682,49 @@ describe('what is thought', () => {
 
 describe('the figures', () => {
   it('stand clear of one another', () => expectNoCrowding(scene));
+});
+
+// #503: Gabriel asked for bigger sacks on the ponies: easy to see on a phone, and on the pony, not in it.
+describe('the sacks on the ponies', () => {
+  /** A pony's own closed parts (welded by position), apart from the sack it wears. */
+  const partsOf = (which: string, t: number) => {
+    const was = beast(which).model;
+    const colours = new Set(posed(ponyModels.get(was)!, was, 'idle', 0).all.map((v) => v.color.getHexString()));
+    const d = drawnPony(which, t);
+    const sack = d.all.filter((v) => !colours.has(v.color.getHexString()));
+    const index = d.mesh.geometry.index!.array, key = d.all.map((v) => v.p.toArray().map((n) => Math.round(n * 1e4)).join());
+    const up = new Map<string, string>();
+    const root = (k: string): string => { let r = k; while (up.get(r)) r = up.get(r)!; if (r !== k) up.set(k, r); return r; };
+    const faceList: number[][] = [];
+    for (let i = 0; i < index.length; i += 3) {
+      const f = [index[i]!, index[i + 1]!, index[i + 2]!];
+      if (f.some((n) => !colours.has(d.all[n]!.color.getHexString()))) continue;
+      faceList.push(f);
+      for (const n of [f[1]!, f[2]!]) { const a = root(key[f[0]!]!), b = root(key[n]!); if (a !== b) up.set(a, b); }
+    }
+    const byPart = new Map<string, number[]>();
+    for (const f of faceList) (byPart.get(root(key[f[0]!]!)) ?? byPart.set(root(key[f[0]!]!), []).get(root(key[f[0]!]!))!).push(...f);
+    return { sack, parts: [...byPart.values()].map((i) => meshOf(d.all, i)) };
+  };
+  const RAY = new THREE.Vector3(0.531, 0.702, 0.475).normalize();
+  const inside = (p: THREE.Vector3, part: THREE.Mesh) => new THREE.Raycaster(p, RAY, 0, 10).intersectObject(part, false).length % 2 === 1;
+
+  it.each(['pony-gandalf', 'pony-bilbo'])('%s wears its sack on its side, not sunk into it', (which) => {
+    const { sack, parts } = partsOf(which, 0.93);
+    expect(sack.length).toBeGreaterThan(20);
+    const sunkIn = sack.filter((v) => parts.some((m) => inside(v.p, m))).length / sack.length;
+    expect(sunkIn, `${Math.round(sunkIn * 100)}% of the sack is inside the pony`).toBeLessThan(0.05);
+    expect(sunkIn, 'and it rests against the pony, not hung clear of it').toBeGreaterThan(0);
+  });
+
+  it.each(['pony-gandalf', 'pony-bilbo'])('%s wears a sack large enough to see on a phone', (which) => {
+    const t = 0.892 + 0.002;
+    const { sack } = partsOf(which, t);
+    const px = (zoomForShot(framingAt(scene.camera, t)!, PHONE_ASPECT) * 844) / (2 * HALF_HEIGHT);
+    const u = sack.map((v) => (v.p.x - v.p.z) / Math.SQRT2), v = sack.map((w) => (2 * w.p.y - w.p.x - w.p.z) / Math.sqrt(6));
+    const size = [Math.max(...u) - Math.min(...u), Math.max(...v) - Math.min(...v)].map((n) => n * px);
+    const said = `${size.map((n) => n.toFixed(1)).join(' by ')} CSS px`;
+    expect(Math.min(...size), said).toBeGreaterThan(14);   // 10 by 19 before #503
+    expect(Math.max(...size), said).toBeGreaterThan(26);
+  });
 });

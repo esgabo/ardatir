@@ -412,7 +412,7 @@ def cache():
     gold = []
     into(gold)
     for sx, neck, sz, yaw in PIT_SACKS:
-        gold += carried.hung_bag(P(sx, neck, sz), 1.1, yaw)
+        gold += carried.hung_bag(P(sx, neck, sz), 1.1 * carried.GOLD, yaw)
     out_of()
 
     spades = []

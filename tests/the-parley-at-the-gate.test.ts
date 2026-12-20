@@ -21,7 +21,9 @@ import { dressedArmies, everyone, placed } from './helpers/crowd.ts';
 import { framingAt, HALF_HEIGHT, zoomForShot } from '../src/scene/framing.ts';
 import { heightField } from '../src/scene/ground.ts';
 import { kitAt } from '../src/scene/kitState.ts';
+import { gradeFor, graded } from '../src/scene/grade.ts';
 import { lightAt, LIGHTS } from '../src/scene/lighting.ts';
+import { onFigure, rgb } from './helpers/light.ts';
 import { parseModel, type Model } from '../src/scene/models.ts';
 import { FIGURE_HEIGHT } from '../src/scene/seats.ts';
 import { headingAt, modelAt, onTile, poseHeight, samplePose } from '../src/timeline.ts';
@@ -322,10 +324,15 @@ describe('the parley at the Gate, passage by passage', () => {
     expect([...wet].slice(0, 8)).toEqual([]);
   });
 
-  it('turns from day to a dull early morning as the host comes', () => {
-    const light = (t: number) => lightAt(scene.light, t);
-    for (const t of [0, passage('fury'), passage('bargain'), passage('host') - 0.03]) expect(light(t).sunIntensity, `${t}`).toBeCloseTo(LIGHTS.day.sunIntensity);
-    for (const t of [passage('host') + 0.02, 1]) expect(light(t).sunIntensity, `${t}`).toBeCloseTo(LIGHTS.dawn.sunIntensity);
+  // #503: Gabriel found the host's arrival too dull to read: a bright early morning, warm, not full day.
+  it('turns from day to a bright early morning as the host comes', () => {
+    const light = (t: number) => graded(lightAt(scene.light, t), gradeFor(scene.place));
+    for (const t of [0, passage('fury'), passage('bargain'), passage('host') - 0.03]) expect(lightAt(scene.light, t).sunIntensity, `${t}`).toBeCloseTo(LIGHTS.day.sunIntensity);
+    for (const t of [passage('host') + 0.02, passage('host') + 0.1, 1]) {
+      expect(onFigure(light(t)), `lit at ${t}`).toBeGreaterThan(2);   // `dawn` here was 1.1, day 1.7
+      const [r, , b] = rgb(light(t).sun);
+      expect(r! - b!, `still early light at ${t}`).toBeGreaterThan(60);
+    }
   });
 
   it('can be read muted and has nobody standing in anybody', () => {
