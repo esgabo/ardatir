@@ -518,7 +518,7 @@ export interface Keyframe {
    * seated (a dwarf on an eagle's back). `hang` is one holding on under what carries them (Bilbo
    * from Dori's legs): caught hold of in an instant, at that keyframe, and carried from there.
    */
-  action?: (typeof TRACK_ACTIONS)[number] | 'ride';
+  action?: (typeof TRACK_ACTIONS)[number];
   /**
    * The action is done once, from its clip's first frame at this keyframe to its last at the
    * next, instead of looping on the event's seconds. The length of the clock (the recording's,
@@ -539,7 +539,7 @@ export interface Keyframe {
   unseen?: boolean;
   /**
    * On a beast's back from here (`EventDetail.beasts`): written by the build into a rider's
-   * track from the beast's, never authored. The rider sits, goes where the beast goes, and its
+   * track from the beast's, never authored. The rider rides (or sits), goes where the beast goes, and its
    * `y` is how high that back is above the ground under it.
    */
   mounted?: boolean;
@@ -552,14 +552,15 @@ export interface Keyframe {
 }
 
 /** Every action a character's keyframe may name; the build rejects any other. */
-export const TRACK_ACTIONS = ['idle', 'walk', 'run', 'fly', 'fight', 'talk', 'hide', 'sit', 'play', 'sleep', 'lie', 'hang'] as const;
+export const TRACK_ACTIONS = ['idle', 'walk', 'run', 'fly', 'fight', 'talk', 'hide', 'sit', 'play', 'sleep', 'lie', 'hang', 'ride'] as const;
 
 /**
  * What a figure is seen to do: a keyframe's action, or `fly-fire`, which no staging writes. It is
- * a `fight` up in the air (`flownFight` in src/timeline.ts; docs/MODELS.md, "Clips"); and `ride`,
- * a rider astride a beast that goes on foot, which the build writes (scripts/content/beasts.ts).
+ * a `fight` up in the air (`flownFight` in src/timeline.ts; docs/MODELS.md, "Clips"). (`ride` is a
+ * rider astride a beast that goes on foot: the build writes it from the beast's `from`, and a
+ * staging may write it for that beast's rider before then.)
  */
-export type PoseAction = (typeof TRACK_ACTIONS)[number] | 'fly-fire' | 'ride';
+export type PoseAction = (typeof TRACK_ACTIONS)[number] | 'fly-fire';
 
 export interface Track {
   characterId: string;

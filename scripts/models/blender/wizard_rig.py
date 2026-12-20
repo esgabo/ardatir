@@ -222,8 +222,13 @@ def pose_lie(p, j):
 
 
 # riding a horse (#339, hobbit_rig.py): the reins in the left hand, the staff upright in the
-# right, out clear of the horse's neck, and the cloak over its quarters
-CLOAK_RIDING = 20
+# right, out clear of the horse's neck, and the cloak laid over its packs: swung back from the
+# shoulders to clear the bedroll, then down onto the rump. Its lower half is drawn short and flat,
+# for the ride only, so that it ends over the horse instead of standing out past its tail or
+# hanging through its flanks (tests/ride.test.ts measures it against the pony)
+CLOAK_RIDING = 55
+CLOAK_OVER = -58
+CLOAK_SHORT = (0.85, 0.45, 0.3)  # cloak_low: across, along, through
 
 
 def pose_ride(p, j, walking=False):
@@ -243,7 +248,8 @@ def pose_ride(p, j, walking=False):
     base.hold(pose, j, 'hand.R', bones=BONES)
     pose = _hangs(pose, p * 2 if walking else p, cloak_sway=1.5 if walking else 0.4, beard_sway=1.2 if walking else 0.4)
     pose['cloak'] = (CLOAK_RIDING + pose['cloak'][0], 0, 0)
-    pose['cloak_low'] = (CLOAK_BEHIND + pose['cloak_low'][0], 0, 0)
+    pose['cloak_low'] = (CLOAK_OVER + pose['cloak_low'][0], 0, 0)
+    pose['stretch'] = {'cloak_low': CLOAK_SHORT}
     return pose
 
 

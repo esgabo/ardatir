@@ -1427,7 +1427,10 @@ ground cannot say is that a character is standing **on** something the kit built
   seated hip height, above the ground under the beast), so the stage, the tests and the
   crowding check see an ordinary track. Where the rider's rig has riding clips the pose is
   `ride`, astride, rising with the pony's walk (#339, docs/MODELS.md, "Riding"), and `sit`
-  chair-style otherwise and on whatever flies. Only the build writes `ride`; a staging never does. A beast takes a strip of ground, as a sleeper does,
+  chair-style otherwise and on whatever flies. A beast has one `from`, so a ride before it (the
+  way in at the troll gold, before the two get down and later mount again) is written in the
+  staging: the rider's keyframes copy the pony's and say `ride`, which the build allows only
+  for the `rider` of a beast that goes on foot. A beast takes a strip of ground, as a sleeper does,
   and casts the rider's contact shadow. Mounting is a cut, with no
   glide, turn or cross-fade: the rider stands at the beast's flank until `from`, and in that
   instant is on its back, facing as it does. Horses with riders elsewhere (the

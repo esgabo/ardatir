@@ -214,8 +214,9 @@ def boots():
         rings = [((x + out * max(0.0, -y) / 0.245, y, zc), rw, rh) for y, zc, rw, rh in sections]
         parts.append(lp.Part(f'boot.{s}', lp.loft(rings, sides=8, u=Vector((1, 0, 0)), v=Vector((0, 0, 1))),
                              BOOT, f'foot.{s}'))
+        # (The shaft stops low: taller, it came out through the side of the robe at a bent knee.)
         parts.append(lp.Part(f'shaft.{s}', lp.limb(J[f'ankle.{s}'] + Vector((0, 0, -0.02)),
-                                                   J[f'ankle.{s}'] + Vector((0, 0, 0.13)), [0.058, 0.056], sides=8),
+                                                   J[f'ankle.{s}'] + Vector((0, 0, 0.035)), [0.058, 0.056], sides=8),
                              BOOT, f'shin.{s}'))
     return parts
 

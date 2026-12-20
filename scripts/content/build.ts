@@ -909,6 +909,13 @@ export function buildContent(contentDir: string): BuildResult {
     }, s.beasts, tracks);
     const { beasts } = read;
     tracks = read.tracks;
+    // A ride written by hand (the way in, before the beast's `from`) needs a pony or a horse under it.
+    for (const [i, track] of tracks.entries()) {
+      const j = track.keyframes.findIndex((k) => k.action === 'ride' && !k.mounted);
+      if (j >= 0 && !beasts?.some((b) => b.rider === track.characterId && b.ride)) {
+        R.error(sf, `tracks[${i}].keyframes[${j}].action: "${track.characterId}" has no pony or horse here to ride; \`ride\` is for the \`rider\` of a beast that goes on foot`);
+      }
+    }
 
     for (const d of aloftDismounts(tracks)) {
       R.error(sf, `${d.rider} gets down in mid-air at keyframes[${d.keyframe}]: "${d.carrier}", which carries them, is not down under them; land the flier first and keep it there until they are off`);

@@ -84,8 +84,9 @@ export interface ModelInstance {
  * The riding clips of a rig (`ride`, a file of bones and clips and no mesh: src/data/ride.ts) as
  * they are played on one of its models. Riders differ: a dwarf has an instrument or a branch on
  * bones of their own, and is broader than the rig the file was made on. So each clip takes from
- * the file the turns of the bones both have (and where the hips are: a bone the packing left
- * without a track is one the file holds at rest), and holds every other bone as the model's own
+ * the file the turns of the bones both have, where the hips are and any bone it draws at another
+ * size (a cloak gathered short over the pony: a bone the packing left without a track is one the
+ * file holds at rest), and holds every other bone as the model's own
  * `sit` has it. Without a `sit`, or for a bone the model lacks, nothing is added, and the figure
  * falls back to what it has.
  */
@@ -98,7 +99,7 @@ export function rideClips(model: Model, ride: Model): THREE.AnimationClip[] {
   return ride.clips.map((clip) => {
     const tracks = clip.tracks.filter((t) => {
       const { nodeName, propertyName } = THREE.PropertyBinding.parseTrackName(t.name);
-      return (propertyName === 'quaternion' || (propertyName === 'position' && nodeName === 'hips')) && !!model.scene.getObjectByName(nodeName);
+      return (propertyName === 'quaternion' || propertyName === 'scale' || (propertyName === 'position' && nodeName === 'hips')) && !!model.scene.getObjectByName(nodeName);
     });
     const keyed = new Set(tracks.map((t) => t.name));
     for (const bone of shared) {

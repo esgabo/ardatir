@@ -298,7 +298,7 @@ describe('the order of the scene', () => {
     for (const t of during(0, 0.12)) {
       for (const id of PAIR) {
         const p = at(id, t), mount = pony(`pony-${id}`, t);
-        expect(p.action, `${id} rides at ${t}`).toBe('sit');
+        expect(p.action, `${id} rides astride at ${t}`).toBe('ride');
         expect(apart(p, mount), `${id} is on their pony at ${t}`).toBeLessThan(0.03);
         expect(p.y, `${id} is up on its back at ${t}`).toBeGreaterThan(0.1);
       }
@@ -311,7 +311,7 @@ describe('the order of the scene', () => {
     for (const t of during(0, 0.42)) {
       for (const id of PAIR) {
         const p = at(id, t);
-        if (p.action === 'sit' && !p.moving) expect(apart(p, pony(`pony-${id}`, t)) < 0.03 && p.y > 0.1, `${id} at ${t}`).toBe(true);
+        if ((p.action === 'sit' || p.action === 'ride') && !p.moving) expect(apart(p, pony(`pony-${id}`, t)) < 0.03 && p.y > 0.1, `${id} at ${t}`).toBe(true);
       }
     }
   });
