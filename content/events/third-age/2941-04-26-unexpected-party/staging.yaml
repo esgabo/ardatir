@@ -177,7 +177,12 @@ tracks:
       - { t: 0.5428, x: -0.85, z: 1.4, action: walk }
       - { t: 0.5525, x: -0.7, z: 0.75, action: idle }
       - { t: 0.577, x: -0.7, z: 0.75, action: idle }
-      - { t: 0.5926, x: -1.1, z: -0.3, action: walk }
+      # He is taller than the round door, so he ducks through it (#365): `y` dips below the step from
+      # a stride before the door to a stride past it, and his long robe hides where his feet go.
+      - { t: 0.5895, x: -1.021, z: -0.091, action: walk }
+      - { t: 0.5926, x: -1.1, z: -0.3, y: -0.168, action: walk }
+      - { t: 0.595, x: -1.1, z: -0.473, y: -0.3, action: walk }
+      - { t: 0.601, x: -1.1, z: -0.905, y: -0.3, action: walk }
       - { t: 0.6051, x: -1.1, z: -1.2, action: walk }
       - { t: 0.6218, x: -1.1, z: -2.4, action: walk }
       - { t: 0.6546, x: -1.1, z: -4.75, action: walk }

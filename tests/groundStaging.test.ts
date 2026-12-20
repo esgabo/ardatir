@@ -322,6 +322,10 @@ describe('the kit events on their ground', () => {
 
 const kindOf = (track: Track) => characters.get(track.characterId)!.kind;
 
+/** Who ducks under a lintel, its feet below the step on purpose and hidden by its robe (#365). */
+const DUCKS = [{ event: 'unexpected-party', who: 'gandalf', from: 0.5895, to: 0.6051 }];
+const ducking = (event: string, who: string, t: number) => DUCKS.some((d) => d.event === event && d.who === who && t > d.from && t < d.to);
+
 describe('feet on the paths (#216)', () => {
   it.each(Object.keys(WALKED))('%s: nothing walked on stands over anybody\'s feet', (name) => {
     const here = events.filter((e) => e.set!.endsWith(`${name}.glb`));
@@ -345,6 +349,7 @@ describe('feet on the paths (#216)', () => {
         for (const t of SAMPLES) {
           const p = samplePose(track, t);
           if (!onTile(p) || p.action === 'sit' || p.action === 'play' || p.action === 'sleep' || p.action === 'lie') continue;
+          if (ducking(e.id, track.characterId, t)) continue;
           const feet = poseHeight(p, (x, z) => groundHeight(kit.tile, x, z));
           ray.origin.set(p.x, feet + 0.16, p.z);
           for (const f of cells.get(`${Math.floor(p.x)},${Math.floor(p.z)}`) ?? []) {
